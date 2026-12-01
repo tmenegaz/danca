@@ -216,10 +216,13 @@ const buscar = (async () => {
     } else if (resumo) {
       provar('o cenário do financeiro é aprovado', codigo === 0 && resumo.aprovado === 1,
         { codigo, resumo });
-      provar('…e as três telas existem em disco, uma por largura',
-        resumo.telas === 3 && fs.readdirSync(path.join(temporario, 'financeiro'))
-          .filter((f) => f.endsWith('.png')).length === 3,
-        { telas: resumo.telas, ficheiros: fs.readdirSync(temporario) });
+      /* DUAS TELAS POR LARGURA desde 01/12/2026: a inicial e a que vem depois do gesto. Um
+       * cenário sem interacção mostra as duas iguais — e é isso que se prova: o ficheiro existe
+       * nas duas fases, e não só no fim. */
+      provar('…e as telas existem em disco, inicial e final, uma por largura',
+        resumo.telas === 6 && fs.readdirSync(path.join(temporario, 'financeiro'))
+          .filter((f) => f.endsWith('.png')).length === 6,
+        { telas: resumo.telas, ficheiros: fs.readdirSync(path.join(temporario, 'financeiro')) });
       const detalhe = JSON.parse(fs.readFileSync(path.join(temporario, 'telas.json'), 'utf8'));
       const verificacoes = (detalhe.resultados || []).flatMap((r) => r.verificacoes || []);
       provar('…e o log leva cada verificação com a largura em que foi medida',
@@ -273,6 +276,56 @@ const buscar = (async () => {
       /naoExecutado/.test(texto) && /nao-executado/.test(texto));
     provar('…e não a converte em reprovação',
       /estado = 'nao-executado'/.test(texto), null);
+  }
+
+  /* ── G. O CADASTRO DA ALUNA — O PAYLOAD, A RESPOSTA E O MOTOR REAL ───────────────────── */
+  console.log('\nG. O CADASTRO DA ALUNA — o gesto, o payload guardado e a resposta do motor');
+  {
+    const temNavegador = Boolean(bancada.executavelDoChrome() && bancada.carregarPuppeteer());
+    if (!temNavegador) {
+      naoMedidas += 5;
+      console.log('  NAO MEDIDO o cadastro — sem Chrome ou sem puppeteer-core nesta máquina');
+    } else {
+      const temporario = fs.mkdtempSync(path.join(os.tmpdir(), 'aluna-'));
+      let saida = '';
+      let codigo = 0;
+      try {
+        saida = execFileSync(process.execPath, [path.join(RAIZ, REL_TELAS),
+          '--cenario=estudio-aluna', '--json', '--saida=' + temporario], {
+          cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 300000,
+        });
+      } catch (erro) {
+        codigo = (erro && erro.status) || 1;
+        saida = String((erro && erro.stdout) || '');
+      }
+      let resumo = null;
+      try { resumo = JSON.parse(saida); } catch (erro) { resumo = null; }
+      provar('o cenário do cadastro é APROVADO', codigo === 0 && resumo && resumo.aprovado === 1,
+        { codigo, resumo });
+
+      const ficheiro = path.join(temporario, 'estudio-aluna', 'trafego.json');
+      provar('…e o `trafego.json` existe, ao lado das telas', fs.existsSync(ficheiro));
+      let trafego = null;
+      try { trafego = JSON.parse(fs.readFileSync(ficheiro, 'utf8')); } catch (erro) { trafego = null; }
+      const doCadastro = trafego
+        ? (trafego.passos[0].registos || []).filter((r) => /matricula/.test(r.caminho || '')
+          && r.metodo === 'POST')
+        : [];
+      provar('…e guarda o PEDIDO do cadastro', doCadastro.length === 1,
+        doCadastro.map((r) => r.caminho));
+      provar('…com o CORPO enviado (o payload da tela)',
+        Boolean(doCadastro[0] && doCadastro[0].pedido && /Aluno Teste/.test(doCadastro[0].pedido.corpo || '')),
+        doCadastro[0] && String(doCadastro[0].pedido && doCadastro[0].pedido.corpo).slice(0, 160));
+      provar('…e com o CORPO devolvido (a resposta do motor)',
+        Boolean(doCadastro[0] && doCadastro[0].resposta && doCadastro[0].resposta.status === 201
+          && /"ok":\s*true/.test(doCadastro[0].resposta.corpo || '')),
+        doCadastro[0] && doCadastro[0].resposta);
+      /* A SENHA DA DIREÇÃO NÃO ENTRA NO DISCO — o cenário declara-a como segredo e a bancada
+       * troca-a antes de o registo existir. */
+      provar('…e a senha da direção NÃO aparece em claro no ficheiro',
+        !/senha-sintetica-da-direcao/.test(fs.readFileSync(ficheiro, 'utf8')));
+      fs.rmSync(temporario, { recursive: true, force: true });
+    }
   }
 
   console.log('\n' + (falhas === 0

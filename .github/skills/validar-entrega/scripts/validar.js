@@ -505,6 +505,18 @@ function relatorio({ commit, escopo, ambienteItens, estaticas, resultados, base,
     l.push('O detalhe de cada verificação, com a largura em que foi medida, está em `'
       + path.relative(RAIZ, path.join(pasta, 'telas', 'telas.json')) + '`.');
     l.push('');
+    /* O TRÁFEGO — o payload e a resposta, por caminho. O relatório não copia os corpos: aponta o
+     * ficheiro e diz quantos pedidos levaram corpo, para se saber se há o que abrir. */
+    const comTrafego = telas.filter((t) => t.registosComCorpo != null);
+    if (comTrafego.length) {
+      l.push('O payload enviado e a resposta recebida, por pedido, estão em:');
+      l.push('');
+      for (const t of comTrafego) {
+        l.push('- `' + path.relative(RAIZ, path.join(pasta, 'telas', t.prova.replace(/^tela:/, ''),
+          'trafego.json')) + '` — ' + t.registosComCorpo + ' pedido(s) com corpo');
+      }
+      l.push('');
+    }
   }
 
   l.push('## O que não foi medido');
@@ -671,6 +683,7 @@ async function principal() {
           ms: 0,
           saida: c.motivo || '',
           estado: { estado, motivo: c.motivo || null },
+          registosComCorpo: c.registosComCorpo != null ? c.registosComCorpo : null,
         });
       }
     }

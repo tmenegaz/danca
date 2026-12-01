@@ -80,24 +80,55 @@ async function correrCenario(def) {
     telas: [],
     verificacoes: [],
     falhasDeRede: [],
+    trafego: [],
   };
 
   const montado = await cenario.montar();
-  const servida = await bancada.servir({ html: montado.html, rotas: montado.rotas });
+  const servida = await bancada.servir({
+    html: montado.html, rotas: montado.rotas, segredos: montado.segredos || [],
+  });
   let aberta = null;
 
   try {
     aberta = await bancada.abrir({ largura: larguras[0] });
     const colheita = bancada.recolher(aberta.page);
+    /* O TRÁFEGO GUARDA O PAYLOAD E A RESPOSTA — é o que a colheita não faz (ela só vê o que deu
+     * errado). Os segredos vêm do cenário (`montado.segredos`), e são trocados antes de tocar no
+     * disco: uma senha da direção não pode ficar em `.validacao/`. */
+    const trafego = bancada.trafico(aberta.page, { segredos: montado.segredos || [] });
     try {
       for (const largura of larguras) {
         await aberta.page.setViewport({ width: largura, height: 900 });
         colheita.limpar();
+        trafego.limpar();
+        servida.limparRegistos();
+        /* UM CENÁRIO QUE GRAVA PRECISA DE RECOMEÇAR A CADA LARGURA (01/12/2026). O estúdio
+         * cadastra uma aluna; à segunda largura a mesma aluna já existiria e o motor responderia
+         * 409 — a segunda tela mediria a trava da unicidade, e não o cadastro. O cenário declara
+         * `reiniciar()`, e ele corre antes de cada navegação. */
+        if (typeof cenario.reiniciar === 'function') await cenario.reiniciar();
         await aberta.page.goto(servida.base + '/', { waitUntil: 'load' });
-        /* O QUE A PÁGINA FEZ DE ERRADO entra na verificação com a largura no rótulo: um defeito
-         * que só aparece a 390px não é o mesmo defeito a 1440px, e a evidência tem de o dizer. */
+        resultado.telas.push(await bancada.capturar(aberta.page, path.join(SAIDA, resultado.nome),
+          resultado.nome + '-inicial', largura));
+
+        /* A INTERACÇÃO, QUANDO O CENÁRIO A DECLARA. É o gesto que se quer medir — preencher o
+         * formulário, clicar, e ver o que a tela enviou. Sem ela, o cenário mede a página em
+         * repouso, que é o que o `financeiro` faz. */
+        if (typeof cenario.interagir === 'function') {
+          await cenario.interagir(aberta.page, { largura, base: servida.base });
+        }
+        await trafego.assentar();
+
         resultado.telas.push(await bancada.capturar(aberta.page, path.join(SAIDA, resultado.nome),
           resultado.nome, largura));
+        /* O REGISTO DO SERVIDOR MANDA (01/12/2026). O do browser serve de reserva quando o corpo
+         * não chegou — e a diferença fica dita em cada registo, para ninguém confundir uma captura
+         * falhada com uma resposta vazia. */
+        const doServidor = servida.registos.map((r) => Object.assign({ tipo: 'api' }, r));
+        const doBrowser = trafego.registos.filter((r) => !String(r.caminho).startsWith('/api/'));
+        const juntos = JSON.parse(JSON.stringify(doServidor.concat(doBrowser)));
+        resultado.trafego.push({ largura, registos: juntos });
+
         resultado.verificacoes.push({
           rotulo: largura + 'px: a página carrega sem exceção',
           ok: colheita.excecoes.length === 0,
@@ -117,7 +148,9 @@ async function correrCenario(def) {
 
         if (typeof cenario.verificar === 'function') {
           // eslint-disable-next-line no-await-in-loop
-          const doCenario = await cenario.verificar(aberta.page, { largura, base: servida.base });
+          const doCenario = await cenario.verificar(aberta.page, {
+            largura, base: servida.base, trafego: juntos,
+          });
           for (const v of Array.isArray(doCenario) ? doCenario : []) {
             resultado.verificacoes.push(Object.assign({}, v, {
               rotulo: largura + 'px: ' + v.rotulo,
@@ -127,6 +160,7 @@ async function correrCenario(def) {
       }
     } finally {
       colheita.soltar();
+      trafego.soltar();
     }
   } catch (erro) {
     if (erro && erro.naoExecutado) {
@@ -166,11 +200,40 @@ async function correrCenario(def) {
 
   /* O LOG EM DISCO — a lista inteira, com cada verificação. É o que permite reproduzir sem correr
    * outra vez, e o que fica quando o resumo de três linhas já não chega. */
+  /* O TRÁFEGO VAI PARA O DISCO, UM FICHEIRO POR CENÁRIO — é o registo do payload e da resposta, e
+   * é o que se abre quando o relatório diz que uma verificação falhou. `telas.json` fica com o
+   * resumo (sem os corpos, para não inchar); o detalhe fica ao lado. */
+  for (const r of resultados) {
+    if (!r.trafego || !r.trafego.length) continue;
+    const pasta = path.join(SAIDA, r.nome);
+    fs.mkdirSync(pasta, { recursive: true });
+    fs.writeFileSync(path.join(pasta, 'trafego.json'), JSON.stringify({
+      quando: new Date().toISOString(),
+      cenario: r.nome,
+      larguras: r.larguras,
+      passos: r.trafego,
+    }, null, 2) + '\n', 'utf8');
+    const comCorpo = r.trafego.reduce((s, t) => s + t.registos.filter((x) => x.pedido.corpo
+      || (x.resposta && x.resposta.corpo)).length, 0);
+    r.registosComCorpo = comCorpo;
+  }
+
   fs.mkdirSync(SAIDA, { recursive: true });
   fs.writeFileSync(path.join(SAIDA, 'telas.json'), JSON.stringify({
     quando: new Date().toISOString(),
-    navegador: (await Promise.resolve(bancada.executavelDoChrome())) || null,
-    resultados,
+    navegador: bancada.executavelDoChrome() || null,
+    resultados: resultados.map((r) => Object.assign({}, r, {
+      /* O resumo sem os corpos: quem quiser o payload abre `trafego.json`. */
+      trafego: (r.trafego || []).map((t) => ({
+        largura: t.largura,
+        registos: t.registos.map((x) => ({
+          metodo: x.metodo, caminho: x.caminho, tipo: x.tipo,
+          pedidoTemCorpo: x.pedido.corpo !== null,
+          status: x.resposta ? x.resposta.status : null,
+          respostaTemCorpo: Boolean(x.resposta && x.resposta.corpo),
+        })),
+      })),
+    })),
   }, null, 2) + '\n', 'utf8');
 
   const conta = (e) => resultados.filter((r) => r.estado === e).length;
@@ -181,7 +244,10 @@ async function correrCenario(def) {
       naoExecutado: conta('nao-executado'),
       telas: resultados.reduce((s, r) => s + r.telas.length, 0),
       pasta: path.relative(RAIZ, SAIDA),
-      cenarios: resultados.map((r) => ({ nome: r.nome, estado: r.estado, motivo: r.motivo })),
+      cenarios: resultados.map((r) => ({
+        nome: r.nome, estado: r.estado, motivo: r.motivo,
+        registosComCorpo: r.registosComCorpo != null ? r.registosComCorpo : null,
+      })),
     }, null, 2));
   } else {
     for (const r of resultados) {

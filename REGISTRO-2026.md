@@ -65347,3 +65347,43 @@ mostra-se certo por reserva, mas o campo não voltou. A reparação é um `PATCH
 `bastidores/breu/comercial` (pôr `valorCentavos: 6990`, `valor: "69,90"`), e não foi feita: é escrita
 em produção e pede autorização. (b) Fica por varrer se outra escola perdeu o preço pelo mesmo
 caminho — a sonda de 01/12 mediu cinco e só a `breu` estava afetada.
+
+## 01/12/2026 — A validação passa a guardar o payload: cadastrar uma aluna no estúdio, do gesto à resposta
+
+**O que motivou.** O teste da Fase 3 media a tela e colhia o que deu errado — exceção, erro de
+consola, HTTP ≥ 400. Não respondia à pergunta de quem valida um cadastro: *o que é que a tela
+enviou, e o que é que o servidor respondeu?* Sem o corpo do pedido e o corpo da resposta não há
+evidência de um gesto de escrita, só a fotografia de um formulário.
+
+**O que foi decidido.**
+
+- **O tráfego completo** (`lib-bancada.trafico` e um registo do lado do servidor): método, caminho,
+  corpo enviado, estado e corpo devolvido. O corpo vem do **servidor** e não do browser — o
+  `res.text()` do Chrome falha intermitentemente com «No resource with given identifier found», e
+  uma resposta vazia sem defeito nenhum é uma evidência que mente.
+- **O cenário pode interagir** (`interagir(page)`, `reiniciar()`), e a rota pode ser entregue ao
+  **motor em processo** (`bastidores.fetch`). O `POST /api/bastidores/matricula` do cenário passa
+  pela validação do CPF, pela unicidade do apelido e pela trava do piso — é o produto, não um stub.
+- **A página é a real**: `bastidores.fetch` renderiza `/bastidores/estudio` (≈ 380 KB) com um KV de
+  bolso, e é esse HTML que a bancada serve.
+- **Duas rotas stubadas, declaradas**: `/api/bastidores/perfil` e `/api/bastidores/verbete` vão ao
+  GitHub. A bancada não tem rede nem token, e pôr o validador a falar com o exterior é o que o
+  `AGENTS.md` proíbe. O stub é de ambiente, e está escrito no cenário.
+
+**Onde entrou.** `…/scripts/lib-bancada.js` — `trafico()` e o registo do servidor ·
+`…/scripts/telas.js` — interacção, telas inicial/final, `trafego.json` · `…/scripts/cenarios/
+estudio-aluna.js` — o cenário · `…/scripts/validar.js` — a secção «Telas» aponta o tráfego ·
+`SKILL.md` — o contrato do cenário e as três formas de rota · `experimentos/provar-as-telas.js` —
+**37 asserções** (era 31).
+
+**Com o quê.** Medido de ponta a ponta, duas larguras, sem rede: o gesto entra com a senha, abre a
+secção, preenche o apelido e o CPF sintético (`111.444.777-35`, dígitos válidos, de ninguém), avança,
+escolhe modalidade e professor, grava. O `trafego.json` guarda o payload
+(`{"aluna":"Aluno Teste","modalidade":"Balé clássico",…}`) e a resposta `201 {"ok":true,…}`, e a
+senha da direção sai como «oculto». As telas (inicial e final, 1440 e 390px) ficam ao lado.
+
+**O que ainda não está feito.** (a) A lista renderizada do estúdio continua a depender de estado que
+a fixture não semeia (elencos, curadorias): a persistência é provada pela **rota** `/alunas`, e não
+pelo DOM — falso negativo que fica dito em vez de escondido. (b) Os cenários de tela cobrem o
+financeiro e o cadastro de aluna; as outras escritas do estúdio (professor, turma, curadoria) entram
+quando houver entrega que as mexa.

@@ -73,43 +73,125 @@ function ativoDoCaminho(caminho) {
 /**
  * SOBE A BANCADA.
  *
- * `html` é a página servida em `/`. `rotas` são respostas de `/api/*`, por caminho, declaradas pelo
- * cenário: `{ '/api/x': { status: 200, corpo: {…} } }` ou `{ '/api/x': () => ({…}) }`. Um `/api/`
- * que o cenário não declarou responde **501** — e não 200 com `{}`, porque uma resposta vazia faz a
- * página parecer que funcionou e é a pior evidência possível.
+ * `html` é a página servida em `/`. `rotas` são as respostas de `/api/*`, por caminho:
+ *
+ *   · um objecto `{ status, corpo }` — resposta fixa;
+ *   · uma FUNÇÃO `({ metodo, caminho, corpo, cabecalhos }) => { status, corpo }` — pode ser `async`,
+ *     e recebe o corpo do pedido já lido. É por aqui que um cenário chama o MOTOR de verdade em
+ *     processo (`bastidores.fetch(new Request(…))`), sem rede e sem stub: o payload que a página
+ *     envia é o que o motor real recebe, e a resposta é a resposta real.
+ *
+ * Um `/api/` que o cenário não declarou responde **501** — e não 200 com `{}`, porque uma resposta
+ * vazia faz a página parecer que funcionou e é a pior evidência possível.
  *
  * Devolve `{ base, servidor, fechar }`. `fechar()` é obrigatório: um servidor que fica aberto
  * segura o processo e o validador nunca devolve o controlo.
  */
-function servir({ html, rotas } = {}) {
+function servir({ html, rotas, segredos } = {}) {
   const declaradas = rotas || {};
+  /* O REGISTO DO INTERCÂMBIO, LADO A LADO COM O SERVIDOR (01/12/2026).
+   *
+   * O `trafico` do browser funciona, mas o `res.text()` do Chrome falha de vez em quando com
+   * «No resource with given identifier found» — e o corpo aparece vazio sem haver defeito nenhum.
+   * Uma evidência que às vezes falta é pior do que não a ter: quem lê o relatório não sabe se o
+   * servidor respondeu vazio ou se a captura falhou.
+   *
+   * Aqui o corpo é o que o SERVIDOR escreveu, e o pedido é o que ele recebeu. É a fonte
+   * autoritativa, e não depende do protocolo de depuração do Chrome. Os segredos são trocados por
+   * «oculto» antes de o registo existir — a mesma regra do `trafico`. */
+  const registos = [];
+  const ocultar = (texto) => {
+    let t = String(texto == null ? '' : texto);
+    for (const seg of (Array.isArray(segredos) ? segredos : [])) {
+      if (seg && String(seg).length >= 4) t = t.split(String(seg)).join('«oculto»');
+    }
+    return t.length > 4000 ? t.slice(0, 4000) + '\n…(truncado)' : t;
+  };
   const srv = http.createServer((req, res) => {
-    const caminho = String(req.url || '/').split('?')[0];
+    const pedidoCompleto = String(req.url || '/');
+    const caminho = pedidoCompleto.split('?')[0];
     const cabecalho = (tipo) => ({ 'content-type': tipo, 'cache-control': 'no-store' });
 
-    if (declaradas[caminho] !== undefined) {
-      const r = typeof declaradas[caminho] === 'function' ? declaradas[caminho](req) : declaradas[caminho];
-      const status = (r && r.status) || 200;
-      const corpo = r && r.corpo !== undefined ? r.corpo : r;
-      res.writeHead(status, cabecalho('application/json; charset=utf-8'));
-      return res.end(typeof corpo === 'string' ? corpo : JSON.stringify(corpo));
-    }
-    if (caminho.startsWith('/api/')) {
-      res.writeHead(501, cabecalho('application/json; charset=utf-8'));
-      return res.end(JSON.stringify({
-        ok: false, erro: 'a bancada não declarou esta rota: ' + caminho,
-      }));
-    }
-    if (caminho === '/' || caminho === '/index.html') {
-      res.writeHead(200, cabecalho('text/html; charset=utf-8'));
-      return res.end(html || '<!doctype html><title>vazio</title>');
-    }
-    const alvo = ativoDoCaminho(caminho);
-    if (!alvo) { res.writeHead(404, cabecalho('text/plain; charset=utf-8')); return res.end('nao encontrado'); }
-    /* `no-store` NÃO É DETALHE: sem ele o Chrome guarda a folha por heurística e a segunda
-     * navegação mede o CSS da primeira — foi o que fez um controlo negativo passar numa prova. */
-    res.writeHead(200, cabecalho(TIPOS[path.extname(alvo)] || 'application/octet-stream'));
-    res.end(fs.readFileSync(alvo));
+    /** O corpo do pedido, como texto. Vazio se não houver. */
+    const lerCorpo = () => new Promise((ok) => {
+      let dados = '';
+      req.setEncoding('utf8');
+      req.on('data', (c) => { dados += c; });
+      req.on('end', () => ok(dados));
+      req.on('error', () => ok(dados));
+    });
+
+    (async () => {
+      /* A ROTA CORINGA (`'*'`) serve todo o `/api/` que o cenário não declarou — é o que permite
+       * «entrega tudo ao motor real» sem escrever vinte entradas. Só vale para `/api/`: um `*` que
+       * apanhasse o HTML ou os ativos esconderia a página em vez de a servir. */
+      const coringa = declaradas['*'];
+      if (declaradas[caminho] !== undefined || (coringa && caminho.startsWith('/api/'))) {
+        const corpo = await lerCorpo();
+        const declarada = declaradas[caminho] !== undefined ? declaradas[caminho] : coringa;
+        const r = typeof declarada === 'function'
+          ? await declarada({
+            metodo: req.method,
+            caminho,
+            /* A QUERY VAI JUNTO (01/12/2026): sem ela, `/api/bastidores/perfil?professor=x` chega
+             * ao motor sem o `professor` e responde 400 — a bancada mediria um pedido que a página
+             * nunca fez. O handler recebe os dois: o caminho, para casar, e a URL completa, para
+             * entregar ao motor. */
+            url: pedidoCompleto,
+            consulta: pedidoCompleto.indexOf('?') === -1 ? '' : pedidoCompleto.slice(pedidoCompleto.indexOf('?')),
+            corpo,
+            cabecalhos: req.headers,
+          })
+          : declarada;
+        const status = (r && r.status) || 200;
+        let saida = r && r.corpo !== undefined ? r.corpo : r;
+        const registo = {
+          metodo: req.method,
+          caminho,
+          url: pedidoCompleto,
+          pedido: { corpo: corpo ? ocultar(corpo) : null },
+          resposta: { status, corpo: null },
+        };
+        registos.push(registo);
+        /* UM `Response` DE VERDADE (01/12/2026). Um cenário pode entregar a rota ao MOTOR em
+         * processo e devolver o `Response` tal e qual — é o que faz o `estudio-aluna`, para o
+         * payload chegar ao código de produção. Sem esta linha, o `JSON.stringify(Response)` dá
+         * `{}`, a página recebe um corpo vazio e o login falha sem dizer porquê. */
+        if (saida && typeof saida.text === 'function' && typeof saida.status === 'number'
+          && typeof saida.headers === 'object') {
+          const tipo = (saida.headers.get && saida.headers.get('content-type')) || 'application/json; charset=utf-8';
+          const texto = await saida.text();
+          registo.resposta.status = saida.status || status;
+          registo.resposta.corpo = ocultar(texto);
+          res.writeHead(saida.status || status, cabecalho(tipo));
+          return res.end(texto);
+        }
+        const corpoResposta = typeof saida === 'string' ? saida : JSON.stringify(saida);
+        registo.resposta.corpo = ocultar(corpoResposta);
+        res.writeHead(status, cabecalho('application/json; charset=utf-8'));
+        return res.end(corpoResposta);
+      }
+      if (caminho.startsWith('/api/')) {
+        res.writeHead(501, cabecalho('application/json; charset=utf-8'));
+        return res.end(JSON.stringify({
+          ok: false, erro: 'a bancada não declarou esta rota: ' + caminho,
+        }));
+      }
+      if (caminho === '/' || caminho === '/index.html') {
+        res.writeHead(200, cabecalho('text/html; charset=utf-8'));
+        return res.end(html || '<!doctype html><title>vazio</title>');
+      }
+      const alvo = ativoDoCaminho(caminho);
+      if (!alvo) { res.writeHead(404, cabecalho('text/plain; charset=utf-8')); return res.end('nao encontrado'); }
+      /* `no-store` NÃO É DETALHE: sem ele o Chrome guarda a folha por heurística e a segunda
+       * navegação mede o CSS da primeira — foi o que fez um controlo negativo passar numa prova. */
+      res.writeHead(200, cabecalho(TIPOS[path.extname(alvo)] || 'application/octet-stream'));
+      return res.end(fs.readFileSync(alvo));
+    })().catch((erro) => {
+      if (res.headersSent) return;
+      res.writeHead(500, cabecalho('application/json; charset=utf-8'));
+      res.end(JSON.stringify({ ok: false, erro: 'a bancada falhou: ' + ((erro && erro.message) || erro) }));
+    });
   });
 
   return new Promise((pronto, falha) => {
@@ -118,6 +200,8 @@ function servir({ html, rotas } = {}) {
       pronto({
         base: 'http://127.0.0.1:' + srv.address().port,
         servidor: srv,
+        registos,
+        limparRegistos: () => { registos.length = 0; },
         fechar: () => new Promise((f) => srv.close(() => f())),
       });
     });
@@ -240,6 +324,93 @@ function recolher(page) {
   };
 }
 
+/**
+ * O TRÁFEGO COMPLETO — o que a página PEDIU e o que o servidor RESPONDEU *(01/12/2026)*.
+ *
+ * O `recolher` acima guarda só o que deu errado (HTTP ≥ 400). Isso responde a «quebrou?», e não a
+ * «o que é que foi enviado, e o que é que voltou?» — que é a pergunta de quem valida um cadastro:
+ * preciso de ver o payload que a tela montou, e a resposta que o motor deu, lado a lado.
+ *
+ * O QUE SE GUARDA, por pedido: método, caminho, tipo, cabeçalhos, corpo do pedido, e — quando há —
+ * o estado, os cabeçalhos e o corpo da resposta. `xhr`/`fetch` e o documento por omissão; imagens,
+ * fontes e folhas ficam de fora, porque enchem o log sem dizer nada.
+ *
+ * O QUE NUNCA SE GUARDA: o valor de `Authorization`, `Cookie`, `Set-Cookie` ou qualquer cabeçalho
+ * com «senha» no nome — saem como «oculto». E os corpos passam por uma lista de segredos que o
+ * cenário declara (`segredos: [senha]`), trocados por «oculto» antes de tocar no disco. Um payload
+ * com a senha da direção é o dado mais sensível que esta bancada pode produzir, e `.validacao/` é
+ * local mas não é um cofre.
+ *
+ * Devolve `{ registos, assentar, soltar, limpar }`. `assentar()` espera os corpos das respostas
+ * (que chegam depois do pedido) e tem de ser chamado antes de ler `registos`.
+ */
+function trafico(page, { limite = 4000, segredos = [], tipos } = {}) {
+  const relevantes = tipos || new Set(['xhr', 'fetch', 'document']);
+  const registos = [];
+  const porPedido = new Map();
+  const pendentes = [];
+
+  const limparTexto = (texto) => {
+    let s = String(texto == null ? '' : texto);
+    for (const segredo of segredos) {
+      if (segredo && String(segredo).length >= 4) s = s.split(String(segredo)).join('«oculto»');
+    }
+    return s.length > limite ? s.slice(0, limite) + '\n…(truncado em ' + limite + ' caracteres)' : s;
+  };
+  const limparCabecalhos = (entrada) => {
+    const saida = {};
+    for (const [k, v] of Object.entries(entrada || {})) {
+      saida[k] = /authorization|cookie|senha|token|secret/i.test(k) ? '«oculto»' : v;
+    }
+    return saida;
+  };
+  const caminhoDe = (url) => String(url).replace(/^https?:\/\/[^/]+/, '');
+
+  const aoPedido = (req) => {
+    if (!relevantes.has(req.resourceType())) return;
+    if (!req.url().startsWith('http://127.0.0.1') && !req.url().startsWith('http://localhost')) return;
+    const registo = {
+      metodo: req.method(),
+      caminho: caminhoDe(req.url()),
+      tipo: req.resourceType(),
+      pedido: { cabecalhos: limparCabecalhos(req.headers()), corpo: null },
+      resposta: null,
+    };
+    try {
+      const dados = req.postData();
+      if (dados !== undefined && dados !== null) registo.pedido.corpo = limparTexto(dados);
+    } catch (erro) { /* pedido sem corpo legível */ }
+    porPedido.set(req, registo);
+    registos.push(registo);
+  };
+
+  const aoResposta = (res) => {
+    const registo = porPedido.get(res.request());
+    if (!registo) return;
+    registo.resposta = {
+      status: res.status(),
+      cabecalhos: limparCabecalhos(res.headers()),
+      corpo: null,
+    };
+    pendentes.push(res.text()
+      .then((t) => { registo.resposta.corpo = limparTexto(t); })
+      .catch(() => { registo.resposta.corpo = null; }));
+  };
+
+  page.on('request', aoPedido);
+  page.on('response', aoResposta);
+  return {
+    registos,
+    /** Espera os corpos das respostas que ainda não chegaram. */
+    assentar: async () => { await Promise.all(pendentes); },
+    limpar() { registos.length = 0; porPedido.clear(); pendentes.length = 0; },
+    soltar() {
+      page.off('request', aoPedido);
+      page.off('response', aoResposta);
+    },
+  };
+}
+
 /** `1440` → o nome do ficheiro da tela. A largura é a primeira coisa que se procura na pasta. */
 function nomeDaTela(cenario, largura) {
   return String(cenario).replace(/[^a-z0-9-]+/gi, '-').toLowerCase()
@@ -254,5 +425,5 @@ async function capturar(page, destino, cenario, largura) {
   return caminho;
 }
 
-module.exports = { servir, abrir, recolher, capturar, nomeDaTela, ativoDoCaminho,
+module.exports = { servir, abrir, recolher, trafico, capturar, nomeDaTela, ativoDoCaminho,
   executavelDoChrome, carregarPuppeteer, RAIZ };

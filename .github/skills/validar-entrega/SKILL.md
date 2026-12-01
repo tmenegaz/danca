@@ -132,13 +132,49 @@ Um cenário é um módulo em `scripts/cenarios/<nome>.js`, com contrato pequeno:
 
 ```js
 module.exports = {
-  nome: 'financeiro',
-  descricao: 'O extrato de uma escola com dois contratos.',
-  larguras: [1440, 1024, 390],
-  montar() { return { html, rotas: {} }; },   // marcagem DO MOTOR, a cada corrida
-  async verificar(page) { return [{ rotulo: '…', ok: true, detalhe }]; },
+  nome: 'estudio-aluna',
+  descricao: 'Cadastra uma aluna: a página real, o motor real, o payload guardado.',
+  larguras: [1440, 390],
+  segredos: ['senha-da-direcao'],        // trocados por «oculto» antes de tocar no disco
+  async montar() { return { html, rotas }; },  // marcação DO MOTOR, a cada corrida
+  async reiniciar() { /* KV limpo entre larguras, se o cenário grava */ },
+  async interagir(page) { /* o gesto: preencher, clicar, submeter */ },
+  async verificar(page, { trafego }) { return [{ rotulo: '…', ok: true, detalhe }]; },
 };
 ```
+
+### As rotas de `/api/` — o motor de verdade, e não um stub
+
+`rotas` aceita três formas:
+
+| Forma | Para quê |
+|:--|:--|
+| `{ status, corpo }` | resposta fixa, quando o que se mede não é a rota |
+| `função ({ metodo, caminho, url, corpo, cabecalhos })` | chamar o **motor em processo** |
+| `'*'` | a coringa: todo o `/api/` que não foi declarado |
+
+A forma que interessa é a segunda. O `estudio-aluna` entrega as rotas a
+`bastidores.fetch(new Request(…))` — **o mesmo código que corre em produção**, sem rede e sem
+stub. É por isso que o `POST /api/bastidores/matricula` do cenário passa pela validação do CPF, pela
+unicidade do apelido e pela trava do piso: o payload que a tela montou chega ao produto.
+
+**Duas rotas ficam stubadas, e diz-se porquê:** `/api/bastidores/perfil` e `/api/bastidores/verbete`
+vão ao GitHub (`lerPerfil`, catálogo de termos). A bancada não tem rede nem token — e pôr o
+validador a falar com o exterior é o que o `AGENTS.md` proíbe. O stub é de **ambiente**, não de
+produto, e está marcado no ficheiro do cenário.
+
+### O que fica em disco
+
+| Ficheiro | O que é |
+|:--|:--|
+| `<cenário>-<largura>px.png` | a tela depois do gesto |
+| `<cenário>-inicial-<largura>px.png` | a tela antes do gesto |
+| `<cenário>/trafego.json` | por pedido: método, caminho, **corpo enviado** e **corpo devolvido** |
+| `telas.json` | o resumo de cada verificação, com a largura em que foi medida |
+
+O corpo vem do **servidor**, não do browser: o `res.text()` do Chrome falha às vezes («No resource
+with given identifier found») e deixaria uma resposta vazia sem haver defeito nenhum. Uma evidência
+que às vezes falta é pior do que não a ter.
 
 O resultado entra no relatório como **resultado de primeira classe**: uma tela reprovada não está
 na linha de base, portanto é **regressão** e fecha a porta; uma tela não medida é **lacuna**. Não
