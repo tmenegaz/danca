@@ -1,6 +1,6 @@
 ---
 name: instalar-ciclo
-description: Instalar um ciclo novo a partir do Markdown elicitado: cria .conf, PO, plano, aulas, captura e demais artefatos em professores/<professor>/ciclos/, sem inferir nada.
+description: 'Instalar um ciclo novo a partir do Markdown elicitado: cria .conf, PO, plano, aulas, captura e demais artefatos em professores/<professor>/ciclos/, sem inferir nada.'
 disable-model-invocation: true
 argument-hint: "Cole o Markdown da Elicitação e diga professor, ciclo e escola"
 ---
