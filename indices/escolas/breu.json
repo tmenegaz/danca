@@ -89,7 +89,8 @@
     "nome": "breu",
     "professor": "demi-plie",
     "professores": [
-      "demi-plie"
+      "demi-plie",
+      "prova-do-shard"
     ],
     "registros": [
       "anamnese:anamnese-20261123-1055",
@@ -188,9 +189,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "5419a9f"
+    "commit": "207e517"
   },
-  "gerado_em": "2026-11-27T10:03",
+  "gerado_em": "2026-12-01T13:50",
   "nao_indexado": [
     {
       "familia": "conteudo",

@@ -98,7 +98,8 @@
       "nome": "breu",
       "professor": "demi-plie",
       "professores": [
-        "demi-plie"
+        "demi-plie",
+        "prova-do-shard"
       ],
       "registros": [
         "anamnese:anamnese-20261123-1055",
@@ -346,8 +347,8 @@
         "valor": "perna-boa"
       },
       {
-        "contagem": 0,
-        "rotulo": "prova-do-shard",
+        "contagem": 1,
+        "rotulo": "Prova Do Shard",
         "valor": "prova-do-shard"
       },
       {
@@ -416,9 +417,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "5419a9f"
+    "commit": "207e517"
   },
-  "gerado_em": "2026-11-27T10:03",
+  "gerado_em": "2026-12-01T13:50",
   "nao_indexado": [
     {
       "familia": "conteudo",
@@ -641,9 +642,11 @@
     },
     {
       "ciclos": [],
-      "escolas": [],
+      "escolas": [
+        "breu"
+      ],
       "id": "professor:prova-do-shard",
-      "nome": null,
+      "nome": "Prova Do Shard",
       "pasta": true,
       "slug": "prova-do-shard"
     },
