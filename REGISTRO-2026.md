@@ -65257,3 +65257,51 @@ declarado** em `devDependencies`: resolve pelo `@marp-team/marp-cli` global, e �
 provas saem `NÃO FEITO` numa máquina sem ele — o `--ambiente` mede e diz isto. (c) A ligação ao
 `conferir.yml` não foi feita, de propósito: o portão do PR já corre `--mudou`, e um segundo portão
 sobre a mesma coisa seria mais lento e não mais seguro.
+
+## 01/12/2026 — A Fase 3 da validação: a tela medida no navegador, e a dependência que faltava declarar
+
+**O que motivou.** A skill `validar-entrega` media o núcleo, a marcação e o script sobre o DOM — e
+nada media o que **aparece**. A lacuna não é teórica: o `experimentos/README.md` regista o caso em
+que «a página abre e o painel diz *Vistas is not defined*», porque a lib deu **404** e o erro veio
+com a cara de outra coisa. Nenhuma prova de núcleo apanha isso.
+
+**O que foi decidido.**
+
+- **Uma bancada reutilizável** (`scripts/lib-bancada.js`): `http.createServer` em 127.0.0.1, porta
+  efémera, `/assets/*` servido de `tools/templates/` **com as renomeações do deploy** (`style.css`
+  ← `ciclo.css`, `favicon.svg` ← `marca/favicon.svg`), e as rotas `/api/*` declaradas pelo cenário.
+  Uma rota não declarada responde **501** — nunca 200 com `{}`, que faria a página parecer que
+  funcionou.
+- **A colheita tem três sacos**, e são as três coisas que uma página quebrada deixa: exceção
+  (`pageerror`), erro de consola e resposta HTTP ≥ 400.
+- **Um cenário é um módulo** com contrato pequeno (`nome`, `larguras`, `montar()`, `verificar()`), e
+  a marcação é montada **do motor a cada corrida** — nunca uma cópia em ficheiro, que envelhece em
+  silêncio.
+- **A tela entra como resultado de primeira classe** no relatório: reprovada é regressão (não está
+  na linha de base) e fecha a porta; não medida é lacuna. Não há uma segunda régua.
+- **`puppeteer-core` passa a `devDependencies`.** Era a causa real do `NÃO FEITO`: 61 provas usam
+  Puppeteer e o pacote só existia no `@marp-team/marp-cli` global. A `lib-bancada` resolve do
+  repositório primeiro, e só depois do global.
+
+**Onde entrou.** `…/scripts/lib-bancada.js` · `…/scripts/telas.js` · `…/scripts/cenarios/financeiro.js`
+· `…/scripts/validar.js` (a flag `--ui` e a secção «Telas») · `SKILL.md` · `references/evidencias.md`
+· `.gitignore` · `package.json` + `package-lock.json` · `experimentos/provar-as-telas.js`.
+
+**Com o quê.** `provar-as-telas.js` — **31 asserções**, com quatro mutações que caem: a rota não
+declarada a responder 200 (derruba 2), as duas guardas de caminho fora (derruba 2), o cenário sem a
+verificação do contrato encerrado (derruba 1), e o `CHROME_PATH` autoritativo. Medido no fim:
+`validar.js --mudou … --ui` → **APROVADO**, com a tela do financeiro aprovada e três PNG em disco
+(1440, 1024, 390px).
+
+**Dois defeitos meus, encontrados ao medir.** (1) A bancada devolvia 404 às fontes que a própria
+folha referencia, e reprovou uma página correta — a correção foi servir `/assets/*` inteiro. (2) O
+seletor do grupo histórico apanhava a última **linha** da tabela (o `<tr>` também leva
+`data-relacao`), e `nextElementSibling` dela é `null`: um seletor que não distingue o título da
+linha mede a coisa errada.
+
+**O que ainda não está feito.** (a) **53 provas versionadas** ainda procuram o `puppeteer-core` só
+no `marp-cli` global (`grep -l "npm root -g"`): passam onde o marp está instalado e saem `NÃO FEITO`
+onde não está. A correção é mecânica (tentar o do repositório primeiro, como a `lib-bancada` faz),
+mas 53 ficheiros com variantes de escrita não se reescrevem às cegas — fica declarado. (b) Os
+cenários de tela cobrem o financeiro; as outras páginas do painel entram quando houver uma entrega
+que as mexa. (c) A verificação ao vivo na `breu` continua pendente do deploy.

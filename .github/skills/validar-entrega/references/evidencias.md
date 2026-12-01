@@ -18,7 +18,11 @@ que se validou. Sem isso, dois relatórios da mesma tarde não se distinguem.
 ├── ambiente.json         o retrato do ambiente, legível por máquina
 ├── provas/               a saída COMPLETA das provas que não passaram
 │   └── provar-abas.log
-└── (fase 3) telas/       screenshots e o log do console do navegador
+└── telas/                screenshots por cenário e largura + `telas.json`
+    └── financeiro/
+        ├── financeiro-1440px.png
+        ├── financeiro-1024px.png
+        └── financeiro-0390px.png
 ```
 
 ## O que se guarda
@@ -29,6 +33,7 @@ que se validou. Sem isso, dois relatórios da mesma tarde não se distinguem.
 | O ambiente medido (versões, presença de ferramentas, estado da árvore) | «passou na minha máquina» deixa de ser desculpa |
 | O commit exato | um relatório sem commit é um relatório sobre nada |
 | O escopo (os caminhos que dispararam a seleção) | o recorte é parte do resultado |
+| As telas, uma por cenário e por largura, e o `telas.json` | um defeito a 390px não é o mesmo defeito a 1440px, e o ficheiro diz em que largura foi medido |
 
 ## O que NUNCA se guarda
 
@@ -36,8 +41,10 @@ que se validou. Sem isso, dois relatórios da mesma tarde não se distinguem.
   ambiente. O `pre-push` já confere o que é versionado; esta regra vale para o que fica **em disco**
   e para o que for colado no relatório.
 - **Dado pessoal ou comercial em claro.** Um screenshot do painel mostra nome de escola, CNPJ,
-  contato e valores. Por isso `.validacao/` **não é versionada** — e, quando a Fase 3 existir, o
-  screenshot de um ecrã com dado de escola é local, nunca anexado a um issue ou a um PR.
+  contato e valores. Por isso `.validacao/` **não é versionada** — e o ecrã de uma escola com dado
+  comercial é local, nunca anexado a um issue ou a um PR. Os cenários de tela usam a **marcação do
+  motor com dados de fixture**, que é o que os torna reproduzíveis; um cenário contra a escola real
+  seria uma medição que ninguém consegue repetir e um screenshot que não se pode partilhar.
 - **Acompanhamentos** de alunas, cifrados ou não.
 - **Tokens e custo** que o ambiente não expõe: registra-se **«não medido»**, e não uma estimativa
   apresentada como número.

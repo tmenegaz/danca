@@ -92,6 +92,10 @@ const TUDO = presente('tudo');
  * sempre verdadeira quando a opção não vem — e desligava as conferências em silêncio, que é o pior
  * dos defeitos num validador: o relatório dizia «nenhuma executada» e ninguém notava. */
 const SEM_ESTATICAS = presente('sem-estaticas');
+/* A INTERFACE É SOB PEDIDO, e não por omissão. Ela custa um navegador (2 a 6 s por cenário) e
+ * exige Chrome; um validador que a corre sempre fica caro em cada commit pequeno. E o `AGENTS.md`
+ * já fixa a doutrina: mede-se na bancada, e ao ar vai-se uma vez no fim. */
+const COM_INTERFACE = presente('ui');
 const JSON_SAIDA = presente('json');
 const OBJETIVO = valor('objetivo', null);
 const DESDE = valor('desde', null);
@@ -483,6 +487,26 @@ function relatorio({ commit, escopo, ambienteItens, estaticas, resultados, base,
   }
   l.push('');
 
+  /* AS TELAS — a secção que traz os screenshot para o relatório, por CAMINHO e não embutidos. */
+  const telas = resultados.filter((r) => String(r.prova).startsWith('tela:'));
+  if (telas.length) {
+    l.push('## Telas');
+    l.push('');
+    l.push('Medidas num navegador local, na bancada (`scripts/lib-bancada.js`); as imagens estão em `'
+      + path.relative(RAIZ, path.join(pasta, 'telas')) + '/`.');
+    l.push('');
+    l.push('| Cenário | Estado | Motivo |');
+    l.push(':--|:--|:--');
+    for (const t of telas) {
+      l.push('| ' + t.prova.replace(/^tela:/, '') + ' | `' + t.estado.estado + '` | '
+        + String(t.estado.motivo || '').replace(/\|/g, '\\|') + ' |');
+    }
+    l.push('');
+    l.push('O detalhe de cada verificação, com a largura em que foi medida, está em `'
+      + path.relative(RAIZ, path.join(pasta, 'telas', 'telas.json')) + '`.');
+    l.push('');
+  }
+
   l.push('## O que não foi medido');
   l.push('');
   const lacunas = [];
@@ -606,6 +630,51 @@ async function principal() {
    * `<repo>/tmp/x` — sem erro, no sítio errado. Um destino silenciosamente deslocado é a mesma
    * família do pagamento que cai em fevereiro. */
   const pasta = path.resolve(RAIZ, valor('saida', path.join('.validacao', carimbo(commit))));
+
+  /* AS TELAS ENTRAM COMO RESULTADOS DE PRIMEIRA CLASSE (01/12/2026). Não são uma secção à parte
+   * com o seu próprio veredicto: viram entradas na mesma lista, com o mesmo classificador de
+   * severidade — uma tela reprovada não está na linha de base, portanto é **regressão** e fecha a
+   * porta; uma tela não medida é **lacuna**, e o veredicto passa a «APROVADO COM LACUNAS». Uma
+   * segunda régua para a interface divergiria da primeira. */
+  if (COM_INTERFACE) {
+    const telasJson = path.join(pasta, 'telas');
+    let saida = '';
+    try {
+      saida = execFileSync(process.execPath, [path.join(__dirname, 'telas.js'),
+        '--json', '--saida', telasJson], {
+        cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 8 * 1024 * 1024,
+        timeout: 300 * 1000,
+      });
+    } catch (erro) {
+      /* O `telas.js` sai 1 quando uma tela reprova e 2 quando não mediu — e é isso que se quer.
+       * O JSON vem no stdout de qualquer forma; o `catch` só evita que o exit code do filho mate
+       * este processo antes de o relatório ser escrito. */
+      saida = String((erro && erro.stdout) || '');
+    }
+    let resumo = null;
+    try { resumo = JSON.parse(saida); } catch (erro) { resumo = null; }
+    if (!resumo) {
+      resultados.push({
+        prova: 'tela:(cenários)', nome: '(telas)', ok: false, tecto: false, ms: 0,
+        saida: saida || 'o `telas.js` não devolveu JSON',
+        estado: { estado: 'inconclusivo', motivo: 'os cenários de tela não devolveram resultado' },
+      });
+    } else {
+      for (const c of resumo.cenarios || []) {
+        const estado = c.estado === 'aprovado' ? 'aprovado'
+          : (c.estado === 'nao-executado' ? 'nao-executado' : 'reprovado');
+        resultados.push({
+          prova: 'tela:' + c.nome,
+          nome: 'tela:' + c.nome,
+          ok: estado === 'aprovado',
+          tecto: false,
+          ms: 0,
+          saida: c.motivo || '',
+          estado: { estado, motivo: c.motivo || null },
+        });
+      }
+    }
+  }
 
   /* A SAÍDA COMPLETA DE CADA PROVA QUE NÃO PASSOU — é o que permite reproduzir sem correr de novo. */
   for (const r of resultados.filter((x) => x.estado.estado !== 'aprovado')) {

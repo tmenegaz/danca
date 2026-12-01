@@ -2160,3 +2160,9 @@ experimentos/modelo-formulario/*
 # produto quebrou». Esta prova mede que o classificador não confunde «falhou» com «não mediu» nem
 # com «não terminou», e que a evidência não entra no Git.
 !experimentos/provar-os-quatro-estados.js
+
+# AS TELAS DA BANCADA (01/12/2026, Fase 3). A bancada serve a marcação DO MOTOR com dados de
+# fixture, mede a geometria e grava a tela — e é isso que prova que a entrega do financeiro
+# separa os dois contratos e não estoura a largura a 390px. A prova guarda o contrato da bancada
+# (o que se serve, o que se recusa, o que se colhe); as imagens ficam em `.validacao/`, locais.
+!experimentos/provar-as-telas.js

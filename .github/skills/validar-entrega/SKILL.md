@@ -88,6 +88,7 @@ validar: relatório em .validacao/2026-12-01T1146-bd39cbe9/relatorio.md
 | `--objetivo="…"` / `--criterio="…"` | texto que entra no relatório, marcado como **declarado** |
 | `--saida=<dir>` | destino da evidência (`.validacao/<carimbo>` por omissão) |
 | `--sem-estaticas` | salta as conferências estáticas |
+| `--ui` | corre os cenários de tela no navegador e junta-os ao relatório |
 | `--json` | resumo legível por máquina no stdout |
 
 ## O que os veredictos querem dizer
@@ -116,21 +117,54 @@ para não se confundir com sucesso em script nenhum.
   contato e valores: por isso `.validacao/` não é versionada. Ver
   [`./references/evidencias.md`](./references/evidencias.md).
 
-## O que ainda não existe — e o que se faz no lugar
+## A interface, quando a entrega é visual
 
-A **Fase 3** (cenários de interface no navegador, com screenshot e captura de `pageerror` e
-respostas ≥ 400) não está implementada. Enquanto não estiver:
+Os cenários de tela medem o que **aparece** — a folha aplicada, a coluna que não cabe, o `404` que
+deixa o script sem a função que ele chama. Corre-se com `--ui` (custa um navegador, 2–6 s por
+cenário; é por isso que não é o modo por omissão):
 
-- a UI mede-se pela bancada que as provas já usam — `http.createServer` em `127.0.0.1` + Puppeteer,
-  com o CSS de `tools/templates/` e `/api/*` **stubado**. É o padrão de `provar-acoes-da-linha` e
-  de mais 60 provas, e está escrito no `AGENTS.md`;
-- **ao ar, uma carga por escola, no fim.** Recarregar páginas para conferir largura já esgotou a
-  cota diária do KV (18/10/2026) e derrubou os endpoints de estado.
+```bash
+node .github/skills/validar-entrega/scripts/validar.js --mudou motor/servidor/painel-html.js --ui
+node .github/skills/validar-entrega/scripts/telas.js --cenario=financeiro --saida=/tmp/telas
+```
 
-A stack de navegador é **Puppeteer**, decidida a 01/12/2026: o repositório já o usa em 61 provas, e
-um segundo Chromium (Playwright) seria a infraestrutura duplicada que o pedido proíbe. O que falta
-é **declarar** o `puppeteer-core` em `devDependencies` — hoje ele resolve pelo `@marp-team/marp-cli`
-global, e é por isso que duas provas saem `NÃO FEITO` numa máquina sem o marp.
+Um cenário é um módulo em `scripts/cenarios/<nome>.js`, com contrato pequeno:
+
+```js
+module.exports = {
+  nome: 'financeiro',
+  descricao: 'O extrato de uma escola com dois contratos.',
+  larguras: [1440, 1024, 390],
+  montar() { return { html, rotas: {} }; },   // marcagem DO MOTOR, a cada corrida
+  async verificar(page) { return [{ rotulo: '…', ok: true, detalhe }]; },
+};
+```
+
+O resultado entra no relatório como **resultado de primeira classe**: uma tela reprovada não está
+na linha de base, portanto é **regressão** e fecha a porta; uma tela não medida é **lacuna**. Não
+há uma segunda régua para a interface — seria uma segunda resposta à mesma pergunta.
+
+**Sem Chrome é «não executado».** `lib-bancada.js` lança um erro marcado com `naoExecutado`, e o
+runner traduz para o quarto estado. Nunca «aprovado», nunca «reprovado».
+
+## A bancada — e por que ela não vai ao ar
+
+`scripts/lib-bancada.js` serve a página em `127.0.0.1`, porta efémera, com `/assets/*` vindo de
+`tools/templates/` (incluindo as **renomeações do deploy**: `style.css` ← `ciclo.css`,
+`favicon.svg` ← `marca/favicon.svg`) e as rotas `/api/*` que o cenário declara. Uma rota não
+declarada responde **501**, não 200 com `{}` — uma resposta vazia faz a página parecer que funcionou.
+
+**Não se usa o `wrangler dev` para isto.** Ele precisa de `.dev.vars` (que não está no repositório)
+e sobe um Worker com KV, GitHub e Cloudflare — três serviços para medir a largura de uma coluna.
+Depois do episódio de 18/10/2026, quando a cota diária do KV acabou e os endpoints de estado
+passaram a responder 500 («sem apelido» em todas as fichas), o `AGENTS.md` fixou a regra: **mede-se
+na bancada local, e ao ar vai-se uma vez por escola, no fim.**
+
+A stack é **Puppeteer** (01/12/2026), e `puppeteer-core` está declarado em `devDependencies`. Não é
+Playwright por uma razão medida: 61 provas já usam Puppeteer, e um segundo Chromium seria a
+infraestrutura duplicada que este projeto proíbe. `lib-bancada.js` resolve o pacote **do
+repositório primeiro** e só depois o do `@marp-team/marp-cli` global — a ordem inversa é o que
+fazia duas provas saírem `NÃO FEITO` numa máquina sem o marp.
 
 ## Critério de conclusão
 
