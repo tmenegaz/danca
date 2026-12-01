@@ -2405,6 +2405,21 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
 
   const cartaoDaConta = (c) => {
     const meses = Array.isArray(c.meses) ? c.meses : [];
+    /* OS CONTRATOS DESENHAM-SE EM GRUPOS (01/12/2026) — «preciso que seja classificado em contrato
+     * 1, contrato 2, enfim, o contrato vigente da escola». O núcleo devolve a lista pronta
+     * (`relacoes`), do contrato em vigor para trás; esta página só a percorre.
+     *
+     * A SEMÂNTICA DA TABELA MUDA COM O GRUPO, e é isso que a torna legível: a relação em vigor é a
+     * única que se cobra — tem situação, mora, botão e cobrança Pix; as encerradas são HISTÓRIA —
+     * o que foi pago, quando e quanto, sem acção nenhuma. Misturar as duas numa tabela só foi o
+     * defeito que escondeu dois meses de dívida da `breu` (ver `mensalidades.situacaoDaEscola`).
+     *
+     * Sem `relacoes` (um objecto antigo ou uma escola sem contrato), cai-se na tabela de sempre. */
+    const relacoes = Array.isArray(c.relacoes) && c.relacoes.length
+      ? c.relacoes
+      : [{ id: 'vigente', rotulo: null, emVigor: true, meses }];
+    const emVigor = relacoes.find((r) => r.emVigor) || null;
+    const encerradas = relacoes.filter((r) => !r.emVigor);
     /* A ESCOLA ESTÁ HABILITADA? (16/11/2026). «Você vai colocar aqui mais uma coluna que é para
      * saber se a escola está habilitada ou não. Ela tem uma relação direta com as escolas vivas: se
      * eu desabilitar lá, aqui no financeiro tem que mostrar que está desabilitado.»
@@ -2634,7 +2649,8 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
       return '<td>' + selo + entrou + mora + doExcedente + campo + botao + '</td>';
     };
 
-    const linhas = meses.map((m) => '<tr data-mes="' + esc(m.mes) + '">' +
+    const mesesDaVez = emVigor ? (Array.isArray(emVigor.meses) ? emVigor.meses : []) : meses;
+    const linhas = mesesDaVez.map((m) => '<tr data-mes="' + esc(m.mes) + '">' +
       '<td><strong>' + esc(m.nome || m.mes) + '</strong></td>' +
       '<td>' + seloDaEscola + '</td>' +
       '<td>' + esc(m.vencimento || '—') + '</td>' +
@@ -2645,8 +2661,39 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
       celulaDaCobranca(m) +
       '</tr>').join('');
 
-    const corpoDaTabela = linhas
-      ? '<div class="rolagem-caixa"><table><thead><tr><th>Mês</th>' +
+    /* AS RELAÇÕES ENCERRADAS — HISTÓRIA, E NÃO COBRANÇA (01/12/2026). Elas ficam DEPOIS da tabela
+     * em vigor: o mês que se procura é o de cima, e a ordem de leitura de um extrato é do presente
+     * para o passado. As colunas são outras de propósito — uma relação encerrada não tem vencimento
+     * a cumprir nem mora a calcular, tem a data em que o dinheiro entrou. */
+    const tabelaDaEncerrada = (r) => {
+      const linhasDaRelacao = (Array.isArray(r.meses) ? r.meses : []).map((m) =>
+        '<tr data-mes="' + esc(m.mes) + '" data-relacao="' + esc(r.id || '') + '">' +
+        '<td><strong>' + esc(m.nome || m.mes) + '</strong></td>' +
+        '<td>' + esc(m.emTexto || '—') + '</td>' +
+        '<td>' + (m.valorPagoCentavos != null ? 'R$ ' + emReais(m.valorPagoCentavos) : '—') + '</td>' +
+        '<td>' + (m.status === 'pago'
+          ? '<span class="selo ok">pago</span>'
+          : '<span class="selo falha">parcial — falta R$ ' + emReais(m.faltaCentavos) + '</span>') +
+        '</td></tr>').join('');
+      if (!linhasDaRelacao) return '';
+      return '<p class="sub" data-relacao="' + esc(r.id || '') + '"><strong>'
+        + esc(r.rotulo || 'Contrato anterior') + '</strong> — histórico: esta relação foi '
+        + 'encerrada, e o que fica é o que foi pago.</p>' +
+        '<div class="rolagem-caixa"><table><thead><tr><th>Mês</th><th>Pago em</th>' +
+        '<th>Valor pago</th><th>Situação</th></tr></thead><tbody>' +
+        linhasDaRelacao + '</tbody></table></div>';
+    };
+    const corpoDasEncerradas = encerradas.map(tabelaDaEncerrada).join('');
+
+    /* O TÍTULO DO GRUPO EM VIGOR (01/12/2026) — «o contrato vigente da escola» é o que ela pediu
+     * para ler. Numa escola com uma relação só, o título continua a ser a resposta a «qual é o
+     * contrato?», e não ruído: é ele que diz que o que está abaixo é o que se cobra. */
+    const tituloDaVez = emVigor && emVigor.rotulo
+      ? '<p class="sub" data-relacao="' + esc(emVigor.id || '') + '"><strong>'
+        + esc(emVigor.rotulo) + '</strong> — é desta relação que se cobra hoje.</p>'
+      : '';
+    const corpoDaTabela = (linhas
+      ? tituloDaVez + '<div class="rolagem-caixa"><table><thead><tr><th>Mês</th>' +
         /* A COLUNA CHAMAVA-SE «ESCOLA» E NÃO MOSTRAVA ESCOLA NENHUMA (26/11/2026). Ela guarda o
          * `estadoComercial` — «habilitada», «desabilitada», «a aguardar» —, e um cabeçalho que
          * promete o nome e entrega o estado é o que faz uma linha deixar de dizer de quem é: quem
@@ -2665,7 +2712,8 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
       : (expurgada
         ? ''
         : '<p class="aviso">Ainda não há mensalidade a cobrar desta escola — a contagem começa ' +
-          'quando ela é criada. Uma lista vazia quer dizer isso, e não que a leitura falhou.</p>');
+          'quando ela é criada. Uma lista vazia quer dizer isso, e não que a leitura falhou.</p>'))
+      + corpoDasEncerradas;
 
     /* O QUE SAIU DAQUI A 17/11/2026 (17/11/2026): a frase «+3 professor(es) (R$ 50,00) e +30
      * aluna(s) (R$ 50,00)», o piso, o teto e o «gente». Ela foi directa: «Ah, entendi. Então quer

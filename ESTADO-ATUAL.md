@@ -4,7 +4,21 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 27/11/2026 — **o expurgo parcial: a escola que sai devendo leva o contrato,
+> **Última fotografia:** 01/12/2026 — **o contrato 1, o contrato 2 e o contrato em vigor: a dívida
+> da `breu` deixou de estar escondida atrás do dinheiro do contrato anterior.** O livro é indexado
+> por escola e mês, e o mês não diz de que contrato é: a `breu` pagou `2026-11` a `2027-05` na
+> encarnação anterior, voltou a 27/11 com um contrato novo, e o extrato de **quem cobra** mostrava
+> os dois meses do contrato novo como pagos com o dinheiro do antigo — a inadimplência invisível no
+> único ecrã onde se concilia. O recorte por relação existia só no extrato da escola desde 27/11.
+> Agora vale nos dois: `situacaoDaEscola` calcula a linha do tempo, a situação e a dívida **só** com
+> os registos da relação em vigor, e o livro passa a dizer a que contrato um pagamento pertence
+> (`relacao`, gravada por `registarPagamento`) — pagar novembro do contrato novo já não reescreve o
+> novembro do antigo. A história fica, classificada: `relacoes` devolve `Contrato 2 · em vigor` e
+> `Contrato 1 · encerrado`, com os meses pagos e as datas; a página desenha um grupo por contrato, e
+> só o em vigor tem «Marcar pago». `provar-os-contratos.js` (32 asserções) mede o núcleo, a escrita,
+> a rota e a página. **DECLARADO:** a fronteira entre duas relações antigas é a descontinuidade dos
+> meses, porque o livro nunca guardou o número do contrato.
+> Antes disso, a 27/11/2026: **o expurgo parcial: a escola que sai devendo leva o contrato,
 > e só o contrato.** O expurgo apagava o registo comercial por prefixo, e sem ele a rota de pagamento
 > respondia **400 «escola desconhecida»** — a dívida ficava impossível de registar **e** a recriação
 > travada por ela. Agora, com dívida, liberta-se o espaço e preserva-se o contrato; sem dívida, o

@@ -175,12 +175,27 @@ function kvCom(dados) {
       .map((mes) => daEncarnacaoAnterior(mes, '2026-11-23T10:30:00Z'));
     const agora = '2026-11-27T22:29:00Z';
 
-    /* O CONTROLE — o dela, em danca.padd.com.br. A regra de 23/11 continua inteira. */
+    /* O CONTROLE — o dela, em danca.padd.com.br. A receita que existiu continua à vista, mas em
+     * GRUPOS: a relação em vigor de um lado, as encerradas do outro (01/12/2026). O defeito que
+     * esta forma fecha: os sete meses pagos pela encarnação anterior respondiam pelos MESMOS
+     * `2026-11` e `2026-12` do contrato novo, e o extrato de quem cobra dizia «pago» de uma dívida
+     * que ninguém tinha pago. */
     const controle = mensalidades.situacaoDaEscola({ escola: 'breu', contrato, livro, agora });
-    conferir('o extrato de CONTROLE mantém os SETE meses — a receita que existiu não se apaga',
-      controle.meses.length === 7, controle.meses.map((m) => m.mes));
+    conferir('o extrato de CONTROLE mantém os SETE meses da relação encerrada — a receita que existiu não se apaga',
+      (controle.relacoes.find((r) => !r.emVigor) || { meses: [] }).meses.length === 7,
+      controle.relacoes.map((r) => [r.rotulo, r.meses.length]));
     conferir('…e todos eles pagos, porque foram pagos de verdade',
-      controle.meses.every((m) => m.status === 'pago'), controle.meses.map((m) => m.status));
+      controle.relacoes.find((r) => !r.emVigor).meses.every((m) => m.status === 'pago'),
+      controle.relacoes.find((r) => !r.emVigor).meses.map((m) => m.status));
+    conferir('…e a relação EM VIGOR tem o mês dela, EM ABERTO — o pagamento antigo não o quita',
+      controle.meses.length === 1 && controle.meses[0].mes === '2026-11'
+        && controle.meses[0].status === 'aberto',
+      controle.meses.map((m) => [m.mes, m.status]));
+    conferir('…e as relações vêm classificadas, do contrato em vigor para trás',
+      controle.relacoes.length === 2
+        && /em vigor/.test(controle.relacoes[0].rotulo)
+        && /Contrato 1/.test(controle.relacoes[1].rotulo),
+      controle.relacoes.map((r) => r.rotulo));
 
     /* A ESCOLA — o `/bastidores/estudio`. A relação anterior não é dela. */
     const daEscola = mensalidades.situacaoDaEscola({
@@ -220,14 +235,16 @@ function kvCom(dados) {
       'financeiro/mensalidades': JSON.stringify({ lista: livro, atualizadoEm: 'x' }),
     });
     const dados = await bastidores.dadosDaEscolaParaAProducao({}, kv, 'breu');
-    /* A asserção NÃO conta os meses: o caminho real usa o relógio de agora, e uma prova que
-     * contasse passaria hoje e reprovaria em dezembro, sem nada ter mudado. O que se mede é o que
-     * importa — nenhum mês da relação anterior aparece, e o mês da adesão continua lá. */
-    const mesesDaEscola = dados.ok && dados.situacao
-      ? dados.situacao.meses.map((m) => m.mes) : [];
-    conferir('e a função que serve a ESCOLA aplica o recorte — nenhum mês da relação anterior',
-      dados.ok && mesesDaEscola.indexOf('2026-11') !== -1
-        && !mesesDaEscola.some((m) => m > '2026-11'), mesesDaEscola);
+    /* A asserção NÃO conta os meses nem compara com uma data: o caminho real usa o relógio de
+     * agora, e uma prova que contasse passaria hoje e reprovaria em dezembro, sem nada ter mudado
+     * (foi o que aconteceu — a versão anterior exigia «nenhum mês depois de 2026-11» e passou a
+     * falhar a 01/12/2026, com o recorte a funcionar). O que se mede é o que importa: nenhum mês
+     * da relação anterior aparece PAGO, e o mês da adesão continua lá, em aberto. */
+    const mesesDaEscola = dados.ok && dados.situacao ? dados.situacao.meses : [];
+    conferir('e a função que serve a ESCOLA aplica o recorte — nenhum pagamento da relação anterior',
+      dados.ok && mesesDaEscola.some((m) => m.mes === '2026-11')
+        && mesesDaEscola.every((m) => m.status !== 'pago' && !m.valorPagoCentavos),
+      mesesDaEscola.map((m) => [m.mes, m.status, m.valorPagoCentavos]));
   }
 
   console.log('\nC3. A dívida — o que impede a escola de recomeçar (27/11/2026)');

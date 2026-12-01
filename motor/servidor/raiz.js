@@ -5809,6 +5809,11 @@ async function fetch(request, env) {
     const feito = await mensalidades.registarPagamento(env && env.PADD_KV, {
       escola: slug,
       mes: corpo.mes,
+      /* A QUE CONTRATO PERTENCE ESTE PAGAMENTO (01/12/2026). A identidade é o início do contrato em
+       * vigor — o mesmo `criadoEm` que `situacaoDaEscola` usa para separar as relações. Sem ela, a
+       * escola recriada pagava novembro do contrato novo escrevendo por cima do novembro do
+       * contrato antigo, e a data em que este foi pago desaparecia. */
+      relacao: contrato.criadoEm || contrato.habilitadaEm || null,
       /* A FATURA é a do mês, e não o plano em vigor: um upgrade feito ontem não reescreve o que foi
        * cobrado no mês passado. `devidoDoMes` já devolveu a fatura daquele mês. */
       valorCentavos: devido.faturaCentavos,

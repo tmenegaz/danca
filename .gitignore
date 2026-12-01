@@ -2136,3 +2136,9 @@ experimentos/modelo-formulario/*
 # lá. Uma prova que não corre não falha, e o defeito que ela guarda é um beco sem saída silencioso
 # (a escola expurgada devendo, sem caminho de pagar e sem caminho de voltar).
 !experimentos/provar-o-expurgo-parcial.js
+
+# OS CONTRATOS DO FINANCEIRO (01/12/2026). Uma escola recriada tem duas relações no mesmo slug, e o
+# livro é indexado por escola e mês: o pagamento da encarnação anterior quitava o mês do contrato
+# novo, e a dívida desaparecia do ecrã de quem cobra. A prova mede os quatro lados (núcleo, escrita,
+# rota e página) — e o REGISTRO-2026.md cita-a pelo nome, que é o que a mantém versionada.
+!experimentos/provar-os-contratos.js

@@ -177,9 +177,17 @@ async function lerLivro(kv) {
  * A opção é do CHAMADOR, e não o comportamento por omissão: a função continua a ser a primitiva que
  * grava o que lhe pedem, e é a rota do botão que diz «este gesto não reescreve o passado». Uma
  * primitiva que se recusasse a gravar por conta própria esconderia a regra de quem a lê.
+ *
+ * `relacao` (01/12/2026) é a identidade do contrato a que este pagamento pertence — o instante em
+ * que ele começou. Sem ela, o livro tinha UMA linha por escola e mês, e a escola recriada pagava
+ * novembro do contrato novo escrevendo por cima do novembro do contrato antigo: o histórico
+ * passava a dizer que o dinheiro de hoje era de ontem, e o mês antigo perdia a data em que foi
+ * pago. Com ela, o registo é casado e gravado dentro da sua relação; um registo antigo (sem o
+ * campo) pertence à relação que já existia quando foi gravado, e a comparação com o início faz
+ * essa conta. Ver `situacaoDaEscola`, que usa a mesma discriminação para desenhar os dois lados.
  */
 async function registarPagamento(kv, { escola, mes, valorCentavos, recebidoCentavos,
-  devidoCentavos, plano, planoNome, quando, por, manterSeJaPago } = {}) {
+  devidoCentavos, plano, planoNome, quando, por, manterSeJaPago, relacao } = {}) {
   if (!kv || typeof kv.put !== 'function') return { ok: false, erro: 'sem KV nesta ligação' };
   const slug = String(escola || '').trim();
   if (!slug) return { ok: false, erro: 'informe a escola' };
@@ -218,7 +226,20 @@ async function registarPagamento(kv, { escola, mes, valorCentavos, recebidoCenta
     };
   }
   const lista = await lerLivro(kv);
-  const anterior = lista.find((l) => l && l.escola === slug && l.mes === String(mes)) || null;
+  /* A RELAÇÃO DE UM REGISTO DO LIVRO — a mesma regra de `situacaoDaEscola`, aqui em função do
+   * inicio da relação pedida: um registo que a declara pertence-lhe se a declaração for a mesma, e
+   * um registo antigo (sem o campo) pertence-lhe se foi gravado depois de ela começar. Sem
+   * `relacao`, a função fica com o comportamento de sempre — um mês, um registo. */
+  const daRelacao = (registo) => {
+    if (!registo || registo.escola !== slug || registo.mes !== String(mes)) return false;
+    if (!relacao) return true;
+    if (registo.relacao) return String(registo.relacao) === String(relacao);
+    const marco = Date.parse(relacao);
+    const quandoDoRegisto = registo.em ? Date.parse(registo.em) : NaN;
+    if (Number.isFinite(quandoDoRegisto) && Number.isFinite(marco)) return quandoDoRegisto >= marco;
+    return String(registo.mes) >= competencia(relacao);
+  };
+  const anterior = lista.find(daRelacao) || null;
   if (manterSeJaPago && anterior && (anterior.status || 'pago') === 'pago') {
     return { ok: true, jaPago: true, pagamento: anterior };
   }
@@ -246,6 +267,9 @@ async function registarPagamento(kv, { escola, mes, valorCentavos, recebidoCenta
   const registo = {
     escola: slug,
     mes: String(mes),
+    /* A RELAÇÃO ENTRA NO REGISTO (01/12/2026): sem ela, um mês do contrato novo e um mês do
+     * contrato antigo são a mesma linha, e o segundo pagamento reescreveria o primeiro. */
+    relacao: relacao ? String(relacao) : (anterior && anterior.relacao) || null,
     status: quitado ? 'pago' : 'parcial',
     valorCentavos: fatura || (anterior && Number(anterior.valorCentavos)) || 0,
     recebidoCentavos: total,
@@ -257,10 +281,12 @@ async function registarPagamento(kv, { escola, mes, valorCentavos, recebidoCenta
     por: por || null,
     pagamentos: historico,
   };
-  const semEste = lista.filter((l) => !(l && l.escola === slug && l.mes === registo.mes));
+  const semEste = lista.filter((l) => !daRelacao(l));
   semEste.push(registo);
   semEste.sort((a, b) => (a.escola === b.escola
-    ? String(a.mes).localeCompare(String(b.mes))
+    ? (String(a.mes) === String(b.mes)
+      ? String(a.relacao || '').localeCompare(String(b.relacao || ''))
+      : String(a.mes).localeCompare(String(b.mes)))
     : String(a.escola).localeCompare(String(b.escola))));
   try {
     await kv.put(CHAVE, JSON.stringify({ lista: semEste, atualizadoEm: em }));
@@ -454,15 +480,57 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
 
   const limites = comercial.limitesDoContrato(c);
 
-  const pagamentos = (Array.isArray(livro) ? livro : [])
-    .filter((l) => l && l.escola === slug)
-    .reduce((mapa, l) => { mapa[l.mes] = l; return mapa; }, {});
+  /* ── AS RELAÇÕES: OS CONTRATOS QUE A ESCOLA JÁ TEVE *(01/12/2026)* ─────────────────────────
+   *
+   * «Eu preciso que seja classificado em contrato 1, contrato 2, enfim, o contrato vigente da
+   * escola. Aquele contrato que ela já pagou continua lá no histórico, e eu tenho acesso. Agora, os
+   * contratos novos são do contrato novo […] tem 2 meses de inadimplência da escola que não estão
+   * aparecendo no meu painel para eu fazer essa cobrança.»
+   *
+   * O DEFEITO, e ele era de soma: o livro é indexado por MÊS, e o mês não diz de que contrato é. A
+   * `breu` foi expurgada e recriada; o contrato novo começou a 27/11 e os sete meses pagos pela
+   * encarnação anterior (2026-11 a 2027-05) continuavam a responder pelo mesmo `2026-11` e
+   * `2026-12`. O extrato de CONTROLE mostrava os dois meses do contrato novo como PAGOS com o
+   * dinheiro do contrato velho — e a dívida de novembro e dezembro ficava invisível justamente no
+   * ecrã onde ela é cobrada. O extrato da ESCOLA já estava certo, porque já recortava a relação;
+   * o de quem cobra é que não.
+   *
+   * A REGRA, agora nos dois lados: um registo do livro pertence ao contrato em vigor quando diz
+   * isso (`relacao`, campo que `registarPagamento` passa a gravar) ou, não o dizendo — os registos
+   * anteriores a hoje —, quando foi gravado DEPOIS de o contrato em vigor nascer. O resto é
+   * história, e a história não se mistura com a cobrança: ela ganha o seu próprio grupo.
+   *
+   * A FRONTEIRA ENTRE RELAÇÕES ANTIGAS é derivada do livro, porque é a única fonte que existe:
+   * meses consecutivos são a mesma relação, e um mês em falta no meio abre a seguinte. É uma
+   * aproximação DECLARADA — o livro nunca guardou o número do contrato —, e ela erra apenas se uma
+   * relação antiga tiver um mês pulado no meio, que é exactamente o que se deve investigar.
+   */
+  const registos = (Array.isArray(livro) ? livro : [])
+    .filter((l) => l && l.escola === slug && partesDaCompetencia(l.mes));
 
   /* DE ONDE COMEÇA A COBRANÇA. Do dia em que o contrato nasceu (`criadoEm`); sem ele, do instante
    * em que a escola foi habilitada. Sem nenhum dos dois, não há o que cobrar — e a lista fica
    * vazia em vez de inventar um princípio. */
   const inicio = c.criadoEm || c.habilitadaEm || null;
   const dia = diaDaAdesao(inicio);
+  /* A IDENTIDADE DA RELAÇÃO EM VIGOR é o instante em que ela começou. `criadoEm` é gravado uma vez
+   * e nunca se reescreve (`gravarComercial` só o preenche quando falta), e por isso um contrato novo
+   * — numa escola recriada, ou depois de um expurgo parcial — recebe uma identidade que a anterior
+   * não tem. Sem contrato não há identidade: a escola sem registo comercial tem um só grupo, o do
+   * livro. */
+  const relacaoDaVez = inicio ? String(inicio) : null;
+  const corteDaRelacao = inicio ? Date.parse(inicio) : NaN;
+  const mesDaAdesao = inicio ? competencia(inicio) : null;
+  /* Um registo é de uma relação ANTERIOR quando o diz (`relacao` diferente da de agora) ou, num
+   * registo antigo sem o campo, quando foi gravado antes de a relação de agora nascer. O `em`
+   * ausente não decide por si: usa-se o mês. */
+  const ehDaRelacaoAnterior = (registo) => {
+    if (!registo || !inicio) return false;
+    if (registo.relacao) return String(registo.relacao) !== relacaoDaVez;
+    const quando = registo.em ? Date.parse(registo.em) : NaN;
+    if (Number.isFinite(quando)) return quando < corteDaRelacao;
+    return String(registo.mes) < mesDaAdesao;
+  };
   /* SEM CONTRATO, A LINHA DO TEMPO É O LIVRO (23/11/2026, à tarde).
    *
    * Uma escola expurgada perde o registo comercial — é o expurgo —, e o que sobra dela é a
@@ -488,12 +556,13 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
    * A regra é a mesma dos dois lados: o que se cobra vem da adesão; o que foi pago vem do livro; a
    * vista é a soma dos dois.
    *
-   * O RECORTE DE QUEM LÊ (27/11/2026) — a nota datada que faltava, e ela não desfaz a linha acima:
-   * a união continua a ser a regra do extrato de CONTROLE (o dela). O que se acrescenta é a
-   * possibilidade de o extrato da ESCOLA não a fazer — `incluirRelacoesAnteriores: false` —,
-   * porque uma escola recriada não tem relação com os meses da encarnação anterior. O corte é a
-   * data do pagamento contra o `criadoEm`: gravado antes de o contrato existir, o pagamento não é
-   * deste contrato. Sem data no registo, cai-se no mês (anterior ao mês da adesão).
+   * O RECORTE DE QUEM LÊ (27/11/2026, revisto a 01/12/2026) — a união é entre a linha do tempo do
+   * contrato em vigor e os pagamentos DESSE contrato, e não de qualquer encarnação. É a regra dos
+   * dois lados: o extrato de CONTROLE mostra também as relações anteriores, em grupos próprios
+   * (`relacoes`), e o extrato da ESCOLA não as mostra (`incluirRelacoesAnteriores: false`). O
+   * corte é a data do pagamento contra o `criadoEm`: gravado antes de o contrato existir, o
+   * pagamento não é deste contrato. Sem data no registo, cai-se no mês (anterior ao mês da
+   * adesão).
    *
    * A SUBSTITUIÇÃO DO PONTO «para trás» ACIMA: ele dizia «um acerto, uma migração de contrato», e
    * é verdade — mas um pagamento anterior à adesão só é desta relação se tiver sido GRAVADO
@@ -508,28 +577,20 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
     if (!Number.isFinite(fimDaRelacao)) return hojeIso;
     return fimDaRelacao < Date.parse(hojeIso) ? new Date(fimDaRelacao).toISOString() : hojeIso;
   })()) : [];
-  const corteDaRelacao = inicio ? Date.parse(inicio) : NaN;
-  const mesDaAdesao = inicio ? competencia(inicio) : null;
-  /* Uma linha do livro é de uma relação anterior quando o pagamento foi gravado antes de o
-   * contrato em vigor nascer. O `em` ausente (registo antigo) não decide por si: usa-se o mês. */
-  const ehDaRelacaoAnterior = (mes) => {
-    if (!Number.isFinite(corteDaRelacao)) return false;
-    const registo = pagamentos[mes];
-    const quando = registo && registo.em ? Date.parse(registo.em) : NaN;
-    if (Number.isFinite(quando)) return quando < corteDaRelacao;
-    return Boolean(mesDaAdesao) && mes < mesDaAdesao;
-  };
   /* O RECORTE VALE TAMBÉM PARA O REGISTO DO MÊS, e não só para a lista (27/11/2026).
    *
    * Um corte que filtre só as CHAVES do livro deixa `pagamentos` intacto para desenhar as linhas —
    * e o mês da adesão, que pertence à relação nova, vai buscar o PAGAMENTO ANTIGO. A escola recriada
    * veria «novembro · pago» com o dinheiro da encarnação anterior: metade do defeito corrigida, e a
    * outra metade a mentir no sítio mais visível. Um mês só existe com o registo que é dele — se o
-   * pagamento é de outra relação, o mês desta fica em aberto. */
+   * pagamento é de outra relação, o mês desta fica em aberto.
+   *
+   * A partir de 01/12/2026 isto vale para os DOIS extratos, e não só para o da escola: era o
+   * painel de quem cobra que estava a mentir, e é ele que a correcção tinha de alcançar. */
   const pagamentosDoEscopo = {};
-  for (const mes of Object.keys(pagamentos)) {
-    if (incluirRelacoesAnteriores === false && ehDaRelacaoAnterior(mes)) continue;
-    pagamentosDoEscopo[mes] = pagamentos[mes];
+  for (const registo of registos) {
+    if (ehDaRelacaoAnterior(registo)) continue;
+    pagamentosDoEscopo[registo.mes] = registo;
   }
   const doLivro = Object.keys(pagamentosDoEscopo);
   const meses = daAdesao.concat(doLivro.filter((m) => daAdesao.indexOf(m) === -1)).sort();
@@ -702,6 +763,85 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
    * que ela não se inverte na origem. */
   const doMaisRecente = linhas.slice().sort((a, b) => b.mes.localeCompare(a.mes));
 
+  /* ── AS RELAÇÕES ANTERIORES, COM NOME E ORDEM *(01/12/2026)* ──────────────────────────────
+   *
+   * Uma linha do HISTÓRICO não é uma linha do extrato: o vencimento dela pertence a um contrato que
+   * já não existe, a mora não se calcula sobre ela e não se cobra por ela — o passado está pago, ou
+   * já foi resolvido antes de a relação seguinte começar. Por isso ela tem a sua própria forma, com
+   * o que ficou no livro e nada inventado: o valor da fatura, o que entrou, quando e por quem.
+   *
+   * `relacoes` é a lista que as páginas desenham, da relação em vigor para trás — a ordem de
+   * leitura de um extrato. `meses` continua a ser só a relação em vigor (é dela que saem a
+   * situação, a dívida e a cobrança), e é por isso que as duas coisas não se confundem.
+   */
+  const linhaDoHistorico = (registo) => {
+    const quitado = String(registo.status || 'pago') === 'pago';
+    const recebido = Math.max(0, Number(registo.recebidoCentavos != null
+      ? registo.recebidoCentavos : registo.valorCentavos) || 0);
+    const fatura = Math.max(0, Number(registo.valorCentavos) || recebido);
+    return {
+      mes: String(registo.mes),
+      nome: nomeDoMes(registo.mes),
+      /* O VENCIMENTO NÃO SE INVENTA: ele era do contrato que já não existe, e uma data derivada da
+       * adesão de hoje estaria a prometer um calendário que ninguém contratou. */
+      vencimento: null,
+      atrasoEm: null,
+      venceu: false,
+      status: quitado ? 'pago' : 'parcial',
+      valorCentavos: fatura,
+      valorPagoCentavos: recebido,
+      recebidoCentavos: recebido,
+      faltaCentavos: quitado ? 0 : Math.max(0, fatura - recebido),
+      planoNome: registo.planoNome || null,
+      em: registo.em || null,
+      emTexto: registo.em ? fuso.quandoLocal(registo.em) : null,
+      por: registo.por || null,
+      encargos: null,
+      excedente: null,
+      aPagarCentavos: 0,
+      cobranca: null,
+      historico: true,
+    };
+  };
+  const antigos = (incluirRelacoesAnteriores === false || !inicio)
+    ? []
+    : registos.filter(ehDaRelacaoAnterior)
+      .slice()
+      .sort((a, b) => String(a.mes).localeCompare(String(b.mes)));
+  /* A FRONTEIRA ENTRE RELAÇÕES ANTIGAS É A DESCONTINUIDADE DOS MESES — ver a nota das relações no
+   * princípio da função. Meses consecutivos são a mesma relação; um mês em falta abre a seguinte. */
+  const gruposAnteriores = [];
+  for (const registo of antigos) {
+    const ultimo = gruposAnteriores[gruposAnteriores.length - 1];
+    if (ultimo && somarMeses(ultimo.ultimoMes, 1) === registo.mes) {
+      ultimo.registos.push(registo);
+      ultimo.ultimoMes = registo.mes;
+    } else {
+      gruposAnteriores.push({ registos: [registo], ultimoMes: registo.mes });
+    }
+  }
+  const relacoes = [];
+  if (inicio) {
+    relacoes.push({
+      id: relacaoDaVez,
+      rotulo: gruposAnteriores.length ? 'Contrato ' + (gruposAnteriores.length + 1) + ' · em vigor'
+        : 'Contrato em vigor',
+      emVigor: true,
+      inicio,
+      meses: doMaisRecente,
+    });
+  }
+  gruposAnteriores.slice().reverse().forEach((grupo, i) => {
+    relacoes.push({
+      id: 'anterior:' + grupo.registos[0].mes,
+      rotulo: 'Contrato ' + (gruposAnteriores.length - i) + ' · encerrado',
+      emVigor: false,
+      inicio: null,
+      meses: grupo.registos.map(linhaDoHistorico)
+        .sort((a, b) => b.mes.localeCompare(a.mes)),
+    });
+  });
+
   /* O TOTAL EM MORA — a soma do que está vencido e não pago, com multa e juros. É o número que a
    * conversa com a escola usa, e o que o monitor soma como dívida. Só conta mês VENCIDO: o mês em
    * curso ainda não é atraso. */
@@ -717,6 +857,10 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
     inicio,
     mesDeHoje,
     meses: doMaisRecente,
+    /* OS CONTRATOS, DO EM VIGOR PARA TRÁS — ver a nota das relações, no princípio da função. A
+     * página de quem cobra desenha um grupo por relação; o extrato da escola recebe só o primeiro
+     * (`incluirRelacoesAnteriores: false`), e é essa a diferença entre os dois ecrãs. */
+    relacoes,
     emAberto: emAberto.map((l) => l.mes),
     vencidos: vencidos.map((l) => l.mes),
     proximoVencimento: proximo ? proximo.vencimento : null,

@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-01T08:28:22-0300`
-Commit atual: `39179832` — chore(estrutura): o agente danca sai — um esqueleto não é contrato
+Gerado em: `2026-12-01T09:40:25-0300`
+Commit atual: `2da6b127` — chore(estrutura): o HANDOFF alcança o expurgo parcial, o ciclo novo e a auditoria de hoje
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -84,6 +84,7 @@ sapatilha-de-ponta (17)
 ## Últimos commits
 
 ```
+2da6b127 chore(estrutura): o HANDOFF alcança o expurgo parcial, o ciclo novo e a auditoria de hoje
 39179832 chore(estrutura): o agente danca sai — um esqueleto não é contrato
 ec7ebd65 fix(estrutura): a skill instalar-ciclo volta a carregar
 57501119 feat(estrutura): o expurgo parcial guarda o contrato de quem sai devendo
@@ -103,7 +104,6 @@ b82c5cad docs(registro): o expurgo da breu fechou, e o que ele levou
 1e0dd6b1 chore(estrutura): fechar os derivados — âncoras e índices
 81aaae14 chore(estrutura): expurgar a escola breu
 7536e12a fix(estrutura): o expurgo que ficou a meio pode ser completado
-55e6554f fix(ciclo-01): a âncora da aula deixa de ter o id de outra variante
 ```
 
 ## Por professor
@@ -209,90 +209,60 @@ b82c5cad docs(registro): o expurgo da breu fechou, e o que ele levou
 
 ## Última entrada do REGISTRO
 
-## 01/12/2026 — O agente `danca` sai: um esqueleto não é contrato — e a skill `instalar-ciclo` volta a carregar
+## 01/12/2026 — O contrato 1, o contrato 2 e o contrato em vigor: a dívida da `breu` deixa de estar escondida atrás do dinheiro do contrato anterior
 
-**O que motivou.** Uma auditoria do ambiente agêntico de desenvolvimento (VS Code 1.148, Copilot
-Chat, agente host) encontrou a estrutura de customizações em dois estados falsos ao mesmo tempo.
+**O que motivou.** A `breu` foi expurgada, voltou, e o extrato de **quem cobra**
+(`danca.padd.com.br/financeiro`) passou a mostrar os meses do contrato novo como **pagos** com o
+dinheiro do contrato encerrado — e dois meses de inadimplência desapareceram do único ecrã onde se
+concilia. Palavras dela: «o meu painel do financeiro mostra apenas os extratos antigos da escola, do
+contrato anterior […] tem 2 meses de inadimplência da escola que não estão aparecendo no meu painel
+para eu fazer essa cobrança. […] Eu não posso dizer que a escola é inadimplente se eu não conseguir
+atualizar no meu próprio painel o pagamento da escola.»
 
-O primeiro: `.github/agents/danca.agent.md` tinha o *frontmatter* preenchido e o **corpo vazio** — o
-corpo era o modelo do próprio VS Code, copiado literal, incluindo o comentário
-`<!-- Tip: Use /create-agent ... -->` e a frase «Define what this custom agent does…». O agente
-aparecia na lista, recebia `edit` (e `web`), e era o **único** agente com escrita sem contrato
-escrito — `ciclo-auditor`, `ciclo-entrega` e `deck-rizoma` declaram `[read, search, execute]`
-justamente para não escreverem.
+**A causa, medida.** O livro (`financeiro/mensalidades`) é indexado por escola e mês, e o mês não
+diz de que contrato é. A `breu` pagou `2026-11` a `2027-05` na encarnação anterior; o contrato novo
+começou a 27/11/2026 e cobra os mesmos `2026-11` e `2026-12`. O recorte por relação existia desde
+27/11, mas **só no extrato da escola** (`incluirRelacoesAnteriores: false`); o de controle juntava os
+dois no mesmo mapa por mês, e o pagamento antigo quitava o mês novo. Medido no núcleo: situação
+`em-dia`, `emAberto` vazio, com duas mensalidades em falta.
 
-O segundo: `.github/skills/instalar-ciclo/SKILL.md` estava **malformada**. A `description` trazia dois
-pontos fora de aspas, e o YAML não parseava (`ScannerError`, coluna 67 da linha 2). O VS Code marcava
-a skill como `skipped / parse-error` e a removia da lista — a skill existia em disco e **não existia
-para o agente**. Era o único ponto de entrada do contrato P-19 (`prompts/instalar-ciclo.md`) na
-interface.
+**O que foi decidido.**
 
-**Por que o `danca` existia, e o que isso muda.** A origem foi declarada pela proprietária em
-01/12/2026: a intenção era o ponto de junção entre este repositório e o projeto das secretarias
-(Projeto Cultura) — o tronco — e o projeto de mestrado, ambos fora deste workspace e nenhum deles
-integrado. A integração **não existe**: é o que `AGENTS.md`, `ESTADO-ATUAL.md` («CONFIRMADO: não há
-código de integração no `motor/`»), `ARQUITETURA-PE.md` e `IDEIA-PAINEL-ESCOLA.md` dizem desde antes,
-e continua verdadeiro. O arquivo entrou no commit `5c2bb4cd` (27/10/2026) com a frase «é o agente
-geral deste repositório» — mas o que foi versionado foi a etiqueta, não o contrato. Um agente vazio
-**afirma** que existe, contra três documentos que **negam** a existência da integração; e a
-contradição morava no arquivo que uma sessão nova lê primeiro.
+- **Cada contrato é uma relação, e o livro passa a dizê-lo.** `registarPagamento` grava `relacao`
+  (o `criadoEm` do contrato em vigor), casa o registo do mês **dentro** da relação e não reescreve a
+  linha da relação anterior. Registos antigos, sem o campo, continuam a ser lidos pela data: um
+  pagamento gravado antes de o contrato nascer não é deste contrato.
+- **O recorte vale para os dois extratos.** `situacaoDaEscola` calcula a linha do tempo e a dívida
+  **só** com os registos da relação em vigor; a situação, a mora, `emAberto`, `dividaDaSituacao` e a
+  inadimplência do monitor passam a ver a dívida real da escola recriada.
+- **A história fica, classificada.** O núcleo devolve `relacoes`, do contrato em vigor para trás
+  (`Contrato 2 · em vigor`, `Contrato 1 · encerrado`), com os meses pagos, o valor e a data. A
+  fronteira entre relações antigas é a descontinuidade dos meses — aproximação **declarada**, porque
+  o livro nunca guardou o número do contrato.
+- **A página desenha um grupo por contrato.** O em vigor com situação, mora e «Marcar pago»; os
+  encerrados como histórico — sem botão nenhum, com a data em que o dinheiro entrou. O extrato da
+  escola continua a receber só a relação em vigor (`incluirRelacoesAnteriores: false`).
 
-**A DECISÃO.** O agente `danca` **sai**. Não é faxina: é retirar uma afirmação sem lastro. O rasto
-fica no histórico (`5c2bb4cd`) e nesta entrada; a intenção fica onde o projeto guarda intenções
-(`IDEIA-*`, `PLANO-*`, registo), não num `.agent.md` que promete comportamento que não tem. Quando a
-integração for desenhada, o ponto de junção não vai morar em `.github/agents/` deste repositório —
-um ramo não hospeda o tronco.
+**Onde entrou.** `motor/nucleo/mensalidades.js` — as relações em `situacaoDaEscola`, `relacao` em
+`registarPagamento` e `linhaDoHistorico` · `motor/servidor/raiz.js` — a rota
+`/api/financeiro/mensalidade` passa a relação · `motor/servidor/painel-html.js` — os grupos no
+cartão do extrato · `experimentos/provar-os-contratos.js` — prova nova, **32 asserções**.
 
-Com ele saem `edit` e `web` da estrutura: os três agentes que restam declaram `[read, search,
-execute]`, e agora a lista de `.github/agents/` **coincide** com o que `AGENTS.md` (§«Estrutura e
-fontes de verdade») sempre listou — `ciclo-entrega`, `ciclo-auditor`, `deck-rizoma`. A documentação
-deixou de estar atrás do diretório.
+**Com o quê.** `experimentos/provar-os-contratos.js` (32) · `provar-financeiro-da-escola.js` (155,
+com o C2 reescrito para os grupos) · `provar-relogio-do-ensaio.js` (41, *fixture* corrigido: um
+pagamento anterior à adesão não é deste contrato) · `provar-o-financeiro-que-fica.js` (35) ·
+`provar-conciliacao-do-painel.js` (98) · `provar-a-cobranca-pix.js` (102) · `provar-o-contador.js`
+(46) · `provar-monitoramento.js` (90) · `provar-a-mora.js` (24) · `provar-paginacao.js` (124) ·
+`node tools/check-identidade.js` — tudo verde.
 
-**A SKILL — uma aspa.** A `description` de `instalar-ciclo` foi envolvida em aspas simples, como já
-estavam as de `fotografia-do-estado` e `identidade-do-projeto`. **O texto não mudou**: 165
-caracteres, idênticos, verificado por comparação. O que muda é o parsing — o VS Code deixa de
-descartá-la — e, com isso, o contrato P-19 volta a ser invocável por `/instalar-ciclo`.
-
-**O QUE NÃO MUDOU, e é o ponto.** Nenhuma regra, nenhuma pétrea, nenhuma fórmula de hash, nenhum
-validador, nenhuma cobertura. `.github/agents/` e `.github/skills/` **não estão congelados** — não há
-`**Motivo declarado — os congelados.**` nesta entrada porque não há congelado tocado. Não houve
-reancoragem: editar `.github/` não muda o `.fipp` (é a regra da §«Reancoragem» deste contrato).
-
-**Onde entrou.** `.github/agents/danca.agent.md` — **removido** (estava versionado desde `5c2bb4cd`) ·
-`.github/skills/instalar-ciclo/SKILL.md` — uma linha, aspas simples na `description` ·
-`REGISTRO-2026.md` — esta entrada.
-
-**O que ficou medido, e o que ficou por medir.** Medido: o *frontmatter* das três skills parseia
-(`name`/`description`/`argument-hint`/`disable-model-invocation` lidos em todas); os três agentes que
-restam parseiam e têm corpo (5 252, 5 132 e 3 651 caracteres); o *frontmatter* dos quatro era válido
-antes da remoção; nenhuma referência ao arquivo removido sobrou no repositório (as ocorrências de
-«danca» são do Worker homônimo, não do agente). **Não medido**: o reaparecimento da skill na lista do
-VS Code — isso depende de recarregar a janela e não é verificável por arquivo.
-
-**O que ainda não está feito.** (a) A recarga da janela do VS Code, para que a skill corrigida e o
-agente removido apareçam na interface — é a única forma de verificar o reaparecimento da skill, e ela
-não é verificável por arquivo. (b) `prompts/elicitar-ciclo.md` continua sem ponto de entrada na
-interface: `instalar-ciclo` ganhou *wrapper* em skill, `elicitar-ciclo` não; fica para quando o fluxo
-estiver em teste.
-
-**`docs/` — atualizado, e continua fora do Git, por desenho.** `docs/diagnostico-arquitetura-operacional.md`
-(fotografia de 14/11/2026) recebeu a §«Atualização de 01/12/2026»: uma tabela do que deixou de valer,
-medido hoje — VS Code 1.148.0 e não 1.146.0; `copilot-chat` 0.76.0 e não 0.74.0; **2** extensões e
-não 93; `settings.json` = `{}`; sem `~/.copilot/agents/`, sem `~/.copilot/mcp-config.json`, sem
-`~/.config/Code/User/mcp.json`, sem `.vscode/`; `chatLanguageModels.json` = `[]`; `mcpSkillsEnabled`
-**true**; 3 agentes e não 5. O corpo do documento **não foi reescrito** (P-03/P-04): a nota
-acrescenta, e diz o que continua valendo. Nada disso entra em commit: `docs/` está no `.gitignore`
-com a regra escrita — *«Enquanto for leitura do ambiente, fica fora»*, e um dia que passe a fonte de
-verdade a exceção se declara ali (`!docs/<arquivo>.md`), nunca por `git add -f`.
-
+**O que ainda não está feito.** (a) A conferência ao vivo na `breu` (`danca.padd.com.br/financeiro`)
+depois do deploy — o que se mediu aqui é o núcleo, a rota e a página em bancada, com o livro real
+como fixture. (b) Se o pagamento antigo de um mês futuro tiver `em` posterior ao `criadoEm` do
+contrato novo, ele é lido como desta relação: o livro não diz de quem é, e a data é o único sinal.
+(c) A fronteira entre duas relações antigas segue a descontinuidade dos meses; uma relação antiga
+com um mês pulado no meio aparece como duas — fica declarado, e é o que se deve investigar.
 
 ## O que está pendente
-
-## 24/11/2026 — A minificação do que vai ao browser: 545 KB → 200 KB, e 143 → 51 KB comprimidos
-
-Não se mediu em produção depois do deploy (`curl` a comparar o
-`content-length` de `/piano/plano-observacao/` antes e depois). E as páginas **já geradas nos
-pacotes do repositório** (`professores/*/ciclos/ciclo-*/`) continuam com os comentários: elas são
 
 ## 24/11/2026 — `correr-provas`, provas seletivas no commit, e o primeiro portão de `pull_request`
 
@@ -362,6 +332,15 @@ agente removido apareçam na interface — é a única forma de verificar o reap
 não é verificável por arquivo. (b) `prompts/elicitar-ciclo.md` continua sem ponto de entrada na
 interface: `instalar-ciclo` ganhou *wrapper* em skill, `elicitar-ciclo` não; fica para quando o fluxo
 estiver em teste.
+
+## 01/12/2026 — O contrato 1, o contrato 2 e o contrato em vigor: a dívida da `breu` deixa de estar escondida atrás do dinheiro do contrato anterior
+
+(a) A conferência ao vivo na `breu` (`danca.padd.com.br/financeiro`)
+depois do deploy — o que se mediu aqui é o núcleo, a rota e a página em bancada, com o livro real
+como fixture. (b) Se o pagamento antigo de um mês futuro tiver `em` posterior ao `criadoEm` do
+contrato novo, ele é lido como desta relação: o livro não diz de quem é, e a data é o único sinal.
+(c) A fronteira entre duas relações antigas segue a descontinuidade dos meses; uma relação antiga
+com um mês pulado no meio aparece como duas — fica declarado, e é o que se deve investigar.
 
 ## Pendências anteriores (índice)
 
@@ -861,6 +840,7 @@ estiver em teste.
 - **24/11/2026** — A árvore do repositório pede-se uma vez por COMMIT, e… → `REGISTRO-2026.md` L60244
 - **24/11/2026** — A página revalida-se depressa, o asset fica em cache, e o… → `REGISTRO-2026.md` L60308
 - **24/11/2026** — Vinte e nove provas apagadas: as que mediam objetos que já… → `REGISTRO-2026.md` L60365
+- **24/11/2026** — A minificação do que vai ao browser: 545 KB → 200 KB, e… → `REGISTRO-2026.md` L60419
 - **demi-plie · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 

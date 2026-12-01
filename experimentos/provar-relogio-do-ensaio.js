@@ -136,7 +136,11 @@ console.log('\n3b. O ensaio começa no mês que NÃO está pago — senão não 
    */
   const tres = { minutosPorPeriodo: 10 };
   const livroSoNovembro = [{ escola: 'breu', mes: '2026-11', status: 'pago',
-    valorCentavos: 23990, planoNome: 'Avançado', em: '2026-11-17T00:48:32Z' }];
+    /* GRAVADO DEPOIS DA ADESÃO (14:48, e não 00:48): a data é o que separa uma relação da
+     * seguinte, e um pagamento anterior ao contrato não é deste contrato. O fixture dizia 00:48 e
+     * passava porque o corte só se aplicava ao extrato da escola — quando passou a valer também no
+     * de quem cobra (01/12/2026), a inconsistência apareceu. */
+    valorCentavos: 23990, planoNome: 'Avançado', em: '2026-11-17T14:48:32Z' }];
 
   const mesInicial = mensalidades.mesInicialDoEnsaio({
     escola: 'breu', contrato: CONTRATO, livro: livroSoNovembro,

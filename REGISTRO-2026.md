@@ -65154,3 +65154,56 @@ acrescenta, e diz o que continua valendo. Nada disso entra em commit: `docs/` es
 com a regra escrita — *«Enquanto for leitura do ambiente, fica fora»*, e um dia que passe a fonte de
 verdade a exceção se declara ali (`!docs/<arquivo>.md`), nunca por `git add -f`.
 
+
+## 01/12/2026 — O contrato 1, o contrato 2 e o contrato em vigor: a dívida da `breu` deixa de estar escondida atrás do dinheiro do contrato anterior
+
+**O que motivou.** A `breu` foi expurgada, voltou, e o extrato de **quem cobra**
+(`danca.padd.com.br/financeiro`) passou a mostrar os meses do contrato novo como **pagos** com o
+dinheiro do contrato encerrado — e dois meses de inadimplência desapareceram do único ecrã onde se
+concilia. Palavras dela: «o meu painel do financeiro mostra apenas os extratos antigos da escola, do
+contrato anterior […] tem 2 meses de inadimplência da escola que não estão aparecendo no meu painel
+para eu fazer essa cobrança. […] Eu não posso dizer que a escola é inadimplente se eu não conseguir
+atualizar no meu próprio painel o pagamento da escola.»
+
+**A causa, medida.** O livro (`financeiro/mensalidades`) é indexado por escola e mês, e o mês não
+diz de que contrato é. A `breu` pagou `2026-11` a `2027-05` na encarnação anterior; o contrato novo
+começou a 27/11/2026 e cobra os mesmos `2026-11` e `2026-12`. O recorte por relação existia desde
+27/11, mas **só no extrato da escola** (`incluirRelacoesAnteriores: false`); o de controle juntava os
+dois no mesmo mapa por mês, e o pagamento antigo quitava o mês novo. Medido no núcleo: situação
+`em-dia`, `emAberto` vazio, com duas mensalidades em falta.
+
+**O que foi decidido.**
+
+- **Cada contrato é uma relação, e o livro passa a dizê-lo.** `registarPagamento` grava `relacao`
+  (o `criadoEm` do contrato em vigor), casa o registo do mês **dentro** da relação e não reescreve a
+  linha da relação anterior. Registos antigos, sem o campo, continuam a ser lidos pela data: um
+  pagamento gravado antes de o contrato nascer não é deste contrato.
+- **O recorte vale para os dois extratos.** `situacaoDaEscola` calcula a linha do tempo e a dívida
+  **só** com os registos da relação em vigor; a situação, a mora, `emAberto`, `dividaDaSituacao` e a
+  inadimplência do monitor passam a ver a dívida real da escola recriada.
+- **A história fica, classificada.** O núcleo devolve `relacoes`, do contrato em vigor para trás
+  (`Contrato 2 · em vigor`, `Contrato 1 · encerrado`), com os meses pagos, o valor e a data. A
+  fronteira entre relações antigas é a descontinuidade dos meses — aproximação **declarada**, porque
+  o livro nunca guardou o número do contrato.
+- **A página desenha um grupo por contrato.** O em vigor com situação, mora e «Marcar pago»; os
+  encerrados como histórico — sem botão nenhum, com a data em que o dinheiro entrou. O extrato da
+  escola continua a receber só a relação em vigor (`incluirRelacoesAnteriores: false`).
+
+**Onde entrou.** `motor/nucleo/mensalidades.js` — as relações em `situacaoDaEscola`, `relacao` em
+`registarPagamento` e `linhaDoHistorico` · `motor/servidor/raiz.js` — a rota
+`/api/financeiro/mensalidade` passa a relação · `motor/servidor/painel-html.js` — os grupos no
+cartão do extrato · `experimentos/provar-os-contratos.js` — prova nova, **32 asserções**.
+
+**Com o quê.** `experimentos/provar-os-contratos.js` (32) · `provar-financeiro-da-escola.js` (155,
+com o C2 reescrito para os grupos) · `provar-relogio-do-ensaio.js` (41, *fixture* corrigido: um
+pagamento anterior à adesão não é deste contrato) · `provar-o-financeiro-que-fica.js` (35) ·
+`provar-conciliacao-do-painel.js` (98) · `provar-a-cobranca-pix.js` (102) · `provar-o-contador.js`
+(46) · `provar-monitoramento.js` (90) · `provar-a-mora.js` (24) · `provar-paginacao.js` (124) ·
+`node tools/check-identidade.js` — tudo verde.
+
+**O que ainda não está feito.** (a) A conferência ao vivo na `breu` (`danca.padd.com.br/financeiro`)
+depois do deploy — o que se mediu aqui é o núcleo, a rota e a página em bancada, com o livro real
+como fixture. (b) Se o pagamento antigo de um mês futuro tiver `em` posterior ao `criadoEm` do
+contrato novo, ele é lido como desta relação: o livro não diz de quem é, e a data é o único sinal.
+(c) A fronteira entre duas relações antigas segue a descontinuidade dos meses; uma relação antiga
+com um mês pulado no meio aparece como duas — fica declarado, e é o que se deve investigar.
