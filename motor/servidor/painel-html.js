@@ -2769,7 +2769,15 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
       + '</p>') +
       '<div class="ficha">' +
       '<span>Plano: <strong>' + esc(c.planoNome || '—') + '</strong></span>' +
-      '<span>Mensalidade: <strong>' + (c.valorCentavos ? 'R$ ' + emReais(c.valorCentavos) : '—') + '</strong></span>' +
+      /* O VALOR RECONSTRUÍDO DIZ QUE O É (01/12/2026). Quando o `valorCentavos` do contrato se
+       * perde, o número sai do histórico ou do catálogo — e um número certo que não veio do sítio
+       * certo tem de o dizer, senão a próxima pessoa procura a divergência onde ela não está. */
+      '<span>Mensalidade: <strong>' + (c.valorCentavos ? 'R$ ' + emReais(c.valorCentavos) : '—') + '</strong>'
+      + (c.valorCentavos && c.valorOrigem && c.valorOrigem !== 'contrato'
+        ? ' <span class="sub">(' + esc(c.valorOrigem === 'catalogo'
+          ? 'preço do plano no catálogo — o registo perdeu o valor'
+          : 'valor reconstruído do registo — o contrato perdeu o campo')
+        + ')</span>' : '') + '</span>' +
       /* A FRANQUIA DE AULAS — O PRIMEIRO NÚMERO DA FICHA (17/11/2026). O eixo comercial passou a
        * ser a aula (§ADITIVO §1), e é ele que se lê antes de tudo: quanto a escola tem e quanto
        * usou. Quando a contagem do mês não existe, o `Consumo` NÃO se mostra — dizer «0 de 100»

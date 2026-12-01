@@ -2166,3 +2166,9 @@ experimentos/modelo-formulario/*
 # separa os dois contratos e não estoura a largura a 390px. A prova guarda o contrato da bancada
 # (o que se serve, o que se recusa, o que se colhe); as imagens ficam em `.validacao/`, locais.
 !experimentos/provar-as-telas.js
+
+# O PREÇO DA ESCOLA NÃO PODE DESAPARECER DO CONTRATO (01/12/2026). O `Object.assign({}, anterior,
+# mudanca)` apagava as chaves que chegavam `undefined`, e habilitar a escola pelo painel zerava o
+# `valorCentavos` — a `breu` passou a dever R$ 0,00. Esta prova mede a escrita, as reservas de
+# leitura e a página, com os controlos que impedem a correcção de inventar um preço.
+!experimentos/provar-o-valor-que-nao-se-apaga.js

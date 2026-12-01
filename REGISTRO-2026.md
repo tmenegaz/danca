@@ -65305,3 +65305,45 @@ onde não está. A correção é mecânica (tentar o do repositório primeiro, c
 mas 53 ficheiros com variantes de escrita não se reescrevem às cegas — fica declarado. (b) Os
 cenários de tela cobrem o financeiro; as outras páginas do painel entram quando houver uma entrega
 que as mexa. (c) A verificação ao vivo na `breu` continua pendente do deploy.
+
+## 01/12/2026 — O preço da escola deixou de desaparecer do contrato — e o R$ 0,00 da `breu`
+
+**O que motivou.** «os valores estão com 0 e não há a indicação de qual é o valor que tem que pagar,
+tanto para mim, que sou administrador, quanto para a escola. […] Se deve alguma coisa, zero é nada.»
+Os dois grupos de contrato apareciam certos; o dinheiro é que aparecia a zero.
+
+**O que estava gravado, medido no KV** (`bastidores/breu/comercial`, 01/12/2026): `plano: "basico"`,
+`capacidade.aulas: 130`, `historico[0].valor: 6990`, e **nenhum `valorCentavos`, nenhum `valor`**.
+
+**A causa — uma perda de dado silenciosa.** `gravarComercial` fazia
+`Object.assign({}, anterior, mudanca)`. O `Object.assign` copia a chave mesmo quando o valor é
+`undefined`; o `JSON.stringify` deita fora as chaves com `undefined`. A rota `/api/estado-comercial`
+— o botão «Habilitar» — manda `valorCentavos: undefined` quando ninguém declara o preço, que é o
+caso normal (habilitar não é contratar). Resultado: o preço contratado foi **apagado do registo**, e
+o registo continuou a abrir, com plano, data e franquia. Só o dinheiro virou zero.
+
+**O que foi decidido.**
+
+- **`undefined` não sobrescreve.** Só entra no registo o que a mudança traz definido; quem quer
+  apagar um campo apaga-o com `null`, que sobrevive ao `JSON.stringify`. O zero explícito continua a
+  ser um valor — um plano de consultoria custa 0 e tem de o poder dizer.
+- **A leitura tem reservas declaradas** (`comercial.valorDoContrato`): `valorCentavos` → `valor` em
+  texto → o último `valor` não nulo do `historico` → o preço do plano no catálogo. A origem sai no
+  extrato (`valorOrigem`) e a página escreve-a ao lado quando não é o campo próprio.
+- **Sem preço nenhum, continua a «—»** — não se inventa um zero, nem um preço de tabela que o plano
+  não tenha.
+
+**Onde entrou.** `motor/servidor/raiz.js` — `gravarComercial` filtra os `undefined` ·
+`motor/nucleo/comercial.js` — `valorDoContrato` · `motor/nucleo/mensalidades.js` — o valor resolvido
+uma vez e usado na fatura, no cartão e no «a pagar» · `motor/servidor/painel-html.js` — a nota de
+reconstrução · `experimentos/provar-o-valor-que-nao-se-apaga.js` — a prova, **25 asserções**.
+
+**Com o quê.** Duas mutações que caem: devolver o `Object.assign({}, anterior, mudanca)` derruba 2
+asserções; tirar a reserva do `historico` derruba 3. O registo real da `breu` recupera **R$ 69,90**
+com `origem: historico`, e a dívida de novembro passa a existir (R$ 69,90 + R$ 1,49 de mora).
+
+**O que ainda não está feito.** (a) O registo da `breu` continua **danificado no KV** — o valor
+mostra-se certo por reserva, mas o campo não voltou. A reparação é um `PATCH` deliberado no
+`bastidores/breu/comercial` (pôr `valorCentavos: 6990`, `valor: "69,90"`), e não foi feita: é escrita
+em produção e pede autorização. (b) Fica por varrer se outra escola perdeu o preço pelo mesmo
+caminho — a sonda de 01/12 mediu cinco e só a `breu` estava afetada.

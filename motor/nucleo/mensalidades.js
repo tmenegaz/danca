@@ -479,6 +479,12 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
     : (aulasUsadas == null ? null : aulasUsadas);
 
   const limites = comercial.limitesDoContrato(c);
+  /* O VALOR DA MENSALIDADE, COM AS RESERVAS DECLARADAS (01/12/2026). Lido UMA vez e usado em três
+   * sítios — a fatura de cada mês em aberto, o cartão, e o que se cobra hoje. Três leituras do mesmo
+   * campo dariam três respostas no dia em que uma delas ganhasse uma reserva. Ver
+   * `comercial.valorDoContrato`: o defeito que o motivou foi o registo da `breu` perder o
+   * `valorCentavos` e o painel passar a dizer R$ 0,00. */
+  const valorDaVez = comercial.valorDoContrato(c);
 
   /* ── AS RELAÇÕES: OS CONTRATOS QUE A ESCOLA JÁ TEVE *(01/12/2026)* ─────────────────────────
    *
@@ -611,7 +617,7 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
     /* A FATURA DO MÊS — o que foi cobrado, sem a mora. É este número que a mudança de plano compara,
      * e é por isso que ele não inclui encargos: uma conta paga com atraso não é um plano novo. */
     const fatura = registo && Number(registo.valorCentavos) > 0
-      ? Number(registo.valorCentavos) : (Number(c.valorCentavos) || 0);
+      ? Number(registo.valorCentavos) : (valorDaVez ? valorDaVez.centavos : 0);
     /* O SALDO — o que ainda se deve da fatura. Num mês quitado é zero; num parcial é o que sobrou
      * depois do que já entrou. */
     const saldo = quitado ? 0 : Math.max(0, fatura - recebido);
@@ -878,8 +884,12 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
     },
     /* O VALOR QUE SE COBRA HOJE é o do contrato em vigor — e não o da última mensalidade. Um
      * upgrade feito ontem tem de aparecer na cobrança de amanhã. */
-    valorCentavos: Number(c.valorCentavos) || 0,
-    valor: c.valor || null,
+    valorCentavos: valorDaVez ? valorDaVez.centavos : 0,
+    valor: valorDaVez ? valorDaVez.texto : (c.valor || null),
+    /* DE ONDE VEIO O NÚMERO (01/12/2026). `contrato` é o normal. Qualquer outro valor diz que o
+     * campo próprio faltou e que o preço foi reconstruído — e a página escreve-o ao lado, para
+     * ninguém confundir uma reserva com o preço contratado. */
+    valorOrigem: valorDaVez ? valorDaVez.origem : null,
     plano: c.plano || null,
     planoNome: c.planoNome || null,
     capacidade: c.capacidade || null,

@@ -2374,7 +2374,24 @@ async function gravarComercial(kv, escola, mudanca, quem, opcoes) {
   delete anterior.semRegisto;
   delete anterior.motivo;
   const agora = new Date().toISOString();
-  const registo = Object.assign({}, anterior, mudanca, {
+  /* `undefined` NÃO SOBRESCREVE O QUE ESTÁ GRAVADO (01/12/2026) — e o defeito que isto fechou
+   * custou dois meses de mensalidade a mostrar zero.
+   *
+   * O `Object.assign` copia as chaves que existem, mesmo quando o valor é `undefined`, e o
+   * `JSON.stringify` deita fora as chaves com `undefined`. Resultado: `Object.assign({}, anterior,
+   * { valorCentavos: undefined })` APAGA o `valorCentavos` do registo — e o registo fica com o
+   * plano, a data e a capacidade, sem o preço. Foi o que aconteceu à `breu`: o painel chamou
+   * `/api/estado-comercial` para habilitar a escola sem mandar valor («Habilitar» não pergunta o
+   * preço), a rota passou `valorCentavos: undefined`, e o valor contratado **desapareceu do KV**.
+   * Medido a 01/12/2026 no registo real: `plano: basico`, `capacidade.aulas: 130`,
+   * `historico[0].valor: 6990` — e nenhum `valorCentavos`.
+   *
+   * A regra passa a ser a óbvia: só entra no registo o que a mudança traz DEFINIDO. Quem quer
+   * apagar um campo, apaga-o com `null` — que sobrevive ao `JSON.stringify` e é um valor. */
+  const definidos = Object.fromEntries(
+    Object.entries(mudanca || {}).filter(([, v]) => v !== undefined),
+  );
+  const registo = Object.assign({}, anterior, definidos, {
     estado: mudanca.estado || anterior.estado,
     atualizadoEm: agora,
     atualizadoPor: quem || null,

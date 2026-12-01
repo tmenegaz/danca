@@ -783,10 +783,63 @@ async function comercialDaEscola(env) {
   return lerComercial(env && env.PADD_KV, env && env.ESCOLA_SLUG);
 }
 
+/**
+ * QUANTO ESTA ESCOLA PAGA POR MÊS — e de onde é que esse número veio *(01/12/2026)*.
+ *
+ * O `valorCentavos` é o campo do contrato, e é o que se deve ler primeiro. Mas houve um dia em que
+ * ele desapareceu do registo — a rota que habilita a escola mandava `valorCentavos: undefined` e o
+ * `Object.assign` apagava a chave (ver `gravarComercial`) — e o painel passou a mostrar R$ 0,00
+ * para uma escola que devia R$ 69,90. Zero é «nada»: uma conta que diz zero não é uma conta
+ * incompleta, é uma afirmação falsa.
+ *
+ * As reservas são FACTOS, e a ordem é a da credibilidade:
+ *
+ *   1. `valorCentavos` — o campo próprio do contrato;
+ *   2. `valor` — a mesma quantia em texto (`"69,90"`), gravada pelo mesmo caminho;
+ *   3. o último `valor` não nulo do `historico` — o preço que estava em vigor na última mudança de
+ *      estado, que é o elo mais próximo do que foi contratado;
+ *   4. o preço do plano no catálogo — a última reserva, e a única que é DERIVADA: um contrato com
+ *      desconto teria o preço da tabela. Por isso ela vai marcada (`origem: 'catalogo'`), e a
+ *      página diz ao lado que o valor não veio do registo.
+ *
+ * Sem nada disto devolve `null` — e aí não se escreve número nenhum, porque inventar um zero é o
+ * defeito de que esta função nasceu.
+ */
+function valorDoContrato(contrato) {
+  const c = contrato || {};
+  const direto = Number(c.valorCentavos);
+  if (Number.isFinite(direto) && direto > 0) {
+    return { centavos: Math.round(direto), texto: reais(direto), origem: 'contrato' };
+  }
+  if (typeof c.valor === 'string' && c.valor.trim()) {
+    /* `"69,90"` → `6990`. A vírgula é o decimal da casa; o ponto, quando aparece, é separador de
+     * milhar. `Number("69,90")` é `NaN`, e é por isso que não se usa. */
+    const limpo = c.valor.trim().replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
+    const n = Number(limpo);
+    if (Number.isFinite(n) && n > 0) {
+      return { centavos: Math.round(n * 100), texto: reais(n * 100), origem: 'texto' };
+    }
+  }
+  const historico = Array.isArray(c.historico) ? c.historico : [];
+  for (let i = historico.length - 1; i >= 0; i -= 1) {
+    const v = Number(historico[i] && historico[i].valor);
+    if (Number.isFinite(v) && v > 0) {
+      return { centavos: Math.round(v), texto: reais(v), origem: 'historico' };
+    }
+  }
+  const plano = c.plano ? assinaturaPorId(c.plano) : null;
+  if (plano && Number(plano.preco) > 0) {
+    const emCentavos = Math.round(Number(plano.preco) * 100);
+    return { centavos: emCentavos, texto: reais(emCentavos), origem: 'catalogo' };
+  }
+  return null;
+}
+
 module.exports = {
   centavos,
   reais,
   precoEmTexto,
+  valorDoContrato,
   ESTADO_PADRAO,
   ESTADOS,
   MENSAGEM_DA_SUSPENSAO,
