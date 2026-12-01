@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-11-27T07:01:01-0300`
-Commit atual: `c935fe5a` — chore(estrutura): fechar os derivados — âncoras e índices
+Gerado em: `2026-12-01T08:28:22-0300`
+Commit atual: `39179832` — chore(estrutura): o agente danca sai — um esqueleto não é contrato
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -66,7 +66,7 @@ ramona-pires
 redinha-rosa
 rimel-preto
 sapatilha-de-ponta (17)
-- **Ciclos com manifesto:** 1 variante(s)
+- **Ciclos com manifesto:** 2 variante(s)
 - **Saídas geradas:** os pacotes de ciclo são versionados (o deploy automático lê o repositório); as demais saídas ficam fora do Git (reconstruíveis — P-04)
 
 ## Ideias documentadas
@@ -84,6 +84,14 @@ sapatilha-de-ponta (17)
 ## Últimos commits
 
 ```
+39179832 chore(estrutura): o agente danca sai — um esqueleto não é contrato
+ec7ebd65 fix(estrutura): a skill instalar-ciclo volta a carregar
+57501119 feat(estrutura): o expurgo parcial guarda o contrato de quem sai devendo
+e9ec1d64 fix(estrutura): o extrato da escola recomeça na relação, e a dívida trava a recriação
+f476e88e docs(estrutura): a escada no plano do contador é 130/320/500, e a capacidade derivada fica declarada
+59774662 fix(estrutura): a oferta vende a aula, e não professores e alunas
+ccfbee16 feat(estrutura): criar a escola breu (motor completo)
+5419a9f6 fix(estrutura): a capacidade do plano chega à página pelo sítio certo
 c935fe5a chore(estrutura): fechar os derivados — âncoras e índices
 5ab1aef2 chore(estrutura): expurgar a escola breu
 2c03fd44 feat(estrutura): o convite cobre a criação com um véu, e o fim dá o link da escola
@@ -96,14 +104,6 @@ b82c5cad docs(registro): o expurgo da breu fechou, e o que ele levou
 81aaae14 chore(estrutura): expurgar a escola breu
 7536e12a fix(estrutura): o expurgo que ficou a meio pode ser completado
 55e6554f fix(ciclo-01): a âncora da aula deixa de ter o id de outra variante
-a0a27690 fix(entrega): sai o manifesto que tinha o nome de uma variante e o conteúdo de outra
-82b3c3f7 fix(entrega): o disparo que não coube passa a ser declarado, e o `.conf` deixa de ter dois nomes
-0c4819f5 chore(estrutura): fechar os derivados — âncoras e índices
-0191124f feat(acervo): envelope/po-20261126-1548.json
-1cdceb78 feat(acervo): envelope/.indice.json
-b93b9bf1 feat(ciclo): o manifesto da variante passa a derivar do cadastro da turma
-808f9530 feat(plano): o plano elicitado vira a fonte do ciclo
-16188085 feat(acervo): envelope/plano-20261126-1547.json
 ```
 
 ## Por professor
@@ -118,7 +118,17 @@ b93b9bf1 feat(ciclo): o manifesto da variante passa a derivar do cadastro da tur
 
 ### dedao-aberto — 0 ciclo(s)
 
-### demi-plie — 0 ciclo(s)
+### demi-plie — 1 ciclo(s)
+
+**Ciclo 01** — variante(s): breu
+
+| Escola | PO | state | Marcadores [Preencher] |
+|:--|:--|:--|--:|
+| breu | (sem PO) | — | — |
+
+| Variante | .fipp | hash (12) | parentHash | po_state |
+|:--|:--|:--|:--|:--|
+| breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -199,114 +209,84 @@ b93b9bf1 feat(ciclo): o manifesto da variante passa a derivar do cadastro da tur
 
 ## Última entrada do REGISTRO
 
-## «O plano não cobre o que a escola tinha» — e não era verdade *(27/11/2026)*
+## 01/12/2026 — O agente `danca` sai: um esqueleto não é contrato — e a skill `instalar-ciclo` volta a carregar
 
-**O relato:** «Ontem eu tinha o plano básico e aí expurguei a escola. E agora eu recrio a escola com o
-plano básico, não faz sentido dizer que o plano não cobre o que a escola tinha.» E a mensagem, com as
-palavras dela:
+**O que motivou.** Uma auditoria do ambiente agêntico de desenvolvimento (VS Code 1.148, Copilot
+Chat, agente host) encontrou a estrutura de customizações em dois estados falsos ao mesmo tempo.
 
-> Este plano inclui **0 professores e 0 alunas**. O retrato desta escola tem 1 professor e 1 aluna:
-> vão perder-se 1 professor e 1 aluna.
+O primeiro: `.github/agents/danca.agent.md` tinha o *frontmatter* preenchido e o **corpo vazio** — o
+corpo era o modelo do próprio VS Code, copiado literal, incluindo o comentário
+`<!-- Tip: Use /create-agent ... -->` e a frase «Define what this custom agent does…». O agente
+aparecia na lista, recebia `edit` (e `web`), e era o **único** agente com escrita sem contrato
+escrito — `ciclo-auditor`, `ciclo-entrega` e `deck-rizoma` declaram `[read, search, execute]`
+justamente para não escreverem.
 
-### A causa: um campo que mudou de sítio, e um leitor que não
+O segundo: `.github/skills/instalar-ciclo/SKILL.md` estava **malformada**. A `description` trazia dois
+pontos fora de aspas, e o YAML não parseava (`ScannerError`, coluna 67 da linha 2). O VS Code marcava
+a skill como `skipped / parse-error` e a removia da lista — a skill existia em disco e **não existia
+para o agente**. Era o único ponto de entrada do contrato P-19 (`prompts/instalar-ciclo.md`) na
+interface.
 
-A 17/11/2026 o `catalogoDaPagina` mudou de forma — a **franquia** (`aulas`) é o que se apresenta como
-limite, e `professores`/`alunos` desceram para dentro de **`referencia`**, «para a controladoria, e a
-página não os apresenta como limite» (§ADITIVO §2). A leitura que emite `data-professores` /
-`data-alunos` continuou a pedir `p.professores` **no topo**, recebeu `undefined`, e
-`Number(undefined) || 0` deu **zero**.
+**Por que o `danca` existia, e o que isso muda.** A origem foi declarada pela proprietária em
+01/12/2026: a intenção era o ponto de junção entre este repositório e o projeto das secretarias
+(Projeto Cultura) — o tronco — e o projeto de mestrado, ambos fora deste workspace e nenhum deles
+integrado. A integração **não existe**: é o que `AGENTS.md`, `ESTADO-ATUAL.md` («CONFIRMADO: não há
+código de integração no `motor/`»), `ARQUITETURA-PE.md` e `IDEIA-PAINEL-ESCOLA.md` dizem desde antes,
+e continua verdadeiro. O arquivo entrou no commit `5c2bb4cd` (27/10/2026) com a frase «é o agente
+geral deste repositório» — mas o que foi versionado foi a etiqueta, não o contrato. Um agente vazio
+**afirma** que existe, contra três documentos que **negam** a existência da integração; e a
+contradição morava no arquivo que uma sessão nova lê primeiro.
 
-Com capacidade zero, **qualquer** retrato de uma escola real «não cabe» — e a página pedia
-confirmação para perder o que não se perde.
+**A DECISÃO.** O agente `danca` **sai**. Não é faxina: é retirar uma afirmação sem lastro. O rasto
+fica no histórico (`5c2bb4cd`) e nesta entrada; a intenção fica onde o projeto guarda intenções
+(`IDEIA-*`, `PLANO-*`, registo), não num `.agent.md` que promete comportamento que não tem. Quando a
+integração for desenhada, o ponto de junção não vai morar em `.github/agents/` deste repositório —
+um ramo não hospeda o tronco.
 
-**O servidor estava certo o tempo todo.** `validarEscolha({plano:'basico'})` devolve
-`{professores:1, alunos:10}`, e `escolhaPorNomes` com o retrato real `{1,1}` responde `cabe: true` —
-o que `provar-recriar-escola` já media (409 com «vão perder-se 3 professores e 2 alunas» no caso em
-que **não** cabe). Era a **página** que mentia, e ela recusava antes de o pedido sair.
+Com ele saem `edit` e `web` da estrutura: os três agentes que restam declaram `[read, search,
+execute]`, e agora a lista de `.github/agents/` **coincide** com o que `AGENTS.md` (§«Estrutura e
+fontes de verdade») sempre listou — `ciclo-entrega`, `ciclo-auditor`, `deck-rizoma`. A documentação
+deixou de estar atrás do diretório.
 
-### O retrato, e o que ele conta — a segunda pergunta dela
+**A SKILL — uma aspa.** A `description` de `instalar-ciclo` foi envolvida em aspas simples, como já
+estavam as de `fotografia-do-estado` e `identidade-do-projeto`. **O texto não mudou**: 165
+caracteres, idênticos, verificado por comparação. O que muda é o parsing — o VS Code deixa de
+descartá-la — e, com isso, o contrato P-19 volta a ser invocável por `/instalar-ciclo`.
 
-Ela disse: «Essa escola inclui zero professores e zero alunas […] eu não criei ontem nenhum aluno,
-exceto o professor principal.» **O retrato diz 1 professor e 1 aluna, e não está a mentir sobre os
-documentos:**
+**O QUE NÃO MUDOU, e é o ponto.** Nenhuma regra, nenhuma pétrea, nenhuma fórmula de hash, nenhum
+validador, nenhuma cobertura. `.github/agents/` e `.github/skills/` **não estão congelados** — não há
+`**Motivo declarado — os congelados.**` nesta entrada porque não há congelado tocado. Não houve
+reancoragem: editar `.github/` não muda o `.fipp` (é a regra da §«Reancoragem» deste contrato).
 
-| quem | de onde vem | quando |
-|:--|:--|:--|
-| `demi-plie` | o professor dono | a encarnação de 23/11 |
-| **`Vavá`** | `anamnese-20261123-1055.json` → `resumo.aluna` | **23/11 às 10:55**, Balé clássico, método Francesa/Cecchetti |
+**Onde entrou.** `.github/agents/danca.agent.md` — **removido** (estava versionado desde `5c2bb4cd`) ·
+`.github/skills/instalar-ciclo/SKILL.md` — uma linha, aspas simples na `description` ·
+`REGISTRO-2026.md` — esta entrada.
 
-A `Vavá` **não foi criada ontem** — foi criada a 23/11, e voltou porque a recriação de 26/11
-restaurou o retrato. Ela está certa sobre o que criou; o retrato fala dos documentos que a escola
-acumulou, e a anamnese é um deles. **Se essa anamnese deve continuar a voltar é decisão dela**, e é
-outra pergunta: o retrato existe justamente para trazer de volta o que uma escola tinha.
+**O que ficou medido, e o que ficou por medir.** Medido: o *frontmatter* das três skills parseia
+(`name`/`description`/`argument-hint`/`disable-model-invocation` lidos em todas); os três agentes que
+restam parseiam e têm corpo (5 252, 5 132 e 3 651 caracteres); o *frontmatter* dos quatro era válido
+antes da remoção; nenhuma referência ao arquivo removido sobrou no repositório (as ocorrências de
+«danca» são do Worker homônimo, não do agente). **Não medido**: o reaparecimento da skill na lista do
+VS Code — isso depende de recarregar a janela e não é verificável por arquivo.
 
-### O fluxo inteiro, medido — o que fica e o que volta
+**O que ainda não está feito.** (a) A recarga da janela do VS Code, para que a skill corrigida e o
+agente removido apareçam na interface — é a única forma de verificar o reaparecimento da skill, e ela
+não é verificável por arquivo. (b) `prompts/elicitar-ciclo.md` continua sem ponto de entrada na
+interface: `instalar-ciclo` ganhou *wrapper* em skill, `elicitar-ciclo` não; fica para quando o fluxo
+estiver em teste.
 
-| momento | o que existe |
-|:--|:--|
-| **escola viva** | `escola/<slug>/envelopes/` (anamneses, planos, POs) · `professores/<prof>/ciclos/…` (o pacote) · `indices/**` · KV `bastidores/<slug>/*` |
-| **depois do expurgo** | **só** `escola/<slug>/indice.json` (o **elo** — de propósito, é a memória) · KV `cadastros/<slug>` (a identidade fiscal, fora dos prefixos da escola) · KV `financeiro/*` (o livro, história da operação) |
-| **na recriação** | o **elo** dá o `commit_antes` do último expurgo; nesse commit lê-se `envelopes/.indice.json` → o **retrato** (nomes de quem existe e quantos documentos). `cadastros/<slug>` devolve CNPJ/e-mail/telefone. O registo comercial é escrito **do zero** (`substituir: true`). O **pacote do ciclo não volta** — o scaffold é novo, e é por isso que provas que medem contra `ciclo-01-…/` continuam sem fixture |
+**`docs/` — atualizado, e continua fora do Git, por desenho.** `docs/diagnostico-arquitetura-operacional.md`
+(fotografia de 14/11/2026) recebeu a §«Atualização de 01/12/2026»: uma tabela do que deixou de valer,
+medido hoje — VS Code 1.148.0 e não 1.146.0; `copilot-chat` 0.76.0 e não 0.74.0; **2** extensões e
+não 93; `settings.json` = `{}`; sem `~/.copilot/agents/`, sem `~/.copilot/mcp-config.json`, sem
+`~/.config/Code/User/mcp.json`, sem `.vscode/`; `chatLanguageModels.json` = `[]`; `mcpSkillsEnabled`
+**true**; 3 agentes e não 5. O corpo do documento **não foi reescrito** (P-03/P-04): a nota
+acrescenta, e diz o que continua valendo. Nada disso entra em commit: `docs/` está no `.gitignore`
+com a regra escrita — *«Enquanto for leitura do ambiente, fica fora»*, e um dia que passe a fonte de
+verdade a exceção se declara ali (`!docs/<arquivo>.md`), nunca por `git add -f`.
 
-### O que passou a valer
-
-| correcção | onde |
-|:--|:--|
-| a capacidade lê `referencia` **primeiro**, com o topo como reserva (catálogo antigo continua a ser lido) | `capacidadeDoPlano`, em `motor/servidor/painel-html.js` |
-| sem número, o atributo vem **vazio** — e não `"0"`: «não sei» deixou de ser «zero» | idem |
-| o cliente **não afirma** uma perda que não sabe contar (`NaN`, e não `0`); quem decide é o servidor | `capacidade()` / `oQueSePerde()` |
-| a recusa do servidor (`perdidos`) **mostra a caixa** com a frase dele, e o «Sim» volta a poder mandar | `perdaDoServidor()` |
-
-A última era um **beco** que ninguém tinha medido: o servidor respondia 409 com `perdidos`, a página
-mostrava aquilo como erro e reabilitava o botão — sem caixa e sem «Sim», a resposta certa do servidor
-não tinha saída nenhuma.
-
-### As provas
-
-`provar-o-plano-do-convite` (**nova, 25 asserções**), em quatro secções:
-
-| secção | o que fixa |
-|:--|:--|
-| **A — a deriva** | o atributo emitido é o do catálogo, **nos três planos**, e **nenhum emite zero**. É a asserção que teria apanhado o defeito no dia em que nasceu |
-| **A-bis** | as duas formas do catálogo: a de hoje (`referencia`) e a antiga (achatada) continuam a ser lidas; sem capacidade, o atributo vem **vazio** |
-| **B — o caso dela** | retrato `{1,1}` + básico: **não pergunta nada**, e o pedido **parte**. Medido pelo **clique**, não pela troca de plano — o aviso nasce no clique |
-| **C — o controlo** | retrato `{5,20}` + básico: a pergunta aparece com «inclui 1 professor e 10 alunas» e «perder-se 4 professores e 10 alunas», o pedido **não** parte, e o «Sim» manda com `perderDados: true` |
-| **D — as duas defesas** | capacidade ilegível não vira afirmação; e a recusa do servidor é confirmável |
-
-**Três mutações, três quedas:** voltar a ler o topo **11** · «não sei» voltar a ser zero **4** · a
-recusa do servidor voltar a ser um erro simples **2**. A primeira é o defeito original, e as 11
-asserções que derruba são a medida de quanto ele custava.
-
-### O que o expurgo de hoje fez à linha de base
-
-A `breu` foi expurgada **outra vez** (`5ab1aef2`), e `provar-estante-do-po` e `provar-o-registo-abre`
-voltaram à lista das conhecidas pelo mesmo motivo de ontem: os envelopes foram-se. **Entram e saem
-sozinhas conforme o estado do repositório** — o que é o mecanismo a funcionar, e não uma excepção.
-
-**Bateria: 302 provas, 201 verdes, 101 conhecidas, 0 regressões.**
 
 ## O que está pendente
-
-## 24/11/2026 — A árvore do repositório pede-se uma vez por COMMIT, e não uma vez por pedido
-
-Não se mediu no ar: o ganho é de bytes por pedido, e a única forma
-de o confirmar em produção é o contador de subpedidos do Worker (`orcamentoDe`), que o painel ainda
-não expõe por rota. E o `arvore-do-repo/` **não tem expurgo** — quando uma escola é apagada, a
-chave continua lá com a árvore de um commit antigo (que não contém dado de aluno, só caminhos). É
-lixo que expira por si, e fica declarado em vez de escondido.
-
-## 24/11/2026 — A página revalida-se depressa, o asset fica em cache, e o 404 não se guarda
-
-Não se mediu no ar: a política só vale no próximo deploy do shard,
-e a confirmação é `curl -sI` em `breu.padd.com.br/piano/plano` (esperado: `max-age=60`) e em
-`…/piano/assets/style.css` (esperado: `max-age=86400`). O **edge** do Cloudflare continua a não
-guardar HTML sem uma Cache Rule — isso é configuração de conta, não de código, e não foi tocado.
-
-## 24/11/2026 — Vinte e nove provas apagadas: as que mediam objetos que já não existem
-
-As 95 falhas de asserção continuam sem trïagem — não se sabe
-quantas são provas desatualizadas e quantas são defeitos do sistema. É o próximo trabalho da
-suite, e agora há uma ferramenta para o fazer (`node tools/correr-provas.js --verboso`).
 
 ## 24/11/2026 — A minificação do que vai ao browser: 545 KB → 200 KB, e 143 → 51 KB comprimidos
 
@@ -322,18 +302,79 @@ PR é a primeira execução. E as **96** continuam sem trïagem: não se sabe qu
 desatualizadas e quantas são defeitos — agora há ferramenta (`--verboso`) e há um número que não
 mente.
 
+## A documentação do plano do contador estava dois degraus atrás do catálogo *(27/11/2026)*
+
+(1) O §L9c continua com a conta a 1 min/aula: a nota diz que o número
+é antigo, não o corrige — corrigi-lo exige medir a engenharia. (2) **`consultas` (7 · 14 · 46) é
+anunciada e não é medida.** O eixo existe no catálogo e na página, mas não há trava nem contador em
+`motor/`: a C5b — quais consultas em cada plano — foi declarada **não bloqueante** e não respondível
+antes de a grade de cobertura saturar (55 perguntas em 8 famílias, 54 células), e a unidade da
+decisão é o **poder** que o degrau entrega (x · x² · x³), não a contagem. Uma consulta **não se
+consome**: ela está ou não está disponível — é por isso que ela é escopo e não franquia, e é por isso
+que o contador de aulas não a toca. (3) `planos.json → teto.aulas` fica `null`, e é deliberado: o
+teto comercial é uma promessa, e a promessa é a franquia. A `_nota` do JSON ainda diz «enquanto não
+se decide a C25», e a C25 está decidida desde 17/11 — deriva de redação, não de número, e fica dita.
+
+## O extrato da escola recomeça na relação em vigor — o da proprietária não *(27/11/2026)*
+
+Ela disse «eu só posso
+começar um processo novo, reabilitar a escola, se ela não tiver dívida também. Eu nem posso acionar o
+botão se ela tiver dívida». **Verificado: não está implementado.** Nem o botão «Recriar» em
+`/escolas-apagadas` nem `criarConvite` consultam o extrato — as guardas que existem são só «tem elo?»,
+«foi expurgada?» e «já voltou?». Fica declarado, e não implementado: travar a recriação por dívida
+muda o que ela pode fazer hoje com as escolas de teste, e é decisão dela — não se infere de uma frase
+de justificação.
+
+> **Nota de 27/11/2026 (mesmo dia, horas depois) — a dívida passou a travar, e ela pediu-o.**
+> O parágrafo acima declarou a trava como pendência «e é decisão dela». Ela decidiu, nesta frase:
+> «Faz». **IMPLEMENTADO**, e em dois sítios porque um só não chega:
+>
+> | onde | o que faz |
+> |:--|:--|
+> | `mensalidades.dividaDaSituacao` | **a conta, num sítio só**: um mês é dívida quando **venceu e não está quitado** — a mesma regra da inadimplência. Devolve `{tem, meses, n, desde, centavos, moraCentavos, frase}` |
+> | `POST /api/recriar-convite` (`criarConvite`) | **a trava**: com dívida, **409** e a frase com o mês e o valor. É a porta — o botão desligado seria só a informação |
+> | `/escolas-apagadas` → a coluna «Ações» | o botão **continua a existir e fica DESLIGADO**, com o motivo em `title` e numa linha de texto. A mesma escolha dos «Habilitar/Desabilitar»: uma célula que muda de forma obriga a procurar onde se clica |
+>
+> **O caso que a conta teve de apanhar, e não era o óbvio.** O expurgo leva o contrato, e sem
+> contrato não há calendário — o extrato de uma escola apagada só tem as linhas do livro. Um mês
+> **parcial** (entrou parte, a fatura não fechou) é dinheiro em falta por definição, e a regra
+> «venceu e não está quitado» apanha-o porque o `vencimento` de uma escola sem contrato cai no dia 1.
+> A escola **viva** fica com o mês em curso fora da conta: no próprio dia do vencimento ainda está no
+> prazo, e o atraso começa no dia seguinte.
+>
+> **O que o valor NÃO leva, e é deliberado:** a **mora**. O extrato de uma escola sem contrato
+> inventa o dia 1 como vencimento (`diaDaAdesao(null)` → 1), e uma mora calculada sobre um
+> vencimento que ninguém contratou seria um número inventado com aparência de cobrança. O saldo é
+> facto em qualquer dos casos; a mora sai em `moraCentavos`, separada, para quem for cobrar com o
+> contrato à frente.
+>
+> **MEDIDO.** `provar-recriar-escola` **94 → 100** (três asserções da recusa nova, duas do botão, e o
+> **controlo negativo**: o mesmo mês quitado deixa o convite passar — uma guarda que nunca se viu
+> deixar passar é uma parede, não uma guarda). `provar-financeiro-da-escola` **139/146 → 146/153**
+> (secção **C3**, sete asserções; **as 7 falhas são as de antes**, de `jsdom`). E a rota verificada
+> de ponta a ponta com um acervo e um livro de mentira: `duo` (parcial) → botão **DESLIGADO** com a
+> frase na página; `paga` (quitada) → **ACESO**; HTTP **200**.
+
+## 01/12/2026 — O agente `danca` sai: um esqueleto não é contrato — e a skill `instalar-ciclo` volta a carregar
+
+(a) A recarga da janela do VS Code, para que a skill corrigida e o
+agente removido apareçam na interface — é a única forma de verificar o reaparecimento da skill, e ela
+não é verificável por arquivo. (b) `prompts/elicitar-ciclo.md` continua sem ponto de entrada na
+interface: `instalar-ciclo` ganhou *wrapper* em skill, `elicitar-ciclo` não; fica para quando o fluxo
+estiver em teste.
+
 ## Pendências anteriores (índice)
 
 - **18/09/2026** — PO do Ciclo 01 — Duo validado → `REGISTRO-2026.md` L9
-- **18/09/2026** — Estrutura por professor (P-13, P-14) e migração do material → `REGISTRO-2026.md` L46
+- **18/09/2026** — Estrutura por professor (P-13, P-14) e migração do… → `REGISTRO-2026.md` L46
 - **18/09/2026** — Publicação do repositório no GitHub (decisão da… → `REGISTRO-2026.md` L83
 - **18/09/2026** — Pacotes de ciclo passam a ser versionados (deploy… → `REGISTRO-2026.md` L112
-- **18/09/2026** — Ciclo próprio por escola: a Ritmos deixa de ser cópia da Duo → `REGISTRO-2026.md` L145
+- **18/09/2026** — Ciclo próprio por escola: a Ritmos deixa de ser cópia da… → `REGISTRO-2026.md` L145
 - **18/09/2026** — Ciclo do Ritmos completado (4 de 8 artefatos) + P-15 a P-19 → `REGISTRO-2026.md` L201
 - **18/09/2026** — PO do Ritmos validado + P-22 → `REGISTRO-2026.md` L264
-- **18/09/2026** — Publicação, primeira reancoragem da Duo e o caderno da Aula… → `REGISTRO-2026.md` L313
+- **18/09/2026** — Publicação, primeira reancoragem da Duo e o caderno da… → `REGISTRO-2026.md` L313
 - **19/09/2026** — Congelamento da infraestrutura → `REGISTRO-2026.md` L358
-- **19/09/2026** — Criptografia dos acompanhamentos (exceção pós-congelamento) → `REGISTRO-2026.md` L407
+- **19/09/2026** — Criptografia dos acompanhamentos (exceção… → `REGISTRO-2026.md` L407
 - **19/09/2026** — Política de segurança dos dados sensíveis → `REGISTRO-2026.md` L481
 - **19/09/2026** — Caderno publicado e incluído no hash → `REGISTRO-2026.md` L515
 - **19/09/2026** — Método, README-ciclos e campos de duração → `REGISTRO-2026.md` L552
@@ -347,7 +388,7 @@ mente.
 - **20/09/2026** — O contrato de extração vira lib (definição única) → `REGISTRO-2026.md` L890
 - **20/09/2026** — O contrato ganha as duas declarações (mapa de colunas e… → `REGISTRO-2026.md` L932
 - **20/09/2026** — O extrator do plano (o irmão), e o diff classificado → `REGISTRO-2026.md` L976
-- **20/09/2026** — O laço de validação vira lib (a segunda definição única) → `REGISTRO-2026.md` L1039
+- **20/09/2026** — O laço de validação vira lib (a segunda definição… → `REGISTRO-2026.md` L1039
 - **20/09/2026** — O pre-commit passa a validar o PLANO (schema + tipos) → `REGISTRO-2026.md` L1081
 - **20/09/2026** — O experimento passa a consumir o extrator (o ciclo fecha) → `REGISTRO-2026.md` L1127
 - **20/09/2026** — O fenômeno do PO é uma LISTA (o schema declarava string) → `REGISTRO-2026.md` L1167
@@ -358,20 +399,20 @@ mente.
 - **20/09/2026** — O gerador passa a GERAR a vista (peça 3 da migração) → `REGISTRO-2026.md` L1370
 - **20/09/2026** — O guia gerado passa a emitir a data da aula → `REGISTRO-2026.md` L1424
 - **20/09/2026** — A linha de base renderiza o texto como veio (nada de… → `REGISTRO-2026.md` L1471
-- **20/09/2026** — O guia do Ritmos passa a ser gerado (peça 5) — e o render… → `REGISTRO-2026.md` L1514
+- **20/09/2026** — O guia do Ritmos passa a ser gerado (peça 5) — e o… → `REGISTRO-2026.md` L1514
 - **20/09/2026** — O `pre-push` passa a existir — e a conferência do… → `REGISTRO-2026.md` L1575
 - **20/09/2026** — O gerador grava os JSONs do formulário no pacote (Fase 2.1) → `REGISTRO-2026.md` L1616
 - **20/09/2026** — O JSON de dados vai para o pacote cifrado (Fase 2.2) → `REGISTRO-2026.md` L1697
 - **20/09/2026** — O formulário de lançamento vai para produção (Área do… → `REGISTRO-2026.md` L1754
 - **20/09/2026** — A folha de captura vira config legível por máquina… → `REGISTRO-2026.md` L1990
 - **22/09/2026** — Agentes de workspace: geração, auditoria e apresentação → `REGISTRO-2026.md` L2303
-- **23/09/2026** — A identidade do projeto entra na documentação (e a ressalva… → `REGISTRO-2026.md` L2355
+- **23/09/2026** — A identidade do projeto entra na documentação (e a… → `REGISTRO-2026.md` L2355
 - **23/09/2026** — A varredura da deriva de identidade: o que ficou fora da… → `REGISTRO-2026.md` L2436
 - **23/09/2026** — A seção que só tinha citação, e o ciclo simulado da… → `REGISTRO-2026.md` L2517
 - **23/09/2026** — O gerador não herda mais o locale de quem o chama → `REGISTRO-2026.md` L2608
 - **25/09/2026** — O HANDOFF truncado: o glob que abortava a geração em… → `REGISTRO-2026.md` L2676
-- **25/09/2026** — "Não o que foi planejado": a memória da aula dada e o plano… → `REGISTRO-2026.md` L2751
-- **25/09/2026** — O campo `norma`: o PO ganha o padrão de referência que era… → `REGISTRO-2026.md` L2862
+- **25/09/2026** — "Não o que foi planejado": a memória da aula dada e o… → `REGISTRO-2026.md` L2751
+- **25/09/2026** — O campo `norma`: o PO ganha o padrão de referência que… → `REGISTRO-2026.md` L2862
 - **25/09/2026** — A identidade visual passa a existir como contrato, e a… → `REGISTRO-2026.md` L3062
 - **25/09/2026** — A hora da aula entra no `DIAS`, e o calendário passa a ter… → `REGISTRO-2026.md` L3193
 - **26/09/2026** — O `DOCS` deixa de ser lista à mão: as famílias por aula… → `REGISTRO-2026.md` L3367
@@ -383,20 +424,20 @@ mente.
 - **26/09/2026** — A data da aula deixa de ser adivinhada: o `ciclos.json`… → `REGISTRO-2026.md` L4417
 - **26/09/2026** — O JSON de dados ganha validador: o `-dados.json` deixa de… → `REGISTRO-2026.md` L4684
 - **26/09/2026** — O prazo por aula deixa de ser 48 h fixas: `aulas[].prazo`… → `REGISTRO-2026.md` L4886
-- **26/09/2026** — A âncora deixa de existir só por ciclo: um `.fipp` por aula… → `REGISTRO-2026.md` L5167
+- **26/09/2026** — A âncora deixa de existir só por ciclo: um `.fipp` por… → `REGISTRO-2026.md` L5167
 - **26/09/2026** — O config da captura por aula passa a ser conferido pelo… → `REGISTRO-2026.md` L5327
 - **26/09/2026** — Os apelidos saem em claro: um ciclo sem lançamento passa a… → `REGISTRO-2026.md` L5481
-- **26/09/2026** — O formulário lê o config pela AULA: as quatro aulas deixam… → `REGISTRO-2026.md` L5670
-- **27/09/2026** — A nav sai uma vez: o formulário deixa de ser a única página… → `REGISTRO-2026.md` L5872
+- **26/09/2026** — O formulário lê o config pela AULA: as quatro aulas… → `REGISTRO-2026.md` L5670
+- **27/09/2026** — A nav sai uma vez: o formulário deixa de ser a única… → `REGISTRO-2026.md` L5872
 - **27/09/2026** — O estado da aula deixa de ser declarado: quatro estados… → `REGISTRO-2026.md` L5985 *(superado)*
 - **27/09/2026** — A §5.1 para de dizer 48 h: o ajuste com prazo passa a… → `REGISTRO-2026.md` L6177
 - **27/09/2026** — O ajuste no plano deixa de ser promessa: o elo do plano da… → `REGISTRO-2026.md` L6335
 - **27/09/2026** — A Aula 05 declara o método RAD e o ciclo ganha notação… → `REGISTRO-2026.md` L6499
-- **28/09/2026** — O índice do formulário saía sem a vírgula: a gravação passa… → `REGISTRO-2026.md` L6634
+- **28/09/2026** — O índice do formulário saía sem a vírgula: a gravação… → `REGISTRO-2026.md` L6634
 - **28/09/2026** — O formulário baixa **dois** arquivos, e o texto passa a… → `REGISTRO-2026.md` L6754
 - **28/09/2026** — O botão passa a ser `Salvar`, e o arquivo vai para a pasta… → `REGISTRO-2026.md` L6870
 - **28/09/2026** — A legenda ao lado do botão `Salvar` sai; o botão fica… → `REGISTRO-2026.md` L7208
-- **28/09/2026** — O cabeçalho do formulário passa à voz de professor: só o… → `REGISTRO-2026.md` L7309
+- **28/09/2026** — O cabeçalho do formulário passa à voz de professor: só… → `REGISTRO-2026.md` L7309
 - **28/09/2026** — O botão `Exportar ajuste do plano` sai do formulário: era… → `REGISTRO-2026.md` L7435 *(superado)*
 - **29/09/2026** — O botão `Salvar` deixa de abrir a pasta do computador: a… → `REGISTRO-2026.md` L7556 *(superado)*
 - **29/09/2026** — O fecho do Passo 1: o "Nível 2 do `tiago`" já estava… → `REGISTRO-2026.md` L7681 *(superado)*
@@ -404,24 +445,24 @@ mente.
 - **29/09/2026** — Os dois congelados entram: o índice ganha o slug e a… → `REGISTRO-2026.md` L7956
 - **29/09/2026** — O `B8` medido: `podeAjustarPlano()` não existe, e o elo do… → `REGISTRO-2026.md` L8026 *(superado)*
 - **30/09/2026** — Os pontos 2, 3 e 4 fechados: a grafia, o campo `professor`… → `REGISTRO-2026.md` L8104
-- **30/09/2026** — O segundo papel do agente: o servidor local **não existe**;… → `REGISTRO-2026.md` L8193
+- **30/09/2026** — O segundo papel do agente: o servidor local **não… → `REGISTRO-2026.md` L8193
 - **01/10/2026** — A grafia de "Elicitação" se propaga, e a pendência do… → `REGISTRO-2026.md` L8280
 - **01/10/2026** — A view gerada e a regra de leitura cresciam com o arquivo:… → `REGISTRO-2026.md` L8421
 - **02/10/2026** — Os ciclos-prototipo saem do caminho ativo, e o Diaghilev… → `REGISTRO-2026.md` L8542
 - **02/10/2026** — A escola passa a poder ser desabilitada, com motivo e data → `REGISTRO-2026.md` L8656
 - **07/10/2026** — O cofre dos lançamentos sai do Netlify e entra no… → `REGISTRO-2026.md` L8773
-- **07/10/2026** — O Netlify antigo é destruído, o mapa anda para o slide 83 e… → `REGISTRO-2026.md` L8925
-- **07/10/2026** — O prompt de elicitação herda oito decisões do formulário do… → `REGISTRO-2026.md` L9053
-- **09/10/2026** — A criação de escola vira um comando: o CLI de scaffolding,… → `REGISTRO-2026.md` L9293
+- **07/10/2026** — O Netlify antigo é destruído, o mapa anda para o slide 83… → `REGISTRO-2026.md` L8925
+- **07/10/2026** — O prompt de elicitação herda oito decisões do… → `REGISTRO-2026.md` L9053
+- **09/10/2026** — A criação de escola vira um comando: o CLI de… → `REGISTRO-2026.md` L9293
 - **09/10/2026** — A porta passa a elicitar o PLANO, e o ciclo do zero passa a… → `REGISTRO-2026.md` L9345
 - **10/10/2026** — O menu separa a Anamnese do Plano de Observação, e a… → `REGISTRO-2026.md` L9398
-- **11/10/2026** — «Nós, Por Exemplo» vira a página de entrada; o «Início» e a… → `REGISTRO-2026.md` L9451
+- **11/10/2026** — «Nós, Por Exemplo» vira a página de entrada; o… → `REGISTRO-2026.md` L9451
 - **11/10/2026** — Atalhos da porta na página de entrada e aprofundamento do… → `REGISTRO-2026.md` L9520
 - **11/10/2026** — URLs próprias para a Anamnese e o Plano de Observação → `REGISTRO-2026.md` L9574
 - **11/10/2026** — As sete mudanças de comportamento e a proveniência… → `REGISTRO-2026.md` L9616
 - **11/10/2026** — Ordem alfabética nos menus e rótulo da harmonização → `REGISTRO-2026.md` L9692
-- **12/10/2026** — O «Nós, Por Exemplo» passa a ter fonte única e a raiz fica… → `REGISTRO-2026.md` L9741
-- **12/10/2026** — O plano de ensino vira rota própria e o PO passa a puxar os… → `REGISTRO-2026.md` L9798
+- **12/10/2026** — O «Nós, Por Exemplo» passa a ter fonte única e a raiz… → `REGISTRO-2026.md` L9741
+- **12/10/2026** — O plano de ensino vira rota própria e o PO passa a puxar… → `REGISTRO-2026.md` L9798
 - **12/10/2026** — O plano de ensino ganha estante, edição em sítio e… → `REGISTRO-2026.md` L9857
 - **12/10/2026** — A arquitetura geral ganha documento próprio (arquivo, não… → `REGISTRO-2026.md` L9900
 - **12/10/2026** — O botão «Criar nova escola» alinha o menu da Área do… → `REGISTRO-2026.md` L9934
@@ -434,39 +475,39 @@ mente.
 - **12/10/2026** — O PO referencia o plano por id e para de duplicar o… → `REGISTRO-2026.md` L10213
 - **12/10/2026** — O Diaghilev sai por expurgo DIRETO, e a trava de identidade… → `REGISTRO-2026.md` L10262
 - **12/10/2026** — O hook de expurgo nasce e passa o teste no Diaghilev II → `REGISTRO-2026.md` L10350
-- **12/10/2026** — O criar-escola.sh passa a gerar o índice da escola (fecha a… → `REGISTRO-2026.md` L10415
+- **12/10/2026** — O criar-escola.sh passa a gerar o índice da escola (fecha… → `REGISTRO-2026.md` L10415
 - **12/10/2026** — O expurgo ganha a reconciliação worker×slug e o hook… → `REGISTRO-2026.md` L10464
 - **12/10/2026** — A senha de criptografia deixa de ser manual: nasce REAL no… → `REGISTRO-2026.md` L10519
 - **12/10/2026** — A senha de criptografia nasce no Cloudflare (caminho a): o… → `REGISTRO-2026.md` L10572
-- **12/10/2026** — A página «Criar nova escola» passa a subir o motor completo… → `REGISTRO-2026.md` L10640
-- **12/10/2026** — O formulário vira mínimo e o Bastidores vira grupo (Estúdio… → `REGISTRO-2026.md` L10703
+- **12/10/2026** — A página «Criar nova escola» passa a subir o motor… → `REGISTRO-2026.md` L10640
+- **12/10/2026** — O formulário vira mínimo e o Bastidores vira grupo… → `REGISTRO-2026.md` L10703
 - **13/10/2026** — A contaminação entre escolas (o envelope sem escola) é… → `REGISTRO-2026.md` L10767
 - **13/10/2026** — O hook deixa o ciclo-zero (scaffold de escola) passar → `REGISTRO-2026.md` L10850
-- **13/10/2026** — A Produção exclui aluna e professor (o gabinete se mantém… → `REGISTRO-2026.md` L10881
-- **13/10/2026** — O professor é o dono, a Produção pede senha e o professor… → `REGISTRO-2026.md` L10905
+- **13/10/2026** — A Produção exclui aluna e professor (o gabinete se… → `REGISTRO-2026.md` L10881
+- **13/10/2026** — O professor é o dono, a Produção pede senha e o… → `REGISTRO-2026.md` L10905
 - **13/10/2026** — Bloco 2: o nó 50 não semeia, e «não foi medido» entra… → `REGISTRO-2026.md` L10945
-- **13/10/2026** — «Não foi medido» chega aos basilares e às cinco posições;… → `REGISTRO-2026.md` L10975
-- **13/10/2026** — A categoria etária é re-derivada da idade; a memória é por… → `REGISTRO-2026.md` L11010
-- **13/10/2026** — A senha é por professor, e a categoria etária re-deriva ao… → `REGISTRO-2026.md` L11038
+- **13/10/2026** — «Não foi medido» chega aos basilares e às cinco… → `REGISTRO-2026.md` L10975
+- **13/10/2026** — A categoria etária é re-derivada da idade; a memória é… → `REGISTRO-2026.md` L11010
+- **13/10/2026** — A senha é por professor, e a categoria etária re-deriva… → `REGISTRO-2026.md` L11038
 - **13/10/2026** — Cadastro de turmas e vocabulário técnico do balé (com… → `REGISTRO-2026.md` L11077
 - **13/10/2026** — Norma revisada: o Bastidores cria e declara (caso a caso);… → `REGISTRO-2026.md` L11125
 - **13/10/2026** — A base canónica do catálogo migra para… → `REGISTRO-2026.md` L11163
 - **13/10/2026** — A curadoria nasce: a escola atribui a cada professor o que… → `REGISTRO-2026.md` L11196
-- **13/10/2026** — Metodologia e notação chegam ao PO (ligar L5 — Bloco 8.2) → `REGISTRO-2026.md` L11229
+- **13/10/2026** — Metodologia e notação chegam ao PO (ligar L5 — Bloco… → `REGISTRO-2026.md` L11229
 - **13/10/2026** — A tela consome a curadoria: plano/PO travam sem curadoria e… → `REGISTRO-2026.md` L11256
-- **13/10/2026** — Bastidores quebrou: a página da Produção referia `env` fora… → `REGISTRO-2026.md` L11294
+- **13/10/2026** — Bastidores quebrou: a página da Produção referia `env`… → `REGISTRO-2026.md` L11294
 - **13/10/2026** — A grelha das tabelas: a rubrica, as turmas em plural, o… → `REGISTRO-2026.md` L11317
 - **13/10/2026** — A rubrica: o conteúdo alinha-se à decisão (Bloco 10,… → `REGISTRO-2026.md` L11421
-- **13/10/2026** — A grelha não chegava à porta: duas listas brancas engoliam… → `REGISTRO-2026.md` L11460
-- **14/10/2026** — A régua da turma mede o critério no LANÇAMENTO (frente B9) → `REGISTRO-2026.md` L11500
+- **13/10/2026** — A grelha não chegava à porta: duas listas brancas… → `REGISTRO-2026.md` L11460
+- **14/10/2026** — A régua da turma mede o critério no LANÇAMENTO (frente… → `REGISTRO-2026.md` L11500
 - **14/10/2026** — O PO completo chega inteiro aos derivados (frente B10) → `REGISTRO-2026.md` L11589
 - **14/10/2026** — O plano completo chega inteiro aos derivados (frente B11) → `REGISTRO-2026.md` L11690
-- **15/10/2026** — O Sistema Lastro: o nome comercial, e o mapa de evolução do… → `REGISTRO-2026.md` L11829
-- **15/10/2026** — A dimensão observada deriva do PLANO (e o vocabulário do PO… → `REGISTRO-2026.md` L12160
+- **15/10/2026** — O Sistema Lastro: o nome comercial, e o mapa de evolução… → `REGISTRO-2026.md` L11829
+- **15/10/2026** — A dimensão observada deriva do PLANO (e o vocabulário do… → `REGISTRO-2026.md` L12160
 - **15/10/2026** — A cifra do Worker respeita o teto do runtime, e a falha… → `REGISTRO-2026.md` L12278
 - **15/10/2026** — A geração publica: o deploy entra na cadeia → `REGISTRO-2026.md` L12378
 - **15/10/2026** — O guarda do pre-push passa a conferir a última linha do… → `REGISTRO-2026.md` L12442
-- **15/10/2026** — A criação da escola diz onde guardar a senha de criptografia → `REGISTRO-2026.md` L12502
+- **15/10/2026** — A criação da escola diz onde guardar a senha de… → `REGISTRO-2026.md` L12502
 - **15/10/2026** — O prefixo do nome separa a chave da cifra da senha de acesso → `REGISTRO-2026.md` L12571
 - **15/10/2026** — O arquivo de senhas vira um espelho por escola → `REGISTRO-2026.md` L12644
 - **15/10/2026** — A chave de cifra vira interna do Worker: ninguém a vê,… → `REGISTRO-2026.md` L12724
@@ -475,16 +516,16 @@ mente.
 - **15/10/2026** — O expurgo apagava a escola e deixava o cadastro das alunas… → `REGISTRO-2026.md` L13026
 - **15/10/2026** — `Buffer` não existe no runtime dos Workers: o expurgo não… → `REGISTRO-2026.md` L13135
 - **15/10/2026** — O gerador do HANDOFF quebrava com o repositório sem escola → `REGISTRO-2026.md` L13242
-- **15/10/2026** — O expurgo apagou o MODELO: a escola `ponta` não pôde nascer → `REGISTRO-2026.md` L13278
+- **15/10/2026** — O expurgo apagou o MODELO: a escola `ponta` não pôde… → `REGISTRO-2026.md` L13278
 - **15/10/2026** — Criar escola para o professor do MODELO: o `cp` recusava o… → `REGISTRO-2026.md` L13339
 - **15/10/2026** — Um conserto commitado e não publicado não conserta nada → `REGISTRO-2026.md` L13392
 - **15/10/2026** — O professor homônimo: o identificador é o slug, e o… → `REGISTRO-2026.md` L13435
 - **15/10/2026** — O molde sai de `professores/`: molde não é professor → `REGISTRO-2026.md` L13517
-- **16/10/2026** — «Nós, Por Exemplo» sai: a página é a apresentação, e o nome… → `REGISTRO-2026.md` L13595
+- **16/10/2026** — «Nós, Por Exemplo» sai: a página é a apresentação, e… → `REGISTRO-2026.md` L13595
 - **16/10/2026** — A identidade visual tem seis famílias em estudo, e o… → `REGISTRO-2026.md` L13665
 - **16/10/2026** — A tela diz de quem é a ficha, e o obrigatório se anuncia → `REGISTRO-2026.md` L13768
 - **16/10/2026** — A senha autoriza o ATO, não a SESSÃO → `REGISTRO-2026.md` L13873
-- **16/10/2026** — A data da ficha é a da última mudança — e a edição do plano… → `REGISTRO-2026.md` L13996
+- **16/10/2026** — A data da ficha é a da última mudança — e a edição… → `REGISTRO-2026.md` L13996
 - **16/10/2026** — O carimbo é a hora da escola, não a do servidor → `REGISTRO-2026.md` L14115
 - **16/10/2026** — A estante pagina de seis em seis, o roteiro é só da… → `REGISTRO-2026.md` L14205
 - **16/10/2026** — A sequência de exercícios chega ao `plano-XX.json` (e o… → `REGISTRO-2026.md` L14321
@@ -496,18 +537,18 @@ mente.
 - **16/10/2026** — A curadoria é de UMA turma — e o id passa a dizê-lo → `REGISTRO-2026.md` L14863
 - **16/10/2026** — A camada de componentes: o desenho deixa de ser reescrito… → `REGISTRO-2026.md` L14929
 - **17/10/2026** — Os papéis e a variante noturna: a identidade passa a ter… → `REGISTRO-2026.md` L14999
-- **17/10/2026** — A aparência ganha prova própria — e o botão que sumiria no… → `REGISTRO-2026.md` L15074
-- **17/10/2026** — A escola nasceu sem o botão da aparência: a barra tinha uma… → `REGISTRO-2026.md` L15327
+- **17/10/2026** — A aparência ganha prova própria — e o botão que… → `REGISTRO-2026.md` L15074
+- **17/10/2026** — A escola nasceu sem o botão da aparência: a barra tinha… → `REGISTRO-2026.md` L15327
 - **17/10/2026** — A lista de turmas deixa de ficar acavalada no celular → `REGISTRO-2026.md` L15395
 - **17/10/2026** — Os commits estavam certos e a produção estava velha: as… → `REGISTRO-2026.md` L15700
 - **17/10/2026** — O botão que parecia quebrado, o campo colado no botão e o… → `REGISTRO-2026.md` L15754
 - **17/10/2026** — As sete listas da Produção passam a folhear (o botão que… → `REGISTRO-2026.md` L15850
 - **18/10/2026** — A escola não é campo: o cabeçalho do ato separa o que se… → `REGISTRO-2026.md` L15936
 - **18/10/2026** — O nome da escola estava no JSON e vinha do cliente: o… → `REGISTRO-2026.md` L15998
-- **18/10/2026** — a S5 entra em produção, e os três passos ganham os botões… → `REGISTRO-2026.md` L16404
+- **18/10/2026** — a S5 entra em produção, e os três passos ganham os… → `REGISTRO-2026.md` L16404
 - **18/10/2026** — o «Seções» vira botão, e a página começa na secção → `REGISTRO-2026.md` L16465
 - **18/10/2026** — a proveniência sai da curadoria e vale para tudo; o menu… → `REGISTRO-2026.md` L16505
-- **18/10/2026** — os três passos fecham as travas, e o «Editar» da turma abre… → `REGISTRO-2026.md` L16556
+- **18/10/2026** — os três passos fecham as travas, e o «Editar» da turma… → `REGISTRO-2026.md` L16556
 - **18/10/2026** — o vocabulário escolhe em lista, e cada nome diz as suas… → `REGISTRO-2026.md` L16617
 - **18/10/2026** — o cancelar chega à curadoria, a turma perde dois campos, e… → `REGISTRO-2026.md` L16672
 - **18/10/2026** — o formulário recolhe para uma faixa, e a listagem ocupa a… → `REGISTRO-2026.md` L16727
@@ -515,23 +556,23 @@ mente.
 - **18/10/2026** — a faixa dos passos numa linha só, com a seta no fim → `REGISTRO-2026.md` L16812
 - **18/10/2026** — a etiqueta é uma só, e o que está no ar é o motor → `REGISTRO-2026.md` L16855
 - **18/10/2026** — a dobra do índice da página, no celular → `REGISTRO-2026.md` L16932
-- **18/10/2026** — a C15 foi decidida: a preferência de aparência é da escola → `REGISTRO-2026.md` L17084
+- **18/10/2026** — a C15 foi decidida: a preferência de aparência é da… → `REGISTRO-2026.md` L17084
 - **18/10/2026** — A aparência passou a ser da escola, e o servidor aplica-a → `REGISTRO-2026.md` L17150
 - **18/10/2026** — O catálogo das peças: um nome antes do desenho → `REGISTRO-2026.md` L17239
 - **18/10/2026** — A segunda família: a Cortina Turquesa, medida antes de… → `REGISTRO-2026.md` L17329
-- **18/10/2026** — O cabeçalho do ato cresce, e o «Fechar» deixa de descontar → `REGISTRO-2026.md` L17418
-- **18/10/2026** — O cabeçalho do ato cabe em 360px, e a barra de botões vira… → `REGISTRO-2026.md` L17491
+- **18/10/2026** — O cabeçalho do ato cresce, e o «Fechar» deixa de… → `REGISTRO-2026.md` L17418
+- **18/10/2026** — O cabeçalho do ato cabe em 360px, e a barra de botões… → `REGISTRO-2026.md` L17491
 - **18/10/2026** — Correção: o resumo da faixa desce, e a lista não mente… → `REGISTRO-2026.md` L17586
 - **18/10/2026** — Regra: medir na bancada, e o ar só na conferência final → `REGISTRO-2026.md` L17652
 - **18/10/2026** — O catálogo de paletas fecha em três: a Verde de Ensaio… → `REGISTRO-2026.md` L17709
-- **18/10/2026** — A família da escola chega a tudo o que ela serve, e a lista… → `REGISTRO-2026.md` L17792
-- **18/10/2026** — As outras quatro secções recolhem, e a listagem fica com a… → `REGISTRO-2026.md` L17867
+- **18/10/2026** — A família da escola chega a tudo o que ela serve, e a… → `REGISTRO-2026.md` L17792
+- **18/10/2026** — As outras quatro secções recolhem, e a listagem fica com… → `REGISTRO-2026.md` L17867
 - **18/10/2026** — A marca entra na barra e o favicon existe: a cor vem do… → `REGISTRO-2026.md` L17947
 - **18/10/2026** — O gerador diz o que falta: a guarda do DOCS, o… → `REGISTRO-2026.md` L18099
 - **18/10/2026** — Por que o CI não ficava verde: o plano nunca preenchia o… → `REGISTRO-2026.md` L18168
 - **18/10/2026** — O token vive em quatro lugares, e só um foi trocado → `REGISTRO-2026.md` L18238
 - **19/10/2026** — A turma manda no ritmo: o `.conf` da variante passa a ser… → `REGISTRO-2026.md` L18284
-- **19/10/2026** — O expurgo não mente: «sobraram 1» era a listagem a chegar… → `REGISTRO-2026.md` L18393
+- **19/10/2026** — O expurgo não mente: «sobraram 1» era a listagem a… → `REGISTRO-2026.md` L18393
 - **19/10/2026** — A geração deixa de ser muda: a tela passa a dizer o que… → `REGISTRO-2026.md` L18448
 - **19/10/2026** — As escolas de teste passam a ter nome de palavra: Calango,… → `REGISTRO-2026.md` L18526
 - **19/10/2026** — O repertório é da turma: sai do formulário da curadoria → `REGISTRO-2026.md` L18567
@@ -540,59 +581,59 @@ mente.
 - **19/10/2026** — O `.fipp` não se escolhe: em conflito, regera-se → `REGISTRO-2026.md` L18757
 - **19/10/2026** — Sem escola no repositório, o `Reancorar` não falha → `REGISTRO-2026.md` L18806
 - **19/10/2026** — O `criar-escola` também perde a corrida do `push` → `REGISTRO-2026.md` L18843
-- **19/10/2026** — A correcção da âncora ficou num workflow só — e o commit… → `REGISTRO-2026.md` L18894
-- **19/10/2026** — A lista que falhava sem dizer porquê: `kv.list` tem cota, e… → `REGISTRO-2026.md` L18952
+- **19/10/2026** — A correcção da âncora ficou num workflow só — e o… → `REGISTRO-2026.md` L18894
+- **19/10/2026** — A lista que falhava sem dizer porquê: `kv.list` tem cota,… → `REGISTRO-2026.md` L18952
 - **19/10/2026** — Todo pacote gerado nascia divergente da porta: a barra e a… → `REGISTRO-2026.md` L19004
 - **20/10/2026** — O PO abre sem plano e com o checklist em branco: a lista… → `REGISTRO-2026.md` L19047
 - **20/10/2026** — O expurgo apagou a escola e deixou o dado: a limpeza do KV… → `REGISTRO-2026.md` L19130
 - **20/10/2026** — A cota do KV: o que ia para lá sem precisar, medido → `REGISTRO-2026.md` L19213
 - **20/10/2026** — A anamnese nunca ia para o Git: ela vivia só no KV → `REGISTRO-2026.md` L19277
-- **20/10/2026** — a lista não paga o que não mostra (fase 2 da dependência do… → `REGISTRO-2026.md` L19360
+- **20/10/2026** — a lista não paga o que não mostra (fase 2 da dependência… → `REGISTRO-2026.md` L19360
 - **20/10/2026** — o envelope sai do KV: o acervo passa a ser o armazenamento… → `REGISTRO-2026.md` L19434
 - **20/10/2026** — o índice do acervo: cada pergunta deixa de ser uma… → `REGISTRO-2026.md` L19522
 - **20/10/2026** — dois `list` a menos: o cartão da geração e o cadastro no… → `REGISTRO-2026.md` L19604
-- **20/10/2026** — o índice diz o mesmo nos dois níveis, e a âncora tem três… → `REGISTRO-2026.md` L19666
+- **20/10/2026** — o índice diz o mesmo nos dois níveis, e a âncora tem… → `REGISTRO-2026.md` L19666
 - **20/10/2026** — a tela mostra o endereço que existe, e diz que o cofre é… → `REGISTRO-2026.md` L19703
 - **20/10/2026** — as declarações do índice: o vocabulário deixa de estar… → `REGISTRO-2026.md` L19742
 - **20/10/2026** — a anamnese sai do KV, e o cofre deixa de existir → `REGISTRO-2026.md` L19802
 - **20/10/2026** — o plano de ensino de teste chega preenchido inteiro, não… → `REGISTRO-2026.md` L19843
-- **20/10/2026** — o índice passa a ser gerado, e o «passou» passa a ser medido → `REGISTRO-2026.md` L19895
+- **20/10/2026** — o índice passa a ser gerado, e o «passou» passa a ser… → `REGISTRO-2026.md` L19895
 - **20/10/2026** — a âncora da aula deixa de ficar solta, e o rebase diz a… → `REGISTRO-2026.md` L20026
 - **20/10/2026** — o Worker da escola passa a servir o pacote da TURMA, não o… → `REGISTRO-2026.md` L20077
 - **20/10/2026** — o expurgo da `breu` foi completo, e o índice ficou a… → `REGISTRO-2026.md` L20112
 - **20/10/2026** — o PO da `batata` não gerava o ciclo: a declaração da… → `REGISTRO-2026.md` L20203
-- **20/10/2026** — a aula derivada volta a ser legível: o mapa de secções e a… → `REGISTRO-2026.md` L20262
+- **20/10/2026** — a aula derivada volta a ser legível: o mapa de secções e… → `REGISTRO-2026.md` L20262
 - **20/10/2026** — o primeiro pacote no repositório expôs o vocabulário do… → `REGISTRO-2026.md` L20318
 - **20/10/2026** — o Plano de Observação de uma turma oferecia as alunas das… → `REGISTRO-2026.md` L20374
 - **20/10/2026** — a escola publica um ÍNDICE DE TURMAS, e o menu deixa de… → `REGISTRO-2026.md` L20444
 - **20/10/2026** — o hook recusava todo commit enquanto uma turma não tivesse… → `REGISTRO-2026.md` L20520
-- **20/10/2026** — a escola não se criava: a publicação era montada só no ramo… → `REGISTRO-2026.md` L20580
+- **20/10/2026** — a escola não se criava: a publicação era montada só no… → `REGISTRO-2026.md` L20580
 - **20/10/2026** — o repositório sem ciclo expôs duas provas desactualizadas → `REGISTRO-2026.md` L20640
 - **20/10/2026** — o filtro dos sujeitos continuava sem funcionar: a chave… → `REGISTRO-2026.md` L20670
 - **20/10/2026** — clicar na logo leva à raiz do domínio → `REGISTRO-2026.md` L20740
-- **20/10/2026** — o ciclo é gerado e o menu não o mostra: a barra passa a ser… → `REGISTRO-2026.md` L20813
+- **20/10/2026** — o ciclo é gerado e o menu não o mostra: a barra passa a… → `REGISTRO-2026.md` L20813
 - **20/10/2026** — a barra de navegação deixa de ser escrita e passa a ser… → `REGISTRO-2026.md` L20882
-- **20/10/2026** — o registro de notação passa a compor-se: o alfabeto é dado,… → `REGISTRO-2026.md` L20979
+- **20/10/2026** — o registro de notação passa a compor-se: o alfabeto é… → `REGISTRO-2026.md` L20979
 - **20/10/2026** — o lançamento pedia uma senha cujo campo estava escondido → `REGISTRO-2026.md` L21087
-- **20/10/2026** — duas bancadas para ESCOLHER o título e a paginação — e três… → `REGISTRO-2026.md` L21155
+- **20/10/2026** — duas bancadas para ESCOLHER o título e a paginação — e… → `REGISTRO-2026.md` L21155
 - **21/10/2026** — as propostas de layout foram refeitas: eram inoperáveis, e… → `REGISTRO-2026.md` L21253
 - **21/10/2026** — o título que fica e a barra do lançamento no celular: as… → `REGISTRO-2026.md` L21325
-- **21/10/2026** — a página de harmonização saía sem título: a fonte não abria… → `REGISTRO-2026.md` L21406
+- **21/10/2026** — a página de harmonização saía sem título: a fonte não… → `REGISTRO-2026.md` L21406
 - **21/10/2026** — iPhone: o menu que não cabia e a rolagem que tremia → `REGISTRO-2026.md` L21481
 - **21/10/2026** — a correção do iPhone foi longe demais: revertida, e o… → `REGISTRO-2026.md` L21553
 - **21/10/2026** — a batata foi expurgada; as provas deixaram de nomear escolas → `REGISTRO-2026.md` L21627
-- **21/10/2026** — o remoto primeiro: uma regra para não repetir o diagnóstico… → `REGISTRO-2026.md` L21678
+- **21/10/2026** — o remoto primeiro: uma regra para não repetir o… → `REGISTRO-2026.md` L21678
 - **22/10/2026** — O manifesto base deixa de ser obrigatório (ferramentas… → `REGISTRO-2026.md` L21720
 - **22/10/2026** — A variante passa a ser um manifesto inteiro, e o `.conf` da… → `REGISTRO-2026.md` L21759
-- **22/10/2026** — O professor que não criou a escola não fica sem validação → `REGISTRO-2026.md` L21814
+- **22/10/2026** — O professor que não criou a escola não fica sem… → `REGISTRO-2026.md` L21814
 - **22/10/2026** — A prova que nomeava a `valse` (a segunda vez) → `REGISTRO-2026.md` L21865
 - **22/10/2026** — O expurgo pela página não regera os índices derivados → `REGISTRO-2026.md` L21887
 - **22/10/2026** — A criação de escola passa a levar os índices derivados → `REGISTRO-2026.md` L21915
 - **22/10/2026** — O cenário «a escola de um, a turma no plano de outro»,… → `REGISTRO-2026.md` L21944
-- **22/10/2026** — O `deploy-escolas.yml` não publicava escola nenhuma, e nada… → `REGISTRO-2026.md` L21988
+- **22/10/2026** — O `deploy-escolas.yml` não publicava escola nenhuma, e… → `REGISTRO-2026.md` L21988
 - **22/10/2026** — O TeX saía inteiro a cada execução, e o deploy subia por… → `REGISTRO-2026.md` L22044
 - **22/10/2026** — Dois POs para um plano: a linha de base é uma só, e o… → `REGISTRO-2026.md` L22849
-- **22/10/2026** — O terceiro laço de rebase, e os treze conflitos que eram só… → `REGISTRO-2026.md` L22972
+- **22/10/2026** — O terceiro laço de rebase, e os treze conflitos que eram… → `REGISTRO-2026.md` L22972
 - **22/10/2026** — O PO de um professor não vê o plano nem as alunas de outro → `REGISTRO-2026.md` L23000
 - **22/10/2026** — A escola recriada pertence a quem a recriou → `REGISTRO-2026.md` L23064
 - **23/10/2026** — O job do índice reescrevia o commit do vizinho, e o push… → `REGISTRO-2026.md` L23126
@@ -600,30 +641,30 @@ mente.
 - **23/10/2026** — A escolha de turma antes do formulário, e a harmonização… → `REGISTRO-2026.md` L23279
 - **23/10/2026** — A curadoria não se atribui incompleta: cinco campos, e a… → `REGISTRO-2026.md` L23396
 - **23/10/2026** — A lista de alunas da anamnese não se contorna: a curadoria… → `REGISTRO-2026.md` L23458
-- **23/10/2026** — A barra diz de onde se veio; o «true» sai do endereço; e os… → `REGISTRO-2026.md` L23582
-- **23/10/2026** — O Bastidores chega à folha do celular, e o título deixa de… → `REGISTRO-2026.md` L23690
+- **23/10/2026** — A barra diz de onde se veio; o «true» sai do endereço; e… → `REGISTRO-2026.md` L23582
+- **23/10/2026** — O Bastidores chega à folha do celular, e o título deixa… → `REGISTRO-2026.md` L23690
 - **23/10/2026** — O ☰ dentro da Produção abre o menu do sistema inteiro → `REGISTRO-2026.md` L23768
 - **24/10/2026** — O padrão da lista: as oito listas com o mesmo gesto, e o… → `REGISTRO-2026.md` L23886
-- **26/10/2026** — O documento acende a lista de onde veio, e a norma de «onde… → `REGISTRO-2026.md` L25146
+- **26/10/2026** — O documento acende a lista de onde veio, e a norma de… → `REGISTRO-2026.md` L25146
 - **26/10/2026** — Referências deixa de ser um item do menu, e passa a ser um… → `REGISTRO-2026.md` L25245
-- **26/10/2026** — O menu da Produção não rola com a página: era o `sticky`… → `REGISTRO-2026.md` L25330
-- **26/10/2026** — O menu da Produção fica congelado: `sticky` não serve, e a… → `REGISTRO-2026.md` L25383
+- **26/10/2026** — O menu da Produção não rola com a página: era o… → `REGISTRO-2026.md` L25330
+- **26/10/2026** — O menu da Produção fica congelado: `sticky` não serve, e… → `REGISTRO-2026.md` L25383
 - **26/10/2026** — O botão que grava não encosta no campo: a fileira do… → `REGISTRO-2026.md` L25436
 - **26/10/2026** — A porta não se abre por um endereço sem ato, e o índice… → `REGISTRO-2026.md` L25529
 - **26/10/2026** — O plano publica o apanhado, e o detalhe fica na aula → `REGISTRO-2026.md` L25669
-- **26/10/2026** — O objetivo é do ciclo, a estrutura é da aula, e a régua é… → `REGISTRO-2026.md` L25827
-- **26/10/2026** — O formulário passa a perguntar em que aula cada objetivo é… → `REGISTRO-2026.md` L25980
-- **26/10/2026** — O parâmetro de medição passa a mandar na matriz, e o dado… → `REGISTRO-2026.md` L26069
-- **26/10/2026** — O que não se pergunta sai do roteiro, e aparece no cabeçalho → `REGISTRO-2026.md` L26143
-- **26/10/2026** — A fronteira do cabeçalho fecha: o nó que só se lê mostra o… → `REGISTRO-2026.md` L26198
-- **26/10/2026** — A anamnese é da aluna, e a marca «nova» sai quando ela já… → `REGISTRO-2026.md` L26241
+- **26/10/2026** — O objetivo é do ciclo, a estrutura é da aula, e a régua… → `REGISTRO-2026.md` L25827
+- **26/10/2026** — O formulário passa a perguntar em que aula cada objetivo… → `REGISTRO-2026.md` L25980
+- **26/10/2026** — O parâmetro de medição passa a mandar na matriz, e o… → `REGISTRO-2026.md` L26069
+- **26/10/2026** — O que não se pergunta sai do roteiro, e aparece no… → `REGISTRO-2026.md` L26143
+- **26/10/2026** — A fronteira do cabeçalho fecha: o nó que só se lê… → `REGISTRO-2026.md` L26198
+- **26/10/2026** — A anamnese é da aluna, e a marca «nova» sai quando ela… → `REGISTRO-2026.md` L26241
 - **27/10/2026** — O expurgo é um estado, e o sistema passou a lê-lo → `REGISTRO-2026.md` L26348
 - **27/10/2026** — O expurgo da `breu` aconteceu, e as duas metades conversaram → `REGISTRO-2026.md` L26444
 - **27/10/2026** — A escola recriada diz o presente, e o passado passa a ter… → `REGISTRO-2026.md` L26499
 - **27/10/2026** — A `calango` saiu, e com ela saiu também um verde falso meu → `REGISTRO-2026.md` L26594
-- **27/10/2026** — A correção passou pelo caminho real: a `batata` voltou pelo… → `REGISTRO-2026.md` L26664 *(superado)*
+- **27/10/2026** — A correção passou pelo caminho real: a `batata` voltou… → `REGISTRO-2026.md` L26664 *(superado)*
 - **27/10/2026** — Ler não é editar: o nome do registo volta a abrir o… → `REGISTRO-2026.md` L26725 *(superado)*
-- **27/10/2026** — A turma do plano é de quem a direção curou: a regra sai da… → `REGISTRO-2026.md` L26822 *(superado)*
+- **27/10/2026** — A turma do plano é de quem a direção curou: a regra sai… → `REGISTRO-2026.md` L26822 *(superado)*
 - **27/10/2026** — O cabeçalho do Plano de Observação lê o plano que ele… → `REGISTRO-2026.md` L27072
 - **27/10/2026** — A aula passa a ter leitura em prosa e em Notação Benesh → `REGISTRO-2026.md` L27154
 - **27/10/2026** — A Notação herda a Aula; o Plano e a aula ganham o seu… → `REGISTRO-2026.md` L27244
@@ -632,9 +673,9 @@ mente.
 - **28/10/2026** — O cabeçalho deixa de ter etiquetas, e o cartão da ficha… → `REGISTRO-2026.md` L27462
 - **28/10/2026** — A Sequência declarada sai, e a métrica ganha legenda → `REGISTRO-2026.md` L27557
 - **28/10/2026** — O alfabeto muda de casa, e a âncora passa a selar com que… → `REGISTRO-2026.md` L27670
-- **28/10/2026** — O verbete ganha posição, direção e lado — e a prosa passa a… → `REGISTRO-2026.md` L27752
+- **28/10/2026** — O verbete ganha posição, direção e lado — e a prosa… → `REGISTRO-2026.md` L27752
 - **28/10/2026** — O verbete passa a ser administrável na Produção → `REGISTRO-2026.md` L27834
-- **28/10/2026** — O verbete em Produção: três defeitos meus, e a pergunta que… → `REGISTRO-2026.md` L27880
+- **28/10/2026** — O verbete em Produção: três defeitos meus, e a pergunta… → `REGISTRO-2026.md` L27880
 - **01/11/2026** — O `;` que separa os itens, e a coluna que deixa de ser duas → `REGISTRO-2026.md` L29043
 - **01/11/2026** — O que a sequência já responde não se escreve outra vez → `REGISTRO-2026.md` L29080
 - **01/11/2026** — As 23 aulas não são uma dívida: nascem à medida → `REGISTRO-2026.md` L29158
@@ -644,108 +685,108 @@ mente.
 - **01/11/2026** — O trecho sem direção: o relevé não vai a lado nenhum → `REGISTRO-2026.md` L29449
 - **01/11/2026** — A escola nasce com a âncora, e não só com o scaffold → `REGISTRO-2026.md` L29518
 - **01/11/2026** — A âncora antes dos índices, e não depois → `REGISTRO-2026.md` L29568
-- **01/11/2026** — A página do Vocabulário saiu; o exercício vive no «+» do… → `REGISTRO-2026.md` L29607
+- **01/11/2026** — A página do Vocabulário saiu; o exercício vive no «+»… → `REGISTRO-2026.md` L29607
 - **01/11/2026** — A seta sobe ao título, os passos descem para a linha… → `REGISTRO-2026.md` L29668
 - **01/11/2026** — O molde dos schemas ficou atrás, e a geração de um ciclo… → `REGISTRO-2026.md` L29764
 - **01/11/2026** — O molde dos schemas passa a ter um leitor só → `REGISTRO-2026.md` L29836
 - **01/11/2026** — A aula deixa de afirmar o que ninguém escreveu: cinco… → `REGISTRO-2026.md` L29903
-- **02/11/2026** — A segunda passagem sobre a mesma tela: rótulos, travões e o… → `REGISTRO-2026.md` L32096
+- **02/11/2026** — A segunda passagem sobre a mesma tela: rótulos, travões e… → `REGISTRO-2026.md` L32096
 - **02/11/2026** — O motor dos produtos: o dicionário e o syllabus, e o que… → `REGISTRO-2026.md` L32181
-- **02/11/2026** — A licença em texto, a condição de conteúdo executável, e a… → `REGISTRO-2026.md` L32260
+- **02/11/2026** — A licença em texto, a condição de conteúdo executável,… → `REGISTRO-2026.md` L32260
 - **02/11/2026** — A fotografia datada, o dono do termo, e o plano que vai… → `REGISTRO-2026.md` L32368
-- **03/11/2026** — O termo que a Produção criou, o alfabeto que não tem dono,… → `REGISTRO-2026.md` L32487
+- **03/11/2026** — O termo que a Produção criou, o alfabeto que não tem… → `REGISTRO-2026.md` L32487
 - **03/11/2026** — A música deixou de se bloquear e de se multiplicar, e o… → `REGISTRO-2026.md` L32576
 - **03/11/2026** — A listagem lia com o alfabeto errado, e deitava fora o que… → `REGISTRO-2026.md` L32658
-- **03/11/2026** — A notação em três colunas, e o trecho que não estica a tela → `REGISTRO-2026.md` L32743
+- **03/11/2026** — A notação em três colunas, e o trecho que não estica a… → `REGISTRO-2026.md` L32743
 - **03/11/2026** — O sinal que faltava, o nome que não se traduz, e o dono da… → `REGISTRO-2026.md` L32811
-- **03/11/2026** — A habilitação é da pessoa, a turma fica marcada, e o nível… → `REGISTRO-2026.md` L32890
+- **03/11/2026** — A habilitação é da pessoa, a turma fica marcada, e o… → `REGISTRO-2026.md` L32890
 - **03/11/2026** — A turma é o ritmo, e o ensino é da curadoria → `REGISTRO-2026.md` L32985
 - **03/11/2026** — A auditoria da turma, o conteúdo na curadoria, e o… → `REGISTRO-2026.md` L33068
 - **03/11/2026** — A curadoria chegou ao plano, e o que a travava era um nome… → `REGISTRO-2026.md` L33164
 - **03/11/2026** — A curadoria só oferece o que tem notação, os rótulos… → `REGISTRO-2026.md` L33234
 - **03/11/2026** — O dono da música não é compasso → `REGISTRO-2026.md` L33319
 - **03/11/2026** — A metodologia é do professor, e não se pergunta duas vezes → `REGISTRO-2026.md` L33381
-- **03/11/2026** — A sequência acompanha os objetivos, e a pergunta era a certa → `REGISTRO-2026.md` L33466
+- **03/11/2026** — A sequência acompanha os objetivos, e a pergunta era a… → `REGISTRO-2026.md` L33466
 - **03/11/2026** — O PDF do ciclo compila outra vez: dois glifos do alfabeto… → `REGISTRO-2026.md` L33903
 - **03/11/2026** — O elo em `historico/` não é documento do acervo, e a… → `REGISTRO-2026.md` L33983
 - **03/11/2026** — A estante mostra um por documento: a proveniência fica… → `REGISTRO-2026.md` L34033
 - **04/11/2026** — A fatia de tempo vem do plano pela coluna certa, e o guia… → `REGISTRO-2026.md` L34114
 - **04/11/2026** — O ajuste do plano de ensino arrasta o PO, e o cartão da… → `REGISTRO-2026.md` L34203
-- **04/11/2026** — Dois «Guardar» no mesmo minuto não perdem mais um documento → `REGISTRO-2026.md` L34300
-- **04/11/2026** — A fusão das edições (decisão 84) e o espelho da verdade na… → `REGISTRO-2026.md` L34386
-- **04/11/2026** — O cartão da aula é três dados do professor, e o guia são… → `REGISTRO-2026.md` L34473
+- **04/11/2026** — Dois «Guardar» no mesmo minuto não perdem mais um… → `REGISTRO-2026.md` L34300
+- **04/11/2026** — A fusão das edições (decisão 84) e o espelho da verdade… → `REGISTRO-2026.md` L34386
+- **04/11/2026** — O cartão da aula é três dados do professor, e o guia… → `REGISTRO-2026.md` L34473
 - **04/11/2026** — As colunas da aula têm a largura do que levam dentro, e a… → `REGISTRO-2026.md` L34570
 - **04/11/2026** — O composto deixou de enumerar verbos, a modalidade deixou… → `REGISTRO-2026.md` L34646
 - **04/11/2026** — O PO passa a ter três eixos, o corpo vem da anamnese, e o… → `REGISTRO-2026.md` L34747
-- **04/11/2026** — O cabeçalho do ato cabe no telefone, as três asserções de… → `REGISTRO-2026.md` L34849
+- **04/11/2026** — O cabeçalho do ato cabe no telefone, as três asserções… → `REGISTRO-2026.md` L34849
 - **04/11/2026** — O ciclo apaga-se de trás para a frente, a sequência é… → `REGISTRO-2026.md` L34938
-- **05/11/2026** — A secção do corpo nasceu fora do `</section>`, e sessenta e… → `REGISTRO-2026.md` L35966
+- **05/11/2026** — A secção do corpo nasceu fora do `</section>`, e sessenta… → `REGISTRO-2026.md` L35966
 - **05/11/2026** — O elenco muda na linha de base, a cascata desce até ao PO,… → `REGISTRO-2026.md` L36053
-- **05/11/2026** — O «Ler as anamneses» acende, e a folha de impressão deixa… → `REGISTRO-2026.md` L36122
-- **05/11/2026** — A tira grava, o «Ler» grava, o excluir fecha o formulário —… → `REGISTRO-2026.md` L36179
+- **05/11/2026** — O «Ler as anamneses» acende, e a folha de impressão… → `REGISTRO-2026.md` L36122
+- **05/11/2026** — A tira grava, o «Ler» grava, o excluir fecha o… → `REGISTRO-2026.md` L36179
 - **05/11/2026** — O passo 5 sem turma diz o que falta, a curadoria deixa de… → `REGISTRO-2026.md` L36242
-- **05/11/2026** — A linha de base lia 30 dos 49 nós, e a Curadoria prometia o… → `REGISTRO-2026.md` L36349
-- **05/11/2026** — «O que já é bom» ficava vazio porque o apoio da observação… → `REGISTRO-2026.md` L36451
-- **05/11/2026** — «O que já é bom» passa a ser o que ALGUMA aluna tem de bom,… → `REGISTRO-2026.md` L36518
-- **05/11/2026** — O índice do recorte: o que os professores olham no corpo, e… → `REGISTRO-2026.md` L36577
+- **05/11/2026** — A linha de base lia 30 dos 49 nós, e a Curadoria prometia… → `REGISTRO-2026.md` L36349
+- **05/11/2026** — «O que já é bom» ficava vazio porque o apoio da… → `REGISTRO-2026.md` L36451
+- **05/11/2026** — «O que já é bom» passa a ser o que ALGUMA aluna tem de… → `REGISTRO-2026.md` L36518
+- **05/11/2026** — O índice do recorte: o que os professores olham no corpo,… → `REGISTRO-2026.md` L36577
 - **05/11/2026** — O cabeçalho que faltava: uma lista de `User-Agent`, e um… → `REGISTRO-2026.md` L37034
-- **06/11/2026** — O índice não é recorte: o ficheiro da casa entrou como dado… → `REGISTRO-2026.md` L37141
+- **06/11/2026** — O índice não é recorte: o ficheiro da casa entrou como… → `REGISTRO-2026.md` L37141
 - **06/11/2026** — O ciclo do Plano de Observação deixa de se escrever → `REGISTRO-2026.md` L37176
-- **06/11/2026** — O Plano de Observação enxuga: sete nós saem, e o recorte do… → `REGISTRO-2026.md` L37265
-- **06/11/2026** — O ciclo do PO também não se escreve NA ÁREA DO PROFESSOR (e… → `REGISTRO-2026.md` L37372
-- **07/11/2026** — O expurgo da última escola derrubava o job: «nada a fazer»… → `REGISTRO-2026.md` L38913
+- **06/11/2026** — O Plano de Observação enxuga: sete nós saem, e o recorte… → `REGISTRO-2026.md` L37265
+- **06/11/2026** — O ciclo do PO também não se escreve NA ÁREA DO PROFESSOR… → `REGISTRO-2026.md` L37372
+- **07/11/2026** — O expurgo da última escola derrubava o job: «nada a… → `REGISTRO-2026.md` L38913
 - **07/11/2026** — O repositório limpo para o novo ciclo de testes: três… → `REGISTRO-2026.md` L38966
 - **07/11/2026** — O `ciclo-01.conf` que sobreviveu ao expurgo, e o dono que a… → `REGISTRO-2026.md` L39031
-- **07/11/2026** — A declaração da captura mudou de casa, e o molde deixou de… → `REGISTRO-2026.md` L39089
+- **07/11/2026** — A declaração da captura mudou de casa, e o molde deixou… → `REGISTRO-2026.md` L39089
 - **07/11/2026** — A sala diz o que é dela, e o elenco deixa de esperar por… → `REGISTRO-2026.md` L39157
-- **07/11/2026** — A proveniência é auditada antes do expurgo — e o elo guarda… → `REGISTRO-2026.md` L39236
+- **07/11/2026** — A proveniência é auditada antes do expurgo — e o elo… → `REGISTRO-2026.md` L39236
 - **07/11/2026** — O passo 2 do Elenco diz o que falta, e leva lá → `REGISTRO-2026.md` L39332
-- **07/11/2026** — «Elenco» passa a «Audição» e «Verbetes da notação» a… → `REGISTRO-2026.md` L39386
+- **07/11/2026** — «Elenco» passa a «Audição» e «Verbetes da… → `REGISTRO-2026.md` L39386
 - **07/11/2026** — Os basilares num bloco, o quadro do recorte em acordeão, e… → `REGISTRO-2026.md` L39443
 - **07/11/2026** — O cartão do elenco fica com duas caixas: as alunas e o… → `REGISTRO-2026.md` L39516
 - **07/11/2026** — O Bloco 10 sai do plano: o corpo mora na Audição e no PO → `REGISTRO-2026.md` L39566
 - **07/11/2026** — O expurgo passa a levar o `historico/`, e o vermelho da… → `REGISTRO-2026.md` L39662
 - **07/11/2026** — O elenco recém-criado chega à Turma sem F5 → `REGISTRO-2026.md` L39735
 - **07/11/2026** — A aluna que entra num elenco existente chega à cadeia:… → `REGISTRO-2026.md` L39807
-- **07/11/2026** — A declaração da captura entra no índice (e o workflow deixa… → `REGISTRO-2026.md` L39905
-- **07/11/2026** — O elenco é fonte do ciclo, e concluí-lo tem de terminar na… → `REGISTRO-2026.md` L39949
-- **07/11/2026** — A âncora de uma aula não tem manifesto próprio: o expurgo… → `REGISTRO-2026.md` L40028
-- **08/11/2026** — O plano que já foi ajustado não se oferece duas vezes, e o… → `REGISTRO-2026.md` L40456
+- **07/11/2026** — A declaração da captura entra no índice (e o workflow… → `REGISTRO-2026.md` L39905
+- **07/11/2026** — O elenco é fonte do ciclo, e concluí-lo tem de terminar… → `REGISTRO-2026.md` L39949
+- **07/11/2026** — A âncora de uma aula não tem manifesto próprio: o… → `REGISTRO-2026.md` L40028
+- **08/11/2026** — O plano que já foi ajustado não se oferece duas vezes, e… → `REGISTRO-2026.md` L40456
 - **08/11/2026** — O vínculo da anamnese passa a ler o elenco: a aluna que… → `REGISTRO-2026.md` L40519
 - **08/11/2026** — A aluna que sai do elenco sai da aula — e o que ela já… → `REGISTRO-2026.md` L40585
-- **08/11/2026** — O «Guardar» do PO cabe nos 50 subpedidos, e a cadeia deixa… → `REGISTRO-2026.md` L40692
+- **08/11/2026** — O «Guardar» do PO cabe nos 50 subpedidos, e a cadeia… → `REGISTRO-2026.md` L40692
 - **08/11/2026** — O Worker voltou a falar com a rede: o `fetch` da ponte era… → `REGISTRO-2026.md` L40807
 - **08/11/2026** — O fluxo da escola, num só desenho — e as duas portas do… → `REGISTRO-2026.md` L40870
 - **08/11/2026** — As duas portas do fluxo da escola: a aluna que muda de… → `REGISTRO-2026.md` L40931
 - **08/11/2026** — A aluna desligada, e a turma que muda de sala → `REGISTRO-2026.md` L41004
 - **09/11/2026** — A Audição em três abas, e a transferência que não se… → `REGISTRO-2026.md` L41105
-- **09/11/2026** — A Audição, segunda passagem: o respiro, o formulário limpo… → `REGISTRO-2026.md` L41203
-- **09/11/2026** — A transferência que se perdia no rascunho, e o «Cancelar»… → `REGISTRO-2026.md` L41275
+- **09/11/2026** — A Audição, segunda passagem: o respiro, o formulário… → `REGISTRO-2026.md` L41203
+- **09/11/2026** — A transferência que se perdia no rascunho, e o… → `REGISTRO-2026.md` L41275
 - **09/11/2026** — O «Cancelar» direto, e a derivação que troca o par… → `REGISTRO-2026.md` L41357
 - **09/11/2026** — O filete pontilhado da listagem de elencos, e o padrão das… → `REGISTRO-2026.md` L41407
-- **09/11/2026** — A cadeia automática: a troca e a saída deixam de ser «via… → `REGISTRO-2026.md` L41457
+- **09/11/2026** — A cadeia automática: a troca e a saída deixam de ser… → `REGISTRO-2026.md` L41457
 - **09/11/2026** — A mudança de sala entra na cadeia, e uma sala passa a… → `REGISTRO-2026.md` L41524
 - **10/11/2026** — A faixa que ninguém media: 1141 a 1919px → `REGISTRO-2026.md` L41594
 - **10/11/2026** — O histórico do ajuste: o rótulo, a diferença e o motivo → `REGISTRO-2026.md` L41667
-- **10/11/2026** — O passo 1 do Estilo procura no vocabulário, e um exercício… → `REGISTRO-2026.md` L41743
+- **10/11/2026** — O passo 1 do Estilo procura no vocabulário, e um… → `REGISTRO-2026.md` L41743
 - **10/11/2026** — A decomposição pela ordem em que foi escrita, e a… → `REGISTRO-2026.md` L41825
 - **10/11/2026** — A cadeia que pára no teto continua sozinha, e o «abrir»… → `REGISTRO-2026.md` L41905
 - **10/11/2026** — O ajuste que não se perde no elo vencido, e a variante que… → `REGISTRO-2026.md` L41999
 - **10/11/2026** — A capacidade cobra-se por volume, e a escada da assinatura… → `REGISTRO-2026.md` L42115
 - **11/11/2026** — A Turma chama-se pelo elenco, e o mesmo elenco não ocupa… → `REGISTRO-2026.md` L42211
-- **11/11/2026** — O véu que não se via, a listagem que não era a mesma, e o… → `REGISTRO-2026.md` L42275
+- **11/11/2026** — O véu que não se via, a listagem que não era a mesma, e… → `REGISTRO-2026.md` L42275
 - **11/11/2026** — A operação atravessa as abas, e o véu deixa ver a página → `REGISTRO-2026.md` L42355
 - **11/11/2026** — As três formas do véu, e a página que pode pedir uma… → `REGISTRO-2026.md` L42446
 - **11/11/2026** — O véu do produto passa a «o texto na tela, sem caixa» → `REGISTRO-2026.md` L42532
 - **12/11/2026** — O elenco que ficaria sem ninguém não existe → `REGISTRO-2026.md` L42598
 - **12/11/2026** — A troca de aluna desfaz o passo 3 e o recorte, e a lista… → `REGISTRO-2026.md` L42696
-- **12/11/2026** — Um véu para todos os gestos: elenco, leitura, verbete e sala → `REGISTRO-2026.md` L42771
+- **12/11/2026** — Um véu para todos os gestos: elenco, leitura, verbete e… → `REGISTRO-2026.md` L42771
 - **12/11/2026** — A sala diz o presente, e os três passos andam → `REGISTRO-2026.md` L42847
 - **12/11/2026** — A Turma diz as suas três pontas → `REGISTRO-2026.md` L42910
 - **12/11/2026** — «Em turma» vem da Turma, e não do plano → `REGISTRO-2026.md` L43062
 - **12/11/2026** — A autoria não se reescreve: o documento que perde a turma… → `REGISTRO-2026.md` L43131
 - **12/11/2026** — O agente do Lastro: Llama na Cloudflare, MCP, e o fim do… → `REGISTRO-2026.md` L43237
-- **13/11/2026** — A listagem não é a proveniência: uma linha por professor,… → `REGISTRO-2026.md` L43499
+- **13/11/2026** — A listagem não é a proveniência: uma linha por… → `REGISTRO-2026.md` L43499
 - **13/11/2026** — A logomarca sobe para o alto da coluna, e as duas telas… → `REGISTRO-2026.md` L43571
 - **13/11/2026** — A lista custa o índice, e não um arquivo por registo → `REGISTRO-2026.md` L43650
 - **13/11/2026** — O CSS não gasta pedido do dia, e a lista não paga duas… → `REGISTRO-2026.md` L43726
@@ -756,16 +797,16 @@ mente.
 - **13/11/2026** — A escola nasce com endereço próprio, e o expurgo leva-o… → `REGISTRO-2026.md` L44059
 - **13/11/2026** — O domínio do painel, e a rota curinga que a zona tinha → `REGISTRO-2026.md` L44133
 - **13/11/2026** — As senhas de teste entram no ficheiro local, e o push deixa… → `REGISTRO-2026.md` L44191
-- **15/11/2026** — Audição: a tira obedece ao «Seguir», e o passo 2 fica vazio → `REGISTRO-2026.md` L44733
+- **15/11/2026** — Audição: a tira obedece ao «Seguir», e o passo 2 fica… → `REGISTRO-2026.md` L44733
 - **15/11/2026** — O formulário da anamnese não abria: o `markdown.js` era… → `REGISTRO-2026.md` L44808
 - **15/11/2026** — Audição: as abas Recorte e Transferência esperam pelo… → `REGISTRO-2026.md` L44869
 - **15/11/2026** — Estilo: os passos do trecho só abrem dentro de um trecho;… → `REGISTRO-2026.md` L44906
 - **15/11/2026** — As saídas do pacote deixam de se carimbar: a data sai das… → `REGISTRO-2026.md` L44975
-- **15/11/2026** — A etiqueta «PO aguardando» passa a dizer o que falta marcar → `REGISTRO-2026.md` L45039
-- **15/11/2026** — O estado do PO lê-se das perguntas obrigatórias, e não do… → `REGISTRO-2026.md` L45104
+- **15/11/2026** — A etiqueta «PO aguardando» passa a dizer o que falta… → `REGISTRO-2026.md` L45039
+- **15/11/2026** — O estado do PO lê-se das perguntas obrigatórias, e não… → `REGISTRO-2026.md` L45104
 - **15/11/2026** — O professor desligado não se oferece para um ato → `REGISTRO-2026.md` L45196
 - **15/11/2026** — O carimbo do PDF deixa de depender do fuso de quem gera → `REGISTRO-2026.md` L45282
-- **15/11/2026** — Quem assume os documentos de quem saiu: a definição da turma → `REGISTRO-2026.md` L45343
+- **15/11/2026** — Quem assume os documentos de quem saiu: a definição da… → `REGISTRO-2026.md` L45343
 - **15/11/2026** — Os gestos 4 a 7 do shard não precisavam do modelo → `REGISTRO-2026.md` L45382
 - **15/11/2026** — A chave mestra, o expurgo que a conhece, e o cofre → `REGISTRO-2026.md` L45446
 - **15/11/2026** — A publicação do shard: uma árvore partilhada monta-se… → `REGISTRO-2026.md` L45555
@@ -773,50 +814,54 @@ mente.
 - **15/11/2026** — Quatro provas que mediam o desenho de ontem → `REGISTRO-2026.md` L45661
 - **15/11/2026** — O shard não é uma escola, e a lista dizia que era → `REGISTRO-2026.md` L45728
 - **15/11/2026** — O mapa de escolas não conhecia a escola de shard → `REGISTRO-2026.md` L45779
-- **15/11/2026** — As três escolas nasceram dentro do shard, e a bateria passou → `REGISTRO-2026.md` L45882
+- **15/11/2026** — As três escolas nasceram dentro do shard, e a bateria… → `REGISTRO-2026.md` L45882
 - **15/11/2026** — O expurgo das três, e a sujeira que era minha → `REGISTRO-2026.md` L45934
-- **24/11/2026** — a escola recém-criada volta a dizer que está a ser criada,… → `REGISTRO-2026.md` L45987
+- **24/11/2026** — a escola recém-criada volta a dizer que está a ser… → `REGISTRO-2026.md` L45987
 - **24/11/2026** — «usar este professor» existia e estava desabilitado → `REGISTRO-2026.md` L46040
 - **16/11/2026** — o relógio não mente, a caixa não explica, e a etiqueta… → `REGISTRO-2026.md` L47293
-- **16/11/2026** — os dois botões da coluna «Acesso» empilhados, com o ar da… → `REGISTRO-2026.md` L47364
+- **16/11/2026** — os dois botões da coluna «Acesso» empilhados, com o ar… → `REGISTRO-2026.md` L47364
 - **16/11/2026** — a escola que nasceu hoje não podia ser apagada nunca → `REGISTRO-2026.md` L47414
 - **16/11/2026** — a escola apagada volta a nascer, e o ciclo comercial fecha → `REGISTRO-2026.md` L47486
 - **17/11/2026** — O elenco não se perdeu: a leitura falhou, e o ecrã disse… → `REGISTRO-2026.md` L49527
 - **17/11/2026** — O ar entre a aba e o bloco que ela abre → `REGISTRO-2026.md` L49604
 - **17/11/2026** — A escola como listagem: a proposta, para ela ver antes de… → `REGISTRO-2026.md` L49660
 - **17/11/2026** — As bancadas de layout não atravessavam o shard → `REGISTRO-2026.md` L49724
-- **17/11/2026** — «A escola» vira listagem: três caixas, o mês a mês noutra… → `REGISTRO-2026.md` L49761
+- **17/11/2026** — «A escola» vira listagem: três caixas, o mês a mês… → `REGISTRO-2026.md` L49761
 - **17/11/2026** — O «Pagar» só quando se deve, o mês a mês vira tabela… → `REGISTRO-2026.md` L49835
-- **17/11/2026** — O plano contratado dito por palavras, o mês a mês dentro da… → `REGISTRO-2026.md` L49908
-- **17/11/2026** — A conciliação que faltava no painel: o mesmo mês dos dois… → `REGISTRO-2026.md` L50004
+- **17/11/2026** — O plano contratado dito por palavras, o mês a mês dentro… → `REGISTRO-2026.md` L49908
+- **17/11/2026** — A conciliação que faltava no painel: o mesmo mês dos… → `REGISTRO-2026.md` L50004
 - **17/11/2026** — O login do professor volta a existir, e o ensaio passa a… → `REGISTRO-2026.md` L50066
-- **17/11/2026** — O ensaio começa no mês que NÃO está pago, senão não há o… → `REGISTRO-2026.md` L50143
-- **18/11/2026** — «O e-mail aparece na ficha e a rota diz que ele não existe» → `REGISTRO-2026.md` L51622
+- **17/11/2026** — O ensaio começa no mês que NÃO está pago, senão não… → `REGISTRO-2026.md` L50143
+- **18/11/2026** — «O e-mail aparece na ficha e a rota diz que ele não… → `REGISTRO-2026.md` L51622
 - **18/11/2026** — No professor vinculado, o botão diz «Derivar» (e abre a… → `REGISTRO-2026.md` L51671
 - **18/11/2026** — «Pedi a anamnese da aluna C e abriu na aluna A» → `REGISTRO-2026.md` L51705
 - **18/11/2026** — «Tá salvando isso aonde?» — a caixa de entrada do Fale… → `REGISTRO-2026.md` L51761
 - **18/11/2026** — «Tem mais uma opção que tem que existir: a metodologia… → `REGISTRO-2026.md` L51823
-- **18/11/2026** — «O formulário é para enviar direto» — e o canal em todas as… → `REGISTRO-2026.md` L51895
-- **18/11/2026** — «Francesa e Cecchetti são coisas diferentes» — a matriz de… → `REGISTRO-2026.md` L51994
-- **18/11/2026** — «Se é assim, apaga» — o campo `arquivos` do índice, e o que… → `REGISTRO-2026.md` L52056
-- **18/11/2026** — «Eles não são derivar, eles são editar» — e a etiqueta que… → `REGISTRO-2026.md` L52119
-- **20/11/2026** — «A gente pode tirar do modal essa parte» — a dose sai, e a… → `REGISTRO-2026.md` L55351
+- **18/11/2026** — «O formulário é para enviar direto» — e o canal em… → `REGISTRO-2026.md` L51895
+- **18/11/2026** — «Francesa e Cecchetti são coisas diferentes» — a… → `REGISTRO-2026.md` L51994
+- **18/11/2026** — «Se é assim, apaga» — o campo `arquivos` do índice, e… → `REGISTRO-2026.md` L52056
+- **18/11/2026** — «Eles não são derivar, eles são editar» — e a… → `REGISTRO-2026.md` L52119
+- **20/11/2026** — «A gente pode tirar do modal essa parte» — a dose sai,… → `REGISTRO-2026.md` L55351
 - **20/11/2026** — A caixinha da Produção: a marca e o menu a 10px do canto → `REGISTRO-2026.md` L55404
-- **20/11/2026** — «O total é uma soma» — o modal da duração vira formulário,… → `REGISTRO-2026.md` L55451
-- **20/11/2026** — «O professor cancela se quiser» — o «Cancelar» do modal faz… → `REGISTRO-2026.md` L55512
-- **20/11/2026** — «Houve redução de custo?» — sim, mas é a fusão que a fez, e… → `REGISTRO-2026.md` L55548
-- **20/11/2026** — «Recorte» e «Transferência» fecham enquanto há um elenco em… → `REGISTRO-2026.md` L55581
-- **20/11/2026** — O «Professor responsável» sai da Audição, e a anamnese leva… → `REGISTRO-2026.md` L55628
+- **20/11/2026** — «O total é uma soma» — o modal da duração vira… → `REGISTRO-2026.md` L55451
+- **20/11/2026** — «O professor cancela se quiser» — o «Cancelar» do… → `REGISTRO-2026.md` L55512
+- **20/11/2026** — «Houve redução de custo?» — sim, mas é a fusão que… → `REGISTRO-2026.md` L55548
+- **20/11/2026** — «Recorte» e «Transferência» fecham enquanto há um… → `REGISTRO-2026.md` L55581
+- **20/11/2026** — O «Professor responsável» sai da Audição, e a anamnese… → `REGISTRO-2026.md` L55628
 - **20/11/2026** — O PDF sai do fluxo: quem imprime é o navegador → `REGISTRO-2026.md` L55682
 - **20/11/2026** — O estudo do modal do Estilo, corrigido por ela: é na… → `REGISTRO-2026.md` L56003
 - **20/11/2026** — Duas provas apagadas: as que mediam um mundo que já não… → `REGISTRO-2026.md` L56920
-- **20/11/2026** — «Curadoria» saiu da tela, e a prova que media uma Turma sem… → `REGISTRO-2026.md` L56964
+- **20/11/2026** — «Curadoria» saiu da tela, e a prova que media uma Turma… → `REGISTRO-2026.md` L56964
 - **20/11/2026** — A matriz do formulário pergunta uma vez por par, e o eixo… → `REGISTRO-2026.md` L57042
 - **20/11/2026** — A folha impressa deixou de perguntar duas vezes → `REGISTRO-2026.md` L57107
 - **22/11/2026** — O fluxo da Aula 02 escrito, e o expurgo com um conferidor → `REGISTRO-2026.md` L57962
 - **22/11/2026** — Uma régua só, e um plano só na escolha → `REGISTRO-2026.md` L58073
 - **22/11/2026** — O estúdio, e o modelo do painel inicial → `REGISTRO-2026.md` L58154
-- **24/11/2026** — O REGISTRO partido por ano: o índice e o arquivo anual → `REGISTRO-2026.md` L60174
+- **24/11/2026** — O REGISTRO partido por ano: o índice e o arquivo anual → `REGISTRO-2026.md` L60188
+- **24/11/2026** — A árvore do repositório pede-se uma vez por COMMIT, e… → `REGISTRO-2026.md` L60244
+- **24/11/2026** — A página revalida-se depressa, o asset fica em cache, e o… → `REGISTRO-2026.md` L60308
+- **24/11/2026** — Vinte e nove provas apagadas: as que mediam objetos que já… → `REGISTRO-2026.md` L60365
+- **demi-plie · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 
 ## Documentos-chave (para leitura)
