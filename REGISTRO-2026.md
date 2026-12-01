@@ -65077,3 +65077,80 @@ registado passa a ter dívida (meses desde a adesão) — e, com o contrato pres
 dispara para ela. É consistente com a regra dela, mas muda o que acontece às escolas de teste no dia
 em que ela as expurgar devendo: elas ficam bloqueadas até ela marcar o pagamento (o que agora é
 possível). Fica dito, não escondido.
+
+## 01/12/2026 — O agente `danca` sai: um esqueleto não é contrato — e a skill `instalar-ciclo` volta a carregar
+
+**O que motivou.** Uma auditoria do ambiente agêntico de desenvolvimento (VS Code 1.148, Copilot
+Chat, agente host) encontrou a estrutura de customizações em dois estados falsos ao mesmo tempo.
+
+O primeiro: `.github/agents/danca.agent.md` tinha o *frontmatter* preenchido e o **corpo vazio** — o
+corpo era o modelo do próprio VS Code, copiado literal, incluindo o comentário
+`<!-- Tip: Use /create-agent ... -->` e a frase «Define what this custom agent does…». O agente
+aparecia na lista, recebia `edit` (e `web`), e era o **único** agente com escrita sem contrato
+escrito — `ciclo-auditor`, `ciclo-entrega` e `deck-rizoma` declaram `[read, search, execute]`
+justamente para não escreverem.
+
+O segundo: `.github/skills/instalar-ciclo/SKILL.md` estava **malformada**. A `description` trazia dois
+pontos fora de aspas, e o YAML não parseava (`ScannerError`, coluna 67 da linha 2). O VS Code marcava
+a skill como `skipped / parse-error` e a removia da lista — a skill existia em disco e **não existia
+para o agente**. Era o único ponto de entrada do contrato P-19 (`prompts/instalar-ciclo.md`) na
+interface.
+
+**Por que o `danca` existia, e o que isso muda.** A origem foi declarada pela proprietária em
+01/12/2026: a intenção era o ponto de junção entre este repositório e o projeto das secretarias
+(Projeto Cultura) — o tronco — e o projeto de mestrado, ambos fora deste workspace e nenhum deles
+integrado. A integração **não existe**: é o que `AGENTS.md`, `ESTADO-ATUAL.md` («CONFIRMADO: não há
+código de integração no `motor/`»), `ARQUITETURA-PE.md` e `IDEIA-PAINEL-ESCOLA.md` dizem desde antes,
+e continua verdadeiro. O arquivo entrou no commit `5c2bb4cd` (27/10/2026) com a frase «é o agente
+geral deste repositório» — mas o que foi versionado foi a etiqueta, não o contrato. Um agente vazio
+**afirma** que existe, contra três documentos que **negam** a existência da integração; e a
+contradição morava no arquivo que uma sessão nova lê primeiro.
+
+**A DECISÃO.** O agente `danca` **sai**. Não é faxina: é retirar uma afirmação sem lastro. O rasto
+fica no histórico (`5c2bb4cd`) e nesta entrada; a intenção fica onde o projeto guarda intenções
+(`IDEIA-*`, `PLANO-*`, registo), não num `.agent.md` que promete comportamento que não tem. Quando a
+integração for desenhada, o ponto de junção não vai morar em `.github/agents/` deste repositório —
+um ramo não hospeda o tronco.
+
+Com ele saem `edit` e `web` da estrutura: os três agentes que restam declaram `[read, search,
+execute]`, e agora a lista de `.github/agents/` **coincide** com o que `AGENTS.md` (§«Estrutura e
+fontes de verdade») sempre listou — `ciclo-entrega`, `ciclo-auditor`, `deck-rizoma`. A documentação
+deixou de estar atrás do diretório.
+
+**A SKILL — uma aspa.** A `description` de `instalar-ciclo` foi envolvida em aspas simples, como já
+estavam as de `fotografia-do-estado` e `identidade-do-projeto`. **O texto não mudou**: 165
+caracteres, idênticos, verificado por comparação. O que muda é o parsing — o VS Code deixa de
+descartá-la — e, com isso, o contrato P-19 volta a ser invocável por `/instalar-ciclo`.
+
+**O QUE NÃO MUDOU, e é o ponto.** Nenhuma regra, nenhuma pétrea, nenhuma fórmula de hash, nenhum
+validador, nenhuma cobertura. `.github/agents/` e `.github/skills/` **não estão congelados** — não há
+`**Motivo declarado — os congelados.**` nesta entrada porque não há congelado tocado. Não houve
+reancoragem: editar `.github/` não muda o `.fipp` (é a regra da §«Reancoragem» deste contrato).
+
+**Onde entrou.** `.github/agents/danca.agent.md` — **removido** (estava versionado desde `5c2bb4cd`) ·
+`.github/skills/instalar-ciclo/SKILL.md` — uma linha, aspas simples na `description` ·
+`REGISTRO-2026.md` — esta entrada.
+
+**O que ficou medido, e o que ficou por medir.** Medido: o *frontmatter* das três skills parseia
+(`name`/`description`/`argument-hint`/`disable-model-invocation` lidos em todas); os três agentes que
+restam parseiam e têm corpo (5 252, 5 132 e 3 651 caracteres); o *frontmatter* dos quatro era válido
+antes da remoção; nenhuma referência ao arquivo removido sobrou no repositório (as ocorrências de
+«danca» são do Worker homônimo, não do agente). **Não medido**: o reaparecimento da skill na lista do
+VS Code — isso depende de recarregar a janela e não é verificável por arquivo.
+
+**O que ainda não está feito.** (a) A recarga da janela do VS Code, para que a skill corrigida e o
+agente removido apareçam na interface — é a única forma de verificar o reaparecimento da skill, e ela
+não é verificável por arquivo. (b) `prompts/elicitar-ciclo.md` continua sem ponto de entrada na
+interface: `instalar-ciclo` ganhou *wrapper* em skill, `elicitar-ciclo` não; fica para quando o fluxo
+estiver em teste.
+
+**`docs/` — atualizado, e continua fora do Git, por desenho.** `docs/diagnostico-arquitetura-operacional.md`
+(fotografia de 14/11/2026) recebeu a §«Atualização de 01/12/2026»: uma tabela do que deixou de valer,
+medido hoje — VS Code 1.148.0 e não 1.146.0; `copilot-chat` 0.76.0 e não 0.74.0; **2** extensões e
+não 93; `settings.json` = `{}`; sem `~/.copilot/agents/`, sem `~/.copilot/mcp-config.json`, sem
+`~/.config/Code/User/mcp.json`, sem `.vscode/`; `chatLanguageModels.json` = `[]`; `mcpSkillsEnabled`
+**true**; 3 agentes e não 5. O corpo do documento **não foi reescrito** (P-03/P-04): a nota
+acrescenta, e diz o que continua valendo. Nada disso entra em commit: `docs/` está no `.gitignore`
+com a regra escrita — *«Enquanto for leitura do ambiente, fica fora»*, e um dia que passe a fonte de
+verdade a exceção se declara ali (`!docs/<arquivo>.md`), nunca por `git add -f`.
+
