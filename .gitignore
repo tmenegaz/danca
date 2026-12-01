@@ -2142,3 +2142,21 @@ experimentos/modelo-formulario/*
 # novo, e a dívida desaparecia do ecrã de quem cobra. A prova mede os quatro lados (núcleo, escrita,
 # rota e página) — e o REGISTRO-2026.md cita-a pelo nome, que é o que a mantém versionada.
 !experimentos/provar-os-contratos.js
+
+# ============================================================================
+# A EVIDÊNCIA DAS VALIDAÇÕES (.github/skills/validar-entrega)
+# ============================================================================
+# O relatório e os logs de uma validação são um laudo sobre UM commit num dia — não são fonte,
+# não entram no pacote e não se publicam. Ficam em disco, para quem leu o relatório poder abrir a
+# saída completa da prova que falhou.
+#
+# E há uma razão que não é de arrumação: a Fase 3 do procedimento captura screenshots do painel, e
+# um ecrã do financeiro mostra nome de escola, CNPJ, contato e valores. Versionar essa pasta seria
+# versionar dado comercial e pessoal — a mesma família do que o P-12 proíbe nos cadernos.
+.validacao/
+
+# OS QUATRO ESTADOS DA VALIDAÇÃO (01/12/2026). A skill `validar-entrega` existe porque, no mesmo
+# dia, o `pre-commit` ficou vermelho por três provas que imprimiam «NÃO FEITO» — e a leitura foi «o
+# produto quebrou». Esta prova mede que o classificador não confunde «falhou» com «não mediu» nem
+# com «não terminou», e que a evidência não entra no Git.
+!experimentos/provar-os-quatro-estados.js

@@ -65207,3 +65207,53 @@ como fixture. (b) Se o pagamento antigo de um mês futuro tiver `em` posterior a
 contrato novo, ele é lido como desta relação: o livro não diz de quem é, e a data é o único sinal.
 (c) A fronteira entre duas relações antigas segue a descontinuidade dos meses; uma relação antiga
 com um mês pulado no meio aparece como duas — fica declarado, e é o que se deve investigar.
+
+## 01/12/2026 — A skill `validar-entrega`: medir, e dizer o que não foi medido
+
+**O que motivou.** No mesmo dia, o `pre-commit` recusou um commit por três provas que **não eram
+do commit**: duas imprimiam `puppeteer-core não encontrado — NÃO FEITO` e uma falhava só a asserção
+de geometria. O runner conta as três como falha, e a leitura natural é «o produto quebrou». Não
+tinha quebrado. E o resumo do próprio runner já separava «3 por tecto» — a distinção existia e
+perdia-se.
+
+**O que foi decidido.**
+
+- **Quatro estados, e não dois**: `aprovado`, `reprovado`, **não executado** (a prova declarou que
+  não mediu) e **inconclusivo** (morreu no tecto, ou não deixou veredicto). A doutrina está em
+  `references/estados.md`.
+- **Só a regressão fecha a porta.** `regressao` é exclusivamente «tinha veredicto, falhou, e não
+  está na linha de base». Uma prova não executada **não é** regressão: não há resultado perdido, há
+  medição que não aconteceu.
+- **A seleção não se reimplementa.** Quem decide que prova cobre que caminho é o
+  `tools/correr-provas.js --listar`. A skill pergunta-lhe; não mantém uma segunda regra.
+- **Fora de `tools/`, que está congelado.** O executor vive em
+  `.github/skills/validar-entrega/scripts/`, como o `varrer-deriva.sh` da skill de identidade.
+  Nenhum arquivo do `CONGELAMENTO.md` é tocado.
+- **A evidência não entra no Git.** `.validacao/<carimbo>/` guarda relatório, ambiente e a saída
+  completa das provas que não passaram — e fica fora do histórico porque um screenshot do painel
+  mostra nome de escola, CNPJ, contato e valores.
+
+**Onde entrou.** `.github/skills/validar-entrega/SKILL.md` — o procedimento · `…/scripts/validar.js`
+— o executor · `…/references/estados.md` e `…/references/evidencias.md` · `.gitignore` — a linha
+`.validacao/` · `experimentos/provar-os-quatro-estados.js` — a prova, **53 asserções**.
+
+**Com o quê.** `provar-os-quatro-estados.js` — **5 mutações, todas caem**: severidade que trata
+`NÃO FEITO` como regressão (2 asserções), remoção do sinal `NÃO FEITO` (1), remoção do `.validacao/`
+do `.gitignore` (2), parser que engole o valor da opção seguinte (2), tudo-vira-regressão (2). A
+corrida completa (`--tudo`, 306 provas) exercitou os quatro estados a sério: 208 aprovadas, 86 em
+dívida conhecida, **1 não executada**, **11 inconclusivas** (6 por tecto, 5 por ficheiro ausente).
+`check-identidade`, `check-schemas`, `check-sem-destruicao` e `check-github-headers` — verdes.
+
+**Os três defeitos que a implementação expôs, e que ficam ditos.** (1) `NÃO FEITO` contava como
+regressão — a confusão de 01/12 ao contrário. (2) `--mudou a --objetivo "texto"` punha o texto do
+objetivo na lista de caminhos: escopo com três ficheiros onde havia dois, sem erro nenhum. (3)
+`path.join(RAIZ, '/tmp/x')` concatenava em vez de respeitar o caminho absoluto, e o `--saida` ia
+para o sítio errado em silêncio.
+
+**O que ainda não está feito.** (a) A Fase 3 — cenários de interface no navegador, com screenshot,
+`pageerror` e respostas ≥ 400: o `SKILL.md` diz o que fazer no lugar enquanto não existir (a bancada
+`http.createServer` + Puppeteer que 61 provas já usam). (b) O `puppeteer-core` **não está
+declarado** em `devDependencies`: resolve pelo `@marp-team/marp-cli` global, e é por isso que duas
+provas saem `NÃO FEITO` numa máquina sem ele — o `--ambiente` mede e diz isto. (c) A ligação ao
+`conferir.yml` não foi feita, de propósito: o portão do PR já corre `--mudou`, e um segundo portão
+sobre a mesma coisa seria mais lento e não mais seguro.
