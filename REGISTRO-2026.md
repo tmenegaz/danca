@@ -65767,3 +65767,58 @@ varredura por secção como trabalho em falta.
 **O que ainda não está feito.** A varredura chegou agora aos Professores, às Alunas, à Aparência e à
 Turma. Ficam por varrer a Audição, o Estilo e o Dicionário — cada uma com a sua prova, e sem tocar no
 que impede o gesto: o `<option>` vazio, o «falta …» do botão apagado e o `.res`.
+
+## 02/12/2026 — A linha do cartão da sala diz só se ela tem turma — o ritmo vive no nicho
+
+**O pedido, na letra dela.** «Aparece o nome da sala, e aí aparece escrito logo abaixo: "sem turma
+atribuída". E em seguida ele traz "2 vezes na semana, segunda e terça, 12 minutos, término e tal". […]
+Se eu tiver N derivações ali do ritmo, mais faixas de tempo, eu não tenho como sustentar essa linha.
+Então essa informação, ela não é uma informação boa. Você vai apenas dizer se ela tem turma atribuída
+ou não tem turma atribuída. […] A informação de quantas vezes na semana, que dia acontece, quanto
+tempo vai estar dentro do ritmo. […] A régua já tá tudo bem, e professor também já traz a informação
+correta.»
+
+**O defeito, em aritmética.** A linha de complemento do cartão era `enquadramento · ritmo` montada a
+partir da **raiz** da sala: frequência, dias, duração e término da faixa 1, mais modalidade, tradição
+e nível do enquadramento. Uma sala com N faixas tem N de cada um desses campos, e a linha cresce com
+os dados — o cartão muda de altura conforme o número de faixas, e uma lista assim não se lê.
+
+**A correcção.** A linha passa a ser o **estado do enquadramento**, e só:
+
+| a linha diz | quando |
+|:--|:--|
+| `sem turma atribuída` | nenhuma curadoria activa usa a sala |
+| `com turma atribuída` | uma curadoria activa a usa |
+
+Saíram da linha, com o `ritmo`, o `diasTexto` e o `enq.texto` — as três variáveis que a montavam. A
+**leitura não se perdeu**: o ritmo está inteiro no nicho «Ritmo» (um bloco por faixa, com frequência,
+dias e horário, duração e período), a régua no nicho «Régua» e quem ensina no nicho «Professor» —
+todos os três com os empilhamentos de 02/12/2026, e todos medidos.
+
+**O que ficou de fora, e porquê.** O aviso de falta (`nota-falta`) continua: ele não é prosa nem
+leitura variável — é a razão de a sala não poder ser atribuída a uma turma, e a lista dos campos em
+falta é o que a resolve. E o `resumoDoEnquadramento().texto` — que sabia distinguir «sem turma
+atribuída» de «sem professor — a direção de X foi encerrada em …» — deixou de ser lido aqui: a frase
+do encerramento não é o estado da atribuição, é a história dele. A função continua a calculá-la, e o
+`temCuradoria` é o que o cartão lê.
+
+**Onde entrou.** `motor/servidor/bastidores.js` (o cartão da sala em `paginaProducao`) ·
+`IDENTIDADE-VISUAL.md` §«A linha do cartão diz um facto só» (a regra, com a tabela dos dois estados e
+a razão de o variável não entrar na linha) · `experimentos/provar-salas-e-elencos.js` (secção A2, três
+asserções novas).
+
+**Com o quê — os números.** `provar-salas-e-elencos` **250 asserções, 7 vermelhas** — as mesmas sete
+de dívida declarada, sem regressão; as três novas medem que a linha é exatamente `sem turma atribuída`
+(uma sala sem curadoria), que ela não traz `x/semana`, `min` nem `termo` enquanto o painel do Ritmo
+traz os dois horários e as duas durações, e que com curadoria a linha é `com turma atribuída`.
+`provar-o-ciclo-das-faixas` 84/84 · `node tools/check-identidade.js` passa.
+`provar-enquadramento-da-turma` tem **2 reprovações anteriores a esta mudança** (medidas com o
+`stash`: são as mesmas com e sem ela) — a sessão de 03/11/2026 deixou-as na prova e elas não estão na
+lista das conhecidas; ficam declaradas aqui em vez de passarem em silêncio.
+
+**Referências.** `IDENTIDADE-VISUAL.md` §«A linha do cartão diz um facto só» e §«O formulário tem
+campos e rótulos — e mais nada» (a mesma família: o ecrã não repete o que o campo já diz);
+`motor/nucleo/enquadramento.js` (`resumoDoEnquadramento`).
+
+**O que ainda não está feito.** Nada nesta frente: o ritmo, a régua e o professor já liam por faixa
+desde a entrada «As faixas da sala empilham-se nos três nichos da listagem».

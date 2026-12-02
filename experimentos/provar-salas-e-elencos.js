@@ -324,6 +324,40 @@ const RITMO = {
         && /data-balao="professor"[^>]*>[\s\S]*?2 professores/.test(cartao),
       (cartao.match(/data-balao="[a-z]+"[\s\S]{0,220}?trio-v">[^<]*/g) || []));
 
+    /* A LINHA DO CARTÃO DIZ UM FACTO SÓ (02/12/2026).
+     *
+     * «Se eu tiver N derivações ali do ritmo, mais faixas de tempo, eu não tenho como sustentar
+     * essa linha. […] Você vai apenas dizer se ela tem turma atribuída ou não tem turma atribuída.
+     * […] A informação de quantas vezes na semana, que dia acontece, quanto tempo vai estar dentro
+     * do ritmo.»
+     *
+     * A LINHA ERA `enquadramento · ritmo`, e com N faixas tinha N frequências, N dias, N durações e
+     * N términos: crescia com os dados até deixar de caber. O que se mede é que ela ficou do tamanho
+     * de um sim ou de um não — e que o ritmo continua INTEIRO no nicho, que é onde se procura. */
+    const linhaDoCartao = (/<div class="dono">([\s\S]*?)<\/div>/.exec(cartao) || [])[1] || '';
+    conferir('a linha do cartão da sala diz só que não há turma atribuída',
+      linhaDoCartao === 'sem turma atribuída', linhaDoCartao);
+    conferir('…e não repete o ritmo, que já está completo dentro do nicho',
+      !/x\/semana|x por semana|\d+ min|termo \d/.test(linhaDoCartao)
+        && /seg 09:00/.test(painelRitmo) && /qua 18:00/.test(painelRitmo),
+      { linha: linhaDoCartao, ritmo: painelRitmo.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 200) });
+
+    /* E COM TURMA, O OUTRO LADO DO MESMO SIM. A curadoria é que diz «esta sala tem quem a ensine». */
+    const CURADORIA_DA_SALA = [{
+      id: 'c-da-sala', professor: 'ana', modalidade: 'bale-classico', tradicao: 'francesa',
+      grau: 'Básico', nivel: '1', nivelReferencia: 'Básico 1', linhaDeBase: 'ami',
+      turmas: ['Sala das Faixas'],
+    }];
+    const htmlComTurma = bastidores.paginaProducao('breu', {}, PROFS_FAIXAS, [], 'Demi', 'demi',
+      SALA_FAIXAS, [], {}, CURADORIA_DA_SALA, [], [],
+      { professores: new Set(), turmas: new Set(), termos: new Set(), planos: 0 },
+      null, null, [], new Set(), { ok: true, contrato: null });
+    const iComTurma = htmlComTurma.indexOf('data-turma="sala-das-faixas"');
+    const cartaoComTurma = iComTurma === -1 ? '' : htmlComTurma.slice(iComTurma, htmlComTurma.indexOf('</li>', iComTurma));
+    const linhaComTurma = (/<div class="dono">([\s\S]*?)<\/div>/.exec(cartaoComTurma) || [])[1] || '';
+    conferir('com turma atribuída, a linha diz o outro lado e nada mais',
+      linhaComTurma === 'com turma atribuída', linhaComTurma);
+
     /* O PAR REPETIDO NÃO VIRA BLOCOS REPETIDOS: «se tiver mais professor» é o par que muda, não a
      * contagem de faixas. O ritmo, esse sim, continua a ser um por faixa. */
     const SALA_MESMO_PAR = [{

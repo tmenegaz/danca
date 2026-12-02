@@ -1719,6 +1719,37 @@ professor e da aluna) mede-se por `provar-cadastro-do-professor` (a nota da habi
 (a frase que bloqueia mudou-se para o recado) e `provar-salas-e-elencos` (a Turma já não traz a
 leitura da sala).
 
+## A linha do cartão diz um facto só *(02/12/2026)*
+
+> «Se eu tiver N derivações ali do ritmo, mais faixas de tempo, eu não tenho como sustentar essa
+> linha. Então essa informação, ela não é uma informação boa. Você vai apenas dizer se ela tem turma
+> atribuída ou não tem turma atribuída. É só isso que vai existir ali naquela linha. […] A
+> informação de quantas vezes na semana, que dia acontece, quanto tempo, vai estar dentro do ritmo.»
+
+**O cartão de uma lista tem uma linha de complemento (`.dono`), e ela é do tamanho de um facto, não
+de uma ficha.** No cartão da **sala** a linha diz o **estado do enquadramento** e mais nada:
+
+| a linha diz | quando |
+|:--|:--|
+| `sem turma atribuída` | nenhuma curadoria activa usa esta sala |
+| `com turma atribuída` | uma curadoria activa a usa |
+
+**O que saiu, e por que não volta.** A linha era `enquadramento · ritmo` — modalidade, tradição,
+nível, e depois frequência, dias, duração e término. Com **N faixas** há N de cada um desses campos:
+a linha crescia com os dados até deixar de caber, e um cartão que muda de altura conforme o número de
+faixas não é uma lista. **A leitura não se perdeu — mudou de sítio:** o **ritmo** está inteiro no
+nicho **Ritmo** (um bloco por faixa, com o par rótulo/valor de cada campo), a **régua** no nicho
+**Régua** (uma escala por régua) e quem ensina no nicho **Professor** (um par por faixa, com a
+tradição).
+
+**A regra geral que fica:** o que é **variável** não entra na linha do cartão. A linha é para o que
+tem **um valor** — um estado, um sim ou um não. O que cresce com o dado vive num **nicho**, onde há
+espaço para empilhar e um gesto para abrir.
+
+**Como se mede.** `experimentos/provar-salas-e-elencos.js`, secção A2: a linha é exatamente
+`sem turma atribuída` (e `com turma atribuída` com curadoria), não traz `x/semana`, `min` nem
+`termo`, e o painel do Ritmo continua a trazer os dois horários e as duas durações.
+
 ## O «Gravar» que só acende quando algo muda *(23/11/2026)*
 
 > «Quando eu abro a aba habilitações, ela já carrega as habilitações iniciais do professor. Ela já

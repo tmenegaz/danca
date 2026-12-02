@@ -7769,17 +7769,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
          * o mapa composto), e `termoPorId` continua a servir quem o lê. O que sai daqui é apenas
          * a leitura que não tem mais onde aparecer.
          */
-        // O ritmo declarado pela direção (frequência, dias, duração e período do termo):
-        // é o que desce para o plano de ensino — por isso aparece no cadastro.
-        const diasTexto = diasDaSala(t);
-        const ritmo = [
-          frequenciaDaTurma(t) ? frequenciaDaTurma(t) + 'x/semana' : '',
-          diasTexto,
-          t.duracaoMin ? t.duracaoMin + ' min' : '',
-          (t.periodoInicio || t.periodoFim)
-            ? 'termo ' + dataBr(t.periodoInicio || '?') + '–' + dataBr(t.periodoFim || '?')
-            : '',
-        ].filter(Boolean).join(' · ');
         /* O CARTAO DA TURMA PERDEU O NIVEL E A TRADICAO, E GANHOU O ENQUADRAMENTO (03/11/2026).
          *
          * Eles sairam do cadastro da turma — entao nao e aqui que se mostram como se fossem
@@ -7792,7 +7781,26 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
          * declara nivel, o resumo mostra o que estava — com a origem dita
          * (`nivelEfetivo.de`). */
         const enq = enquadramento.resumoDoEnquadramento(t, todasAsCuradorias);
-        const detalhe = [enq.texto, ritmo].filter(Boolean).join(' · ');
+        /* A LINHA DO CARTÃO DIZ UM FACTO SÓ: TEM TURMA OU NÃO TEM (02/12/2026).
+         *
+         * «Se eu tiver N derivações ali do ritmo, mais faixas de tempo, eu não tenho como
+         * sustentar essa linha. […] Você vai apenas dizer se ela tem turma atribuída ou não tem
+         * turma atribuída. É só isso que vai existir ali naquela linha. A informação de quantas
+         * vezes na semana, que dia acontece, quanto tempo vai estar dentro do ritmo.»
+         *
+         * E ela tinha razão pela aritmética: uma sala com N faixas tem N frequências, N dias, N
+         * durações e N términos, e a linha — que era `enq.texto · ritmo` — crescia com os dados até
+         * deixar de caber. O RITMO CONTINUA COMPLETO, e agora num sítio só: o nicho «Ritmo», um
+         * bloco por faixa, com o par rótulo/valor de cada campo. A linha não o repete nem o resume.
+         *
+         * O `enq.texto` sai pelo mesmo motivo: ele trazia a modalidade, a tradição e o nível, que
+         * são três leituras de tamanho variável e que já vivem nos nichos «Professor» e «Régua».
+         * O que fica é o ESTADO do enquadramento — e ele é um sim ou um não, do tamanho da linha.
+         *
+         * A FRASE DO ENCERRAMENTO («sem professor — a direção de X foi encerrada em …») também
+         * deixa de aparecer aqui: ela não é o estado da atribuição, é a história dele. O
+         * `resumoDoEnquadramento` continua a calculá-la para quem a procurar. */
+        const detalhe = enq.temCuradoria ? 'com turma atribuída' : 'sem turma atribuída';
         // A TURMA INCOMPLETA SE ANUNCIA. O ritmo é o que o plano lê — e uma turma sem ele
         // não pode ser atribuída na curadoria. Dizer isto no cadastro é o que faz a direção
         // saber o que falta antes de tentar atribuir (16/10/2026).
