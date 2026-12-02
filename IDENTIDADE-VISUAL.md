@@ -1750,6 +1750,49 @@ espaço para empilhar e um gesto para abrir.
 `sem turma atribuída` (e `com turma atribuída` com curadoria), não traz `x/semana`, `min` nem
 `termo`, e o painel do Ritmo continua a trazer os dois horários e as duas durações.
 
+## O cartão de uma pessoa é o cartão de uma sala *(02/12/2026)*
+
+> «A listagem dos professores cadastrados está fora do padrão. A listagem deve mostrar o nome do
+> professor, tem que dizer se ele é o professor principal ou se ele é professor contratado pela
+> escola, e abaixo ter 3 nichos. […] Quando eu tô em alunos, também precisa ajustar essa listagem.»
+
+**A listagem de pessoas usa a MESMA peça da listagem de salas** — `li.turma` > `.linha-turma`
+(`.nome` + `.acoes`) > a linha de complemento (`.dono`) > `.trio` de caixas > um `.trio-painel` por
+caixa. Não há uma segunda forma de listar: o que muda é o que cada caixa guarda.
+
+| lista | a linha do complemento | os nichos |
+|:--|:--|:--|
+| **Sala** | `sem turma atribuída` / `com turma atribuída` | Ritmo (por faixa) · Régua (por régua) · Professor (por par) |
+| **Professor** | `professor principal` / `professor contratado pela escola` | Ficha (nome, documento, telefone, e-mail) · Régua (nome e escala) · Habilitações (modalidades e a tradição de cada uma) |
+| **Aluna** | — | Modalidade · Anamnese (professor + estado) · **Turma**, só quando ela está numa turma (sala, grau, nível, elenco, professor responsável) |
+
+**Duas colunas, quando são dois nichos.** A `.trio` é de três colunas; com dois nichos usa-se
+`.trio.trio-duo`. Sem isso as duas caixas ficam com um terço cada e um vazio ao lado, **a dizer que
+falta uma** — que é o que a aluna sem turma não tem.
+
+**O que fica na caixa fechada é um valor curto, e o resto vive no painel.** O professor mostra `com
+CPF` (o documento, e não o número: um CPF não fica à vista de quem só passa os olhos pela lista); a
+aluna mostra o nome da modalidade, o do professor que fará a anamnese e o da sala. O estado da
+anamnese — que antes morava na linha de cima — passou para **dentro** do nicho: a linha do nome é do
+nome.
+
+**O que é leitura de rede chega depois, e diz que não leu.** A ficha do professor (documento,
+telefone, e-mail) exige a credencial da direção e serve dados pessoais: nasce com um lugar
+reservado (`data-ficha-*-de`) e é lida **numa só chamada para todos**, quando a secção fica à vista
+— e outra vez quando a sessão abre, porque a secção pode já estar à vista com a credencial ainda
+vazia. As habilitações vivem no perfil, e seguem a leitura preguiçosa que já existia. Se a leitura
+falha, o lugar diz `não lido`; um `…` que nunca resolve lê-se como uma página a carregar para sempre.
+
+**O ritmo de uma sala diz-se no `title` do nome dela.** No cartão da aluna, passar o rato pelo nome
+da sala mostra a frequência, os dias e o horário, a duração e o período **da faixa que a serve** —
+daquela faixa, e não da sala inteira: «a gente vai pegar exatamente aquela que tá correta e que foi
+vinculada lá na turma».
+
+**Como se mede.** `experimentos/provar-salas-e-elencos.js`, secção A3 (os três nichos, a linha do
+papel, os lugares reservados, o `trio-duo` e o `title` com o ritmo da faixa certa) ·
+`provar-cadastro-do-professor` (a ficha chegou) · `provar-saida-da-aluna` e `provar-cadastro-da-aluna`
+(o nicho do vínculo).
+
 ## O «Gravar» que só acende quando algo muda *(23/11/2026)*
 
 > «Quando eu abro a aba habilitações, ela já carrega as habilitações iniciais do professor. Ela já

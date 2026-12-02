@@ -396,6 +396,137 @@ const RITMO = {
   }
 
   // -------------------------------------------------------------------------------------------
+  console.log('\nA3. OS CARTÕES DAS PESSOAS — o professor e a aluna, no padrão da sala (02/12/2026)');
+
+  /* O PEDIDO, na letra dela: «a listagem dos professores cadastrados está fora do padrão. Deve
+   * mostrar o nome, dizer se é o professor principal ou contratado pela escola, e abaixo ter 3
+   * nichos: o nome e o sobrenome, o CPF ou CNPJ, o telefone e o e-mail; a rubrica dele, da mesma
+   * forma que se mostra em turmas; e as habilitações — que modalidades ensina, e a tradição de
+   * cada uma.» E, nas alunas: «a modalidade que ela estuda; o professor que fez a anamnese e o
+   * estado dela (que sai da linha de cima); e, só se ela tiver turma, a turma — nome da sala,
+   * grau, nível, elenco e professor responsável —, com o ritmo daquela sala no `title` do nome».
+   *
+   * A PROVA MEDE A MARCAÇÃO, que é o que se pode medir sem navegador: os três nichos, a linha do
+   * papel, os lugares reservados das duas leituras preguiçosas, e o `title` com o ritmo da FAIXA
+   * certa. O que a leitura preenche é medido pela `provar-cadastro-do-professor` (a ficha) e pela
+   * `provar-o-gravar-que-so-acende` (o perfil). */
+  {
+    const PROFS_CARTAO = [
+      { nome: 'Demi Plié', slug: 'demi-plie', rubrica: { nome: 'Régua da Demi', niveis: ['Ótimo', 'Bom'] } },
+      { nome: 'Bia Rosto', slug: 'bia', rubrica: { nome: 'Régua da Bia', niveis: ['A', 'B', 'C'] } },
+      { nome: 'Sem Régua', slug: 'sem-regua' },
+    ];
+    const SALA_CARTAO = [{
+      id: 'sala-rosa', nome: 'Rosa', modalidade: 'Balé clássico',
+      dias: ['seg', 'qua'], horarios: { seg: '18:00', qua: '19:00' }, duracaoMin: 60,
+      periodoInicio: '2026-01-01', periodoFim: '2026-06-01', professor: 'demi-plie',
+      faixas: [
+        { id: 'f1', dias: ['seg', 'qua'], horarios: { seg: '18:00', qua: '19:00' }, duracaoMin: 60,
+          periodoInicio: '2026-01-01', periodoFim: '2026-06-01',
+          modalidade: 'Balé clássico', professor: 'demi-plie' },
+        { id: 'f2', dias: ['sex'], horarios: { sex: '09:00' }, duracaoMin: 45,
+          periodoInicio: '2026-01-01', periodoFim: '2026-06-01',
+          modalidade: 'Jazz', professor: 'bia' },
+      ],
+    }];
+    const CURADORIA_CARTAO = [{
+      id: 'c-rosa', professor: 'demi-plie', modalidade: 'bale-classico', tradicao: 'francesa',
+      grau: 'Básico', nivel: '1', nivelReferencia: 'Básico 1', linhaDeBase: 'ami',
+      turmas: ['Rosa'], alunas: ['Ana', 'Bia'],
+    }];
+    const VINCULOS_CARTAO = [
+      { id: 'ana-bale', aluna: 'Ana', modalidade: 'Balé clássico', professor: 'demi-plie' },
+    ];
+    const ELENCOS_CARTAO = [{ id: 'ami', nome: 'Elenco do Ami', alunas: ['Ana'] }];
+    /* A «Bia» está na turma Rosa pela curadoria, e por isso tem os três nichos; o «Caio» não está
+     * em turma nenhuma, e é ele que mede o caso de DOIS nichos. */
+    const htmlPessoas = bastidores.paginaProducao('breu', {}, PROFS_CARTAO, ['Ana', 'Caio'],
+      'Demi Plié', 'demi-plie', SALA_CARTAO, [], {}, CURADORIA_CARTAO, [], [],
+      { professores: new Set(), turmas: new Set(), termos: new Set(), planos: 0 },
+      null, null, ELENCOS_CARTAO, null, null, VINCULOS_CARTAO, null, null, null, null);
+    const cartaoDe = (seletor) => {
+      const i = htmlPessoas.indexOf(seletor);
+      return i === -1 ? '' : htmlPessoas.slice(i, htmlPessoas.indexOf('</li>', i));
+    };
+    const paineis = (cartao) => (cartao.match(/data-painel="([a-z]+)"/g) || [])
+      .map((x) => x.replace(/data-painel="|"/g, ''));
+
+    /* ---- 1. O CARTAO DO PROFESSOR ---- */
+    const doDono = cartaoDe('data-professor="demi-plie"');
+    const doContratado = cartaoDe('data-professor="bia"');
+    const semRegua = cartaoDe('data-professor="sem-regua"');
+    conferir('o professor tem cartão, e não uma linha de duas alturas', doDono.length > 0);
+    conferir('…com os TRÊS nichos dela: ficha, régua e habilitações',
+      JSON.stringify(paineis(doDono)) === JSON.stringify(['ficha', 'regua', 'habilitacoes']),
+      paineis(doDono));
+    conferir('…e a caixa fechada diz o que lá está — o documento, a régua e as modalidades',
+      /data-ficha-doc-de="demi-plie"/.test(doDono) && /2 níveis/.test(doDono)
+        && /data-perfil-conta-de="demi-plie"/.test(doDono), doDono.slice(0, 900));
+    conferir('a linha do papel diz «professor principal» no dono e «contratado» nos demais',
+      /<div class="dono">professor principal<\/div>/.test(doDono)
+        && /<div class="dono">professor contratado pela escola<\/div>/.test(doContratado),
+      { dono: (/<div class="dono">([^<]*)</.exec(doDono) || [])[1],
+        contratado: (/<div class="dono">([^<]*)</.exec(doContratado) || [])[1] });
+    /* A FICHA TEM OS QUATRO CAMPOS DELA, e todos com lugar reservado: quem os preenche é a leitura
+     * de uma vez (`pintarAsFichasDosProfessores`), e não a página. */
+    const camposDaFicha = ['data-ficha-nome-de', 'data-ficha-documento-de', 'data-ficha-telefone-de',
+      'data-ficha-email-de'];
+    conferir('a ficha tem nome, documento, telefone e e-mail — os quatro, com lugar reservado',
+      camposDaFicha.every((a) => doDono.indexOf(a + '="demi-plie"') !== -1),
+      camposDaFicha.filter((a) => doDono.indexOf(a + '="demi-plie"') === -1));
+    conferir('a régua dele abre com a escala e o nome',
+      /class="trio-escala"/.test(doDono) && /Régua da Demi/.test(doDono), null);
+    conferir('…e o professor sem régua diz isso, em vez de um painel vazio',
+      /ainda não tem régua/.test(semRegua) && /sem régua/.test(semRegua), semRegua.slice(0, 400));
+    conferir('as habilitações dele chegam pelo lugar reservado do perfil',
+      /data-perfil-de="demi-plie"/.test(doDono), null);
+
+    /* ---- 2. O CARTÃO DA ALUNA ---- */
+    const daAna = cartaoDe('data-aluna="Ana"');
+    const daBia = cartaoDe('data-aluna="Caio"');
+    conferir('com turma, a aluna tem TRÊS nichos: modalidade, anamnese e turma',
+      JSON.stringify(paineis(daAna)) === JSON.stringify(['modalidade', 'anamnese', 'turma']),
+      paineis(daAna));
+    conferir('sem turma, são DOIS — e a fila usa a `.trio-duo`, senão ficava um terço vazio',
+      JSON.stringify(paineis(daBia)) === JSON.stringify(['modalidade', 'anamnese'])
+        && /class="trio trio-duo"/.test(daBia),
+      { paineis: paineis(daBia), trio: /class="trio[^"]*"/.exec(daBia) });
+    conferir('o nicho da modalidade diz a modalidade que ela estuda',
+      /<span class="trio-k">Modalidade<\/span>/.test(daAna) && /Balé clássico/.test(daAna),
+      daAna.slice(0, 400));
+    /* O ESTADO DA ANAMNESE MUDOU DE SÍTIO: saiu da linha de cima (o vínculo) e passou para dentro
+     * do nicho — o lugar reservado tem de estar lá dentro, e não no cartão à solta. */
+    const painelAnamnese = (() => {
+      const a = daAna.indexOf('data-painel="anamnese"');
+      return a === -1 ? '' : daAna.slice(a, daAna.indexOf('data-painel="turma"', a));
+    })();
+    conferir('o professor da anamnese e o estado dela estão DENTRO do nicho',
+      /Demi Plié/.test(painelAnamnese) && /data-anamnese-de="ana-bale"/.test(painelAnamnese),
+      painelAnamnese.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300));
+    conferir('…e o estado não ficou na linha do nome nem na do vínculo',
+      daAna.indexOf('data-anamnese-de') > daAna.indexOf('data-painel="anamnese"'), null);
+    const painelTurma = (() => {
+      const a = daAna.indexOf('data-painel="turma"');
+      return a === -1 ? '' : daAna.slice(a);
+    })();
+    conferir('o nicho da turma diz sala, grau, nível, elenco e professor responsável',
+      ['Sala', 'Grau', 'Nível', 'Elenco', 'Professor responsável'].every((k) => painelTurma.indexOf('>' + k + '<') !== -1),
+      painelTurma.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300));
+    conferir('…com os valores da curadoria: Básico, Básico 1, o elenco e o professor',
+      /Básico 1/.test(painelTurma) && /Elenco do Ami/.test(painelTurma) && /Demi Plié/.test(painelTurma),
+      painelTurma.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300));
+    /* O `title` DA SALA É O RITMO DA FAIXA QUE A SERVE — o ballet, com 2× semana, seg e qua,
+     * 60 min. E NÃO o da outra faixa: a sala tem duas, e a aluna está na primeira. */
+    const titsDaSala = (painelTurma.match(/title="([^"]*)"/g) || []).join(' | ');
+    conferir('…e o nome da sala leva o ritmo da faixa DELA no `title`',
+      /2x por semana \(seg, qua\)/.test(titsDaSala) && /60 min/.test(titsDaSala), titsDaSala);
+    conferir('…sem a faixa que não é dela (a de jazz, 1x e 45 min)',
+      !/45 min/.test(titsDaSala), titsDaSala);
+    conferir('a caixa fechada da turma também leva o ritmo, para o rato o achar sem abrir',
+      /data-balao="turma"[^>]*>[\s\S]{0,400}?title="Frequência: 2x por semana/.test(daAna), null);
+  }
+
+  // -------------------------------------------------------------------------------------------
   console.log('\nB. O ELENCO sem anamnese — o nome grava, e o servidor aceita-o');
 
   /* O CORAÇÃO DA PROVA: é este pedido que o formulário faz quando o passo 1 é gravado antes de

@@ -65822,3 +65822,70 @@ campos e rótulos — e mais nada» (a mesma família: o ecrã não repete o que
 
 **O que ainda não está feito.** Nada nesta frente: o ritmo, a régua e o professor já liam por faixa
 desde a entrada «As faixas da sala empilham-se nos três nichos da listagem».
+
+## 02/12/2026 — As listagens das pessoas passam a ser o cartão da sala
+
+**O pedido, na letra dela.** «A listagem dos professores cadastrados está fora do padrão. A listagem
+deve mostrar o nome do professor, tem que dizer se ele é o professor principal ou se ele é professor
+contratado pela escola, e abaixo ter 3 nichos: ali vai constar o nome e o sobrenome desse professor,
+o CPF ou o CNPJ, o telefone e o e-mail. Outro nicho, que é a rubrica dele, da mesma forma que a
+gente mostra lá em turmas. E o outro nicho são as habilitações: quais habilidades esse professor
+ensina, e qual é a tradição também que ele ensina.» E, nas alunas: «a modalidade que essa aluna
+estuda; outro nicho ao lado, o professor que fez a anamnese dela e o status dessa anamnese — o
+status sai da linha de cima; e, se a aluna tiver alguma turma, um nicho que aparece somente se ela
+tiver vinculada a alguma turma, com o nome da sala, o grau, o nível, o nome do elenco e quem é o
+professor responsável. Quando passar o mouse por cima [do nome da sala] tem que dizer as informações
+daquela sala […] só referente a que está vinculada.»
+
+**O professor.** A linha era de duas alturas — nome com o selo, e uma linha com as habilitações lidas
+do perfil. Passa a ser o cartão: nome e ações em cima, a **linha do papel** (`professor principal` /
+`professor contratado pela escola`) e **três nichos** — Ficha, Régua, Habilitações. A ficha tem os
+quatro campos dela (nome e sobrenome, documento, telefone, e-mail); a régua abre com o nome e a
+escala, como no cartão da turma; as habilitações trazem as modalidades e a tradição de cada uma, no
+lugar reservado que a secção já preenchia.
+
+**A aluna.** A linha do vínculo — «ballet clássico · Rosa · prof. fulano · anamnese pedida» — não
+tinha onde caber o grau, o nível e o elenco. Passa a **dois nichos**, e a **três** quando ela está
+numa turma: Modalidade, Anamnese (professor + estado, que saiu da linha de cima) e Turma (sala com o
+ritmo no `title`, grau, nível, elenco e professor responsável). Sem turma, a fila usa a `.trio-duo` —
+um terço vazio ao lado leria como nicho em falta.
+
+**A leitura que serve dados pessoais.** A ficha exige a credencial da direção e serve CPF, CNPJ,
+telefone e e-mail. Ganhou uma rota própria — `POST /api/bastidores/fichas-dos-professores` — que
+serve **todas as fichas numa chamada**, e ela é pedida quando a secção fica à vista e outra vez
+quando a sessão abre (a secção pode já estar à vista com o `TOKEN` ainda vazio, e os lugares
+reservados ficavam a «…» para sempre). O que a caixa fechada mostra é o **documento** — `com CPF`,
+`com CNPJ`, `sem documento` —, e não o número.
+
+**O defeito que a prova apanhou, e que valeu a pena.** A primeira versão chamou a nova rotina de
+`preencherFichaDoProfessor` — o nome que **já existia**, e que enche os campos do formulário. A
+segunda declaração vencia, e o «Editar» abria a ficha com o nome certo e os outros campos vazios.
+`provar-cadastro-do-professor` reprovou 4 asserções, e o nome passou a `pintarAFichaNoCartao`.
+
+**Onde entrou.** `motor/servidor/bastidores.js` (`cartaoDeProfessor`, o cartão da aluna, a peça
+`metricaDoNicho` partilhada pelas três listas, `diasDaSala`/`camposDoRitmoDaSala`/`empilharFaixa`
+subidos para antes das três listas, a rota das fichas e a leitura delas no cliente) ·
+`IDENTIDADE-VISUAL.md` §«O cartão de uma pessoa é o cartão de uma sala» ·
+`.github/instructions/identidade-visual.instructions.md` · as provas `provar-salas-e-elencos`
+(secção A3, 18 asserções novas), `provar-cadastro-da-aluna` (F), `provar-saida-da-aluna` (E.2) e
+`provar-editar-professor-principal` (o papel mudou de sítio e de palavra).
+
+**Com o quê — os números.** `provar-salas-e-elencos` **268 asserções, 7 vermelhas** — as mesmas sete
+de dívida, sem regressão · `provar-cadastro-do-professor` **88/88** · `provar-saida-da-aluna`
+**57/57** · `provar-o-ciclo-das-faixas` 84/84 · `provar-associar-grava` 50 · `provar-o-gravar-que-
+so-acende` 42/42 · `provar-editar-professor-principal` 1 vermelha, a mesma de antes.
+`tools/correr-provas.js` sobre os cinco caminhos: **0 regressões, 41 já conhecidas**.
+`node tools/check-identidade.js` passa nas 23 checagens.
+
+**Referências.** `IDENTIDADE-VISUAL.md` §«O catálogo das peças» (`.trio`, `.trio-item`,
+`.trio-painel`, `.trio-grade`, `.trio-escala`, `.trio-duo`) e §«A linha do cartão diz um facto só»
+(a regra que fez a linha do professor dizer o papel, e não um resumo).
+
+**O que ficou de fora, e porquê.** A ficha do professor **não** é lida no servidor junto com a
+página: seriam N leituras ao KV e devolveria CPF de toda a escola em cada carregamento, mesmo de quem
+nunca abre o nicho. E o `title` do ritmo só existe quando a sala já tem faixa — uma sala sem ritmo
+mostra a sala e mais nada, em vez de um balão vazio.
+
+**O que ainda não está feito.** `provar-cartao-da-turma` continua a estourar no `puppeteer` por
+tempo de espera (medido com o `stash`: falha igual sem esta mudança — é ambiente, não regressão), e
+`provar-vinculo-do-elenco` continua sem a fixture `escola/breu/linhas-de-base`.

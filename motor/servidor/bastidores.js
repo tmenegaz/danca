@@ -7207,6 +7207,60 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
       'title="Filtrar a listagem de Turmas: ' + esc(nomes) + '">' +
       'turmas · ' + esc(nomes) + '</button></span>';
   };
+  /* O NICHO DO CARTÃO — a peça, uma vez (02/12/2026).
+   *
+   * «Abaixo ter 3 nichos, deles são as informações a respeito desse professor.» O nicho é o da
+   * listagem das salas: a caixa fechada diz o rótulo e um valor curto, e o painel abre com o que
+   * lá está. A peça é a mesma (`metrica` → `.trio-item`, `.trio-painel`), e é uma função só para
+   * as três listas — Sala, Professor e Aluna —, porque três cópias da mesma marcação divergem à
+   * primeira correcção.
+   *
+   * O VALOR CHEGA JÁ EM HTML (e por isso quem chama o escapa): dois dos nichos nascem com um
+   * lugar reservado que o cliente preenche — o documento do professor e o estado da anamnese da
+   * aluna —, e um lugar reservado não se escreve com `esc()` por cima. */
+  const metricaDoNicho = (rotulo, valorHtml, qual, dica) =>
+    '<button type="button" class="trio-item" data-balao="' + esc(qual) + '" aria-expanded="false"' +
+    ' aria-label="' + esc(dica) + '">' +
+    '<span class="trio-k">' + esc(rotulo) + '</span>' +
+    '<span class="trio-v">' + valorHtml + '</span>' +
+    '<span class="trio-q" aria-hidden="true">?</span></button>';
+
+  /* AS QUATRO LINHAS DO RITMO DE UMA SALA — escritas UMA vez (12/11/2026), e SUBIRAM A 02/12/2026.
+   *
+   * Elas nasceram no cartão da SALA (18/10/2026), e o cartão da TURMA passou a precisar das mesmas
+   * quatro no painel do bloco «Sala» — porque a Turma mostra a sala que a serve, e o ritmo dela é
+   * o que o plano lê. Copiá-las daria a segunda lista de rótulos da mesma coisa: no dia em que um
+   * deles mudasse, os dois cartões diriam coisas diferentes sobre a mesma sala.
+   *
+   * Agora a ALUNA também as lê: o cartão dela mostra a turma em que está, e passar o rato pelo
+   * nome da sala diz o ritmo da faixa que a serve. Uma terceira lista de rótulos seria a terceira
+   * a divergir — e por isso a declaração subiu para aqui, antes das três listas. */
+  const diasDaSala = (t) => ((t && t.dias && t.dias.length)
+    ? t.dias.map((d) => ((t.horarios && t.horarios[d]) ? d + ' ' + t.horarios[d] : d)).join(', ')
+    : '');
+  const camposDoRitmoDaSala = (t) => [
+    ['Frequência', frequenciaDaTurma(t)
+      ? frequenciaDaTurma(t) + 'x por semana' + (Array.isArray(t.dias) && t.dias.length
+        ? ' (' + t.dias.join(', ') + ')' : '')
+      : ''],
+    ['Dias e horário', diasDaSala(t)],
+    ['Duração da aula', t && t.duracaoMin ? t.duracaoMin + ' min' : ''],
+    ['Período', (t && (t.periodoInicio || t.periodoFim))
+      ? dataBr(t.periodoInicio || '?') + ' a ' + dataBr(t.periodoFim || '?')
+      : ''],
+  ];
+  /* O RITMO DE UMA SALA EM UMA LINHA — para o `title` de um nome (02/12/2026). O painel tem a
+   * grelha de pares; um balão não cabe numa grelha, e por isso é a mesma lista, escrita com «·». */
+  const ritmoEmLinha = (t) => camposDoRitmoDaSala(t)
+    .filter(([, v]) => v).map(([k, v]) => k + ': ' + v).join(' · ');
+
+  /* O EMPILHAMENTO DOS BLOCOS DE UM NICHO (02/12/2026).
+   *
+   * Cada bloco é uma faixa da sala — ou um vínculo da aluna —, e o ar entre eles é o que os
+   * separa: «mantém o bloco, pula uma linha, faz o outro bloco quando existe». O primeiro não leva
+   * o invólucro: ele é o que o painel já mostraria com um bloco só, e o ar só existe para separar
+   * do que vem depois. */
+  const empilharFaixa = (miolo, i) => (i ? '<div class="trio-faixa">' + miolo + '</div>' : miolo);
   /*
    * O PRINCIPAL TAMBÉM FICA PRESO (22/10/2026). A regra vale para ele como para qualquer um:
    * enquanto é livre, o nome corrige-se; curado ou com plano, não. O botão não desaparece —
@@ -7233,6 +7287,79 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     return '<span class="selo vigencia" title="a ficha deste professor foi corrigida nesta data">'
       + 'ajustado em ' + esc(dataBr(dia)) + '</span>';
   };
+  /* ================== O CARTÃO DO PROFESSOR, NO PADRÃO DA SALA (02/12/2026) ==================
+   *
+   * «A listagem dos professores cadastrados está fora do padrão. A listagem deve mostrar o nome do
+   * professor, tem que dizer se ele é o professor principal ou se ele é professor contratado pela
+   * escola, e abaixo ter 3 nichos. […] Ali vai constar o nome e o sobrenome desse professor, o CPF
+   * ou o CNPJ, o telefone do professor e o e-mail do professor. Outro nicho, que é a rubrica dele,
+   * da mesma forma que a gente mostra lá em turmas. E o outro nicho são as habilitações: quais
+   * habilidades esse professor ensina, e qual é a tradição também que ele ensina.»
+   *
+   * A LISTA ERA DE DUAS LINHAS: nome + selo, e uma linha com as habilitações lidas do perfil. O
+   * que ela pede é o CARTÃO — a mesma peça da sala: o nome e o papel em cima, e três caixas que
+   * abrem o que cada uma guarda. A linha dizia tudo de uma vez, e o que não cabia nela (o
+   * documento, a régua com a escala, a tradição por modalidade) não tinha onde existir.
+   *
+   * O PAPEL É O DA LINHA DO `.dono` — e é o facto que ela nomeou: `professor principal` para quem
+   * responde pela escola, `professor contratado pela escola` para os demais. Não é um selo: é a
+   * natureza do vínculo, e a linha do cartão é o sítio dela (a sala diz «sem turma atribuída» no
+   * mesmo lugar).
+   *
+   * AS DUAS LEITURAS PREGUIÇOSAS, e porquê. A FICHA (documento, telefone, e-mail) exige a
+   * credencial da direção e serve dados pessoais: sai com o lugar reservado e chega numa leitura
+   * só para a secção (`pintarAsFichasDosProfessores`). As HABILITAÇÕES vivem no perfil, no
+   * repositório: chegam pela leitura que a secção já fazia (`preencherPerfisVisiveis`), agora
+   * dentro do nicho. A RÉGUA não custa leitura nenhuma — vem no registo do professor. */
+  const cartaoDeProfessor = (o) => {
+    const niveis = (o.rubrica && Array.isArray(o.rubrica.niveis)) ? o.rubrica.niveis : [];
+    const painelRegua = niveis.length
+      ? ((o.rubrica.nome
+          ? '<p class="trio-nota">Medida por <b>' + esc(o.rubrica.nome) + '</b>.</p>' : '') +
+        '<div class="trio-escala">' + niveis.map((n, j) =>
+          '<span class="' + classeDoNivel(n, j, niveis.length) + '">' + esc(n)
+            + '</span>').join('') + '</div>')
+      : '<p class="trio-frase">Este professor ainda não tem régua.</p>'
+        + '<p class="trio-nota">A régua compõe-se em «Editar», no passo 2 do cadastro dele.</p>';
+    return '<li class="turma" data-professor="' + esc(String(o.slug || '')) + '">' +
+      '<div class="linha-turma"><span class="nome">' + linhaDoNome(o.nome, o.selos) + '</span>' +
+      '<span class="acoes">' +
+      (o.turmas && o.turmas.length ? colunaDeTurmas(o.turmas, o.nome, 'pessoa') : '') +
+      o.acoes + '</span></div>' +
+      '<div class="dono">' + esc(o.papel) + '</div>' +
+      /* TRÊS NICHOS, e o fechado diz o que lá está. O da ficha mostra o DOCUMENTO e não o número:
+       * o CPF não fica à vista de quem só passa os olhos pela lista, e o painel abre-o a quem o
+       * pede. Sem a leitura feita, o lugar é um «…» — nunca «sem documento», que afirmaria sobre
+       * uma ficha que ninguém leu. */
+      '<div class="trio">' +
+      metricaDoNicho('Ficha',
+        '<span data-ficha-doc-de="' + esc(String(o.slug || '')) + '">…</span>',
+        'ficha', 'ver o nome, o documento e o contato deste professor') +
+      metricaDoNicho('Régua',
+        esc(niveis.length === 1 ? '1 nível' : (niveis.length ? niveis.length + ' níveis' : 'sem régua')),
+        'regua', 'ver a régua deste professor') +
+      metricaDoNicho('Habilitações',
+        '<span data-perfil-conta-de="' + esc(String(o.slug || '')) + '">…</span>',
+        'habilitacoes', 'ver as modalidades e as tradições que este professor ensina') +
+      '</div>' +
+      '<div class="trio-painel" data-painel="ficha" hidden>' +
+      '<div class="trio-grade">' +
+      '<div><span class="trio-k">Nome e sobrenome</span><span class="trio-v" '
+        + 'data-ficha-nome-de="' + esc(String(o.slug || '')) + '">' + esc(o.nome) + '</span></div>' +
+      '<div><span class="trio-k">Documento</span><span class="trio-v" '
+        + 'data-ficha-documento-de="' + esc(String(o.slug || '')) + '">…</span></div>' +
+      '<div><span class="trio-k">Telefone</span><span class="trio-v" '
+        + 'data-ficha-telefone-de="' + esc(String(o.slug || '')) + '">…</span></div>' +
+      '<div><span class="trio-k">E-mail</span><span class="trio-v" '
+        + 'data-ficha-email-de="' + esc(String(o.slug || '')) + '">…</span></div>' +
+      '</div></div>' +
+      '<div class="trio-painel" data-painel="regua" hidden>' + painelRegua + '</div>' +
+      '<div class="trio-painel" data-painel="habilitacoes" hidden>' +
+      '<div class="trio-grade"><div><span class="trio-k">Modalidades e tradições</span>' +
+      '<span class="trio-v" data-perfil-de="' + esc(String(o.slug || '')) + '">…</span></div></div>' +
+      '</div>' +
+      '</li>';
+  };
   if (donoNome) {
     // A LINHA DO DONO PERDEU O SLUG (18/10/2026). Ele era mostrado «para o dono não
     // perder de vista o identificador que a página gravou» — só que o slug é um termo
@@ -7257,11 +7384,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      *
      * Ele fica ANTES do «Editar», na coluna do nome, porque é uma qualidade da pessoa — e o selo
      * `principal` continua ao lado do nome, onde sempre esteve. */
-    linhasProfs.push('<li>' +
-      '<span class="nome">' + linhaDoNome(donoNome, seloDoAjusteDoProfessor(registoDoDonoPrincipal && registoDoDonoPrincipal.atualizadoEm)) +
-      '<span class="dono">principal</span>' +
-      '<span class="dono" data-perfil-de="' + esc(String(donoSlug || '')) + '"></span></span>' +
-      colunaDeTurmas(turmasDoProfessor.get(String(donoSlug || '').trim()), donoNome, 'pessoa') +
+    const acoesDoDono =
       /* O «EDITAR» NÃO SE DESABILITA MAIS (16/11/2026) — ela disse «pode editar tudo, não tem
        * campo desabilitado», e a ficha tem sete campos: só um deles (o nome) pode estar preso
        * pela proveniência. Um botão apagado escondia os outros seis, e a pessoa não tinha como
@@ -7275,7 +7398,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
        * é de teste e será expurgada). A CLASSE CONTINUA `editar` de propósito: é ela que o
        * ouvinte delegado procura (`button.editar`); renomeá-la para combinar com o rótulo
        * partiria o clique. */
-      '<span class="acoes">' +
         '<button class="editar acao pequena" data-tipo="dono" data-alvo="' + esc(donoNome) + '" ' +
         'data-slug="' + esc(String(donoSlug || '')) + '"' +
         (presoPorProveniencia
@@ -7283,9 +7405,16 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
             + 'corrigida no lugar. O NOME não muda: ele já vai nos documentos ('
             + esc(motivoDoPreso) + ')"'
           : ' title="Editar a ficha do professor principal"') +
-        '>' + (presoPorProveniencia ? 'Derivar' : 'Editar') + '</button>' +
-      '</span>' +
-      '</li>');
+        '>' + (presoPorProveniencia ? 'Derivar' : 'Editar') + '</button>';
+    linhasProfs.push(cartaoDeProfessor({
+      slug: String(donoSlug || ''),
+      nome: donoNome,
+      papel: 'professor principal',
+      selos: seloDoAjusteDoProfessor(registoDoDonoPrincipal && registoDoDonoPrincipal.atualizadoEm),
+      turmas: turmasDoProfessor.get(String(donoSlug || '').trim()),
+      acoes: acoesDoDono,
+      rubrica: rubricasDosProfs[String(donoSlug || '').trim()] || null,
+    }));
   }
   for (const p of profs) {
     if (!p || !p.nome) continue;
@@ -7339,16 +7468,13 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     // AS TURMAS DO PROFESSOR: pelo slug do cadastro e, como o plano pode ter gravado o nome
     // em vez do slug, também pelo slug do nome. As duas chaves descrevem a mesma pessoa.
     const turmasDele = turmasDoProfessor.get(slug) || turmasDoProfessor.get(slugificar(p.nome)) || [];
-    linhasProfs.push('<li><span class="nome">' + linhaDoNome(p.nome, seloProf + seloDoAjusteDoProfessor(p.atualizado_em)) +
-      '<span class="dono" data-perfil-de="' + esc(String(slug || '')) + '"></span></span>' +
-      colunaDeTurmas(turmasDele, p.nome, 'pessoa') +
-      /* TODA A LINHA TEM «EDITAR» (16/11/2026). Antes só o principal tinha — o dele mudava o
-       * nome, e mais nada. Agora a ficha inteira é editável em qualquer linha (CPF, telefone,
-       * e-mail, habilidade, senha), e o «Excluir» continua a obedecer às travas da proveniência:
-       * apagar é diferente de corrigir, e uma trava de exclusão não deve fechar a correção. */
-      /* O RÓTULO DA FICHA DELE SEGUE A MESMA REGRA (18/11/2026) — «Derivar» quando já está
-       * vinculado, «Editar» enquanto é livre. Ver o comentário da linha do principal. */
-      '<span class="acoes">' +
+    /* TODA A LINHA TEM «EDITAR» (16/11/2026). Antes só o principal tinha — o dele mudava o
+     * nome, e mais nada. Agora a ficha inteira é editável em qualquer linha (CPF, telefone,
+     * e-mail, habilidade, senha), e o «Excluir» continua a obedecer às travas da proveniência:
+     * apagar é diferente de corrigir, e uma trava de exclusão não deve fechar a correção. */
+    /* O RÓTULO DA FICHA DELE SEGUE A MESMA REGRA (18/11/2026) — «Derivar» quando já está
+     * vinculado, «Editar» enquanto é livre. Ver o comentário da linha do principal. */
+    const acoesDele =
         '<button class="editar acao pequena" data-tipo="professor" data-alvo="' + esc(p.nome) + '" ' +
         'data-slug="' + esc(String(slug || '')) + '" title="' +
         esc(profPreso
@@ -7367,8 +7493,21 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
                   + 'professor — é essa a memória da passagem dele.'
                 : 'Vinculado a um plano de ensino: não se apaga')
               + '">Excluir</button>'
-            : '<button class="apagar acao perigo pequena" data-tipo="professor" data-alvo="' + esc(p.nome) + '" title="Excluir professor">Excluir</button>')
-      + '</span></li>');
+            : '<button class="apagar acao perigo pequena" data-tipo="professor" data-alvo="' + esc(p.nome) + '" title="Excluir professor">Excluir</button>');
+    linhasProfs.push(cartaoDeProfessor({
+      slug: String(slug || ''),
+      nome: p.nome,
+      /* O PAPEL, E NÃO O SELO DA PROVENIÊNCIA (02/12/2026): «tem que dizer se ele é o professor
+       * principal ou se ele é professor contratado pela escola». O selo continua no nome, com o
+       * estado da proveniência — são duas perguntas diferentes, e cada uma no seu sítio. */
+      papel: desligadoAgora ? 'professor contratado pela escola · desligado'
+        : 'professor contratado pela escola',
+      selos: seloProf + seloDoAjusteDoProfessor(p.atualizado_em),
+      turmas: turmasDele,
+      acoes: acoesDele,
+      rubrica: rubricasDosProfs[String(slug || '').trim()]
+        || rubricasDosProfs[slugificar(p.nome)] || null,
+    }));
   }
   const itensProfs = linhasProfs.length
     ? linhasProfs.join('')
@@ -7598,42 +7737,128 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
           ? String(ultimo.professor || '')
           : String((curadoriaDela && curadoriaDela.professor) || '');
 
-        const linhasDoVinculo = meus.length
-          ? meus.map((m) => {
-            const daMesmaModalidade = turmasDela.filter((nome) => {
-              const sala = salasPorNome.get(String(nome));
-              return sala && String(sala.modalidade || '') === String(m.modalidade || '');
-            });
-            return '<div class="nota" data-vinculo="' + esc(m.id) + '">'
-              + '<span class="selo marca">' + esc(m.modalidade) + '</span> '
-              + (daMesmaModalidade.length
-                ? daMesmaModalidade.map((nome) => '<span class="selo ok">' + esc(nome) + '</span> ').join('')
-                : '<span class="selo discreto" title="esta modalidade ainda não tem turma ocupada por '
-                  + 'esta aluna: ela entra quando a audição a puser num elenco e a Turma a chamar">sem turma</span> ')
-              + 'prof. ' + esc(nomeDoProfessorDoVinculo(m.professor) || '—') + ' '
-              + '<span data-anamnese-de="' + esc(m.id) + '"></span>'
-              + '</div>';
-          }).join('')
-          /* SEM VÍNCULO, MAS COM O QUE A ESCOLA JÁ SABE (18/11/2026).
-           *
-           * «Eu refiz a anamnese da aluna A, que ela é vinculada já, e continua dizendo que nenhuma
-           * modalidade escolhida ainda. A aluna foi cadastrada antes do cadastro perguntar derivar
-           * abre a anamnese dela.»
-           *
-           * A FRASE ESTAVA CERTA E ERA INÚTIL. Uma aluna criada antes de os vínculos existirem não
-           * tem `matriculas` — e a frase dizia isso. Mas a escola SABE a modalidade dela: está na
-           * curadoria, que a pôs na turma. Dizer «não se sabe» sobre um dado que está a três
-           * colunas de distância, no mesmo cartão, é a mesma família do «sem apelido» das fichas:
-           * a tela a declarar ignorância que o sistema não tem.
-           *
-           * O que se diz agora: o que se sabe, e o que falta — a anamnese. Sem inventar a data nem
-           * o professor de um vínculo que não existe. */
+        /* ================== OS TRÊS NICHOS DO CARTÃO DA ALUNA (02/12/2026) ==================
+         *
+         * «Quando eu tô em alunos, também precisa ajustar essa listagem. A gente vai dizer o nome
+         * dessa aluna. Nicho logo abaixo, que é a modalidade que essa aluna estuda. Outro nicho ao
+         * lado, a gente vai dizer qual é o professor que fez a anamnese dela e o status dessa
+         * anamnese — então o status da anamnese sai da linha de cima. E são só esses dois. E se a
+         * aluna tiver alguma turma, vai criar um nicho que vai aparecer somente se a aluna tiver
+         * vinculada a alguma turma. […] A gente vai dizer o nome daquela sala, qual é o grau, qual
+         * é o nível, qual é o nome do elenco, e quem é o professor responsável por aquela turma.
+         * […] Quando passar o mouse por cima [do nome da sala] tem que dizer as informações
+         * daquela sala […] só referente a que está vinculada.»
+         *
+         * A LINHA DO VÍNCULO SAIU. Ela dizia tudo numa frase só — «ballet clássico · Rosa · prof.
+         * fulano · anamnese pedida» —, e o que não cabia nela (grau, nível, elenco, o ritmo da
+         * faixa) não tinha onde existir. Os três nichos são a mesma peça do cartão da sala: a
+         * caixa fechada diz o valor curto, e o painel abre o resto.
+         *
+         * OS VÍNCULOS, E O CASO SEM ELES. Uma aluna com `matriculas` tem um vínculo por
+         * modalidade. Uma aluna anterior aos vínculos não tem nenhum — mas a curadoria que a pôs
+         * na turma diz a modalidade e o professor, e é isso que se mostra (sem inventar a data nem
+         * o estado de uma anamnese que nunca foi pedida). Sem nada disso, os dois nichos dizem o
+         * que falta, e não um «—». */
+        const vinculos = meus.length
+          ? meus.map((m) => ({
+              id: String(m.id || ''),
+              modalidade: String(m.modalidade || ''),
+              professor: String(m.professor || ''),
+              semVinculo: false,
+            }))
           : (modalidadeDoVinculo
-            ? '<p class="nota">' + '<span class="selo marca">' + esc(modalidadeDoVinculo) + '</span> '
-              + 'sem vínculo de anamnese ainda — ela está em turma, mas a anamnese nunca foi pedida. '
-              + '«Derivar» abre a primeira.</p>'
-            : '<p class="nota">Nenhuma modalidade escolhida ainda — e nenhuma turma a declara. '
-              + '«Derivar» abre a anamnese dela.</p>');
+            ? [{ id: '', modalidade: modalidadeDoVinculo, professor: professorDoVinculo, semVinculo: true }]
+            : []);
+
+        /* OS NOMES DAS TURMAS DELA (02/12/2026). `turmasDela` são os REGISTOS das salas (é o que a
+         * coluna de filtro precisa, para levar os `id`s); o cartão trabalha com os nomes, que é o
+         * que a lista mostra e o que a curadoria grava. Duas formas do mesmo dado, e cada uma no
+         * seu sítio — misturá-las escrevia `[object Object]` no lugar do nome da sala. */
+        const nomesDasTurmasDela = turmasDela
+          .map((t) => String((t && t.nome) || '')).filter(Boolean);
+
+        /* AS TURMAS DAQUELA MODALIDADE — a mesma conta que a linha do vínculo fazia: a turma é a
+         * que tem a modalidade do vínculo, e não a primeira da lista. */
+        const turmasDaModalidade = (modalidade) => nomesDasTurmasDela.filter((nome) => {
+          const sala = salasPorNome.get(String(nome));
+          return sala && String(sala.modalidade || '') === String(modalidade || '');
+        });
+
+        const painelDasModalidades = vinculos.length
+          ? vinculos.map((v, i) => empilharFaixa(
+              '<div class="trio-grade"' + (v.id ? ' data-vinculo="' + esc(v.id) + '"' : '') + '>' +
+              '<div><span class="trio-k">Modalidade</span><span class="trio-v">'
+                + esc(v.modalidade || '—') + '</span></div>' +
+              '<div><span class="trio-k">Turma</span><span class="trio-v">' +
+                (turmasDaModalidade(v.modalidade).length
+                  ? esc(turmasDaModalidade(v.modalidade).join(', '))
+                  : 'sem turma') + '</span></div>' +
+              '</div>', i)).join('')
+          : '<p class="trio-frase">Nenhuma modalidade escolhida ainda — e nenhuma turma a declara.</p>';
+
+        const painelDaAnamnese = vinculos.length
+          ? vinculos.map((v, i) => empilharFaixa(
+              '<div class="trio-grade">' +
+              '<div><span class="trio-k">Professor</span><span class="trio-v">'
+                + esc(nomeDoProfessorDoVinculo(v.professor) || '—') + '</span></div>' +
+              '<div><span class="trio-k">Estado</span><span class="trio-v">' +
+                (v.semVinculo
+                  ? 'nunca pedida'
+                  : '<span data-anamnese-de="' + esc(v.id) + '"></span>') + '</span></div>' +
+              '</div>', i)).join('')
+          : '<p class="trio-frase">Nenhuma anamnese pedida ainda.</p>';
+
+        /* AS TURMAS DELA, com o que a curadoria declara — e só quando existem: «vai aparecer
+         * somente se a aluna tiver vinculada a alguma turma». */
+        const infoDaTurma = (nomeSala) => {
+          const sala = salasPorNome.get(String(nomeSala)) || null;
+          const c = cursVigentes.find((x) => x && Array.isArray(x.alunas)
+            && x.alunas.map((y) => String(y).trim()).indexOf(String(a).trim()) !== -1
+            && turmasDaCuradoria(x).map((n) => String(n).trim()).indexOf(String(nomeSala).trim()) !== -1) || null;
+          const enq = enquadramento.resumoDoEnquadramento(
+            sala || { nome: String(nomeSala) }, todasAsCuradorias);
+          const elenco = c && c.linhaDeBase
+            ? ((Array.isArray(linhas) ? linhas : []).find((l) => l && String(l.id) === String(c.linhaDeBase)) || null)
+            : null;
+          /* O RITMO É O DA FAIXA QUE A SERVE, e não o da sala inteira (02/12/2026): «porque ali no
+           * ritmo a gente tem uma listagem […] a gente vai pegar exatamente aquela que tá correta e
+           * que foi vinculada lá na turma». A faixa é a da modalidade da sala que a aluna cursa —
+           * é o mesmo par que o vínculo já usa para dizer em que turma ela está. */
+          const faixas = sala ? ocupacao.faixasDaSala(sala) : [];
+          const modalidadeDaSala = String((sala && sala.modalidade) || '');
+          const faixa = faixas.length
+            ? (faixas.find((f) => String((f && f.modalidade) || '') === modalidadeDaSala) || faixas[0])
+            : null;
+          return {
+            sala: String(nomeSala),
+            ritmo: faixa ? ritmoEmLinha(faixa) : '',
+            grau: String((c && c.grau) || ''),
+            nivel: String((enq && enq.nivel && enq.nivel.rotulo) || ''),
+            elenco: elenco ? String(elenco.nome || elenco.id || '') : '',
+            professor: String((c && c.professor) || ''),
+          };
+        };
+        const asTurmas = nomesDasTurmasDela.map(infoDaTurma);
+        const painelDasTurmas = asTurmas.length
+          ? asTurmas.map((t, i) => empilharFaixa(
+              '<div class="trio-grade">' +
+              /* O NOME DA SALA LEVA O RITMO NO `title` — é o pedido com todas as letras: «quando
+               * passar o mouse por cima tem que dizer as informações daquela sala». O `title` é o
+               * balão que o teclado também alcança, e o mesmo texto vai no da caixa fechada. */
+              '<div><span class="trio-k">Sala</span><span class="trio-v"' +
+                (t.ritmo ? ' title="' + esc(t.ritmo) + '"' : '') + '>' + esc(t.sala) + '</span></div>' +
+              '<div><span class="trio-k">Grau</span><span class="trio-v">' + esc(t.grau || '—') + '</span></div>' +
+              '<div><span class="trio-k">Nível</span><span class="trio-v">' + esc(t.nivel || '—') + '</span></div>' +
+              '<div><span class="trio-k">Elenco</span><span class="trio-v">' + esc(t.elenco || '—') + '</span></div>' +
+              '<div><span class="trio-k">Professor responsável</span><span class="trio-v">' +
+                esc(nomeDoProfessorDoVinculo(t.professor) || '—') + '</span></div>' +
+              '</div>', i)).join('')
+          : '';
+
+        /* A MODALIDADE E O PROFESSOR QUE A LISTA JÁ CONHECE, para as caixas fechadas. */
+        const modalidadesDela = [...new Set(vinculos.map((v) => v.modalidade).filter(Boolean))];
+        const professoresDela = [...new Set(vinculos.map((v) => nomeDoProfessorDoVinculo(v.professor))
+          .filter(Boolean))];
 
         /* O ELENCO E A TURMA, NA LINHA DO NOME — e os dois são BOTÕES, não texto.
          *
@@ -7653,9 +7878,9 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
           + 'title="Abrir a Audição na linha deste elenco">elenco · ' + esc(e.nome) + '</a>').join('');
         return '<li class="turma" data-aluna="' + esc(a) + '">'
           + '<div class="linha-turma"><span class="nome">' + linhaDoNome(a, selos.join(' ')) + '</span>'
-          + colunaDeTurmas(turmasDela, a, 'pessoa')
-          + (atalhoDoElenco ? '<span class="par-botoes">' + atalhoDoElenco + '</span>' : '')
           + '<span class="acoes">'
+          + colunaDeTurmas(turmasDela, a, 'pessoa')
+          + atalhoDoElenco
           + '<button type="button" class="acao pequena" data-aluna-derivar="'
           + esc(ultimo && ultimo.id ? ultimo.id : '') + '" data-aluna-nome="' + esc(a) + '" '
           + 'data-aluna-modalidade="' + esc(modalidadeDoVinculo) + '" '
@@ -7676,7 +7901,26 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
                 : 'Excluir aluna') + '">Excluir</button>')
           + '</span></div>'
           + linhaDaPassagem
-          + linhasDoVinculo
+          + /* DOIS NICHOS, OU TRÊS QUANDO ELA ESTÁ NUMA TURMA. A `.trio` é de três colunas; com
+             * duas, a folha tem a `.trio-duo` — e é ela que se usa, senão as duas caixas ficariam
+             * com um terço cada e um vazio ao lado, a dizer que falta uma. */
+          '<div class="trio' + (asTurmas.length ? '' : ' trio-duo') + '">'
+          + metricaDoNicho('Modalidade', esc(modalidadesDela.join(' · ') || '—'), 'modalidade',
+            'ver a modalidade que esta aluna estuda')
+          + metricaDoNicho('Anamnese', esc(professoresDela.join(' · ') || '—'), 'anamnese',
+            'ver o professor que fez a anamnese e o estado dela')
+          + (asTurmas.length
+            ? metricaDoNicho('Turma', '<span' + (asTurmas[0].ritmo
+                ? ' title="' + esc(asTurmas[0].ritmo) + '"' : '') + '>'
+                + esc(asTurmas.map((t) => t.sala).join(' · ')) + '</span>', 'turma',
+                'ver a turma desta aluna: sala, grau, nível, elenco e professor')
+            : '')
+          + '</div>'
+          + '<div class="trio-painel" data-painel="modalidade" hidden>' + painelDasModalidades + '</div>'
+          + '<div class="trio-painel" data-painel="anamnese" hidden>' + painelDaAnamnese + '</div>'
+          + (asTurmas.length
+            ? '<div class="trio-painel" data-painel="turma" hidden>' + painelDasTurmas + '</div>'
+            : '')
           + '</li>';
       }).join('')
     : '<li class="vazia">(nenhuma aluna cadastrada)</li>';
@@ -7727,32 +7971,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
   // por turma, os chips com o «×» que removia a associação — e o formulário que os clonava era o
   // passo 3 da turma, que deixou de ter conteúdos. Sem clonador não há o que clonar, e um `<div
   // hidden>` por turma que ninguém lê é peso morto na página.
-  /* AS QUATRO LINHAS DO RITMO DE UMA SALA — escritas UMA vez (12/11/2026).
-   *
-   * Elas nasceram no cartão da SALA (18/10/2026), e o cartão da TURMA passou a precisar das mesmas
-   * quatro no painel do bloco «Sala» — porque a Turma mostra a sala que a serve, e o ritmo dela é
-   * o que o plano lê. Copiá-las daria a segunda lista de rótulos da mesma coisa: no dia em que um
-   * deles mudasse, os dois cartões diriam coisas diferentes sobre a mesma sala. */
-  const diasDaSala = (t) => ((t && t.dias && t.dias.length)
-    ? t.dias.map((d) => ((t.horarios && t.horarios[d]) ? d + ' ' + t.horarios[d] : d)).join(', ')
-    : '');
-  const camposDoRitmoDaSala = (t) => [
-    ['Frequência', frequenciaDaTurma(t)
-      ? frequenciaDaTurma(t) + 'x por semana' + (Array.isArray(t.dias) && t.dias.length
-        ? ' (' + t.dias.join(', ') + ')' : '')
-      : ''],
-    ['Dias e horário', diasDaSala(t)],
-    ['Duração da aula', t && t.duracaoMin ? t.duracaoMin + ' min' : ''],
-    ['Período', (t && (t.periodoInicio || t.periodoFim))
-      ? dataBr(t.periodoInicio || '?') + ' a ' + dataBr(t.periodoFim || '?')
-      : ''],
-  ];
-  /* O EMPILHAMENTO DAS FAIXAS DE UMA SALA (02/12/2026).
-   *
-   * Cada faixa tem o seu bloco dentro do nicho, e o ar entre eles é o que os separa — «mantém o
-   * bloco, pula uma linha, faz o outro bloco quando existe». O primeiro não leva o invólucro:
-   * ele é o que o cartão já mostrava, e o ar só existe para separar do que vem depois. */
-  const empilharFaixa = (miolo, i) => (i ? '<div class="trio-faixa">' + miolo + '</div>' : miolo);
   const itensTurmas = listaTurmas.length
     ? listaTurmas.map((t) => {
         /* A COLUNA «CONTEÚDOS» SAIU DO CARTÃO A 07/11/2026 — e com ela o que só ela lia.
@@ -8091,12 +8309,8 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
         // 20px pede pontaria. Agora a caixa É o botão — medido, 48 × 221 px —, e o «?» fica como
         // DESENHO (`aria-hidden`): diz que há mais dentro, e não é ele que se acerta. De caminho
         // sai um botão dentro de outro, que o leitor de ecrã anunciava duas vezes.
-        const metrica = (rotulo, valor, qual, dica) =>
-          '<button type="button" class="trio-item" data-balao="' + qual + '" aria-expanded="false"' +
-          ' aria-label="' + esc(dica) + '">' +
-          '<span class="trio-k">' + esc(rotulo) + '</span>' +
-          '<span class="trio-v">' + esc(valor) + '</span>' +
-          '<span class="trio-q" aria-hidden="true">?</span></button>';
+        /* A PEÇA É UMA SÓ (02/12/2026): `metricaDoNicho` serve a Sala, o Professor e a Aluna. */
+        const metrica = (rotulo, valor, qual, dica) => metricaDoNicho(rotulo, esc(valor), qual, dica);
         return '<li class="turma" data-turma="' + esc(t.id) + '">' +
           '<div class="linha-turma"><span class="nome"><b>' + esc(t.nome) + '</b>' +
           ' ' + seloEstado + (seloVigencia ? ' ' + seloVigencia : '') +
@@ -11811,6 +12025,8 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '</section>' +
     '<script>' +
     'var TOKEN = "";' +
+    /* A FICHA DOS PROFESSORES PEDE-SE UMA VEZ (02/12/2026) — ver `pintarAsFichasDosProfessores`. */
+    'var FICHAS_PEDIDAS = false;' +
     /* OS ELENCOS QUE A TRANSFERÊNCIA PODE OFERECER (09/11/2026). Vai como DADO, e não como HTML:
      * o cliente reescreve as três listas (origem, alunas dela, destino) quando a origem muda, e
      * para isso precisa dos pares (id, rótulo) **e das alunas** — não de uma segunda cópia dos
@@ -12872,6 +13088,15 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  if (typeof aplicarEstadoDoFormulario === "function") aplicarEstadoDoFormulario();' +
     '  if (typeof mostrarPasso === "function") mostrarPasso(passoGuardado());' +
     '  if (typeof aplicarEditando === "function") aplicarEditando();' +
+    /* A FICHA DOS PROFESSORES ESPERA PELA CREDENCIAL (02/12/2026). Ela é lida quando a secção fica
+     * à vista — mas a secção pode já estar à vista quando a sessão abre (é o caso de quem recarrega
+     * a página nos professores): nesse instante o `TOKEN` ainda está vazio, a leitura recusa-se a
+     * sair, e os lugares reservados ficavam a «…» para sempre. Aqui, com a credencial na mão, ela
+     * pede-se — e `FICHAS_PEDIDAS` garante que não se pede duas vezes. */
+    '  var secProf = document.getElementById("sec-professores");' +
+    '  if (secProf && !secProf.hidden && typeof pintarAsFichasDosProfessores === "function") {' +
+    '    pintarAsFichasDosProfessores();' +
+    '  }' +
     '}' +
     'function esquecerSessao() {' +
     '  TOKEN = "";' +
@@ -12961,6 +13186,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * uma entre oito, e servir as outras sete não pode pagar por ela. `preencherPerfisVisiveis`
      * salta o que já leu (`data-lido`), por isso voltar à secção não repete nada. */
     '  if (visivel === "professores" && typeof preencherPerfisVisiveis === "function") preencherPerfisVisiveis();' +
+    '  if (visivel === "professores" && typeof pintarAsFichasDosProfessores === "function") pintarAsFichasDosProfessores();' +
     '  if (visivel === "turmas" && typeof preencherTradicoesDasTurmas === "function") preencherTradicoesDasTurmas();' +
     '  var links = document.querySelectorAll(".lateral a[data-secao]");' +
     '  for (var j = 0; j < links.length; j++) {' +
@@ -17224,21 +17450,38 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  for (var i = 0; i < lista.length; i++) partes.push(ROTULOS_DE_TRADICAO[lista[i]] || lista[i]);' +
     '  return partes.join(" / ");' +
     '}' +
+    /* O PERFIL ALIMENTA DOIS SÍTIOS DO CARTÃO (02/12/2026): o nicho «Habilitações» (`data-perfil-de`,
+     * com as modalidades e a tradição de cada uma) e o VALOR da caixa fechada
+     * (`data-perfil-conta-de`, com a contagem). Uma leitura por professor serve os dois — o
+     * `perfilDoProfessor` guarda a resposta em `PERFIS`, e a segunda chamada lê-a da memória. */
+    'function pintarNoPerfil(slug, atributo, texto){' +
+    '  var els = document.querySelectorAll("[" + atributo + "]");' +
+    '  for (var i = 0; i < els.length; i++) {' +
+    '    if (els[i].getAttribute(atributo) !== slug) continue;' +
+    '    els[i].textContent = texto;' +
+    '  }' +
+    '}' +
     'function preencherPerfisVisiveis(){' +
     '  if (!temTela()) return;' +
-    '  var alvos = document.querySelectorAll("[data-perfil-de]");' +
+    '  var alvos = document.querySelectorAll("[data-perfil-de], [data-perfil-conta-de]");' +
+    '  var jaFoi = {};' +
     '  Array.prototype.slice.call(alvos).forEach(function(el){' +
-    '    if (el.getAttribute("data-lido") === "sim") return;' +
-    '    var slug = el.getAttribute("data-perfil-de");' +
-    '    if (!slug) return;' +
-    '    el.setAttribute("data-lido", "sim");' +
+    '    var slug = el.getAttribute("data-perfil-de") || el.getAttribute("data-perfil-conta-de");' +
+    '    if (!slug || jaFoi[slug]) return;' +
+    '    jaFoi[slug] = true;' +
     '    perfilDoProfessor(slug).then(function(corpo){' +
     '      if (!temTela()) return;' +
-    '      if (!corpo) { el.textContent = "habilitações: não foi possível ler agora"; return; }' +
+    '      if (!corpo) {' +
+    '        pintarNoPerfil(slug, "data-perfil-de", "habilitações: não foi possível ler agora");' +
+    '        pintarNoPerfil(slug, "data-perfil-conta-de", "não lido");' +
+    '        return;' +
+    '      }' +
     '      var mods = Array.isArray(corpo.modalidades) ? corpo.modalidades : [];' +
-    '      if (!mods.length) { el.textContent = "ainda não declarou modalidade"; return; }' +
-    '      var nomes = [];' +
-    '      for (var i = 0; i < mods.length; i++) nomes.push(nomeDaModalidadeDoCatalogo(mods[i]));' +
+    '      if (!mods.length) {' +
+    '        pintarNoPerfil(slug, "data-perfil-de", "ainda não declarou modalidade");' +
+    '        pintarNoPerfil(slug, "data-perfil-conta-de", "nenhuma declarada");' +
+    '        return;' +
+    '      }' +
     '      var mapa = corpo.tradicoes || {};' +
     '      var partes = [];' +
     '      for (var j = 0; j < mods.length; j++) {' +
@@ -17251,8 +17494,70 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '        else if (!lista.length) { partes.push(rotulo + " (sem tradição)"); }' +
     '        else { partes.push(rotulo + " · " + lista.join(" / ")); }' +
     '      }' +
-    '      el.textContent = partes.join(" · ");' +
+    '      pintarNoPerfil(slug, "data-perfil-de", partes.join(" · "));' +
+    '      pintarNoPerfil(slug, "data-perfil-conta-de",' +
+    '        mods.length === 1 ? "1 modalidade" : mods.length + " modalidades");' +
     '    });' +
+    '  });' +
+    '}' +
+    /* ================== A FICHA DOS PROFESSORES, NUMA LEITURA SÓ (02/12/2026) ==================
+     *
+     * O nicho «Ficha» do cartão nasce com lugares reservados (o documento, o telefone, o e-mail) e
+     * o valor da caixa fechada diz o DOCUMENTO — «com CPF», «com CNPJ», «sem documento» —, e não o
+     * número: o CPF não fica à vista de quem só passa os olhos pela lista.
+     *
+     * É UMA LEITURA PARA TODOS (a rota `fichas-dos-professores`), e ela é pedida quando a secção
+     * fica à vista — pela mesma razão do perfil: uma secção entre oito não pode pagar N pedidos
+     * com a credencial da direção por todas as visitas. `FICHAS_PEDIDAS` guarda que já se pediu.
+     *
+     * SE A LEITURA FALHAR, DIZ-SE. Um «…» que nunca resolve lê-se como uma página a carregar para
+     * sempre; «não lido» diz o que aconteceu, e não afirma nada sobre a ficha de ninguém. */
+    /* O NOME É PRÓPRIO, e não podia deixar de ser: `preencherFichaDoProfessor` já existe e é a
+     * que enche os CAMPOS do formulário. Duas funções com o mesmo nome, e a segunda a vencer — o
+     * «Editar» abria a ficha com o nome certo e os outros campos vazios. Foi `provar-cadastro-do-
+     * professor` que o apanhou, e é o género de defeito que só aparece quando as duas correm. */
+    'function pintarAFichaNoCartao(slug, f){' +
+    '  if (!f) return;' +
+    '  var porAtributo = function(atributo, texto){' +
+    '    var els = document.querySelectorAll("[" + atributo + "]");' +
+    '    for (var i = 0; i < els.length; i++) {' +
+    '      if (els[i].getAttribute(atributo) !== slug) continue;' +
+    '      els[i].textContent = texto;' +
+    '    }' +
+    '  };' +
+    '  var documento = f.cnpj ? ("CNPJ " + f.cnpj) : (f.cpf ? ("CPF " + f.cpf) : "");' +
+    '  porAtributo("data-ficha-doc-de", f.cnpj ? "com CNPJ" : (f.cpf ? "com CPF" : "sem documento"));' +
+    '  if (f.nome) porAtributo("data-ficha-nome-de", f.nome);' +
+    '  porAtributo("data-ficha-documento-de", documento || "não declarado");' +
+    '  porAtributo("data-ficha-telefone-de", f.telefone || "não declarado");' +
+    '  porAtributo("data-ficha-email-de", f.email || "não declarado");' +
+    '}' +
+    'function pintarAsFichasDosProfessores(){' +
+    '  if (!temTela() || !TOKEN || FICHAS_PEDIDAS) return;' +
+    '  if (!document.querySelector("[data-ficha-doc-de]")) return;' +
+    '  FICHAS_PEDIDAS = true;' +
+    '  fetch("/api/bastidores/fichas-dos-professores", {' +
+    '    method: "POST", headers: {"Content-Type": "application/json"},' +
+    '    body: JSON.stringify({token: TOKEN})' +
+    '  }).then(function(r){ return r.json(); }).then(function(d){' +
+    '    if (!d || !d.ok) { FICHAS_PEDIDAS = false; return; }' +
+    '    var fichas = d.fichas || {};' +
+    '    for (var slug in fichas) {' +
+    '      if (!Object.prototype.hasOwnProperty.call(fichas, slug)) continue;' +
+    '      pintarAFichaNoCartao(slug, fichas[slug]);' +
+    '    }' +
+    // O que a resposta não trouxe (um professor fora da lista) não fica a «…»: diz-se que não
+    // foi lido, e não se afirma nada sobre a ficha.
+    '    var restantes = document.querySelectorAll("[data-ficha-doc-de]");' +
+    '    for (var i = 0; i < restantes.length; i++) {' +
+    '      if (restantes[i].textContent.replace(/\s+/g, "") === "…") restantes[i].textContent = "não lido";' +
+    '    }' +
+    '  }).catch(function(){' +
+    '    FICHAS_PEDIDAS = false;' +
+    '    var restantes = document.querySelectorAll("[data-ficha-doc-de]");' +
+    '    for (var i = 0; i < restantes.length; i++) {' +
+    '      if (restantes[i].textContent.replace(/\s+/g, "") === "…") restantes[i].textContent = "não lido";' +
+    '    }' +
     '  });' +
     '}' +
     'function nomeDaModalidadeDoCatalogo(valor){' +
@@ -24644,6 +24949,76 @@ async function fetch(request, env, extras) {
     } catch (erro) { ficha.perfilLido = false; }
     if (!ehDono && achado) ficha.desligado = desligamento.estaDesligado(achado);
     return json(200, ficha);
+  }
+
+  /* POST /api/bastidores/fichas-dos-professores — A FICHA DE TODOS, NUMA LEITURA SÓ (02/12/2026).
+   *
+   * A listagem dos professores passou a ter o nicho «Ficha» — nome, documento, telefone e
+   * e-mail —, e a ficha de cada um é uma leitura ao KV mais o cadastro da escola para o dono. Uma
+   * rota por professor seriam N pedidos com a credencial da direção a cada vez que a secção abre;
+   * esta serve as N numa só, e a tela pede-a UMA vez por visita (ver `pintarAsFichasDosProfessores`).
+   *
+   * É POST E EXIGE A CREDENCIAL, pela mesma razão da rota de um só: o que sai daqui é CPF, CNPJ,
+   * telefone e e-mail de pessoas. Um `GET` com estes dados no endereço ficaria no histórico do
+   * navegador e nos registos do intermediário.
+   *
+   * O QUE ELE **NÃO** FAZ: ler o perfil do professor. As habilitações têm a sua rota
+   * (`/api/bastidores/perfil`), são lidas preguiçosamente pelo nicho delas, e juntá-las aqui
+   * faria esta rota pagar uma ida ao GitHub por professor para servir um dado que ninguém pediu. */
+  if (path === '/api/bastidores/fichas-dos-professores' && request.method === 'POST') {
+    let corpoFichas = {};
+    try { corpoFichas = await request.json(); } catch { corpoFichas = {}; }
+    if (!(await autorizacaoDirecaoOk(env, corpoFichas))) {
+      return json(401, { ok: false, erro: 'senha da direção inválida' });
+    }
+    const donoSlugDasFichas = String(slugDoDono(env) || '').trim();
+    const donoNomeDasFichas = String(await nomeDoDono(env, kv, escola) || '').trim();
+    const fichas = {};
+    const vazia = (slug, nome) => ({ nome: nome || '', cpf: '', cnpj: '', telefone: '', email: '' });
+    const lerContato = async (slug) => {
+      try {
+        const bruto = await kv.get('professores/' + slug + '/contato');
+        return bruto ? JSON.parse(bruto) : null;
+      } catch (erro) { return null; }
+    };
+    if (donoSlugDasFichas) {
+      const f = vazia(donoSlugDasFichas, donoNomeDasFichas);
+      const contato = await lerContato(donoSlugDasFichas);
+      if (contato) {
+        f.cpf = String(contato.cpf || '');
+        f.cnpj = String(contato.cnpj || '');
+        f.telefone = String(contato.telefone || '');
+        f.email = String(contato.email || '');
+      }
+      if (!f.cpf && !f.cnpj && !f.email && !f.telefone) {
+        try {
+          const bruto = await kv.get(RAIZ + '/' + escola + '/cadastro');
+          const cadastro = bruto ? JSON.parse(bruto) : null;
+          if (cadastro) {
+            f.cpf = String(cadastro.cpf || '');
+            f.telefone = String(cadastro.professorTelefone || '');
+            f.email = String(cadastro.professorEmail || '');
+          }
+        } catch (erro) { /* ficha sem contato: os campos ficam vazios, e a tela não inventa */ }
+      }
+      fichas[donoSlugDasFichas] = f;
+    }
+    let listaDasFichas = [];
+    try { listaDasFichas = await professores(kv, escola); } catch (erro) { listaDasFichas = []; }
+    for (const p of (Array.isArray(listaDasFichas) ? listaDasFichas : [])) {
+      const sl = slugDoProfessor(p);
+      if (!sl || !p || !p.nome) continue;
+      const f = vazia(sl, p.nome);
+      const contato = await lerContato(sl);
+      if (contato) {
+        f.cpf = String(contato.cpf || '');
+        f.cnpj = String(contato.cnpj || '');
+        f.telefone = String(contato.telefone || '');
+        f.email = String(contato.email || '');
+      }
+      fichas[sl] = f;
+    }
+    return json(200, { ok: true, fichas });
   }
 
   // POST /api/bastidores/professor — cadastrar professor (nome + senha).

@@ -254,9 +254,15 @@ async function principal() {
   provar('o cartão da aluna traz um lugar por vínculo',
     (html.match(/data-vinculo="/g) || []).length >= 2,
     (html.match(/data-vinculo="/g) || []).length);
-  provar('a linha do vínculo diz a modalidade, a turma e o professor',
-    /data-vinculo="[^"]+"[^>]*>\s*<span class="selo marca">Balé clássico<\/span>/.test(html)
-    && /prof\. Demi Plier/.test(html));
+  /* O VÍNCULO PASSOU A SER UM NICHO (02/12/2026). Ele era uma linha de texto — modalidade, turma e
+   * professor numa frase —, e agora é o painel «Modalidade» do cartão: um bloco por vínculo, com a
+   * modalidade e a turma, e o professor no painel «Anamnese». O `data-vinculo` continua a marcar o
+   * bloco, e é por ele que se encontra o vínculo certo. */
+  provar('o nicho do vínculo diz a modalidade, e a turma em que ela está',
+    /data-vinculo="[^"]+"[\s\S]{0,400}?<span class="trio-k">Modalidade<\/span><span class="trio-v">Balé clássico<\/span>/.test(html)
+    && /<span class="trio-k">Turma<\/span><span class="trio-v">[^<]+<\/span>/.test(html));
+  provar('…e o professor do vínculo está no nicho da anamnese',
+    /<span class="trio-k">Professor<\/span><span class="trio-v">Demi Plier/.test(html));
   provar('«Derivar» leva o vínculo, a modalidade e o professor no botão',
     /data-aluna-derivar="[^"]+" data-aluna-nome="Vavá" data-aluna-modalidade="Balé clássico"/.test(html));
   provar('o «ajustado em» leva o motivo, quando há',
@@ -788,8 +794,10 @@ async function principal() {
       /* ---- 1. A LISTAGEM DIZ O QUE SE SABE. ---- */
       const cartaoA = d.querySelector('li[data-aluna="Aluna A"]');
       const textoA = String((cartaoA && cartaoA.textContent) || '').replace(/\s+/g, ' ');
+      /* O NICHO DIZ O MESMO, E MELHOR (02/12/2026): a modalidade vem da turma, e a anamnese que
+       * nunca foi pedida diz-se no nicho dela — «nunca pedida», e não uma frase comprida na linha. */
       provar('a aluna sem vínculo mas em turma diz a MODALIDADE que a escola já sabe',
-        /Balé clássico/.test(textoA) && /sem vínculo de anamnese/.test(textoA), textoA.slice(0, 150));
+        /Balé clássico/.test(textoA) && /nunca pedida/.test(textoA), textoA.slice(0, 150));
       provar('…e já não diz «nenhuma modalidade escolhida» sobre quem está numa turma',
         !/Nenhuma modalidade escolhida/.test(textoA));
       const cartaoB = d.querySelector('li[data-aluna="Aluna B"]');

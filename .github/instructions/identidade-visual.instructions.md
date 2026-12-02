@@ -67,6 +67,24 @@ Ficam: **os campos**, **os rótulos** e **as ações**. E três coisas que não 
 
 A regra completa, com o caso, está em `IDENTIDADE-VISUAL.md` §«O formulário tem campos e rótulos».
 
+## A listagem de pessoas é o cartão da sala *(02/12/2026)*
+
+**Uma peça para as três listas**: `li.turma` > `.linha-turma` (`.nome` + `.acoes`) > a linha do
+complemento (`.dono`) > `.trio` de caixas > um `.trio-painel` por caixa. O que muda é o que cada
+caixa guarda, não a forma.
+
+| lista | o complemento | os nichos |
+|:--|:--|:--|
+| Sala | `sem`/`com turma atribuída` | Ritmo · Régua · Professor |
+| Professor | `professor principal` / `professor contratado pela escola` | Ficha · Régua · Habilitações |
+| Aluna | — | Modalidade · Anamnese · Turma (só quando tem turma) |
+
+**Dois nichos pedem `.trio.trio-duo`** — a `.trio` é de três colunas, e um terço vazio ao lado lê-se
+como «falta uma». **A caixa fechada diz um valor curto**: o documento (`com CPF`), não o número. **O
+estado mora dentro do nicho**, não na linha do nome. **Leitura de rede chega depois e diz se não
+leu** — `não lido`, nunca um `…` eterno. A regra completa, com o porquê, está em
+`IDENTIDADE-VISUAL.md` §«O cartão de uma pessoa é o cartão de uma sala».
+
 ## O «Gravar» só acende quando algo muda *(23/11/2026)*
 
 **A regra, e ela é do GÉNERO do formulário, não de um ecrã.** Há dois géneros, e o botão trata-se

@@ -630,7 +630,9 @@ async function principal() {
         .exec(html) || [])[1] || '';
       provar('o cartão da passagem nova traz UM vínculo — o de agora, com a modalidade de agora',
         (cartao.match(/data-vinculo="/g) || []).length === 1
-        && /<span class="selo marca">Jazz<\/span>/.test(cartao),
+        /* A MODALIDADE MUDOU DE PEÇA (02/12/2026): era um selo na linha do vínculo, e passou a ser o
+         * valor do nicho. A pergunta da prova é a mesma — «o cartão diz Jazz, e só Jazz?» */
+        && /<span class="trio-v">Jazz<\/span>/.test(cartao),
         cartao.slice(0, 240));
       provar('…e diz que ela já esteve na escola, com a data do registo anterior',
         /já esteve nesta escola/.test(cartao), cartao.slice(0, 400));

@@ -522,7 +522,11 @@ async function principais() {
     const estado = await nav.avaliar(`
       (function(){
         var b = document.querySelector('#sec-professores button.editar');
-        var papel = document.querySelector('#sec-professores .nome .dono');
+        /* O PAPEL MUDOU DE SÍTIO E DE PALAVRA (02/12/2026): o cartão do professor passou a ter a
+         * linha do cartão da sala, e o complemento é irmão do nome — «professor principal» /
+         * «professor contratado pela escola», que é a distinção que ela pediu. (Sem crases neste
+         * comentário: isto vive dentro de um template literal.) */
+        var papel = document.querySelector('#sec-professores li.turma .dono');
         return JSON.stringify({
           temEditarClicavel: !!b && !b.disabled,
           motivo: b ? b.getAttribute('title') : null,
@@ -537,7 +541,7 @@ async function principais() {
       /não muda/.test(String(estado.motivo)) || /documentos/.test(String(estado.aviso)), estado);
     conferir('…e o motivo nomeia a curadoria',
       /curadoria/.test(String(estado.motivo) + ' ' + String(estado.aviso)), estado);
-    conferir('…sem perder o papel da linha (continua «principal»)', estado.papel === 'principal', estado.papel);
+    conferir('…sem perder o papel da linha (diz «professor principal»)', /professor principal/.test(String(estado.papel)), estado.papel);
     nav.fechar();
     bancada.servidor.close();
   }
