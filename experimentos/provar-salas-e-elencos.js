@@ -527,6 +527,173 @@ const RITMO = {
   }
 
   // -------------------------------------------------------------------------------------------
+  console.log('\nA4. O CARTÃO DO ELENCO — os nichos Alunas, Recorte e Turma (02/12/2026)');
+
+  /* O PEDIDO, na letra dela: «na listagem da audição nós temos os elencos, e o elenco tem dois
+   * nichos: alunas e o recorte. A gente vai padronizar a listagem pra ficar igual às demais. […]
+   * No nicho alunas: o nome da aluna, a data em que foi feita a anamnese, o professor que fez essa
+   * anamnese, e link para levar direto para a aluna — visualização apenas. […] E a gente vai trazer
+   * a turma como o quarto nicho: a sala com a frequência, os dias e os horários, a duração, o
+   * período e a medição, e o nome do professor responsável, que também é link.»
+   *
+   * A PROVA É DE NAVEGADOR DE MENTIRA (jsdom), porque este cartão é desenhado no CLIENTE: o
+   * servidor manda os dados (as linhas de base, os recortes, o ritmo e a régua das salas) e o
+   * `pintarLinhas` compõe. Medir o HTML servido não diria nada sobre o cartão. */
+  {
+    let JSDOM5 = null;
+    let VC5 = null;
+    try { ({ JSDOM: JSDOM5, VirtualConsole: VC5 } = require('jsdom')); } catch (e) { JSDOM5 = null; }
+    if (!JSDOM5) {
+      console.log('  (jsdom ausente — o cartão do elenco não foi medido)');
+    } else {
+      const SALA_DO_ELENCO = [{
+        id: 'sala-rosa', nome: 'Rosa', modalidade: 'Balé clássico',
+        dias: ['seg', 'qua'], horarios: { seg: '18:00', qua: '19:00' }, duracaoMin: 60,
+        periodoInicio: '2026-01-01', periodoFim: '2026-06-01', professor: 'demi-plie',
+      }];
+      const CURADORIA_DO_ELENCO = [{
+        id: 'c-rosa', professor: 'demi-plie', modalidade: 'bale-classico', tradicao: 'francesa',
+        grau: 'Básico', nivel: '1', nivelReferencia: 'Básico 1', linhaDeBase: 'ami',
+        turmas: ['Rosa'], alunas: ['Ana', 'Bia'],
+      }];
+      const LINHAS_DO_ELENCO = [
+        { id: 'ami', nome: 'Elenco do Ami', alunas: ['Ana', 'Bia'],
+          campos: [{ id: 'plie', nome: 'Plié' }], leitura: { alunas: ['Ana', 'Bia'] } },
+        { id: 'livre', nome: 'Elenco livre', alunas: ['Ana'], campos: [{ id: 'plie', nome: 'Plié' }] },
+      ];
+      const RECORTES_DO_ELENCO = {
+        ami: [{ nome: 'Plié', musica: '2 tempos em 4/4', direcao: 'frente', notacao: '3 trechos' }],
+        livre: [{ nome: 'Plié', musica: '2 tempos', direcao: 'frente', notacao: '1 trecho' }],
+      };
+      const MATRICULAS_DO_ELENCO = [
+        { id: 'ana-bale', aluna: 'Ana', modalidade: 'Balé clássico', professor: 'demi-plie',
+          anamnese: { estado: 'concluida', desde: '2026-11-01' } },
+        { id: 'bia-bale', aluna: 'Bia', modalidade: 'Balé clássico', professor: 'demi-plie',
+          anamnese: { estado: 'pedida', desde: '2026-11-20' } },
+      ];
+      /* A RÉGUA É DO PROFESSOR (19/11/2026), e é ele que a carrega no registo — a sala lê-a por
+       * ele. É por isso que ela entra aqui, e não na sala: o degrau é o primeiro do resolvedor. */
+      const htmlE = bastidores.paginaProducao('breu', {},
+        [{ nome: 'Demi Plié', slug: 'demi-plie',
+          rubrica: { nome: 'Régua da Demi', niveis: ['Ótimo', 'Bom'] } }],
+        ['Ana', 'Bia'], 'Demi', 'demi-plie',
+        SALA_DO_ELENCO, [], {}, CURADORIA_DO_ELENCO, [], [],
+        { professores: new Set(), turmas: new Set(), termos: new Set(), planos: 0 },
+        null, null, LINHAS_DO_ELENCO, null, null, [], null, null, null, null);
+      const vcE = new VC5();
+      const errosE = [];
+      vcE.on('jsdomError', (e) => errosE.push(String((e && e.message) || e).split('\n')[0]));
+      vcE.on('error', () => {});
+      const domE = new JSDOM5(htmlE.replace(/<script src="[^"]*"><\/script>/g, ''), {
+        runScripts: 'dangerously', url: BASE + '/bastidores/estudio#corpo',
+        pretendToBeVisual: true, virtualConsole: vcE,
+        beforeParse(w) {
+          w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {},
+            addListener() {}, removeListener() {} });
+          w.alert = () => {};
+          w.confirm = () => true;
+          w.scrollTo = () => {};
+          Object.defineProperty(w, 'sessionStorage', { configurable: true, value: {
+            getItem: (k) => (k === 'producao:token' ? 'tok' : null),
+            setItem() {}, removeItem() {} } });
+          w.fetch = (u) => {
+            const url = String(u);
+            let corpo = { ok: true };
+            if (url.indexOf('/api/bastidores/linhas-de-base') !== -1) {
+              corpo = { ok: true, linhas: LINHAS_DO_ELENCO, recortes: RECORTES_DO_ELENCO,
+                revisoes: {}, divergentes: [], elencos: [], indice: {} };
+            } else if (url.indexOf('/api/bastidores/matriculas') !== -1) {
+              corpo = { ok: true, matriculas: MATRICULAS_DO_ELENCO, lido: true };
+            }
+            return Promise.resolve({ ok: true, status: 200,
+              json: () => Promise.resolve(corpo), text: () => Promise.resolve('') });
+          };
+        },
+      });
+      const wE = domE.window;
+      const dE = wE.document;
+      const esperarE = (ms) => new Promise((r) => wE.setTimeout(r, ms || 400));
+      await esperarE(700);
+
+      const cartaoDe = (id) => dE.querySelector('#lb-lista li[data-elenco="' + id + '"]');
+      const comTurma = cartaoDe('ami');
+      const livre = cartaoDe('livre');
+
+      conferir('o cartão do elenco existe na lista', Boolean(comTurma) && Boolean(livre),
+        Boolean(comTurma) && Boolean(livre));
+      conferir('os scripts da página não lançam', errosE.length === 0, errosE.slice(0, 1));
+
+      /* ---- 1. OS NICHO: dois, e três quando o elenco é o corpo de uma turma. ---- */
+      const nichos = (li) => [...li.querySelectorAll('.trio-item')]
+        .map((b) => b.getAttribute('data-balao'));
+      conferir('o elenco em turma tem TRÊS nichos: alunas, recorte e turma',
+        JSON.stringify(nichos(comTurma)) === JSON.stringify(['alunas', 'recorte', 'turma']),
+        nichos(comTurma));
+      conferir('…e o elenco livre tem DOIS, na fila de duas colunas',
+        JSON.stringify(nichos(livre)) === JSON.stringify(['alunas', 'recorte'])
+          && /trio-duo/.test(livre.querySelector('.trio').className),
+        { nichos: nichos(livre), trio: livre.querySelector('.trio').className });
+      conferir('a caixa fechada da turma diz o nome da sala',
+        comTurma.querySelector('.trio-item[data-balao="turma"] .trio-v').textContent.trim() === 'Rosa',
+        comTurma.querySelector('.trio-item[data-balao="turma"] .trio-v').textContent);
+
+      /* ---- 2. O NICHO ALUNAS, NO PADRÃO: nome, data e professor, uma linha por aluna. ---- */
+      const linhasDaTabela = (li, qual) => [...li.querySelectorAll(
+        '.trio-painel[data-painel="' + qual + '"] tbody tr')]
+        .map((tr) => [...tr.children].map((td) => td.textContent.trim()));
+      const alunas = linhasDaTabela(comTurma, 'alunas');
+      conferir('o nicho «Alunas» é uma TABELA, e não chips', alunas.length === 2
+        && Boolean(comTurma.querySelector('.trio-painel[data-painel="alunas"] table')), alunas);
+      conferir('…com o nome, a data da anamnese e o professor que a fez',
+        JSON.stringify(alunas[0]) === JSON.stringify(['Ana', 'feita em 01/11/2026', 'Demi Plié'])
+          && JSON.stringify(alunas[1]) === JSON.stringify(['Bia', 'pedida em 20/11/2026', 'Demi Plié']),
+        alunas);
+      const linkDaAluna = comTurma.querySelector(
+        '.trio-painel[data-painel="alunas"] a[data-abrir]');
+      conferir('o nome da aluna leva ao cadastro dela — visualização, e não edição',
+        Boolean(linkDaAluna)
+          && linkDaAluna.getAttribute('data-abrir') === 'aluna:Ana'
+          && linkDaAluna.getAttribute('href') === '#alunas',
+        linkDaAluna && { abrir: linkDaAluna.getAttribute('data-abrir'),
+          href: linkDaAluna.getAttribute('href') });
+
+      /* ---- 3. O NICHO RECORTE, NO PADRÃO DO ESTILO. ---- */
+      const recorte = linhasDaTabela(comTurma, 'recorte');
+      const cabecalhos = [...comTurma.querySelectorAll(
+        '.trio-painel[data-painel="recorte"] thead th')].map((th) => th.textContent.trim());
+      conferir('o nicho «Recorte» é a tabela do Estilo: exercício, música, direção e notação',
+        JSON.stringify(cabecalhos) === JSON.stringify(['Exercício', 'Música', 'Direção', 'Notação']),
+        cabecalhos);
+      conferir('…e a linha traz o que o Estilo diz do exercício, vindo pronto do servidor',
+        JSON.stringify(recorte[0]) === JSON.stringify(['Plié', '2 tempos em 4/4', 'frente', '3 trechos']),
+        recorte);
+
+      /* ---- 4. O NICHO TURMA: o mesmo da Turma — ritmo, régua e quem responde. ---- */
+      const painelTurma = comTurma.querySelector('.trio-painel[data-painel="turma"]');
+      const textoDoPainel = String(painelTurma.textContent).replace(/\s+/g, ' ');
+      conferir('o nicho da turma traz o ritmo da sala — frequência, dias, duração e período',
+        /2x por semana/.test(textoDoPainel) && /seg 18:00/.test(textoDoPainel)
+          && /60 min/.test(textoDoPainel) && /01\/01\/2026/.test(textoDoPainel),
+        textoDoPainel.slice(0, 200));
+      conferir('…a MEDIÇÃO, com a régua e a escala',
+        /Medida por/.test(textoDoPainel) && /Régua da Demi/.test(textoDoPainel)
+          && painelTurma.querySelectorAll('.trio-escala span').length === 2,
+        textoDoPainel.slice(0, 260));
+      const linkDoProfessor = painelTurma.querySelector('a[data-abrir]');
+      conferir('…e o professor responsável pelo nome, com link para o cadastro dele',
+        Boolean(linkDoProfessor)
+          && linkDoProfessor.textContent.trim() === 'Demi Plié'
+          && linkDoProfessor.getAttribute('data-abrir') === 'professor:demi-plie'
+          && linkDoProfessor.getAttribute('href') === '#professores',
+        linkDoProfessor && { nome: linkDoProfessor.textContent,
+          abrir: linkDoProfessor.getAttribute('data-abrir') });
+      conferir('o elenco livre não tem painel de turma nenhum',
+        !livre.querySelector('.trio-painel[data-painel="turma"]'), null);
+      domE.window.close();
+    }
+  }
+
+  // -------------------------------------------------------------------------------------------
   console.log('\nB. O ELENCO sem anamnese — o nome grava, e o servidor aceita-o');
 
   /* O CORAÇÃO DA PROVA: é este pedido que o formulário faz quando o passo 1 é gravado antes de
@@ -752,8 +919,13 @@ const RITMO = {
     !/caixa\("Elenco"/.test(html), null);
   conferir('…nem a caixa «Turmas»',
     !/caixa\("Turmas"/.test(html), null);
-  conferir('…e a grelha dessas duas é a de DOIS, e não a de três',
-    /"<div class=\\"trio trio-duo\\">" \+/.test(html), null);
+  /* A GRELHA É A DE DOIS SEM TURMA, E A DE TRÊS COM ELA (02/12/2026). As duas caixas continuam a
+   * ser as de sempre — a terceira, «Turma», só aparece quando o elenco é o corpo de uma turma, e é
+   * a mesma regra do cartão da aluna. A forma deixou de ser literal para passar a depender do
+   * enlace, e por isso o que se mede é a CONTA e não a string. */
+  conferir('…e a grelha é a de DOIS sem turma, e a de TRÊS quando há turma',
+    /"<div class=\\\\"trio" \+ \(turmaDoElenco \? "" : " trio-duo"\) \+ "\\\\">"/.test(html)
+      || /trio-duo"\) \+/.test(html), null);
   /* O FACTO QUE A CAIXA DIZIA NÃO SE PERDEU: «em N turmas» desce para a linha dos factos, que é
    * «o que se lê sem abrir». */
   conferir('…e «em N turmas» passa a ser um facto da linha que se lê sem abrir',

@@ -9699,6 +9699,16 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * usa o ar do contentor, não a ausência de aresta. A checagem `Base` de
      * `tools/check-identidade.js` passou a reprovar este padrão — e ela mede também as folhas
      * locais das páginas, que é onde este defeito viveu sem ninguém o ver. */
+    /* O LINK DENTRO DA TABELA DE UM PAINEL (02/12/2026). O nome de uma aluna e o do professor
+     * responsável levam ao cadastro — e o desenho é o do `.nome-link` da casa (o mesmo do nome da
+     * turma e do professor no complemento), que a folha já declara: herda a cor e o peso do texto e
+     * só o sublinhado diz que se pode tocar. Aqui não se cria peça nenhuma; declara-se o sítio
+     * novo da mesma. */
+    '.trio-painel table a{color:inherit;text-decoration:underline;' +
+    'text-decoration-color:var(--borda-campo);text-underline-offset:.15em;}' +
+    '.trio-painel table a:hover{color:var(--marca);text-decoration-color:currentColor;}' +
+    '.trio-painel table a:focus-visible{outline:2px solid var(--foco);outline-offset:2px;' +
+    'border-radius:2px;}' +
     '.trio-painel table{margin:0;font-size:.85rem;}' +
     '.trio-painel table th,.trio-painel table td{padding:.3rem .45rem;text-align:left;' +
     'vertical-align:top;border-bottom:1px solid var(--borda-campo);}' +
@@ -13242,6 +13252,12 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  var partes = alvoDoLink.split(":");' +
     '  var seletor = partes[0] === "sala" ? "li[data-turma=\\"" + partes[1] + "\\"]"' +
     '    : partes[0] === "elenco" ? "li[data-elenco=\\"" + partes[1] + "\\"]"' +
+    /* A ALUNA E O PROFESSOR (02/12/2026) — os dois links que ela pediu, um no nome de cada aluna
+     * do elenco e outro no nome do professor responsável. O gesto é o MESMO das salas e dos
+     * elencos: abre a secção, rola até à linha e põe o foco na primeira caixa dela — leitura, e
+     * não edição. */
+    '    : partes[0] === "aluna" ? "li[data-aluna=\\"" + partes[1] + "\\"]"' +
+    '    : partes[0] === "professor" ? "li[data-professor=\\"" + partes[1] + "\\"]"' +
     '    : "";' +
     '  if (!seletor) return;' +
     '  var no = document.querySelector(seletor);' +
@@ -14262,12 +14278,88 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * a leitura não viu lê-se como uma anamnese que ninguém pediu, e é exactamente a mentira do
      * «sem apelido» das fichas, com outro nome.
      */
+    /* ================== A ANAMNESE DE CADA ALUNA, NUMA LEITURA (02/12/2026) ==================
+     *
+     * A leitura é UMA (`/api/bastidores/matriculas`) e serve TRÊS sítios — o selo do estado na
+     * listagem das alunas (`data-anamnese-de`, o vínculo), e o nicho «Alunas» do cartão do elenco,
+     * que mostra a data da anamnese e o professor que a fez (`data-anamnese-da-aluna` e
+     * `data-professor-da-aluna`, por APELIDO).
+     *
+     * O MAPA FICA NA MEMÓRIA DA PÁGINA (`ANAMNESE_DAS_ALUNAS`), e não só fechado nesta função: a
+     * lista dos elencos é redesenhada a cada gravação (`pintarLinhas`), e um mapa local deixaria os
+     * lugares reservados a «…» depois de qualquer gesto. Quem preenche é `pintarAnamnesesDosElencos`,
+     * que corre depois da leitura E depois de cada pintura.
+     *
+     * A MODALIDADE ESCOLHE O VÍNCULO. Uma aluna pode ter dois (clássico e jazz, cada um com o seu
+     * professor e a sua anamnese), e o elenco diz de que modalidade ele é — o cartão pede-a no
+     * `data-modalidade`. Sem ela, vale o vínculo mais recente: é o que a lista das alunas já faz. */
+    'function pintarAnamnesesDosElencos(){' +
+    '  if (typeof temTela === "function" && !temTela()) return;' +
+    '  var daData = document.querySelectorAll("[data-anamnese-da-aluna]");' +
+    '  var doProf = document.querySelectorAll("[data-professor-da-aluna]");' +
+    '  if (!daData.length && !doProf.length) return;' +
+    '  var paraOFim = function(el, texto, dica){' +
+    '    el.textContent = texto;' +
+    '    if (dica) el.title = dica; else el.removeAttribute("title");' +
+    '  };' +
+    '  if (ANAMNESE_DAS_ALUNAS === null) {' +
+    /* AINDA NÃO SE LEU: o lugar diz que está à espera, e não afirma nada. */
+    '    Array.prototype.slice.call(daData).forEach(function(el){ paraOFim(el, "…", ""); });' +
+    '    Array.prototype.slice.call(doProf).forEach(function(el){ paraOFim(el, "…", ""); });' +
+    '    return;' +
+    '  }' +
+    /* A COMPARAÇÃO É PELO `id` DO CATÁLOGO, e não pelo texto: a Turma guarda a modalidade de um
+     * jeito (`bale-classico`) e o vínculo do outro (`Balé clássico`), e comparar as duas formas
+     * cruas daria «sem vínculo» sobre uma aluna que tem anamnese feita. `idDaModalidadeDoCatalogo`
+     * é a mesma função que o resto da página usa para casar as duas. */
+    '  var normalizarModalidade = function(v){' +
+    '    return (typeof idDaModalidadeDoCatalogo === "function")' +
+    '      ? idDaModalidadeDoCatalogo(v) : String(v || "");' +
+    '  };' +
+    '  var vinculoDe = function(nome, modalidade){' +
+    '    var lista = ANAMNESE_DAS_ALUNAS[String(nome)] || [];' +
+    '    if (!lista.length) return null;' +
+    '    var quer = normalizarModalidade(modalidade);' +
+    '    var casados = quer' +
+    '      ? lista.filter(function(m){ return normalizarModalidade(m.modalidade) === quer; })' +
+    '      : [];' +
+    '    var escolhidos = casados.length ? casados : lista;' +
+    '    return escolhidos[escolhidos.length - 1] || null;' +
+    '  };' +
+    '  Array.prototype.slice.call(daData).forEach(function(el){' +
+    '    var m = vinculoDe(el.getAttribute("data-anamnese-da-aluna"), el.getAttribute("data-modalidade"));' +
+    '    if (!m) { paraOFim(el, "sem vínculo", "esta aluna não tem vínculo de anamnese nesta escola"); return; }' +
+    '    var a = m.anamnese || {};' +
+    '    if (!a.estado) { paraOFim(el, "não lido", "o índice dos envelopes não se leu agora — não quer dizer que a anamnese não exista"); return; }' +
+    '    var dia = a.desde ? a.desde.split("-").reverse().join("/") : "";' +
+    '    paraOFim(el, a.estado === "concluida" ? (dia ? "feita em " + dia : "feita")' +
+    '      : (dia ? "pedida em " + dia : "pedida"),' +
+    '      a.estado === "concluida" ? "a anamnese foi feita" : "pedida, e o professor a fará no tempo dele");' +
+    '  });' +
+    '  Array.prototype.slice.call(doProf).forEach(function(el){' +
+    '    var m = vinculoDe(el.getAttribute("data-professor-da-aluna"), el.getAttribute("data-modalidade"));' +
+    '    if (!m || !m.professor) { paraOFim(el, "—", ""); return; }' +
+    '    var slug = String(m.professor);' +
+    '    var nome = (typeof NOMES_DE_PROFESSOR !== "undefined" && NOMES_DE_PROFESSOR[slug]) || slug;' +
+    '    paraOFim(el, nome, "quem faz a anamnese desta aluna nesta modalidade");' +
+    '  });' +
+    '}' +
     'function pintarEstadosDasAnamneses(){' +
     '  var alvos = document.querySelectorAll("[data-anamnese-de]");' +
-    '  if (!alvos.length) return;' +
+    '  var precisaDoMapa = !ANAMNESE_DAS_ALUNAS;' +
+    '  if (!alvos.length && !precisaDoMapa) return;' +
     '  fetch("/api/bastidores/matriculas").then(function(r){ return r.json(); }).then(function(d){' +
     '    var porId = {};' +
-    '    ((d && d.matriculas) || []).forEach(function(m){ if (m && m.id) porId[m.id] = m; });' +
+    '    var porAluna = {};' +
+    '    ((d && d.matriculas) || []).forEach(function(m){' +
+    '      if (!m) return;' +
+    '      if (m.id) porId[m.id] = m;' +
+    '      var quem = String(m.aluna || "").trim();' +
+    '      if (!quem) return;' +
+    '      if (!porAluna[quem]) porAluna[quem] = [];' +
+    '      porAluna[quem].push(m);' +
+    '    });' +
+    '    ANAMNESE_DAS_ALUNAS = porAluna;' +
     '    Array.prototype.slice.call(alvos).forEach(function(el){' +
     '      var m = porId[el.getAttribute("data-anamnese-de")];' +
     '      if (!m) { el.textContent = ""; return; }' +
@@ -14284,6 +14376,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '        ? "feita" + (a.desde ? " em " + a.desde.split("-").reverse().join("/") : "")' +
     '        : "pedida" + (a.desde ? " em " + a.desde.split("-").reverse().join("/") : "") + " — o professor a fará no tempo dele";' +
     '    });' +
+    '    pintarAnamnesesDosElencos();' +
     '  }).catch(function(){ /* falhou a leitura: os lugares ficam vazios, e nada se inventa */ });' +
     '}' +
     'pintarEstadosDasAnamneses();' +
@@ -16845,6 +16938,45 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     // servidor: o mapa já veio com a página (16/10/2026). Só as vigentes — uma substituída não
     // é ponto de partida de um ajuste novo.
     'var TURMAS = ' + JSON.stringify(listaTurmas) + ';' +
+    /* O RITMO E A RÉGUA DE CADA SALA, CALCULADOS AQUI (02/12/2026).
+     *
+     * O cartão do elenco mostra a Turma em que ele está — e o nicho é o MESMO da Turma: a sala, o
+     * ritmo, a régua e o professor responsável. Esse cartão é desenhado no CLIENTE (a lista dos
+     * elencos vem de uma rota), e o cliente não tem `frequenciaDaTurma`, `dataBr` nem
+     * `reguaDaSala` — reescrevê-las lá seria a segunda regra da mesma conta, e a primeira a
+     * divergir.
+     *
+     * A CONTA É DO SERVIDOR, e vem com a página: nenhuma leitura nova, e o ritmo sai POR FAIXA (a
+     * faixa é o que acontece na sala, e uma sala pode ter N). O `professor` de cada faixa viaja
+     * para o cliente escolher a que serve a Turma — a mesma escolha que o cartão da aluna faz. */
+    'var RITMO_DAS_SALAS = ' + JSON.stringify((() => {
+      const mapa = {};
+      for (const t of listaTurmas) {
+        if (!t || !t.id) continue;
+        const faixas = ocupacao.faixasDaSala(t);
+        const listaF = faixas.length ? faixas : [t];
+        mapa[String(t.id)] = listaF.map((f) => ({
+          professor: String((f && f.professor) || ''),
+          modalidade: String((f && f.modalidade) || ''),
+          campos: camposDoRitmoDaSala(faixas.length === 1 ? t : f).filter(([, v]) => v),
+        }));
+      }
+      return mapa;
+    })()) + ';' +
+    'var REGUA_DAS_SALAS = ' + JSON.stringify((() => {
+      const mapa = {};
+      for (const t of listaTurmas) {
+        if (!t || !t.id) continue;
+        const r = reguaDaSala(t, listaRubricas, rubricasDosProfs);
+        /* A CLASSE DE CADA DEGRAU VAI JUNTO (02/12/2026) — `classeDoNivel` é do servidor, e a
+         * escala do cartão do elenco é desenhada no cliente. Emitir a cor pronta é a mesma regra
+         * de sempre: a conta faz-se num sítio, e a tela não a repete. */
+        mapa[String(t.id)] = { nome: r.nome, niveis: r.niveis,
+          classes: r.niveis.map((n, i) => classeDoNivel(n, i, r.niveis.length)),
+          origem: r.origem, professor: r.professor };
+      }
+      return mapa;
+    })()) + ';' +
     /* A TRADIÇÃO DE CADA MODALIDADE, E O QUE ELA É (03/11/2026). O filtro é do cliente porque a
      * lista depende da modalidade que se acabou de escolher — e ir ao servidor a cada mudança de
      * um `<select>` seria uma viagem por tecla. O mapa vem inteiro com a página, e é a mesma
@@ -22859,6 +22991,16 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * (uma que fica acesa depois de o trabalho estar feito ensina a ignorá-la). */
     'var FRASES_DO_ELENCO_POR_LER = ' + JSON.stringify(FRASES_DO_ELENCO_POR_LER) + ';' +
     'var REVISOES_DOS_ELENCOS = ' + JSON.stringify(revisoesDosElencosDaEscola) + ';' +
+    /* O RECORTE DE CADA ELENCO COM O QUE O ESTILO DIZ DELE (02/12/2026) — chega na leitura das
+     * linhas de base (`recortes`), pronto do servidor: a tela não recalcula a música, a direção
+     * nem a notação de exercício nenhum. Nasce vazio porque a primeira pintura pode acontecer
+     * antes da resposta (o «carregando…»), e aí a tabela diz os nomes e mais nada. */
+    'var RECORTES_DOS_ELENCOS = {};' +
+    /* A ANAMNESE DE CADA ALUNA, POR APELIDO (02/12/2026). É o mesmo mapa que a listagem das
+     * alunas usa para o selo do estado, e serve agora o nicho «Alunas» do elenco — uma leitura
+     * (`/api/bastidores/matriculas`) para os dois sítios. `null` é «ainda não se leu», e é
+     * diferente de «não tem vínculo»: um mapa vazio afirmaria sobre corpos que ninguém leu. */
+    'var ANAMNESE_DAS_ALUNAS = null;' +
     'var ALUNAS_COM_ANAMNESE = [];' +
     /* QUANTAS ALUNAS EXISTEM NA ESCOLA (15/11/2026). Vem do servidor, na mesma resposta que traz
      * quem tem retrato — ver `registradas` em `/api/bastidores/alunas-com-anamnese`. É este número
@@ -23666,19 +23808,135 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '    var fatos = [n ? (n === 1 ? "1 aspecto" : n + " aspectos") : "sem recorte",' +
     '      (m === 1 ? "1 aluna" : m + " alunas")].concat(onde ? [onde] : []).map(function(f){' +
     '        return "<span>" + escHtml(f) + "</span>"; }).join("");' +
-    /* A CAIXA «RECORTE» É A LISTA DOS NOMES, e não a contagem outra vez: quem abre o cartão
-     * quer saber QUAIS aspectos, não quantos — o quantos já está na linha de cima. Vazia, diz o
-     * que falta em palavras, sem inventar uma lista. */
-    '    var painelRecorte = n' +
-    '      ? "<div class=\\"trio-chips\\">" + l.campos.map(function(c){' +
-    '          return "<span>" + escHtml(c.nome || c.id) + "</span>"; }).join("") + "</div>"' +
-    '      : "<p class=\\"trio-nota\\">Nenhum aspecto escolhido ainda — é o recorte que o plano de ' +
-    'ensino importa.</p>";' +
+    /* ================== OS NICHO «ALUNAS», NO PADRÃO (02/12/2026) ==================
+     *
+     * «Quando eu abro nicho alunas, ele tá fora do padrão. Tem que arrumar isso. É o nome da aluna
+     * […] a data em que foi feita a anamnese da aluna e o professor que fez essa anamnese, e link
+     * para levar direto para a aluna quando clicar no nome dela. Vai direto para o cadastro dessa
+     * aluna. Não vai ser para edição, vai ser para visualização apenas.»
+     *
+     * A CAUSA DO «FORA DO PADRÃO» é a peça: eram chips — nomes soltos numa fila, sem lugar para a
+     * data nem para o professor. Passa a ser a TABELA do painel (a mesma do conteúdo da Turma, na
+     * folha da página): uma linha por aluna, e as três colunas que ela pediu.
+     *
+     * A DATA E O PROFESSOR NÃO VÊM NESTA ROTA. Eles vivem no vínculo e no índice dos envelopes, e
+     * chegam pela leitura que a listagem das alunas já faz (`/api/bastidores/matriculas`), uma vez
+     * para os dois sítios. O lugar reservado é preenchido por `pintarAnamnesesDosElencos`; até lá
+     * fica «…», e não uma frase sobre um dado que ainda ninguém leu. */
+    '    var turmaDoElenco = null;' +
+    '    for (var tc = 0; tc < CURADORIAS.length; tc++) {' +
+    '      if (CURADORIAS[tc] && String(CURADORIAS[tc].linhaDeBase || "") === String(l.id)) {' +
+    '        turmaDoElenco = CURADORIAS[tc]; break;' +
+    '      }' +
+    '    }' +
+    '    var nomeDaTurmaDoElenco = turmaDoElenco ? (turmasDeUma(turmaDoElenco)[0] || "") : "";' +
+    '    var salaDoElenco = null;' +
+    '    for (var ts = 0; ts < TURMAS.length; ts++) {' +
+    '      if (TURMAS[ts] && String(TURMAS[ts].nome) === String(nomeDaTurmaDoElenco)) {' +
+    '        salaDoElenco = TURMAS[ts]; break;' +
+    '      }' +
+    '    }' +
+    /* `REGUA_DAS_SALAS` e `RITMO_DAS_SALAS` são emitidos SEMPRE; as guardas são para a página
+     * antiga que ainda esteja em cache no navegador de alguém. */
+    '    var reguaDaSalaDoElenco = (salaDoElenco && typeof REGUA_DAS_SALAS !== "undefined")' +
+    '      ? REGUA_DAS_SALAS[String(salaDoElenco.id)] : null;' +
+    '    var faixasDaSalaDoElenco = (salaDoElenco && typeof RITMO_DAS_SALAS !== "undefined")' +
+    '      ? (RITMO_DAS_SALAS[String(salaDoElenco.id)] || []) : [];' +
+    '    var faixaDoElenco = faixasDaSalaDoElenco.length' +
+    '      ? (faixasDaSalaDoElenco.filter(function(f){' +
+    '          return turmaDoElenco && String(f.professor) === String(turmaDoElenco.professor || "");' +
+    '        })[0] || faixasDaSalaDoElenco[0])' +
+    '      : null;' +
+    /* A MODALIDADE DO ELENCO: a que a Turma declara, e não há outra (o passo 1 do elenco não a
+     * pede). É por ela que o nicho «Alunas» escolhe o vínculo de cada uma — uma aluna que faz
+     * clássico e jazz tem duas anamneses, dois professores e duas datas. */
+    '    var modalidadeDoElenco = (turmaDoElenco && turmaDoElenco.modalidade)' +
+    '      ? String(turmaDoElenco.modalidade) : String(l.modalidade || "");' +
+    '    var nomeDoProfessorDaTurma = (turmaDoElenco && turmaDoElenco.professor)' +
+    '      ? (NOMES_DE_PROFESSOR[String(turmaDoElenco.professor)] || String(turmaDoElenco.professor))' +
+    '      : "";' +
+    '    var painelTurma = (!turmaDoElenco)' +
+    '      ? ""' +
+    '      : (!salaDoElenco' +
+    '        ? "<p class=\\"trio-nota\\">A sala desta Turma («" + escHtml(nomeDaTurmaDoElenco) +' +
+    '          "») já não está no cadastro desta escola.</p>"' +
+    '        : "<div class=\\"trio-grade\\">" + (faixaDoElenco ? faixaDoElenco.campos.map(function(par){' +
+    '            return "<div><span class=\\"trio-k\\">" + escHtml(par[0]) + "</span>" +' +
+    '              "<span class=\\"trio-v\\">" + escHtml(par[1]) + "</span></div>";' +
+    '          }).join("") : "") + "</div>" +' +
+    '          "<div class=\\"trio-regua\\"><p class=\\"trio-nota\\">" +' +
+    '            (reguaDaSalaDoElenco && reguaDaSalaDoElenco.nome' +
+    '              ? "Medida por <b>" + escHtml(reguaDaSalaDoElenco.nome) + "</b>" +' +
+    '                (reguaDaSalaDoElenco.origem === "professor" && reguaDaSalaDoElenco.professor' +
+    '                  ? " — a régua de " + escHtml(NOMES_DE_PROFESSOR[String(reguaDaSalaDoElenco.professor)] || String(reguaDaSalaDoElenco.professor))' +
+    '                  : "") + "."' +
+    '              : "Medida pela régua padrão da escola.") + "</p>" +' +
+    '            "<div class=\\"trio-escala\\">" + ((reguaDaSalaDoElenco && reguaDaSalaDoElenco.niveis) || [])' +
+    '              .map(function(nv, ix){' +
+    '                var cls = (reguaDaSalaDoElenco.classes && reguaDaSalaDoElenco.classes[ix]) || "trio-neutro";' +
+    '                return "<span class=\\"" + cls + "\\">" + escHtml(nv) + "</span>";' +
+    '              }).join("") + "</div></div>" +' +
+    '          "<div class=\\"trio-grade\\"><div><span class=\\"trio-k\\">Professor responsável</span>" +' +
+    '            "<span class=\\"trio-v\\">" + (nomeDoProfessorDaTurma' +
+    '              ? "<a href=\\"#professores\\" data-abrir=\\"professor:" +' +
+    '                escHtml(String(turmaDoElenco.professor || "")) + "\\" title=\\"Abrir o cadastro ' +
+    'deste professor\\">" + escHtml(nomeDoProfessorDaTurma) + "</a>"' +
+    '              : "—") + "</span></div></div>");' +
     '    var painelAlunas = m' +
-    '      ? "<div class=\\"trio-chips\\">" + l.alunas.map(function(a){' +
-    '          return "<span>" + escHtml(a) + "</span>"; }).join("") + "</div>"' +
+    '      ? "<table><thead><tr><th>Nome</th><th>Anamnese</th><th>Professor</th></tr></thead><tbody>" +' +
+    '        l.alunas.map(function(a){' +
+    '          var nome = String(a);' +
+    /* O LINK LEVA AO CADASTRO, E NÃO À EDIÇÃO: `data-abrir` navega e põe o foco na primeira caixa
+     * do cartão da aluna — que é leitura. Quem edita é o «Editar» dela, e é lá que se decide. */
+    '          return "<tr><td><a href=\\"#alunas\\" data-abrir=\\"aluna:" + escHtml(nome) +' +
+    '            "\\" title=\\"Abrir o cadastro desta aluna\\">" + escHtml(nome) + "</a></td>" +' +
+    '            "<td><span data-anamnese-da-aluna=\\"" + escHtml(nome) + "\\" data-modalidade=\\"" +' +
+    '            escHtml(modalidadeDoElenco) + "\\">…</span></td>" +' +
+    '            "<td><span data-professor-da-aluna=\\"" + escHtml(nome) + "\\" data-modalidade=\\"" +' +
+    '            escHtml(modalidadeDoElenco) + "\\">…</span></td></tr>";' +
+    '        }).join("") + "</tbody></table>"' +
     '      : "<p class=\\"trio-nota\\">Nenhuma aluna neste recorte — o corpo que se observa é o ' +
     'DELAS.</p>";' +
+    /* ================== O NICHO «RECORTE», NO PADRÃO (02/12/2026) ==================
+     *
+     * «No recorte a gente tem o que está lá no estilo. Então aqui também vai colocar uma listagem
+     * desse estilo, mas no padrão, porque aqui tá fora do padrão.»
+     *
+     * Eram chips com os nomes dos aspectos; passa a ser a mesma tabela que o cartão da Turma usa
+     * para o conteúdo — Exercício · Música · Direção · Notação. O que o Estilo sabe do exercício
+     * passa a ler-se aqui, e a matéria-prima vem pronta do servidor (`recortes`, na rota das
+     * linhas de base): a conta é a dele, e a tela não a repete. */
+    '    var recorte = (typeof RECORTES_DOS_ELENCOS === "undefined" || !RECORTES_DOS_ELENCOS)' +
+    '      ? null : RECORTES_DOS_ELENCOS[String(l.id)];' +
+    '    var painelRecorte = !n' +
+    '      ? "<p class=\\"trio-nota\\">Nenhum aspecto escolhido ainda — é o recorte que o plano de ' +
+    'ensino importa.</p>"' +
+    '      : "<table><thead><tr><th>Exercício</th><th>Música</th><th>Direção</th>' +
+    '          <th>Notação</th></tr></thead><tbody>" +' +
+    '        (recorte || l.campos.map(function(c){' +
+    '          return { nome: c.nome || c.id, musica: "—", direcao: "—", notacao: "—" }; }))' +
+    '          .map(function(x){' +
+    '            return "<tr><td>" + escHtml(x.nome) + "</td><td>" + escHtml(x.musica) +' +
+    '              "</td><td>" + escHtml(x.direcao) + "</td><td>" + escHtml(x.notacao) +' +
+    '              "</td></tr>";' +
+    '          }).join("") + "</tbody></table>";' +
+    /* ================== O NICHO «TURMA» DO ELENCO (02/12/2026) ==================
+     *
+     * «A gente vai trazer a turma como o quarto nicho. Na turma, a gente vai indicar a sala que
+     * essa turma faz parte — o nome da sala, a frequência, os dias e os horários, a duração, o
+     * período —, e a gente tem também a medição. Então a gente vai colocar exatamente o nicho sala
+     * que a gente tem lá em turma, pra cá, pra listagem do elenco. E a gente vai dizer também qual
+     * é o nome do professor responsável nesse nicho. […] O nome dele também é link que leva direto
+     * ao professor.»
+     *
+     * É O MESMO NICHO DA TURMA, e pela mesma razão do cartão da aluna: o elenco é o corpo que uma
+     * turma lê, e quem abre o cartão quer saber onde ele acontece, com que régua se mede e quem
+     * responde por ele — sem ir à secção das Turmas.
+     *
+     * O RITMO E A RÉGUA VÊM PRONTOS DO SERVIDOR (`RITMO_DAS_SALAS`, `REGUA_DAS_SALAS`): o cliente
+     * não tem a conta, e reescrevê-la aqui seria a segunda regra da mesma coisa. A FAIXA é
+     * escolhida pela Turma — a que tem o professor e a modalidade que ela declara —, e não a
+     * primeira da sala: uma sala com duas faixas tem dois ritmos. */
     /* A MARCA DA REVISÃO, AO LADO DO SELO (12/11/2026) — o «ponto de exclamação» que ela pediu:
      * «deixar um ponto de exclamação do lado da turma que perdeu o aluno e também do lado da turma
      * que recebeu um aluno. Quando o professor coloca o mouse em cima daquele ponto de exclamação,
@@ -23790,12 +24048,22 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     /* A LINHA DO PROFESSOR SAIU DO CARTÃO (20/11/2026) — o campo deixou de existir, e um
      * «sem professor declarado» em todos os cartões novos seria uma frase sobre um dado que já não
      * se pede. O `trio-dono` continua a existir na peça: quem tiver outra coisa para dizer ali usa-o. */
-    '      "<div class=\\"trio trio-duo\\">" +' +
+    /* DOIS NICHO, OU TRÊS QUANDO O ELENCO É O CORPO DE UMA TURMA (02/12/2026) — a mesma regra do
+     * cartão da aluna. A `.trio` é de três colunas; sem a Turma, a fila usa a `.trio-duo`, senão o
+     * terceiro lugar vazio lia-se como um nicho em falta. */
+    '      "<div class=\\"trio" + (turmaDoElenco ? "" : " trio-duo") + "\\">" +' +
     '        caixa("Alunas", String(m), "ver as alunas deste elenco") +' +
     '        caixa("Recorte", String(n), "ver os aspectos observados") +' +
+    '        (turmaDoElenco' +
+    '          ? caixa("Turma", nomeDaTurmaDoElenco || "—",' +
+    '            "ver a sala, o ritmo, a régua e quem responde por esta turma", "turma")' +
+    '          : "") +' +
     '      "</div>" +' +
     '      "<div class=\\"trio-painel\\" data-painel=\\"alunas\\" id=\\"lb-p-alunas-" + id + "\\" hidden>" + painelAlunas + "</div>" +' +
     '      "<div class=\\"trio-painel\\" data-painel=\\"recorte\\" id=\\"lb-p-recorte-" + id + "\\" hidden>" + painelRecorte + "</div>" +' +
+    '      (turmaDoElenco' +
+    '        ? "<div class=\\"trio-painel\\" data-painel=\\"turma\\" id=\\"lb-p-turma-" + id + "\\" hidden>" + painelTurma + "</div>"' +
+    '        : "") +' +
     '      "</li>";' +
     '  }).join("");' +
     '  Array.prototype.slice.call(alvo.querySelectorAll("[data-lb-editar]")).forEach(function(b){' +
@@ -23804,6 +24072,9 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  Array.prototype.slice.call(alvo.querySelectorAll("[data-lb-apagar]")).forEach(function(b){' +
     '    b.addEventListener("click", function(){ apagarLinha(this.getAttribute("data-lb-apagar")); });' +
     '  });' +
+    /* A LISTA É REDESENHADA A CADA GRAVAÇÃO, e os lugares reservados da anamnese nascem outra vez
+     * a «…». Aqui é o sítio de os encher de novo — com o mapa em memória, sem pedir nada. */
+    '  if (typeof pintarAnamnesesDosElencos === "function") pintarAnamnesesDosElencos();' +
     '}' +
     /* AS MARCAS DAS TURMAS, DEPOIS DE CADA LEITURA (12/11/2026).
      *
@@ -23842,6 +24113,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * apagada depois de passar a haver o que fazer). Foi a prova que o apanhou, porque ela mede o
      * cartão desenhado e não o pedido. */
     '      REVISOES_DOS_ELENCOS = (d && d.revisoes) || {};' +
+    '      RECORTES_DOS_ELENCOS = (d && d.recortes) || {};' +
     '      pintarLinhas();' +
     '      pintarIndiceDoRecorte(d && d.indice);' +
     // A TURMA FICA A VER O MESMO (07/11/2026). `carregarLinhas` é por onde passa TODA a
@@ -27965,6 +28237,33 @@ function parDaFaixa(sala, id) {
         comVersao: lista.filter((l) => l && l.carimbo).length,
       },
       indice: indiceDoRecorte(lista),
+      /* O RECORTE DE CADA ELENCO, COM O QUE O ESTILO DIZ DELE (02/12/2026).
+       *
+       * «No recorte a gente tem o que está lá no estilo. Então aqui também vai colocar uma
+       * listagem desse estilo, mas no padrão, porque aqui tá fora do padrão.» O painel mostrava os
+       * aspectos em chips — nomes soltos numa fila —, e o que o Estilo sabe de cada um (a música,
+       * a direção, a notação) não tinha onde aparecer. A listagem passa a ser a tabela do cartão
+       * da Turma, e a matéria-prima é a MESMA (`resumosDoConteudo`), pela mesma razão de sempre:
+       * uma regra, um lugar.
+       *
+       * SÓ SE PAGA QUANDO HÁ O QUE LER: `resumosDoConteudo` percorre o alfabeto inteiro, e uma
+       * escola sem elenco nenhum — ou com elencos ainda sem recorte — não tem por que o pagar.
+       * A conta é a mesma do cartão da Turma, e a guarda é a mesma. */
+      recortes: (() => {
+        const comRecorte = lista.filter((l) => l && Array.isArray(l.campos) && l.campos.length);
+        if (!comRecorte.length) return {};
+        const resumos = resumosDoConteudo(escola);
+        const mapa = {};
+        for (const l of comRecorte) {
+          mapa[String(l.id)] = l.campos.map((x) => {
+            const nome = String((x && (x.nome || x.id)) || '');
+            const r = resumos.get(nome);
+            return { nome, musica: r ? r.musica : '—', direcao: r ? r.direcao : '—',
+              notacao: r ? r.notacao : '—' };
+          });
+        }
+        return mapa;
+      })(),
     });
   }
 

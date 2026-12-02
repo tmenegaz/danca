@@ -65889,3 +65889,66 @@ mostra a sala e mais nada, em vez de um balão vazio.
 **O que ainda não está feito.** `provar-cartao-da-turma` continua a estourar no `puppeteer` por
 tempo de espera (medido com o `stash`: falha igual sem esta mudança — é ambiente, não regressão), e
 `provar-vinculo-do-elenco` continua sem a fixture `escola/breu/linhas-de-base`.
+
+## 02/12/2026 — A listagem do elenco, no padrão: Alunas, Recorte e a Turma
+
+**O pedido, na letra dela.** «Na listagem da audição nós temos os elencos, e o elenco tem dois nichos:
+alunas e o recorte. A gente vai padronizar a listagem pra ficar igual às demais. […] Quando eu abro
+nicho alunas, ele tá fora do padrão. É o nome da aluna, a data em que foi feita a anamnese, o
+professor que fez essa anamnese, e link para levar direto para a aluna quando clicar no nome dela —
+visualização apenas. […] No recorte, a gente tem o que está lá no estilo; aqui também vai colocar uma
+listagem desse estilo, mas no padrão. […] E a gente vai trazer a turma como o quarto nicho: a sala, a
+frequência, os dias e os horários, a duração, o período, e a medição. Exatamente o nicho sala que a
+gente tem lá em turma. E o nome do professor responsável, que também é link que leva direto ao
+professor.»
+
+**O «fora do padrão» era a peça.** Os dois nichos eram filas de chips: nomes soltos, sem lugar para a
+data nem para o professor. Passam a ser a **tabela do painel** — a que a página já declara para o
+conteúdo da Turma:
+
+| nicho | colunas |
+|:--|:--|
+| **Alunas** | Nome (link) · Anamnese (data) · Professor |
+| **Recorte** | Exercício · Música · Direção · Notação |
+| **Turma** | a sala com o ritmo da faixa, a régua com a escala e o professor responsável (link) |
+
+**O que veio de onde, e porquê.** A data e o professor da anamnese vêm da leitura que a listagem das
+alunas já faz (`/api/bastidores/matriculas`) — uma leitura para os dois sítios, guardada na memória da
+página (`ANAMNESE_DAS_ALUNAS`) porque a lista do elenco é redesenhada a cada gravação. As colunas do
+Recorte vêm prontas do servidor (`recortes`, na rota das linhas de base), com a mesma
+`resumosDoConteudo` que alimenta a tabela de conteúdo da Turma, e só se pagam quando há elenco com
+recorte. O ritmo e a régua de cada sala passam a viajar com a página (`RITMO_DAS_SALAS`,
+`REGUA_DAS_SALAS`), calculados com `camposDoRitmoDaSala` e `reguaDaSala` — o cliente não reescreve
+nenhuma dessas contas.
+
+**O elenco livre continua com dois nichos**, e é a `.trio-duo` que desenha a fila: um terço vazio ao
+lado leria como um nicho em falta.
+
+**Os dois links são o mesmo gesto das salas.** `data-abrir="aluna:<apelido>"` e
+`data-abrir="professor:<slug>"` entram no mecanismo que já existia (`sala:` e `elenco:`): abre a
+secção, rola até à linha e põe o foco na primeira caixa dela. É leitura — quem edita é o «Editar» do
+próprio cartão, e a decisão fica onde sempre esteve.
+
+**Onde entrou.** `motor/servidor/bastidores.js` (o `pintarLinhas` do cartão do elenco, os dois mapas
+emitidos, a rota das linhas de base com `recortes`, o `pintarAnamnesesDosElencos` e o `data-abrir`
+alargado) · `IDENTIDADE-VISUAL.md` §«O cartão de uma pessoa é o cartão de uma sala» (a linha do
+Elenco e a regra da tabela dentro do painel) · `.github/instructions/identidade-visual.instructions.md`
+· `experimentos/provar-salas-e-elencos.js` (secção A4, dezasseis asserções novas em jsdom, e a
+asserção do `trio-duo` passou a medir a conta em vez da string).
+
+**Com o quê — os números.** `provar-salas-e-elencos` **282 asserções, 7 vermelhas** — as mesmas sete
+de dívida, sem regressão · `provar-elenco-sem-ninguem` 59/59 · `provar-revisao-do-recorte` 47/47 ·
+`provar-excluir-travado` 29/29 · `provar-linha-de-base` com as duas falhas que já trazia (medidas com
+o `stash`: são as mesmas com e sem esta mudança) · `tools/correr-provas.js` sobre os dois caminhos:
+**0 regressões, 41 já conhecidas** · `node tools/check-identidade.js` passa nas 23 checagens.
+
+**Referências.** `IDENTIDADE-VISUAL.md` §«O catálogo das peças» (`.trio-painel table`) e §«A linha do
+cartão diz um facto só».
+
+**O que ficou de fora.** O nicho «Turma» **não** aparece num elenco livre — ele não tem turma, e um
+painel vazio seria a promessa de um dado que não existe. E a data da anamnese diz «sem vínculo» quando
+a aluna do elenco não tem vínculo nenhum na escola: é o que se sabe, e não se inventa um professor.
+
+**O que ainda não está feito.** `provar-proposta-da-linha-de-base` mede um HTML congelado da proposta
+do cartão (com os chips de antes), e não a página de hoje; fica como dívida declarada, e já estava na
+lista das conhecidas antes desta mudança.

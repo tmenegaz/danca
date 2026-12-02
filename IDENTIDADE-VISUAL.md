@@ -1765,6 +1765,18 @@ caixa. Não há uma segunda forma de listar: o que muda é o que cada caixa guar
 | **Sala** | `sem turma atribuída` / `com turma atribuída` | Ritmo (por faixa) · Régua (por régua) · Professor (por par) |
 | **Professor** | `professor principal` / `professor contratado pela escola` | Ficha (nome, documento, telefone, e-mail) · Régua (nome e escala) · Habilitações (modalidades e a tradição de cada uma) |
 | **Aluna** | — | Modalidade · Anamnese (professor + estado) · **Turma**, só quando ela está numa turma (sala, grau, nível, elenco, professor responsável) |
+| **Elenco** | — | Alunas (nome, data da anamnese, professor) · Recorte (exercício, música, direção, notação) · **Turma**, só quando ele é o corpo de uma turma (sala e ritmo, régua, professor responsável) |
+
+**O elenco mostra a mesma Turma que a aluna mostra.** O nicho é o da Turma — a sala com o ritmo da
+faixa que a serve, a régua com a escala, e quem responde por ela —, porque a pergunta é a mesma vista
+do outro lado: a aluna está onde, e de quem é o corpo que ela integra. E **os nomes são links**: o da
+aluna leva ao cadastro dela, o do professor ao dele, com o mesmo `data-abrir` das salas e dos elencos
+(abre a secção, rola até à linha e põe o foco na primeira caixa — **leitura, e não edição**).
+
+**Dentro de um painel, uma lista é uma `table`.** É a peça que a página já declara para o conteúdo da
+Turma (`.trio-painel table`), e a que substitui os chips onde há mais de um campo por linha: chips são
+para nomes soltos, e uma aluna tem três factos. As colunas do **Recorte** são as do Estilo — o que ele
+sabe de cada exercício, vindo pronto do servidor.
 
 **Duas colunas, quando são dois nichos.** A `.trio` é de três colunas; com dois nichos usa-se
 `.trio.trio-duo`. Sem isso as duas caixas ficam com um terço cada e um vazio ao lado, **a dizer que
@@ -1788,8 +1800,9 @@ da sala mostra a frequência, os dias e o horário, a duração e o período **d
 daquela faixa, e não da sala inteira: «a gente vai pegar exatamente aquela que tá correta e que foi
 vinculada lá na turma».
 
-**Como se mede.** `experimentos/provar-salas-e-elencos.js`, secção A3 (os três nichos, a linha do
-papel, os lugares reservados, o `trio-duo` e o `title` com o ritmo da faixa certa) ·
+**Como se mede.** `experimentos/provar-salas-e-elencos.js`, secções A3 e A4 (os nichos de cada lista,
+a linha do papel, os lugares reservados, o `trio-duo`, os links e o `title` com o ritmo da faixa
+certa) ·
 `provar-cadastro-do-professor` (a ficha chegou) · `provar-saida-da-aluna` e `provar-cadastro-da-aluna`
 (o nicho do vínculo).
 

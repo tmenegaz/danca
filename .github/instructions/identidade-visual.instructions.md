@@ -78,6 +78,12 @@ caixa guarda, não a forma.
 | Sala | `sem`/`com turma atribuída` | Ritmo · Régua · Professor |
 | Professor | `professor principal` / `professor contratado pela escola` | Ficha · Régua · Habilitações |
 | Aluna | — | Modalidade · Anamnese · Turma (só quando tem turma) |
+| Elenco | — | Alunas (nome, data, professor) · Recorte (exercício, música, direção, notação) · Turma (só quando é o corpo de uma) |
+
+**Dentro de um painel, uma lista com mais de um campo por linha é uma `table`** — a peça que a página
+declara para o conteúdo da Turma. Chips são para nomes soltos. E **os nomes levam ao cadastro**: o da
+aluna à aluna, o do professor ao professor, com o mesmo `data-abrir` das salas e dos elencos (leitura,
+não edição).
 
 **Dois nichos pedem `.trio.trio-duo`** — a `.trio` é de três colunas, e um terço vazio ao lado lê-se
 como «falta uma». **A caixa fechada diz um valor curto**: o documento (`com CPF`), não o número. **O
