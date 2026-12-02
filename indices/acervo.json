@@ -86,7 +86,7 @@
         "ciclos_com_ancora": 1,
         "planos": 3,
         "pos": 3,
-        "recortes": 0,
+        "recortes": 1,
         "registros": 8
       },
       "criada_em": "2026-11-27T10:03:38.469176+00:00",
@@ -424,9 +424,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "449755d"
+    "commit": "db3a8e5"
   },
-  "gerado_em": "2026-12-02T13:19",
+  "gerado_em": "2026-12-02T16:53",
   "nao_indexado": [
     {
       "familia": "conteudo",
