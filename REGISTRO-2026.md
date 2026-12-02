@@ -65429,3 +65429,54 @@ sabe.
 para as ter noutro sítio é preciso correr o «Como reproduzir» do relatório, e é de propósito.
 (b) `validacoes/` ainda não tem uma entrada no `HANDOFF.md`: o gerador não conhece a pasta, e o
 relatório versionado é lido pelo caminho que está no commit, não pelo índice.
+
+## 02/12/2026 — As faixas da sala empilham-se nos três nichos da listagem
+
+**O que motivou.** «Na listagem das salas cadastradas eu tenho 3 nichos: o ritmo, a régua e o
+professor. Esses nichos precisam acompanhar o que foi cadastrado. […] o nicho do ritmo está
+mostrando apenas uma [faixa], e ele precisa mostrar separado […] mantém o bloco, pula uma linha,
+faz o outro bloco quando existe.» A sala ganhou N faixas a 25/11/2026, mas o cartão continuava a
+ler a **raiz** (`t.dias`, `t.horarios`, `t.modalidade`, `t.professor`), que é o espelho da faixa 1:
+as restantes ficavam gravadas e invisíveis. É o mesmo modo de falhar da faixa que não persistia —
+o dado está lá, e a leitura é que ficou para trás.
+
+**O que foi decidido.**
+
+- **Os três nichos leem as faixas, não a raiz.** `ocupacao.faixasDaSala(t)` é a leitura única (a
+  mesma do servidor e da ocupação), e cada bloco mantém o desenho que já existia.
+- **Ritmo:** um bloco por faixa — frequência, dias e horário, duração e período daquela faixa.
+- **Régua:** resolvida **por faixa**, pelo professor de quem a dá. Duas faixas com réguas
+  diferentes mostram duas escalas; as iguais ficam num bloco só — «se tiver mais régua» é a régua
+  que muda, não a contagem de faixas.
+- **Professor:** um bloco por par (professor, modalidade). O par repetido não duplica — a própria
+  rota recusa o mesmo par em duas faixas (`parRepetidoNaSala`), e uma segunda cópia do mesmo par
+  leria como uma segunda pessoa.
+- **Números fechados:** `N faixas`, `N réguas`, `N professores` quando há mais de um; com uma
+  faixa, a leitura de sempre. O professor conta por **pessoa**, e não por par.
+- **Sala de uma faixa lê a raiz**, para não perder o `frequencia` legado (o campo antigo, que só
+  vale quando não há dias).
+- **O ar entre blocos é uma peça** — `.trio-faixa`, `margin-top: 1rem`, ao lado da `.trio-regua` no
+  `<style>` da página. O primeiro bloco vai solto; do segundo em diante vão no invólucro, que é o
+  «pula uma linha» que ela pediu.
+
+**Onde entrou.** `motor/servidor/bastidores.js` — `paginaProducao`: `faixasDaSala`, `empilharFaixa`,
+os três painéis do cartão da sala, os números fechados e a regra `.trio-faixa` ·
+`IDENTIDADE-VISUAL.md` — a `.trio-faixa` entra no catálogo da peça «Três números e um painel» e na
+tabela das folhas · `experimentos/provar-salas-e-elencos.js` — a secção **A2**.
+
+**Com o quê.** `experimentos/provar-salas-e-elencos.js` — a secção A2 mede os três nichos com uma
+sala de duas faixas (dois blocos de ritmo, duas escalas, dois pares, os rótulos `2 faixas` /
+`2 réguas` / `2 professores`) e o caso do par e da régua repetidos (um bloco só, e o ritmo continua
+a empilhar). O ficheiro fechou com **249 asserções e 7 vermelhas — as mesmas 7 que já estavam na
+árvore antes desta alteração**, contadas com o patch retirado (`git stash`). `node
+tools/check-identidade.js` passa, e as provas das faixas (`provar-as-faixas-na-tela`,
+`provar-o-ciclo-das-faixas`) continuam verdes.
+
+**Referências.** `motor/nucleo/ocupacao.js` (`faixasDaSala`, a decisão de 25/11/2026: «a sala é o
+espaço; a faixa é o que acontece nele») · `IDENTIDADE-VISUAL.md`, peça «Três números e um painel».
+
+**O que ainda não está feito.** (a) A medição é de bancada — a marcação é gerada em processo; a
+conferência ao vivo é **uma carga por escola**, e não foi feita nesta alteração. (b) O plano de
+ensino e a ficha continuam a ler a raiz da sala, e está certo: a raiz é a faixa 1, e a Turma escolhe
+a faixa que ocupa. (c) A ordem dos blocos é a ordem das faixas no registo — não há ordenação por
+hora, e não foi pedida.

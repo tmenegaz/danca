@@ -23,6 +23,13 @@
  *    vazio: a sala ganhou o PROFESSOR e a MODALIDADE que aí se ensina. A `.trio` volta a ser a
  *    forma certa, e o `trio-duo` sai sem deixar rasto.
  *
+ * A2. AS FAIXAS DA SALA EMPILHAM-SE NOS TRÊS NICHOS (02/12/2026).
+ *
+ *    Os três nichos liam a RAIZ da sala, que é o espelho da faixa 1: uma sala com duas ou três
+ *    faixas aparecia como se só tivesse a primeira. O que se mede é o contrário — um bloco por
+ *    faixa no Ritmo, uma escala por régua (que muda com o professor da faixa) e um par por
+ *    (modalidade, professor), separados pelo ar do `.trio-faixa`.
+ *
  * B. O ELENCO PODE SER CRIADO SEM ANAMNESE (07/11/2026) — e nunca precisou de SALA.
  *
  *    O DEFEITO QUE ELA VIU: numa escola recém-criada, o campo «Nome do elenco» nascia MORTO e
@@ -249,6 +256,110 @@ const RITMO = {
     /data-balao="professor"[\s\S]{0,400}?Leticia/.test(trecho3), trecho3.slice(0, 300));
   conferir('…com o lugar da tradição reservado no painel',
     /data-tradicao-de="leticia"/.test(trecho3), null);
+
+  // -------------------------------------------------------------------------------------------
+  console.log('\nA2. AS FAIXAS DA SALA EMPILHAM-SE NOS TRÊS NICHOS (02/12/2026)');
+
+  /* O DEFEITO, na letra dela: «o nicho do ritmo […] está mostrando apenas uma, e ele precisa
+   * mostrar separado […] mantém o bloco, pula uma linha, faz o outro bloco quando existe.»
+   *
+   * A CAUSA é a mesma que a faixa 1 mascarava: o cartão lia a RAIZ, e a raiz é o espelho da faixa
+   * 1. A sala com duas faixas aparecia como se só tivesse a primeira — e as outras ficavam
+   * gravadas, invisíveis. A prova mede a marcação dos três nichos, uma faixa por bloco. */
+  {
+    const SALA_FAIXAS = [{
+      id: 'sala-das-faixas', nome: 'Sala das Faixas',
+      dias: ['seg'], horarios: { seg: '09:00' }, duracaoMin: 60,
+      periodoInicio: '2026-01-01', periodoFim: '2026-06-30',
+      modalidade: 'Balé clássico', professor: 'ana',
+      faixas: [
+        { id: 'f1', dias: ['seg'], horarios: { seg: '09:00' }, duracaoMin: 60,
+          periodoInicio: '2026-01-01', periodoFim: '2026-06-30',
+          modalidade: 'Balé clássico', professor: 'ana' },
+        { id: 'f2', dias: ['qua'], horarios: { qua: '18:00' }, duracaoMin: 45,
+          periodoInicio: '2026-07-01', periodoFim: '2026-12-20',
+          modalidade: 'Jazz', professor: 'bia' },
+      ],
+    }];
+    const PROFS_FAIXAS = [
+      { nome: 'Ana', slug: 'ana', rubrica: { nome: 'Régua da Ana', niveis: ['Ótimo', 'Bom'] } },
+      { nome: 'Bia', slug: 'bia', rubrica: { nome: 'Régua da Bia', niveis: ['A', 'B', 'C'] } },
+    ];
+    const htmlFaixas = bastidores.paginaProducao('breu', {}, PROFS_FAIXAS, [], 'Demi', 'demi',
+      SALA_FAIXAS, [], {}, [], [], [],
+      { professores: new Set(), turmas: new Set(), termos: new Set(), planos: 0 },
+      null, null, [], new Set(), { ok: true, contrato: null });
+    const iFaixas = htmlFaixas.indexOf('data-turma="sala-das-faixas"');
+    const cartao = iFaixas === -1 ? '' : htmlFaixas.slice(iFaixas, htmlFaixas.indexOf('</li>', iFaixas));
+    const painelDe = (qual) => {
+      const a = cartao.indexOf('data-painel="' + qual + '"');
+      if (a === -1) return '';
+      const b = cartao.indexOf('data-painel=', a + 1);
+      return cartao.slice(a, b === -1 ? undefined : b);
+    };
+    const painelRitmo = painelDe('ritmo');
+    const painelRegua = painelDe('regua');
+    const painelProfessor = painelDe('professor');
+
+    conferir('o cartão da sala com duas faixas existe', cartao.length > 0);
+    conferir('o RITMO empilha um bloco por faixa',
+      (painelRitmo.match(/class="trio-grade"/g) || []).length === 2
+        && /seg 09:00/.test(painelRitmo) && /qua 18:00/.test(painelRitmo)
+        && /60 min/.test(painelRitmo) && /45 min/.test(painelRitmo),
+      painelRitmo.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300));
+    conferir('…e o segundo bloco leva o ar que o separa do primeiro',
+      (painelRitmo.match(/class="trio-faixa"/g) || []).length === 1, null);
+    conferir('a RÉGUA empilha uma escala por régua — e não uma por sala',
+      (painelRegua.match(/class="trio-escala"/g) || []).length === 2
+        && /Régua da Ana/.test(painelRegua) && /Régua da Bia/.test(painelRegua),
+      painelRegua.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300));
+    conferir('o PROFESSOR empilha um par por faixa',
+      (painelProfessor.match(/class="trio-grade"/g) || []).length === 2
+        && /Ana/.test(painelProfessor) && /Bia/.test(painelProfessor)
+        && /Balé clássico/.test(painelProfessor) && /Jazz/.test(painelProfessor),
+      painelProfessor.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300));
+    conferir('os três números fechados dizem que há mais de uma faixa, régua e professor',
+      /data-balao="ritmo"[^>]*>[\s\S]*?2 faixas/.test(cartao)
+        && /data-balao="regua"[^>]*>[\s\S]*?2 réguas/.test(cartao)
+        && /data-balao="professor"[^>]*>[\s\S]*?2 professores/.test(cartao),
+      (cartao.match(/data-balao="[a-z]+"[\s\S]{0,220}?trio-v">[^<]*/g) || []));
+
+    /* O PAR REPETIDO NÃO VIRA BLOCOS REPETIDOS: «se tiver mais professor» é o par que muda, não a
+     * contagem de faixas. O ritmo, esse sim, continua a ser um por faixa. */
+    const SALA_MESMO_PAR = [{
+      id: 'sala-do-mesmo-par', nome: 'Sala do Mesmo Par',
+      dias: ['seg'], horarios: { seg: '09:00' }, duracaoMin: 60,
+      periodoInicio: '2026-01-01', periodoFim: '2026-06-30',
+      modalidade: 'Balé clássico', professor: 'ana',
+      faixas: [
+        { id: 'f1', dias: ['seg'], horarios: { seg: '09:00' }, duracaoMin: 60,
+          periodoInicio: '2026-01-01', periodoFim: '2026-06-30',
+          modalidade: 'Balé clássico', professor: 'ana' },
+        { id: 'f2', dias: ['qua'], horarios: { qua: '18:00' }, duracaoMin: 45,
+          periodoInicio: '2026-01-01', periodoFim: '2026-06-30',
+          modalidade: 'Balé clássico', professor: 'ana' },
+      ],
+    }];
+    const htmlMesmoPar = bastidores.paginaProducao('breu', {}, PROFS_FAIXAS, [], 'Demi', 'demi',
+      SALA_MESMO_PAR, [], {}, [], [], [],
+      { professores: new Set(), turmas: new Set(), termos: new Set(), planos: 0 },
+      null, null, [], new Set(), { ok: true, contrato: null });
+    const iMesmo = htmlMesmoPar.indexOf('data-turma="sala-do-mesmo-par"');
+    const cartaoMesmo = iMesmo === -1 ? '' : htmlMesmoPar.slice(iMesmo, htmlMesmoPar.indexOf('</li>', iMesmo));
+    const painelDeMesmo = (qual) => {
+      const a = cartaoMesmo.indexOf('data-painel="' + qual + '"');
+      if (a === -1) return '';
+      const b = cartaoMesmo.indexOf('data-painel=', a + 1);
+      return cartaoMesmo.slice(a, b === -1 ? undefined : b);
+    };
+    conferir('com o mesmo par nas duas faixas, o PROFESSOR aparece uma vez só',
+      (painelDeMesmo('professor').match(/class="trio-grade"/g) || []).length === 1,
+      painelDeMesmo('professor').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 200));
+    conferir('…a RÉGUA também aparece uma vez só',
+      (painelDeMesmo('regua').match(/class="trio-escala"/g) || []).length === 1, null);
+    conferir('…e o RITMO continua a empilhar as duas, porque os horários mudam',
+      (painelDeMesmo('ritmo').match(/class="trio-grade"/g) || []).length === 2, null);
+  }
 
   // -------------------------------------------------------------------------------------------
   console.log('\nB. O ELENCO sem anamnese — o nome grava, e o servidor aceita-o');

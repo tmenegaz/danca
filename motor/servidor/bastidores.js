@@ -7747,6 +7747,12 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
       ? dataBr(t.periodoInicio || '?') + ' a ' + dataBr(t.periodoFim || '?')
       : ''],
   ];
+  /* O EMPILHAMENTO DAS FAIXAS DE UMA SALA (02/12/2026).
+   *
+   * Cada faixa tem o seu bloco dentro do nicho, e o ar entre eles é o que os separa — «mantém o
+   * bloco, pula uma linha, faz o outro bloco quando existe». O primeiro não leva o invólucro:
+   * ele é o que o cartão já mostrava, e o ar só existe para separar do que vem depois. */
+  const empilharFaixa = (miolo, i) => (i ? '<div class="trio-faixa">' + miolo + '</div>' : miolo);
   const itensTurmas = listaTurmas.length
     ? listaTurmas.map((t) => {
         /* A COLUNA «CONTEÚDOS» SAIU DO CARTÃO A 07/11/2026 — e com ela o que só ela lia.
@@ -7790,7 +7796,15 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
         // A TURMA INCOMPLETA SE ANUNCIA. O ritmo é o que o plano lê — e uma turma sem ele
         // não pode ser atribuída na curadoria. Dizer isto no cadastro é o que faz a direção
         // saber o que falta antes de tentar atribuir (16/10/2026).
-        const falta = faltaNoRitmoDaTurma(t);
+        /* AS FAIXAS DA SALA, LIDAS UMA VEZ (02/12/2026). A raiz (`t.dias`, `t.modalidade`, …) é o
+         * espelho da faixa 1; ler só ela mostrava uma faixa numa sala que já tem duas ou três. */
+        const faixasDaSala = ocupacao.faixasDaSala(t);
+        /* Com UMA faixa, lê-se a RAIZ — o `faixasDaSala` devolve o espelho da faixa 1, mas não
+         * carrega `frequencia` (o campo antigo, que só vale quando não há dias). É a leitura de
+         * sempre para as salas de uma faixa, e a única que não perde um dado legado. */
+        const faixaDoRitmo = (f) => (faixasDaSala.length === 1 ? t : f);
+        const faltasDasFaixas = faixasDaSala.map((f) => faltaNoRitmoDaTurma(faixaDoRitmo(f)));
+        const falta = faltasDasFaixas.find((x) => x.length) || [];
         // A NOTA da falta, e não mais um selo (18/10/2026): na primeira linha ele competia
         // com o nome; aqui ele se lê depois do nome, e a frase inteira cabe porque o texto
         // encurta em vez de empurrar.
@@ -7924,18 +7938,34 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
         //
         // O aviso de «falta …» também mudou de lugar: era um SELO na primeira linha, onde
         // ele empurrava o nome; agora é uma NOTA abaixo, que se lê ou se ignora.
-        const valorRitmo = [
-          frequenciaDaTurma(t) ? frequenciaDaTurma(t) + 'x' : '',
-          t.duracaoMin ? t.duracaoMin + ' min' : '',
-        ].filter(Boolean).join(' · ');
-        const camposDoRitmo = camposDoRitmoDaSala(t);
-        const painelRitmo = falta.length
-          ? '<div class="trio-frase">Esta turma ainda não tem ritmo — e é o ritmo que o plano lê. ' +
-            '<b>Sem ele, a sala não pode ser atribuída a uma turma.</b></div>' +
-            '<ul class="trio-falta">' + falta.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
-            '<p class="trio-nota">Assim que o ritmo estiver completo, a turma passa a poder ser atribuída.</p>'
-          : '<div class="trio-grade">' + camposDoRitmo.map(([k, v]) =>
-              '<div><span class="trio-k">' + esc(k) + '</span><span class="trio-v">' + esc(v || '—') + '</span></div>').join('') + '</div>';
+        /* AS FAIXAS EMPILHAM-SE NO NICHO (02/12/2026).
+         *
+         * «Quando eu expandir esse nicho ritmo, ele vai mostrar esse bloco que ele já mostra, e aí
+         * logo abaixo, se ele tiver outro, então, ele mostra organizado o outro bloco […] mantém o
+         * bloco, pula uma linha, faz o outro bloco quando existe.»
+         *
+         * A SALA É O ESPAÇO; A FAIXA É O QUE ACONTECE NELE (25/11/2026) — e uma sala pode ter N
+         * horários, N pares (modalidade, professor) e N réguas, porque a régua é de quem dá a
+         * faixa. O cartão lia a RAIZ, que é o espelho da faixa 1: as outras ficavam gravadas e
+         * invisíveis. Agora cada faixa é um bloco com o desenho de antes, um por baixo do outro. */
+        const valorRitmo = faixasDaSala.length > 1
+          ? faixasDaSala.length + ' faixas'
+          : [
+              frequenciaDaTurma(t) ? frequenciaDaTurma(t) + 'x' : '',
+              t.duracaoMin ? t.duracaoMin + ' min' : '',
+            ].filter(Boolean).join(' · ');
+        const painelRitmo = faixasDaSala.map((f, i) => {
+          const faltaDaFaixa = faltasDasFaixas[i];
+          const miolo = faltaDaFaixa.length
+            ? '<div class="trio-frase">Esta faixa ainda não tem ritmo — e é o ritmo que o plano lê.</div>' +
+              '<ul class="trio-falta">' + faltaDaFaixa.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>'
+            : '<div class="trio-grade">' + camposDoRitmoDaSala(faixaDoRitmo(f)).map(([k, v]) =>
+                '<div><span class="trio-k">' + esc(k) + '</span><span class="trio-v">'
+                  + esc(v || '—') + '</span></div>').join('') + '</div>';
+          return empilharFaixa(miolo, i);
+        }).join('') + (falta.length
+          ? '<p class="trio-nota">Sem o ritmo completo, a sala não pode ser atribuída a uma turma.</p>'
+          : '');
         // O PAINEL DA RÉGUA É DE LEITURA (18/10/2026). Ele mostra por que rubrica a turma é
         // medida e a escala dela; não edita. A edição da rubrica é uma das três coisas que o
         // «Editar» do cartão da turma abre, no passo 2 — um segundo botão aqui era a
@@ -7944,16 +7974,30 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
          * lista da escola; agora a régua é do professor, e `reguaDaSala` é o único sítio que sabe
          * resolvê-la (professor → vínculo antigo → própria → padrão). Ler aqui o `rubricaId` outra
          * vez seria a segunda regra para a mesma pergunta, e a primeira a divergir. */
-        const reguaResolvida = reguaDaSala(t, listaRubricas, rubricasDosProfs);
-        const nomeDaRubrica = reguaResolvida.nome;
-        const deQuem = reguaResolvida.origem === 'professor'
-          ? nomeDoProfessorDaSala(t.professor, profs, donoSlug, dono) : '';
-        const painelRegua = (nomeDaRubrica
-          ? '<p class="trio-nota">Medida por <b>' + esc(nomeDaRubrica) + '</b>'
-            + (deQuem ? ' — a régua de ' + esc(deQuem) + '.' : '.') + '</p>'
-          : '') +
-          '<div class="trio-escala">' + regua.map((n, i) =>
-            '<span class="' + classeDoNivel(n, i, regua.length) + '">' + esc(n) + '</span>').join('') + '</div>';
+        /* A RÉGUA TAMBÉM É POR FAIXA (02/12/2026): ela é resolvida pelo professor de quem dá
+         * aquela faixa, e duas faixas da mesma sala podem ser medidas por réguas diferentes. As
+         * iguais ficam num bloco só — «se tiver mais régua» é a régua que muda, não a contagem de
+         * faixas. */
+        const reguasDasFaixas = [];
+        for (const f of faixasDaSala) {
+          const r = reguaDaSala(Object.assign({}, t, f), listaRubricas, rubricasDosProfs);
+          const chave = [r.origem, r.id, r.professor, r.nome, r.niveis.join('\u001f')].join('\u001e');
+          if (!reguasDasFaixas.some((x) => x.chave === chave)) {
+            reguasDasFaixas.push({ chave, regua: r, professor: f.professor });
+          }
+        }
+        const painelRegua = reguasDasFaixas.map(({ regua: r, professor }, i) => {
+          const deQuem = r.origem === 'professor'
+            ? nomeDoProfessorDaSala(professor, profs, donoSlug, dono) : '';
+          const miolo = (r.nome
+            ? '<p class="trio-nota">Medida por <b>' + esc(r.nome) + '</b>'
+              + (deQuem ? ' — a régua de ' + esc(deQuem) + '.' : '.') + '</p>'
+            : '') +
+            '<div class="trio-escala">' + r.niveis.map((n, j) =>
+              '<span class="' + classeDoNivel(n, j, r.niveis.length) + '">' + esc(n)
+                + '</span>').join('') + '</div>';
+          return empilharFaixa(miolo, i);
+        }).join('');
         /* O PAINEL DO PROFESSOR (18/11/2026) — o que ele ensina nesta sala.
          *
          * «O professor carrega a habilidade dele, o que ele ensina. Então, o que ele ensina é a
@@ -7964,8 +8008,23 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
          *
          * A FRASE QUANDO FALTA NÃO É UM ERRO: uma sala criada antes desta regra é uma sala por
          * completar, e o painel diz o que falta e onde se completa («Editar», no passo 1). */
-        const nomeDoProfessorSala = nomeDoProfessorDaSala(t.professor, profs, donoSlug, dono);
-        const nomeDaModalidadeSala = t.modalidade ? nomeDaModalidade(t.modalidade) : '';
+        /* OS PARES DA SALA, UM POR FAIXA (02/12/2026). «A mesma coisa o professor, se tiver mais
+         * professor, porque isso é uma etapa que é associada, no step 2 […] como a gente não empilha
+         * a modalidade, nem o professor, e quem dá as outras faixas dessa sala, a gente empilha.»
+         *
+         * O par repetido numa segunda faixa não ganha um segundo bloco: «se tiver mais professor» é
+         * o par que muda, não a contagem de faixas. */
+        const paresDaSala = [];
+        for (const f of faixasDaSala) {
+          const chave = String(f.professor || '') + '\u001f' + String(f.modalidade || '');
+          if (!paresDaSala.some((p) => p.chave === chave)) {
+            paresDaSala.push({ chave, professor: f.professor, modalidade: f.modalidade });
+          }
+        }
+        const paresComDono = paresDaSala.filter((p) => p.professor || p.modalidade);
+        /* QUEM CONTA PARA O NÚMERO FECHADO É A PESSOA, e não o par: o mesmo professor pode dar
+         * duas modalidades na mesma sala, e aí há dois blocos no painel mas um professor só. */
+        const professoresDaSala = [...new Set(paresComDono.map((p) => p.professor).filter(Boolean))];
         /* AS TRÊS COISAS DO NICHO: quem é, que modalidade, e em que TRADIÇÃO (18/11/2026).
          *
          * «Ó, quando eu expando aqui o nicho do professor, aparece o nome dele, a modalidade que ele
@@ -7979,16 +8038,18 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
          *
          * A MODALIDADE É A QUE MANDA NA TRADIÇÃO: um professor que ensina clássico e jazz tem
          * tradições diferentes em cada um, e a pergunta feita pelo cartão é sobre ESTA sala. */
-        const painelProfessor = (nomeDoProfessorSala || nomeDaModalidadeSala)
-          ? '<div class="trio-grade">' +
+        const blocoDoPar = (p) => {
+          const nomeDoProfessorSala = nomeDoProfessorDaSala(p.professor, profs, donoSlug, dono);
+          const nomeDaModalidadeSala = p.modalidade ? nomeDaModalidade(p.modalidade) : '';
+          return '<div class="trio-grade">' +
             '<div><span class="trio-k">Professor</span><span class="trio-v">' +
               esc(nomeDoProfessorSala || '—') + '</span></div>' +
             '<div><span class="trio-k">Modalidade que aqui ensina</span><span class="trio-v">' +
               esc(nomeDaModalidadeSala || '—') + '</span></div>' +
             (nomeDoProfessorSala
               ? '<div><span class="trio-k">Tradição que ele ensina</span>' +
-                '<span class="trio-v" data-tradicao-de="' + esc(String(t.professor || '')) + '" ' +
-                'data-tradicao-modalidade="' + esc(String(t.modalidade || '')) + '">…</span></div>'
+                '<span class="trio-v" data-tradicao-de="' + esc(String(p.professor || '')) + '" ' +
+                'data-tradicao-modalidade="' + esc(String(p.modalidade || '')) + '">…</span></div>'
               : '') +
             '</div>' +
             /* O QUE FALTA DIZ-SE ONDE SE COMPLETA, E O SÍTIO MUDOU (19/11/2026).
@@ -8001,7 +8062,10 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
             (nomeDoProfessorSala && nomeDaModalidadeSala ? '' :
               '<p class="trio-nota">Falta ' + (nomeDoProfessorSala ? 'a modalidade' : 'o professor') +
               ' desta sala — completa-se em «Editar», no passo «Associar»: é lá que se escolhem a ' +
-              'modalidade e o professor, e é do par que sai a régua.</p>')
+              'modalidade e o professor, e é do par que sai a régua.</p>');
+        };
+        const painelProfessor = paresComDono.length
+          ? paresComDono.map((p, i) => empilharFaixa(blocoDoPar(p), i)).join('')
           : '<p class="trio-frase">Esta sala ainda não diz quem a dá, nem a modalidade que aí se ' +
             'ensina.</p>' +
             '<p class="trio-nota">As duas escolhem-se em «Editar», no passo «Associar» — primeiro a ' +
@@ -8062,9 +8126,14 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
            */
           '<div class="trio">' +
           metrica('Ritmo', valorRitmo || '—', 'ritmo', 'ver o ritmo desta turma') +
-          metrica('Régua', regua.length === 1 ? '1 nível' : regua.length + ' níveis', 'regua', 'ver a régua desta turma') +
-          metrica('Professor', nomeDoProfessorDaSala(t.professor, profs, donoSlug, dono) || '—', 'professor',
-            'ver quem dá esta sala e a modalidade que ele aí ensina') +
+          metrica('Régua', reguasDasFaixas.length > 1
+            ? reguasDasFaixas.length + ' réguas'
+            : (regua.length === 1 ? '1 nível' : regua.length + ' níveis'),
+            'regua', 'ver a régua desta turma') +
+          metrica('Professor', professoresDaSala.length > 1
+            ? professoresDaSala.length + ' professores'
+            : (nomeDoProfessorDaSala(professoresDaSala[0], profs, donoSlug, dono) || '—'),
+            'professor', 'ver quem dá esta sala e a modalidade que ele aí ensina') +
           '</div>' +
           '<div class="trio-painel" data-painel="ritmo" hidden>' + painelRitmo + '</div>' +
           '<div class="trio-painel" data-painel="regua" hidden>' + painelRegua + '</div>' +
@@ -9411,6 +9480,10 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     // baixo que a escala precisa. Sem esta linha o vão era de 8px, e a régua lia-se como uma
     // quarta linha do ritmo.
     '.trio-regua{margin-top:1rem;}' +
+    /* AS FAIXAS DE UMA SALA, EMPILHADAS (02/12/2026). O primeiro bloco do nicho é o que já se
+     * via; os seguintes vêm dentro deste invólucro, e o ar de cima é o que os separa — «mantém o
+     * bloco, pula uma linha, faz o outro bloco quando existe». */
+    '.trio-faixa{margin-top:1rem;}' +
     // OS CHIPS DENTRO DE UMA COLUNA precisam de ar do número que os nomeia: a `.trio-chips` é uma
     // fila, e encostada ao `.trio-v` as duas linhas de texto colavam-se.
     '.trio-painel .trio-grade .trio-chips{margin-top:.3rem;}' +
