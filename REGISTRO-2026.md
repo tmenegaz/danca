@@ -65952,3 +65952,67 @@ a aluna do elenco não tem vínculo nenhum na escola: é o que se sabe, e não s
 **O que ainda não está feito.** `provar-proposta-da-linha-de-base` mede um HTML congelado da proposta
 do cartão (com os chips de antes), e não a página de hoje; fica como dívida declarada, e já estava na
 lista das conhecidas antes desta mudança.
+
+## 02/12/2026 — O recorte do elenco vem da turma, e a linha do nome perde as pílulas
+
+**O erro, apontado por ela, e é dela a correcção.** «Esses recortes são os recortes da TURMA, não são
+os recortes da anamnese dos alunos. […] A turma pega isso no conteúdo do estilo que vai ser escolhido.
+[…] No na anamnese realmente se chama o tendu, mas no estilo se chama Battement Tendu. Você tá
+pegando do lugar errado. […] As informações que você precisa pegar ali são o tempo musical e a
+direção, apenas esses.»
+
+Eu li `linha.campos` — os **aspectos da anamnese** que o passo 4 escolhe («o tendu», «Flexibilidade
+dos isquiotibiais») — e cruzei-os com o Estilo **pelo nome**. Não é o mesmo dado e não é o mesmo
+nome: o aspecto é «o tendu», o verbete é «Battement Tendu». O resultado media-se: as colunas saíam a
+«—» em todas as linhas menos «Plié», que por acaso tem o mesmo nome nos dois sítios. Era invenção com
+aparência de dado.
+
+**A fonte certa.** O `repertorio` da **curadoria** — os exercícios que a Turma escolheu no passo
+«Associar» —, com os valores tirados do Estilo por essa chave (o nome do verbete), pela mesma
+`resumosDoConteudo` que o painel do Conteúdo da Turma usa. Duas colunas, e não quatro:
+**Exercício · Tempo musical · Direção**. O «Notação» saiu («a anotação tem dois trechos, você não
+precisa colocar»), e «Música» passou a dizer o que sempre foi — o tempo musical.
+
+**O elenco sem turma não inventa recorte.** É a turma que escolhe o conteúdo; um elenco livre diz
+isso, e não monta uma tabela a partir dos aspectos da anamnese — que é exactamente o que esta
+correcção veio desfazer. A caixa fechada passou a contar os exercícios do conteúdo («2 exercícios»,
+«sem conteúdo»), e não os aspectos.
+
+**As pílulas saíram da linha do nome.** «Na listagem de alunas cadastradas […] pode tirar essas
+etiquetas. Vai deixar apenas a etiqueta indicando que ela está livre.» Saíram a pílula «turmas ·
+Rosa» (que filtrava a listagem das Turmas) e o link «elenco · Nome» — da aluna e do professor. A
+linha diz o **estado** (o selo); o resto está nos nichos. Com elas saiu `colunaDeTurmas`,
+`turmasDoProfessor` e o `turmas` do cartão do professor: uma função que desenha um botão que ninguém
+pede é código que se lê e não se executa.
+
+**O «Professor responsável» desce uma linha.** «Tá colado na métrica que ele usa, que é a régua dele
+ali. […] pula uma linha, desce ele mais.» O bloco da régua é o `.trio-regua`, que tem `margin-top`
+**em cima** dele — e a `.trio-grade` do professor vinha logo abaixo, sem ar. Entrou o `.trio-faixa`
+(a peça que esta página já declara para empilhar blocos dentro de um painel, e a mesma que separa as
+faixas de uma sala).
+
+**Sobre a etiqueta «livre» da aluna que está num elenco.** Não é defeito: `alunaVinculadaA` responde
+«está numa curadoria **com plano de ensino**», e o elenco é o corpo que a Audição observa — não é
+matrícula numa turma. Estar num elenco não faz a aluna «vinculada», e mudar isso seria mudar a regra
+da proveniência, não corrigir um erro. Fica dito, e fica como está até ela decidir outra coisa.
+
+**Onde entrou.** `motor/servidor/bastidores.js` (o `pintarLinhas` do cartão do elenco, o `recortes` da
+rota das linhas de base, a linha da aluna e o `cartaoDeProfessor`) · `IDENTIDADE-VISUAL.md` §«O cartão
+de uma pessoa é o cartão de uma sala» · `.github/instructions/identidade-visual.instructions.md` ·
+`experimentos/provar-salas-e-elencos.js` (secção A4: a fonte do recorte, as duas colunas, o elenco sem
+turma e a caixa fechada).
+
+**Com o quê — os números.** `provar-salas-e-elencos` **285 asserções, 7 vermelhas** — as mesmas sete
+de dívida, sem regressão · `provar-linhas-da-lista` com as suas 14 (as mesmas com e sem esta
+mudança) · `provar-largura-da-lista` **45 de 56** — eram 42 antes desta mudança · a bateria sobre os
+caminhos tocados: **0 regressões, 41 já conhecidas** · `node tools/check-identidade.js` passa nas 23
+checagens.
+
+**Referências.** `IDENTIDADE-VISUAL.md` §«O catálogo das peças» (`.trio-painel table`, `.trio-faixa`)
+e §«O formulário tem campos e rótulos — e mais nada».
+
+**O que ainda não está feito.** Os **aspectos** que o passo 4 do elenco escolhe continuam a existir e
+a alimentar o índice do recorte — o que saiu foi o *nicho do cartão* lê-los, e o índice da Audição
+não mudou. E o elenco real da breu («Tami») tem os dois aspectos («o tendu», «Flexibilidade dos
+isquiotibiais») e **nenhum conteúdo na turma**: o nicho dele mostra hoje a frase que diz isso, e
+passa a mostrar a tabela no dia em que a turma tiver exercícios no «Associar».

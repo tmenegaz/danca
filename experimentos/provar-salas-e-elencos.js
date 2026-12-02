@@ -555,15 +555,19 @@ const RITMO = {
         id: 'c-rosa', professor: 'demi-plie', modalidade: 'bale-classico', tradicao: 'francesa',
         grau: 'Básico', nivel: '1', nivelReferencia: 'Básico 1', linhaDeBase: 'ami',
         turmas: ['Rosa'], alunas: ['Ana', 'Bia'],
+        /* O CONTEÚDO DA TURMA — é dele que sai o nicho «Recorte» (02/12/2026), e não dos
+         * `campos` do elenco, que são os aspectos da anamnese. */
+        repertorio: ['Battement Tendu', 'Battement Jeté'],
       }];
       const LINHAS_DO_ELENCO = [
         { id: 'ami', nome: 'Elenco do Ami', alunas: ['Ana', 'Bia'],
           campos: [{ id: 'plie', nome: 'Plié' }], leitura: { alunas: ['Ana', 'Bia'] } },
         { id: 'livre', nome: 'Elenco livre', alunas: ['Ana'], campos: [{ id: 'plie', nome: 'Plié' }] },
       ];
+      /* O QUE O SERVIDOR MANDA: o conteúdo da turma com o TEMPO MUSICAL e a DIREÇÃO do Estilo. */
       const RECORTES_DO_ELENCO = {
-        ami: [{ nome: 'Plié', musica: '2 tempos em 4/4', direcao: 'frente', notacao: '3 trechos' }],
-        livre: [{ nome: 'Plié', musica: '2 tempos', direcao: 'frente', notacao: '1 trecho' }],
+        ami: [{ nome: 'Battement Tendu', tempo: '8 tempos em 4/4', direcao: 'ao lado e atrás' },
+          { nome: 'Battement Jeté', tempo: '2 tempos em 4/4', direcao: 'frente' }],
       };
       const MATRICULAS_DO_ELENCO = [
         { id: 'ana-bale', aluna: 'Ana', modalidade: 'Balé clássico', professor: 'demi-plie',
@@ -633,6 +637,12 @@ const RITMO = {
         JSON.stringify(nichos(livre)) === JSON.stringify(['alunas', 'recorte'])
           && /trio-duo/.test(livre.querySelector('.trio').className),
         { nichos: nichos(livre), trio: livre.querySelector('.trio').className });
+      /* O RECORTE É O CONTEÚDO DA TURMA, e a caixa fechada conta os exercícios — não os aspectos. */
+      conferir('a caixa fechada do «Recorte» conta os exercícios do conteúdo da turma',
+        comTurma.querySelector('.trio-item[data-balao="recorte"] .trio-v').textContent.trim() === '2 exercícios'
+          && livre.querySelector('.trio-item[data-balao="recorte"] .trio-v').textContent.trim() === 'sem conteúdo',
+        { comTurma: comTurma.querySelector('.trio-item[data-balao="recorte"] .trio-v').textContent,
+          livre: livre.querySelector('.trio-item[data-balao="recorte"] .trio-v').textContent });
       conferir('a caixa fechada da turma diz o nome da sala',
         comTurma.querySelector('.trio-item[data-balao="turma"] .trio-v').textContent.trim() === 'Rosa',
         comTurma.querySelector('.trio-item[data-balao="turma"] .trio-v').textContent);
@@ -657,16 +667,33 @@ const RITMO = {
         linkDaAluna && { abrir: linkDaAluna.getAttribute('data-abrir'),
           href: linkDaAluna.getAttribute('href') });
 
-      /* ---- 3. O NICHO RECORTE, NO PADRÃO DO ESTILO. ---- */
+      /* ---- 3. O NICHO RECORTE: o CONTEÚDO DA TURMA, com tempo musical e direção. ----
+       *
+       * «Esses recortes são os recortes da TURMA, não são os recortes da anamnese dos alunos. […]
+       * As informações que você precisa pegar ali são o tempo musical e a direção, apenas esses.»
+       *
+       * A primeira versão lia os `campos` do elenco (os aspectos da anamnese) e cruzava-os com o
+       * Estilo pelo nome: o aspecto é «o tendu», o verbete é «Battement Tendu», e as colunas saíam
+       * a «—». O que se mede agora é a fonte CERTA — o `repertorio` da turma — e as duas colunas
+       * que ficaram (o «Notação» saiu). */
       const recorte = linhasDaTabela(comTurma, 'recorte');
       const cabecalhos = [...comTurma.querySelectorAll(
         '.trio-painel[data-painel="recorte"] thead th')].map((th) => th.textContent.trim());
-      conferir('o nicho «Recorte» é a tabela do Estilo: exercício, música, direção e notação',
-        JSON.stringify(cabecalhos) === JSON.stringify(['Exercício', 'Música', 'Direção', 'Notação']),
+      conferir('o nicho «Recorte» é a tabela do conteúdo: exercício, tempo musical e direção',
+        JSON.stringify(cabecalhos) === JSON.stringify(['Exercício', 'Tempo musical', 'Direção']),
         cabecalhos);
-      conferir('…e a linha traz o que o Estilo diz do exercício, vindo pronto do servidor',
-        JSON.stringify(recorte[0]) === JSON.stringify(['Plié', '2 tempos em 4/4', 'frente', '3 trechos']),
-        recorte);
+      conferir('…e as linhas são os exercícios da TURMA, com o tempo e a direção do Estilo',
+        JSON.stringify(recorte) === JSON.stringify([
+          ['Battement Tendu', '8 tempos em 4/4', 'ao lado e atrás'],
+          ['Battement Jeté', '2 tempos em 4/4', 'frente'],
+        ]), recorte);
+      conferir('…e NÃO os aspectos da anamnese do elenco (a coluna que ela recusou)',
+        !/o tendu|isquiotibiais/i.test(String(comTurma.querySelector(
+          '.trio-painel[data-painel="recorte"]').textContent)), null);
+      conferir('o elenco sem turma diz que é a turma que escolhe o conteúdo, e não inventa um',
+        /ainda não está numa turma/.test(String(livre.querySelector(
+          '.trio-painel[data-painel="recorte"]').textContent))
+          && !livre.querySelector('.trio-painel[data-painel="recorte"] table'), null);
 
       /* ---- 4. O NICHO TURMA: o mesmo da Turma — ritmo, régua e quem responde. ---- */
       const painelTurma = comTurma.querySelector('.trio-painel[data-painel="turma"]');
@@ -913,8 +940,12 @@ const RITMO = {
    * foi para uma caixa «Elenco»; esta sessão removeu também essa — o NOME do elenco já está no
    * topo do cartão, e uma caixa a repeti-lo é a mesma palavra duas vezes na mesma linha de
    * leitura. As caixas ficam com o que só elas podem abrir: as alunas e o recorte. */
+  /* O «Recorte» PASSOU A CONTAR O CONTEÚDO DA TURMA (02/12/2026): era `String(n)` — os aspectos
+   * da anamnese —, e o que o painel mostra é o répertoire que a turma declarou. A prova confere a
+   * FONTE, e não o número de antes. */
   conferir('o cartão do elenco é desenhado pelo cliente com as DUAS caixas',
-    /caixa\("Alunas", String\(m\)/.test(html) && /caixa\("Recorte", String\(n\)/.test(html), null);
+    /caixa\("Alunas", String\(m\)/.test(html) && /caixa\("Recorte", conteudosDaTurma\.length/.test(html),
+    null);
   conferir('…e a caixa «Elenco» NÃO é desenhada (o nome já está no topo)',
     !/caixa\("Elenco"/.test(html), null);
   conferir('…nem a caixa «Turmas»',

@@ -78,7 +78,10 @@ caixa guarda, não a forma.
 | Sala | `sem`/`com turma atribuída` | Ritmo · Régua · Professor |
 | Professor | `professor principal` / `professor contratado pela escola` | Ficha · Régua · Habilitações |
 | Aluna | — | Modalidade · Anamnese · Turma (só quando tem turma) |
-| Elenco | — | Alunas (nome, data, professor) · Recorte (exercício, música, direção, notação) · Turma (só quando é o corpo de uma) |
+| Elenco | — | Alunas (nome, data, professor) · Recorte (o conteúdo da **Turma**: exercício, tempo musical, direção) · Turma (só quando é o corpo de uma) |
+
+**A linha do nome não leva pílulas de vínculo** — só o **selo de estado**. A pílula «turmas · Rosa» e
+o link «elenco · Nome» saíram (02/12/2026): o que está no vínculo lê-se nos nichos do cartão.
 
 **Dentro de um painel, uma lista com mais de um campo por linha é uma `table`** — a peça que a página
 declara para o conteúdo da Turma. Chips são para nomes soltos. E **os nomes levam ao cadastro**: o da

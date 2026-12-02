@@ -1765,7 +1765,14 @@ caixa. Não há uma segunda forma de listar: o que muda é o que cada caixa guar
 | **Sala** | `sem turma atribuída` / `com turma atribuída` | Ritmo (por faixa) · Régua (por régua) · Professor (por par) |
 | **Professor** | `professor principal` / `professor contratado pela escola` | Ficha (nome, documento, telefone, e-mail) · Régua (nome e escala) · Habilitações (modalidades e a tradição de cada uma) |
 | **Aluna** | — | Modalidade · Anamnese (professor + estado) · **Turma**, só quando ela está numa turma (sala, grau, nível, elenco, professor responsável) |
-| **Elenco** | — | Alunas (nome, data da anamnese, professor) · Recorte (exercício, música, direção, notação) · **Turma**, só quando ele é o corpo de uma turma (sala e ritmo, régua, professor responsável) |
+| **Elenco** | — | Alunas (nome, data da anamnese, professor) · Recorte (o conteúdo da **Turma**, com tempo musical e direção) · **Turma**, só quando ele é o corpo de uma turma (sala e ritmo, régua, professor responsável) |
+
+**A linha do nome não leva pílulas de vínculo.** A aluna e o professor tinham, ao lado do nome, a
+pílula «turmas · Rosa» (que filtrava a listagem das Turmas) e — na aluna — o link «elenco · Nome».
+Saíram a 02/12/2026, por decisão dela: *«pode tirar essas etiquetas. Vai deixar apenas a etiqueta
+indicando que ela está livre»*. A linha diz **o estado** (o selo), e o resto está nos **nichos** do
+cartão, que é onde se procura. Um atalho a mais ao lado do nome é a terceira coisa a competir com a
+primeira.
 
 **O elenco mostra a mesma Turma que a aluna mostra.** O nicho é o da Turma — a sala com o ritmo da
 faixa que a serve, a régua com a escala, e quem responde por ela —, porque a pergunta é a mesma vista
