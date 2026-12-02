@@ -1,23 +1,27 @@
 {
   "ancora": {
     "algoritmo": "SHA-256",
-    "ancorado_em": "2026-11-27",
-    "caminho": "professores/demi-plie/ciclos/ciclo-01-breu.fipp",
+    "ancorado_em": "2026-12-02",
+    "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.fipp",
     "cobertura": [
-      "professores/demi-plie/ciclos/ciclo-01-breu.conf",
+      "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-plano.md",
+      "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf",
       "professores/demi-plie/ciclos/ciclo-01.conf"
     ],
-    "hash": "e81a3e1cf08cacc8cb0e0ba9009d1c8b999012c558f948d006d5ddbe32da95f2",
-    "hash_conteudo": "358a972a00f35293286172e6baca7b2ca68b931f87d3e15eec06ab24adf75953",
-    "id": "ciclo-01-breu",
+    "hash": "cc524da285c7c2c04f870d7deba523fc4449010f83ec8d7a35cf8d04e1b5de26",
+    "hash_conteudo": "3f9134d64f54cacebb8c1d32e5bf267871e7e4cd36cbf0b408e04221fc0cbd4d",
+    "id": "ciclo-01-breu-cortina-branca-bale-classico",
     "lida": true,
     "parent_hash": ""
   },
   "aulas": [],
   "ciclo": "01",
   "documentos": [
+    "documento:ancora:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.fipp",
     "documento:ancora:professores/demi-plie/ciclos/ciclo-01-breu.fipp",
+    "documento:manifesto:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf",
     "documento:manifesto:professores/demi-plie/ciclos/ciclo-01-breu.conf",
+    "documento:plano:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-plano.md",
     "documento:schema:professores/demi-plie/ciclos/ciclo-01-breu/plano-observacao/envelope/elicitacao-schema.json"
   ],
   "escola": "breu",
@@ -25,14 +29,19 @@
   "filtros": {
     "tipos": [
       {
-        "contagem": 1,
+        "contagem": 2,
         "rotulo": "ancora",
         "valor": "ancora"
       },
       {
-        "contagem": 1,
+        "contagem": 2,
         "rotulo": "manifesto",
         "valor": "manifesto"
+      },
+      {
+        "contagem": 1,
+        "rotulo": "plano",
+        "valor": "plano"
       },
       {
         "contagem": 1,
@@ -43,9 +52,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "5b5f9da"
+    "commit": "3ca0dd9"
   },
-  "gerado_em": "2026-12-02T19:54",
+  "gerado_em": "2026-12-02T20:12",
   "id": "ciclo:demi-plie/01/breu",
   "professor": "demi-plie",
   "versao": 7

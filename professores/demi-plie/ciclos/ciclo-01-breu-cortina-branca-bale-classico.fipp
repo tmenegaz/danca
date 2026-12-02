@@ -1,0 +1,29 @@
+# Âncora de proveniência encadeada — gerada por tools/hash-ciclo.sh
+# Este arquivo é VERSIONADO: é a âncora da cadeia, não uma saída (P-04).
+# Fontes cobertas: professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf e os .md deste ciclo, mais a base ciclo-01.conf quando existe.
+# Fórmula: hash = SHA256(id + ':' + type + ':' + parentHash + ':' + conteudo)
+# Selo do alfabeto (notacao_*): fora da fórmula — diz com que código o documento foi
+# escrito, e é o que o --check compara para o alfabeto não mudar em silêncio.
+
+id: ciclo-01-breu-cortina-branca-bale-classico
+type: Ciclo
+professor: demi-plie
+ciclo: 01
+variante: breu-cortina-branca-bale-classico
+hash_conteudo: 3f9134d64f54cacebb8c1d32e5bf267871e7e4cd36cbf0b408e04221fc0cbd4d
+parentHash: 
+hash: cc524da285c7c2c04f870d7deba523fc4449010f83ec8d7a35cf8d04e1b5de26
+algoritmo: SHA-256
+po: ausente — este ciclo ainda não tem PO declarado
+po_state: 
+ancorado_em: 2026-12-02
+notacao: Código de dança
+notacao_modalidade: bale-classico
+notacao_alfabeto: ballet-classico
+notacao_versao: 65
+notacao_sha: f252ad8952a4e6ef77251efacfd0ac9ebfc99b557e495ea0ef9c0c98b8bb9da3
+notacao_vocabulario_sha: e061d8d48f595ca5c2d714cf948af9d11b02ab7f245394b15129fd8c865e8d0c
+cobertura:
+  - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-plano.md
+  - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf
+  - professores/demi-plie/ciclos/ciclo-01.conf
