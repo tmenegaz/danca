@@ -80,14 +80,14 @@
         "ciclo:demi-plie/01/breu"
       ],
       "contagens": {
-        "anamneses": 1,
+        "anamneses": 2,
         "aulas": 0,
         "ciclos": 1,
         "ciclos_com_ancora": 1,
         "planos": 3,
         "pos": 3,
         "recortes": 0,
-        "registros": 7
+        "registros": 8
       },
       "criada_em": "2026-11-27T10:03:38.469176+00:00",
       "expurgada": false,
@@ -103,6 +103,7 @@
       ],
       "registros": [
         "anamnese:anamnese-20261123-1055",
+        "anamnese:anamnese-20261202-0822",
         "plano:plano-20261124-0811",
         "plano:plano-20261125-0627",
         "plano:plano-20261126-1547",
@@ -206,7 +207,7 @@
   "filtros": {
     "anos": [
       {
-        "contagem": 7,
+        "contagem": 8,
         "rotulo": "2026",
         "valor": "2026"
       }
@@ -399,7 +400,7 @@
     ],
     "tipos": [
       {
-        "contagem": 1,
+        "contagem": 2,
         "rotulo": "Anamnese",
         "valor": "anamnese"
       },
@@ -417,9 +418,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "207e517"
+    "commit": "6c4df58"
   },
-  "gerado_em": "2026-12-01T13:50",
+  "gerado_em": "2026-12-02T11:22",
   "nao_indexado": [
     {
       "familia": "conteudo",
