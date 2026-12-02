@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-02T16:38:55-0300`
-Commit atual: `47edc0f3` — fix(estrutura): o recorte do elenco vem da turma, e a linha do nome perde as pílulas
+Gerado em: `2026-12-02T16:55:29-0300`
+Commit atual: `5b5f9dac` — feat(acervo): envelope/.indice.json
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,19 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+5b5f9dac feat(acervo): envelope/.indice.json
+e6ecadca chore(acervo): apagar envelope/plano-20261126-1547.json
+6040722c feat(acervo): envelope/.indice.json
+e268f08c chore(acervo): apagar envelope/po-20261126-1548.json
+7edefde2 feat(acervo): envelope/.indice.json
+05acdab7 chore(acervo): apagar envelope/plano-20261125-0627.json
+002a0b6d feat(acervo): envelope/.indice.json
+6e02302d chore(acervo): apagar envelope/po-20261125-0627.json
+863069fd feat(acervo): envelope/.indice.json
+a2308e2a chore(acervo): apagar envelope/plano-20261124-0811.json
+90d98756 feat(acervo): envelope/.indice.json
+732f68b9 chore(acervo): apagar envelope/po-20261124-0815.json
+0d9aa786 fix(estrutura): a sala que a escola recriada nao trouxe passa a dizer-se
 47edc0f3 fix(estrutura): o recorte do elenco vem da turma, e a linha do nome perde as pílulas
 c681b51b feat(estrutura): a listagem do elenco no padrão — Alunas, Recorte e a Turma
 ff6a3aa2 chore(estrutura): fechar os derivados — âncoras e índices
@@ -92,19 +105,6 @@ db3a8e57 feat(linha de base): índice — tami 20261202-1652
 4eb8d8b1 feat(elenco): tami — concluído
 381f3c6b feat(estrutura): as listagens das pessoas passam a ser o cartão da sala
 b49dc163 fix(estrutura): a linha do cartão da sala diz só se ela tem turma — o ritmo vive no nicho
-f8b5548e docs(estrutura): a mesma regra nos Professores e nas Alunas — os campos, e a máscara da senha
-e2c4fd0a feat(estrutura): habilitar demi-plie em bale-classico
-f0fd5f70 feat(estrutura): habilitar cupe-bom em bale-classico
-5e312f4a docs(estrutura): o formulário tem campos e rótulos, e mais nada — e o «Associar» limpo
-ce9599f5 fix(estrutura): criar sala não herda a editada, e o editor da faixa abre no «Editar»
-34b8e881 fix(estrutura): o «Associar» é um bloco só, com todas as faixas no filtro
-bd32dbad chore(estrutura): fechar os derivados — âncoras e índices
-449755d4 feat(estrutura): habilitar cupe-bom em bale-classico
-0b84c864 feat(escola): a escola breu declara o professor cupe-bom
-76c5bb97 feat(schema): os schemas do ciclo na pasta de cupe-bom
-8e717012 fix(estrutura): o «Associar» filtra por faixa, e a faixa 2 abre com o par gravado
-54541de5 fix(estrutura): as faixas da sala empilham-se nos três nichos da listagem
-d9f5a878 chore(estrutura): fechar os derivados — âncoras e índices
 ```
 
 ## Por professor
@@ -286,6 +286,18 @@ catálogo das peças» (`.selo`, `.aviso` — nenhuma peça nova).
 - **O que fazer com o conteúdo dos documentos da encarnação anterior é decisão dela.** O sistema
   hoje mostra os dois caminhos (reanexar a uma sala que vale hoje, ou apagar o plano solto) e não
   escolhe por ninguém — a dúvida não destrói.
+
+  > **Decidido por ela a 02/12/2026, e feito no mesmo dia: apagar quando está solto.** Palavras:
+  > «apagar o plano quando ele está solto». Os três planos da sala «Piano» estavam `vinculada` ao seu
+  > próprio PO, por isso a ordem foi a que a regra exige — **o PO primeiro, e o plano depois de ficar
+  > solto**: `po-20261124-0815` → `plano-20261124-0811`, `po-20261125-0627` →
+  > `plano-20261125-0627`, `po-20261126-1548` → `plano-20261126-1547`. **Seis documentos apagados
+  > pela própria função da casa** (`porta.apagarEnvelope`, que escreve o elo e o índice no mesmo
+  > passo), em doze commits do acervo (`chore(acervo): apagar envelope/<id>.json` + o
+  > `feat(acervo): envelope/.indice.json` de cada). **CONFIRMADO no remoto e ao vivo:** o índice do
+  > acervo tem só as duas anamneses (`20261123-1055` e `20261202-0822`), e as duas listagens dizem
+  > «0 planos». **As anamneses ficaram** — são o retrato físico dos sujeitos, e não são plano nem
+  > observação; apagá-las não foi pedido, e a dúvida não destrói.
 - **`provar-listas-do-acervo` continua vermelho em 4 asserções (secção 9)**, e são anteriores: elas
   leem a página **publicada**, que `montar-publicacao.js` minifica desde 24/11 (`get("abrir")==="1"`
   com aspas duplas), e comparam com aspas simples. Está na linha de base das conhecidas; a correcção
@@ -334,6 +346,18 @@ passa a mostrar a tabela no dia em que a turma tiver exercícios no «Associar»
 - **O que fazer com o conteúdo dos documentos da encarnação anterior é decisão dela.** O sistema
   hoje mostra os dois caminhos (reanexar a uma sala que vale hoje, ou apagar o plano solto) e não
   escolhe por ninguém — a dúvida não destrói.
+
+  > **Decidido por ela a 02/12/2026, e feito no mesmo dia: apagar quando está solto.** Palavras:
+  > «apagar o plano quando ele está solto». Os três planos da sala «Piano» estavam `vinculada` ao seu
+  > próprio PO, por isso a ordem foi a que a regra exige — **o PO primeiro, e o plano depois de ficar
+  > solto**: `po-20261124-0815` → `plano-20261124-0811`, `po-20261125-0627` →
+  > `plano-20261125-0627`, `po-20261126-1548` → `plano-20261126-1547`. **Seis documentos apagados
+  > pela própria função da casa** (`porta.apagarEnvelope`, que escreve o elo e o índice no mesmo
+  > passo), em doze commits do acervo (`chore(acervo): apagar envelope/<id>.json` + o
+  > `feat(acervo): envelope/.indice.json` de cada). **CONFIRMADO no remoto e ao vivo:** o índice do
+  > acervo tem só as duas anamneses (`20261123-1055` e `20261202-0822`), e as duas listagens dizem
+  > «0 planos». **As anamneses ficaram** — são o retrato físico dos sujeitos, e não são plano nem
+  > observação; apagá-las não foi pedido, e a dúvida não destrói.
 - **`provar-listas-do-acervo` continua vermelho em 4 asserções (secção 9)**, e são anteriores: elas
   leem a página **publicada**, que `montar-publicacao.js` minifica desde 24/11 (`get("abrir")==="1"`
   com aspas duplas), e comparam com aspas simples. Está na linha de base das conhecidas; a correcção

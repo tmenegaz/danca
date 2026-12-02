@@ -66091,6 +66091,18 @@ catálogo das peças» (`.selo`, `.aviso` — nenhuma peça nova).
 - **O que fazer com o conteúdo dos documentos da encarnação anterior é decisão dela.** O sistema
   hoje mostra os dois caminhos (reanexar a uma sala que vale hoje, ou apagar o plano solto) e não
   escolhe por ninguém — a dúvida não destrói.
+
+  > **Decidido por ela a 02/12/2026, e feito no mesmo dia: apagar quando está solto.** Palavras:
+  > «apagar o plano quando ele está solto». Os três planos da sala «Piano» estavam `vinculada` ao seu
+  > próprio PO, por isso a ordem foi a que a regra exige — **o PO primeiro, e o plano depois de ficar
+  > solto**: `po-20261124-0815` → `plano-20261124-0811`, `po-20261125-0627` →
+  > `plano-20261125-0627`, `po-20261126-1548` → `plano-20261126-1547`. **Seis documentos apagados
+  > pela própria função da casa** (`porta.apagarEnvelope`, que escreve o elo e o índice no mesmo
+  > passo), em doze commits do acervo (`chore(acervo): apagar envelope/<id>.json` + o
+  > `feat(acervo): envelope/.indice.json` de cada). **CONFIRMADO no remoto e ao vivo:** o índice do
+  > acervo tem só as duas anamneses (`20261123-1055` e `20261202-0822`), e as duas listagens dizem
+  > «0 planos». **As anamneses ficaram** — são o retrato físico dos sujeitos, e não são plano nem
+  > observação; apagá-las não foi pedido, e a dúvida não destrói.
 - **`provar-listas-do-acervo` continua vermelho em 4 asserções (secção 9)**, e são anteriores: elas
   leem a página **publicada**, que `montar-publicacao.js` minifica desde 24/11 (`get("abrir")==="1"`
   com aspas duplas), e comparam com aspas simples. Está na linha de base das conhecidas; a correcção
