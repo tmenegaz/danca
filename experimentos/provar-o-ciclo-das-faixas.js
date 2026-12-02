@@ -233,18 +233,19 @@ console.log('\nC. O CORPO DA TELA NA ROTA VERDADEIRA — grava as três?');
 }
 
 /* ── E. O PAR (modalidade, professor) POR FAIXA ─────────────────────────── */
-console.log('\nE. O PAR POR FAIXA — um bloco só, todas as faixas no filtro');
+console.log('\nE. O PAR POR FAIXA — um bloco só, o editor abre no «Editar» e fecha no «Guardar»');
 
 {
-  /* A frase dela, em duas metades. A primeira, de 25/11/2026: «faz o «Associar» perguntar o par por
-   * faixa pois precisa de docentes diferentes por faixa podendo até ser o mesmo». A segunda, de
-   * 02/12/2026 — a correção do desenho:
+  /* A frase dela, em três tempos. 25/11/2026: «faz o «Associar» perguntar o par por faixa pois
+   * precisa de docentes diferentes por faixa podendo até ser o mesmo». 02/12/2026 (manhã): «eu não
+   * posso ter mais dois blocos». E a correção da tarde, que é o que aqui se mede:
    *
-   *   «Quando eu vou criar uma sala e eu coloco as faixas no step 1, aí eu avanço pro step 2, eu
-   *    preciso ter o select das faixas. […] eu não posso ter mais dois blocos, eu não quero ter mais
-   *    dois blocos. Quem dá esta aula e quem dá as outras faixas desta sala […] Quem está vinculado a
-   *    esta sala. Aí eu tenho por faixas, a faixa 1 e a faixa 2, nesse filtro de faixa de aula. E aí,
-   *    por cada, eu escolho a modalidade e o professor. Aí eu clico em guardar, e não em fechar.»
+   *   «Tenho aqui as faixas 1 e a faixa 2, e ainda tenho aqui faixa da aula abaixo. Esses campos
+   *    abaixo preenchidos […] só vão aparecer depois que eu clicar em editar de cada faixa. Até
+   *    então não vão aparecer. Aí quando eu clicar em guardar, eles somem de novo, e aí o que eu
+   *    clicar em editar é que aparece preenchido para eu poder fazer a edição. A faixa de aula não
+   *    aparece com a opção pra eu poder trocar a faixa de aula que eu tô editando. Então, ela não
+   *    pode ser editável. O que eu edito de cada faixa: a modalidade e o professor.»
    *
    * A SALA TEM TRÊS FAIXAS, e a segunda já chega com par — é ela que reproduz o defeito relatado:
    * «quando eu clico em editar, tá carregando sem o padrão do segundo». A terceira nasce sem par. */
@@ -270,58 +271,66 @@ console.log('\nE. O PAR POR FAIXA — um bloco só, todas as faixas no filtro');
   provar('…e o bloco de «Quem dá esta sala» já não existe', !/Quem dá esta sala/.test(d.body.textContent));
   provar('…nem o das «outras faixas»', !/Quem dá as outras faixas/.test(d.body.textContent));
 
-  /* ── TODAS AS FAIXAS NO FILTRO ───────────────────────────────────────── */
-  const selFaixa = d.getElementById('vinc-faixa-escolhida');
-  const opcoes = selFaixa ? [...selFaixa.options].map((o) => o.value) : [];
-  provar('o filtro de faixa lista as TRÊS faixas — inclusive a 1', opcoes.length === 3, opcoes);
-  provar('…e a etiqueta de cada uma diz o dia e o horário',
-    /Faixa 1/.test(selFaixa.options[0].textContent) && /09:00/.test(selFaixa.options[0].textContent)
-    && /Faixa 2/.test(selFaixa.options[1].textContent) && /10:00/.test(selFaixa.options[1].textContent)
-    && /Faixa 3/.test(selFaixa.options[2].textContent) && /14:00/.test(selFaixa.options[2].textContent),
-    [...selFaixa.options].map((o) => o.textContent));
-
+  /* ── A LISTA DE FAIXAS ──────────────────────────────────────────────── */
   const linhas = d.querySelectorAll('[data-faixa-par]');
-  provar('a lista de resumo tem uma linha por faixa', linhas.length === 3, linhas.length);
+  provar('a lista de resumo tem uma linha por faixa — as três', linhas.length === 3, linhas.length);
+  provar('…e a linha diz qual faixa é, com o dia e o horário dela',
+    /Faixa 1/.test(linhas[0].textContent) && /09:00/.test(linhas[0].textContent)
+    && /Faixa 3/.test(linhas[2].textContent) && /14:00/.test(linhas[2].textContent),
+    [...linhas].map((l) => l.textContent));
   provar('…e a da faixa 2 diz o par que ela já tem',
     /Jazz/.test(linhas[1].textContent) && /outra-pessoa/.test(linhas[1].textContent),
     linhas[1].textContent);
   provar('…e a da faixa 3 diz que ainda não tem par',
     /sem par/.test(linhas[2].textContent), linhas[2].textContent);
 
-  /* ── O EDITOR JÁ ESTÁ À VISTA, NA FAIXA 1 ───────────────────────────── */
+  /* ── O EDITOR NASCE FECHADO ─────────────────────────────────────────── */
   const editor = d.getElementById('vinc-faixa-editor');
-  provar('o editor está à vista sem precisar de clicar em nada', editor && !editor.hidden);
-  provar('…aberto na faixa 1', selFaixa.value === 'f1', selFaixa.value);
-  provar('…com a modalidade da faixa 1', d.getElementById('vinc-modalidade').value === 'Balé clássico',
-    d.getElementById('vinc-modalidade').value);
-  await espera(60);
-  provar('…e com o professor dela', d.getElementById('vinc-professor').value === 'pe-torto',
-    d.getElementById('vinc-professor').value);
+  provar('o editor nasce FECHADO — os campos só aparecem no «Editar»',
+    editor && editor.hidden === true, editor && editor.hidden);
+  provar('cada linha tem o seu botão «Editar»',
+    Boolean(d.querySelector('[data-editar-faixa="f1"]'))
+    && Boolean(d.querySelector('[data-editar-faixa="f2"]'))
+    && Boolean(d.querySelector('[data-editar-faixa="f3"]')));
 
-  /* ── O «EDITAR» DA FAIXA 2: O DEFEITO DE HOJE ───────────────────────── */
-  const editar2 = d.querySelector('[data-editar-faixa="f2"]');
-  provar('cada linha tem o seu botão «Editar»', Boolean(editar2) && Boolean(d.querySelector('[data-editar-faixa="f3"]')));
-  if (editar2) editar2.click();
+  /* ── O «EDITAR» DA FAIXA 2: O DEFEITO ───────────────────────────────── */
+  d.querySelector('[data-editar-faixa="f2"]').click();
   await espera(80);
-  provar('o «Editar» leva o filtro à faixa 2', selFaixa.value === 'f2', selFaixa.value);
+  provar('o «Editar» abre o editor', editor.hidden === false, editor.hidden);
+  provar('…e diz qual faixa se está a editar',
+    /Faixa 2/.test(d.getElementById('vinc-faixa-nome').textContent)
+    && /10:00/.test(d.getElementById('vinc-faixa-nome').textContent),
+    d.getElementById('vinc-faixa-nome').textContent);
+  provar('a faixa da aula NÃO é um campo editável — não há select para a trocar',
+    !d.getElementById('vinc-faixa-escolhida')
+    && !d.querySelector('#vinc-faixa-editor select[id^="vinc-faixa"]'));
   provar('…com a modalidade dela carregada', d.getElementById('vinc-modalidade').value === 'Jazz',
     d.getElementById('vinc-modalidade').value);
   provar('…e com o professor dela — o defeito de 02/12/2026',
     d.getElementById('vinc-professor').value === 'outra-pessoa',
     d.getElementById('vinc-professor').value);
 
-  /* ── O FILTRO LEVA À FAIXA 3, QUE NÃO TEM PAR ───────────────────────── */
-  selFaixa.value = 'f3';
-  selFaixa.dispatchEvent(new w.Event('change', { bubbles: true }));
+  /* ── «GUARDAR» FECHA, E O RESUMO PASSA A DIZER O PAR ────────────────── */
+  const guardar = d.getElementById('vinc-faixa-guardar');
+  provar('o botão do editor diz «Guardar»', Boolean(guardar) && /Guardar/.test(guardar.textContent));
+  guardar.click();
   await espera(80);
-  provar('escolher a faixa 3 no filtro carrega o estado dela',
+  provar('o «Guardar» fecha o editor — «aí eles somem de novo»',
+    editor.hidden === true, editor.hidden);
+  provar('…e o resumo da faixa 2 continua a dizer o par',
+    /Jazz/.test(d.querySelector('[data-faixa-resumo="f2"]').textContent),
+    d.querySelector('[data-faixa-resumo="f2"]').textContent);
+
+  /* ── EDITAR OUTRA, SEM HERDAR O PAR DA ANTERIOR ─────────────────────── */
+  d.querySelector('[data-editar-faixa="f3"]').click();
+  await espera(80);
+  provar('o «Editar» da faixa 3 abre com o estado dela — vazio',
     d.getElementById('vinc-modalidade').value === ''
     && d.getElementById('vinc-professor').disabled === true,
-    { mod: d.getElementById('vinc-modalidade').value, desabilitado: d.getElementById('vinc-professor').disabled });
-  provar('…e NÃO herda o professor da faixa 1', d.getElementById('vinc-professor').value === '',
+    { mod: d.getElementById('vinc-modalidade').value, desab: d.getElementById('vinc-professor').disabled });
+  provar('…e NÃO herda o professor da faixa 2', d.getElementById('vinc-professor').value === '',
     d.getElementById('vinc-professor').value);
 
-  /* ── MODALIDADE → PROFESSOR → GUARDAR ───────────────────────────────── */
   const selM = d.getElementById('vinc-modalidade');
   selM.value = 'Balé clássico';
   selM.dispatchEvent(new w.Event('change', { bubbles: true }));
@@ -336,25 +345,17 @@ console.log('\nE. O PAR POR FAIXA — um bloco só, todas as faixas no filtro');
   }
   selP.value = 'pe-torto';
   selP.dispatchEvent(new w.Event('change', { bubbles: true }));
-  provar('…e o par da faixa entra no rascunho da página',
-    w.PARES_DAS_FAIXAS.f3 && w.PARES_DAS_FAIXAS.f3.modalidade === 'Balé clássico'
-    && w.PARES_DAS_FAIXAS.f3.professor === 'pe-torto', w.PARES_DAS_FAIXAS.f3);
-
-  const guardar = d.getElementById('vinc-faixa-guardar');
-  provar('o botão do editor diz «Guardar», e não «Fechar»',
-    Boolean(guardar) && /Guardar/.test(guardar.textContent)
-    && !d.getElementById('vinc-faixa-fechar'));
-  guardar.click();
-  await espera(60);
-  provar('o «Guardar» repinta o resumo da faixa 3',
+  d.getElementById('vinc-faixa-guardar').click();
+  await espera(80);
+  provar('guardada a faixa 3, o resumo dela diz o par',
     /Balé clássico/.test(d.querySelector('[data-faixa-resumo="f3"]').textContent)
     && /pe-torto/.test(d.querySelector('[data-faixa-resumo="f3"]').textContent),
     d.querySelector('[data-faixa-resumo="f3"]').textContent);
-  provar('…e diz que todas as faixas têm par',
-    /todas as faixas/i.test(d.getElementById('vinc-faixa-recado').textContent),
-    d.getElementById('vinc-faixa-recado').textContent);
+  provar('…e a nota diz que todas as faixas têm par',
+    /todas as faixas/i.test(d.getElementById('vinc-faixas-nota').textContent),
+    d.getElementById('vinc-faixas-nota').textContent);
 
-  /* A COMPOSIÇÃO DO CORPO LÊ O RASCUNHO DE TODAS — inclusive das que não estão abertas. */
+  /* A COMPOSIÇÃO DO CORPO LÊ O RASCUNHO DE TODAS — inclusive das que estão fechadas. */
   const corpo = w.camposDaSala().campos;
   const compostas = w.faixasComOPar(corpo.faixas, 'Balé clássico', 'pe-torto');
   provar('a composição põe na faixa 1 o par dela',
@@ -364,39 +365,36 @@ console.log('\nE. O PAR POR FAIXA — um bloco só, todas as faixas no filtro');
   provar('…e na faixa 3 o que se acabou de guardar',
     compostas[2].modalidade === 'Balé clássico' && compostas[2].professor === 'pe-torto', compostas[2]);
 
-  /* TROCAR A MODALIDADE DESFAZ O PROFESSOR DAQUELA FAIXA — e só daquela. */
-  selFaixa.value = 'f3';
-  selFaixa.dispatchEvent(new w.Event('change', { bubbles: true }));
-  await espera(60);
-  const m3 = d.getElementById('vinc-modalidade');
-  m3.value = '';
-  m3.dispatchEvent(new w.Event('change', { bubbles: true }));
-  const iguais = w.faixasComOPar(corpo.faixas, 'Balé clássico', 'pe-torto');
-  provar('trocar a modalidade desfaz o professor daquela faixa',
-    iguais[2].modalidade === '' && iguais[2].professor === '', iguais[2]);
-  provar('…e as outras faixas não são tocadas por isso',
-    iguais[1].professor === 'outra-pessoa' && iguais[0].professor === 'pe-torto', iguais);
-
   /* E O RASCUNHO SOBREVIVE A ANDAR ENTRE PASSOS — antes de «Gravar sala». */
   w.irParaPassoTurma('turma');
   w.irParaPassoTurma('vincular');
   provar('ir ao passo 1 e voltar não apaga a escolha das faixas',
     w.PARES_DAS_FAIXAS.f2 && w.PARES_DAS_FAIXAS.f2.professor === 'outra-pessoa',
     w.PARES_DAS_FAIXAS.f2);
+  provar('…e voltar ao «Associar» não reabre o editor sozinho',
+    d.getElementById('vinc-faixa-editor').hidden === true);
   dom.window.close();
 }
 
 /* ── E2. CRIAR UMA SALA: AS FAIXAS DO PASSO 1 CHEGAM AO PASSO 2 ────────── */
-console.log('\nE2. CRIAR — as faixas compostas no passo 1 são as que o «Associar» oferece');
+console.log('\nE2. CRIAR — as faixas compostas no passo 1, e nada da sala que foi editada antes');
 
 {
   /* O caminho que ela descreveu, de ponta a ponta: «Quando eu vou criar uma sala e eu coloco as
-   * faixas no step 1, aí eu avanço pro step 2, eu preciso ter o select das faixas.» Sem isto, a
-   * sala nova chegava ao passo 2 sem faixa nenhuma para escolher — o editor fazia sentido só para
-   * salas já gravadas. */
-  const dom = abrir(montarPagina([]));
+   * faixas no step 1, aí eu avanço pro step 2, eu preciso ter o select das faixas.» E o defeito que
+   * veio depois: criar DEPOIS de editar outra sala mostrava as faixas e os pares da anterior —
+   * «tá aparecendo a faixa 1 e a faixa 2 da outra sala».
+   *
+   * A BANCADA REPRODUZ ISSO: a página tem uma sala gravada (a «outra»), cuja chave
+   * `producao:vinc-turma` fica no `sessionStorage` como se tivesse sido editada — e a criação que
+   * se segue não pode herdar nada dela. */
+  const dom = abrir(montarPagina([SALA_DUAS()]));
   const w = dom.window;
   const d = w.document;
+
+  /* O RASTO DA EDIÇÃO ANTERIOR: a chave que `ajustarTurma` escreve. `tderivar` fica vazio — é o
+   * sinal de que se está a CRIAR. */
+  w.sessionStorage.setItem('producao:vinc-turma', 'sala-do-piano');
 
   // Passo 1: nome, as duas faixas e o período.
   d.getElementById('tnome').value = 'Sala Nova';
@@ -408,14 +406,8 @@ console.log('\nE2. CRIAR — as faixas compostas no passo 1 são as que o «Asso
     if (h) h.value = hora;
     const dur = bloco.querySelector('.faixa-duracao');
     if (dur) dur.value = '60';
-    const ini = bloco.querySelector('.faixa-inicio');
-    if (ini) ini.value = '2026-01-01';
-    const fim = bloco.querySelector('.faixa-fim');
-    if (fim) fim.value = '2026-12-31';
   };
   marcar(blocos[0], 'seg', '09:00');
-  /* O PERÍODO E A DURAÇÃO DA SALA VIVEM NO PASSO 1, fora das faixas — é o que `faltaDaTurma`
-   * confere antes de deixar avançar. */
   d.getElementById('tduracao').value = '60';
   d.getElementById('tinicio').value = '2026-01-01';
   d.getElementById('tfim').value = '2026-12-31';
@@ -428,15 +420,23 @@ console.log('\nE2. CRIAR — as faixas compostas no passo 1 são as que o «Asso
   await espera(120);
   provar('o «Avançar» leva ao passo «Associar»', !d.getElementById('passo-vincular').hidden);
 
-  const selFaixa = d.getElementById('vinc-faixa-escolhida');
-  provar('o filtro de faixa já oferece as DUAS que se comporam no passo 1',
-    selFaixa && selFaixa.options.length === 2, selFaixa && selFaixa.options.length);
-  provar('…com o dia e o horário de cada uma',
-    /seg/.test(selFaixa.options[0].textContent) && /09:00/.test(selFaixa.options[0].textContent)
-    && /qua/.test(selFaixa.options[1].textContent) && /18:00/.test(selFaixa.options[1].textContent),
-    [...selFaixa.options].map((o) => o.textContent));
+  /* NADA DA OUTRA SALA. A lista tem as faixas do formulário — e nenhuma delas traz o par da
+   * «Sala do Piano» (pe-torto). */
+  const linhas = d.querySelectorAll('[data-faixa-par]');
+  provar('a lista tem as DUAS faixas compostas aqui', linhas.length === 2, linhas.length);
+  provar('…e NENHUMA traz o par da sala que foi editada antes',
+    !/pe-torto|Balé clássico/.test(linhas[0].textContent + linhas[1].textContent),
+    [...linhas].map((l) => l.textContent));
+  provar('…e as duas dizem que ainda não têm par',
+    /sem par/.test(linhas[0].textContent) && /sem par/.test(linhas[1].textContent),
+    [...linhas].map((l) => l.textContent));
+  provar('com DUAS faixas, o editor nasce fechado também ao criar',
+    d.getElementById('vinc-faixa-editor').hidden === true,
+    d.getElementById('vinc-faixa-editor').hidden);
 
-  /* Faixa 1 → modalidade → professor → Guardar. */
+  /* Faixa 1 → Editar → modalidade → professor → Guardar. */
+  d.querySelector('[data-editar-faixa="f1"]').click();
+  await espera(80);
   const selM = d.getElementById('vinc-modalidade');
   selM.value = 'Balé clássico';
   selM.dispatchEvent(new w.Event('change', { bubbles: true }));
@@ -450,14 +450,14 @@ console.log('\nE2. CRIAR — as faixas compostas no passo 1 são as que o «Asso
   selP.dispatchEvent(new w.Event('change', { bubbles: true }));
   d.getElementById('vinc-faixa-guardar').click();
   await espera(80);
-  provar('guardada a faixa 1, o editor vai para a faixa 2',
-    d.getElementById('vinc-faixa-escolhida').value === 'f2',
-    d.getElementById('vinc-faixa-escolhida').value);
-  provar('…e a faixa 2 abre sem modalidade nem professor',
+  provar('guardada a faixa 1, o editor fecha', d.getElementById('vinc-faixa-editor').hidden === true);
+
+  /* Faixa 2 → Editar → outro par → Guardar. */
+  d.querySelector('[data-editar-faixa="f2"]').click();
+  await espera(80);
+  provar('a faixa 2 abre sem modalidade nem professor',
     d.getElementById('vinc-modalidade').value === ''
     && d.getElementById('vinc-professor').disabled === true);
-
-  /* Faixa 2 → outro par → Guardar. */
   const selM2 = d.getElementById('vinc-modalidade');
   selM2.value = 'Jazz';
   selM2.dispatchEvent(new w.Event('change', { bubbles: true }));

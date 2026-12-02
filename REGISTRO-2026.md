@@ -65597,3 +65597,58 @@ valor que já estava entra como opção própria»).
 conferência ao vivo é uma carga por escola, e não foi feita. (b) O «Guardar» não grava — é o «Gravar
 sala» que escreve, e é deliberado: uma escrita por faixa deixaria a sala meio gravada. (c) A ordem
 das faixas é a do registo; ordenar por hora não foi pedido.
+
+## 02/12/2026 — O editor da faixa nasce fechado, e criar não herda a sala que foi editada
+
+**Corrige as duas entradas de hoje sobre o filtro por faixa.** O filtro ficou, mas com três defeitos
+que ela viu ao usar: criar uma sala mostrava as faixas e os pares da sala que tinha sido editada
+antes; o editor aparecia aberto e preenchido sem ela ter clicado em nada; e a «Faixa da aula» era um
+`select`, que ela recusou.
+
+**O que motivou, na letra dela.** «Tô no step 2, associar. Tá aparecendo a faixa 1 e a faixa 2 da
+outra sala, eu tô numa outra sala aqui. […] Esses campos abaixo preenchidos […] só vão aparecer depois
+que eu clicar em editar de cada faixa. Até então não vão aparecer. Aí quando eu clicar em guardar, eles
+somem de novo […] A faixa de aula […] não pode ser editável. O que eu edito de cada faixa: a
+modalidade e o professor.»
+
+**As três causas.**
+
+- **A sala em foco sobrevivia à criação.** `producao:vinc-turma` é escrita ao abrir «Editar» e não
+  era limpa ao começar outra sala, e `turmaEmFoco`/`salaEmFocoNoRegisto` liam-na sem perguntar se
+  havia edição em curso. Numa criação, o «Associar» lia o registo da sala anterior.
+- **O editor não tinha um estado.** Ele era sempre pintado e aberto; só a faixa aberta é que mudava.
+- **O `<select>` da faixa** existia para se poder trocar de faixa dentro do editor, e é justamente o
+  que ela não quer: a faixa que se está a editar é um dado, não uma escolha.
+
+**O que foi decidido.**
+
+- **A sala em foco só existe em modo de edição** — `#tderivar` preenchido. Numa criação não há
+  registo de onde ler, e o «Associar» mostra só as faixas do formulário do passo 1, sem par.
+- **O editor nasce fechado.** «Editar» na lista abre-o, com a modalidade e o professor que aquela
+  faixa tem; **«Guardar» fecha-o**, e o resumo da linha passa a dizer o par. Não há avanço automático
+  para a próxima faixa — quem escolhe qual editar é ela.
+- **Com UMA faixa só, o editor abre sozinho** quando se entra no «Associar»: não há escolha entre
+  faixas, e pedir um clique extra no caso mais comum seria pior.
+- **A «Faixa da aula» é texto**, não campo: o editor diz «Faixa 2 — seg · 10:00» e o que se edita é
+  a modalidade e o professor.
+- **A lista só muda no «Guardar»** — a nota do bloco conta quantas faixas ainda não têm par.
+
+**Onde entrou.** `motor/servidor/bastidores.js` — `turmaEmFoco` e `salaEmFocoNoRegisto` (a guarda do
+`tderivar`); o passo «Associar» (o `select` da faixa sai, entra `#vinc-faixa-nome`);
+`pintarFaixasDoAssociar` (fechado por omissão; só abre com uma faixa ou com a faixa já aberta);
+`abrirFaixaNoEditor`, `guardarAFaixaAberta` (guarda, fecha e conta o que falta), `esconderEditorDaFaixa`;
+`faixaNoEditor` (a faixa aberta, e nada mais).
+
+**Com o quê.** `experimentos/provar-o-ciclo-das-faixas.js` — a secção **E** mede o gesto novo (editor
+fechado, «Editar» abre com o par da faixa 2, «Guardar» fecha, a faixa 3 não herda o professor da 2, e
+a faixa não é campo); a **E2** mede o defeito relatado — a página com uma sala já gravada e a chave da
+edição anterior no `sessionStorage`, e a criação a mostrar só as suas duas faixas, sem par nenhum da
+outra — e o corpo do «Gravar sala». `provar-associar-grava` foi ajustado ao gesto (o par repõe-se no
+«Editar», e não à vista). **81 asserções em E/E2/E3, 50 em associar-grava, 51 em faixas-na-tela** —
+todas verdes. `provar-salas-e-elencos` fecha com as 7 vermelhas de dívida.
+
+**Referências.** `motor/nucleo/ocupacao.js` (`faixasDaSala`).
+
+**O que ainda não está feito.** (a) A medição é de bancada; a conferência ao vivo é uma carga por
+escola. (b) O «Guardar» não grava — é o «Gravar sala» que escreve. (c) Numa criação com duas ou mais
+faixas, o editor fica fechado até ao primeiro «Editar»; é o que ela pediu, e está medido.

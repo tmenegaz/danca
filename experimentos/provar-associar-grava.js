@@ -302,6 +302,15 @@ const vigentes = (kv) => JSON.parse(kv.bruto.get('bastidores/breu/turmas') || '[
     });
     a.clicar(a.d.querySelector('#sec-turmas button.ajustar'));
     await espera(400);
+    /* O GESTO MUDOU A 02/12/2026: o editor da faixa nasce FECHADO, e o par aparece quando se
+     * clica em «Editar» na faixa. A prova passa a fazer o caminho dela — «Associar», e o «Editar»
+     * da faixa 1 —, em vez de ler campos que já não estão à vista. */
+    a.clicar(a.d.getElementById('t-enviar'));
+    await espera(200);
+    const editar1 = a.d.querySelector('[data-editar-faixa]');
+    conferir('…e o «Associar» oferece o «Editar» da faixa', Boolean(editar1));
+    if (editar1) a.clicar(editar1);
+    await espera(400);
     conferir('a modalidade da sala volta escolhida',
       a.d.getElementById('vinc-modalidade').value === 'Balé clássico',
       a.d.getElementById('vinc-modalidade').value);

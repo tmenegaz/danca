@@ -1534,10 +1534,13 @@ const RITMO = {
           e.dispatchEvent(new w.Event('input', { bubbles: true }));
           return true;
         };
+        /* A MODALIDADE PRIMEIRO, E O PROFESSOR DEPOIS DA LISTA CHEGAR (02/12/2026). O par é da
+         * FAIXA, e escolher a modalidade desfaz o professor — o da anterior pode não dar esta. Numa
+         * sala de UMA faixa, pôr o professor antes da modalidade perdia-o. */
         const preencheu = [por('tnome', 'Rosa'), por('tduracao', '120'),
           por('tinicio', '2026-01-05'), por('tfim', '2026-06-30'),
           por('tderivar', 'sala-k'), por('tmodo', 'derivar'),
-          por('vinc-professor', 'demi-plie'), por('vinc-modalidade', 'Balé clássico')];
+          por('vinc-modalidade', 'Balé clássico')];
         const dia = d.querySelector('input[name="dia"][value="qua"]');
         if (dia) { dia.checked = true; dia.dispatchEvent(new w.Event('change', { bubbles: true })); }
         /* O CLIQUE É DISPARADO À MÃO. O `.click()` do jsdom não chegou ao `addEventListener` do
@@ -1549,6 +1552,8 @@ const RITMO = {
           await esperar(450);
         };
         await esperar(400);
+        por('vinc-professor', 'demi-plie');
+        await esperar(250);
         const botao = d.getElementById('vinc-gravar');
         if (botao) await carregar(botao);
         const modal = () => d.getElementById('modal-duracao');

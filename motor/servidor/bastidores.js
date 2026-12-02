@@ -10618,9 +10618,13 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '<legend>Quem está vinculado a esta sala</legend>' +
     '<p class="sub" id="vinc-faixas-nota">—</p>' +
     '<div id="vinc-faixas-lista"></div>' +
-    '<div id="vinc-faixa-editor">' +
-    '<label class="campo-rotulo" for="vinc-faixa-escolhida">Faixa da aula</label>' +
-    '<select id="vinc-faixa-escolhida"></select>' +
+    '<div id="vinc-faixa-editor" hidden>' +
+    /* A FAIXA QUE SE ESTÁ A EDITAR É TEXTO, E NÃO CAMPO (02/12/2026) — «a faixa de aula não aparece
+     * com a opção pra eu poder trocar a faixa de aula que eu tô editando. Então, ela não pode ser
+     * editável. O que eu edito de cada faixa: a modalidade e o professor.» Trocar de faixa é o
+     * «Editar» da lista, e não um `select` dentro do editor. */
+    '<p class="campo-rotulo">Faixa da aula</p>' +
+    '<p class="sub" id="vinc-faixa-nome">—</p>' +
     /* A MODALIDADE PRIMEIRO, e é ela que recorta a lista de professores (19/11/2026). O par é da
      * FAIXA — a mesma sala recebe balé às 9h e jazz às 10h, com professores diferentes. */
     '<label class="campo-rotulo" for="vinc-modalidade">Modalidade da faixa</label>' +
@@ -17720,12 +17724,12 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * «Aí eu tenho por faixas, a faixa 1 e a faixa 2, nesse filtro de faixa de aula. E aí, por cada,
      * eu escolho a modalidade e o professor. Aí eu clico em guardar, e não em fechar. Guardar.»
      *
-     * TRÊS PEÇAS, E CADA UMA COM UMA FUNÇÃO:
+     * DUAS PEÇAS, E CADA UMA COM UMA FUNÇÃO (a terceira saiu a 02/12/2026 — «a faixa de aula não
+     * pode ser editável»):
      *   · a LISTA diz o que está decidido — uma linha por faixa, com o dia, o horário e o par que a
      *     dá —, e o «Editar» ao lado abre-a no editor;
-     *   · o SELETOR (`vinc-faixa-escolhida`) é o filtro: TODAS as faixas, da 1 em diante;
      *   · o EDITOR (`vinc-modalidade`/`vinc-professor`) é a escolha da faixa aberta, e o «Guardar»
-     *     junta-a ao rascunho.
+     *     junta-a ao rascunho e fecha-o.
      *
      * DE ONDE VÊM AS FAIXAS: do FORMULÁRIO do passo 1 (`faixasDoFormulario`), e não do registo.
      * É o formulário que tem a sala que se está a compor — inclusive a que ainda não existe —, e é
@@ -17800,12 +17804,16 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  }' +
     '  return faixas;' +
     '}' +
+    /* A FAIXA ABERTA, E NADA MAIS (02/12/2026). Não há seletor dentro do editor: trocar de faixa é o
+     * «Editar» da lista. Sem faixa aberta, o editor está fechado — e é isso que `FAIXA_ABERTA`
+     * vazio quer dizer. */
     'function faixaNoEditor(){' +
-    '  var sel = document.getElementById("vinc-faixa-escolhida");' +
-    '  var v = sel ? String(sel.value || "") : "";' +
-    '  if (v) return v;' +
+    '  if (FAIXA_ABERTA) return FAIXA_ABERTA;' +
+    /* COM UMA FAIXA SÓ, NÃO HÁ AMBIGUIDADE: o editor pode estar fechado (o passo não está à vista)
+     * e os campos continuam a ser os daquela faixa. É o que mantém uma sala de uma faixa a gravar
+     * como sempre gravou. */
     '  var faixas = faixasDoAssociar();' +
-    '  return faixas.length ? String(faixas[0].id || "") : "";' +
+    '  return faixas.length === 1 ? String(faixas[0].id || "") : "";' +
     '}' +
     'function repintarResumoDaFaixa(id){' +
     '  var el = document.querySelector("[data-faixa-resumo=\u0027" + id + "\u0027]");' +
@@ -17833,18 +17841,10 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  }' +
     '  lista.innerHTML = partes.join("");' +
     '}' +
-    'function pintarSeletorDeFaixas(id){' +
-    '  var sel = document.getElementById("vinc-faixa-escolhida");' +
-    '  if (!sel) return;' +
-    '  var faixas = faixasDoAssociar();' +
-    '  var partes = [];' +
-    '  for (var i = 0; i < faixas.length; i++) {' +
-    '    var fid = String(faixas[i].id || "");' +
-    '    partes.push("<option value=\u0027" + fid + "\u0027" + (fid === id ? " selected" : "") + ">"' +
-    '      + rotuloDaFaixaNaLista(faixas[i], i) + "</option>");' +
-    '  }' +
-    '  sel.innerHTML = partes.join("");' +
-    '  if (id) sel.value = id;' +
+    'function esconderEditorDaFaixa(){' +
+    '  FAIXA_ABERTA = "";' +
+    '  var caixa = document.getElementById("vinc-faixa-editor");' +
+    '  if (caixa) caixa.hidden = true;' +
     '}' +
     'function pintarFaixasDoAssociar(){' +
     '  var bloco = document.getElementById("vinc-faixas");' +
@@ -17852,25 +17852,32 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  if (!bloco || !nota) return;' +
     '  var faixas = carregarParesDasFaixas();' +
     '  if (!faixas.length) {' +
-    '    FAIXA_ABERTA = "";' +
+    '    esconderEditorDaFaixa();' +
     '    nota.textContent = "Componha o ritmo no passo 1 — é dele que saem as faixas.";' +
     '    pintarListaDasFaixas();' +
-    '    pintarSeletorDeFaixas("");' +
     '    return;' +
     '  }' +
     '  nota.textContent = "Esta sala tem " + (faixas.length === 1 ? "1 faixa horária" :' +
-    '    faixas.length + " faixas horárias") + ". Escolha a faixa, a modalidade e o professor de cada uma.";' +
+    '    faixas.length + " faixas horárias") + ". Clique em «Editar» na faixa para escolher a modalidade e o professor.";' +
+    /* O EDITOR NASCE FECHADO (02/12/2026) — «esses campos abaixo preenchidos […] só vão aparecer
+     * depois que eu clicar em editar de cada faixa. Até então não vão aparecer.» E fica aberto só se
+     * a faixa que estava aberta ainda existir: outra faixa nova no passo 1 não pode roubá-lo. */
     '  pintarListaDasFaixas();' +
-    /* A FAIXA ABERTA CONTINUA A MESMA SE AINDA EXISTIR — outra faixa nova no passo 1 não pode
-     * roubar o editor de quem está a preencher a que já estava. */
-    '  var atual = faixaNoEditor();' +
+    /* FORA DO PASSO «ASSOCIAR» O EDITOR NÃO SE ABRE SOZINHO (02/12/2026). Esta pintura também corre
+     * no carregamento da página, onde o passo está escondido e o formulário do passo 1 ainda tem
+     * uma faixa vazia — e abri-lo ali deixava o editor aberto na primeira vinda ao «Associar», com
+     * as faixas já todas. Quem abre é o gesto, e só ele. */
+    '  var painel = document.getElementById("passo-vincular");' +
+    '  if (painel && painel.hidden) { esconderEditorDaFaixa(); return; }' +
     '  var existe = false;' +
     '  for (var i = 0; i < faixas.length; i++) {' +
-    '    if (String(faixas[i].id || "") === atual) existe = true;' +
+    '    if (String(faixas[i].id || "") === FAIXA_ABERTA) existe = true;' +
     '  }' +
-    '  if (!existe) atual = String(faixas[0].id || "");' +
-    '  pintarSeletorDeFaixas(atual);' +
-    '  abrirFaixaNoEditor(atual);' +
+    '  if (existe) return;' +
+    /* COM UMA FAIXA SÓ, O EDITOR JÁ ABRE (02/12/2026): não há escolha a fazer entre faixas, e
+     * pedir um «Editar» para abrir o único formulário seria um clique a mais no caso mais comum. */
+    '  if (faixas.length === 1) { abrirFaixaNoEditor(String(faixas[0].id || "")); return; }' +
+    '  esconderEditorDaFaixa();' +
     '}' +
     /* O QUE ESTÁ NO EDITOR É A VERDADE DA FAIXA ABERTA (02/12/2026). O rascunho tem uma cópia, e
      * há caminhos — o «Gravar sala», a trava do botão, um campo posto por código — que leem o
@@ -17883,6 +17890,8 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     /* A CHAVE É A FAIXA ABERTA — e não o valor do seletor: no gesto de trocar de faixa o seletor
      * já aponta para a NOVA, e ler dali escrevia os campos da anterior no rascunho da nova. */
     '  var id = FAIXA_ABERTA;' +
+    /* SÓ COM O EDITOR ABERTO. Fechado, os campos não são de faixa nenhuma — e copiá-los escreveria
+     * no rascunho o que eles mostram, que pode ser o resto de outra edição. */
     '  if (!id) return;' +
     '  var selM = document.getElementById("vinc-modalidade");' +
     '  var selP = document.getElementById("vinc-professor");' +
@@ -17908,8 +17917,16 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * ainda não foi pintado. */
     '  sincronizarParDoEditorNoRascunho();' +
     '  FAIXA_ABERTA = "";' +
-    '  var sel = document.getElementById("vinc-faixa-escolhida");' +
-    '  if (sel && String(sel.value || "") !== id) { sel.value = id; }' +
+    '  var nome = document.getElementById("vinc-faixa-nome");' +
+    '  if (nome) {' +
+    '    for (var n = 0; n < faixas.length; n++) {' +
+    '      if (String(faixas[n].id || "") === id) {' +
+    '        nome.textContent = rotuloDaFaixaNaLista(faixas[n], n);' +
+    '      }' +
+    '    }' +
+    '  }' +
+    '  var caixa = document.getElementById("vinc-faixa-editor");' +
+    '  if (caixa) caixa.hidden = false;' +
     '  var par = PARES_DAS_FAIXAS[id] || { modalidade: "", professor: "" };' +
     '  var selM = document.getElementById("vinc-modalidade");' +
     '  if (selM) preencherSelect("vinc-modalidade", par.modalidade || "");' +
@@ -17937,35 +17954,40 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  var selP = document.getElementById("vinc-professor");' +
     '  var modalidade = String((selM || {}).value || "");' +
     '  var professor = String((selP || {}).value || "");' +
+    /* A LISTA PODE NÃO TER CHEGADO: entre a modalidade e a resposta do perfil, o professor está
+     * desabilitado. Nesse caso vale o que a faixa já tinha guardado — e só se a modalidade bate. */
+    '  var guardado = PARES_DAS_FAIXAS[id] || {};' +
+    '  if (!professor && guardado.professor &&' +
+    '      String(guardado.modalidade || "") === modalidade) professor = String(guardado.professor);' +
     '  if (!modalidade) { recadoDaFaixa("Escolha a modalidade desta faixa antes de guardar."); return; }' +
     '  if (!professor) { recadoDaFaixa("Escolha o professor desta faixa antes de guardar."); return; }' +
     '  PARES_DAS_FAIXAS[id] = { modalidade: modalidade, professor: professor };' +
-    '  FAIXA_ABERTA = id;' +
     '  repintarResumoDaFaixa(id);' +
-    '  var faixas = faixasDoAssociar();' +
-    '  var proxima = "";' +
-    '  for (var i = 0; i < faixas.length; i++) {' +
-    '    var k = String(faixas[i].id || "");' +
-    '    var par = PARES_DAS_FAIXAS[k] || {};' +
-    '    if (!par.modalidade || !par.professor) { proxima = k; break; }' +
-    '  }' +
-    '  if (proxima) {' +
-    '    var indiceProxima = 0;' +
-    '    for (var j = 0; j < faixas.length; j++) {' +
-    '      if (String(faixas[j].id || "") === proxima) indiceProxima = j;' +
+    /* «GUARDAR» FECHA O EDITOR (02/12/2026) — «aí quando eu clicar em guardar, eles somem de novo, e
+     * aí o que eu clicar em editar é que aparece preenchido». Sem avanço automático para a próxima:
+     * quem escolhe qual editar é ela, pelo «Editar» da lista. */
+    '  esconderEditorDaFaixa();' +
+    '  var nota = document.getElementById("vinc-faixas-nota");' +
+    '  if (nota) {' +
+    '    var faixas = faixasDoAssociar();' +
+    '    var faltam = 0;' +
+    '    for (var i = 0; i < faixas.length; i++) {' +
+    '      var par = PARES_DAS_FAIXAS[String(faixas[i].id || "")] || {};' +
+    '      if (!par.modalidade || !par.professor) faltam += 1;' +
     '    }' +
-    '    pintarSeletorDeFaixas(proxima);' +
-    '    abrirFaixaNoEditor(proxima);' +
-    '    recadoDaFaixa("Faixa guardada. Falta a faixa " + (indiceProxima + 1) + " — " +' +
-    '      rotuloDaFaixaNaLista(faixas[indiceProxima], indiceProxima).replace(/^Faixa [0-9]+ — /, "") + ".");' +
-    '  } else {' +
-    '    recadoDaFaixa("Faixa guardada. Todas as faixas desta sala têm par — pode gravar a sala.");' +
+    '    nota.textContent = faltam' +
+    '      ? "Faixa guardada. Falta o par de " + (faltam === 1 ? "1 faixa" : faltam + " faixas") +' +
+    '        " — clique em «Editar» para continuar."' +
+    '      : "Faixa guardada. Todas as faixas têm par — pode gravar a sala.";' +
     '  }' +
     '  if (typeof aplicarTravas === "function") aplicarTravas();' +
     '}' +
     /* A SALA EM FOCO, NO REGISTO — não o id em sessão: o registo tem as faixas, e é delas que se
      * precisa. Sem sala em foco (cadastro de uma sala nova) a leitura é a do formulário. */
     'function salaEmFocoNoRegisto(){' +
+    /* A MESMA GUARDA DO `turmaEmFoco`: sem `tderivar`, não há registo de onde ler o par gravado. */
+    '  var ajustando = String((document.getElementById("tderivar") || {}).value || "");' +
+    '  if (!ajustando) return null;' +
     '  var id = "";' +
     '  try { id = String(sessionStorage.getItem("producao:vinc-turma") || ""); } catch (e) { id = ""; }' +
     '  if (!id) return null;' +
@@ -17986,7 +18008,8 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     'document.addEventListener("change", function(e){' +
     '  var alvo = e.target;' +
     '  if (!alvo || !alvo.id) return;' +
-    '  if (alvo.id === "vinc-faixa-escolhida") { abrirFaixaNoEditor(String(alvo.value || "")); return; }' +
+    /* SÓ O EDITOR ABERTO ESCREVE NO RASCUNHO: com o editor fechado não há faixa a editar, e os
+     * campos estão a mostrar outra coisa. */
     '  var id = faixaNoEditor();' +
     '  if (!id) return;' +
     '  if (alvo.id === "vinc-modalidade") {' +
@@ -17998,14 +18021,12 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '    if (selP) selP.value = "";' +
     '    pintarOParDaSala();' +
     '    pintarTradicaoDaSala("");' +
-    '    repintarResumoDaFaixa(id);' +
     '    if (typeof aplicarTravas === "function") aplicarTravas();' +
     '    return;' +
     '  }' +
     '  if (alvo.id === "vinc-professor") {' +
     '    PARES_DAS_FAIXAS[id] = PARES_DAS_FAIXAS[id] || { modalidade: "", professor: "" };' +
     '    PARES_DAS_FAIXAS[id].professor = String(alvo.value || "");' +
-    '    repintarResumoDaFaixa(id);' +
     '    if (typeof aplicarTravas === "function") aplicarTravas();' +
     '  }' +
     '});' +
@@ -18410,6 +18431,13 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     // memória em `sessionStorage` continua a existir, mas agora guarda ESSA turma: associar
     // chama a API e RECARREGA, e sem memória o passo 3 perderia a quem estava a associar.
     'function turmaEmFoco(){' +
+    /* SEM `#tderivar` NÃO HÁ SALA EM FOCO (02/12/2026). Criar é criar: a chave
+     * `producao:vinc-turma` sobrevive a uma edição anterior, e uma criação herdava as faixas e os
+     * pares da sala que foi editada antes — «tá aparecendo a faixa 1 e a faixa 2 da outra sala».
+     * O `tderivar` é o único sinal de que se está a ajustar uma sala que existe: `ajustarTurma`
+     * escreve-o, o «Cancelar» e o «Gravar sala» limpam-no. */
+    '  var ajustando = String((document.getElementById("tderivar") || {}).value || "");' +
+    '  if (!ajustando) return "";' +
     '  var id = "";' +
     '  try { id = sessionStorage.getItem("producao:vinc-turma") || ""; } catch (err) {}' +
     '  if (!id) {' +
