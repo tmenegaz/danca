@@ -98,6 +98,7 @@
       "nome": "breu",
       "professor": "demi-plie",
       "professores": [
+        "cupe-bom",
         "demi-plie",
         "prova-do-shard"
       ],
@@ -279,6 +280,11 @@
       },
       {
         "contagem": 1,
+        "rotulo": "Cupe Bom",
+        "valor": "cupe-bom"
+      },
+      {
+        "contagem": 1,
         "rotulo": "Dedão Aberto",
         "valor": "dedao-aberto"
       },
@@ -418,9 +424,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "6c4df58"
+    "commit": "449755d"
   },
-  "gerado_em": "2026-12-02T11:22",
+  "gerado_em": "2026-12-02T13:19",
   "nao_indexado": [
     {
       "familia": "conteudo",
@@ -497,6 +503,16 @@
       "nome": "Coqui De Redinha",
       "pasta": true,
       "slug": "coqui-de-redinha"
+    },
+    {
+      "ciclos": [],
+      "escolas": [
+        "breu"
+      ],
+      "id": "professor:cupe-bom",
+      "nome": "Cupe Bom",
+      "pasta": true,
+      "slug": "cupe-bom"
     },
     {
       "ciclos": [],
