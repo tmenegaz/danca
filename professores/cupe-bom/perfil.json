@@ -5,6 +5,11 @@
   "modalidades": [
     "bale-classico"
   ],
+  "tradicoes": {
+    "bale-classico": [
+      "RAD"
+    ]
+  },
   "criado": "2026-12-02",
   "atualizado": "2026-12-02"
 }
