@@ -394,9 +394,16 @@ const r = (valor) => ({ valor, origem: 'perguntado', respondente: 'professor', n
     provar('o plano anterior à mudança da Sala é marcado',
       rev.pendentes.has('plano-20261101-1000'), [...rev.pendentes.keys()]);
     const marca = rev.pendentes.get('plano-20261101-1000');
-    provar('…e o motivo diz a Sala, a data e o que revalidar',
-      /sala «Balé Nível 1» mudou em 2026-11-05/.test(marca.motivo || '')
+    /* A DATA NO MOTIVO É PARA SE LER, NÃO PARA SE DECODIFICAR (02/12/2026). A pesquisadora viu
+     * «2026-12-02T08:22» na tela do plano de ensino e disse o que era: código, não data. O motivo
+     * que ela lê aqui saía em ISO pela mesma razão — ninguém tinha dito à cadeia que quem lê é
+     * gente. A asserção passou a exigir a forma brasileira E a recusar o ISO: travar só a nova
+     * frase deixaria a próxima data entrar em código sem ninguém notar. */
+    provar('…e o motivo diz a Sala, a data E O QUE REVALIDAR',
+      /sala «Balé Nível 1» mudou em 05\/11\/2026/.test(marca.motivo || '')
         && /frequência, a duração e o calendário/.test(marca.motivo || ''), marca.motivo);
+    provar('…e a data do motivo está em português, não em ISO',
+      !/\d{4}-\d{2}-\d{2}/.test(marca.motivo || ''), marca.motivo);
     provar('o plano POSTERIOR à mudança NÃO é marcado',
       rev.pendentes.has('plano-20261109-1000') === false, [...rev.pendentes.keys()]);
 

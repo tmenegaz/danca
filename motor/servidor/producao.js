@@ -1258,6 +1258,10 @@ async function fetch(request, env) {
       curadorias: bastidores.curadorias(env.PADD_KV, env.ESCOLA_SLUG),
       linhasDeBase: bastidores.linhasDeBaseDaEscola(env, env.ESCOLA_SLUG, { rascunhos }),
       linhasRascunho: rascunhos,
+      /* AS SALAS DO CADASTRO, PARA A LISTA DIZER A VERDADE SOBRE AS QUE JÁ NÃO EXISTEM
+       * (02/12/2026). A mesma leitura do KV que a Produção faz, e não uma segunda: é com ela que
+       * a linha sabe que o plano declara uma sala que a escola recriada não trouxe. */
+      salas: bastidores.turmas(env.PADD_KV, env.ESCOLA_SLUG),
     });
     if (doAcervo) {
       const resposta = new Response(doAcervo.html, {

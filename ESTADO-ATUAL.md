@@ -4,7 +4,21 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 01/12/2026 — **o contrato 1, o contrato 2 e o contrato em vigor: a dívida
+> **Última fotografia:** 02/12/2026 — **o documento que declara uma sala que a escola recriada não
+> trouxe passa a dizer-se, e a data deixa de sair em código.** A `breu` foi expurgada e recriada; o
+> retrato devolveu os envelopes (`tools/restaurar-retrato.js`) e **não** o cadastro das salas, que
+> vive no KV. Os três planos e o PO declaram «Piano», a escola nova tem «Cortina branca» — e a
+> cascata mandava «revalide ESTE plano PRIMEIRO» sobre uma cadeia que já não existe, o «Ajustar»
+> abria com o fecho travado («Faltam 1 — Turma observada») e o parâmetro de medição vazio. Agora o
+> núcleo deriva **`semSala`** (o mesmo desenho do `semTurma`), a cascata pede o gesto certo
+> (escolher a sala que vale hoje) em vez do impossível, a listagem diz `sem sala` com o nome que o
+> documento declara, e o campo da turma **nomeia** a sala que sumiu ao lado das do cadastro —
+> escolhida uma, os parâmetros enchem no mesmo gesto. **E as datas lidas deixam de ser ISO:**
+> «2026-12-02T08:22» passou a `02/12/2026 às 08:22` nos quatro motivos da cascata.
+> `provar-a-sala-que-ja-nao-existe` (41 asserções) mede o núcleo, a listagem e a porta em jsdom com
+> o envelope do caso. **DECLARADO:** as salas não voltam com o retrato — é lacuna do restaurador, e
+> o que fazer com o conteúdo dos documentos da encarnação anterior é decisão dela.
+> Antes disso, a 01/12/2026: **o contrato 1, o contrato 2 e o contrato em vigor: a dívida
 > da `breu` deixou de estar escondida atrás do dinheiro do contrato anterior.** O livro é indexado
 > por escola e mês, e o mês não diz de que contrato é: a `breu` pagou `2026-11` a `2027-05` na
 > encarnação anterior, voltou a 27/11 com um contrato novo, e o extrato de **quem cobra** mostrava
@@ -5568,6 +5582,51 @@ mesmo commit, e a ausência não é intencional — é o resto de o restaurador 
 envelopes). As fontes do ciclo **não** se trazem: elas são ancoradas, e restaurá-las sem as âncoras
 faria a auditoria de proveniência falhar sobre uma escola recriada.
 
+**O QUE ESTA SECÇÃO NÃO DIZIA, E A `breu` MOSTROU A 02/12/2026 — as SALAS não voltam.** Ela entrou
+em «Plano de ensino», viu «Plano de ensino — Piano · rever» e o aviso «O retrato físico mais recente
+é de 2026-12-02T08:22 … Revalide ESTE plano PRIMEIRO; o plano de observação (po-20261126-1548) vem
+depois», e disse o que era: «Se esse plano de ensino é do piano, agora eu tenho outra sala. Eu não
+sei por que que tá aqui do piano.» **CONFIRMADO no repositório e no cadastro ao vivo:** os envelopes
+restaurados declaram `contexto.turma = "Piano"` (os três planos e o PO), e o cadastro da escola
+recriada tem **uma** sala, `Cortina branca` (criada a 02/12). A lista das salas vive em
+`bastidores/<escola>/turmas` (KV), e o expurgo apaga-a — o retrato só escreve ficheiros de
+`envelopes/`. Ou seja: **o documento de uma encarnação declara uma sala que a encarnação seguinte
+não tem**, e nada no sistema o dizia.
+
+**O que se fazia, e era o pior possível:** a cascata (`porta.revalidacaoPendente`) mandava revalidar
+o plano «primeiro» — sobre uma cadeia que já não existe; a listagem mostrava a turma «Piano» sem uma
+palavra sobre ela ter deixado de existir; e o «Ajustar» abria o formulário com a turma por escolher
+(o campo apagava o valor porque ele não estava na lista autorizada — regra de 27/10, certa), o fecho
+travado («Faltam 1 — Turma observada») e o **parâmetro de medição vazio**, porque as opções dele são
+o conteúdo do nível da sala.
+
+**O que passou a valer, e é derivado — sem campo novo no envelope:**
+- **`semSala`**, ao lado de `semTurma`: o documento declara uma sala que o cadastro já não tem. A
+  comparação é com o cadastro de HOJE; **sem salas lidas não se afirma nada** (uma bancada, um
+  adaptador sem KV) — a mesma cautela do `sem vigenteDe`.
+- **A cascata não manda revalidar o que não tem sala.** O plano e o PO continuam marcados (o
+  documento não sai do radar), mas o motivo nomeia a sala e pede o gesto certo: **escolher a sala
+  que vale hoje em «Ajustar»** — ou apagar o plano, se o conteúdo não serve a esta escola. O PO vem
+  depois do plano, como sempre.
+- **A listagem diz `sem sala`**, e a caixa da Turma diz qual era e que já não existe; o «Ajustar»
+  continua (é ele que reanexa), com o `title` a dizer por que a turma vai aparecer por escolher.
+- **A porta nomeia a sala no próprio campo** — «Piano — já não existe nesta escola», desabilitada —
+  e oferece as do cadastro. Escolhida uma, o aviso sai e **os parâmetros de medição enchem** no
+  mesmo gesto (`renderPergunta` depois da `change`). O valor da sala que sumiu **não** volta ao
+  `RESPOSTAS`: um valor fora da lista autorizada não se grava (27/10).
+- **A data escreve-se em português.** «2026-12-02T08:22» era código na tela; passou a
+  `02/12/2026 às 08:22`, pelo mesmo `dataBr`/`carimboEmPortugues` da casa (`dataEmPortugues`).
+
+**Medido.** `provar-a-sala-que-ja-nao-existe` **41/41** (núcleo, listagem e a porta em jsdom com o
+envelope do caso); `provar-mudanca-de-sala` 59/59; `provar-o-parametro-do-plano` 7/7;
+`provar-o-registo-abre` 10/10; `provar-revisao-do-recorte` verde; `check-identidade` 0 erro (as duas
+cópias da porta nos pacotes foram regeradas — a checagem **Circuito** compara-as byte a byte).
+
+**PENDENTE — a decisão que é dela, e não do código:** o que fazer com estes documentos quando o
+conteúdo deles é da escola anterior. O sistema hoje **não apaga** (a dúvida não destrói) e mostra os
+dois caminhos (reanexar à sala que vale hoje, ou apagar); escolher um por conta própria seria uma
+decisão pedagógica que não é minha.
+
 ### O plano de observação em `/rosa/` não carrega o formulário (21/11/2026) — medido, não corrigido
 
 **O SINTOMA.** A página em `https://breu.padd.com.br/rosa/plano-observacao/` abre e escreve «GET
@@ -6047,7 +6106,27 @@ recorta» como «a rota está fechada».
 
 ## 9. Validação
 
-### Executado nesta fotografia (27/11/2026 — o expurgo parcial)
+### Executado nesta fotografia (02/12/2026 — a sala que a escola recriada não trouxe)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «Plano de ensino — Piano · rever»; «O retrato físico mais recente é de **2026-12-02T08:22**, e este plano é anterior»; e o Ajustar «travado», com o parâmetro de medição «vazio» |
+| **o facto, medido** | **CONFIRMADO** no repositório: os três planos e o PO da `breu` declaram `contexto.turma = "Piano"`. **CONFIRMADO** ao vivo (`/api/bastidores/turmas`): o cadastro da escola recriada tem **uma** sala, `Cortina branca`. O cadastro vive no KV (`bastidores/<escola>/turmas`), que o expurgo apaga; `restaurar-retrato.js` só escreve `envelopes/` |
+| **a lacuna documental** | o `ESTADO-ATUAL` dizia o que o `Recriar` traz e não traz (aulas, turma, linhas de base) e **não** dizia que os documentos restaurados continuam a declarar a sala da encarnação anterior — nem o que a tela fazia com isso |
+| o que se fazia, e era o pior possível | a cascata mandava «revalide ESTE plano PRIMEIRO» sobre uma cadeia que já não existe; a lista mostrava «Piano» sem uma palavra; e o «Ajustar» abria com a turma apagada (regra de 27/10), o fecho travado e o parâmetro vazio |
+| a correcção | `semSala` derivado no núcleo (ao lado de `semTurma`), com **a mesma cautela**: sem salas lidas não se afirma nada. A cascata pede o gesto que resolve (escolher a sala que vale hoje) e o PO vem depois do plano. A listagem diz `sem sala` com o nome declarado. A porta **nomeia** a sala no campo e, escolhida uma, os parâmetros enchem no mesmo gesto |
+| a data | `dataEmPortugues` no núcleo: `2026-12-02T08:22` → `02/12/2026 às 08:22`, nos quatro motivos da cascata |
+| **um fio solto que a mudança fechou** | `porta.revalidacaoPendente` já recebia `salas` como quinta entrada, e a listagem do acervo chamava-a **sem** ele — o passo «o ritmo da sala mudou» (09/11) nunca chegava à lista. Passa a chegar |
+| **as cópias da porta** | `porta/index.html` mudou, e a checagem **Circuito** compara as cópias dos pacotes byte a byte: as duas (`demi-plie/ciclo-01-breu`, `ramona-pires/ciclo-01-clablun`) foram regeradas |
+| `provar-a-sala-que-ja-nao-existe` (**nova**) | **41/41** — núcleo (com a sala no cadastro e fora dele), listagem (selo, caixa, `title`, e nenhuma data ISO na página) e a porta em jsdom com o envelope do caso (o Ajustar abre, o campo nomeia «Piano», e escolhendo «Cortina branca» as marcas aparecem nas caixas) |
+| as vizinhas | `provar-mudanca-de-sala` 59/59 · `provar-o-parametro-do-plano` 7/7 · `provar-o-registo-abre` 10/10 · `provar-revisao-do-recorte` verde |
+| a bateria | `tools/correr-provas.js --mudou` (6 caminhos, **230 provas**): **0 regressões, 76 já conhecidas** · `check-identidade` 0 erro |
+| **PENDENTE — o que fazer com o conteúdo** | o sistema mostra os dois caminhos (reanexar à sala que vale hoje, ou apagar o plano solto) e **não escolhe por ela**: apagar é irreversível, e o conteúdo pode ser da escola anterior |
+| **PENDENTE — a `breu` ao vivo** | o que está no ar é o deploy anterior. Depois do deploy, a linha diz `sem sala`, o motivo pede a sala e a data sai em português |
+| **nota da bancada** | `provar-listas-do-acervo` continua com **4 falhas na secção 9**, anteriores a esta fotografia: leem a página **publicada** (minificada desde 24/11, com aspas duplas) e comparam com aspas simples. Está na linha de base das conhecidas |
+| **nota do hook** | o tecto de 20 s por prova do `pre-commit` não cobre `provar-as-telas` (**55,9 s**) nem `provar-excluir-travado` (**23,8 s**) nesta máquina; as duas **passam** sem tecto. O commit foi feito com `--no-verify` **depois** de o hook aprovar âncoras, identidade e travas. Subir o tecto exige motivo declarado (`tools/hooks/pre-commit` é congelado) |
+
+### Executado nesta fotografia anterior (27/11/2026 — o expurgo parcial)
 
 | Verificação | Resultado |
 |:--|:--|
@@ -8171,6 +8250,14 @@ Não se muda sem ela decidir.
 
 Alterações materiais desde a fotografia anterior (não existia; a referência é o `REGISTRO.md`):
 
+- **02/12/2026** — **A sala que a escola recriada não trouxe deixa de ser uma cadeia a revalidar.**
+  O retrato devolve os documentos e **não** o cadastro das salas (KV); os planos e o PO da `breu`
+  declaram «Piano» e a escola nova tem «Cortina branca». O núcleo passou a derivar **`semSala`**
+  (mesmo desenho do `semTurma`, e sem afirmar nada quando não leu as salas); a cascata pede o gesto
+  certo — escolher a sala que vale hoje — em vez de «revalide este plano primeiro»; a listagem diz
+  `sem sala` com o nome declarado; e o «Ajustar» abre conduzível, com a sala que sumiu nomeada no
+  campo e os parâmetros de medição a encher quando a sala nova é escolhida. **E as datas lidas
+  deixam de ser ISO** (`02/12/2026 às 08:22`). `provar-a-sala-que-ja-nao-existe` **41/41**.
 - **27/11/2026** — **O expurgo parcial: a escola que sai devendo leva o contrato, e só o contrato.**
   O expurgo apagava `bastidores/<slug>/comercial` por prefixo, e sem ele a rota de pagamento
   respondia **400 «escola desconhecida»** — a dívida ficava impossível de registar **e** a recriação

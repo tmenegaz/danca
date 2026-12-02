@@ -31585,6 +31585,11 @@ module.exports = {
   // e quem a declara é a curadoria. Exportada em vez de relida: uma segunda leitura da mesma
   // chave do KV, com a sua própria forma de a interpretar, divergiria no dia em que uma mudasse.
   curadorias,
+  /* AS SALAS DO CADASTRO (02/12/2026) — exportadas pela mesma razão da curadoria: a listagem do
+   * plano de ensino precisa de saber se a sala que o documento declara ainda existe, e quem a
+   * declara é o cadastro das turmas. Uma segunda leitura da chave no servidor de listas daria a
+   * mesma lista com outra forma de a interpretar, e a que ficasse para trás seria a do ecrã. */
+  turmas,
   // AS LINHAS DE BASE (05/11/2026), pela mesma razão e com um argumento a mais: desde o passo 5
   // é delas que a listagem da anamnese lê a TURMA de cada aluna — a curadoria deixou de declarar
   // o elenco. Exportada para a ponte a passar à listagem: se cada uma lesse a chave à sua maneira,

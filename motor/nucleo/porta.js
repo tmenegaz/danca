@@ -758,6 +758,30 @@ function proximoCiclo(ciclos) {
 }
 
 /**
+ * A DATA DE UM REGISTO, ESCRITA COMO SE ESCREVE AQUI (02/12/2026).
+ *
+ * As datas deste motor viajam em ISO (`2026-12-02T08:22`, `2026-12-02`), que é o que ordena e o
+ * que se grava — e **não** é o que se lê. «O retrato físico mais recente é de 2026-12-02T08:22»
+ * saiu na tela da pesquisadora, e ela cortou-o: «isso está como código […] a data tem que estar
+ * correcta para o padrão que a gente está aqui no Brasil. Isso tem precedente, já tem anotação
+ * sobre isso nos documentos.»
+ *
+ * O PRECEDENTE É O `dataBr` DA CASA (`motor/servidor/bastidores.js`): dd/mm/aaaa, com a hora
+ * quando ela existe, no formato `02/12/2026 às 08:22` — o mesmo dos carimbos (`dataBr` e
+ * `carimboEmPortugues`, ambos já neste ficheiro). O que faltava era usar um deles AQUI: o motivo
+ * da revalidação era o único sítio onde o ISO chegava à tela.
+ *
+ * Uma data que não casa com ISO volta como veio. Inventar «—» esconderia um valor que existe, e
+ * este motivo é lido para se decidir o que revalidar primeiro.
+ */
+function dataEmPortugues(quando) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(String(quando || '').trim());
+  if (!m) return String(quando || '');
+  const dia = m[3] + '/' + m[2] + '/' + m[1];
+  return m[4] ? dia + ' às ' + m[4] + ':' + m[5] : dia;
+}
+
+/**
  * O QUE PRECISA DE REVALIDAÇÃO, depois de entrar um retrato físico novo (04/11/2026).
  *
  * A REGRA, dita pela pesquisadora: «a anamnese alimenta o aspecto físico do plano através de uma
@@ -787,6 +811,48 @@ function proximoCiclo(ciclos) {
  */
 async function revalidacaoPendente(armazenamento, jaLido, linhasDeBase, curadorias, salas) {
   const indice = jaLido || (await lerIndice(armazenamento));
+
+  /* A SALA QUE O DOCUMENTO DECLARA JÁ NÃO EXISTE NESTA ESCOLA (02/12/2026).
+   *
+   * O CASO, e é o que a pesquisadora viu a 02/12/2026: a `breu` foi expurgada e recriada, o
+   * retrato trouxe os documentos de volta (`tools/restaurar-retrato.js`) — **e a sala não voltou**,
+   * porque o cadastro das salas vive no KV e o expurgo o apaga. O plano restaurado continua a
+   * declarar «Piano», a escola nova tem «Cortina branca», e a cascata dizia o pior possível:
+   * «O retrato físico mais recente é de 02/12/2026, e este plano é anterior. Revalide ESTE plano
+   * PRIMEIRO; o plano de observação (po-…) vem depois» — sobre uma cadeia que já não existe.
+   * Palavras dela: «isso daqui não diz respeito a este contrato», e «não tem nenhum parâmetro de
+   * medição».
+   *
+   * A REGRA NOVA NÃO INVENTA UM ESTADO NOVO NO ENVELOPE: ela compara o que o documento declara com
+   * o cadastro de hoje, como tudo o resto aqui. Sem salas lidas não se afirma nada (uma bancada, um
+   * adaptador sem KV): a ausência de leitura não é a prova de que a sala sumiu — é a mesma cautela
+   * do `sem vigenteDe`.
+   *
+   * PORQUE NÃO SE MARCA O PLANO ÓRFÃO COM O MOTIVO DO RETRATO: revalidar o que não tem sala é
+   * impossível, e um aviso que manda fazer o impossível ensina a ignorar avisos. Ele continua na
+   * cascata — o que muda é o que ela pede: **escolher a sala que vale hoje**, que é o gesto do
+   * «Ajustar».
+   */
+  const nomesNoCadastro = new Set((Array.isArray(salas) ? salas : [])
+    .map((t) => String((t && t.nome) || '').trim()).filter(Boolean));
+  const salaSumiu = (nome) => {
+    const alvo = String(nome || '').trim();
+    return Boolean(nomesNoCadastro.size && alvo && !nomesNoCadastro.has(alvo));
+  };
+  /* A TURMA DE CADA PLANO, por carimbo — uma leitura do índice, usada por três passos (o PO herda
+   * a turma do plano que observa; o plano órfão tem de ser reconhecido mesmo sem PO; e o passo 4.5
+   * compara o ritmo). Antes destas linhas, o passo 4.5 fazia a sua própria leitura da mesma lista. */
+  const planosDaEscola = await resumosDeEnvelopes(armazenamento, /^plano-.*\.json$/, indice);
+  const turmaPorPlano = new Map();
+  for (const { nome, resumo } of planosDaEscola) {
+    turmaPorPlano.set(resumo.id || nome.replace(/\.json$/, ''), String(resumo.turma || '').trim());
+  }
+  /* O FACTO, E NÃO A CAUSA. O que se sabe é que o nome não está no cadastro de hoje; porque saiu
+   * (a escola foi recriada sem ela, ou a sala foi renomeada) é do histórico, e afirmá-lo no aviso
+   * seria inventar. A frase paralela — «existe no documento, não existe no cadastro» — é a mesma
+   * forma do `perdeuATurma`. */
+  const motivoDaSalaSumida = (sala, sufixo) => 'A sala «' + sala + '», que este documento declara, '
+    + 'já não está no cadastro desta escola.' + (sufixo || '');
 
   // 1. A DATA DE CADA SUJEITO — a da anamnese mais recente. A chave é a aluna, não o ciclo: a
   //    anamnese é do sujeito (decisão de 04/11/2026), e uma do ciclo 07 conta para o ciclo 03.
@@ -835,16 +901,25 @@ async function revalidacaoPendente(armazenamento, jaLido, linhasDeBase, curadori
       if (a && a.quando > quando) novos.push({ aluna: aluna.trim(), anamnese: a.id, quando: a.quando });
     }
     const plano = Array.isArray(resumo.plano) ? resumo.plano.map(String) : [];
-    pos.push({ id, novos, plano });
-    if (novos.length) {
+    /* A SALA DO PO É A DO PLANO QUE ELE OBSERVA (02/12/2026) — o PO não declara turma, herda-a.
+     * Se ela já não existe, o motivo do retrato físico é o segundo problema do documento: o
+     * primeiro é que não há sala a que revalidar nada. */
+    const salaDoPo = plano.map((p) => turmaPorPlano.get(p) || '').find((n) => salaSumiu(n)) || '';
+    pos.push({ id, novos, plano, salaSumida: salaDoPo });
+    if (novos.length || salaDoPo) {
       pendentes.set(id, {
         familia: 'po',
-        motivo: novos.length === 1
-          ? 'Há uma anamnese de ' + novos[0].aluna + ' mais recente do que este plano de observação ('
-            + novos[0].quando + ').'
-          : 'Há anamneses mais recentes do que este plano de observação: '
-            + novos.map((n) => n.aluna + ' (' + n.quando + ')').join(', ') + '.',
-        anamneses: novos,
+        motivo: salaDoPo
+          ? motivoDaSalaSumida(salaDoPo, ' O plano de ensino que este Plano de Observação observa '
+            + 'tem de ser ajustado para a sala que vale hoje; este vem depois, porque observa o que '
+            + 'aquele fixou.')
+          : (novos.length === 1
+            ? 'Há uma anamnese de ' + novos[0].aluna + ' mais recente do que este plano de '
+              + 'observação (' + dataEmPortugues(novos[0].quando) + ').'
+            : 'Há anamneses mais recentes do que este plano de observação: '
+              + novos.map((n) => n.aluna + ' (' + dataEmPortugues(n.quando) + ')').join(', ') + '.'),
+        ...(novos.length ? { anamneses: novos } : {}),
+        ...(salaDoPo ? { sala: { nome: salaDoPo, sumiu: true } } : {}),
       });
     }
   }
@@ -859,14 +934,49 @@ async function revalidacaoPendente(armazenamento, jaLido, linhasDeBase, curadori
     const quando = (doPo.anamneses || []).map((n) => n.quando).sort().pop() || '';
     for (const plano of p.plano) {
       if (pendentes.has(plano)) continue;
-      pendentes.set(plano, {
-        familia: 'plano',
-        motivo: 'O retrato físico mais recente é de ' + quando + ', e este plano é anterior. '
-          + 'Revalide ESTE plano PRIMEIRO; o plano de observação (' + p.id + ') vem depois, '
-          + 'porque observa o que este plano fixou.',
-        dependenteDe: p.id,
-      });
+      const turmaDoPlano = turmaPorPlano.get(plano) || '';
+      /* O PLANO ÓRFÃO NÃO RECEBE O MOTIVO DO RETRATO (02/12/2026): «revalide este plano primeiro»
+       * sobre um plano cuja sala não existe é uma instrução impossível — e foi exactamente esta
+       * frase que a pesquisadora leu na tela. O que ele pede é a sala. */
+      pendentes.set(plano, salaSumiu(turmaDoPlano)
+        ? {
+          familia: 'plano',
+          motivo: motivoDaSalaSumida(turmaDoPlano, ' Escolha a sala que vale hoje em «Ajustar» — os '
+            + 'parâmetros de medição são o conteúdo do nível dela —, ou apague o plano se o conteúdo '
+            + 'dele não serve a esta escola.'),
+          onde: 'porta',
+          sala: { nome: turmaDoPlano, sumiu: true },
+          dependenteDe: p.id,
+        }
+        : {
+          familia: 'plano',
+          motivo: 'O retrato físico mais recente é de ' + dataEmPortugues(quando)
+            + ', e este plano é anterior. '
+            + 'Revalide ESTE plano PRIMEIRO; o plano de observação (' + p.id + ') vem depois, '
+            + 'porque observa o que este plano fixou.',
+          dependenteDe: p.id,
+        });
     }
+  }
+
+  /* 3.5 O PLANO ÓRFÃO QUE NENHUM PO OBSERVA (02/12/2026).
+   *
+   * O passo 3 chega aos planos pela cadeia do PO. Um plano restaurado que nenhum PO observa
+   * ficaria em silêncio sobre a sala que perdeu — e é o mesmo documento, com o mesmo defeito.
+   * A regra é a mesma, e a leitura também: o `planosDaEscola` já está em mãos. */
+  for (const { nome, resumo } of planosDaEscola) {
+    const id = resumo.id || nome.replace(/\.json$/, '');
+    if (pendentes.has(id)) continue;
+    const turmaDoPlano = String(resumo.turma || '').trim();
+    if (!salaSumiu(turmaDoPlano)) continue;
+    pendentes.set(id, {
+      familia: 'plano',
+      motivo: motivoDaSalaSumida(turmaDoPlano, ' Escolha a sala que vale hoje em «Ajustar» — os '
+        + 'parâmetros de medição são o conteúdo do nível dela —, ou apague o plano se o conteúdo '
+        + 'dele não serve a esta escola.'),
+      onde: 'porta',
+      sala: { nome: turmaDoPlano, sumiu: true },
+    });
   }
 
   /* 4. AS LINHAS DE BASE — o PRIMEIRO passo da cascata (05/11/2026).
@@ -899,9 +1009,9 @@ async function revalidacaoPendente(armazenamento, jaLido, linhasDeBase, curadori
       if (!decidida || !maisRecente || maisRecente <= decidida) continue;
       pendentes.set('linha-de-base:' + lb.id, {
         familia: 'linha-de-base',
-        motivo: 'Há uma anamnese mais recente (' + maisRecente.slice(0, 10) + ') do que a decisão '
-          + 'desta linha de base (' + decidida.slice(0, 10) + ') — reavalie o recorte do corpo '
-          + 'antes de revalidar o plano.',
+        motivo: 'Há uma anamnese mais recente (' + dataEmPortugues(maisRecente) + ') do que a '
+          + 'decisão desta linha de base (' + dataEmPortugues(decidida) + ') — reavalie o recorte '
+          + 'do corpo antes de revalidar o plano.',
         // O PRIMEIRO LUGAR é a Produção, e o motivo di-lo: o recorte do corpo é uma decisão da
         // Produção, e é lá que ele se refaz — não no formulário do plano.
         onde: 'producao',
@@ -939,7 +1049,7 @@ async function revalidacaoPendente(armazenamento, jaLido, linhasDeBase, curadori
     .filter((t) => t && t.id && !t.substituidaPor && String(t.nome || '').trim());
   if (salasVigentes.length) {
     const salaPorNome = new Map(salasVigentes.map((t) => [String(t.nome).trim(), t]));
-    for (const { nome, resumo } of await resumosDeEnvelopes(armazenamento, /^plano-.*\.json$/, indice)) {
+    for (const { nome, resumo } of planosDaEscola) {
       const id = resumo.id || nome.replace(/\.json$/, '');
       if (pendentes.has(id)) continue;
       const turmaDoPlano = String(resumo.turma || '').trim();
@@ -951,9 +1061,10 @@ async function revalidacaoPendente(armazenamento, jaLido, linhasDeBase, curadori
       if (!diaDoPlano || diaDaSala <= diaDoPlano) continue;
       pendentes.set(id, {
         familia: 'plano',
-        motivo: 'O ritmo da sala «' + turmaDoPlano + '» mudou em ' + diaDaSala + ' — depois deste '
-          + 'plano (' + diaDoPlano + '). Revalide o plano de ensino: ele declara a frequência, a '
-          + 'duração e o calendário da sala, e esses campos estão na fotografia de ' + diaDoPlano + '.',
+        motivo: 'O ritmo da sala «' + turmaDoPlano + '» mudou em ' + dataEmPortugues(diaDaSala)
+          + ' — depois deste plano (' + dataEmPortugues(diaDoPlano) + '). Revalide o plano de '
+          + 'ensino: ele declara a frequência, a duração e o calendário da sala, e esses campos '
+          + 'estão na fotografia de ' + dataEmPortugues(diaDoPlano) + '.',
         onde: 'porta',
         sala: { nome: turmaDoPlano, vigenteDe: diaDaSala },
       });
@@ -2281,6 +2392,18 @@ async function planos(armazenamento, recorte) {
  */
 async function estadosDosPlanos(armazenamento, opcoes) {
   const direcao = direcaoDasTurmas(opcoes && opcoes.curadorias);
+  /* A SALA QUE JÁ NÃO EXISTE (02/12/2026) — ver `revalidacaoPendente`, onde a regra está contada
+   * por inteiro. Aqui ela é o mesmo cálculo, feito uma vez para a listagem: a lista e a cascata
+   * têm de dizer a mesma coisa sobre o mesmo documento.
+   *
+   * SEM SALAS LIDAS NÃO SE AFIRMA NADA: `opcoes.salas` ausente é «não se sabe» (uma bancada), e
+   * não «a escola não tem sala nenhuma». */
+  const nomesNoCadastro = new Set((Array.isArray(opcoes && opcoes.salas) ? opcoes.salas : [])
+    .map((t) => String((t && t.nome) || '').trim()).filter(Boolean));
+  const salaSumiu = (nome) => {
+    const alvo = String(nome || '').trim();
+    return Boolean(nomesNoCadastro.size && alvo && !nomesNoCadastro.has(alvo));
+  };
   const indice = await lerIndice(armazenamento);
   const ligacoes = await vinculosDePlano(armazenamento, indice);
   const lista = await resumosDeEnvelopes(armazenamento, /^plano-.*\.json$/, indice);
@@ -2336,6 +2459,10 @@ async function estadosDosPlanos(armazenamento, opcoes) {
       substituido_por,
       ...(trocou ? { reatribuido: true, autorDoAnterior } : {}),
       ...(perdeu ? { semTurma: true, turmaDe: perdeu.dono } : {}),
+      /* `semSala` é a situação do documento que declara uma sala que o cadastro já não tem — o
+       * caso da escola recriada, cuja sala não volta com o retrato. Não é `semTurma` (o dono é o
+       * mesmo): é a sala que deixou de existir. */
+      ...(salaSumiu(resumo.turma) ? { semSala: true, salaDe: String(resumo.turma).trim() } : {}),
     };
   }
   return estados;
@@ -2982,6 +3109,7 @@ module.exports = {
   registro,
   linhasDoRelatorio,
   carimboEmPortugues,
+  dataEmPortugues,
   mesmasRespostas,
   mudouDeFato,
   mapa,

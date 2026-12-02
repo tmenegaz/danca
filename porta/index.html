@@ -1641,6 +1641,10 @@ function semearDaCuradoria() {
 // turma — por isso uma resposta serve às duas leituras (20/10/2026).
 const URL_DAS_TURMAS = '/api/bastidores/turmas';
 let TURMAS_DA_ESCOLA = null;   // null = ainda não buscado
+/* A SALA QUE O PLANO DECLARA E QUE JÁ NÃO ESTÁ NO CADASTRO (02/12/2026). Ver
+ * `turmaDeclaradaSemCadastro` — existe porque `selectDaTurma` apaga o valor do `RESPOSTAS` e o
+ * painel dos parâmetros precisa de o nomear depois disso. */
+let TURMA_FORA_DO_CADASTRO = '';
 let TURMAS_CARREGANDO = false;
 // O CONTEÚDO DO NÍVEL de cada turma: a relação turma↔conteúdo e os termos. É de onde
 // saem os parâmetros de medição do plano (o conteúdo do nível da turma escolhida).
@@ -2181,6 +2185,34 @@ async function pintarCorpoDoSujeito() {
 
 /* A turma escolhida no plano. Um professor pode observar mais de uma turma, mas o
  * ritmo vem da PRIMEIRA que o declara: o ciclo é um só. */
+/* A TURMA QUE O PLANO DECLARA E QUE JÁ NÃO ESTÁ NO CADASTRO (02/12/2026).
+ *
+ * O CASO QUE ISTO DIZ. A escola `breu` foi expurgada e recriada, e o retrato trouxe de volta os
+ * envelopes antigos (`tools/restaurar-retrato.js`) — entre eles planos que observavam a sala
+ * «Piano», que a escola nova não tem. Ao abrir um deles em «Ajustar», a turma declarada não casava
+ * com nenhuma sala do cadastro, e a tela mostrava «turma observada: — escolher —» com a lista
+ * vazia: a pessoa ficava sem saber se o campo estava por preencher ou se o dado tinha sumido.
+ *
+ * A LISTA PODE ESTAR VAZIA POR DUAS RAZÕES, e elas não são a mesma: o plano não declara turma
+ * nenhuma (aí é escolher), ou declara uma que o cadastro já não tem (aí é uma sala que deixou de
+ * existir). Esta função responde à segunda, e só à segunda.
+ *
+ * `TURMAS_DA_ESCOLA` a `null` é «ainda não se leu» — e aí não se afirma nada. */
+function turmaDeclaradaSemCadastro() {
+  /* A MEMÓRIA É NECESSÁRIA, E É ELA QUE FAZ ISTO FUNCIONAR (02/12/2026). `selectDaTurma` APAGA o
+   * valor do `RESPOSTAS` quando ele não está na lista (a regra de 27/10, que está certa), e o
+   * painel dos parâmetros corre DEPOIS: a ler só o `RESPOSTAS`, ele encontraria o campo vazio e
+   * diria «escolha a turma» — que é exactamente a frase inútil que esta correcção vem tirar. */
+  if (TURMA_FORA_DO_CADASTRO) return TURMA_FORA_DO_CADASTRO;
+  if (!Array.isArray(TURMAS_DA_ESCOLA)) return '';
+  const cru = RESPOSTAS.get('contexto-turma');
+  const nomes = (Array.isArray(cru) ? cru : (cru ? [cru] : [])).map((n) => String(n).trim()).filter(Boolean);
+  if (!nomes.length) return '';
+  const noCadastro = new Set(TURMAS_DA_ESCOLA.map((t) => String((t && t.nome) || '').trim()));
+  const fora = nomes.find((n) => !noCadastro.has(n));
+  return fora ? fora : '';
+}
+
 function turmaDoPlano() {
   const cru = RESPOSTAS.get('contexto-turma');
   const escolhidas = Array.isArray(cru) ? cru : cru ? [cru] : [];
@@ -4655,19 +4687,44 @@ function selectDaTurma(no) {
    * escolha — e uma escolha que deixou de valer não se guarda. */
   const cru = RESPOSTAS.get(no.id);
   const escolhida = Array.isArray(cru) ? cru[0] : cru;
-  if (escolhida && !lista.some((o) => String(o.valor) === String(escolhida))) {
+  /* A ESCOLHA QUE JÁ NÃO EXISTE SAI — MAS DIZ-SE (02/12/2026).
+   *
+   * Ela continua a sair do `RESPOSTAS`: um valor que não está na lista autorizada não pode voltar
+   * a ser gravado (é a regra de 27/10, e ela está certa). O que muda é o SILÊNCIO: a tela apagava
+   * a turma e mostrava «— escolher —» sobre um plano que declara uma sala, e quem estava a ajustar
+   * lia aquilo como «o dado desapareceu». Agora a frase nomeia a sala que saiu do cadastro. */
+  const saiuDoCadastro = (escolhida && !lista.some((o) => String(o.valor) === String(escolhida)))
+    ? String(escolhida) : '';
+  if (saiuDoCadastro) {
     RESPOSTAS.delete(no.id);
     SUGERIDAS.delete(no.id);
+    TURMA_FORA_DO_CADASTRO = saiuDoCadastro;
   }
   const escolhidaAgora = RESPOSTAS.get(no.id);
   const usadas = turmasJaUsadas();
   if (!lista.length) {
+    /* SEM SALA NENHUMA PARA ESCOLHER, A QUE SUMIU É A EXPLICAÇÃO (02/12/2026). Sem esta linha, a
+     * tela dizia «a direção ainda não atribuiu turma» sobre um plano que declara «Piano» — e
+     * mandava pedir à direção uma coisa que já existe, com outro nome. */
     return '<select id="ctx-turma" aria-label="turma observada" disabled>'
       + '<option value="">— nenhuma turma —</option></select>'
-      + '<p class="aviso">' + escapar(avisoDaTurma()) + '</p>';
+      + '<p class="aviso">' + (saiuDoCadastro
+        ? 'A sala «' + escapar(saiuDoCadastro) + '», que este plano declara, já não existe no '
+          + 'cadastro desta escola — e nenhuma outra está atribuída a este professor.'
+        : escapar(avisoDaTurma())) + '</p>';
   }
   const escolhidaFinal = Array.isArray(escolhidaAgora) ? escolhidaAgora[0] : escolhidaAgora;
   const opcoes = ['<option value="">— escolher —</option>'];
+  /* A SALA QUE SUMIU APARECE NO CAMPO, E NÃO SÓ NA NOTA (02/12/2026). O valor dela NÃO volta ao
+   * `RESPOSTAS` (a regra de 27/10 está certa: uma escolha fora da lista não se grava, e o fecho
+   * continua fechado até ela escolher outra). O que muda é o que a pessoa LÊ: um select que diz
+   * «— escolher —» sobre um plano que declara «Piano» diz que o campo está por preencher, e não é
+   * isso — o dado está lá, a sala é que deixou de existir. Desabilitada, ela nomeia o facto e não
+   * se pode escolher por engano. */
+  if (saiuDoCadastro) {
+    opcoes.push('<option value="' + escapar(saiuDoCadastro) + '" disabled>'
+      + escapar(saiuDoCadastro) + ' — já não existe nesta escola</option>');
+  }
   for (const o of lista) {
     const usada = usadas.get(String(o.valor));
     const estado = usada ? (ROTULO_ESTADO_PLANO[usada.estado] || usada.estado) : '';
@@ -4680,7 +4737,12 @@ function selectDaTurma(no) {
   // Os ATALHOS dos planos que já existem saíram do cabeçalho (16/10/2026): a estante
   // abaixo JÁ os oferece («editar», «apagar», «derivar»), e repetir o link aqui só poluía.
   // O select basta: o estado vai no próprio rótulo da opção.
-  return '<select id="ctx-turma" aria-label="turma observada">' + opcoes.join('') + '</select>';
+  return '<select id="ctx-turma" aria-label="turma observada">' + opcoes.join('') + '</select>'
+    + (saiuDoCadastro
+      ? '<p class="aviso">A sala «' + escapar(saiuDoCadastro) + '», que este plano declara, já '
+        + 'não existe no cadastro desta escola. Escolha a sala que vale hoje — o plano passa a '
+        + 'observar essa.</p>'
+      : '');
 }
 
 /** A TURMA do PO — a do plano referenciado, da estante DESTE professor (a fonte única). */
@@ -4899,10 +4961,20 @@ async function renderTurmaDoCabecalho() {
         if (sel.value) RESPOSTAS.set(no.id, sel.value);
         else RESPOSTAS.delete(no.id);
         SUGERIDAS.delete(no.id);   // a escolha do professor não é sugestão: não se reescreve
+        /* ESCOLHIDA A SALA QUE VALE HOJE, O AVISO DA QUE SUMIU SAI (02/12/2026). Sem esta linha,
+         * a memória de `TURMA_FORA_DO_CADASTRO` continuava a acusar «Piano» depois de o professor
+         * ter escolhido «Cortina branca» — e os parâmetros de medição, que dependem dela,
+         * continuariam a dizer que não há sala. O campo foi preenchido; a tela tem de o saber. */
+        if (sel.value) TURMA_FORA_DO_CADASTRO = '';
         marcarContextoFaltando();
         atualizarComecar();
         atualizarBarra();
         salvar();
+        /* A ESCOLHA MUDA O QUE O FORMULÁRIO MOSTRA (02/12/2026). O painel dos parâmetros de
+         * medição é o conteúdo do nível da turma: escolhida a sala, ele tem de encher no mesmo
+         * gesto — e o cabeçalho tem de deixar de acusar a sala que já não vale. */
+        renderTurmaDoCabecalho();
+        renderPergunta();
       });
     }
     // A repintura criou controles NOVOS: reaplica a trava, se o formulário está aberto.
@@ -5803,8 +5875,16 @@ function linhasEOpcoesDoNo(no) {
   if (cfg.opcoesDaTurma) {
     const t = turmaDoPlano();
     if (!t) {
-      return { erro: '<p class="aviso">Escolha a turma em ' + citacao('Turmas observadas') +
-        ' — os parâmetros são o conteúdo do nível dela.</p>' };
+      /* A SALA QUE SAIU DO CADASTRO NOMEIA-SE (02/12/2026). Sem isto, o painel mandava escolher a
+       * turma num campo que não tinha nenhuma para escolher — o plano declara «Piano», e a escola
+       * nova não tem «Piano». Dizer qual sala é, é o que transforma um vazio em diagnóstico. */
+      const fora = turmaDeclaradaSemCadastro();
+      return { erro: fora
+        ? '<p class="aviso">A sala «' + escapar(fora) + '», que este plano declara, já não existe '
+          + 'no cadastro desta escola — e os parâmetros de medição vêm do nível dela. Escolha a '
+          + 'sala que vale hoje em ' + citacao('Turmas observadas') + '.</p>'
+        : '<p class="aviso">Escolha a turma em ' + citacao('Turmas observadas') +
+          ' — os parâmetros são o conteúdo do nível dela.</p>' };
     }
     const conteudo = conteudoDaTurma(t.id);
     opcoes = conteudo.termos;

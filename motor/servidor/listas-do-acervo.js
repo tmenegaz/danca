@@ -278,9 +278,18 @@ function acoesDaLinha(chave, registo, estado) {
    *
    * E O BOTÃO, E NÃO UM LINK: apagar não tem página de destino. O gesto acontece na lista — pede
    * a senha, pede confirmação, chama a rota e a linha sai. */
+  /* A SALA QUE SUMIU DIZ-SE NO PRÓPRIO GESTO (02/12/2026). O «Editar» e o «Ajustar» continuam a
+   * ser os gestos certos — são eles que deixam o documento apontar para a sala que vale hoje —,
+   * mas quem clica tem de saber por que a tela do formulário vai abrir com a turma por escolher:
+   * o campo não perdeu o dado, a sala é que já não existe. */
+  const dicaDaSala = (estado && estado.semSala)
+    ? 'a sala «' + (estado.salaDe || registo.turma || '') + '» que este plano declara já não existe '
+      + 'nesta escola — aqui você escolhe a que vale hoje'
+    : '';
   if (chave === 'plano-de-ensino' && estado && estado.estado === 'solta') {
     return [
-      ['Editar', f.porta + consulta(comEdicao(registo)), ''],
+      ['Editar', f.porta + consulta(comEdicao(registo)), '', dicaDaSala
+        || 'corrige o mesmo registo (o carimbo não muda)'],
       { rotulo: 'Apagar', apagar: registo.id, rota: ROTA_DE_APAGAR[chave],
         nome: 'o plano de ensino ' + registo.id,
         dica: 'apaga de vez — e só é possível porque ele não está ligado a nenhum Plano de '
@@ -375,8 +384,8 @@ function acoesDaLinha(chave, registo, estado) {
    * O «Ajustar» continua, e primeiro: é o gesto que se usa no dia a dia. O «Apagar» é o que se
    * usa quando o registo foi criado por engano. */
   if (chave === 'plano-de-observacao') {
-    const acoes = [['Ajustar', f.porta + contexto, 'secundario',
-      'abre o registo para acrescentar um elo — o anterior permanece']];
+    const acoes = [['Ajustar', f.porta + contexto, 'secundario', dicaDaSala
+      || 'abre o registo para acrescentar um elo — o anterior permanece']];
     if (!(estado && estado.derivado)) {
       acoes.push({ rotulo: 'Apagar', apagar: registo.id, rota: ROTA_DE_APAGAR[chave],
         nome: 'o plano de observação ' + registo.id,
@@ -385,8 +394,8 @@ function acoesDaLinha(chave, registo, estado) {
     }
     return acoes;
   }
-  return [['Ajustar', f.porta + contexto, 'secundario',
-    'abre o registo para acrescentar um elo — o anterior permanece']];
+  return [['Ajustar', f.porta + contexto, 'secundario', dicaDaSala
+    || 'abre o registo para acrescentar um elo — o anterior permanece']];
 }
 
 
@@ -1667,7 +1676,17 @@ async function estadosDosPos(armazenamento, resumos) {
   return estados;
 }
 
-function linhasDe(familia, registos, estados, turmasDaAluna, turmaDoPlano, derivados, filiacao, memoriaDaAluna, direcao) {  const { gerados, historico, revalidar } = derivados || {};
+function linhasDe(familia, registos, estados, turmasDaAluna, turmaDoPlano, derivados, filiacao, memoriaDaAluna, direcao) {
+  const { gerados, historico, revalidar, nomesNoCadastro } = derivados || {};
+  /* A SALA QUE O CADASTRO JÁ NÃO TEM (02/12/2026) — a mesma regra do núcleo, aplicada à linha.
+   * `nomesNoCadastro` VAZIO é «não se sabe» (uma bancada sem KV), e não «a escola não tem sala»:
+   * a mesma cautela do `revalidacaoPendente`, e pela mesma razão — a ausência de leitura não é
+   * prova de que a sala sumiu. */
+  const salaSumiu = (nome) => {
+    const alvo = String(nome || '').trim();
+    if (!nomesNoCadastro || !nomesNoCadastro.size || !alvo) return false;
+    return !nomesNoCadastro.has(alvo);
+  };
   /* AS VERSÕES QUE A LINHA GUARDOU (03/11/2026). A estante mostra o documento vigente; o que ele
    * substituiu continua no acervo, com a cadeia inteira. Dizer quantas são é o mínimo: uma linha
    * que aparece sozinha onde havia três, sem uma palavra, faz concluir que o sistema apagou o
@@ -1845,6 +1864,17 @@ function linhasDe(familia, registos, estados, turmasDaAluna, turmaDoPlano, deriv
     const perdeu = familia === 'plano-de-ensino'
       ? (estado.semTurma ? { turma: turmaDeclarada, dono: estado.turmaDe || '' } : null)
       : porta.perdeuATurma({ turma: turmaDeclarada, professor: r.professor }, direcao);
+    /* O DOCUMENTO CUJA SALA NÃO EXISTE NESTA ESCOLA (02/12/2026) — o plano restaurado pelo retrato
+     * de uma escola recriada. Ele declara «Piano» e a escola nova tem «Cortina branca»; a sala não
+     * volta com os documentos, porque o cadastro das salas vive no KV.
+     *
+     * NÃO SE ESCONDE O NOME. O que a linha diz é o que o documento declara, com a situação ao lado
+     * — apagar a turma diria que o documento não declara nenhuma, e é falso. A palavra é «sem
+     * sala», e a caixa diz qual era e que ela já não existe. */
+    const semSala = familia === 'plano-de-ensino'
+      ? Boolean(estado.semSala)
+      : salaSumiu(turmaDeclarada);
+    const salaSumida = semSala ? String(estado.salaDe || turmaDeclarada || '').trim() : '';
     const turma = perdeu ? '' : turmaDeclarada;
     /* O ELO QUE TROCOU DE MÃOS (12/11/2026). Ele existe, e a linha diz o que ele é: um documento
      * que foi gravado com o nome de um professor sobre o texto de outro. Não é um selo de estado
@@ -1897,9 +1927,14 @@ function linhasDe(familia, registos, estados, turmasDaAluna, turmaDoPlano, deriv
        * ou um elo legítimo de um documento que depois perdeu a turma. Nos dois casos o facto que
        * o professor precisa de ler primeiro é este: o documento já não tem turma. E foi ela que o
        * disse, na letra: «se não tem turma, você vai mudar a etiqueta e fazer valer o fato». */
+      /* `SEM SALA` ENTRA ANTES DO `REVER` E DEPOIS DO `SEM TURMA` (02/12/2026). A ordem é a da
+       * gravidade do facto: perder a turma é o documento deixar de ser de alguém; perder a sala é
+       * o documento deixar de ter onde acontecer. Os dois são situações do documento, e não
+       * estados da cadeia — por isso vêm antes de «ligada» e de «derivada». */
       selo: perdeu ? 'sem turma'
-        : precisaRever ? 'rever' : (estado.estado || (gerado ? 'gerado' : '')),
-      seloClasse: perdeu ? 'legado'
+        : semSala ? 'sem sala'
+          : precisaRever ? 'rever' : (estado.estado || (gerado ? 'gerado' : '')),
+      seloClasse: perdeu || semSala ? 'legado'
         : precisaRever ? 'discreto'
           : estado.estado === 'vinculada' ? 'vinculada'
             : estado.estado === 'legado' ? 'discreto'
@@ -1918,23 +1953,29 @@ function linhasDe(familia, registos, estados, turmasDaAluna, turmaDoPlano, deriv
       contexto: familia === 'plano-de-ensino'
         ? String(r.objetivo || '').slice(0, 120)
         : (r.plano && r.plano.length ? 'observa o plano de ensino de ' + r.plano.join(', ') : ''),
-      acoes: acoesDaLinha(familia, r, estado),
+      acoes: acoesDaLinha(familia, r, Object.assign({}, estado || {}, { semSala, salaDe: salaSumida })),
       caixas: [
-        { rotulo: 'Turma', valor: turma || '—',
+        { rotulo: 'Turma', valor: semSala ? salaSumida + ' (já não existe)' : (turma || '—'),
           painel: listaDePares([
-            ['Turma', turma || '—'], ['Ciclo', r.ciclo || '—'],
+            ['Turma', semSala ? salaSumida + ' — já não existe nesta escola' : (turma || '—')],
+            ['Ciclo', r.ciclo || '—'],
             ...(familia === 'plano-de-observacao'
               ? [['Sujeitos', (r.sujeitos || []).join(', ') || 'a turma inteira']] : []),
             ...(perdeu ? [['Quem dirige hoje', nomeDoProfessor({ professor: perdeu.dono }) || '—']] : []),
             ...(gerado ? [['Ciclo gerado', String(gerado.ciclo || r.ciclo || '—')
               + (gerado.documentos && gerado.documentos.length
                 ? ' · ' + gerado.documentos.map((d) => (d && d.nome) || d).join(', ') : '')]] : [])],
-            perdeu
-              ? 'Este documento declara a turma «' + turmaDeclarada + '», e ela é hoje dirigida por '
-                + 'outro professor. A autoria não se reescreve: o documento continua a ser de '
-                + 'quem o escreveu, e fica sem turma. Para o reaproveitar, o autor faz o vínculo à '
-                + 'mão, noutra turma.'
-              : '') },
+            semSala
+              ? 'Este documento declara a sala «' + salaSumida + '», e o cadastro desta escola já '
+                + 'não a tem — se a escola foi recriada, os documentos voltaram pelo retrato e o '
+                + 'cadastro das salas não. Aponte o documento à sala que vale hoje, ou apague-o se '
+                + 'o conteúdo não serve a esta escola.'
+              : perdeu
+                ? 'Este documento declara a turma «' + turmaDeclarada + '», e ela é hoje dirigida por '
+                  + 'outro professor. A autoria não se reescreve: o documento continua a ser de '
+                  + 'quem o escreveu, e fica sem turma. Para o reaproveitar, o autor faz o vínculo à '
+                  + 'mão, noutra turma.'
+                : '') },
         { rotulo: 'Quem fez', valor: quem || '—',
           painel: listaDePares([['Professor', quem || '—']],
             perdeu
@@ -1968,7 +2009,7 @@ function listaDePares(pares, nota) {
  * o HTML pronto a servir, com a barra já desenhada — a mesma barra de todas as páginas, porque
  * quem a desenha é o mesmo módulo.
  */
-async function pagina(caminho, { env, menu, escola, curadorias, linhasDeBase, linhasRascunho }) {
+async function pagina(caminho, { env, menu, escola, curadorias, linhasDeBase, linhasRascunho, salas }) {
   const chave = Object.keys(FAMILIAS).find((k) => caminho === '/area-do-professor/' + k + '/'
     || caminho === '/area-do-professor/' + k);
   if (!chave) return null;
@@ -1999,6 +2040,11 @@ async function pagina(caminho, { env, menu, escola, curadorias, linhasDeBase, li
    * chegaram em paralelo. São parâmetros locais: reatribuí-los não toca em quem chamou. */
   curadorias = curadoriasV;
   linhasDeBase = linhasV;
+  /* AS SALAS PODEM CHEGAR COMO PROMESSA (a ponte passa-as assim, para as leituras correrem em
+   * paralelo — 02/12/2026). `opcoes.salas` é lido por `Array.isArray` em `estadosDosPlanos`, e
+   * uma promessa não é um array: sem este `await` a lista diria que não há sala nenhuma, e a
+   * regra do «sem sala» nunca se cumpria no ecrã. */
+  salas = await Promise.resolve(salas);
   /* O ESTADO é derivado, e vem de quem o deriva — não é recalculado aqui. Duas derivações da
    * mesma regra divergiriam, e a que ficasse para trás seria a do ecrã. */
   /* O PO PASSOU A TER ESTADO (04/11/2026). Ele era `{}` aqui — e por isso a linha não sabia se o
@@ -2011,7 +2057,8 @@ async function pagina(caminho, { env, menu, escola, curadorias, linhasDeBase, li
    * (`curadorias` e `linhasDeBase`) — não há aqui leitura nova, só a que a página já fazia. */
   const estados = chave === 'anamnese'
     ? await porta.estadosDasAnamneses(armazenamento, { linhas: linhasDeBase, curadorias })
-    : chave === 'plano-de-ensino' ? await porta.estadosDosPlanos(armazenamento, { curadorias })
+    : chave === 'plano-de-ensino'
+      ? await porta.estadosDosPlanos(armazenamento, { curadorias, salas })
       : chave === 'plano-de-observacao'
         ? await estadosDosPos(armazenamento, resumos) : {};
   /* QUEM DIRIGE CADA TURMA HOJE (12/11/2026) — a única leitura nova desta página, e é das
@@ -2074,7 +2121,12 @@ async function pagina(caminho, { env, menu, escola, curadorias, linhasDeBase, li
           : lerDoKv('linhas-de-base'),
         curadorias !== undefined ? Promise.resolve(curadorias) : lerDoKv('curadorias'),
       ]);
-      const r = await porta.revalidacaoPendente(armazenamento, null, linhasDaEscola, curadoriasDaEscola);
+      /* AS SALAS ENTRAM NA CASCATA (02/12/2026) — sem elas, a lista não conseguia dizer que o
+       * plano declara uma sala que o cadastro já não tem, e diria o motivo do retrato físico
+       * sobre um documento que não tem sala a que revalidar. */
+      const salasDaEscola = salas !== undefined ? await Promise.resolve(salas) : await lerDoKv('turmas');
+      const r = await porta.revalidacaoPendente(armazenamento, null, linhasDaEscola,
+        curadoriasDaEscola, Array.isArray(salasDaEscola) ? salasDaEscola : []);
       revalidar = r && r.pendentes ? r.pendentes : null;
     } catch (erro) {
       /* Sem o sinal, a lista fica como estava — e não se inventa um estado. Um selo «precisa de
@@ -2165,8 +2217,12 @@ async function pagina(caminho, { env, menu, escola, curadorias, linhasDeBase, li
         .filter(([id]) => id)),
     }
     : null;
+  /* AS SALAS DO CADASTRO VÃO À LINHA (02/12/2026) — é com elas que a linha sabe se a turma que o
+   * documento declara ainda existe. Vazio é «não se sabe», e a linha não afirma nada. */
+  const nomesNoCadastro = new Set((Array.isArray(salas) ? salas : [])
+    .map((t) => String((t && t.nome) || '').trim()).filter(Boolean));
   const linhas = linhasDe(chave, registos, estados, turmasDasAlunas(curadorias, linhasDeBase),
-    turmaDoPlano, { gerados, historico, revalidar }, filiacao, memoriaDaAluna, direcao);
+    turmaDoPlano, { gerados, historico, revalidar, nomesNoCadastro }, filiacao, memoriaDaAluna, direcao);
   const titulo = familia.titulo;
   const pedido = caminho.endsWith('/') ? caminho : caminho + '/';
 

@@ -611,7 +611,12 @@ function criarRotas({ armazenamento, conteudo, esquema, conteudoPO, conteudoPlan
        * mandado ao segundo passo sem nunca lhe ter sido dito que o primeiro estava por fazer. */
       const curadoriasDaEscola = typeof lerCuradorias === 'function' && escolaDaRevalidacao
         ? await lerCuradorias(escolaDaRevalidacao) : [];
-      const r = await porta.revalidacaoPendente(armazenamento, null, linhasDaEscola, curadoriasDaEscola);
+      /* AS SALAS TAMBÉM (02/12/2026) — sem elas, esta rota mandaria revalidar o plano cuja sala a
+       * escola recriada não trouxe. A listagem do acervo é quem a consome hoje; a regra é a mesma. */
+      const salasDaRevalidacao = typeof lerTurmas === 'function' && escolaDaRevalidacao
+        ? await lerTurmas(escolaDaRevalidacao) : [];
+      const r = await porta.revalidacaoPendente(armazenamento, null, linhasDaEscola,
+        curadoriasDaEscola, salasDaRevalidacao);
       return {
         ok: true,
         ordem: r.ordem,
@@ -639,7 +644,13 @@ function criarRotas({ armazenamento, conteudo, esquema, conteudoPO, conteudoPlan
        * estado da cadeia. */
       const daEscola = typeof lerCuradorias === 'function' && escolaDoWorker
         ? await lerCuradorias(escolaDoWorker) : [];
-      return { ok: true, estados: await porta.estadosDosPlanos(armazenamento, { curadorias: daEscola }) };
+      /* AS SALAS VÃO JUNTO (02/12/2026) — é com elas que o estado distingue o plano cuja sala o
+       * cadastro já não tem (o documento que o retrato de uma escola recriada trouxe de volta).
+       * A mesma leitura que a listagem faz, para a porta e a lista dizerem o mesmo. */
+      const salasDaEscola = typeof lerTurmas === 'function' && escolaDoWorker
+        ? await lerTurmas(escolaDoWorker) : [];
+      return { ok: true, estados: await porta.estadosDosPlanos(armazenamento,
+        { curadorias: daEscola, salas: salasDaEscola }) };
     } catch (erro) { return falhaDaLista(erro); }
   });
 

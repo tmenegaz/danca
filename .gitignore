@@ -2173,6 +2173,10 @@ experimentos/modelo-formulario/*
 # leitura e a página, com os controlos que impedem a correcção de inventar um preço.
 !experimentos/provar-o-valor-que-nao-se-apaga.js
 
+# A SALA QUE A ESCOLA RECRIADA NÃO TROUXE (02/12/2026). O REGISTRO cita-a pelo nome, e uma
+# prova citada e não versionada é uma afirmação que ninguém pode conferir.
+!experimentos/provar-a-sala-que-ja-nao-existe.js
+
 # ============================================================================
 # A EVIDÊNCIA PORTÁTIL — o TEXTO viaja, as IMAGENS não (01/12/2026)
 # ============================================================================
