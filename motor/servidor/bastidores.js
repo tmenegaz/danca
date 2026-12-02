@@ -9798,12 +9798,9 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     pilula('aparencia', 'clara', 'Clara', 'radio', modo !== 'noturna') +
     pilula('aparencia', 'noturna', 'Noturna', 'radio', modo === 'noturna') +
     '</fieldset>' +
-    // A LINHA DE APOIO é `.sub`, e não `.nota`: a `.nota` só tem desenho DENTRO de um
-    // `<form>` (`form .nota`), e esta secção não é um formulário — o parágrafo saía com o
-    // corpo do texto, 17px, ao lado de controles de 14. Era o segundo defeito da mesma
-    // família: uma peça usada FORA do contexto em que está declarada.
-    '<p class="sub">Vale para a <b>escola inteira</b>: quem abrir esta escola vê o que aqui ' +
-    'se escolher. Não é uma preferência de cada um.</p>' +
+    /* A LINHA DE APOIO SAIU (02/12/2026). Dizia «Vale para a escola inteira: quem abrir esta escola
+     * vê o que aqui se escolher» — uma explicação ao lado de dois botões que já se explicam. A
+     * regra é a mesma que tirou as notas do Associar: campos, rótulos e ações, e mais nada. */
     '</div>' +
     '</section>' +
     /* A ESCOLA, COM O QUE ELA CONTRATOU E COMO ESTÁ A PAGAR (16/11/2026). A secção é uma só e o
@@ -9936,9 +9933,9 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     // dois professores com o mesmo primeiro nome são duas linhas, e o nome não os distingue.
     '<input type="hidden" id="prof-modo" value="">' +
     '<input type="hidden" id="prof-alvo" value="">' +
-    '<p class="sub" id="prof-nota" hidden>Editando um professor que já existe. A pasta dele (o '
-      + 'identificador) não muda — é ela que assina o que ele já escreveu. Está tudo aberto: '
-      + 'corrija o que estiver errado.</p>' +
+    /* A NOTA DA EDIÇÃO SAIU (02/12/2026) — «Apague isso, não tem que ter essas coisas». O
+     * formulário diz o que é: o modo e o alvo vão nos ocultos; quem abre a edição vê os campos
+     * preenchidos, e é isso que a informação precisa de ser. */
     '<label class="campo-rotulo" for="pnome">Nome do professor</label>' +
     '<input id="pnome" name="nome" autocomplete="off" placeholder="ex.: Tiago">' +
     '<label class="campo-rotulo" for="psobrenome">Sobrenome ou apelido</label>' +
@@ -9988,13 +9985,15 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     MODALIDADES.modalidades.map((m) => '<option value="' + esc(m.id) + '">' + esc(m.nome) +
       (m.temConteudo ? '' : ' — sem conteúdo ainda') + '</option>').join('') +
     '</select>' +
-    '<p class="sub" id="pmodalidade-nota" hidden>A habilidade nasce com a escola e não se muda '
-      + 'aqui: para trocar a modalidade ou a tradição que ele ensina, use a aba <b>Habilitações</b>.</p>' +
     '<div id="prof-senha">' +
     '<label class="campo-rotulo" for="psenha">Senha do professor</label>' +
+    /* A SENHA É UMA MÁSCARA, E NÃO UMA FRASE (02/12/2026) — «tira esse texto daí e você vai
+     * colocar a máscara da senha com asteriscos, indicando que ali tem uma senha. E aí, se a pessoa
+     * quiser mexer, ela simplesmente mexe. Se ela não quiser mexer, vai ficar como já está.» O
+     * campo nasce vazio (vazio = manter a que ele usa, do lado do servidor) e, na edição, mostra
+     * o `placeholder` com asteriscos: diz que há uma senha, e não obriga a nada. */
     '<input id="psenha" name="senha" type="password" autocomplete="new-password">' +
     '</div>' +
-    '<p class="sub" id="prof-senha-nota" hidden>Deixe a senha em branco para manter a que ele já usa.</p>' +
     '<div class="res" data-res="professores"></div>' +
     /* «AVANÇAR», E NÃO «CADASTRAR PROFESSOR» (19/11/2026) — o cadastro deixou de ser um ato só.
      *
@@ -10041,8 +10040,10 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '<form id="form-rubrica-prof">' +
     '<input type="hidden" id="rubr-prof-alvo" value="">' +
     '<p class="turma-em-foco" id="rubr-prof-nome" hidden></p>' +
-    '<label class="campo-rotulo">Tradição que ele ensina (das habilitações dele)</label>' +
-    '<p class="sub" id="rubr-tradicao">—</p>' +
+    /* A TRADIÇÃO QUE ELE ENSINA SAIU DO FORMULÁRIO (02/12/2026) — «não tem que ter explicação,
+     * tutorial, introdução». Era uma linha de leitura dentro do passo que compõe a régua; o que o
+     * passo pergunta é o NOME da régua e os NÍVEIS. A tradição vive nas habilitações do professor
+     * e lê-se na aba delas. */
     '<label class="campo-rotulo" for="rubr-nome">Nome da régua</label>' +
     '<input id="rubr-nome" autocomplete="off" placeholder="ex.: Padrão">' +
     '<label class="campo-rotulo">Níveis, do melhor ao pior</label>' +
@@ -10074,7 +10075,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '<form id="form-habilitacao">' +
     '<label class="campo-rotulo" for="hab-professor">Professor</label>' +
     '<select id="hab-professor">' + opcoesDeHabilitacao.join('') + '</select>' +
-    '<label class="campo-rotulo">Modalidades que este professor declara ensinar</label>' +
+    '<label class="campo-rotulo">Modalidades que ele ensina</label>' +
     '<div class="escolhas" id="hab-modalidades">' +
     MODALIDADES.modalidades.map((m) =>
       '<label class="escolha"><input type="checkbox" name="hab-modalidade" value="' + esc(m.id) + '">' +
@@ -10118,11 +10119,9 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
             '</div>' +
             '<label class="escolha"><input type="checkbox" name="hab-sem-tradicao" data-modalidade="' +
             esc(m.id) + '"><span>Não ensina nenhuma tradição em ' + esc(m.nome) + ' (generalista)</span></label>'
-          : '<p class="sub">Ainda não há tradições cadastradas para ' + esc(m.nome) +
-            '. Não se inventam aqui: o bloco aparece quando o catálogo dessa modalidade existir.</p>') +
+          : '<p class="sub">Ainda não há tradições cadastradas para ' + esc(m.nome) + '.</p>') +
         '</div>';
     }).join('') +
-    '<p class="sub" id="hab-nota">Escolha o professor para ver o que ele já declara.</p>' +
     '<div class="res" data-res="habilitacao"></div>' +
     '<span class="par-botoes">' +
     /* O «CANCELAR» QUE FALTAVA (20/11/2026) — «Faltou incluir aqui nas habilitações dos professores,
@@ -10235,8 +10234,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '<div id="aluna-cpf-campo">' +
     '<label class="campo-rotulo" for="acpf">CPF da aluna</label>' +
     '<input id="acpf" inputmode="tel" autocomplete="off" placeholder="000.000.000-00">' +
-    '<p class="nota">É o que distingue duas pessoas com o mesmo apelido, e o que permite reconhecer ' +
-    'a aluna se ela voltar à escola. Fica só no cadastro da escola — não vai para documento nenhum.</p>' +
     '</div>' +
     // A FILEIRA DO BOTÃO É A DO PROFESSOR (26/10/2026). O `.acao` sozinho depois do `.res`
     // encostava no campo: a folha só dá vão ao botão que vem LOGO depois de um controle
@@ -10282,14 +10279,12 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '<div id="aluna-motivo-campo" hidden>' +
     '<label class="campo-rotulo" for="amotivo">Motivo do ajuste (opcional)</label>' +
     '<input id="amotivo" autocomplete="off" placeholder="ex.: a aluna pediu para mudar de modalidade">' +
-    '<p class="nota">O motivo fica no elo novo e aparece na etiqueta do ajuste, na listagem.</p>' +
     '</div>' +
-    /* O QUE ACONTECE AO GRAVAR, dito ANTES. Ela pediu o e-mail; quem grava tem de saber que ele
-     * sai, e que a anamnese fica PEDIDA até o professor a fazer — senão o silêncio do professor
-     * lê-se como falha do cadastro. */
-    '<p class="nota" id="aluna-anamnese-nota">Ao cadastrar, o professor escolhido recebe um e-mail '
-    + 'com o apelido da aluna e a modalidade. A anamnese fica <strong>pedida</strong> até ele a '
-    + 'fazer — no tempo dele, sem prazo.</p>' +
+    /* A NOTA «O QUE ACONTECE AO GRAVAR» SAIU (02/12/2026). Eram três parágrafos — um por acto — a
+     * explicar o e-mail e o estado da anamnese ANTES de o gesto acontecer. É introdução, e a regra
+     * da identidade não a deixa entrar num formulário. O que ela dizia continua a ser dito DEPOIS,
+     * no recado do gesto (o e-mail que saiu, o que não saiu, a anamnese que ficou pedida) — que é
+     * onde a informação pertence: o resultado de um acto, e não a sua apresentação. */
     '<span class="par-botoes">' +
     '<button type="button" class="acao secundario" id="aluna-voltar">← Voltar</button>' +
     /* O BOTÃO NASCE DESABILITADO (18/11/2026) — «o botão cadastrar não pode estar disponível se eu
@@ -11407,13 +11402,10 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * sala —, porque o `enquadramento.js` e as turmas sem habilitação vivem deles. */
     '<label class="campo-rotulo" for="cuturma">Sala</label>' +
     '<select id="cuturma">' + opcoesTurmaCuradoria + '</select>' +
-    /* O QUE A SALA TRAZ, EM LEITURA (18/11/2026).
-     *
-     * É a resposta à pergunta que a pessoa faz ao escolher a sala: «e quem dá isto?». Não são
-     * campos — são três factos que o servidor manda e que o script repinta quando a sala muda.
-     * Sem eles, a sala seria uma escolha às cegas: a lista mostra o nome, e o nome de uma sala
-     * não diz a modalidade nem o professor. */
-    '<p class="sub" id="cu-da-sala">—</p>' +
+    /* A LEITURA DO QUE A SALA TRAZ SAIU DO FORMULÁRIO (02/12/2026) — «é só o label, formulário e
+     * as ações que tem que existir». O professor e a modalidade da sala continuam a existir no
+     * registo e no cartão da listagem; o que sai é a linha de prosa dentro do formulário da Turma.
+     * A tradição continua a ser LIDA (é ela que ordena os graus), só não se escreve aqui. */
     /* A FAIXA HORÁRIA DESTA TURMA (25/11/2026) — a segunda metade do «+» da aba Salas.
      *
      * «Eu preciso poder listar isso lá em turma, quando eu monto a turma, para saber em qual espaço
@@ -11426,7 +11418,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '<div id="cu-faixa-bloco" hidden>' +
     '<label class="campo-rotulo" for="cufaixa">Faixa horária desta Turma</label>' +
     '<select id="cufaixa"></select>' +
-    '<p class="sub" id="cu-faixa-nota"></p>' +
     '</div>' +
     /* O NÍVEL É AQUI, E NÃO NA TURMA (03/11/2026).
      *
@@ -13623,10 +13614,11 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  });' +
     '  var senha = document.getElementById("prof-senha");' +
     '  if (senha) senha.hidden = false;' +
-    '  var notinha = document.getElementById("prof-senha-nota");' +
-    '  if (notinha) notinha.hidden = false;' +
-    '  var nota = document.getElementById("prof-nota");' +
-    '  if (nota) nota.hidden = false;' +
+    /* A MÁSCARA DIZ QUE HÁ SENHA, e não pede nada (02/12/2026). O campo continua vazio — vazio é
+     * «manter a que ele usa» —, e o `placeholder` com asteriscos diz que ela existe. Quem quiser
+     * trocar, escreve; quem não quiser, não toca. */
+    '  var campoSenha = document.getElementById("psenha");' +
+    '  if (campoSenha) campoSenha.placeholder = "********";' +
     '  var b = document.getElementById("prof-enviar");' +
     /* O BOTÃO DO PASSO 1 DIZ «AVANÇAR», TAMBÉM EM EDIÇÃO (19/11/2026). Ele dizia «Gravar as
      * mudanças», e com isso prometia o fim do trabalho quando ainda falta o passo 2 (a régua do
@@ -13668,10 +13660,8 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  if (sel) sel.value = "";' +
     '  var senha = document.getElementById("prof-senha");' +
     '  if (senha) senha.hidden = false;' +
-    '  var notinha = document.getElementById("prof-senha-nota");' +
-    '  if (notinha) notinha.hidden = true;' +
-    '  var nota = document.getElementById("prof-nota");' +
-    '  if (nota) nota.hidden = true;' +
+    '  var campoSenha = document.getElementById("psenha");' +
+    '  if (campoSenha) campoSenha.placeholder = "";' +
     '  var b = document.getElementById("prof-enviar");' +
     '  if (b) b.textContent = "Avançar";' +
     /* CANCELAR DESFAZ OS DOIS PASSOS (19/11/2026). A régua aberta é trabalho a meio tanto como a
@@ -13694,8 +13684,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  if (typeof pintarEditorDaRubrica === "function") pintarEditorDaRubrica([]);' +
     '  var notaRegua = document.getElementById("rubr-prof-nome");' +
     '  if (notaRegua) { notaRegua.hidden = true; notaRegua.textContent = ""; }' +
-    '  var tradRegua = document.getElementById("rubr-tradicao");' +
-    '  if (tradRegua) tradRegua.textContent = "—";' +
     /* O PASSO 1, E NÃO O 2 (19/11/2026). Faltava: enquanto o painel à vista fosse o da RÉGUA, um
      * formulário fechado reabria no passo 2 e mostrava a régua de ninguém. Pior: o passo 2 é um dos
      * sinais de «há um professor a meio», e enquanto ele ficasse à vista as abas das Habilitações e
@@ -13824,23 +13812,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  var editando = derivando && String((document.getElementById("aluna-modo") || {}).value || "") === "editar";' +
     '  var blocoMotivo = document.getElementById("aluna-motivo-campo");' +
     '  if (blocoMotivo) blocoMotivo.hidden = !(alvo === 2 && derivando);' +
-    /* A NOTA DIZ O QUE VAI ACONTECER, e é diferente nos três casos: no cadastro, a aluna nasce; na
-     * derivação, a aluna já existe e o que nasce é um vínculo novo; na correcção, o vínculo é o
-     * mesmo e o que muda é o que ele declara. Deixar a nota do cadastro à vista enquanto se deriva
-     * diria «ao cadastrar» a quem não está a cadastrar ninguém. */
-    '  var nota = document.getElementById("aluna-anamnese-nota");' +
-    '  if (nota) {' +
-    '    nota.innerHTML = editando' +
-    '      ? "Ao gravar, o professor escolhido recebe um e-mail com o apelido da aluna e a modalidade. " +' +
-    '        "A correção não cria elo novo: o vínculo é o mesmo, corrigido. É o acto certo enquanto a " +' +
-    '        "aluna estiver livre; se ela já estiver numa turma com plano de ensino, deriva-se."' +
-    '      : (derivando' +
-    '        ? "Ao gravar, o professor escolhido recebe um e-mail com o apelido da aluna e a modalidade. " +' +
-    '          "A anamnese nova fica <strong>pedida</strong> até ele a fazer. Se a modalidade for a mesma, " +' +
-    '          "a anamnese anterior fica no histórico; se for outra, as duas ficam."' +
-    '        : "Ao cadastrar, o professor escolhido recebe um e-mail com o apelido da aluna e a modalidade. " +' +
-    '          "A anamnese fica <strong>pedida</strong> até ele a fazer — no tempo dele, sem prazo.");' +
-    '  }' +
     '}' +
     /* A MODALIDADE MANDA NA LISTA DE PROFESSORES — «a modalidade vai listar somente os professores
      * daquela modalidade». É a MESMA leitura que o passo 2 da Sala usa (`professoresDaModalidade`):
@@ -14156,20 +14127,14 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      */
     'function pintarHabilitacoes(d){' +
     '  var caixa = document.getElementById("hab-modalidades");' +
-    '  var nota = document.getElementById("hab-nota");' +
-    '  if (!caixa || !nota) return;' +
+    '  if (!caixa) return;' +
     '  var marcadas = (d && d.modalidades) || [];' +
+    /* AS CAIXAS MARCADAS SÃO A RESPOSTA (02/12/2026) — «se já está marcada a modalidade, pra que
+     * dizer isso?». A frase «Declara ensinar: N modalidade(s)» saiu: o formulário mostra o estado
+     * pelas caixas, e um número ao lado repetia o que se vê. */
     '  Array.prototype.slice.call(caixa.querySelectorAll("input")).forEach(function(x){' +
     '    x.checked = marcadas.indexOf(x.value) !== -1;' +
     '  });' +
-    '  if (!d || !d.existe) {' +
-    '    nota.textContent = "Este professor ainda não tem perfil: nada declarado até agora. " +' +
-    '      "O que se marcar aqui passa a valer a partir de agora.";' +
-    '  } else {' +
-    '    nota.textContent = marcadas.length' +
-    '      ? "Declara ensinar: " + marcadas.length + " modalidade(s)." :' +
-    '      "Declara NÃO ensinar modalidade nenhuma — é uma declaração, não um vazio.";' +
-    '  }' +
     /* OS BLOCOS DE TRADIÇÃO APARECEM SÓ PARA AS MODALIDADES MARCADAS (18/11/2026). Um bloco por
      * modalidade que ele declara; as caixas marcadas são o que o perfil guarda. */
     '  pintarTradicoesDaHabilitacao(d);' +
@@ -14328,10 +14293,10 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  pintarGravarDasHabilitacoes();' +
     '}' +
     'function dizerQueNaoSeLeuAsHabilitacoes(){' +
-    '  var nota = document.getElementById("hab-nota");' +
-    '  if (nota) nota.textContent = "Não foi possível ler o que este professor declara agora — e é ' +
-    'por isso que o Gravar está apagado: gravar por cima de um estado que não se leu apagaria o que ' +
-    'lá está. Volte a abrir a aba para tentar de novo.";' +
+    /* A FRASE QUE BLOQUEIA FICA, e agora no recado do formulário (02/12/2026): ela não é texto de
+     * apoio — é a razão de o «Gravar» estar apagado. */
+    '  recado("erro", "Não foi possível ler o que este professor declara agora — é por isso que o ' +
+    'Gravar está apagado. Volte a abrir a aba para tentar de novo.");' +
     '  habBase = null;' +
     '  pintarGravarDasHabilitacoes();' +
     '}' +
@@ -17363,32 +17328,8 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  var el = document.getElementById("rubr-prof-alvo");' +
     '  return el ? String(el.value || "") : "";' +
     '}' +
-    'function pintarTradicaoDaRegua(){' +
-    '  var slug = professorEmFocoNaRegua();' +
-    '  var alvo = document.getElementById("rubr-tradicao");' +
-    '  if (!alvo) return;' +
-    '  if (!slug) { alvo.textContent = "— cadastre ou abra um professor para ver a tradição dele."; return; }' +
-    /* AQUI NÃO HÁ «MODALIDADE DA SALA»: a pergunta é sobre a pessoa, e ela pode ensinar mais de uma.
-     * A função antiga caía na modalidade do passo 1 das Salas; aqui o perfil diz todas, e a frase
-     * lista-as por modalidade — e é isso que a frase dele diz. */
-    '  alvo.textContent = "…";' +
-    '  perfilDoProfessor(slug).then(function(corpo){' +
-    '    var el = document.getElementById("rubr-tradicao");' +
-    '    if (!el || professorEmFocoNaRegua() !== slug) return;' +
-    '    if (!corpo) { el.textContent = "Não foi possível ler as habilitações deste professor agora."; return; }' +
-    '    var mapa = corpo.tradicoes || {};' +
-    '    var mods = Array.isArray(corpo.modalidades) ? corpo.modalidades : [];' +
-    '    var partes = [];' +
-    '    for (var i = 0; i < mods.length; i++) {' +
-    '      var lista = Object.prototype.hasOwnProperty.call(mapa, mods[i]) ? mapa[mods[i]] : null;' +
-    '      if (lista === null) continue;' +
-    '      var rotulo = nomeDaModalidadeDoCatalogo(mods[i]);' +
-    '      partes.push(rotulo + " · " + (lista.length ? lista.join(" / ") : "(sem tradição)"));' +
-    '    }' +
-    '    el.textContent = partes.length ? partes.join(" · ")' +
-    '      : "Este professor ainda não declarou tradição — declara-se na aba Habilitações.";' +
-    '  });' +
-    '}' +
+    /* `pintarTradicaoDaRegua` SAIU A 02/12/2026, com a linha que pintava: a tradição é leitura das
+     * habilitações, e o formulário da régua pergunta o nome e os níveis. */
     /* A RÉGUA DELE, PREENCHIDA — do mapa que a página já tem. Sem régua, o editor nasce vazio (o
      * editor nasce vazio por decisão de 18/10/2026) e o nome também — é o estado de quem ainda não
      * compôs nada, e não uma falta a inventar. */
@@ -17412,7 +17353,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  }' +
     '  if (nomeEl) nomeEl.value = (p && p.rubrica) ? String(p.rubrica.nome || "") : "";' +
     '  pintarEditorDaRubrica((p && p.rubrica && p.rubrica.niveis) ? p.rubrica.niveis : []);' +
-    '  pintarTradicaoDaRegua();' +
     '  pintarCancelarDoProfessor();' +
     '}' +
     /* O «CANCELAR» DO PROFESSOR APARECE QUANDO HÁ O QUE CANCELAR (19/11/2026).
@@ -17441,7 +17381,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * no CADASTRO NOVO o campo fica vivo: é ali que a habilidade nasce, e é a única porta que a
      * cria (a aba Habilitações só a lê e muda a tradição — sem modalidade, não há caixas). */
     '  var hab = document.getElementById("pmodalidade");' +
-    '  var notaHab = document.getElementById("pmodalidade-nota");' +
     '  if (hab) {' +
     '    var emEdicaoDoCadastro = modoDoProfessor() === "editar";' +
     '    hab.disabled = emEdicaoDoCadastro;' +
@@ -17450,7 +17389,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '    } else {' +
     '      hab.removeAttribute("title");' +
     '    }' +
-    '    if (notaHab) notaHab.hidden = !emEdicaoDoCadastro;' +
     '  }' +
     /* AS OUTRAS DUAS ABAS ACOMPANHAM O PROCESSO (19/11/2026). Este é o funil por onde passam a
      * abertura da edição, o «Cancelar» e a troca de passo — os três sítios onde «há um professor a
@@ -17643,14 +17581,12 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     'function pintarFaixasDaSala(t){' +
     '  var bloco = document.getElementById("cu-faixa-bloco");' +
     '  var sel = document.getElementById("cufaixa");' +
-    '  var nota = document.getElementById("cu-faixa-nota");' +
     '  if (!bloco || !sel) return;' +
     '  var faixas = faixasDaSalaNoCliente(t);' +
     '  var antes = String(sel.value || "");' +
     '  if (faixas.length < 2) {' +
     '    bloco.hidden = true;' +
     '    sel.innerHTML = "";' +
-    '    if (nota) nota.textContent = "";' +
     '    return;' +
     '  }' +
     '  var partes = ["<option value=\u0027\u0027>— escolher a faixa —</option>"];' +
@@ -17663,58 +17599,40 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  for (var j = 0; j < faixas.length; j++) { if (String(faixas[j].id || "") === antes) aindaVale = true; }' +
     '  sel.value = aindaVale ? antes : "";' +
     '  bloco.hidden = false;' +
-    '  if (nota) nota.textContent = "Esta sala tem " + faixas.length + " faixas horárias. A Turma ocupa uma.";' +
     '}' +
+    /* A TRADIÇÃO CONTINUA A SER LIDA — e não escrita (02/12/2026).
+     *
+     * `TRADICAO_DA_SALA` é o que ordena os graus do formulário, e por isso a leitura do perfil
+     * fica. O que saiu foi a frase: «Professor: … · Modalidade: … · tradição: declarou que não
+     * ensina nenhuma» era prosa dentro de um formulário, e a regra da identidade («o formulário
+     * tem campos e rótulos, e mais nada») manda-a para a listagem, onde o dado se procura. */
     'function pintarDaSala(){' +
     '  if (!temTela()) return;' +
-    '  var alvo = document.getElementById("cu-da-sala");' +
     '  var sel = document.getElementById("cuturma");' +
-    '  if (!alvo || !sel) return;' +
+    '  if (!sel) return;' +
     '  var nome = String(sel.value || "");' +
-    '  if (!nome) { alvo.textContent = "— escolha a sala para ver quem a dá e em que tradição."; TRADICAO_DA_SALA = ""; pintarGraus(""); pintarFaixasDaSala(null); return; }' +
+    '  TRADICAO_DA_SALA = "";' +
+    '  pintarGraus("");' +
+    '  if (!nome) { pintarFaixasDaSala(null); return; }' +
     '  var t = null;' +
     '  for (var i = 0; i < TURMAS.length; i++) { if (TURMAS[i] && TURMAS[i].nome === nome) t = TURMAS[i]; }' +
-    '  if (!t) { alvo.textContent = "sala não encontrada nesta escola"; TRADICAO_DA_SALA = ""; pintarGraus(""); pintarFaixasDaSala(null); return; }' +
-    /* AS FAIXAS SÃO PINTADAS ANTES DO RESTO, e não no fim: a nota da faixa é parte da escolha da
-     * sala, e quem abre uma sala de três faixas tem de a ver já, não depois de o perfil chegar. */
+    '  if (!t) { pintarFaixasDaSala(null); return; }' +
     '  pintarFaixasDaSala(t);' +
     '  var mod = String(t.modalidade || "");' +
     '  var prof = String(t.professor || "");' +
-    '  if (!prof && !mod) {' +
-    '    alvo.textContent = "Esta sala ainda não declara modalidade nem professor — complete-a na aba Salas.";' +
-    '    TRADICAO_DA_SALA = ""; pintarGraus("");' +
-    '    return;' +
-    '  }' +
-    '  var pedacos = [];' +
-    '  if (prof) pedacos.push("Professor: " + (NOMES_DE_PROFESSOR[prof] || prof));' +
-    '  if (mod) pedacos.push("Modalidade: " + mod);' +
-    '  alvo.textContent = pedacos.join(" · ") + (prof && mod ? " · tradição: …" : "");' +
-    '  TRADICAO_DA_SALA = "";' +
-    '  pintarGraus("");' +
     '  if (!prof || !mod) return;' +
     '  var modId = idDaModalidadeDoCatalogo(mod);' +
     '  perfilDoProfessor(prof).then(function(corpo){' +
     '    if (!temTela()) return;' +
-    '    var el = document.getElementById("cu-da-sala");' +
     '    var s2 = document.getElementById("cuturma");' +
     // A resposta de uma sala que já não está escolhida não se aplica.
-    '    if (!el || !s2 || String(s2.value || "") !== nome) return;' +
-    '    var texto = pedacos.join(" · ");' +
-    '    var lista = null;' +
-    '    if (corpo && corpo.tradicoes && Object.prototype.hasOwnProperty.call(corpo.tradicoes, modId)) {' +
-    '      lista = Array.isArray(corpo.tradicoes[modId]) ? corpo.tradicoes[modId] : [];' +
-    '    }' +
-    '    if (corpo === null) {' +
-    '      el.textContent = texto + " · tradição: não foi possível ler as habilitações agora";' +
-    '    } else if (lista === null) {' +
-    '      el.textContent = texto + " · tradição: ainda não declarada para " + mod;' +
-    '    } else if (!lista.length) {' +
-    '      el.textContent = texto + " · tradição: declarou que não ensina nenhuma";' +
-    '    } else {' +
-    '      el.textContent = texto + " · tradição: " + lista.join(" · ");' +
-    '      TRADICAO_DA_SALA = String(lista[0]);' +
-    '      pintarGraus("");' +
-    '    }' +
+    '    if (!s2 || String(s2.value || "") !== nome) return;' +
+    '    if (!corpo || !corpo.tradicoes) return;' +
+    '    if (!Object.prototype.hasOwnProperty.call(corpo.tradicoes, modId)) return;' +
+    '    var lista = Array.isArray(corpo.tradicoes[modId]) ? corpo.tradicoes[modId] : [];' +
+    '    if (!lista.length) return;' +
+    '    TRADICAO_DA_SALA = String(lista[0]);' +
+    '    pintarGraus("");' +
     '  });' +
     '}' +
     /* QUEM ESTÁ VINCULADO A CADA FAIXA (25/11/2026, refeito a 02/12/2026).

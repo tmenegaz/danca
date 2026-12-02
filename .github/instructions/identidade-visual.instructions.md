@@ -47,9 +47,16 @@ mesma página. O modelo é o «Cadastrar professor»: `.acao grande` dentro da f
 > Não tem que ter explicação, tutorial, introdução, apresentação, nada disso.»
 
 **Nada de prosa dentro de um formulário.** Saem: o resumo do que está à vista («esta sala tem duas
-faixas horárias, clique em editar…»), o tutorial do gesto, a apresentação do ecrã, a frase do
-presente («hoje esta sala é medida por…») e as leituras que se procuram noutro sítio (a tradição e a
-régua, que vivem no perfil do professor e na listagem).
+faixas horárias, clique em editar…»), o tutorial do gesto, a apresentação do ecrã («editando um
+professor que já existe…»), a frase do presente («hoje esta sala é medida por…»), as leituras que
+se procuram noutro sítio (a tradição e a régua, que vivem no perfil do professor e na listagem), a
+contagem do que já se vê («declara ensinar: 2 modalidade(s)» — as caixas marcadas são a resposta), a
+explicação do que um campo é («é o que distingue duas pessoas com o mesmo apelido…») e o que vai
+acontecer **depois** de gravar.
+
+**A senha mostra-se, não se explica.** Em vez de «deixe a senha em branco para manter a que ele
+usa», o campo nasce vazio — vazio é manter — com `placeholder` de asteriscos: diz que há uma senha
+e não pede nada. O formulário diz o que é **pelo próprio campo**.
 
 Ficam: **os campos**, **os rótulos** e **as ações**. E três coisas que não são texto de apoio:
 

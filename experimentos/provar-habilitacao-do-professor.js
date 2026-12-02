@@ -562,8 +562,11 @@ function oNivel() {
     checar('…e a régua não se compõe nas Salas: não há `rubr-professor` nem `rubr-nome` na secção',
       secSalas.indexOf('id="rubr-professor"') === -1 && secSalas.indexOf('id="rubr-nome"') === -1,
       { rubrProfessor: secSalas.indexOf('id="rubr-professor"'), rubrNome: secSalas.indexOf('id="rubr-nome"') });
-    checar('…e a tradição continua a ser LEITURA, e não um campo: não há `input` nem `select` para ela',
-      posTrad !== -1
+    /* A TRADIÇÃO SAIU DOS FORMULÁRIOS (02/12/2026) — «é só o label, formulário e as ações». A
+     * asserção foi INVERTIDA, e não apagada: o que se continua a medir é que ela não voltou como
+     * campo, e o que se acrescenta é que também já não está como leitura. */
+    checar('…e a tradição saiu do formulário — não é campo nem linha de leitura',
+      posTrad === -1
         && html.indexOf('<input id="rubr-tradicao"') === -1
         && html.indexOf('<select id="rubr-tradicao"') === -1, posTrad);
 
@@ -573,8 +576,10 @@ function oNivel() {
     const posFoco = secProf.indexOf('id="rubr-prof-nome"');
     const posTrad2 = secProf.indexOf('id="rubr-tradicao"');
     const posNome2 = secProf.indexOf('id="rubr-nome"');
-    checar('no passo 2 do professor, a tradição fica entre quem ele é e o nome da régua',
-      posFoco !== -1 && posTrad2 !== -1 && posNome2 !== -1 && posFoco < posTrad2 && posTrad2 < posNome2,
+    /* A ORDEM MEDIDA PASSOU A SER «QUEM ELE É, E DEPOIS O NOME DA RÉGUA» — a tradição saiu do
+     * meio (02/12/2026), e o que fica é o foco e o campo. */
+    checar('no passo 2 do professor, quem ele é vem antes do nome da régua',
+      posFoco !== -1 && posTrad2 === -1 && posNome2 !== -1 && posFoco < posNome2,
       { posFoco, posTrad2, posNome2 });
 
     /* O PASSO 2 DAS SALAS diz de quem é a régua escolhida — é o circuito que fecha. */

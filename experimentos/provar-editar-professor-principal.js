@@ -296,7 +296,11 @@ const ESTADO = `
       nome: v('pnome'),
       sobrenome: v('psobrenome'),
       senhaVisivel: !h('prof-senha'),
-      notaVisivel: !h('prof-nota'),
+      /* A MÁSCARA NO LUGAR DA FRASE (02/12/2026) — «tira esse texto daí e você vai colocar a
+       * máscara da senha com asteriscos, indicando que ali tem uma senha». O que se mede é o
+       * placeholder: ele diz que há uma senha, e não pede nada; o campo continua vazio, e vazio é
+       * «manter a que ele usa». (Sem crases aqui: isto vive dentro de um template literal.) */
+      mascaraDaSenha: (document.getElementById('psenha') || {}).placeholder || '',
       rotuloBotao: b ? b.textContent : null,
       botaoHabilitado: b ? !b.disabled : null,
       cancelarVisivel: c ? !c.hidden : null,
@@ -370,11 +374,11 @@ async function principais() {
     conferir('…preenchido com o nome dividido (primeira palavra = nome)',
       depois.nome === 'Ana' && depois.sobrenome === 'Maria Silva', { nome: depois.nome, sobrenome: depois.sobrenome });
     conferir('…com o foco no primeiro campo', depois.foco === 'pnome', depois.foco);
-    /* A SENHA FICA — «não tem campo desabilitado». Em branco, mantém a que ele usa; o servidor
-     * di-lo, e é isso que a nota explica. */
+    /* A SENHA FICA — «não tem campo desabilitado». Em branco, mantém a que ele usa; quem o diz é
+     * a máscara, e não uma frase. */
     conferir('a senha CONTINUA à vista (e é ela que se pode trocar)',
       depois.senhaVisivel === true, depois.senhaVisivel);
-    conferir('…e a nota explica por quê', depois.notaVisivel === true, depois.notaVisivel);
+    conferir('…e a máscara diz que ele já tem uma', depois.mascaraDaSenha === '********', depois.mascaraDaSenha);
     conferir('o botão do passo 1 continua a dizer «Avançar» — gravar é no passo 2',
       depois.rotuloBotao === 'Avançar', depois.rotuloBotao);
     conferir('o «Cancelar» aparece', depois.cancelarVisivel === true, depois.cancelarVisivel);
@@ -436,7 +440,7 @@ async function principais() {
     conferir('…e esvazia os campos',
       cancelado.nome === '' && cancelado.sobrenome === '', { nome: cancelado.nome, sobrenome: cancelado.sobrenome });
     conferir('…devolve a senha', cancelado.senhaVisivel === true, cancelado.senhaVisivel);
-    conferir('…esconde a nota', cancelado.notaVisivel === false, cancelado.notaVisivel);
+    conferir('…e a máscara sai com a edição', cancelado.mascaraDaSenha === '', cancelado.mascaraDaSenha);
     conferir('…volta o rótulo «Avançar»', cancelado.rotuloBotao === 'Avançar', cancelado.rotuloBotao);
     conferir('…e o «Cancelar» desaparece', cancelado.cancelarVisivel === false, cancelado.cancelarVisivel);
     conferir('cancelar não manda pedido nenhum',

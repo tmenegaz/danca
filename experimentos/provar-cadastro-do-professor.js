@@ -341,12 +341,19 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
     conferir('os seis campos do cadastro continuam abertos', apagados.length === 0, apagados);
     conferir('a habilidade é SOMENTE LEITURA no cadastro — muda-se na aba das Habilitações',
       d.getElementById('pmodalidade').disabled === true, d.getElementById('pmodalidade').disabled);
-    conferir('…e o campo diz onde se muda, ao lado dele',
-      Boolean(d.getElementById('pmodalidade-nota'))
-        && /habilita/i.test(d.getElementById('pmodalidade-nota').textContent),
-      d.getElementById('pmodalidade-nota') && d.getElementById('pmodalidade-nota').textContent.trim());
+    /* «A habilidade nasce com a escola e não se muda aqui: para trocar… use a aba Habilitações» —
+     * a nota saiu a 02/12/2026, pela regra «o formulário tem campos e rótulos, e mais nada». O
+     * `title` do campo desabilitado continua a dizer o mesmo, e é o campo que fala. */
+    conferir('…e a nota que dizia onde se muda já não existe',
+      !d.getElementById('pmodalidade-nota'), null);
+    /* A SENHA MANTÉM-SE, e em branco — vazio é «manter a que ele usa». O que saiu foi a frase
+     * («Deixe a senha em branco para manter a que ele usa»); no lugar dela, a máscara: o
+     * `placeholder` com asteriscos diz que há uma senha sem pedir nada. */
     conferir('a senha está à vista, e em branco (em branco mantém a que ele usa)',
       !d.getElementById('prof-senha').hidden && campo('psenha') === '', null);
+    conferir('…e a máscara diz que ele tem senha, sem a escrever',
+      d.getElementById('psenha').placeholder === '********' && !d.getElementById('prof-senha-nota'),
+      { placeholder: d.getElementById('psenha').placeholder });
     conferir('o modo é «editar» e o alvo é o slug', campo('prof-modo') === 'editar' && campo('prof-alvo') === 'brise-volet',
       { modo: campo('prof-modo'), alvo: campo('prof-alvo') });
     /* O BOTÃO DO PASSO 1 DIZ «Avançar» — TAMBÉM EM EDIÇÃO (19/11/2026). Dizia «Gravar as mudanças»

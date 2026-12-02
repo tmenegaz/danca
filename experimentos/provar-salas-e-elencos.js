@@ -1051,9 +1051,14 @@ const RITMO = {
       pos('cugrau') !== -1 && pos('cunivel') !== -1 && pos('cuelenco') !== -1
         && html.indexOf('id="esc-conteudos"') !== -1, null);
 
-    /* ---- 3. O QUE A SALA TRAZ, EM LEITURA. ---- */
-    conferir('a Turma mostra, em leitura, o que a sala traz (professor, modalidade, tradição)',
-      html.indexOf('id="cu-da-sala"') !== -1, null);
+    /* ---- 3. O QUE A SALA TRAZ JÁ NÃO SE LÊ NO FORMULÁRIO (02/12/2026). ----
+     *
+     * O parágrafo `#cu-da-sala` dizia, ao lado do campo, o professor, a modalidade e a tradição da
+     * sala escolhida. Saiu pela regra da identidade — «o formulário tem campos e rótulos, e mais
+     * nada». A leitura não se perdeu: ela vive na listagem das salas (os três nichos, um bloco por
+     * faixa) e no perfil do professor, que é onde se procura o que uma sala é. */
+    conferir('a Turma já não traz o parágrafo de leitura da sala',
+      html.indexOf('id="cu-da-sala"') === -1, null);
 
     /* ---- 4. A ROTA DERIVA OS TRÊS DA SALA, e não os pede ao formulário. ----
      *
@@ -1133,10 +1138,10 @@ const RITMO = {
       selSala.value = 'Sala da Tradição';
       selSala.dispatchEvent(new winI.Event('change'));
       await esperarI();
-      const leitura = winI.document.getElementById('cu-da-sala');
-      conferir('escolhida a sala, a Turma diz o professor, a modalidade e a tradição dela',
-        leitura && /Leticia/.test(leitura.textContent) && /Balé clássico/.test(leitura.textContent)
-          && /RAD/.test(leitura.textContent), leitura && leitura.textContent);
+      /* A LEITURA SAIU DO FORMULÁRIO (02/12/2026) — o que se mede agora é que ela não voltou por
+       * outra porta, e que o campo da sala continua a fazer o seu trabalho (o grau, abaixo). */
+      conferir('…e não há parágrafo de leitura a acompanhar o campo da sala',
+        !winI.document.getElementById('cu-da-sala'), null);
       /* A RAD NUMERA EM FILA («Grade»), e as outras agrupam em graus: é o que a lista do grau
        * mostra. Com a tradição vinda da sala, o grau deixa de ser genérico. */
       const graus = [...winI.document.querySelectorAll('#cugrau option')].map((o) => o.value).filter(Boolean);

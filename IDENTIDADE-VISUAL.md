@@ -1685,6 +1685,18 @@ o resto. Quem precisa de ler uma frase para saber o que fazer, lê o rótulo —
 | leitura que se procura noutro sítio | «Tradição que ele ensina (das habilitações dele)» + o valor; «Com que régua a faixa é medida» + o valor |
 | a frase do presente | «Hoje: a sala X é medida por …» |
 | apresentação do ecrã, boas-vindas, ajuda | qualquer parágrafo de apoio à frente dos campos |
+| apresentação do registo que se está a editar | «Editando um professor que já existe. A pasta dele (o identificador) não muda — é ela que assina o que ele já escreveu.» |
+| nota a dizer onde o campo se muda | «A habilidade nasce com a escola e não se muda aqui: para trocar a modalidade, use a aba Habilitações.» — o campo desabilitado já o diz no `title` |
+| a contagem do que se vê | «Declara ensinar: 2 modalidade(s)» — as caixas marcadas são a resposta |
+| o que um campo é, explicado | «É o que distingue duas pessoas com o mesmo apelido…» (CPF); «O motivo fica no elo novo e aparece na etiqueta do ajuste» |
+| o alcance de uma escolha | «Vale para a escola inteira: quem abrir esta escola vê o que aqui se escolher.» |
+| o que vai acontecer DEPOIS de gravar, dito antes | «Ao cadastrar, o professor escolhido recebe um e-mail… A anamnese fica pedida até ele a fazer» |
+
+**A senha mostra-se, não se explica.** O campo da senha em edição nascia com a frase «Deixe a senha
+em branco para manter a que ele usa». Saiu, e no lugar dela está a **máscara**: o campo continua
+vazio — vazio é «manter a que ele usa» — e o `placeholder` com asteriscos diz que há uma senha. Quem
+quiser trocar, escreve; quem não quiser, não toca. É o princípio inteiro da regra numa linha: **o
+formulário diz o que é pelo próprio campo**, e não por uma frase ao lado dele.
 
 **O que PODE ficar, e não é exceção à regra — é outra coisa:**
 
@@ -1701,7 +1713,11 @@ só as tira de onde competiam com o que se escolhe.
 
 **Como se mede.** A prova de cada passo confere que os elementos de prosa saíram (`vinc-faixas-nota`,
 `vinc-tradicao`, `vinc-regua`, `vinc-estado`) e que ficaram os campos e os rótulos —
-`experimentos/provar-o-ciclo-das-faixas.js`, secção E.
+`experimentos/provar-o-ciclo-das-faixas.js`, secção E. A segunda vaga (02/12/2026, os formulários do
+professor e da aluna) mede-se por `provar-cadastro-do-professor` (a nota da habilidade e a máscara),
+`provar-editar-professor-principal` (a máscara entra e sai com a edição), `provar-o-gravar-que-so-acende`
+(a frase que bloqueia mudou-se para o recado) e `provar-salas-e-elencos` (a Turma já não traz a
+leitura da sala).
 
 ## O «Gravar» que só acende quando algo muda *(23/11/2026)*
 

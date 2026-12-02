@@ -65704,3 +65704,66 @@ regra é o corolário: o formulário pede o que é escolha; a leitura vai para o
 Dicionário) têm notas de apoio da mesma família, e uma varredura por secção fica por fazer, com prova
 própria em cada uma; uma limpeza às cegas apagaria o que impede o gesto (o «falta …» dos botões
 apagados).
+
+## 02/12/2026 — A mesma regra nos Professores e nas Alunas: os campos, e a máscara da senha
+
+**O pedido, na letra dela.** «Em bastidores, estúdio, professores, tem que fazer a mesma coisa. […]
+Apague isso, não tem que ter essas coisas. […] Deixa a senha em branco para manter a que já usa —
+tira esse texto daí e você vai colocar a máscara da senha com asteriscos, indicando que ali tem uma
+senha. […] Aqui em rubrica tá ok. […] E aí, a mesma coisa em pessoas, alunos: verifica isso e tira
+[…] e verifica os demais.»
+
+É a segunda passagem da regra escrita na entrada anterior — «O formulário tem campos e rótulos, e
+mais nada». A primeira limpou o «Associar»; esta limpa os dois formulários que faltavam, e a varredura
+foi feita por secção, como a entrada anterior pedia.
+
+**O que saiu, e o que ficou no lugar.**
+
+| onde | o que saiu | o que ficou |
+|:--|:--|:--|
+| Professores · cadastro | `#prof-nota` — «Editando um professor que já existe. A pasta dele (o identificador) não muda…» | nada: o modo e o alvo vão nos ocultos, e os campos preenchidos são a informação |
+| Professores · cadastro | `#pmodalidade-nota` — «A habilidade nasce com a escola e não se muda aqui…» | o `title` do campo desabilitado, que já o dizia |
+| Professores · cadastro | `#prof-senha-nota` — «Deixe a senha em branco para manter a que ele usa» | a **máscara**: campo vazio (`placeholder` de asteriscos em edição), porque vazio é manter, e quem quer trocar escreve |
+| Professores · habilitações | `#hab-nota` — «Declara ensinar: N modalidade(s)» / «Declara NÃO ensinar…» | as caixas marcadas, que são a resposta |
+| Professores · habilitações | o rótulo «Modalidades que este professor declara ensinar» | «Modalidades que ele ensina» |
+| Alunas · ficha | «É o que distingue duas pessoas com o mesmo apelido…» (CPF) | o campo e o `placeholder` |
+| Alunas · ficha | «O motivo fica no elo novo e aparece na etiqueta do ajuste, na listagem» | o campo «Motivo do ajuste (opcional)» |
+| Alunas · ficha | `#aluna-anamnese-nota` — «Ao cadastrar, o professor escolhido recebe um e-mail…» | o recado do gesto, que diz o desfecho do correio **depois** de ele acontecer |
+| Aparência | «Vale para a escola inteira: quem abrir esta escola vê o que aqui se escolher» | os dois botões, que já se explicam |
+| Turma | `#cu-da-sala` — o professor, a modalidade e a tradição da sala escolhida | a listagem das salas (os três nichos, um bloco por faixa) e o perfil do professor |
+
+**A frase que bloqueia mudou de casa, e não saiu.** `#hab-nota` também escrevia «Não foi possível ler
+o que este professor declara agora…» quando a leitura do perfil falhava — e essa não é prosa de
+apoio: é a razão de o «Gravar» estar apagado. Passou para o `.res` da aba (`recado("erro", …)`), que
+é o sítio do resultado de um gesto. Um erro que bloqueia continua dito; o que saiu foi o número ao
+lado das caixas.
+
+**A senha em edição.** `#psenha` continua `type="password"`, nasce vazio e o servidor lê o vazio como
+«manter a que ele usa». O que mudou é o sinal: `editarProfessor` põe `placeholder = "********"` e
+`sairDaEdicaoDoProfessor` tira-o. Nada de valor preenchido — um valor ali seria a senha em claro no
+DOM, e o que se quer dizer é só «há uma senha».
+
+**Onde entrou.** `motor/servidor/bastidores.js` (as duas fichas, a aba das habilitações, a Aparência e
+a Turma; saíram também `pintarTradicaoDaRegua`, o `nota` de `pintarFaixasDaSala` e o painel da nota
+da anamnese em `pintarTravasDaAluna`) · `IDENTIDADE-VISUAL.md` (a tabela do que não entra ganhou cinco
+linhas, e um parágrafo sobre a máscara) · `.github/instructions/identidade-visual.instructions.md` · as
+provas `provar-cadastro-do-professor`, `provar-editar-professor-principal`,
+`provar-o-gravar-que-so-acende`, `provar-salas-e-elencos`, `provar-regua-do-professor` e
+`provar-habilitacao-do-professor`.
+
+**Com o quê — os números.** `provar-cadastro-do-professor` **88 asserções, todas verdes** (duas novas:
+a nota da habilidade já não existe, e a máscara diz que há senha sem a escrever) ·
+`provar-o-gravar-que-so-acende` **42, todas verdes** · `provar-regua-do-professor` 44 ·
+`provar-habilitacao-do-professor` verde · `provar-associar-grava` 50 ·
+`provar-historico-do-ajuste` 37/37 · `provar-o-ciclo-das-faixas` 84 ·
+`provar-salas-e-elencos` **7 de 247** — as mesmas sete de dívida que já tinha, e as duas que esta
+mudança abriu (as que mediam `#cu-da-sala`) foram corrigidas para medir a ausência.
+`node tools/check-identidade.js` passa nas 23 checagens.
+
+**Referências.** `IDENTIDADE-VISUAL.md` §«O formulário tem campos e rótulos — e mais nada» (a regra e
+o caso) e §«O que é campo e o que é inscrição»; a entrada anterior desta data, que declarava a
+varredura por secção como trabalho em falta.
+
+**O que ainda não está feito.** A varredura chegou agora aos Professores, às Alunas, à Aparência e à
+Turma. Ficam por varrer a Audição, o Estilo e o Dicionário — cada uma com a sua prova, e sem tocar no
+que impede o gesto: o `<option>` vazio, o «falta …» do botão apagado e o `.res`.

@@ -142,7 +142,17 @@ async function montar({ falharLeitura = false } = {}) {
     get leituras() { return leituras; },
     botao: () => d.getElementById('hab-enviar'),
     ligado: () => d.getElementById('hab-enviar').disabled === false,
-    nota: () => String((d.getElementById('hab-nota') || {}).textContent || ''),
+    /* A FRASE QUE BLOQUEIA VIVE NO RECADO DO FORMULÁRIO (02/12/2026). Havia uma `#hab-nota` a
+     * dizer «Declara ensinar: N modalidades» — o número repetia as caixas que se vêem marcadas, e
+     * a regra da identidade tirou-a. A frase da leitura que falha não se perdeu: ela é a RAZÃO de
+     * o «Gravar» estar apagado, e por isso passou para o `.res` da aba. */
+    /* A frase procura-se em todos os `.res` da secção E no `#res` do topo. `alvoDoRecado()` escolhe
+     * o primeiro `.res` à vista, cai no primeiro da secção quando nenhum está, e no `#res` do topo
+     * quando a secção está escondida — e nesta montagem (jsdom, sem o endereço `#professores`) as
+     * secções nascem todas `hidden`. O que se mede é que a razão chegou a um recado; em que gaveta
+     * do formulário ela caiu depende da secção estar à vista, e isso a página decide. */
+    nota: () => Array.prototype.map.call(d.querySelectorAll('#sec-professores .res, #res'),
+      (r) => String(r.textContent || '')).join(' | '),
     caixa: (v) => d.querySelector('#hab-modalidades input[value="' + v + '"]'),
     tradicao: (mod, valor) => d.querySelector('#hab-trad-' + mod + ' input[name=hab-tradicao][value="' + valor + '"]'),
     semTradicao: (mod) => d.querySelector('#hab-trad-' + mod + ' input[name=hab-sem-tradicao]'),
@@ -284,9 +294,9 @@ async function montar({ falharLeitura = false } = {}) {
 
     const f = await montar({ falharLeitura: true });
     provar('a leitura que FALHA deixa o botão apagado', f.ligado() === false, null);
-    provar('…e a nota diz porquê — gravar por cima apagaria o que lá está',
+    provar('…e o recado diz porquê — sem a leitura, gravar seria por cima do que não se viu',
       /Não foi possível ler o que este professor declara agora/.test(f.nota())
-      && /apagaria o que lá está/.test(f.nota()), f.nota());
+      && /Gravar está apagado/.test(f.nota()), f.nota());
     provar('…e o `title` do botão diz o mesmo',
       /ainda não foi lido/.test(f.botao().title || ''), f.botao().title);
     f.dom.window.close();

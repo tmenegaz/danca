@@ -195,7 +195,9 @@ async function salas(env) {
 
   provar('o nome do professor em foco é mostrado (e não um select de nomes)',
     /id="rubr-prof-nome"/.test(pagina) && !/id="rubr-professor"/.test(pagina), null);
-  provar('a tradição que ele ensina é LEITURA', /id="rubr-tradicao"/.test(pagina), null);
+  /* A TRADIÇÃO SAIU DO FORMULÁRIO (02/12/2026) — «é só o label, formulário e as ações». O passo
+   * pergunta o nome da régua e os níveis; a tradição lê-se nas habilitações do professor. */
+  provar('a tradição saiu do formulário da régua', !/id="rubr-tradicao"/.test(pagina), null);
   provar('o nome da régua é um CAMPO para escrever', /<input id="rubr-nome"/.test(pagina), null);
   provar('os níveis têm o editor', /id="rubr-niveis"/.test(pagina), null);
   provar('…com o «Acrescentar nível»', /id="rubr-add"[^>]*>Acrescentar nível</.test(pagina), null);
