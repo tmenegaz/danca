@@ -5,7 +5,6 @@
     "anamnese-20261202-0822.json",
     "plano-20261125-0627.json",
     "plano-20261126-1547.json",
-    "po-20261125-0627.json",
     "po-20261126-1548.json"
   ],
   "resumos": {
@@ -74,22 +73,6 @@
         "Relevé"
       ],
       "professorNome": "demi-plie"
-    },
-    "po-20261125-0627.json": {
-      "id": "po-20261125-0627",
-      "fonte": "po",
-      "escola": "breu",
-      "professor": "demi-plie",
-      "ciclo": "01",
-      "ajuste_de": "po-20261124-0815",
-      "gerado_em": "2026-11-25T06:27",
-      "variante": null,
-      "sujeitos": [
-        "Vavá"
-      ],
-      "plano": [
-        "plano-20261125-0627"
-      ]
     },
     "po-20261126-1548.json": {
       "id": "po-20261126-1548",
