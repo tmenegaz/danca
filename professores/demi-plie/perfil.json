@@ -3,12 +3,11 @@
   "slug": "demi-plie",
   "nome": "Demi Plié",
   "modalidades": [
-    "bale-classico",
-    "contemporaneo"
+    "bale-classico"
   ],
   "tradicoes": {
     "bale-classico": []
   },
   "criado": "2026-11-15",
-  "atualizado": "2026-11-25"
+  "atualizado": "2026-12-02"
 }
