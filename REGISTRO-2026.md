@@ -65537,3 +65537,63 @@ casa do `pintarProfessores` («o valor que já estava entra como opção própri
 por escola, e não foi feita nesta alteração. (b) O filtro lista as **outras** faixas, e não a primeira
 — a primeira tem o bloco de cima. (c) A ordem das linhas é a ordem das faixas no registo; ordenar por
 hora não foi pedido.
+
+## 02/12/2026 — O «Associar» é um bloco só: todas as faixas, o par de cada uma, e «Guardar»
+
+**Corrige a entrada de hoje sobre o filtro por faixa.** Aquele desenho manteve DOIS blocos — «Quem dá
+esta sala», com o par da faixa 1, e «Quem dá as outras faixas», que só oferecia da segunda em diante —
+e, com o editor escondido atrás de um «Editar», a faixa 1 ficava fora do filtro e as faixas novas
+nasciam sem select. Ela recusou o resultado: «eu não posso ter mais dois blocos, eu não quero ter mais
+dois blocos».
+
+**O que motivou, na letra dela.** «Quando eu vou criar uma sala e eu coloco as faixas no step 1, aí eu
+avanço pro step 2, eu preciso ter o select das faixas. […] Quem está vinculado a esta sala. Aí eu
+tenho por faixas, a faixa 1 e a faixa 2, nesse filtro de faixa de aula. E aí, por cada, eu escolho a
+modalidade e o professor. Aí eu clico em guardar, e não em fechar. Guardar.»
+
+**O que foi decidido.**
+
+- **Um fieldset, «Quem está vinculado a esta sala».** O bloco «Quem dá esta sala» e o das «outras
+  faixas» desaparecem. O `vinc-modalidade`/`vinc-professor` são os mesmos nomes, mas passam a ser os
+  campos da FAIXA ESCOLHIDA — e não «os da faixa 1».
+- **O filtro lista TODAS as faixas**, da 1 em diante, com o dia da semana e o horário. É o mesmo
+  `select` que faltava no caminho de criar.
+- **As faixas vêm do formulário do passo 1** (`faixasDoFormulario`), e não do registo: é ele que tem
+  a sala que se está a compor — inclusive a que ainda não existe — e a faixa nova do «+».
+- **O editor está sempre à vista**, aberto na faixa escolhida; o «Editar» da lista leva o filtro a
+  ela. Nada de esconder o formulário atrás de um botão.
+- **A lista de resumo e o filtro coexistem**, por escolha dela: a lista diz o que está decidido (com
+  o par de cada faixa), o filtro é onde se escolhe.
+- **«Guardar»** junta o par ao rascunho da página (`PARES_DAS_FAIXAS`), repinta o resumo e leva o
+  editor à próxima faixa sem par. **«Gravar sala»** é o único ponto de escrita.
+- **O par da raiz é o da FAIXA 1** — a raiz é o espelho dela, e é de lá que o calendário e o plano
+  leem. Gravar com a faixa 2 aberta já não põe na raiz o par da 2.
+- **A semente do rascunho é POR POSIÇÃO**, e não por id: a sala antiga resolve-se numa faixa só, de
+  id vazio, e casar por id deixava o «Editar» sem modalidade nem professor — o defeito que ela viu.
+- **A falta passou a ser por faixa**: com uma faixa sem par, o «Gravar sala» diz qual.
+
+**Onde entrou.** `motor/servidor/bastidores.js` — o passo «Associar» (um fieldset, lista, filtro,
+editor e «Guardar»); `pintarFaixasDoAssociar`, `abrirFaixaNoEditor`, `guardarAFaixaAberta`,
+`carregarParesDasFaixas` (semente por posição), `sincronizarParDoEditorNoRascunho` (o que está no
+editor é a verdade da faixa aberta), `filtrarProfessoresPelaModalidade(valorPedido)` (o professor da
+faixa entra como valor pedido) e `modalidadeNoEditor` (o filtro lê o campo, e não a modalidade da
+sala); `faltaDaAssociacao` e `gravarSala` (por faixa; raiz = faixa 1); `ajustarTurma` deixou de
+semear o par da raiz nos campos.
+
+**Com o quê.** `experimentos/provar-o-ciclo-das-faixas.js` — a secção **E** reescrita para um bloco
+só (três faixas no filtro, o «Editar» a abrir a faixa 2 com modalidade e professor, a faixa 3 a
+nascer sem par e a não herdar o professor da 1, o «Guardar» a repintar o resumo e a dizer que todas
+têm par, a composição a ler o rascunho das que não estão abertas, e o rascunho a sobreviver à ida ao
+passo 1 e volta); a secção **E2** mede o caminho de CRIAR de ponta a ponta (duas faixas no passo 1 →
+duas no filtro → um par cada → um pedido só, com a raiz na faixa 1 e as duas faixas com os seus
+pares); a **E3** entrega esse corpo à rota verdadeira e confere o KV. **77 asserções, todas verdes.**
+`provar-associar-grava` 49, `provar-as-faixas-na-tela` 51 — verdes. `provar-salas-e-elencos` fecha
+com as **7 vermelhas de dívida** que já tinha. `node tools/check-identidade.js` passa.
+
+**Referências.** `motor/nucleo/ocupacao.js` (`faixasDaSala`) · a regra do `pintarProfessores` («o
+valor que já estava entra como opção própria»).
+
+**O que ainda não está feito.** (a) A medição é de bancada (jsdom e as rotas em processo); a
+conferência ao vivo é uma carga por escola, e não foi feita. (b) O «Guardar» não grava — é o «Gravar
+sala» que escreve, e é deliberado: uma escrita por faixa deixaria a sala meio gravada. (c) A ordem
+das faixas é a do registo; ordenar por hora não foi pedido.

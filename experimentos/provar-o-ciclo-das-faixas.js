@@ -65,7 +65,10 @@ const SALA_DUAS = () => ({
 
 function montarPagina(listaTurmas) {
   const usos = { professores: new Set(), alunas: new Set(), turmas: new Set(), termos: new Set() };
-  return bastidores.paginaProducao(ESCOLA, { escola: ESCOLA }, [{ nome: 'Curador' }],
+  /* O PROFESSOR DA PÁGINA TEM RÉGUA — sem uma, `faltaDaTurma` recusa criar a sala («a sala não
+   * nasce sem quem a meça»), e a prova de criação mediria a trava em vez do fluxo. */
+  return bastidores.paginaProducao(ESCOLA, { escola: ESCOLA },
+    [{ nome: 'Curador', rubrica: { nome: 'Régua do Curador', niveis: ['Ótimo', 'Bom'] } }],
     ['Aluna Um'], 'Dono', 'dono', listaTurmas, [], {}, [], [], [], usos,
     { modo: 'clara', paleta: 'bordo' }, '', []);
 }
@@ -230,19 +233,21 @@ console.log('\nC. O CORPO DA TELA NA ROTA VERDADEIRA — grava as três?');
 }
 
 /* ── E. O PAR (modalidade, professor) POR FAIXA ─────────────────────────── */
-console.log('\nE. O PAR POR FAIXA — o filtro por faixa do «Associar»');
+console.log('\nE. O PAR POR FAIXA — um bloco só, todas as faixas no filtro');
 
 {
-  /* A frase dela, em duas metades: «faz o «Associar» perguntar o par por faixa pois precisa de
-   * docentes diferentes por faixa podendo até ser o mesmo» — e, a 02/12/2026, o filtro:
+  /* A frase dela, em duas metades. A primeira, de 25/11/2026: «faz o «Associar» perguntar o par por
+   * faixa pois precisa de docentes diferentes por faixa podendo até ser o mesmo». A segunda, de
+   * 02/12/2026 — a correção do desenho:
    *
-   *   «Na medida que for criando faixas, ele vai empilhar faixas em quem dá as outras faixas desta
-   *    sala. E isso fica estranho de administrar. Então a gente vai criar filtro. O filtro é por
-   *    faixa. […] quando escolhido a faixa, aí mostra as possibilidades para escolher a modalidade.
-   *    Aí escolhe-se a modalidade. Aí mostra as possibilidades para escolher o professor.»
+   *   «Quando eu vou criar uma sala e eu coloco as faixas no step 1, aí eu avanço pro step 2, eu
+   *    preciso ter o select das faixas. […] eu não posso ter mais dois blocos, eu não quero ter mais
+   *    dois blocos. Quem dá esta aula e quem dá as outras faixas desta sala […] Quem está vinculado a
+   *    esta sala. Aí eu tenho por faixas, a faixa 1 e a faixa 2, nesse filtro de faixa de aula. E aí,
+   *    por cada, eu escolho a modalidade e o professor. Aí eu clico em guardar, e não em fechar.»
    *
    * A SALA TEM TRÊS FAIXAS, e a segunda já chega com par — é ela que reproduz o defeito relatado:
-   * «quando eu clico em editar, tá carregando sem o padrão do segundo». */
+   * «quando eu clico em editar, tá carregando sem o padrão do segundo». A terceira nasce sem par. */
   const sala = SALA_DUAS();
   sala.faixas[1].modalidade = 'Jazz';
   sala.faixas[1].professor = 'outra-pessoa';
@@ -257,92 +262,113 @@ console.log('\nE. O PAR POR FAIXA — o filtro por faixa do «Associar»');
   if (botao) { botao.setAttribute('data-derivar', 'sim'); botao.click(); }
   w.atualizarTurmaEmFoco();
 
-  const bloco = d.getElementById('vinc-outras-faixas');
-  provar('com mais de uma faixa, o «Associar» abre o bloco das outras', bloco && bloco.hidden === false,
-    bloco && bloco.hidden);
-  const linhas = d.querySelectorAll('[data-faixa-par]');
-  provar('…com UMA linha de resumo por faixa — as duas que não são a primeira', linhas.length === 2,
-    linhas.length);
-  provar('…e a linha diz qual faixa é, com o dia e o horário dela',
-    /Faixa 2/.test(linhas[0].textContent) && /seg/.test(linhas[0].textContent)
-    && /10:00/.test(linhas[0].textContent), linhas[0].textContent);
-  provar('…e diz o par que já a dá',
-    /Jazz/.test(linhas[0].textContent) && /outra-pessoa/.test(linhas[0].textContent),
-    linhas[0].textContent);
-  provar('…e a terceira faixa aparece sem par',
-    /Faixa 3/.test(linhas[1].textContent) && /sem par/.test(linhas[1].textContent),
-    linhas[1].textContent);
-  /* AS LINHAS EMPILHADAS DE FORMULÁRIO SAÍRAM — é o que ela mandou trocar pelo filtro. */
-  provar('as três linhas de selects empilhados já não existem',
-    !d.querySelector('[data-faixa-modalidade]') && !d.querySelector('[data-faixa-professor]'));
+  /* ── UM BLOCO SÓ ─────────────────────────────────────────────────────── */
+  const bloco = d.getElementById('vinc-faixas');
+  provar('o passo «Associar» tem UM bloco, «Quem está vinculado a esta sala»',
+    Boolean(bloco) && /Quem está vinculado a esta sala/.test(bloco.textContent),
+    bloco && bloco.querySelector('legend') && bloco.querySelector('legend').textContent);
+  provar('…e o bloco de «Quem dá esta sala» já não existe', !/Quem dá esta sala/.test(d.body.textContent));
+  provar('…nem o das «outras faixas»', !/Quem dá as outras faixas/.test(d.body.textContent));
 
-  /* O «EDITAR» DA FAIXA 2 — e o defeito que ela viu, medido no valor do campo. */
+  /* ── TODAS AS FAIXAS NO FILTRO ───────────────────────────────────────── */
+  const selFaixa = d.getElementById('vinc-faixa-escolhida');
+  const opcoes = selFaixa ? [...selFaixa.options].map((o) => o.value) : [];
+  provar('o filtro de faixa lista as TRÊS faixas — inclusive a 1', opcoes.length === 3, opcoes);
+  provar('…e a etiqueta de cada uma diz o dia e o horário',
+    /Faixa 1/.test(selFaixa.options[0].textContent) && /09:00/.test(selFaixa.options[0].textContent)
+    && /Faixa 2/.test(selFaixa.options[1].textContent) && /10:00/.test(selFaixa.options[1].textContent)
+    && /Faixa 3/.test(selFaixa.options[2].textContent) && /14:00/.test(selFaixa.options[2].textContent),
+    [...selFaixa.options].map((o) => o.textContent));
+
+  const linhas = d.querySelectorAll('[data-faixa-par]');
+  provar('a lista de resumo tem uma linha por faixa', linhas.length === 3, linhas.length);
+  provar('…e a da faixa 2 diz o par que ela já tem',
+    /Jazz/.test(linhas[1].textContent) && /outra-pessoa/.test(linhas[1].textContent),
+    linhas[1].textContent);
+  provar('…e a da faixa 3 diz que ainda não tem par',
+    /sem par/.test(linhas[2].textContent), linhas[2].textContent);
+
+  /* ── O EDITOR JÁ ESTÁ À VISTA, NA FAIXA 1 ───────────────────────────── */
+  const editor = d.getElementById('vinc-faixa-editor');
+  provar('o editor está à vista sem precisar de clicar em nada', editor && !editor.hidden);
+  provar('…aberto na faixa 1', selFaixa.value === 'f1', selFaixa.value);
+  provar('…com a modalidade da faixa 1', d.getElementById('vinc-modalidade').value === 'Balé clássico',
+    d.getElementById('vinc-modalidade').value);
+  await espera(60);
+  provar('…e com o professor dela', d.getElementById('vinc-professor').value === 'pe-torto',
+    d.getElementById('vinc-professor').value);
+
+  /* ── O «EDITAR» DA FAIXA 2: O DEFEITO DE HOJE ───────────────────────── */
   const editar2 = d.querySelector('[data-editar-faixa="f2"]');
   provar('cada linha tem o seu botão «Editar»', Boolean(editar2) && Boolean(d.querySelector('[data-editar-faixa="f3"]')));
   if (editar2) editar2.click();
-  const editor = d.getElementById('vinc-faixa-editor');
-  provar('o «Editar» abre o editor da faixa', editor && editor.hidden === false, editor && editor.hidden);
-  provar('…com a faixa certa escolhida no filtro',
-    d.getElementById('vinc-faixa-escolhida').value === 'f2',
-    d.getElementById('vinc-faixa-escolhida').value);
-  provar('…com a modalidade dela carregada',
-    d.getElementById('vinc-faixa-modalidade').value === 'Jazz',
-    d.getElementById('vinc-faixa-modalidade').value);
-  await espera(60);
-  provar('…e com o professor dela carregado (o defeito de 02/12/2026)',
-    d.getElementById('vinc-faixa-professor').value === 'outra-pessoa',
-    d.getElementById('vinc-faixa-professor').value);
-  provar('…mesmo não estando ele na lista da modalidade — entra como opção própria',
-    /fora desta modalidade/.test(d.getElementById('vinc-faixa-professor').textContent),
-    d.getElementById('vinc-faixa-professor').textContent);
+  await espera(80);
+  provar('o «Editar» leva o filtro à faixa 2', selFaixa.value === 'f2', selFaixa.value);
+  provar('…com a modalidade dela carregada', d.getElementById('vinc-modalidade').value === 'Jazz',
+    d.getElementById('vinc-modalidade').value);
+  provar('…e com o professor dela — o defeito de 02/12/2026',
+    d.getElementById('vinc-professor').value === 'outra-pessoa',
+    d.getElementById('vinc-professor').value);
 
-  /* O FILTRO: trocar de faixa no seletor carrega a outra. */
-  const selFaixa = d.getElementById('vinc-faixa-escolhida');
+  /* ── O FILTRO LEVA À FAIXA 3, QUE NÃO TEM PAR ───────────────────────── */
   selFaixa.value = 'f3';
   selFaixa.dispatchEvent(new w.Event('change', { bubbles: true }));
-  await espera(60);
+  await espera(80);
   provar('escolher a faixa 3 no filtro carrega o estado dela',
-    d.getElementById('vinc-faixa-modalidade').value === ''
-    && d.getElementById('vinc-faixa-professor').disabled === true,
-    { mod: d.getElementById('vinc-faixa-modalidade').value, desabilitado: d.getElementById('vinc-faixa-professor').disabled });
+    d.getElementById('vinc-modalidade').value === ''
+    && d.getElementById('vinc-professor').disabled === true,
+    { mod: d.getElementById('vinc-modalidade').value, desabilitado: d.getElementById('vinc-professor').disabled });
+  provar('…e NÃO herda o professor da faixa 1', d.getElementById('vinc-professor').value === '',
+    d.getElementById('vinc-professor').value);
 
-  /* MODALIDADE → PROFESSOR, na ordem. */
-  const selM = d.getElementById('vinc-faixa-modalidade');
+  /* ── MODALIDADE → PROFESSOR → GUARDAR ───────────────────────────────── */
+  const selM = d.getElementById('vinc-modalidade');
   selM.value = 'Balé clássico';
   selM.dispatchEvent(new w.Event('change', { bubbles: true }));
-  await espera(60);
+  await espera(80);
   provar('escolhida a modalidade, o professor abre para escolha',
-    d.getElementById('vinc-faixa-professor').disabled === false);
-  const selP = d.getElementById('vinc-faixa-professor');
-  const op = d.createElement('option');
-  op.value = 'pe-torto'; op.textContent = 'Pe Torto';
-  selP.appendChild(op);
+    d.getElementById('vinc-professor').disabled === false);
+  const selP = d.getElementById('vinc-professor');
+  if (![...selP.options].some((o) => o.value === 'pe-torto')) {
+    const op = d.createElement('option');
+    op.value = 'pe-torto'; op.textContent = 'Pe Torto';
+    selP.appendChild(op);
+  }
   selP.value = 'pe-torto';
   selP.dispatchEvent(new w.Event('change', { bubbles: true }));
   provar('…e o par da faixa entra no rascunho da página',
     w.PARES_DAS_FAIXAS.f3 && w.PARES_DAS_FAIXAS.f3.modalidade === 'Balé clássico'
     && w.PARES_DAS_FAIXAS.f3.professor === 'pe-torto', w.PARES_DAS_FAIXAS.f3);
-  provar('…e o resumo da faixa 3 passa a dizê-lo',
+
+  const guardar = d.getElementById('vinc-faixa-guardar');
+  provar('o botão do editor diz «Guardar», e não «Fechar»',
+    Boolean(guardar) && /Guardar/.test(guardar.textContent)
+    && !d.getElementById('vinc-faixa-fechar'));
+  guardar.click();
+  await espera(60);
+  provar('o «Guardar» repinta o resumo da faixa 3',
     /Balé clássico/.test(d.querySelector('[data-faixa-resumo="f3"]').textContent)
     && /pe-torto/.test(d.querySelector('[data-faixa-resumo="f3"]').textContent),
     d.querySelector('[data-faixa-resumo="f3"]').textContent);
+  provar('…e diz que todas as faixas têm par',
+    /todas as faixas/i.test(d.getElementById('vinc-faixa-recado').textContent),
+    d.getElementById('vinc-faixa-recado').textContent);
 
   /* A COMPOSIÇÃO DO CORPO LÊ O RASCUNHO DE TODAS — inclusive das que não estão abertas. */
-  d.getElementById('vinc-modalidade').value = 'Balé clássico';
-  d.getElementById('vinc-professor').innerHTML = '<option value="pe-torto">Pe Torto</option>';
-  d.getElementById('vinc-professor').value = 'pe-torto';
   const corpo = w.camposDaSala().campos;
   const compostas = w.faixasComOPar(corpo.faixas, 'Balé clássico', 'pe-torto');
-  provar('a composição põe na faixa 1 o par do bloco de cima',
+  provar('a composição põe na faixa 1 o par dela',
     compostas[0].modalidade === 'Balé clássico' && compostas[0].professor === 'pe-torto', compostas[0]);
-  provar('…na faixa 2 o par que ela já tinha — mesmo com o editor fechado noutra',
+  provar('…na faixa 2 o par que ela já tinha',
     compostas[1].modalidade === 'Jazz' && compostas[1].professor === 'outra-pessoa', compostas[1]);
-  provar('…e na faixa 3 o que se acabou de escolher nela',
+  provar('…e na faixa 3 o que se acabou de guardar',
     compostas[2].modalidade === 'Balé clássico' && compostas[2].professor === 'pe-torto', compostas[2]);
 
-  /* O MESMO DOCENTE NAS DUAS — a segunda metade da frase dela. */
-  d.getElementById('vinc-faixa-escolhida').value = 'f3';
-  const m3 = d.getElementById('vinc-faixa-modalidade');
+  /* TROCAR A MODALIDADE DESFAZ O PROFESSOR DAQUELA FAIXA — e só daquela. */
+  selFaixa.value = 'f3';
+  selFaixa.dispatchEvent(new w.Event('change', { bubbles: true }));
+  await espera(60);
+  const m3 = d.getElementById('vinc-modalidade');
   m3.value = '';
   m3.dispatchEvent(new w.Event('change', { bubbles: true }));
   const iguais = w.faixasComOPar(corpo.faixas, 'Balé clássico', 'pe-torto');
@@ -358,6 +384,183 @@ console.log('\nE. O PAR POR FAIXA — o filtro por faixa do «Associar»');
     w.PARES_DAS_FAIXAS.f2 && w.PARES_DAS_FAIXAS.f2.professor === 'outra-pessoa',
     w.PARES_DAS_FAIXAS.f2);
   dom.window.close();
+}
+
+/* ── E2. CRIAR UMA SALA: AS FAIXAS DO PASSO 1 CHEGAM AO PASSO 2 ────────── */
+console.log('\nE2. CRIAR — as faixas compostas no passo 1 são as que o «Associar» oferece');
+
+{
+  /* O caminho que ela descreveu, de ponta a ponta: «Quando eu vou criar uma sala e eu coloco as
+   * faixas no step 1, aí eu avanço pro step 2, eu preciso ter o select das faixas.» Sem isto, a
+   * sala nova chegava ao passo 2 sem faixa nenhuma para escolher — o editor fazia sentido só para
+   * salas já gravadas. */
+  const dom = abrir(montarPagina([]));
+  const w = dom.window;
+  const d = w.document;
+
+  // Passo 1: nome, as duas faixas e o período.
+  d.getElementById('tnome').value = 'Sala Nova';
+  const blocos = d.querySelectorAll('#tfaixas .bloco-faixa');
+  const marcar = (bloco, dia, hora) => {
+    const p = bloco.querySelector('input[name="dia"][value="' + dia + '"]');
+    if (p) { p.checked = true; p.dispatchEvent(new w.Event('change', { bubbles: true })); }
+    const h = bloco.querySelector('.hora-do-dia[data-dia="' + dia + '"]');
+    if (h) h.value = hora;
+    const dur = bloco.querySelector('.faixa-duracao');
+    if (dur) dur.value = '60';
+    const ini = bloco.querySelector('.faixa-inicio');
+    if (ini) ini.value = '2026-01-01';
+    const fim = bloco.querySelector('.faixa-fim');
+    if (fim) fim.value = '2026-12-31';
+  };
+  marcar(blocos[0], 'seg', '09:00');
+  /* O PERÍODO E A DURAÇÃO DA SALA VIVEM NO PASSO 1, fora das faixas — é o que `faltaDaTurma`
+   * confere antes de deixar avançar. */
+  d.getElementById('tduracao').value = '60';
+  d.getElementById('tinicio').value = '2026-01-01';
+  d.getElementById('tfim').value = '2026-12-31';
+  d.getElementById('t-mais-faixa').click();
+  const blocos2 = d.querySelectorAll('#tfaixas .bloco-faixa');
+  provar('o passo 1 compõe duas faixas', blocos2.length === 2, blocos2.length);
+  marcar(blocos2[1], 'qua', '18:00');
+
+  d.getElementById('t-enviar').click();
+  await espera(120);
+  provar('o «Avançar» leva ao passo «Associar»', !d.getElementById('passo-vincular').hidden);
+
+  const selFaixa = d.getElementById('vinc-faixa-escolhida');
+  provar('o filtro de faixa já oferece as DUAS que se comporam no passo 1',
+    selFaixa && selFaixa.options.length === 2, selFaixa && selFaixa.options.length);
+  provar('…com o dia e o horário de cada uma',
+    /seg/.test(selFaixa.options[0].textContent) && /09:00/.test(selFaixa.options[0].textContent)
+    && /qua/.test(selFaixa.options[1].textContent) && /18:00/.test(selFaixa.options[1].textContent),
+    [...selFaixa.options].map((o) => o.textContent));
+
+  /* Faixa 1 → modalidade → professor → Guardar. */
+  const selM = d.getElementById('vinc-modalidade');
+  selM.value = 'Balé clássico';
+  selM.dispatchEvent(new w.Event('change', { bubbles: true }));
+  await espera(80);
+  const selP = d.getElementById('vinc-professor');
+  if (![...selP.options].some((o) => o.value === 'pe-torto')) {
+    const op = d.createElement('option'); op.value = 'pe-torto'; op.textContent = 'Pe Torto';
+    selP.appendChild(op);
+  }
+  selP.value = 'pe-torto';
+  selP.dispatchEvent(new w.Event('change', { bubbles: true }));
+  d.getElementById('vinc-faixa-guardar').click();
+  await espera(80);
+  provar('guardada a faixa 1, o editor vai para a faixa 2',
+    d.getElementById('vinc-faixa-escolhida').value === 'f2',
+    d.getElementById('vinc-faixa-escolhida').value);
+  provar('…e a faixa 2 abre sem modalidade nem professor',
+    d.getElementById('vinc-modalidade').value === ''
+    && d.getElementById('vinc-professor').disabled === true);
+
+  /* Faixa 2 → outro par → Guardar. */
+  const selM2 = d.getElementById('vinc-modalidade');
+  selM2.value = 'Jazz';
+  selM2.dispatchEvent(new w.Event('change', { bubbles: true }));
+  await espera(80);
+  const selP2 = d.getElementById('vinc-professor');
+  if (![...selP2.options].some((o) => o.value === 'outra-pessoa')) {
+    const op = d.createElement('option'); op.value = 'outra-pessoa'; op.textContent = 'Outra Pessoa';
+    selP2.appendChild(op);
+  }
+  selP2.value = 'outra-pessoa';
+  selP2.dispatchEvent(new w.Event('change', { bubbles: true }));
+  d.getElementById('vinc-faixa-guardar').click();
+  await espera(80);
+  provar('o «Gravar sala» acende com as duas faixas completas',
+    d.getElementById('vinc-gravar').disabled === false,
+    d.getElementById('vinc-gravar').title);
+
+  /* O CORPO — é ele que a rota recebe. Captura-se o pedido em vez de o enviar. */
+  let pedido = null;
+  const enviarDeVerdade = w.enviar;
+  w.enviar = function (caminho, corpo) { pedido = { caminho, corpo }; };
+  d.getElementById('vinc-gravar').click();
+  await espera(80);
+  w.enviar = enviarDeVerdade;
+  provar('o «Gravar sala» de uma sala nova faz UM pedido, o da criação',
+    Boolean(pedido) && pedido.caminho === '/api/bastidores/turma-professor', pedido && pedido.caminho);
+  const corpo = (pedido && pedido.corpo) || {};
+  provar('…e a raiz leva o par da faixa 1',
+    corpo.modalidade === 'Balé clássico' && corpo.professor === 'pe-torto',
+    { modalidade: corpo.modalidade, professor: corpo.professor });
+  provar('…e as duas faixas vão no corpo, cada uma com o seu par',
+    Array.isArray(corpo.sala && corpo.sala.faixas) && corpo.sala.faixas.length === 2
+    && corpo.sala.faixas[0].professor === 'pe-torto'
+    && corpo.sala.faixas[1].professor === 'outra-pessoa'
+    && corpo.sala.faixas[1].modalidade === 'Jazz',
+    corpo.sala && corpo.sala.faixas);
+  dom.window.close();
+}
+
+/* ── E3. O CORPO DA CRIAÇÃO, NA ROTA VERDADEIRA ─────────────────────────── */
+console.log('\nE3. CRIAR NA ROTA — a sala nasce com as duas faixas e os dois pares');
+
+{
+  /* O corpo que a tela compõe na secção E2, entregue à rota verdadeira: a criação grava a sala, o
+   * par da raiz (que é o da faixa 1) e as faixas todas com os seus pares. É a costura que faltava
+   * medir — a secção anterior mede o corpo, esta mede o que ele produz. */
+  const kv = new Map();
+  kv.set('bastidores/' + ESCOLA + '/turmas', JSON.stringify([]));
+  kv.set('bastidores/' + ESCOLA + '/curadorias', JSON.stringify([]));
+  kv.set('bastidores/' + ESCOLA + '/professores', JSON.stringify([
+    { nome: 'Pe Torto', slug: 'pe-torto', modalidades: { 'bale-classico': ['RAD'] },
+      rubrica: { nome: 'Régua do Pe', niveis: [{ nome: 'Iniciante' }, { nome: 'Avançado' }] } },
+    { nome: 'Outra Pessoa', slug: 'outra-pessoa', modalidades: { 'jazz': ['Jazz'] },
+      rubrica: { nome: 'Régua da Outra', niveis: [{ nome: 'Iniciante' }, { nome: 'Avançado' }] } },
+  ]));
+  const store = {
+    async get(c) { return kv.has(c) ? kv.get(c) : null; },
+    async put(c, v) { kv.set(c, String(v)); },
+    async delete(c) { kv.delete(c); },
+    async list() { return { keys: [...kv.keys()].map((name) => ({ name })) }; },
+  };
+  const env = {
+    PADD_KV: store, ESCOLA_SLUG: ESCOLA, ESCOLA_HABILITADA: 'sim',
+    SENHA_ADMIN: SENHA, SENHA_PROFESSOR: 'outra',
+    PROFESSOR_NOME: 'Dono', PROFESSOR_SLUG: 'dono', GITHUB_TOKEN: 'token-de-prova',
+  };
+  const sala = {
+    nome: 'Sala Composta', dias: ['seg'], horarios: { seg: '09:00' }, duracaoMin: 60,
+    periodoInicio: '2026-01-01', periodoFim: '2026-12-31',
+    faixas: [
+      { id: 'f1', dias: ['seg'], horarios: { seg: '09:00' }, duracaoMin: 60,
+        periodoInicio: '2026-01-01', periodoFim: '2026-12-31',
+        modalidade: 'Balé clássico', professor: 'pe-torto' },
+      { id: 'f2', dias: ['qua'], horarios: { qua: '18:00' }, duracaoMin: 60,
+        periodoInicio: '2026-01-01', periodoFim: '2026-12-31',
+        modalidade: 'Jazz', professor: 'outra-pessoa' },
+    ],
+  };
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response('{}', { status: 404 });
+  let resposta;
+  try {
+    const r = await bastidores.fetch(new Request(
+      'https://' + ESCOLA + '.tmenegaz77.workers.dev/api/bastidores/turma-professor', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sala, modalidade: 'Balé clássico', professor: 'pe-torto',
+          senhaDirecao: SENHA, concluir: true }),
+      }), env);
+    resposta = { status: r.status, json: await r.json().catch(() => null) };
+  } finally { globalThis.fetch = original; }
+
+  provar('a criação com duas faixas é ACEITE', resposta.status === 200 || resposta.status === 201,
+    { status: resposta.status, json: resposta.json });
+  const gravadas = JSON.parse(kv.get('bastidores/' + ESCOLA + '/turmas') || '[]');
+  const nova = gravadas.find((t) => t && t.nome === 'Sala Composta');
+  provar('…e a sala fica com as DUAS faixas', nova && Array.isArray(nova.faixas)
+    && nova.faixas.length === 2, nova && (nova.faixas || []).length);
+  provar('…cada uma com o seu par',
+    nova && nova.faixas[0].professor === 'pe-torto' && nova.faixas[1].professor === 'outra-pessoa'
+    && nova.faixas[1].modalidade === 'Jazz', nova && nova.faixas.map((f) => f.professor));
+  provar('…e a raiz espelha a faixa 1',
+    nova && nova.professor === 'pe-torto' && nova.modalidade === 'Balé clássico',
+    nova && { professor: nova.professor, modalidade: nova.modalidade });
 }
 
 /* ── F. O PAR POR FAIXA NA ROTA ─────────────────────────────────────────── */
