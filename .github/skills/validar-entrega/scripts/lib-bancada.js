@@ -355,6 +355,10 @@ function trafico(page, { limite = 4000, segredos = [], tipos } = {}) {
     for (const segredo of segredos) {
       if (segredo && String(segredo).length >= 4) s = s.split(String(segredo)).join('«oculto»');
     }
+    /* O TOKEN DA SESSÃO TAMBÉM, e não só o que o cenário declara (01/12/2026): ele é gerado pela
+     * rota, não está na lista de segredos, e é uma credencial na forma. Um padrão que pedia três
+     * segmentos deixou passar o token desta casa, que tem dois. */
+    s = s.replace(/eyJ[A-Za-z0-9_-]{8,}(?:\.[A-Za-z0-9_-]+)+/g, '«oculto»');
     return s.length > limite ? s.slice(0, limite) + '\n…(truncado em ' + limite + ' caracteres)' : s;
   };
   const limparCabecalhos = (entrada) => {

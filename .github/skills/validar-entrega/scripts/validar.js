@@ -96,6 +96,15 @@ const SEM_ESTATICAS = presente('sem-estaticas');
  * exige Chrome; um validador que a corre sempre fica caro em cada commit pequeno. E o `AGENTS.md`
  * já fixa a doutrina: mede-se na bancada, e ao ar vai-se uma vez no fim. */
 const COM_INTERFACE = presente('ui');
+/* A PUBLICAÇÃO PORTÁTIL (01/12/2026) — o texto vai no Git, as imagens não.
+ *
+ * «Aonde é que eu pego a evidência do seu teste? Isso existe?» Existe, mas ficava só nesta máquina:
+ * `.validacao/` está ignorada, e evidência que não viaja não serve para auditar. Versionar tudo
+ * seria pior — um screenshot do painel mostra nome de escola, CNPJ, contato e valores, e 1,9 MB
+ * por corrida. O meio é este: `relatorio.md`, `trafego.json`, `telas.json` e `ambiente.json` numa
+ * pasta versionada, com o que é credencial trocado por «oculto»; as PNG ficam onde estão. */
+const PUBLICAR = presente('publicar');
+const DESTINO_PUBLICO = valor('destino', path.join('validacoes'));
 const JSON_SAIDA = presente('json');
 const OBJETIVO = valor('objetivo', null);
 const DESDE = valor('desde', null);
@@ -372,6 +381,128 @@ function carimbo(commit) {
 function escrever(caminho, texto) {
   fs.mkdirSync(path.dirname(caminho), { recursive: true });
   fs.writeFileSync(caminho, texto, 'utf8');
+}
+
+/**
+ * A REDAÇÃO — o que não pode entrar no Git, trocado antes de o ficheiro existir *(01/12/2026)*.
+ *
+ * O `trafego.json` guarda o corpo dos pedidos, e um deles leva o **token da direção** — um JWT
+ * assinado que vale por uma sessão. É sintético nesta bancada, e continua a ser uma credencial na
+ * forma: quem ler o repositório não tem de distinguir. O mesmo vale para um `senha`, um `Bearer` ou
+ * um `Basic`.
+ *
+ * A DIVISÃO, e ela foi MEDIDA a 01/12/2026: os campos por NOME são trocados na redação
+ * estrutural (`redigirValor`), onde há valores e não texto escapado; esta função trata as FORMAS
+ * que se reconhecem sem saber o campo — o token, o cabeçalho de autenticação — e o caminho da
+ * máquina.
+ *
+ * PORQUE AQUI NÃO HÁ LISTA DE NOMES. Houve-a — duas expressões para apanhar `"token":"…"` e a sua
+ * forma escapada `\"token\":\"…\"` — e as duas eram código morto que parecia vivo: com a redação
+ * estrutural no lugar, remover qualquer uma delas (e depois as duas) deixou a prova inteira verde.
+ * Um padrão sobre texto que descreve a forma «típica» de um JSON é a segunda implementação de um
+ * parser, e apodrece ao lado dele. Quem tem a estrutura é `redigirValor`; aqui ficam só as formas.
+ */
+function redigir(texto) {
+  let t = String(texto == null ? '' : texto);
+  /* O TOKEN DA SESSÃO — e a forma exigiu correção a 01/12/2026. O primeiro padrão pedia TRÊS
+   * segmentos (JWT clássico), e o token desta casa tem **dois**: cabeçalho e assinatura, sem corpo.
+   * O buraco não falhava visivelmente — o token ficava no ficheiro publicado, e só uma sonda o
+   * encontrou. Um padrão que descreve a forma «típica» deixa passar a forma real. */
+  t = t.replace(/eyJ[A-Za-z0-9_-]{8,}(?:\.[A-Za-z0-9_-]+)+/g, '«oculto»');
+  /* Os cabeçalhos de autenticação, quando aparecem em texto. */
+  t = t.replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{6,}/g, '$1 «oculto»');
+  /* O caminho absoluto desta máquina não vai para o repositório: não diz nada a quem lê, e publica
+   * a estrutura de pastas de quem correu a validação. */
+  t = t.split(RAIZ).join('.');
+  return t;
+}
+
+/**
+ * A REDAÇÃO ESTRUTURAL — para JSON *(01/12/2026)*.
+ *
+ * A redação por regex sobre o TEXTO falhou onde mais importa: o `telas.json` guarda o payload dentro
+ * de uma string, e essa string tem as aspas escapadas DUAS vezes (`\\\"token\\\"`). Um padrão
+ * escrito para uma camada de escape deixou o token passar. A lição é a de sempre: descrever a
+ * forma «típica» do texto deixa passar a forma real.
+ *
+ * Aqui o JSON é PERCORRIDO. Todos os valores de texto passam pela redação de forma (o token, o
+ * Bearer), e os CAMPOS com nome de credencial são trocados inteiros, seja qual for a profundidade —
+ * e seja qual for o número de escapes, porque já não há texto escapado: há valores.
+ */
+const CAMPOS_DE_CREDENCIAL = /^(token|senha|password|secret|apiKey|api_key|credencial|chave|authorization|cookie)$/i;
+
+function redigirValor(valor, profundidade) {
+  if (profundidade > 40) return valor;
+  if (Array.isArray(valor)) return valor.map((v) => redigirValor(v, profundidade + 1));
+  if (valor && typeof valor === 'object') {
+    const saida = {};
+    for (const [k, v] of Object.entries(valor)) {
+      saida[k] = CAMPOS_DE_CREDENCIAL.test(k) ? '«oculto»' : redigirValor(v, profundidade + 1);
+    }
+    return saida;
+  }
+  if (typeof valor === 'string') return redigir(valor);
+  return valor;
+}
+
+/**
+ * A PUBLICAÇÃO PORTÁTIL — o texto no Git, as imagens em casa *(01/12/2026)*.
+ *
+ * O QUE VAI: o relatório, o resumo das verificações (`telas.json`), o retrato do ambiente e o
+ * tráfego de cada cenário. O QUE NÃO VAI: as PNG. Um screenshot do painel mostra nome de escola,
+ * CNPJ, contato e valores — e é dado comercial, não evidência de engenharia.
+ *
+ * Devolve a lista de ficheiros escritos, RELATIVOS à raiz, para o relatório e o resumo os poderem
+ * citar sem uma segunda conta.
+ */
+function publicarTexto({ pasta, destino }) {
+  const raizDestino = path.resolve(RAIZ, destino);
+  const nomeDaPasta = path.basename(pasta);
+  const alvo = path.join(raizDestino, nomeDaPasta);
+  const escritos = [];
+
+  const copiarTexto = (origem, relativo) => {
+    let texto;
+    try { texto = fs.readFileSync(origem, 'utf8'); } catch (erro) { return; }
+    let saida = texto;
+    /* JSON VAI POR ESTRUTURA, e não por regex — ver `redigirValor`. Se um dia o ficheiro deixar de
+     * ser JSON legível, cai-se na redação de texto, que é pior e continua a ser melhor do que nada. */
+    if (/\.json$/i.test(relativo)) {
+      try { saida = JSON.stringify(redigirValor(JSON.parse(texto), 0), null, 2) + '\n'; }
+      catch (erro) { saida = redigir(texto); }
+    } else {
+      saida = redigir(texto);
+    }
+    /* O RELATÓRIO PUBLICA O CAMINHO DA EVIDÊNCIA LOCAL — e o local não está no clone. A nota
+     * abaixo é o que impede quem lê o relatório versionado de procurar uma pasta que não existe. */
+    if (/relatorio\.md$/.test(relativo)) {
+      saida += '\n---\n\n**Nota da publicação.** Esta cópia está versionada em `'
+        + path.posix.join(destino, nomeDaPasta) + '/`. As imagens (`*.png`) **não** estão: ficaram '
+        + 'na máquina onde a validação correu, em `.validacao/' + nomeDaPasta + '/telas/`, porque um '
+        + 'screenshot do painel mostra nome de escola, CNPJ, contato e valores. Para as reproduzir, '
+        + 'corra o comando da secção «Como reproduzir» — as telas são geradas de novo.\n';
+    }
+    escrever(path.join(alvo, relativo), saida);
+    escritos.push(path.posix.join(destino, nomeDaPasta, relativo));
+  };
+
+  copiarTexto(path.join(pasta, 'relatorio.md'), 'relatorio.md');
+  copiarTexto(path.join(pasta, 'ambiente.json'), 'ambiente.json');
+  copiarTexto(path.join(pasta, 'telas', 'telas.json'), path.join('telas', 'telas.json'));
+
+  /* O TRÁFEGO, um por cenário. A pasta do cenário pode não existir (cenário reprovado antes de
+   * escrever), e isso não é erro: publica-se o que existe. */
+  const pastaDeTelas = path.join(pasta, 'telas');
+  try {
+    for (const entrada of fs.readdirSync(pastaDeTelas, { withFileTypes: true })) {
+      if (!entrada.isDirectory()) continue;
+      const origem = path.join(pastaDeTelas, entrada.name, 'trafego.json');
+      if (!fs.existsSync(origem)) continue;
+      copiarTexto(origem, path.join('telas', entrada.name, 'trafego.json'));
+    }
+  } catch (erro) { /* sem telas: publica-se só o que há */ }
+
+  return { pasta: alvo, escritos };
 }
 
 function tabelaProvas(resultados, base) {
@@ -718,6 +849,16 @@ async function principal() {
   });
   escrever(path.join(pasta, 'relatorio.md'), texto);
 
+  /* A PUBLICAÇÃO PORTÁTIL, DEPOIS DO RELATÓRIO ESTAR EM DISCO — ela copia-o. */
+  let publicado = null;
+  if (PUBLICAR) {
+    try {
+      publicado = publicarTexto({ pasta, destino: DESTINO_PUBLICO });
+    } catch (erro) {
+      publicado = { erro: (erro && erro.message) || String(erro), escritos: [] };
+    }
+  }
+
   const contagem = {
     aprovado: resultados.filter((r) => r.estado.estado === 'aprovado').length,
     reprovado: resultados.filter((r) => r.estado.estado === 'reprovado').length,
@@ -732,11 +873,19 @@ async function principal() {
       veredicto, commit, escopo: alvo, contagem,
       estaticas: estaticas.map((e) => ({ id: e.id, ok: e.ok, ms: e.ms })),
       pasta: path.relative(RAIZ, pasta), duracaoMs: duracao,
+      publicado: publicado && !publicado.erro ? path.relative(RAIZ, publicado.pasta) : null,
+      publicadoErro: publicado && publicado.erro ? publicado.erro : null,
     }, null, 2));
   } else {
     for (const linha of resumo({
       resultados, estaticas, base, pasta, duracao, veredicto, escopo: alvo, commit,
     })) console.log(linha);
+    if (publicado && publicado.erro) {
+      console.log('validar: a publicação portátil FALHOU — ' + publicado.erro);
+    } else if (publicado) {
+      console.log('validar: texto publicado em ' + path.relative(RAIZ, publicado.pasta)
+        + ' (' + publicado.escritos.length + ' ficheiro(s), sem imagens)');
+    }
   }
 
   /* O EXIT CODE É O DO PORTÃO, E É COERENTE COM O `pre-commit`: só a REGRESSÃO fecha a porta.
@@ -751,7 +900,12 @@ async function principal() {
  * correr a sério, e correr a sério mede o ambiente além do comportamento. `provar-os-quatro-
  * estados.js` importa `classificar` e mede as cinco decisões que distinguem os estados — sem
  * depender de Chrome, de rede ou de qual prova está vermelha hoje. */
-module.exports = { classificar, severidade, pertinente, ESTATICAS, escopo, resumoDoVeredicto };
+module.exports = {
+  classificar, severidade, pertinente, ESTATICAS, escopo, resumoDoVeredicto,
+  /* A redação é exportada para a prova a medir SEM CORRER UM NAVEGADOR: é função pura, e uma
+   * asserção sobre ela custa microssegundos em vez dos doze segundos do cenário. */
+  redigir, redigirValor,
+};
 
 /**
  * A SEVERIDADE DE UM RESULTADO — a ponte entre o estado e a linha de base.

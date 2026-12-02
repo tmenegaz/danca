@@ -1,0 +1,914 @@
+{
+  "quando": "2026-12-02T02:37:46.015Z",
+  "cenario": "estudio-aluna",
+  "larguras": [
+    1440,
+    390
+  ],
+  "passos": [
+    {
+      "largura": 1440,
+      "registos": [
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/perfil",
+          "url": "/api/bastidores/perfil?professor=professor-do-teste",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"professor\":\"professor-do-teste\",\"existe\":false,\"perfil\":null,\"modalidades\":[],\"tradicoes\":{},\"tradicoesPorModalidade\":{},\"descontinuadas\":[],\"catalogo\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/curadorias-estado",
+          "url": "/api/bastidores/curadorias-estado",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"estados\": {}\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/termos",
+          "url": "/api/bastidores/termos",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"termos\": [\n    {\n      \"id\": \"plie\",\n      \"termo\": \"Plié\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Demi-plié\",\n        \"Grand plié\"\n      ],\n      \"descricao\": \"Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.\",\n      \"fonte\": \"Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [\n        \"4|2/4\"\n      ],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"releve\",\n      \"termo\": \"Relevé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [],\n      \"descricao\": \"Elevação para meia-ponta ou ponta, conforme o contexto.\",\n      \"fonte\": \"\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"eleve\",\n      \"termo\": \"Élevé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [],\n      \"descricao\": \"Elevação sem a preparação em plié característica do relevé.\",\n      \"fonte\": \"\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement-tendu\",\n      \"termo\": \"Battement tendu\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Tendu\"\n      ],\n      \"descricao\": \"Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.\",\n      \"fonte\": \"Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement-degage\",\n      \"termo\": \"Battement dégagé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Dégagé\"\n      ],\n      \"descricao\": \"Ação de sair da posição de partida passando pelo tendu e DESPRENDER o pé do chão num impulso rápido, com a perna estendida e o joelho firme, a uma altura baixa (cerca de 45°), fechando pelo tendu na posição de partida. Detalhe técnico: o que define o dégagé é a saída do chão pelo tendu, e não a altura; o en dehors mantém-se e o peso do corpo não se transfere.\",\n      \"fonte\": \"Redigida no projeto (31/10/2026), a partir da distinção entre as três tradições registada nas observações — a conferir pela pesquisadora\",\n      \"observacoes\": \"Nome geral da família, usado na escola francesa e em vocabulários RAD. Não é sinónimo perfeito de battement glissé (francês, com o acento no deslizar do pé) nem de battement tendu jeté (Vaganova, com o acento no lançamento). Ao usar o termo, declarar a tradição do método seguido — é essa declaração que diz qual dos três nomes vale na aula.\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/campos-do-corpo",
+          "url": "/api/bastidores/campos-do-corpo",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"campos\": [\n    {\n      \"id\": \"cinco-posicoes-1a-pes\",\n      \"nome\": \"1ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-2a-pes\",\n      \"nome\": \"2ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-3a-pes\",\n      \"nome\": \"3ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-4a-pes\",\n      \"nome\": \"4ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-5a-pes\",\n      \"nome\": \"5ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-1a-bracos\",\n      \"nome\": \"1ª posição — braços\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-2a-bracos\",\n      \"nome\": \"2ª posição — braços\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco p\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/verbete",
+          "url": "/api/bastidores/verbete",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"verbetes\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/linhas-de-base",
+          "url": "/api/bastidores/linhas-de-base",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"linhas\": [],\n  \"divergentes\": [],\n  \"elencos\": [],\n  \"revisoes\": {},\n  \"repo\": {\n    \"activo\": false,\n    \"motivo\": \"sem GITHUB_TOKEN\",\n    \"comVersao\": 0\n  },\n  \"indice\": {\n    \"versao\": 1,\n    \"gerado_em\": null,\n    \"panorama\": {\n      \"linhas\": 0,\n      \"com_recorte\": 0,\n      \"rascunhos\": 0,\n      \"enviadas\": 0,\n      \"escolhas\": 0,\n      \"aspectos_oferecidos\": 45,\n      \"aspectos_usados\": 0,\n      \"aspectos_nunca\": 45,\n      \"linhas_com_leitura\": 0\n    },\n    \"aspectos\": [\n      {\n        \"id\": \"cinco-posicoes-1a-bracos\",\n        \"nome\": \"1ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-1a-pes\",\n        \"nome\": \"1ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-2a-bracos\",\n        \"nome\": \"2ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-2a-pes\",\n        \"nome\": \"2ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-3a-bracos\",\n        \"nome\": \"3ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-3a-pes\",\n        \"nome\": \"3ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-4a-bracos\",\n        \"nome\": \"4ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/alunas-com-anamnese",
+          "url": "/api/bastidores/alunas-com-anamnese",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"alunas\": [],\n  \"registradas\": 0,\n  \"foraDoCadastro\": 0\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/perfil",
+          "url": "/api/bastidores/perfil?professor=professor-do-teste",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"professor\":\"professor-do-teste\",\"existe\":false,\"perfil\":null,\"modalidades\":[],\"tradicoes\":{},\"tradicoesPorModalidade\":{},\"descontinuadas\":[],\"catalogo\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "POST",
+          "caminho": "/api/bastidores/validar-producao",
+          "url": "/api/bastidores/validar-producao",
+          "pedido": {
+            "corpo": "{\"senha\":\"«oculto»\"}"
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"direcao\": true,\n  \"token\": \"«oculto»\"\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "POST",
+          "caminho": "/api/bastidores/matricula",
+          "url": "/api/bastidores/matricula",
+          "pedido": {
+            "corpo": "{\"aluna\":\"Aluno Teste\",\"modalidade\":\"Balé clássico\",\"professor\":\"professor-do-teste\",\"derivarDe\":\"\",\"editarDe\":\"\",\"cpf\":\"111.444.777-35\",\"motivo\":\"\",\"token\":\"«oculto»\"}"
+          },
+          "resposta": {
+            "status": 201,
+            "corpo": "{\n  \"ok\": true,\n  \"matricula\": {\n    \"id\": \"aluno-teste-bale-classico\",\n    \"aluna\": \"Aluno Teste\",\n    \"modalidade\": \"Balé clássico\",\n    \"professor\": \"professor-do-teste\",\n    \"alunaId\": \"aluno-teste\",\n    \"pedidaEm\": \"2026-12-01\",\n    \"por\": \"direção\"\n  },\n  \"corrigida\": false,\n  \"correio\": {\n    \"enviado\": false,\n    \"motivo\": \"o professor «professor-do-teste» não tem e-mail no cadastro — preencha-o em Professores → Editar. A anamnese dele fica pedida, e o aviso tem de ser dado de outra maneira\"\n  }\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "POST",
+          "caminho": "/api/bastidores/validar-producao",
+          "url": "/api/bastidores/validar-producao",
+          "pedido": {
+            "corpo": "{\"token\":\"«oculto»\"}"
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"direcao\": true,\n  \"token\": \"«oculto»\"\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/perfil",
+          "url": "/api/bastidores/perfil?professor=professor-do-teste",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"professor\":\"professor-do-teste\",\"existe\":false,\"perfil\":null,\"modalidades\":[],\"tradicoes\":{},\"tradicoesPorModalidade\":{},\"descontinuadas\":[],\"catalogo\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/curadorias-estado",
+          "url": "/api/bastidores/curadorias-estado",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"estados\": {}\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/termos",
+          "url": "/api/bastidores/termos",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"termos\": [\n    {\n      \"id\": \"plie\",\n      \"termo\": \"Plié\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Demi-plié\",\n        \"Grand plié\"\n      ],\n      \"descricao\": \"Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.\",\n      \"fonte\": \"Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [\n        \"4|2/4\"\n      ],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"releve\",\n      \"termo\": \"Relevé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [],\n      \"descricao\": \"Elevação para meia-ponta ou ponta, conforme o contexto.\",\n      \"fonte\": \"\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"eleve\",\n      \"termo\": \"Élevé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [],\n      \"descricao\": \"Elevação sem a preparação em plié característica do relevé.\",\n      \"fonte\": \"\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement-tendu\",\n      \"termo\": \"Battement tendu\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Tendu\"\n      ],\n      \"descricao\": \"Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.\",\n      \"fonte\": \"Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement-degage\",\n      \"termo\": \"Battement dégagé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Dégagé\"\n      ],\n      \"descricao\": \"Ação de sair da posição de partida passando pelo tendu e DESPRENDER o pé do chão num impulso rápido, com a perna estendida e o joelho firme, a uma altura baixa (cerca de 45°), fechando pelo tendu na posição de partida. Detalhe técnico: o que define o dégagé é a saída do chão pelo tendu, e não a altura; o en dehors mantém-se e o peso do corpo não se transfere.\",\n      \"fonte\": \"Redigida no projeto (31/10/2026), a partir da distinção entre as três tradições registada nas observações — a conferir pela pesquisadora\",\n      \"observacoes\": \"Nome geral da família, usado na escola francesa e em vocabulários RAD. Não é sinónimo perfeito de battement glissé (francês, com o acento no deslizar do pé) nem de battement tendu jeté (Vaganova, com o acento no lançamento). Ao usar o termo, declarar a tradição do método seguido — é essa declaração que diz qual dos três nomes vale na aula.\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/verbete",
+          "url": "/api/bastidores/verbete",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"verbetes\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/campos-do-corpo",
+          "url": "/api/bastidores/campos-do-corpo",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"campos\": [\n    {\n      \"id\": \"cinco-posicoes-1a-pes\",\n      \"nome\": \"1ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-2a-pes\",\n      \"nome\": \"2ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-3a-pes\",\n      \"nome\": \"3ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-4a-pes\",\n      \"nome\": \"4ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-5a-pes\",\n      \"nome\": \"5ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-1a-bracos\",\n      \"nome\": \"1ª posição — braços\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-2a-bracos\",\n      \"nome\": \"2ª posição — braços\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco p\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/linhas-de-base",
+          "url": "/api/bastidores/linhas-de-base",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"linhas\": [],\n  \"divergentes\": [],\n  \"elencos\": [],\n  \"revisoes\": {},\n  \"repo\": {\n    \"activo\": false,\n    \"motivo\": \"sem GITHUB_TOKEN\",\n    \"comVersao\": 0\n  },\n  \"indice\": {\n    \"versao\": 1,\n    \"gerado_em\": null,\n    \"panorama\": {\n      \"linhas\": 0,\n      \"com_recorte\": 0,\n      \"rascunhos\": 0,\n      \"enviadas\": 0,\n      \"escolhas\": 0,\n      \"aspectos_oferecidos\": 45,\n      \"aspectos_usados\": 0,\n      \"aspectos_nunca\": 45,\n      \"linhas_com_leitura\": 0\n    },\n    \"aspectos\": [\n      {\n        \"id\": \"cinco-posicoes-1a-bracos\",\n        \"nome\": \"1ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-1a-pes\",\n        \"nome\": \"1ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-2a-bracos\",\n        \"nome\": \"2ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-2a-pes\",\n        \"nome\": \"2ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-3a-bracos\",\n        \"nome\": \"3ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-3a-pes\",\n        \"nome\": \"3ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-4a-bracos\",\n        \"nome\": \"4ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/alunas-com-anamnese",
+          "url": "/api/bastidores/alunas-com-anamnese",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"alunas\": [],\n  \"registradas\": 1,\n  \"foraDoCadastro\": 0\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/perfil",
+          "url": "/api/bastidores/perfil?professor=professor-do-teste",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"professor\":\"professor-do-teste\",\"existe\":false,\"perfil\":null,\"modalidades\":[],\"tradicoes\":{},\"tradicoesPorModalidade\":{},\"descontinuadas\":[],\"catalogo\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "POST",
+          "caminho": "/api/bastidores/validar-producao",
+          "url": "/api/bastidores/validar-producao",
+          "pedido": {
+            "corpo": "{\"token\":\"«oculto»\"}"
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"direcao\": true,\n  \"token\": \"«oculto»\"\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/perfil",
+          "url": "/api/bastidores/perfil?professor=professor-do-teste",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"professor\":\"professor-do-teste\",\"existe\":false,\"perfil\":null,\"modalidades\":[],\"tradicoes\":{},\"tradicoesPorModalidade\":{},\"descontinuadas\":[],\"catalogo\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/curadorias-estado",
+          "url": "/api/bastidores/curadorias-estado",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"estados\": {}\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/termos",
+          "url": "/api/bastidores/termos",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"termos\": [\n    {\n      \"id\": \"plie\",\n      \"termo\": \"Plié\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Demi-plié\",\n        \"Grand plié\"\n      ],\n      \"descricao\": \"Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.\",\n      \"fonte\": \"Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [\n        \"4|2/4\"\n      ],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"releve\",\n      \"termo\": \"Relevé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [],\n      \"descricao\": \"Elevação para meia-ponta ou ponta, conforme o contexto.\",\n      \"fonte\": \"\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"eleve\",\n      \"termo\": \"Élevé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [],\n      \"descricao\": \"Elevação sem a preparação em plié característica do relevé.\",\n      \"fonte\": \"\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement-tendu\",\n      \"termo\": \"Battement tendu\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Tendu\"\n      ],\n      \"descricao\": \"Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.\",\n      \"fonte\": \"Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement-degage\",\n      \"termo\": \"Battement dégagé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Dégagé\"\n      ],\n      \"descricao\": \"Ação de sair da posição de partida passando pelo tendu e DESPRENDER o pé do chão num impulso rápido, com a perna estendida e o joelho firme, a uma altura baixa (cerca de 45°), fechando pelo tendu na posição de partida. Detalhe técnico: o que define o dégagé é a saída do chão pelo tendu, e não a altura; o en dehors mantém-se e o peso do corpo não se transfere.\",\n      \"fonte\": \"Redigida no projeto (31/10/2026), a partir da distinção entre as três tradições registada nas observações — a conferir pela pesquisadora\",\n      \"observacoes\": \"Nome geral da família, usado na escola francesa e em vocabulários RAD. Não é sinónimo perfeito de battement glissé (francês, com o acento no deslizar do pé) nem de battement tendu jeté (Vaganova, com o acento no lançamento). Ao usar o termo, declarar a tradição do método seguido — é essa declaração que diz qual dos três nomes vale na aula.\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/verbete",
+          "url": "/api/bastidores/verbete",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"verbetes\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/campos-do-corpo",
+          "url": "/api/bastidores/campos-do-corpo",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"campos\": [\n    {\n      \"id\": \"cinco-posicoes-1a-pes\",\n      \"nome\": \"1ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-2a-pes\",\n      \"nome\": \"2ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-3a-pes\",\n      \"nome\": \"3ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-4a-pes\",\n      \"nome\": \"4ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-5a-pes\",\n      \"nome\": \"5ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-1a-bracos\",\n      \"nome\": \"1ª posição — braços\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-2a-bracos\",\n      \"nome\": \"2ª posição — braços\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco p\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/linhas-de-base",
+          "url": "/api/bastidores/linhas-de-base",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"linhas\": [],\n  \"divergentes\": [],\n  \"elencos\": [],\n  \"revisoes\": {},\n  \"repo\": {\n    \"activo\": false,\n    \"motivo\": \"sem GITHUB_TOKEN\",\n    \"comVersao\": 0\n  },\n  \"indice\": {\n    \"versao\": 1,\n    \"gerado_em\": null,\n    \"panorama\": {\n      \"linhas\": 0,\n      \"com_recorte\": 0,\n      \"rascunhos\": 0,\n      \"enviadas\": 0,\n      \"escolhas\": 0,\n      \"aspectos_oferecidos\": 45,\n      \"aspectos_usados\": 0,\n      \"aspectos_nunca\": 45,\n      \"linhas_com_leitura\": 0\n    },\n    \"aspectos\": [\n      {\n        \"id\": \"cinco-posicoes-1a-bracos\",\n        \"nome\": \"1ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-1a-pes\",\n        \"nome\": \"1ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-2a-bracos\",\n        \"nome\": \"2ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-2a-pes\",\n        \"nome\": \"2ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-3a-bracos\",\n        \"nome\": \"3ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-3a-pes\",\n        \"nome\": \"3ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-4a-bracos\",\n        \"nome\": \"4ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/alunas-com-anamnese",
+          "url": "/api/bastidores/alunas-com-anamnese",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"alunas\": [],\n  \"registradas\": 1,\n  \"foraDoCadastro\": 0\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/perfil",
+          "url": "/api/bastidores/perfil?professor=professor-do-teste",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"professor\":\"professor-do-teste\",\"existe\":false,\"perfil\":null,\"modalidades\":[],\"tradicoes\":{},\"tradicoesPorModalidade\":{},\"descontinuadas\":[],\"catalogo\":[]}"
+          }
+        },
+        {
+          "metodo": "GET",
+          "caminho": "/",
+          "tipo": "document",
+          "pedido": {
+            "cabecalhos": {
+              "upgrade-insecure-requests": "1",
+              "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+              "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+              "sec-ch-ua-mobile": "?0",
+              "sec-ch-ua-platform": "\"Linux\""
+            },
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "cabecalhos": {
+              "connection": "keep-alive",
+              "date": "Wed, 02 Dec 2026 02:37:35 GMT",
+              "keep-alive": "timeout=5",
+              "transfer-encoding": "chunked",
+              "cache-control": "no-store",
+              "content-type": "text/html; charset=utf-8"
+            },
+            "corpo": "<!doctype html><html lang=\"pt-BR\" data-modo=\"clara\" data-paleta=\"bordo\" data-modo-fonte=\"escola\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Bastidores · Estúdio · escola-do-teste</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"/assets/favicon.svg\"><link rel=\"stylesheet\" href=\"/assets/style.css\"><style>.secao{display:grid;grid-template-columns:minmax(20rem,min(34rem,38%)) minmax(24rem,1fr);gap:1.8rem;align-items:start;}.secao-titulo{grid-column:1/-1;display:flex;align-items:flex-start;gap:.55rem;margin:0;min-width:0;}.secao-nome{min-width:0;}.secao-titulo>.alternar-form{margin-top:.3rem;}.secao[data-recolhido=\"sim\"]{grid-template-columns:minmax(0,1fr);}#sec-a-escola{grid-template-columns:minmax(0,1fr);}#sec-painel{grid-template-columns:minmax(0,1fr);gap:.9rem;}.secao[data-recolhido=\"sim\"]>.col-form{display:none;}.secao[data-recolhido=\"sim\"]>.secao-titulo{border-bottom:1px solid var(--borda-campo);padding:0 0 .35rem;}.secao>h2{grid-column:1/-1;margin:0;}.passos{grid-column:1/-1;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem;margin:.2rem 0 .4rem;padding:0;}.passos[hidden]{display:none;}.passos>li{display:flex;align-items:center;gap:.4rem;}.passos>li+li::before{content:\"\";width:1.1rem;height:1px;background:var(--borda-campo);}.passo{display:inline-flex;align-items:center;gap:.5rem;background:transparent;border:1px solid transparent;border-radius:999px;margin:0;padding:.32rem .8rem .32rem .38rem;color:var(--texto-suave);font:600 .92rem/1.3 var(--ui);cursor:pointer;}.passo:hover:not(:disabled){background:var(--fundo-hover);color:var(--marca-texto);}.passo:disabled{opacity:.45;cursor:not-allowed;}.passo .passo-n{display:grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:999px;background:var(--fundo-faixa);border:1px solid var(--borda-campo);color:var(--marca-texto);font:700 .74rem/1 var(--ui);}.passo.ativo{background:var(--superficie);border-color:var(--borda-campo);color:var(--marca);box-shadow:var(--sombra-controle, none);}.passo.ativo .passo-n{background:var(--marca-fundo);border-color:var(--marca-fundo);color:var(--sobre-marca);}.passo:focus-visible{outline:2px solid var(--foco);outline-offset:2px;}.turmas-corpo{grid-column:1/-1;display:grid;grid-template-columns:minmax(20rem,min(34rem,38%)) minmax(24rem,1fr);gap:1.8rem;align-items:start;}.turmas-form{min-width:0;}.turmas-faixa[hidden]{display:none;}.secao[data-recolhido=\"sim\"] .passos,.secao[data-recolhido=\"sim\"] .turmas-faixa{display:none;}.turmas-corpo[data-abas=\"sim\"]{row-gap:.7rem;}.aba-painel>:first-child,.aba-painel>[hidden]+*{margin-top:1rem;}#lb-abas-folha,#pf-abas-folha{grid-column:1/-1;display:none;}@media (max-width:560px){.abas{display:none;}#lb-abas-folha,#pf-abas-folha{display:block;margin:0;}}.turmas-faixa{grid-column:1/-1;display:flex;align-items:center;gap:.1rem;min-width:0;}.turmas-faixa .passos{flex:1 1 auto;grid-column:auto;min-width:0;margin:.2rem 0 .4rem;flex-wrap:nowrap;overflow:hidden;}.turmas-faixa .passos>li{flex:0 1 auto;min-width:0;}.turmas-faixa .passo{min-width:0;}.passo-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.alternar-form{flex:0 0 auto;display:grid;place-items:center;width:2rem;height:2rem;margin:0;padding:0;border:1px solid var(--borda-campo);border-radius:999px;background:var(--superficie);color:var(--texto-suave);font:700 .9rem/1 var(--ui);cursor:pointer;}.alternar-form:hover{background:var(--fundo-hover);color:var(--marca-texto);}.alternar-form:focus-visible{outline:2px solid var(--foco);outline-offset:2px;}.turmas-corpo[data-recolhido=\"sim\"]{grid-template-columns:minmax(0,1fr);}.turmas-corpo[data-recolhido=\"sim\"] .passos{margin:.2rem 0 .45rem;}.secao[data-recolhido=\"sim\"] .turmas-corpo{grid-template-columns:minmax(0,1fr);}.secao[data-recolhido=\"sim\"] .turmas-corpo>.col-form{display:none;}@media (max-width:560px){.turmas-faixa .passos{gap:.12rem;}.turmas-faixa .passos>li+li::before{display:none;}.turma\n…(truncado em 4000 caracteres)"
+          }
+        },
+        {
+          "metodo": "GET",
+          "caminho": "/#alunas",
+          "tipo": "document",
+          "pedido": {
+            "cabecalhos": {
+              "referer": "http://127.0.0.1:42179/",
+              "upgrade-insecure-requests": "1",
+              "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+              "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+              "sec-ch-ua-mobile": "?0",
+              "sec-ch-ua-platform": "\"Linux\""
+            },
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "cabecalhos": {
+              "connection": "keep-alive",
+              "date": "Wed, 02 Dec 2026 02:37:37 GMT",
+              "keep-alive": "timeout=5",
+              "transfer-encoding": "chunked",
+              "cache-control": "no-store",
+              "content-type": "text/html; charset=utf-8"
+            },
+            "corpo": "<!doctype html><html lang=\"pt-BR\" data-modo=\"clara\" data-paleta=\"bordo\" data-modo-fonte=\"escola\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Bastidores · Estúdio · escola-do-teste</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"/assets/favicon.svg\"><link rel=\"stylesheet\" href=\"/assets/style.css\"><style>.secao{display:grid;grid-template-columns:minmax(20rem,min(34rem,38%)) minmax(24rem,1fr);gap:1.8rem;align-items:start;}.secao-titulo{grid-column:1/-1;display:flex;align-items:flex-start;gap:.55rem;margin:0;min-width:0;}.secao-nome{min-width:0;}.secao-titulo>.alternar-form{margin-top:.3rem;}.secao[data-recolhido=\"sim\"]{grid-template-columns:minmax(0,1fr);}#sec-a-escola{grid-template-columns:minmax(0,1fr);}#sec-painel{grid-template-columns:minmax(0,1fr);gap:.9rem;}.secao[data-recolhido=\"sim\"]>.col-form{display:none;}.secao[data-recolhido=\"sim\"]>.secao-titulo{border-bottom:1px solid var(--borda-campo);padding:0 0 .35rem;}.secao>h2{grid-column:1/-1;margin:0;}.passos{grid-column:1/-1;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem;margin:.2rem 0 .4rem;padding:0;}.passos[hidden]{display:none;}.passos>li{display:flex;align-items:center;gap:.4rem;}.passos>li+li::before{content:\"\";width:1.1rem;height:1px;background:var(--borda-campo);}.passo{display:inline-flex;align-items:center;gap:.5rem;background:transparent;border:1px solid transparent;border-radius:999px;margin:0;padding:.32rem .8rem .32rem .38rem;color:var(--texto-suave);font:600 .92rem/1.3 var(--ui);cursor:pointer;}.passo:hover:not(:disabled){background:var(--fundo-hover);color:var(--marca-texto);}.passo:disabled{opacity:.45;cursor:not-allowed;}.passo .passo-n{display:grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:999px;background:var(--fundo-faixa);border:1px solid var(--borda-campo);color:var(--marca-texto);font:700 .74rem/1 var(--ui);}.passo.ativo{background:var(--superficie);border-color:var(--borda-campo);color:var(--marca);box-shadow:var(--sombra-controle, none);}.passo.ativo .passo-n{background:var(--marca-fundo);border-color:var(--marca-fundo);color:var(--sobre-marca);}.passo:focus-visible{outline:2px solid var(--foco);outline-offset:2px;}.turmas-corpo{grid-column:1/-1;display:grid;grid-template-columns:minmax(20rem,min(34rem,38%)) minmax(24rem,1fr);gap:1.8rem;align-items:start;}.turmas-form{min-width:0;}.turmas-faixa[hidden]{display:none;}.secao[data-recolhido=\"sim\"] .passos,.secao[data-recolhido=\"sim\"] .turmas-faixa{display:none;}.turmas-corpo[data-abas=\"sim\"]{row-gap:.7rem;}.aba-painel>:first-child,.aba-painel>[hidden]+*{margin-top:1rem;}#lb-abas-folha,#pf-abas-folha{grid-column:1/-1;display:none;}@media (max-width:560px){.abas{display:none;}#lb-abas-folha,#pf-abas-folha{display:block;margin:0;}}.turmas-faixa{grid-column:1/-1;display:flex;align-items:center;gap:.1rem;min-width:0;}.turmas-faixa .passos{flex:1 1 auto;grid-column:auto;min-width:0;margin:.2rem 0 .4rem;flex-wrap:nowrap;overflow:hidden;}.turmas-faixa .passos>li{flex:0 1 auto;min-width:0;}.turmas-faixa .passo{min-width:0;}.passo-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.alternar-form{flex:0 0 auto;display:grid;place-items:center;width:2rem;height:2rem;margin:0;padding:0;border:1px solid var(--borda-campo);border-radius:999px;background:var(--superficie);color:var(--texto-suave);font:700 .9rem/1 var(--ui);cursor:pointer;}.alternar-form:hover{background:var(--fundo-hover);color:var(--marca-texto);}.alternar-form:focus-visible{outline:2px solid var(--foco);outline-offset:2px;}.turmas-corpo[data-recolhido=\"sim\"]{grid-template-columns:minmax(0,1fr);}.turmas-corpo[data-recolhido=\"sim\"] .passos{margin:.2rem 0 .45rem;}.secao[data-recolhido=\"sim\"] .turmas-corpo{grid-template-columns:minmax(0,1fr);}.secao[data-recolhido=\"sim\"] .turmas-corpo>.col-form{display:none;}@media (max-width:560px){.turmas-faixa .passos{gap:.12rem;}.turmas-faixa .passos>li+li::before{display:none;}.turma\n…(truncado em 4000 caracteres)"
+          }
+        },
+        {
+          "metodo": "GET",
+          "caminho": "/#alunas",
+          "tipo": "document",
+          "pedido": {
+            "cabecalhos": {
+              "referer": "http://127.0.0.1:42179/",
+              "upgrade-insecure-requests": "1",
+              "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+              "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+              "sec-ch-ua-mobile": "?0",
+              "sec-ch-ua-platform": "\"Linux\""
+            },
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "cabecalhos": {
+              "connection": "keep-alive",
+              "date": "Wed, 02 Dec 2026 02:37:38 GMT",
+              "keep-alive": "timeout=5",
+              "transfer-encoding": "chunked",
+              "cache-control": "no-store",
+              "content-type": "text/html; charset=utf-8"
+            },
+            "corpo": "<!doctype html><html lang=\"pt-BR\" data-modo=\"clara\" data-paleta=\"bordo\" data-modo-fonte=\"escola\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Bastidores · Estúdio · escola-do-teste</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"/assets/favicon.svg\"><link rel=\"stylesheet\" href=\"/assets/style.css\"><style>.secao{display:grid;grid-template-columns:minmax(20rem,min(34rem,38%)) minmax(24rem,1fr);gap:1.8rem;align-items:start;}.secao-titulo{grid-column:1/-1;display:flex;align-items:flex-start;gap:.55rem;margin:0;min-width:0;}.secao-nome{min-width:0;}.secao-titulo>.alternar-form{margin-top:.3rem;}.secao[data-recolhido=\"sim\"]{grid-template-columns:minmax(0,1fr);}#sec-a-escola{grid-template-columns:minmax(0,1fr);}#sec-painel{grid-template-columns:minmax(0,1fr);gap:.9rem;}.secao[data-recolhido=\"sim\"]>.col-form{display:none;}.secao[data-recolhido=\"sim\"]>.secao-titulo{border-bottom:1px solid var(--borda-campo);padding:0 0 .35rem;}.secao>h2{grid-column:1/-1;margin:0;}.passos{grid-column:1/-1;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem;margin:.2rem 0 .4rem;padding:0;}.passos[hidden]{display:none;}.passos>li{display:flex;align-items:center;gap:.4rem;}.passos>li+li::before{content:\"\";width:1.1rem;height:1px;background:var(--borda-campo);}.passo{display:inline-flex;align-items:center;gap:.5rem;background:transparent;border:1px solid transparent;border-radius:999px;margin:0;padding:.32rem .8rem .32rem .38rem;color:var(--texto-suave);font:600 .92rem/1.3 var(--ui);cursor:pointer;}.passo:hover:not(:disabled){background:var(--fundo-hover);color:var(--marca-texto);}.passo:disabled{opacity:.45;cursor:not-allowed;}.passo .passo-n{display:grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:999px;background:var(--fundo-faixa);border:1px solid var(--borda-campo);color:var(--marca-texto);font:700 .74rem/1 var(--ui);}.passo.ativo{background:var(--superficie);border-color:var(--borda-campo);color:var(--marca);box-shadow:var(--sombra-controle, none);}.passo.ativo .passo-n{background:var(--marca-fundo);border-color:var(--marca-fundo);color:var(--sobre-marca);}.passo:focus-visible{outline:2px solid var(--foco);outline-offset:2px;}.turmas-corpo{grid-column:1/-1;display:grid;grid-template-columns:minmax(20rem,min(34rem,38%)) minmax(24rem,1fr);gap:1.8rem;align-items:start;}.turmas-form{min-width:0;}.turmas-faixa[hidden]{display:none;}.secao[data-recolhido=\"sim\"] .passos,.secao[data-recolhido=\"sim\"] .turmas-faixa{display:none;}.turmas-corpo[data-abas=\"sim\"]{row-gap:.7rem;}.aba-painel>:first-child,.aba-painel>[hidden]+*{margin-top:1rem;}#lb-abas-folha,#pf-abas-folha{grid-column:1/-1;display:none;}@media (max-width:560px){.abas{display:none;}#lb-abas-folha,#pf-abas-folha{display:block;margin:0;}}.turmas-faixa{grid-column:1/-1;display:flex;align-items:center;gap:.1rem;min-width:0;}.turmas-faixa .passos{flex:1 1 auto;grid-column:auto;min-width:0;margin:.2rem 0 .4rem;flex-wrap:nowrap;overflow:hidden;}.turmas-faixa .passos>li{flex:0 1 auto;min-width:0;}.turmas-faixa .passo{min-width:0;}.passo-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.alternar-form{flex:0 0 auto;display:grid;place-items:center;width:2rem;height:2rem;margin:0;padding:0;border:1px solid var(--borda-campo);border-radius:999px;background:var(--superficie);color:var(--texto-suave);font:700 .9rem/1 var(--ui);cursor:pointer;}.alternar-form:hover{background:var(--fundo-hover);color:var(--marca-texto);}.alternar-form:focus-visible{outline:2px solid var(--foco);outline-offset:2px;}.turmas-corpo[data-recolhido=\"sim\"]{grid-template-columns:minmax(0,1fr);}.turmas-corpo[data-recolhido=\"sim\"] .passos{margin:.2rem 0 .45rem;}.secao[data-recolhido=\"sim\"] .turmas-corpo{grid-template-columns:minmax(0,1fr);}.secao[data-recolhido=\"sim\"] .turmas-corpo>.col-form{display:none;}@media (max-width:560px){.turmas-faixa .passos{gap:.12rem;}.turmas-faixa .passos>li+li::before{display:none;}.turma\n…(truncado em 4000 caracteres)"
+          }
+        }
+      ]
+    },
+    {
+      "largura": 390,
+      "registos": [
+        {
+          "tipo": "api",
+          "metodo": "POST",
+          "caminho": "/api/bastidores/validar-producao",
+          "url": "/api/bastidores/validar-producao",
+          "pedido": {
+            "corpo": "{\"token\":\"«oculto»\"}"
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"direcao\": true,\n  \"token\": \"«oculto»\"\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/perfil",
+          "url": "/api/bastidores/perfil?professor=professor-do-teste",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"professor\":\"professor-do-teste\",\"existe\":false,\"perfil\":null,\"modalidades\":[],\"tradicoes\":{},\"tradicoesPorModalidade\":{},\"descontinuadas\":[],\"catalogo\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/curadorias-estado",
+          "url": "/api/bastidores/curadorias-estado",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"estados\": {}\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/termos",
+          "url": "/api/bastidores/termos",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"termos\": [\n    {\n      \"id\": \"plie\",\n      \"termo\": \"Plié\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Demi-plié\",\n        \"Grand plié\"\n      ],\n      \"descricao\": \"Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.\",\n      \"fonte\": \"Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [\n        \"4|2/4\"\n      ],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"releve\",\n      \"termo\": \"Relevé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [],\n      \"descricao\": \"Elevação para meia-ponta ou ponta, conforme o contexto.\",\n      \"fonte\": \"\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"eleve\",\n      \"termo\": \"Élevé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [],\n      \"descricao\": \"Elevação sem a preparação em plié característica do relevé.\",\n      \"fonte\": \"\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement-tendu\",\n      \"termo\": \"Battement tendu\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Tendu\"\n      ],\n      \"descricao\": \"Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.\",\n      \"fonte\": \"Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement-degage\",\n      \"termo\": \"Battement dégagé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Dégagé\"\n      ],\n      \"descricao\": \"Ação de sair da posição de partida passando pelo tendu e DESPRENDER o pé do chão num impulso rápido, com a perna estendida e o joelho firme, a uma altura baixa (cerca de 45°), fechando pelo tendu na posição de partida. Detalhe técnico: o que define o dégagé é a saída do chão pelo tendu, e não a altura; o en dehors mantém-se e o peso do corpo não se transfere.\",\n      \"fonte\": \"Redigida no projeto (31/10/2026), a partir da distinção entre as três tradições registada nas observações — a conferir pela pesquisadora\",\n      \"observacoes\": \"Nome geral da família, usado na escola francesa e em vocabulários RAD. Não é sinónimo perfeito de battement glissé (francês, com o acento no deslizar do pé) nem de battement tendu jeté (Vaganova, com o acento no lançamento). Ao usar o termo, declarar a tradição do método seguido — é essa declaração que diz qual dos três nomes vale na aula.\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/verbete",
+          "url": "/api/bastidores/verbete",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"verbetes\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/campos-do-corpo",
+          "url": "/api/bastidores/campos-do-corpo",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"campos\": [\n    {\n      \"id\": \"cinco-posicoes-1a-pes\",\n      \"nome\": \"1ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-2a-pes\",\n      \"nome\": \"2ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-3a-pes\",\n      \"nome\": \"3ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-4a-pes\",\n      \"nome\": \"4ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-5a-pes\",\n      \"nome\": \"5ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-1a-bracos\",\n      \"nome\": \"1ª posição — braços\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-2a-bracos\",\n      \"nome\": \"2ª posição — braços\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco p\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/linhas-de-base",
+          "url": "/api/bastidores/linhas-de-base",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"linhas\": [],\n  \"divergentes\": [],\n  \"elencos\": [],\n  \"revisoes\": {},\n  \"repo\": {\n    \"activo\": false,\n    \"motivo\": \"sem GITHUB_TOKEN\",\n    \"comVersao\": 0\n  },\n  \"indice\": {\n    \"versao\": 1,\n    \"gerado_em\": null,\n    \"panorama\": {\n      \"linhas\": 0,\n      \"com_recorte\": 0,\n      \"rascunhos\": 0,\n      \"enviadas\": 0,\n      \"escolhas\": 0,\n      \"aspectos_oferecidos\": 45,\n      \"aspectos_usados\": 0,\n      \"aspectos_nunca\": 45,\n      \"linhas_com_leitura\": 0\n    },\n    \"aspectos\": [\n      {\n        \"id\": \"cinco-posicoes-1a-bracos\",\n        \"nome\": \"1ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-1a-pes\",\n        \"nome\": \"1ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-2a-bracos\",\n        \"nome\": \"2ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-2a-pes\",\n        \"nome\": \"2ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-3a-bracos\",\n        \"nome\": \"3ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-3a-pes\",\n        \"nome\": \"3ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-4a-bracos\",\n        \"nome\": \"4ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/alunas-com-anamnese",
+          "url": "/api/bastidores/alunas-com-anamnese",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"alunas\": [],\n  \"registradas\": 0,\n  \"foraDoCadastro\": 0\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/perfil",
+          "url": "/api/bastidores/perfil?professor=professor-do-teste",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"professor\":\"professor-do-teste\",\"existe\":false,\"perfil\":null,\"modalidades\":[],\"tradicoes\":{},\"tradicoesPorModalidade\":{},\"descontinuadas\":[],\"catalogo\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "POST",
+          "caminho": "/api/bastidores/matricula",
+          "url": "/api/bastidores/matricula",
+          "pedido": {
+            "corpo": "{\"aluna\":\"Aluno Teste\",\"modalidade\":\"Balé clássico\",\"professor\":\"professor-do-teste\",\"derivarDe\":\"\",\"editarDe\":\"\",\"cpf\":\"111.444.777-35\",\"motivo\":\"\",\"token\":\"«oculto»\"}"
+          },
+          "resposta": {
+            "status": 201,
+            "corpo": "{\n  \"ok\": true,\n  \"matricula\": {\n    \"id\": \"aluno-teste-bale-classico\",\n    \"aluna\": \"Aluno Teste\",\n    \"modalidade\": \"Balé clássico\",\n    \"professor\": \"professor-do-teste\",\n    \"alunaId\": \"aluno-teste\",\n    \"pedidaEm\": \"2026-12-01\",\n    \"por\": \"direção\"\n  },\n  \"corrigida\": false,\n  \"correio\": {\n    \"enviado\": false,\n    \"motivo\": \"o professor «professor-do-teste» não tem e-mail no cadastro — preencha-o em Professores → Editar. A anamnese dele fica pedida, e o aviso tem de ser dado de outra maneira\"\n  }\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "POST",
+          "caminho": "/api/bastidores/validar-producao",
+          "url": "/api/bastidores/validar-producao",
+          "pedido": {
+            "corpo": "{\"token\":\"«oculto»\"}"
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"direcao\": true,\n  \"token\": \"«oculto»\"\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/perfil",
+          "url": "/api/bastidores/perfil?professor=professor-do-teste",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"professor\":\"professor-do-teste\",\"existe\":false,\"perfil\":null,\"modalidades\":[],\"tradicoes\":{},\"tradicoesPorModalidade\":{},\"descontinuadas\":[],\"catalogo\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/curadorias-estado",
+          "url": "/api/bastidores/curadorias-estado",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"estados\": {}\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/termos",
+          "url": "/api/bastidores/termos",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"termos\": [\n    {\n      \"id\": \"plie\",\n      \"termo\": \"Plié\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Demi-plié\",\n        \"Grand plié\"\n      ],\n      \"descricao\": \"Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.\",\n      \"fonte\": \"Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [\n        \"4|2/4\"\n      ],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"releve\",\n      \"termo\": \"Relevé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [],\n      \"descricao\": \"Elevação para meia-ponta ou ponta, conforme o contexto.\",\n      \"fonte\": \"\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"eleve\",\n      \"termo\": \"Élevé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [],\n      \"descricao\": \"Elevação sem a preparação em plié característica do relevé.\",\n      \"fonte\": \"\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement-tendu\",\n      \"termo\": \"Battement tendu\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Tendu\"\n      ],\n      \"descricao\": \"Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.\",\n      \"fonte\": \"Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement-degage\",\n      \"termo\": \"Battement dégagé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Dégagé\"\n      ],\n      \"descricao\": \"Ação de sair da posição de partida passando pelo tendu e DESPRENDER o pé do chão num impulso rápido, com a perna estendida e o joelho firme, a uma altura baixa (cerca de 45°), fechando pelo tendu na posição de partida. Detalhe técnico: o que define o dégagé é a saída do chão pelo tendu, e não a altura; o en dehors mantém-se e o peso do corpo não se transfere.\",\n      \"fonte\": \"Redigida no projeto (31/10/2026), a partir da distinção entre as três tradições registada nas observações — a conferir pela pesquisadora\",\n      \"observacoes\": \"Nome geral da família, usado na escola francesa e em vocabulários RAD. Não é sinónimo perfeito de battement glissé (francês, com o acento no deslizar do pé) nem de battement tendu jeté (Vaganova, com o acento no lançamento). Ao usar o termo, declarar a tradição do método seguido — é essa declaração que diz qual dos três nomes vale na aula.\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/verbete",
+          "url": "/api/bastidores/verbete",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"verbetes\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/campos-do-corpo",
+          "url": "/api/bastidores/campos-do-corpo",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"campos\": [\n    {\n      \"id\": \"cinco-posicoes-1a-pes\",\n      \"nome\": \"1ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-2a-pes\",\n      \"nome\": \"2ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-3a-pes\",\n      \"nome\": \"3ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-4a-pes\",\n      \"nome\": \"4ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-5a-pes\",\n      \"nome\": \"5ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-1a-bracos\",\n      \"nome\": \"1ª posição — braços\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-2a-bracos\",\n      \"nome\": \"2ª posição — braços\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco p\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/linhas-de-base",
+          "url": "/api/bastidores/linhas-de-base",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"linhas\": [],\n  \"divergentes\": [],\n  \"elencos\": [],\n  \"revisoes\": {},\n  \"repo\": {\n    \"activo\": false,\n    \"motivo\": \"sem GITHUB_TOKEN\",\n    \"comVersao\": 0\n  },\n  \"indice\": {\n    \"versao\": 1,\n    \"gerado_em\": null,\n    \"panorama\": {\n      \"linhas\": 0,\n      \"com_recorte\": 0,\n      \"rascunhos\": 0,\n      \"enviadas\": 0,\n      \"escolhas\": 0,\n      \"aspectos_oferecidos\": 45,\n      \"aspectos_usados\": 0,\n      \"aspectos_nunca\": 45,\n      \"linhas_com_leitura\": 0\n    },\n    \"aspectos\": [\n      {\n        \"id\": \"cinco-posicoes-1a-bracos\",\n        \"nome\": \"1ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-1a-pes\",\n        \"nome\": \"1ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-2a-bracos\",\n        \"nome\": \"2ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-2a-pes\",\n        \"nome\": \"2ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-3a-bracos\",\n        \"nome\": \"3ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-3a-pes\",\n        \"nome\": \"3ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-4a-bracos\",\n        \"nome\": \"4ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/alunas-com-anamnese",
+          "url": "/api/bastidores/alunas-com-anamnese",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"alunas\": [],\n  \"registradas\": 1,\n  \"foraDoCadastro\": 0\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/perfil",
+          "url": "/api/bastidores/perfil?professor=professor-do-teste",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"professor\":\"professor-do-teste\",\"existe\":false,\"perfil\":null,\"modalidades\":[],\"tradicoes\":{},\"tradicoesPorModalidade\":{},\"descontinuadas\":[],\"catalogo\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "POST",
+          "caminho": "/api/bastidores/validar-producao",
+          "url": "/api/bastidores/validar-producao",
+          "pedido": {
+            "corpo": "{\"token\":\"«oculto»\"}"
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"direcao\": true,\n  \"token\": \"«oculto»\"\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/perfil",
+          "url": "/api/bastidores/perfil?professor=professor-do-teste",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"professor\":\"professor-do-teste\",\"existe\":false,\"perfil\":null,\"modalidades\":[],\"tradicoes\":{},\"tradicoesPorModalidade\":{},\"descontinuadas\":[],\"catalogo\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/curadorias-estado",
+          "url": "/api/bastidores/curadorias-estado",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"estados\": {}\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/termos",
+          "url": "/api/bastidores/termos",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"termos\": [\n    {\n      \"id\": \"plie\",\n      \"termo\": \"Plié\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Demi-plié\",\n        \"Grand plié\"\n      ],\n      \"descricao\": \"Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.\",\n      \"fonte\": \"Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [\n        \"4|2/4\"\n      ],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"releve\",\n      \"termo\": \"Relevé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [],\n      \"descricao\": \"Elevação para meia-ponta ou ponta, conforme o contexto.\",\n      \"fonte\": \"\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"eleve\",\n      \"termo\": \"Élevé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [],\n      \"descricao\": \"Elevação sem a preparação em plié característica do relevé.\",\n      \"fonte\": \"\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement-tendu\",\n      \"termo\": \"Battement tendu\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Tendu\"\n      ],\n      \"descricao\": \"Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.\",\n      \"fonte\": \"Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)\",\n      \"observacoes\": \"\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement-degage\",\n      \"termo\": \"Battement dégagé\",\n      \"categoria\": \"passo\",\n      \"tradicao\": \"compartilhada\",\n      \"complexidade\": \"simples\",\n      \"alternativos\": [\n        \"Dégagé\"\n      ],\n      \"descricao\": \"Ação de sair da posição de partida passando pelo tendu e DESPRENDER o pé do chão num impulso rápido, com a perna estendida e o joelho firme, a uma altura baixa (cerca de 45°), fechando pelo tendu na posição de partida. Detalhe técnico: o que define o dégagé é a saída do chão pelo tendu, e não a altura; o en dehors mantém-se e o peso do corpo não se transfere.\",\n      \"fonte\": \"Redigida no projeto (31/10/2026), a partir da distinção entre as três tradições registada nas observações — a conferir pela pesquisadora\",\n      \"observacoes\": \"Nome geral da família, usado na escola francesa e em vocabulários RAD. Não é sinónimo perfeito de battement glissé (francês, com o acento no deslizar do pé) nem de battement tendu jeté (Vaganova, com o acento no lançamento). Ao usar o termo, declarar a tradição do método seguido — é essa declaração que diz qual dos três nomes vale na aula.\",\n      \"estado\": \"documentado\",\n      \"membro\": \"\",\n      \"origem\": \"catalogo\",\n      \"musicas\": [],\n      \"categoriaRotulo\": \"passo\",\n      \"tradicaoRotulo\": \"Compartilhada\"\n    },\n    {\n      \"id\": \"battement\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/verbete",
+          "url": "/api/bastidores/verbete",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"verbetes\":[]}"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/campos-do-corpo",
+          "url": "/api/bastidores/campos-do-corpo",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"campos\": [\n    {\n      \"id\": \"cinco-posicoes-1a-pes\",\n      \"nome\": \"1ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-2a-pes\",\n      \"nome\": \"2ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-3a-pes\",\n      \"nome\": \"3ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-4a-pes\",\n      \"nome\": \"4ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-5a-pes\",\n      \"nome\": \"5ª posição — pés\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-1a-bracos\",\n      \"nome\": \"1ª posição — braços\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco posições: uma visão geral\",\n      \"dimensao\": \"tecnica\",\n      \"eixo\": \"Técnica\",\n      \"opcoes\": [\n        \"Bom\",\n        \"razoável\",\n        \"precisa desenvolver\"\n      ],\n      \"referencia\": \"Bom\",\n      \"apoios\": [\n        {\n          \"id\": \"com-toque\",\n          \"rotulo\": \"Com toque\"\n        },\n        {\n          \"id\": \"com-barra\",\n          \"rotulo\": \"Com a barra como apoio\"\n        },\n        {\n          \"id\": \"consciencia-propria\",\n          \"rotulo\": \"Por consciência própria\"\n        }\n      ]\n    },\n    {\n      \"id\": \"cinco-posicoes-2a-bracos\",\n      \"nome\": \"2ª posição — braços\",\n      \"bloco\": null,\n      \"grupo\": \"as cinco p\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/linhas-de-base",
+          "url": "/api/bastidores/linhas-de-base",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"linhas\": [],\n  \"divergentes\": [],\n  \"elencos\": [],\n  \"revisoes\": {},\n  \"repo\": {\n    \"activo\": false,\n    \"motivo\": \"sem GITHUB_TOKEN\",\n    \"comVersao\": 0\n  },\n  \"indice\": {\n    \"versao\": 1,\n    \"gerado_em\": null,\n    \"panorama\": {\n      \"linhas\": 0,\n      \"com_recorte\": 0,\n      \"rascunhos\": 0,\n      \"enviadas\": 0,\n      \"escolhas\": 0,\n      \"aspectos_oferecidos\": 45,\n      \"aspectos_usados\": 0,\n      \"aspectos_nunca\": 45,\n      \"linhas_com_leitura\": 0\n    },\n    \"aspectos\": [\n      {\n        \"id\": \"cinco-posicoes-1a-bracos\",\n        \"nome\": \"1ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-1a-pes\",\n        \"nome\": \"1ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-2a-bracos\",\n        \"nome\": \"2ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-2a-pes\",\n        \"nome\": \"2ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-3a-bracos\",\n        \"nome\": \"3ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-3a-pes\",\n        \"nome\": \"3ª posição — pés\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0,\n        \"comum_em\": 0,\n        \"nao_medidos\": 0,\n        \"cobertura\": \"nenhum\",\n        \"cego\": false\n      },\n      {\n        \"id\": \"cinco-posicoes-4a-bracos\",\n        \"nome\": \"4ª posição — braços\",\n        \"grupo\": \"as cinco posições: uma visão geral\",\n        \"eixo\": \"Técnica\",\n        \"dimensao\": \"tecnica\",\n        \"recortes\": 0,\n        \"aplicados\": 0,\n        \"linhas\": [],\n        \"primeira_em\": null,\n        \"ultima_em\": null,\n        \"leituras\": 0,\n        \"atencao_em\": 0,\n        \"excelencia_em\": 0\n…(truncado)"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/alunas-com-anamnese",
+          "url": "/api/bastidores/alunas-com-anamnese",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\n  \"ok\": true,\n  \"escola\": \"escola-do-teste\",\n  \"alunas\": [],\n  \"registradas\": 1,\n  \"foraDoCadastro\": 0\n}\n"
+          }
+        },
+        {
+          "tipo": "api",
+          "metodo": "GET",
+          "caminho": "/api/bastidores/perfil",
+          "url": "/api/bastidores/perfil?professor=professor-do-teste",
+          "pedido": {
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "corpo": "{\"ok\":true,\"professor\":\"professor-do-teste\",\"existe\":false,\"perfil\":null,\"modalidades\":[],\"tradicoes\":{},\"tradicoesPorModalidade\":{},\"descontinuadas\":[],\"catalogo\":[]}"
+          }
+        },
+        {
+          "metodo": "GET",
+          "caminho": "/",
+          "tipo": "document",
+          "pedido": {
+            "cabecalhos": {
+              "upgrade-insecure-requests": "1",
+              "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+              "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+              "sec-ch-ua-mobile": "?0",
+              "sec-ch-ua-platform": "\"Linux\""
+            },
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "cabecalhos": {
+              "connection": "keep-alive",
+              "date": "Wed, 02 Dec 2026 02:37:39 GMT",
+              "keep-alive": "timeout=5",
+              "transfer-encoding": "chunked",
+              "cache-control": "no-store",
+              "content-type": "text/html; charset=utf-8"
+            },
+            "corpo": "<!doctype html><html lang=\"pt-BR\" data-modo=\"clara\" data-paleta=\"bordo\" data-modo-fonte=\"escola\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Bastidores · Estúdio · escola-do-teste</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"/assets/favicon.svg\"><link rel=\"stylesheet\" href=\"/assets/style.css\"><style>.secao{display:grid;grid-template-columns:minmax(20rem,min(34rem,38%)) minmax(24rem,1fr);gap:1.8rem;align-items:start;}.secao-titulo{grid-column:1/-1;display:flex;align-items:flex-start;gap:.55rem;margin:0;min-width:0;}.secao-nome{min-width:0;}.secao-titulo>.alternar-form{margin-top:.3rem;}.secao[data-recolhido=\"sim\"]{grid-template-columns:minmax(0,1fr);}#sec-a-escola{grid-template-columns:minmax(0,1fr);}#sec-painel{grid-template-columns:minmax(0,1fr);gap:.9rem;}.secao[data-recolhido=\"sim\"]>.col-form{display:none;}.secao[data-recolhido=\"sim\"]>.secao-titulo{border-bottom:1px solid var(--borda-campo);padding:0 0 .35rem;}.secao>h2{grid-column:1/-1;margin:0;}.passos{grid-column:1/-1;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem;margin:.2rem 0 .4rem;padding:0;}.passos[hidden]{display:none;}.passos>li{display:flex;align-items:center;gap:.4rem;}.passos>li+li::before{content:\"\";width:1.1rem;height:1px;background:var(--borda-campo);}.passo{display:inline-flex;align-items:center;gap:.5rem;background:transparent;border:1px solid transparent;border-radius:999px;margin:0;padding:.32rem .8rem .32rem .38rem;color:var(--texto-suave);font:600 .92rem/1.3 var(--ui);cursor:pointer;}.passo:hover:not(:disabled){background:var(--fundo-hover);color:var(--marca-texto);}.passo:disabled{opacity:.45;cursor:not-allowed;}.passo .passo-n{display:grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:999px;background:var(--fundo-faixa);border:1px solid var(--borda-campo);color:var(--marca-texto);font:700 .74rem/1 var(--ui);}.passo.ativo{background:var(--superficie);border-color:var(--borda-campo);color:var(--marca);box-shadow:var(--sombra-controle, none);}.passo.ativo .passo-n{background:var(--marca-fundo);border-color:var(--marca-fundo);color:var(--sobre-marca);}.passo:focus-visible{outline:2px solid var(--foco);outline-offset:2px;}.turmas-corpo{grid-column:1/-1;display:grid;grid-template-columns:minmax(20rem,min(34rem,38%)) minmax(24rem,1fr);gap:1.8rem;align-items:start;}.turmas-form{min-width:0;}.turmas-faixa[hidden]{display:none;}.secao[data-recolhido=\"sim\"] .passos,.secao[data-recolhido=\"sim\"] .turmas-faixa{display:none;}.turmas-corpo[data-abas=\"sim\"]{row-gap:.7rem;}.aba-painel>:first-child,.aba-painel>[hidden]+*{margin-top:1rem;}#lb-abas-folha,#pf-abas-folha{grid-column:1/-1;display:none;}@media (max-width:560px){.abas{display:none;}#lb-abas-folha,#pf-abas-folha{display:block;margin:0;}}.turmas-faixa{grid-column:1/-1;display:flex;align-items:center;gap:.1rem;min-width:0;}.turmas-faixa .passos{flex:1 1 auto;grid-column:auto;min-width:0;margin:.2rem 0 .4rem;flex-wrap:nowrap;overflow:hidden;}.turmas-faixa .passos>li{flex:0 1 auto;min-width:0;}.turmas-faixa .passo{min-width:0;}.passo-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.alternar-form{flex:0 0 auto;display:grid;place-items:center;width:2rem;height:2rem;margin:0;padding:0;border:1px solid var(--borda-campo);border-radius:999px;background:var(--superficie);color:var(--texto-suave);font:700 .9rem/1 var(--ui);cursor:pointer;}.alternar-form:hover{background:var(--fundo-hover);color:var(--marca-texto);}.alternar-form:focus-visible{outline:2px solid var(--foco);outline-offset:2px;}.turmas-corpo[data-recolhido=\"sim\"]{grid-template-columns:minmax(0,1fr);}.turmas-corpo[data-recolhido=\"sim\"] .passos{margin:.2rem 0 .45rem;}.secao[data-recolhido=\"sim\"] .turmas-corpo{grid-template-columns:minmax(0,1fr);}.secao[data-recolhido=\"sim\"] .turmas-corpo>.col-form{display:none;}@media (max-width:560px){.turmas-faixa .passos{gap:.12rem;}.turmas-faixa .passos>li+li::before{display:none;}.turma\n…(truncado em 4000 caracteres)"
+          }
+        },
+        {
+          "metodo": "GET",
+          "caminho": "/#alunas",
+          "tipo": "document",
+          "pedido": {
+            "cabecalhos": {
+              "referer": "http://127.0.0.1:42179/",
+              "upgrade-insecure-requests": "1",
+              "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+              "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+              "sec-ch-ua-mobile": "?0",
+              "sec-ch-ua-platform": "\"Linux\""
+            },
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "cabecalhos": {
+              "connection": "keep-alive",
+              "date": "Wed, 02 Dec 2026 02:37:40 GMT",
+              "keep-alive": "timeout=5",
+              "transfer-encoding": "chunked",
+              "cache-control": "no-store",
+              "content-type": "text/html; charset=utf-8"
+            },
+            "corpo": "<!doctype html><html lang=\"pt-BR\" data-modo=\"clara\" data-paleta=\"bordo\" data-modo-fonte=\"escola\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Bastidores · Estúdio · escola-do-teste</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"/assets/favicon.svg\"><link rel=\"stylesheet\" href=\"/assets/style.css\"><style>.secao{display:grid;grid-template-columns:minmax(20rem,min(34rem,38%)) minmax(24rem,1fr);gap:1.8rem;align-items:start;}.secao-titulo{grid-column:1/-1;display:flex;align-items:flex-start;gap:.55rem;margin:0;min-width:0;}.secao-nome{min-width:0;}.secao-titulo>.alternar-form{margin-top:.3rem;}.secao[data-recolhido=\"sim\"]{grid-template-columns:minmax(0,1fr);}#sec-a-escola{grid-template-columns:minmax(0,1fr);}#sec-painel{grid-template-columns:minmax(0,1fr);gap:.9rem;}.secao[data-recolhido=\"sim\"]>.col-form{display:none;}.secao[data-recolhido=\"sim\"]>.secao-titulo{border-bottom:1px solid var(--borda-campo);padding:0 0 .35rem;}.secao>h2{grid-column:1/-1;margin:0;}.passos{grid-column:1/-1;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem;margin:.2rem 0 .4rem;padding:0;}.passos[hidden]{display:none;}.passos>li{display:flex;align-items:center;gap:.4rem;}.passos>li+li::before{content:\"\";width:1.1rem;height:1px;background:var(--borda-campo);}.passo{display:inline-flex;align-items:center;gap:.5rem;background:transparent;border:1px solid transparent;border-radius:999px;margin:0;padding:.32rem .8rem .32rem .38rem;color:var(--texto-suave);font:600 .92rem/1.3 var(--ui);cursor:pointer;}.passo:hover:not(:disabled){background:var(--fundo-hover);color:var(--marca-texto);}.passo:disabled{opacity:.45;cursor:not-allowed;}.passo .passo-n{display:grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:999px;background:var(--fundo-faixa);border:1px solid var(--borda-campo);color:var(--marca-texto);font:700 .74rem/1 var(--ui);}.passo.ativo{background:var(--superficie);border-color:var(--borda-campo);color:var(--marca);box-shadow:var(--sombra-controle, none);}.passo.ativo .passo-n{background:var(--marca-fundo);border-color:var(--marca-fundo);color:var(--sobre-marca);}.passo:focus-visible{outline:2px solid var(--foco);outline-offset:2px;}.turmas-corpo{grid-column:1/-1;display:grid;grid-template-columns:minmax(20rem,min(34rem,38%)) minmax(24rem,1fr);gap:1.8rem;align-items:start;}.turmas-form{min-width:0;}.turmas-faixa[hidden]{display:none;}.secao[data-recolhido=\"sim\"] .passos,.secao[data-recolhido=\"sim\"] .turmas-faixa{display:none;}.turmas-corpo[data-abas=\"sim\"]{row-gap:.7rem;}.aba-painel>:first-child,.aba-painel>[hidden]+*{margin-top:1rem;}#lb-abas-folha,#pf-abas-folha{grid-column:1/-1;display:none;}@media (max-width:560px){.abas{display:none;}#lb-abas-folha,#pf-abas-folha{display:block;margin:0;}}.turmas-faixa{grid-column:1/-1;display:flex;align-items:center;gap:.1rem;min-width:0;}.turmas-faixa .passos{flex:1 1 auto;grid-column:auto;min-width:0;margin:.2rem 0 .4rem;flex-wrap:nowrap;overflow:hidden;}.turmas-faixa .passos>li{flex:0 1 auto;min-width:0;}.turmas-faixa .passo{min-width:0;}.passo-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.alternar-form{flex:0 0 auto;display:grid;place-items:center;width:2rem;height:2rem;margin:0;padding:0;border:1px solid var(--borda-campo);border-radius:999px;background:var(--superficie);color:var(--texto-suave);font:700 .9rem/1 var(--ui);cursor:pointer;}.alternar-form:hover{background:var(--fundo-hover);color:var(--marca-texto);}.alternar-form:focus-visible{outline:2px solid var(--foco);outline-offset:2px;}.turmas-corpo[data-recolhido=\"sim\"]{grid-template-columns:minmax(0,1fr);}.turmas-corpo[data-recolhido=\"sim\"] .passos{margin:.2rem 0 .45rem;}.secao[data-recolhido=\"sim\"] .turmas-corpo{grid-template-columns:minmax(0,1fr);}.secao[data-recolhido=\"sim\"] .turmas-corpo>.col-form{display:none;}@media (max-width:560px){.turmas-faixa .passos{gap:.12rem;}.turmas-faixa .passos>li+li::before{display:none;}.turma\n…(truncado em 4000 caracteres)"
+          }
+        },
+        {
+          "metodo": "GET",
+          "caminho": "/#alunas",
+          "tipo": "document",
+          "pedido": {
+            "cabecalhos": {
+              "referer": "http://127.0.0.1:42179/",
+              "upgrade-insecure-requests": "1",
+              "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+              "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+              "sec-ch-ua-mobile": "?0",
+              "sec-ch-ua-platform": "\"Linux\""
+            },
+            "corpo": null
+          },
+          "resposta": {
+            "status": 200,
+            "cabecalhos": {
+              "connection": "keep-alive",
+              "date": "Wed, 02 Dec 2026 02:37:41 GMT",
+              "keep-alive": "timeout=5",
+              "transfer-encoding": "chunked",
+              "cache-control": "no-store",
+              "content-type": "text/html; charset=utf-8"
+            },
+            "corpo": "<!doctype html><html lang=\"pt-BR\" data-modo=\"clara\" data-paleta=\"bordo\" data-modo-fonte=\"escola\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Bastidores · Estúdio · escola-do-teste</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"/assets/favicon.svg\"><link rel=\"stylesheet\" href=\"/assets/style.css\"><style>.secao{display:grid;grid-template-columns:minmax(20rem,min(34rem,38%)) minmax(24rem,1fr);gap:1.8rem;align-items:start;}.secao-titulo{grid-column:1/-1;display:flex;align-items:flex-start;gap:.55rem;margin:0;min-width:0;}.secao-nome{min-width:0;}.secao-titulo>.alternar-form{margin-top:.3rem;}.secao[data-recolhido=\"sim\"]{grid-template-columns:minmax(0,1fr);}#sec-a-escola{grid-template-columns:minmax(0,1fr);}#sec-painel{grid-template-columns:minmax(0,1fr);gap:.9rem;}.secao[data-recolhido=\"sim\"]>.col-form{display:none;}.secao[data-recolhido=\"sim\"]>.secao-titulo{border-bottom:1px solid var(--borda-campo);padding:0 0 .35rem;}.secao>h2{grid-column:1/-1;margin:0;}.passos{grid-column:1/-1;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem;margin:.2rem 0 .4rem;padding:0;}.passos[hidden]{display:none;}.passos>li{display:flex;align-items:center;gap:.4rem;}.passos>li+li::before{content:\"\";width:1.1rem;height:1px;background:var(--borda-campo);}.passo{display:inline-flex;align-items:center;gap:.5rem;background:transparent;border:1px solid transparent;border-radius:999px;margin:0;padding:.32rem .8rem .32rem .38rem;color:var(--texto-suave);font:600 .92rem/1.3 var(--ui);cursor:pointer;}.passo:hover:not(:disabled){background:var(--fundo-hover);color:var(--marca-texto);}.passo:disabled{opacity:.45;cursor:not-allowed;}.passo .passo-n{display:grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:999px;background:var(--fundo-faixa);border:1px solid var(--borda-campo);color:var(--marca-texto);font:700 .74rem/1 var(--ui);}.passo.ativo{background:var(--superficie);border-color:var(--borda-campo);color:var(--marca);box-shadow:var(--sombra-controle, none);}.passo.ativo .passo-n{background:var(--marca-fundo);border-color:var(--marca-fundo);color:var(--sobre-marca);}.passo:focus-visible{outline:2px solid var(--foco);outline-offset:2px;}.turmas-corpo{grid-column:1/-1;display:grid;grid-template-columns:minmax(20rem,min(34rem,38%)) minmax(24rem,1fr);gap:1.8rem;align-items:start;}.turmas-form{min-width:0;}.turmas-faixa[hidden]{display:none;}.secao[data-recolhido=\"sim\"] .passos,.secao[data-recolhido=\"sim\"] .turmas-faixa{display:none;}.turmas-corpo[data-abas=\"sim\"]{row-gap:.7rem;}.aba-painel>:first-child,.aba-painel>[hidden]+*{margin-top:1rem;}#lb-abas-folha,#pf-abas-folha{grid-column:1/-1;display:none;}@media (max-width:560px){.abas{display:none;}#lb-abas-folha,#pf-abas-folha{display:block;margin:0;}}.turmas-faixa{grid-column:1/-1;display:flex;align-items:center;gap:.1rem;min-width:0;}.turmas-faixa .passos{flex:1 1 auto;grid-column:auto;min-width:0;margin:.2rem 0 .4rem;flex-wrap:nowrap;overflow:hidden;}.turmas-faixa .passos>li{flex:0 1 auto;min-width:0;}.turmas-faixa .passo{min-width:0;}.passo-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.alternar-form{flex:0 0 auto;display:grid;place-items:center;width:2rem;height:2rem;margin:0;padding:0;border:1px solid var(--borda-campo);border-radius:999px;background:var(--superficie);color:var(--texto-suave);font:700 .9rem/1 var(--ui);cursor:pointer;}.alternar-form:hover{background:var(--fundo-hover);color:var(--marca-texto);}.alternar-form:focus-visible{outline:2px solid var(--foco);outline-offset:2px;}.turmas-corpo[data-recolhido=\"sim\"]{grid-template-columns:minmax(0,1fr);}.turmas-corpo[data-recolhido=\"sim\"] .passos{margin:.2rem 0 .45rem;}.secao[data-recolhido=\"sim\"] .turmas-corpo{grid-template-columns:minmax(0,1fr);}.secao[data-recolhido=\"sim\"] .turmas-corpo>.col-form{display:none;}@media (max-width:560px){.turmas-faixa .passos{gap:.12rem;}.turmas-faixa .passos>li+li::before{display:none;}.turma\n…(truncado em 4000 caracteres)"
+          }
+        }
+      ]
+    }
+  ]
+}

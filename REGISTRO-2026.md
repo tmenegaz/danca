@@ -65387,3 +65387,45 @@ a fixture não semeia (elencos, curadorias): a persistência é provada pela **r
 pelo DOM — falso negativo que fica dito em vez de escondido. (b) Os cenários de tela cobrem o
 financeiro e o cadastro de aluna; as outras escritas do estúdio (professor, turma, curadoria) entram
 quando houver entrega que as mexa.
+
+## 01/12/2026 — A evidência passa a viajar: o texto vai no Git, as imagens ficam em casa
+
+**O que motivou.** «Aonde é que eu pego a evidência do seu teste? Isso existe?» Existia — em
+`.validacao/`, que está ignorada. **Evidência que não viaja não serve para auditar**: quem quisesse
+conferir o que foi medido teria de estar nesta máquina. Versionar tudo seria pior: um screenshot do
+painel mostra nome de escola, CNPJ, contato e valores, e são 1,9 MB por corrida.
+
+**O que foi decidido.**
+
+- **Duas pastas, dois donos.** `.validacao/<carimbo>/` fica com tudo (incluindo as PNG) e continua
+  fora do Git. `validacoes/<carimbo>/` recebe **só texto** — relatório, ambiente, `telas.json` e o
+  `trafego.json` de cada cenário — e é versionada. A publicação é pedida (`--publicar`), não
+  forçada.
+- **Duas travas para o mesmo risco.** O `.gitignore` bloqueia `validacoes/**/*.{png,jpg,jpeg,webp,
+  gif,pdf}`, e a publicação nem copia as imagens. Uma regra que ninguém confere é uma promessa.
+- **O que é credencial sai antes de o ficheiro existir.** Em JSON a redação é **estrutural**
+  (`redigirValor`: percorre os valores e troca os campos por nome, em qualquer profundidade); em
+  texto é por **forma** (`redigir`: o token com `eyJ…`, o `Bearer`/`Basic`, e o caminho absoluto
+  desta máquina). O que não é credencial atravessa intacto.
+- **O relatório publicado leva uma nota** a dizer que as imagens ficaram locais e como as
+  reproduzir — senão manda quem o lê procurar uma pasta que não existe no clone.
+
+**Onde entrou.** `…/scripts/validar.js` — `redigir`, `redigirValor`, `publicarTexto` e as opções
+`--publicar` / `--destino` · `…/scripts/lib-bancada.js` — o token da sessão passou a ser redigido na
+origem · `.gitignore` — a trava das imagens · `SKILL.md` — as duas pastas e o que é trocado ·
+`experimentos/provar-os-quatro-estados.js` **53 → 68** · `experimentos/provar-as-telas.js`
+**37 → 42**.
+
+**Com o quê.** O primeiro ensaio **falhou e a falha era real**: o padrão do token pedia um JWT de
+três segmentos, e o token desta casa tem **dois** — passou inteiro para o ficheiro publicado, e só
+uma sonda o encontrou. Depois disso, duas mutações: tirar a regra do `eyJ` derruba a prova unitária;
+e — o que corrigiu uma afirmação minha — **remover as duas regras de texto por nome de campo não
+derruba nada**, porque a redação estrutural já as cobre. Essas regras saíram, e o comentário que
+dizia «sem esta passagem o token ficava no ficheiro» foi corrigido: era falso. Código morto que
+parece vivo é o que o `experimentos/README.md` descreve como a peça que já está quebrada e ninguém
+sabe.
+
+**O que ainda não está feito.** (a) As PNG continuam a nascer só na máquina onde a validação corre —
+para as ter noutro sítio é preciso correr o «Como reproduzir» do relatório, e é de propósito.
+(b) `validacoes/` ainda não tem uma entrada no `HANDOFF.md`: o gerador não conhece a pasta, e o
+relatório versionado é lido pelo caminho que está no commit, não pelo índice.

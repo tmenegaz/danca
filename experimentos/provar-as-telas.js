@@ -38,6 +38,7 @@ const RAIZ = path.resolve(__dirname, '..');
  * (a armadilha do `path.join` em pedaços — ver `provar-notacao`). */
 const REL_BANCADA = '.github/skills/validar-entrega/scripts/lib-bancada.js';
 const REL_TELAS = '.github/skills/validar-entrega/scripts/telas.js';
+const REL_VALIDAR = '.github/skills/validar-entrega/scripts/validar.js';
 const SKILL = path.join(RAIZ, '.github', 'skills', 'validar-entrega');
 const bancada = require(path.join(RAIZ, REL_BANCADA));
 
@@ -325,6 +326,58 @@ const buscar = (async () => {
       provar('…e a senha da direção NÃO aparece em claro no ficheiro',
         !/senha-sintetica-da-direcao/.test(fs.readFileSync(ficheiro, 'utf8')));
       fs.rmSync(temporario, { recursive: true, force: true });
+    }
+  }
+
+  /* ── H. A PUBLICAÇÃO PORTÁTIL — o texto vai para o Git, as imagens não ────────────────── */
+  console.log('\nH. A EVIDÊNCIA PORTÁTIL — o relatório e o payload viajam, o token e a PNG não');
+  {
+    const temNavegador = Boolean(bancada.executavelDoChrome() && bancada.carregarPuppeteer());
+    if (!temNavegador) {
+      naoMedidas += 4;
+      console.log('  NAO MEDIDO a publicação — sem Chrome ou sem puppeteer-core');
+    } else {
+      const destino = fs.mkdtempSync(path.join(os.tmpdir(), 'pub-'));
+      let codigo = 0;
+      try {
+        execFileSync(process.execPath, [path.join(RAIZ, REL_VALIDAR),
+          '--mudou', 'motor/servidor/painel-html.js',
+          '--ui', '--publicar', '--destino=' + destino, '--json', '--tecto=20'], {
+          cwd: RAIZ, stdio: 'ignore', timeout: 300000,
+        });
+      } catch (erro) { codigo = (erro && erro.status) || 1; }
+      /* EXIT 2 É «INCONCLUSIVO», e não falha: o escopo traz duas provas da linha de base que não
+       * terminam (leem ficheiros que não existem). O que a asserção mede é o que importa — a
+       * publicação não é REGRESSÃO (exit 1), e a pasta é escrita. */
+      provar('o validador corre com `--publicar` sem regressão (exit 0 ou 2, nunca 1)',
+        codigo === 0 || codigo === 2, codigo);
+
+      const pastas = fs.existsSync(destino) ? fs.readdirSync(destino) : [];
+      const carimbo = pastas[0] || null;
+      provar('…e cria uma pasta com o carimbo do commit', Boolean(carimbo), pastas);
+      const raizCarimbo = carimbo ? path.join(destino, carimbo) : null;
+      const ficheiros = raizCarimbo ? (function andar(dir, base) {
+        const saida = [];
+        for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+          const rel = base ? base + '/' + e.name : e.name;
+          if (e.isDirectory()) saida.push(...andar(path.join(dir, e.name), rel));
+          else saida.push(rel);
+        }
+        return saida;
+      })(raizCarimbo, '') : [];
+      provar('…com o relatório e o payload, e SEM nenhuma imagem',
+        ficheiros.some((f) => f === 'relatorio.md')
+          && ficheiros.some((f) => /trafego\.json$/.test(f))
+          && !ficheiros.some((f) => /\.(png|jpg|jpeg|webp|gif|pdf)$/i.test(f)),
+        ficheiros);
+      /* A SONDA. Não basta a redação ter código: o ficheiro publicado tem de estar limpo. */
+      const tudo = ficheiros.map((f) => fs.readFileSync(path.join(raizCarimbo, f), 'utf8')).join('\n');
+      provar('…e nenhum ficheiro publicado contém um token ou a senha do cenário',
+        tudo.indexOf('eyJ') === -1 && tudo.indexOf('senha-sintetica') === -1,
+        { temToken: tudo.indexOf('eyJ') !== -1, temSenha: tudo.indexOf('senha-sintetica') !== -1 });
+      provar('…e o relatório publicado tem a nota que aponta para as imagens locais',
+        /Nota da publicação/.test(tudo) && /\.validacao\//.test(tudo));
+      fs.rmSync(destino, { recursive: true, force: true });
     }
   }
 

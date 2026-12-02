@@ -1,0 +1,1054 @@
+{
+  "quando": "2026-12-02T02:37:46.017Z",
+  "navegador": "/usr/bin/google-chrome",
+  "resultados": [
+    {
+      "nome": "estudio-aluna",
+      "descricao": "Cadastra uma aluna no estúdio: a página real, o motor real, e o payload guardado.",
+      "estado": "aprovado",
+      "motivo": null,
+      "larguras": [
+        1440,
+        390
+      ],
+      "telas": [
+        "./.validacao/2026-12-01T2337-461ca8c9/telas/estudio-aluna/estudio-aluna-inicial-1440px.png",
+        "./.validacao/2026-12-01T2337-461ca8c9/telas/estudio-aluna/estudio-aluna-1440px.png",
+        "./.validacao/2026-12-01T2337-461ca8c9/telas/estudio-aluna/estudio-aluna-inicial-0390px.png",
+        "./.validacao/2026-12-01T2337-461ca8c9/telas/estudio-aluna/estudio-aluna-0390px.png"
+      ],
+      "verificacoes": [
+        {
+          "rotulo": "1440px: a página carrega sem exceção",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "1440px: a consola não tem erros",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "1440px: nenhuma resposta HTTP ≥ 400",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "1440px: a tela POSTOU o cadastro da aluna",
+          "ok": true,
+          "detalhe": [
+            "GET /api/bastidores/perfil",
+            "GET /api/bastidores/curadorias-estado",
+            "GET /api/bastidores/termos",
+            "GET /api/bastidores/campos-do-corpo",
+            "GET /api/bastidores/verbete",
+            "GET /api/bastidores/linhas-de-base",
+            "GET /api/bastidores/alunas-com-anamnese",
+            "GET /api/bastidores/perfil",
+            "POST /api/bastidores/validar-producao",
+            "POST /api/bastidores/matricula",
+            "POST /api/bastidores/validar-producao",
+            "GET /api/bastidores/perfil",
+            "GET /api/bastidores/curadorias-estado",
+            "GET /api/bastidores/termos",
+            "GET /api/bastidores/verbete",
+            "GET /api/bastidores/campos-do-corpo",
+            "GET /api/bastidores/linhas-de-base",
+            "GET /api/bastidores/alunas-com-anamnese",
+            "GET /api/bastidores/perfil",
+            "POST /api/bastidores/validar-producao",
+            "GET /api/bastidores/perfil",
+            "GET /api/bastidores/curadorias-estado",
+            "GET /api/bastidores/termos",
+            "GET /api/bastidores/verbete",
+            "GET /api/bastidores/campos-do-corpo",
+            "GET /api/bastidores/linhas-de-base",
+            "GET /api/bastidores/alunas-com-anamnese",
+            "GET /api/bastidores/perfil",
+            "GET /",
+            "GET /#alunas",
+            "GET /#alunas"
+          ]
+        },
+        {
+          "rotulo": "1440px: o payload leva o apelido",
+          "ok": true,
+          "detalhe": {
+            "aluna": "Aluno Teste"
+          }
+        },
+        {
+          "rotulo": "1440px: o payload leva o CPF sintético (só dígitos, como o motor espera)",
+          "ok": true,
+          "detalhe": {
+            "cpf": "111.444.777-35"
+          }
+        },
+        {
+          "rotulo": "1440px: a senha da direção NÃO aparece em claro no registo",
+          "ok": true,
+          "detalhe": "{\"aluna\":\"Aluno Teste\",\"modalidade\":\"Balé clássico\",\"professor\":\"professor-do-teste\",\"derivarDe\":\"\",\"editarDe\":\"\",\"cpf\":\"111.444.777-35\",\"motivo\":\"\",\"token\":\"ey"
+        },
+        {
+          "rotulo": "1440px: o servidor respondeu 2xx (criadou)",
+          "ok": true,
+          "detalhe": 201
+        },
+        {
+          "rotulo": "1440px: a resposta diz `ok: true`",
+          "ok": true,
+          "detalhe": {
+            "ok": true,
+            "matricula": {
+              "id": "aluno-teste-bale-classico",
+              "aluna": "Aluno Teste",
+              "modalidade": "Balé clássico",
+              "professor": "professor-do-teste",
+              "alunaId": "aluno-teste",
+              "pedidaEm": "2026-12-01",
+              "por": "direção"
+            },
+            "corrigida": false,
+            "correio": {
+              "enviado": false,
+              "motivo": "o professor «professor-do-teste» não tem e-mail no cadastro — preencha-o em Professores → Editar. A anamnese dele fica pedida, e o aviso tem de ser dado de outra maneira"
+            }
+          }
+        },
+        {
+          "rotulo": "1440px: a resposta traz a aluna criada",
+          "ok": true,
+          "detalhe": "{\"ok\":true,\"matricula\":{\"id\":\"aluno-teste-bale-classico\",\"aluna\":\"Aluno Teste\",\"modalidade\":\"Balé clássico\",\"professor\":\"professor-do-teste\",\"alunaId\":\"aluno-teste\",\"pedidaEm\":\"2026-12-01\",\"por\":\"dire"
+        },
+        {
+          "rotulo": "1440px: a aluna PERSISTIU: a rota das alunas devolve-a depois da recarga",
+          "ok": true,
+          "detalhe": {
+            "ok": true,
+            "lista": [
+              "Aluno Teste"
+            ],
+            "achou": true
+          }
+        },
+        {
+          "rotulo": "1440px: a página não estourou a largura",
+          "ok": true
+        },
+        {
+          "rotulo": "390px: a página carrega sem exceção",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "390px: a consola não tem erros",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "390px: nenhuma resposta HTTP ≥ 400",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "390px: a tela POSTOU o cadastro da aluna",
+          "ok": true,
+          "detalhe": [
+            "POST /api/bastidores/validar-producao",
+            "GET /api/bastidores/perfil",
+            "GET /api/bastidores/curadorias-estado",
+            "GET /api/bastidores/termos",
+            "GET /api/bastidores/verbete",
+            "GET /api/bastidores/campos-do-corpo",
+            "GET /api/bastidores/linhas-de-base",
+            "GET /api/bastidores/alunas-com-anamnese",
+            "GET /api/bastidores/perfil",
+            "POST /api/bastidores/matricula",
+            "POST /api/bastidores/validar-producao",
+            "GET /api/bastidores/perfil",
+            "GET /api/bastidores/curadorias-estado",
+            "GET /api/bastidores/termos",
+            "GET /api/bastidores/verbete",
+            "GET /api/bastidores/campos-do-corpo",
+            "GET /api/bastidores/linhas-de-base",
+            "GET /api/bastidores/alunas-com-anamnese",
+            "GET /api/bastidores/perfil",
+            "POST /api/bastidores/validar-producao",
+            "GET /api/bastidores/perfil",
+            "GET /api/bastidores/curadorias-estado",
+            "GET /api/bastidores/termos",
+            "GET /api/bastidores/verbete",
+            "GET /api/bastidores/campos-do-corpo",
+            "GET /api/bastidores/linhas-de-base",
+            "GET /api/bastidores/alunas-com-anamnese",
+            "GET /api/bastidores/perfil",
+            "GET /",
+            "GET /#alunas",
+            "GET /#alunas"
+          ]
+        },
+        {
+          "rotulo": "390px: o payload leva o apelido",
+          "ok": true,
+          "detalhe": {
+            "aluna": "Aluno Teste"
+          }
+        },
+        {
+          "rotulo": "390px: o payload leva o CPF sintético (só dígitos, como o motor espera)",
+          "ok": true,
+          "detalhe": {
+            "cpf": "111.444.777-35"
+          }
+        },
+        {
+          "rotulo": "390px: a senha da direção NÃO aparece em claro no registo",
+          "ok": true,
+          "detalhe": "{\"aluna\":\"Aluno Teste\",\"modalidade\":\"Balé clássico\",\"professor\":\"professor-do-teste\",\"derivarDe\":\"\",\"editarDe\":\"\",\"cpf\":\"111.444.777-35\",\"motivo\":\"\",\"token\":\"ey"
+        },
+        {
+          "rotulo": "390px: o servidor respondeu 2xx (criadou)",
+          "ok": true,
+          "detalhe": 201
+        },
+        {
+          "rotulo": "390px: a resposta diz `ok: true`",
+          "ok": true,
+          "detalhe": {
+            "ok": true,
+            "matricula": {
+              "id": "aluno-teste-bale-classico",
+              "aluna": "Aluno Teste",
+              "modalidade": "Balé clássico",
+              "professor": "professor-do-teste",
+              "alunaId": "aluno-teste",
+              "pedidaEm": "2026-12-01",
+              "por": "direção"
+            },
+            "corrigida": false,
+            "correio": {
+              "enviado": false,
+              "motivo": "o professor «professor-do-teste» não tem e-mail no cadastro — preencha-o em Professores → Editar. A anamnese dele fica pedida, e o aviso tem de ser dado de outra maneira"
+            }
+          }
+        },
+        {
+          "rotulo": "390px: a resposta traz a aluna criada",
+          "ok": true,
+          "detalhe": "{\"ok\":true,\"matricula\":{\"id\":\"aluno-teste-bale-classico\",\"aluna\":\"Aluno Teste\",\"modalidade\":\"Balé clássico\",\"professor\":\"professor-do-teste\",\"alunaId\":\"aluno-teste\",\"pedidaEm\":\"2026-12-01\",\"por\":\"dire"
+        },
+        {
+          "rotulo": "390px: a aluna PERSISTIU: a rota das alunas devolve-a depois da recarga",
+          "ok": true,
+          "detalhe": {
+            "ok": true,
+            "lista": [
+              "Aluno Teste"
+            ],
+            "achou": true
+          }
+        },
+        {
+          "rotulo": "390px: a página não estourou a largura",
+          "ok": true
+        }
+      ],
+      "falhasDeRede": [],
+      "trafego": [
+        {
+          "largura": 1440,
+          "registos": [
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/perfil",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/curadorias-estado",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/termos",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/campos-do-corpo",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/verbete",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/linhas-de-base",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/alunas-com-anamnese",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/perfil",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "POST",
+              "caminho": "/api/bastidores/validar-producao",
+              "tipo": "api",
+              "pedidoTemCorpo": true,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "POST",
+              "caminho": "/api/bastidores/matricula",
+              "tipo": "api",
+              "pedidoTemCorpo": true,
+              "status": 201,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "POST",
+              "caminho": "/api/bastidores/validar-producao",
+              "tipo": "api",
+              "pedidoTemCorpo": true,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/perfil",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/curadorias-estado",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/termos",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/verbete",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/campos-do-corpo",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/linhas-de-base",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/alunas-com-anamnese",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/perfil",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "POST",
+              "caminho": "/api/bastidores/validar-producao",
+              "tipo": "api",
+              "pedidoTemCorpo": true,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/perfil",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/curadorias-estado",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/termos",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/verbete",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/campos-do-corpo",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/linhas-de-base",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/alunas-com-anamnese",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/perfil",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/",
+              "tipo": "document",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/#alunas",
+              "tipo": "document",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/#alunas",
+              "tipo": "document",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            }
+          ]
+        },
+        {
+          "largura": 390,
+          "registos": [
+            {
+              "metodo": "POST",
+              "caminho": "/api/bastidores/validar-producao",
+              "tipo": "api",
+              "pedidoTemCorpo": true,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/perfil",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/curadorias-estado",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/termos",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/verbete",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/campos-do-corpo",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/linhas-de-base",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/alunas-com-anamnese",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/perfil",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "POST",
+              "caminho": "/api/bastidores/matricula",
+              "tipo": "api",
+              "pedidoTemCorpo": true,
+              "status": 201,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "POST",
+              "caminho": "/api/bastidores/validar-producao",
+              "tipo": "api",
+              "pedidoTemCorpo": true,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/perfil",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/curadorias-estado",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/termos",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/verbete",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/campos-do-corpo",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/linhas-de-base",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/alunas-com-anamnese",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/perfil",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "POST",
+              "caminho": "/api/bastidores/validar-producao",
+              "tipo": "api",
+              "pedidoTemCorpo": true,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/perfil",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/curadorias-estado",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/termos",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/verbete",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/campos-do-corpo",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/linhas-de-base",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/alunas-com-anamnese",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/api/bastidores/perfil",
+              "tipo": "api",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/",
+              "tipo": "document",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/#alunas",
+              "tipo": "document",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            },
+            {
+              "metodo": "GET",
+              "caminho": "/#alunas",
+              "tipo": "document",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            }
+          ]
+        }
+      ],
+      "registosComCorpo": 62
+    },
+    {
+      "nome": "financeiro",
+      "descricao": "O extrato de uma escola com dois contratos: um em vigor, um encerrado.",
+      "estado": "aprovado",
+      "motivo": null,
+      "larguras": [
+        1440,
+        1024,
+        390
+      ],
+      "telas": [
+        "./.validacao/2026-12-01T2337-461ca8c9/telas/financeiro/financeiro-inicial-1440px.png",
+        "./.validacao/2026-12-01T2337-461ca8c9/telas/financeiro/financeiro-1440px.png",
+        "./.validacao/2026-12-01T2337-461ca8c9/telas/financeiro/financeiro-inicial-1024px.png",
+        "./.validacao/2026-12-01T2337-461ca8c9/telas/financeiro/financeiro-1024px.png",
+        "./.validacao/2026-12-01T2337-461ca8c9/telas/financeiro/financeiro-inicial-0390px.png",
+        "./.validacao/2026-12-01T2337-461ca8c9/telas/financeiro/financeiro-0390px.png"
+      ],
+      "verificacoes": [
+        {
+          "rotulo": "1440px: a página carrega sem exceção",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "1440px: a consola não tem erros",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "1440px: nenhuma resposta HTTP ≥ 400",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "1440px: o cartão da escola está na página",
+          "ok": true
+        },
+        {
+          "rotulo": "1440px: os dois contratos aparecem, separados",
+          "ok": true,
+          "detalhe": {
+            "temCartao": true,
+            "temDoisContratos": true,
+            "emVigor": [
+              "2026-12",
+              "2026-11"
+            ],
+            "nosAntigos": 0,
+            "cabecalhoAntigo": "MêsPago emValor pagoSituação",
+            "mesesAntigos": 7,
+            "estoura": false,
+            "largura": 1440,
+            "vista": 1440,
+            "fonteDaFolha": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+          }
+        },
+        {
+          "rotulo": "1440px: o contrato em vigor tem «Marcar pago» nos dois meses",
+          "ok": true,
+          "detalhe": [
+            "2026-12",
+            "2026-11"
+          ]
+        },
+        {
+          "rotulo": "1440px: o contrato encerrado NÃO tem botão de pagamento",
+          "ok": true,
+          "detalhe": 0
+        },
+        {
+          "rotulo": "1440px: …e mostra a data e o valor pagos, e não um vencimento",
+          "ok": true,
+          "detalhe": "MêsPago emValor pagoSituação"
+        },
+        {
+          "rotulo": "1440px: …com os sete meses pagos da encarnação anterior",
+          "ok": true,
+          "detalhe": 7
+        },
+        {
+          "rotulo": "1440px: a folha da casa está aplicada (não é a página sem CSS)",
+          "ok": true,
+          "detalhe": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+        },
+        {
+          "rotulo": "1440px: a página não estoura a largura",
+          "ok": true,
+          "detalhe": {
+            "conteudo": 1440,
+            "vista": 1440
+          }
+        },
+        {
+          "rotulo": "1024px: a página carrega sem exceção",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "1024px: a consola não tem erros",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "1024px: nenhuma resposta HTTP ≥ 400",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "1024px: o cartão da escola está na página",
+          "ok": true
+        },
+        {
+          "rotulo": "1024px: os dois contratos aparecem, separados",
+          "ok": true,
+          "detalhe": {
+            "temCartao": true,
+            "temDoisContratos": true,
+            "emVigor": [
+              "2026-12",
+              "2026-11"
+            ],
+            "nosAntigos": 0,
+            "cabecalhoAntigo": "MêsPago emValor pagoSituação",
+            "mesesAntigos": 7,
+            "estoura": false,
+            "largura": 1024,
+            "vista": 1024,
+            "fonteDaFolha": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+          }
+        },
+        {
+          "rotulo": "1024px: o contrato em vigor tem «Marcar pago» nos dois meses",
+          "ok": true,
+          "detalhe": [
+            "2026-12",
+            "2026-11"
+          ]
+        },
+        {
+          "rotulo": "1024px: o contrato encerrado NÃO tem botão de pagamento",
+          "ok": true,
+          "detalhe": 0
+        },
+        {
+          "rotulo": "1024px: …e mostra a data e o valor pagos, e não um vencimento",
+          "ok": true,
+          "detalhe": "MêsPago emValor pagoSituação"
+        },
+        {
+          "rotulo": "1024px: …com os sete meses pagos da encarnação anterior",
+          "ok": true,
+          "detalhe": 7
+        },
+        {
+          "rotulo": "1024px: a folha da casa está aplicada (não é a página sem CSS)",
+          "ok": true,
+          "detalhe": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+        },
+        {
+          "rotulo": "1024px: a página não estoura a largura",
+          "ok": true,
+          "detalhe": {
+            "conteudo": 1024,
+            "vista": 1024
+          }
+        },
+        {
+          "rotulo": "390px: a página carrega sem exceção",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "390px: a consola não tem erros",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "390px: nenhuma resposta HTTP ≥ 400",
+          "ok": true,
+          "detalhe": []
+        },
+        {
+          "rotulo": "390px: o cartão da escola está na página",
+          "ok": true
+        },
+        {
+          "rotulo": "390px: os dois contratos aparecem, separados",
+          "ok": true,
+          "detalhe": {
+            "temCartao": true,
+            "temDoisContratos": true,
+            "emVigor": [
+              "2026-12",
+              "2026-11"
+            ],
+            "nosAntigos": 0,
+            "cabecalhoAntigo": "MêsPago emValor pagoSituação",
+            "mesesAntigos": 7,
+            "estoura": false,
+            "largura": 390,
+            "vista": 390,
+            "fonteDaFolha": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+          }
+        },
+        {
+          "rotulo": "390px: o contrato em vigor tem «Marcar pago» nos dois meses",
+          "ok": true,
+          "detalhe": [
+            "2026-12",
+            "2026-11"
+          ]
+        },
+        {
+          "rotulo": "390px: o contrato encerrado NÃO tem botão de pagamento",
+          "ok": true,
+          "detalhe": 0
+        },
+        {
+          "rotulo": "390px: …e mostra a data e o valor pagos, e não um vencimento",
+          "ok": true,
+          "detalhe": "MêsPago emValor pagoSituação"
+        },
+        {
+          "rotulo": "390px: …com os sete meses pagos da encarnação anterior",
+          "ok": true,
+          "detalhe": 7
+        },
+        {
+          "rotulo": "390px: a folha da casa está aplicada (não é a página sem CSS)",
+          "ok": true,
+          "detalhe": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+        },
+        {
+          "rotulo": "390px: a página não estoura a largura",
+          "ok": true,
+          "detalhe": {
+            "conteudo": 390,
+            "vista": 390
+          }
+        }
+      ],
+      "falhasDeRede": [],
+      "trafego": [
+        {
+          "largura": 1440,
+          "registos": [
+            {
+              "metodo": "GET",
+              "caminho": "/",
+              "tipo": "document",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            }
+          ]
+        },
+        {
+          "largura": 1024,
+          "registos": [
+            {
+              "metodo": "GET",
+              "caminho": "/",
+              "tipo": "document",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            }
+          ]
+        },
+        {
+          "largura": 390,
+          "registos": [
+            {
+              "metodo": "GET",
+              "caminho": "/",
+              "tipo": "document",
+              "pedidoTemCorpo": false,
+              "status": 200,
+              "respostaTemCorpo": true
+            }
+          ]
+        }
+      ],
+      "registosComCorpo": 3
+    }
+  ]
+}

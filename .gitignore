@@ -2172,3 +2172,22 @@ experimentos/modelo-formulario/*
 # `valorCentavos` — a `breu` passou a dever R$ 0,00. Esta prova mede a escrita, as reservas de
 # leitura e a página, com os controlos que impedem a correcção de inventar um preço.
 !experimentos/provar-o-valor-que-nao-se-apaga.js
+
+# ============================================================================
+# A EVIDÊNCIA PORTÁTIL — o TEXTO viaja, as IMAGENS não (01/12/2026)
+# ============================================================================
+# `validacoes/<carimbo>/` leva o relatório, o resumo das verificações, o retrato do ambiente e o
+# tráfego de cada cenário — com o token, a senha e o caminho absoluto trocados por «oculto» antes
+# de o ficheiro existir. É o que responde a «onde é que eu pego a evidência?» sem obrigar ninguém a
+# estar nesta máquina.
+#
+# O QUE NUNCA ENTRA: as telas. Um screenshot do painel mostra nome de escola, CNPJ, contato e
+# valores — é dado comercial, e o histórico deste repositório é público por rotação. A linha abaixo
+# é a trava; a publicação (`validar.js --publicar`) nem as copia. Duas travas para o mesmo risco,
+# porque uma só é uma promessa.
+validacoes/**/*.png
+validacoes/**/*.jpg
+validacoes/**/*.jpeg
+validacoes/**/*.webp
+validacoes/**/*.gif
+validacoes/**/*.pdf

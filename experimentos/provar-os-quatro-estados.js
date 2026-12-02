@@ -213,16 +213,20 @@ console.log('\nE. A EVIDÊNCIA — em disco, e fora do histórico');
   } catch (erro) { ignorado = false; }
   provar('…e o Git confirma-o para um ficheiro dentro dela', ignorado);
   const fonte = fs.readFileSync(SCRIPT, 'utf8');
-  /* O CONTROLE do destino: toda a escrita passa pela função `escrever`, e toda ela recebe um
-   * caminho que começa em `pasta`. Se alguém acrescentar uma escrita directa em `tools/` ou em
-   * `experimentos/`, esta asserção cai. */
+  /* O CONTROLE do destino: toda a escrita passa pela função `escrever`, e o destino é sempre uma
+   * das DUAS raízes legítimas — `pasta` (a evidência local, em `.validacao/`) ou `alvo` (a
+   * publicação portátil, em `validacoes/`). Desde 01/12/2026 há duas, e é de propósito: uma escreve
+   * tudo, a outra só o texto. O que a asserção impede é a TERCEIRA raiz — uma escrita directa em
+   * `tools/`, `motor/` ou `experimentos/`, que é a que quebraria o repositório. */
   const destinos = [...fonte.matchAll(/escrever\(\s*([^,\n]+)/g)].map((m) => m[1].trim())
     /* A assinatura da própria função casa o padrão e não é uma chamada: `escrever(caminho, texto)`. */
     .filter((d) => d !== 'caminho');
   provar('toda a escrita passa por `escrever`, e todas as chamadas têm destino',
     destinos.length >= 3, destinos);
-  provar('…e todos os destinos começam por `path.join(pasta`',
-    destinos.every((d) => d.startsWith('path.join(pasta')), destinos);
+  provar('…e cada destino é uma das duas raízes: `pasta` (local) ou `alvo` (publicado)',
+    destinos.every((d) => /^path\.join\((pasta|alvo)\b/.test(d)), destinos);
+  provar('…e nenhuma escreve em `tools/`, `motor/`, `porta/`, `raiz/` ou `experimentos/`',
+    !/escrever\([^)]*(tools|motor|porta|raiz|experimentos)\//.test(fonte));
   const escritas = (fonte.match(/fs\.writeFileSync/g) || []).length;
   provar('…e há UMA só chamada a `fs.writeFileSync` — a de dentro de `escrever`', escritas === 1, escritas);
   provar('…e o destino por omissão é `.validacao/`',
@@ -265,6 +269,52 @@ console.log('\nF. A SKILL — o frontmatter parseia, e as references existem');
     /Puppeteer/.test(texto) && /Playwright/.test(texto));
   provar('diz que `tools/` está congelado e que a skill não o toca',
     /congelado/.test(texto) && /tools\//.test(texto));
+}
+
+/* ── G. A EVIDÊNCIA PORTÁTIL — o texto vai, a credencial não ────────────────────────────── */
+console.log('\nG. A EVIDÊNCIA PORTÁTIL — o token e a senha não entram no que se versiona');
+{
+  /* A REDAÇÃO É PURA, e mede-se sem navegador. O defeito que ela fechou foi real: o primeiro padrão
+   * pedia um JWT de TRÊS segmentos, e o token desta casa tem DOIS — passou inteiro no primeiro
+   * ensaio, e só uma sonda o encontrou. */
+  const TOKEN = 'eyJleHAiOjE3OTYxOTg5MDY0ODMsImVzY29sYSI6ImVzY29sYS1kby10ZXN0ZSJ9.abcDEF123';
+  provar('a redação tira o token de dentro de uma string JSON',
+    validar.redigir('{"token":"' + TOKEN + '"}').indexOf('eyJ') === -1);
+  provar('…e também o token em texto solto',
+    validar.redigir('Authorization: ' + TOKEN).indexOf('eyJ') === -1);
+  provar('…e o Bearer', validar.redigir('Bearer abc.def.ghi012345').indexOf('ghi012345') === -1);
+
+  /* A ESTRUTURAL: o campo de credencial é trocado inteiro, em qualquer profundidade. */
+  const fundo = validar.redigirValor({
+    nivel1: { nivel2: { token: TOKEN, senha: 'segredo-da-direcao', outro: 'fica' } },
+    lista: [{ authorization: 'Bearer x' }],
+  }, 0);
+  const texto = JSON.stringify(fundo);
+  provar('o campo `token` em profundidade é trocado', fundo.nivel1.nivel2.token === '«oculto»');
+  provar('…o `senha` também', fundo.nivel1.nivel2.senha === '«oculto»');
+  provar('…o `authorization` também', fundo.lista[0].authorization === '«oculto»');
+  provar('…e o que não é credencial fica', fundo.nivel1.nivel2.outro === 'fica');
+  provar('…e nenhum resto do token sobrevive à serialização', texto.indexOf('eyJ') === -1, texto);
+  /* O CONTROLE: um texto sem credencial atravessa inteiro — a redação não pode mutilar a evidência. */
+  provar('CONTROLE: um payload sem credencial passa intacto',
+    validar.redigir('{"aluna":"Aluno Teste","cpf":"111.444.777-35"}')
+      === '{"aluna":"Aluno Teste","cpf":"111.444.777-35"}');
+  provar('CONTROLE: o caminho absoluto desta máquina sai do que se publica',
+    validar.redigir(RAIZ + '/motor/x.js') === './motor/x.js', validar.redigir(RAIZ + '/motor/x.js'));
+
+  /* O GIT: a pasta versionada aceita texto e RECUSA imagem. Duas asserções: a regra escrita e o
+   * efeito dela — porque uma regra no `.gitignore` que ninguém confere é uma promessa. */
+  const gitignore = fs.readFileSync(path.join(RAIZ, '.gitignore'), 'utf8');
+  provar('o `.gitignore` bloqueia imagens em `validacoes/`', /^validacoes\/\*\*\/\*\.png$/m.test(gitignore));
+  const ignorado = (caminho) => {
+    try {
+      execFileSync('git', ['-C', RAIZ, 'check-ignore', '-q', caminho], { stdio: 'ignore' });
+      return true;
+    } catch (erro) { return false; }
+  };
+  provar('…e o Git confirma que uma PNG de lá não entra', ignorado('validacoes/x/telas/a.png'));
+  provar('…e que o relatório de lá ENTRA', !ignorado('validacoes/x/relatorio.md'));
+  provar('…e que o tráfego também', !ignorado('validacoes/x/telas/a/trafego.json'));
 }
 
 console.log('\n' + (falhas === 0

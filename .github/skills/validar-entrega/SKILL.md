@@ -183,6 +183,37 @@ há uma segunda régua para a interface — seria uma segunda resposta à mesma 
 **Sem Chrome é «não executado».** `lib-bancada.js` lança um erro marcado com `naoExecutado`, e o
 runner traduz para o quarto estado. Nunca «aprovado», nunca «reprovado».
 
+## Onde ficam as evidências — e o que viaja
+
+Duas pastas, dois donos:
+
+| Pasta | O que tem | No Git? |
+|:--|:--|:--|
+| `.validacao/<carimbo>/` | **tudo**: relatório, ambiente, logs das provas, `telas.json`, `trafego.json` e as **PNG** | não |
+| `validacoes/<carimbo>/` | só **texto**: relatório, ambiente, `telas.json`, `trafego.json` | **sim** |
+
+A publicação é pedida, não forçada:
+
+```bash
+node .github/skills/validar-entrega/scripts/validar.js --mudou … --ui --publicar
+# validar: texto publicado em validacoes/2026-12-01T2337-461ca8c9 (5 ficheiro(s), sem imagens)
+```
+
+**Porque é que as imagens não viajam.** Um screenshot do painel mostra nome de escola, CNPJ, contato
+e valores — é dado comercial, e o histórico deste repositório é público por rotação. O `.gitignore`
+bloqueia `validacoes/**/*.png` (e jpg, webp, gif, pdf), e a publicação nem as copia: duas travas
+para o mesmo risco, porque uma só é uma promessa.
+
+**O que é trocado antes de o ficheiro existir.** O token da sessão, o `senha`, o `authorization`, o
+`Bearer`/`Basic` e o caminho absoluto desta máquina saem como «oculto» / `.`. Em JSON a redação é
+**estrutural** (percorre os valores e troca os campos por nome); em texto, é por **forma** (o token
+tem `eyJ…`, o cabeçalho tem `Bearer `). O que não é credencial atravessa intacto — e há prova disso,
+porque uma redação que mutila a evidência é tão má como uma que a expõe.
+
+O relatório publicado leva uma **nota** a dizer que as imagens ficaram locais e como as reproduzir.
+Um relatório versionado que apontasse para `.validacao/` sem essa nota mandaria quem o lê procurar
+uma pasta que não existe no clone.
+
 ## A bancada — e por que ela não vai ao ar
 
 `scripts/lib-bancada.js` serve a página em `127.0.0.1`, porta efémera, com `/assets/*` vindo de

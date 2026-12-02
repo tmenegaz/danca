@@ -1,0 +1,323 @@
+{
+  "quando": "2026-12-02T02:37:46.092Z",
+  "commit": {
+    "short": "461ca8c9",
+    "titulo": "feat(estrutura): a validação guarda o payload — cadastrar uma aluna, do gesto à resposta",
+    "ramo": "main"
+  },
+  "escopo": {
+    "caminhos": [
+      "motor/servidor/painel-html.js"
+    ],
+    "origem": "--mudou"
+  },
+  "ambiente": [
+    {
+      "nome": "Node.js",
+      "ok": true,
+      "detalhe": "22.23.5",
+      "fatal": true
+    },
+    {
+      "nome": "git",
+      "ok": true,
+      "detalhe": "git version 2.53.0",
+      "fatal": true
+    },
+    {
+      "nome": "repositório",
+      "ok": true,
+      "detalhe": "árvore git presente",
+      "fatal": true
+    },
+    {
+      "nome": "node_modules",
+      "ok": true,
+      "detalhe": "instalado",
+      "fatal": true
+    },
+    {
+      "nome": "jsdom",
+      "ok": true,
+      "detalhe": "resolvido",
+      "fatal": true
+    },
+    {
+      "nome": "esbuild",
+      "ok": true,
+      "detalhe": "resolvido",
+      "fatal": true
+    },
+    {
+      "nome": "wrangler",
+      "ok": true,
+      "detalhe": "resolvido",
+      "fatal": false
+    },
+    {
+      "nome": "Chrome",
+      "ok": true,
+      "detalhe": "/usr/bin/google-chrome",
+      "fatal": false
+    },
+    {
+      "nome": "puppeteer-core",
+      "ok": true,
+      "detalhe": "resolvido",
+      "fatal": false
+    },
+    {
+      "nome": ".dev.vars",
+      "ok": true,
+      "detalhe": "presente",
+      "fatal": false
+    },
+    {
+      "nome": "linha de base",
+      "ok": true,
+      "detalhe": "experimentos/provas-vermelhas.json",
+      "fatal": false
+    },
+    {
+      "nome": "árvore",
+      "ok": false,
+      "detalhe": "5 caminho(s) por commitar",
+      "fatal": false
+    }
+  ],
+  "estaticas": [
+    {
+      "id": "schemas",
+      "ok": true,
+      "ms": 170
+    },
+    {
+      "id": "sem-destruicao",
+      "ok": true,
+      "ms": 1600
+    },
+    {
+      "id": "github-headers",
+      "ok": true,
+      "ms": 268
+    },
+    {
+      "id": "identidade",
+      "ok": true,
+      "ms": 3619
+    }
+  ],
+  "provas": [
+    {
+      "prova": "experimentos/provar-a-cota-em-aulas.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 140
+    },
+    {
+      "prova": "experimentos/provar-a-analitica-do-cloudflare.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 174
+    },
+    {
+      "prova": "experimentos/provar-a-velocidade-do-monitoramento.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 101
+    },
+    {
+      "prova": "experimentos/provar-a-escola-do-consultor.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 537
+    },
+    {
+      "prova": "experimentos/provar-a-cobranca-pix.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 563
+    },
+    {
+      "prova": "experimentos/provar-a-escola-em-consultoria.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 589
+    },
+    {
+      "prova": "experimentos/provar-abas.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 3166
+    },
+    {
+      "prova": "experimentos/provar-acoes-da-linha.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 4233
+    },
+    {
+      "prova": "experimentos/provar-a-carencia-nao-se-burla.js",
+      "estado": "reprovado",
+      "motivo": null,
+      "ms": 5392
+    },
+    {
+      "prova": "experimentos/provar-conciliacao-do-painel.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 5430
+    },
+    {
+      "prova": "experimentos/provar-financeiro.js",
+      "estado": "reprovado",
+      "motivo": null,
+      "ms": 733
+    },
+    {
+      "prova": "experimentos/provar-o-cadastro-do-consultor.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 484
+    },
+    {
+      "prova": "experimentos/provar-o-contador.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 777
+    },
+    {
+      "prova": "experimentos/provar-cofre-e-shard.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 7705
+    },
+    {
+      "prova": "experimentos/provar-escola-a-nascer.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 6618
+    },
+    {
+      "prova": "experimentos/provar-o-contrato-em-vigor.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 2784
+    },
+    {
+      "prova": "experimentos/provar-o-financeiro-que-fica.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 446
+    },
+    {
+      "prova": "experimentos/provar-o-link-do-consultor.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 744
+    },
+    {
+      "prova": "experimentos/provar-o-livro-do-consultor.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 401
+    },
+    {
+      "prova": "experimentos/provar-monitoramento.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 6023
+    },
+    {
+      "prova": "experimentos/provar-o-ponto-de-migracao.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 65
+    },
+    {
+      "prova": "experimentos/provar-financeiro-da-escola.js",
+      "estado": "reprovado",
+      "motivo": null,
+      "ms": 8056
+    },
+    {
+      "prova": "experimentos/provar-o-valor-que-nao-se-apaga.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 371
+    },
+    {
+      "prova": "experimentos/provar-os-contratos.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 309
+    },
+    {
+      "prova": "experimentos/provar-o-fim-do-convite.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 3380
+    },
+    {
+      "prova": "experimentos/provar-os-dados-da-escola.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 137
+    },
+    {
+      "prova": "experimentos/provar-painel.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 387
+    },
+    {
+      "prova": "experimentos/provar-o-copiar.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 6036
+    },
+    {
+      "prova": "experimentos/provar-o-plano-do-convite.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 2621
+    },
+    {
+      "prova": "experimentos/provar-o-relogio-nao-mente.js",
+      "estado": "reprovado",
+      "motivo": null,
+      "ms": 2487
+    },
+    {
+      "prova": "experimentos/provar-recriar-escola.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 4196
+    },
+    {
+      "prova": "experimentos/provar-as-telas.js",
+      "estado": "inconclusivo",
+      "motivo": "passou o tecto de 20s",
+      "ms": 20018
+    },
+    {
+      "prova": "experimentos/provar-paginacao.js",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 9871
+    },
+    {
+      "prova": "tela:estudio-aluna",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 0
+    },
+    {
+      "prova": "tela:financeiro",
+      "estado": "aprovado",
+      "motivo": null,
+      "ms": 0
+    }
+  ],
+  "selecaoErro": null
+}
