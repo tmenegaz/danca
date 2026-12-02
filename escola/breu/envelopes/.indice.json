@@ -2,6 +2,7 @@
   "versao": 7,
   "nomes": [
     "anamnese-20261123-1055.json",
+    "anamnese-20261202-0822.json",
     "plano-20261124-0811.json",
     "plano-20261125-0627.json",
     "plano-20261126-1547.json",
@@ -22,6 +23,20 @@
       "aluna": "Vavá",
       "alunaId": "vava",
       "modalidade": "Balé clássico",
+      "metodo": "Francesa/Cecchetti"
+    },
+    "anamnese-20261202-0822.json": {
+      "id": "anamnese-20261202-0822",
+      "fonte": "anamnese",
+      "escola": "breu",
+      "professor": "demi-plie",
+      "ciclo": null,
+      "ajuste_de": "anamnese-20261123-1055",
+      "gerado_em": "2026-12-02T08:22",
+      "variante": null,
+      "aluna": "Vavá",
+      "alunaId": "vava",
+      "modalidade": null,
       "metodo": "Francesa/Cecchetti"
     },
     "plano-20261124-0811.json": {
