@@ -10612,11 +10612,10 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * O QUE FICOU. Um fieldset, «Quem está vinculado a esta sala», com a LISTA das faixas (o que já
      * está decidido, com o «Editar» de cada uma) e o EDITOR — o filtro da faixa, a modalidade e,
      * recortado por ela, o professor. O `vinc-modalidade`/`vinc-professor` são os mesmos nomes de
-     * antes de propósito: quem os lê (`filtrarProfessoresPelaModalidade`, `pintarOParDaSala`,
-     * `faltaDaAssociacao`) passa a ler a FAIXA ESCOLHIDA, e não «a faixa 1». */
+     * antes de propósito: quem os lê (`filtrarProfessoresPelaModalidade`, `faltaDaAssociacao`)
+     * passa a ler a FAIXA ABERTA, e não «a faixa 1». */
     '<fieldset class="bloco-assoc" id="vinc-faixas">' +
     '<legend>Quem está vinculado a esta sala</legend>' +
-    '<p class="sub" id="vinc-faixas-nota">—</p>' +
     '<div id="vinc-faixas-lista"></div>' +
     '<div id="vinc-faixa-editor" hidden>' +
     /* A FAIXA QUE SE ESTÁ A EDITAR É TEXTO, E NÃO CAMPO (02/12/2026) — «a faixa de aula não aparece
@@ -10640,14 +10639,16 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '<select id="vinc-professor" name="professor" disabled>' +
     '<option value="">— escolha a modalidade primeiro —</option>' +
     '</select>' +
-    /* A TRADIÇÃO E A RÉGUA SÃO LEITURA, e a leitura é do par (professor × modalidade): um professor
-     * de clássico e jazz tem tradições diferentes em cada um, e a pergunta feita aqui é «nesta
-     * faixa». Sem valor, a frase diz que falta — em vez de ficar em branco, que se lê como defeito. */
-    '<label class="campo-rotulo">Tradição que ele ensina (das habilitações dele)</label>' +
-    '<p class="sub" id="vinc-tradicao">—</p>' +
-    '<label class="campo-rotulo">Com que régua a faixa é medida</label>' +
-    '<p class="sub" id="vinc-regua">—</p>' +
-    '<p class="nota" id="vinc-estado"></p>' +
+    /* O FORMULÁRIO TEM CAMPOS E RÓTULOS — E MAIS NADA (02/12/2026).
+     *
+     * «Os formulários não podem ter nada mais do que o que eles precisam fazer e os seus labels. […]
+     * 'Tradição que ele ensina das habilitações' e tudo isso tira. Não tem que ter explicação,
+     * tutorial, introdução, apresentação.» O que saiu daqui: a nota «esta sala tem N faixas», a
+     * tradição lida do perfil, o nome da régua e a frase do presente. É leitura que se procura na
+     * listagem, e aqui competia com o que se escolhe.
+     *
+     * O RECADO É DO ERRO, e não da explicação: ele nasce escondido e só fala quando falta uma
+     * escolha — uma frase que impede o gesto não é a mesma coisa que um texto de apoio. */
     '<p class="nota" id="vinc-faixa-recado" hidden></p>' +
     '<span class="par-botoes">' +
     '<button type="button" class="acao" id="vinc-faixa-guardar">Guardar</button>' +
@@ -17315,7 +17316,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '      selVazio.innerHTML = "<option value=\'\'>— escolha a modalidade primeiro —</option>";' +
     '      selVazio.disabled = true;' +
     '    }' +
-    '    pintarOParDaSala();' +
     '    aplicarTravas();' +
     '    return;' +
     '  }' +
@@ -17348,8 +17348,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '          if (ordem[q].slug === daSala) { selR.value = daSala; }' +
     '        }' +
     '      }' +
-    '      pintarOParDaSala();' +
-    '      pintarTradicaoDaSala(String(selR.value || ""));' +
     '    }' +
     '  });' +
     '}' +
@@ -17848,17 +17846,13 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '}' +
     'function pintarFaixasDoAssociar(){' +
     '  var bloco = document.getElementById("vinc-faixas");' +
-    '  var nota = document.getElementById("vinc-faixas-nota");' +
-    '  if (!bloco || !nota) return;' +
+    '  if (!bloco) return;' +
     '  var faixas = carregarParesDasFaixas();' +
     '  if (!faixas.length) {' +
     '    esconderEditorDaFaixa();' +
-    '    nota.textContent = "Componha o ritmo no passo 1 — é dele que saem as faixas.";' +
     '    pintarListaDasFaixas();' +
     '    return;' +
     '  }' +
-    '  nota.textContent = "Esta sala tem " + (faixas.length === 1 ? "1 faixa horária" :' +
-    '    faixas.length + " faixas horárias") + ". Clique em «Editar» na faixa para escolher a modalidade e o professor.";' +
     /* O EDITOR NASCE FECHADO (02/12/2026) — «esses campos abaixo preenchidos […] só vão aparecer
      * depois que eu clicar em editar de cada faixa. Até então não vão aparecer.» E fica aberto só se
      * a faixa que estava aberta ainda existir: outra faixa nova no passo 1 não pode roubá-lo. */
@@ -17933,8 +17927,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     /* O PROFESSOR DA FAIXA ENTRA COM A LISTA DA MODALIDADE, e é passado como valor pedido — não
      * como «o que já lá estava»: sem isso, a faixa 2 herdava o professor da faixa 1. */
     '  filtrarProfessoresPelaModalidade(par.professor || "");' +
-    '  pintarOParDaSala();' +
-    '  pintarTradicaoDaSala(par.professor || "");' +
     '  recadoDaFaixa("");' +
     '  FAIXA_ABERTA = id;' +
     '}' +
@@ -17967,19 +17959,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * aí o que eu clicar em editar é que aparece preenchido». Sem avanço automático para a próxima:
      * quem escolhe qual editar é ela, pelo «Editar» da lista. */
     '  esconderEditorDaFaixa();' +
-    '  var nota = document.getElementById("vinc-faixas-nota");' +
-    '  if (nota) {' +
-    '    var faixas = faixasDoAssociar();' +
-    '    var faltam = 0;' +
-    '    for (var i = 0; i < faixas.length; i++) {' +
-    '      var par = PARES_DAS_FAIXAS[String(faixas[i].id || "")] || {};' +
-    '      if (!par.modalidade || !par.professor) faltam += 1;' +
-    '    }' +
-    '    nota.textContent = faltam' +
-    '      ? "Faixa guardada. Falta o par de " + (faltam === 1 ? "1 faixa" : faltam + " faixas") +' +
-    '        " — clique em «Editar» para continuar."' +
-    '      : "Faixa guardada. Todas as faixas têm par — pode gravar a sala.";' +
-    '  }' +
     '  if (typeof aplicarTravas === "function") aplicarTravas();' +
     '}' +
     /* A SALA EM FOCO, NO REGISTO — não o id em sessão: o registo tem as faixas, e é delas que se
@@ -18019,8 +17998,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * seria pior do que um par vazio. */
     '    var selP = document.getElementById("vinc-professor");' +
     '    if (selP) selP.value = "";' +
-    '    pintarOParDaSala();' +
-    '    pintarTradicaoDaSala("");' +
     '    if (typeof aplicarTravas === "function") aplicarTravas();' +
     '    return;' +
     '  }' +
@@ -18502,106 +18479,12 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  for (var i = 0; i < TURMAS.length; i++) { if (TURMAS[i] && TURMAS[i].id === id) return TURMAS[i]; }' +
     '  return null;' +
     '}' +
-    /* DE QUEM É A RÉGUA ESCOLHIDA NO PASSO 3 (18/11/2026).
-     *
-     * «quando eu escolho a rubrica […] ela já carrega então quem é o professor dessa rubrica. E aí
-     * ela vai ser listada aqui, o professor vai ser listado aqui com a modalidade que ele ensina.»
-     *
-     * A MODALIDADE É A DA SALA, e não a do professor: um professor que ensina clássico e jazz tem
-     * as duas no perfil, e a pergunta feita aqui é «esta sala». Mostrar as dele todas seria
-     * responder a outra coisa.
-     *
-     * SEM DONO, DIZ-SE. Uma rubrica criada antes de 18/11/2026 não tem professor, e calar faria
-     * parecer que tem — a mesma regra da frase `vinc-estado`. */
-    /* QUEM DÁ A SALA, E O QUE ELE TRAZ — o par (professor × modalidade) (19/11/2026).
-     *
-     * O QUE ESTA PEÇA SUBSTITUI. Ela chamava-se `pintarProfessorDaRubricaEscolhida` e respondia à
-     * pergunta ao contrário: escolhia-se a RÉGUA e ela dizia de quem era o critério. Agora escolhe-se
-     * a PESSOA, e a régua vem com ela — a mesma informação, na direção em que a decisão acontece.
-     *
-     * AS DUAS LEITURAS SÃO DE COISAS DIFERENTES, e é por isso que são dois parágrafos:
-     *   · `vinc-tradicao` — a tradição que ele ensina NAQUELA modalidade, lida do perfil
-     *     (`professores/<slug>/perfil.json`). Um professor de clássico e jazz tem tradições
-     *     diferentes em cada um, e a pergunta feita aqui é «nesta sala».
-     *   · `vinc-regua` — o nome e os níveis da régua dele. Vem no mapa que a página já traz
-     *     (`PROFESSORES_DA_ESCOLA[i].rubrica`), e por isso não custa nenhuma ida ao servidor.
-     *
-     * O QUE FALTA É DITO, e não deixado em branco: um professor sem régua é uma sala que não
-     * conclui, e quem lê «—» não sabe se é falta de dado ou defeito da tela. A frase manda a
-     * Professores, que é onde a régua se compõe. */
-    'function pintarOParDaSala(){' +
-    /* A GUARDA DA TELA (19/11/2026) — estas três correm DENTRO de `.then` de leituras de
-     * rede. Uma resposta que chega depois de a página sair encontra `document` indefinido, e
-     * um erro dentro de um `.then` não tem quem o apanhe: sobe como excepção não tratada e
-     * derruba o processo que correu a prova. É a guarda que `filtrarProfessoresPelaModalidade`
-     * já usa, e a razão está escrita lá. */
-    '  if (typeof temTela === "function" && !temTela()) return;' +
-    '  if (!temTela()) return;' +
-    '  var selP = document.getElementById("vinc-professor");' +
-    '  var slug = selP ? String(selP.value || "") : "";' +
-    '  var alvoRegua = document.getElementById("vinc-regua");' +
-    '  var p = null;' +
-    '  for (var i = 0; i < PROFESSORES_DA_ESCOLA.length; i++) {' +
-    '    if (String(PROFESSORES_DA_ESCOLA[i].slug || "") === slug) p = PROFESSORES_DA_ESCOLA[i];' +
-    '  }' +
-    '  if (alvoRegua) {' +
-    '    if (!slug) { alvoRegua.textContent = "—"; }' +
-    '    else if (p && p.rubrica && (p.rubrica.niveis || []).length) {' +
-    '      alvoRegua.textContent = "«" + (p.rubrica.nome || "sem nome") + "» — " + p.rubrica.niveis.join(" · ");' +
-    '    } else {' +
-    /* A FRASE DIZ ONDE, E O «ONDE» MUDOU A 19/11/2026: a régua deixou de ser aba e passou a ser o
-     * passo 2 do cadastro do professor. Uma mensagem que manda procurar uma aba que já não existe é
-     * pior do que não dizer nada — a pessoa procura, não encontra, e conclui que o sistema está
-     * quebrado. */
-    '      alvoRegua.textContent = "este professor ainda não tem régua — componha-a em Professores, no passo «Rubrica» do cadastro";' +
-    '    }' +
-    '  }' +
-    '}' +
-    /* A TRADIÇÃO DA SALA, LIDA DO PERFIL — a MESMA leitura do passo 2 de antes
-     * (`perfilDoProfessor`), e o mesmo par id/nome que as Salas já resolviam:
-     * o perfil guarda a tradição por ID de modalidade, e a sala guarda o NOME. É a diferença que já
-     * custou uma vez — ler o mapa com o nome dava «não declarou» para toda a gente.
-     *
-     * DUAS FUNÇÕES E NÃO UMA porque são dois sítios com perguntas diferentes: esta responde na
-     * SALA («nesta modalidade»); a outra responde em PROFESSORES, onde a modalidade é a que ele
-     * declarar. Partilham o mesmo `perfilDoProfessor`, e é isso que impede duas leituras da mesma
-     * pessoa no mesmo pedido. */
-    'function pintarTradicaoDaSala(slug){' +
-    /* A GUARDA DA TELA (19/11/2026) — estas três correm DENTRO de `.then` de leituras de
-     * rede. Uma resposta que chega depois de a página sair encontra `document` indefinido, e
-     * um erro dentro de um `.then` não tem quem o apanhe: sobe como excepção não tratada e
-     * derruba o processo que correu a prova. É a guarda que `filtrarProfessoresPelaModalidade`
-     * já usa, e a razão está escrita lá. */
-    '  if (typeof temTela === "function" && !temTela()) return;' +
-    '  if (!temTela()) return;' +
-    '  var alvo = document.getElementById("vinc-tradicao");' +
-    '  if (!alvo) return;' +
-    '  if (!slug) { alvo.textContent = "—"; return; }' +
-    '  alvo.textContent = "…";' +
-    '  var mod = modalidadeQueManda();' +
-    '  perfilDoProfessor(slug).then(function(corpo){' +
-    '    var el = document.getElementById("vinc-tradicao");' +
-    '    var selP = document.getElementById("vinc-professor");' +
-    '    /* A resposta de um professor que já não está escolhido não se aplica — a mesma guarda do' +
-    '     * `pintarReguaDoProfessor`, e a mesma razão: o clique seguinte é mais rápido que a rede. */' +
-    '    if (!el || (selP && String(selP.value || "") !== slug)) return;' +
-    '    if (!corpo) { el.textContent = "não foi possível ler as habilitações dele agora"; return; }' +
-    '    var modId = idDaModalidadeDoCatalogo(mod);' +
-    '    if (!modId) { el.textContent = "a modalidade ainda não está escolhida no passo 1"; return; }' +
-    '    var mapa = corpo.tradicoes || {};' +
-    '    if (!Object.prototype.hasOwnProperty.call(mapa, modId)) {' +
-    '      el.textContent = "ainda não declarou a tradição em " + mod;' +
-    '      return;' +
-    '    }' +
-    '    var lista = Array.isArray(mapa[modId]) ? mapa[modId] : [];' +
-    '    el.textContent = lista.length ? lista.join(" · ") : "declarou que não ensina tradição em " + mod;' +
-    '  });' +
-    '}' +
-    'var selProfVinc = document.getElementById("vinc-professor");' +
-    'if (selProfVinc) selProfVinc.addEventListener("change", function(){' +
-    '  pintarOParDaSala();' +
-    '  pintarTradicaoDaSala(String(this.value || ""));' +
-    '});' +
+    /* A TRADIÇÃO E A RÉGUA SAÍRAM DO FORMULÁRIO (02/12/2026) — «tradição que ele ensina das
+     * habilitações […] tira». Eram leitura, e a leitura que se procura está na listagem, não no
+     * meio de um formulário de escolha. Com elas saíram as funções que as pintavam
+     * (`pintarOParDaSala`, `pintarTradicaoDaSala`) e o ouvinte do professor que as chamava — um
+     * bloco que enche um elemento ausente é código que ninguém executa e que faz o próximo leitor
+     * procurar o elemento. */
     'function sincronizarAssociacao(){' +
     '  var id = turmaEmFoco();' +
     '  var t = turmaDoFoco();' +
@@ -18610,51 +18493,19 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     // por turma, e os dois lados dessa clonagem deixaram de existir quando os conteúdos passaram
     // para a curadoria.
     //
-    // O QUE FICOU, E O QUE MUDOU A 19/11/2026: ficou a frase do PRESENTE («hoje esta sala é medida
-    // por…»), e o que mudou é a origem dela — a régua vem do professor que dá a sala, e não de um
-    // `select` de rubricas. A escolha em curso está em `vinc-regua`, pintada por `pintarOParDaSala`.
+    // A FRASE DO PRESENTE SAIU A 02/12/2026, com a régua e a tradição do formulário: «não tem que
+    // ter explicação, tutorial, introdução». O que ficou é o que o passo faz — lembrar a sala em
+    // foco e deixar o «Gravar sala» conferir se falta alguma faixa.
     /* O PROFESSOR DA SALA JÁ NÃO SE SUGERE AQUI (02/12/2026). Ele passou a ser de cada FAIXA, e o
      * par da faixa aberta é `abrirFaixaNoEditor` que o põe. Uma sugestão a partir da raiz cairia
      * sempre na faixa 1 — e, com a 2 aberta, punha nela o professor da 1. É o defeito de hoje. */
-    '  var estado = document.getElementById("vinc-estado");' +
-    '  if (estado) {' +
-    '    if (!t) { estado.textContent = ""; }' +
-    '    else {' +
-    '      var resolvida = reguaDaSalaNoCliente(t);' +
-    '      var deQuem = nomeDoProfessor(resolvida.professor);' +
-    '      estado.textContent = "Hoje: " + t.nome + " é medida por «" + (resolvida.nome || "régua padrão da escola") + "» — " +' +
-    '        (resolvida.niveis || []).join(" · ") + "." +' +
-    '        (deQuem ? " A régua é de " + deQuem + "." : "");' +
-    '    }' +
-    '  }' +
     '  try { if (id) sessionStorage.setItem("producao:vinc-turma", id); } catch (err) {}' +
     '  if (typeof gravarEstado === "function") gravarEstado();' +
     '  if (typeof aplicarTravas === "function") aplicarTravas();' +
-    '  pintarOParDaSala();' +
     '}' +
-    /* A MESMA ORDEM DE LEITURA DO SERVIDOR, no cliente (19/11/2026) — `reguaDaSala`, em
-     * `motor/servidor/bastidores.js`. Duas ordens diferentes diriam coisas diferentes sobre a mesma
-     * sala, e a que a pessoa lê é a da tela. A daqui só precisa de responder à pergunta do
-     * presente; a que MEDE é a do servidor. */
-    'function reguaDaSalaNoCliente(t){' +
-    '  if (!t) return {nome: "", niveis: [], professor: ""};' +
-    '  var slug = String(t.professor || "");' +
-    '  var p = null;' +
-    '  for (var i = 0; i < PROFESSORES_DA_ESCOLA.length; i++) {' +
-    '    if (String(PROFESSORES_DA_ESCOLA[i].slug || "") === slug) p = PROFESSORES_DA_ESCOLA[i];' +
-    '  }' +
-    '  if (p && p.rubrica && (p.rubrica.niveis || []).length) {' +
-    '    return {nome: String(p.rubrica.nome || ""), niveis: p.rubrica.niveis, professor: slug};' +
-    '  }' +
-    '  var ligada = String(t.rubricaId || "");' +
-    '  for (var j = 0; j < RUBRICAS.length; j++) {' +
-    '    if (RUBRICAS[j] && RUBRICAS[j].id === ligada && (RUBRICAS[j].niveis || []).length) {' +
-    '      return {nome: String(RUBRICAS[j].nome || ""), niveis: RUBRICAS[j].niveis, professor: ""};' +
-    '    }' +
-    '  }' +
-    '  if ((t.rubrica || []).length) return {nome: "", niveis: t.rubrica, professor: ""};' +
-    '  return {nome: "", niveis: NIVEIS_PADRAO.slice(), professor: ""};' +
-    '}' +
+    /* `reguaDaSalaNoCliente` SAIU A 02/12/2026, com a frase do presente que a lia. Ela era uma
+     * segunda cópia, no cliente, da ordem de resolução do servidor (`reguaDaSala`) — e sem tela a
+     * ler não há razão para a segunda resposta. */
     /* --- o FIM DO PASSO 3: um gesto, um ato ------------------------------------------
      *
      * O listener de `submit` FICA, e mudou de destino. Ele existia para o botão «Associar

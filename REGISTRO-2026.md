@@ -65652,3 +65652,55 @@ todas verdes. `provar-salas-e-elencos` fecha com as 7 vermelhas de dívida.
 **O que ainda não está feito.** (a) A medição é de bancada; a conferência ao vivo é uma carga por
 escola. (b) O «Guardar» não grava — é o «Gravar sala» que escreve. (c) Numa criação com duas ou mais
 faixas, o editor fica fechado até ao primeiro «Editar»; é o que ela pediu, e está medido.
+
+## 02/12/2026 — O formulário tem campos e rótulos, e mais nada — a regra, e o «Associar» limpo
+
+**O que motivou.** «Os formulários não podem ter nada mais do que o que eles precisam fazer e os seus
+labels. Tem que tirar todos esses textos […] 'Esta sala tem duas faixas horárias, clique em editar.'
+Tem uma explicação, entendeu? Não tem que ter isso. Ele tem que ser autoexplicável. […] A outra parte
+que diz assim: 'tradição que ele ensina das habilitações' e tudo isso tira. Não tem que ter
+explicação, tutorial, introdução, apresentação, nada disso.»
+
+**A regra, agora escrita.** Entrou em `IDENTIDADE-VISUAL.md` («O formulário tem campos e rótulos — e
+mais nada») e no lembrete curto de `.github/instructions/identidade-visual.instructions.md`. Um
+formulário tem **os campos**, **os rótulos** e **as ações que o concluem** — nada mais. Saem a
+introdução, o resumo do que está à vista, o tutorial do gesto, a apresentação e a leitura que se
+procura noutro sítio. Ficam três coisas que não são texto de apoio: o `<option>` vazio que diz o passo
+anterior, a frase que **impede** o gesto (validação e «falta …»), e o resultado do gesto (`.res`,
+`.veu`).
+
+**O que saiu do «Associar», que é o caso concreto.**
+
+- a nota «Esta sala tem N faixas horárias. Clique em «Editar»…»;
+- «Tradição que ele ensina (das habilitações dele)» e o valor lido do perfil;
+- «Com que régua a faixa é medida» e o valor;
+- a frase do presente («Hoje: a sala X é medida por …»).
+
+**O que ficou.** O fieldset, a lista das faixas (dia, horário e o par que as dá), o «Editar» de cada
+uma, o editor com «Faixa da aula» (texto), «Modalidade da faixa», «Professor que aplica a régua» e
+«Guardar». O recado do editor ficou, mas só para a falta que impede guardar.
+
+**Com o quê.** Com as linhas saíram as funções que as pintavam — `pintarOParDaSala`,
+`pintarTradicaoDaSala`, `reguaDaSalaNoCliente` — e o ouvinte do professor que as chamava. Bloco que
+enche elemento ausente é código que ninguém executa e que faz o próximo leitor procurar o elemento.
+
+**Onde entrou.** `IDENTIDADE-VISUAL.md` · `.github/instructions/identidade-visual.instructions.md` ·
+`motor/servidor/bastidores.js` (o passo «Associar»; `pintarFaixasDoAssociar`, `guardarAFaixaAberta`,
+`sincronizarAssociacao`) · `experimentos/provar-o-ciclo-das-faixas.js` (a regra medida na secção E) ·
+`experimentos/provar-salas-e-elencos.js` (a secção H deixou de medir a leitura que saiu e passa a
+medir a ausência dela; a régua do professor já não ocupa linha no formulário).
+
+**Com o quê — os números.** `provar-o-ciclo-das-faixas` **84 asserções, todas verdes** — quatro delas
+são a regra: não há nota, não há tradição nem régua, não há frase do presente, e o que sobra no bloco
+são rótulos, campos e a lista. `provar-associar-grava` 50 · `provar-as-faixas-na-tela` 51 ·
+`provar-salas-e-elencos` com as **7 vermelhas de dívida** que já tinha (as secções que mediam a
+leitura saíram, e o resto continua). `node tools/check-identidade.js` passa.
+
+**Referências.** `IDENTIDADE-VISUAL.md` §«O que é campo e o que é inscrição» (a distinção de que esta
+regra é o corolário: o formulário pede o que é escolha; a leitura vai para onde se procura).
+
+**O que ainda não está feito.** A regra vale para todos os formulários, mas esta passagem limpou o
+«Associar» — o caso que ela apontou. As outras secções (Alunas, Professores, Audição, Estilo, Turma,
+Dicionário) têm notas de apoio da mesma família, e uma varredura por secção fica por fazer, com prova
+própria em cada uma; uma limpeza às cegas apagaria o que impede o gesto (o «falta …» dos botões
+apagados).

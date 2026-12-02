@@ -798,10 +798,11 @@ const RITMO = {
     conferir('…com o vazio explícito, que é a sala ainda sem quem a dê',
       /<option value="">— escolher —<\/option>/.test(pagina), null);
     conferir('…e com o professor da escola como opção', new RegExp('<option value="' + DONO + '"').test(pagina), null);
-    /* E A RÉGUA DELE, EM LEITURA: quem escolhe o professor tem de ver com que escala a sala passa a
-     * ser medida. É um `<p>`, e não um campo — a régua compõe-se em Professores, não aqui. */
-    conferir('…e a régua do professor é LEITURA, não um campo',
-      /id="vinc-regua"/.test(pagina) && !/id="vinc-rubrica"/.test(pagina), null);
+    /* A RÉGUA SAIU DO FORMULÁRIO (02/12/2026) — «não tem que ter explicação, tutorial,
+     * introdução». Ela continua a existir no perfil do professor e na listagem das salas; o que
+     * deixou de haver é uma linha de leitura a competir com os campos do passo. */
+    conferir('…e a régua já não ocupa uma linha no formulário',
+      !/id="vinc-regua"/.test(pagina) && !/id="vinc-rubrica"/.test(pagina), null);
 
     /* 5. OS DOIS BOTÕES DO PASSO 3 SAÍRAM — e a página continua com o gesto que grava. */
     conferir('o «Associar rubrica» saiu do passo 3', !/id="vinc-associar"/.test(pagina), null);
@@ -982,8 +983,6 @@ const RITMO = {
         sel.dispatchEvent(new win3.Event('change'));
         await esperar(300);
       };
-      const tradicao = () => win3.document.getElementById('vinc-tradicao').textContent;
-      const regua = () => win3.document.getElementById('vinc-regua').textContent;
       const opcoes = (id) => [...win3.document.querySelectorAll('#' + id + ' option')].map((o) => o.value);
       await esperar();
 
@@ -993,45 +992,32 @@ const RITMO = {
       conferir('o passo 2 oferece os professores da modalidade, e o dono vem à frente',
         opcoes('vinc-professor')[1] === 'leticia', opcoes('vinc-professor'));
 
-      /* 2. A TRADIÇÃO LIDA, e pelas habilitações DELE — a Marina não declarou nenhuma, e o ecrã
-       *    diz isso em vez de inventar. */
-      await escolher('vinc-professor', 'marina');
-      await esperar(300);
-      conferir('…e a tradição dele é lida das habilitações, dizendo que ele não declarou',
-        /ainda não declarou a tradição/.test(tradicao()), tradicao());
-
-      /* 3. TROCAR PARA QUEM DECLARA, na mesma modalidade: aparecem as dele. */
-      await escolher('vinc-professor', 'leticia');
-      await esperar(300);
-      conferir('…e quem declarou mostra as suas, na modalidade da sala',
-        /RAD/.test(tradicao()) && /Vaganova/.test(tradicao()), tradicao());
-
-      /* 4. A MESMA PESSOA, OUTRA MODALIDADE DA SALA: as tradições são as DAQUELA modalidade. É a
-       *    prova de que o mapa é por modalidade, e não uma lista achatada. */
-      /* A MODALIDADE MUDOU DE PASSO A 19/11/2026: era `tmodalidade` no passo 1 e passou a ser
-       * `vinc-modalidade` no «Associar». A regra medida é a mesma — é ela que recorta a lista de
-       * professores —, e o que mudou foi o sítio do campo. */
+      /* 2. A LISTA É RECORTADA PELA MODALIDADE — o Petorto só declara clássico, e sai no jazz. */
       await escolher('vinc-modalidade', 'Jazz');
       await esperar(300);
-      conferir('…e trocando a modalidade da sala, as tradições mudam com ela',
-        /não ensina tradição em Jazz/.test(tradicao()), tradicao());
+      conferir('…e trocando a modalidade, a lista de professores acompanha',
+        opcoes('vinc-professor').indexOf('pe-torto') === -1
+        && opcoes('vinc-professor').indexOf('leticia') !== -1,
+        opcoes('vinc-professor'));
 
-      /* 5. A RÉGUA QUE A SALA PASSA A APLICAR (19/11/2026). Escolher a pessoa mostra o NOME e os
-       *    NÍVEIS da régua dela — é a linha que fecha o circuito: a sala não escolhe a régua,
-       *    escolhe quem a aplica. */
+      /* 3. O FORMULÁRIO NÃO TEM PROSA (02/12/2026) — «não tem que ter explicação, tutorial,
+       *    introdução, apresentação». A tradição e a régua saíram do passo; quem as procura lê o
+       *    perfil do professor ou a listagem das salas. */
+      conferir('o passo 2 já não lê a tradição nem a régua no formulário',
+        !win3.document.getElementById('vinc-tradicao')
+        && !win3.document.getElementById('vinc-regua')
+        && !win3.document.getElementById('vinc-estado'),
+        ['vinc-tradicao', 'vinc-regua', 'vinc-estado']
+          .filter((x) => win3.document.getElementById('' + x) !== null));
+
+      /* 4. O PROFESSOR ESCOLHIDO FICA — é o que o «Guardar» da faixa junta ao rascunho. */
       await escolher('vinc-modalidade', 'Balé clássico');
       await esperar(300);
       await escolher('vinc-professor', 'pe-torto');
       await esperar(300);
-      conferir('…e escolher o professor mostra a régua DELE, com os níveis',
-        /Régua do Petorto/.test(regua()) && /Ótimo/.test(regua()) && /Bom/.test(regua()), regua());
-
-      /* 6. SEM RÉGUA, DIZ-SE — e com o caminho. Um professor que ainda não compôs a régua é uma
-       *    sala que não conclui; deixar o campo em «—» faria parecer defeito da tela. */
-      await escolher('vinc-professor', 'marina');
-      await esperar(300);
-      conferir('…e um professor sem régua di-lo, com o caminho onde se compõe',
-        /ainda não tem régua/.test(regua()) && /passo «Rubrica»/.test(regua()), regua());
+      conferir('…e escolher o professor deixa-o escolhido no campo',
+        win3.document.getElementById('vinc-professor').value === 'pe-torto',
+        win3.document.getElementById('vinc-professor').value);
     }
   }
 

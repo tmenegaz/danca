@@ -1666,6 +1666,43 @@ texto, digitar sobre ela não muda nada, o valor da tela é o do envelope, e no 
 `ESCOLA_SLUG`) o `?escola=` da URL volta a valer. O controle negativo roda contra
 `git show HEAD:porta/index.html` e **reprova as 30**.
 
+## O formulário tem campos e rótulos — e mais nada *(02/12/2026)*
+
+> «Os formulários não podem ter nada mais do que o que eles precisam fazer e os seus labels. […]
+> 'Tradição que ele ensina das habilitações' e tudo isso tira. Não tem que ter explicação, tutorial,
+> introdução, apresentação, nada disso.»
+
+**A regra.** Um formulário tem **os campos**, **os rótulos deles** e **as ações que o concluem**.
+Nada mais. O formulário é **auto-explicativo**: o rótulo diz o que se escolhe, e a escolha mostra
+o resto. Quem precisa de ler uma frase para saber o que fazer, lê o rótulo — não um parágrafo.
+
+**O que NÃO entra nunca:**
+
+| o que | exemplo que motivou a regra |
+|:--|:--|
+| introdução ou resumo do que está à vista | «Esta sala tem duas faixas horárias. Clique em Editar…» |
+| tutorial do gesto | «escolha a modalidade e depois o professor» |
+| leitura que se procura noutro sítio | «Tradição que ele ensina (das habilitações dele)» + o valor; «Com que régua a faixa é medida» + o valor |
+| a frase do presente | «Hoje: a sala X é medida por …» |
+| apresentação do ecrã, boas-vindas, ajuda | qualquer parágrafo de apoio à frente dos campos |
+
+**O que PODE ficar, e não é exceção à regra — é outra coisa:**
+
+1. **o estado de um campo que depende do anterior** — o `<option>` vazio «— escolha a modalidade
+   primeiro —» é o próprio campo a dizer o que falta, e não um texto ao lado;
+2. **a frase que IMPEDE o gesto** — o erro de validação e o «falta …» que explica por que o botão
+   está apagado. Ela nasce **escondida** e só fala quando há falta: uma frase que bloqueia não é
+   a mesma coisa que um texto de apoio;
+3. **o resultado de um gesto** — o `.res` e o `.veu` do gesto em curso, que dizem o que aconteceu.
+
+**Onde a leitura vive.** A tradição e a régua continuam no sistema — no perfil do professor e na
+listagem das salas, que é onde se procura o que uma sala é. Tirá-las do formulário não as apaga:
+só as tira de onde competiam com o que se escolhe.
+
+**Como se mede.** A prova de cada passo confere que os elementos de prosa saíram (`vinc-faixas-nota`,
+`vinc-tradicao`, `vinc-regua`, `vinc-estado`) e que ficaram os campos e os rótulos —
+`experimentos/provar-o-ciclo-das-faixas.js`, secção E.
+
 ## O «Gravar» que só acende quando algo muda *(23/11/2026)*
 
 > «Quando eu abro a aba habilitações, ela já carrega as habilitações iniciais do professor. Ela já

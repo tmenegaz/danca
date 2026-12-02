@@ -41,6 +41,25 @@ saíram **encostados** no campo, e que «Atribuir curadoria», sem `.acao`, saiu
 mesma página. O modelo é o «Cadastrar professor»: `.acao grande` dentro da fileira
 `.par-botoes`. Quem guarda isso é a `experimentos/provar-vao-do-botao.js`.
 
+## O formulário tem campos e rótulos — e mais nada *(02/12/2026)*
+
+> «Os formulários não podem ter nada mais do que o que eles precisam fazer e os seus labels. […]
+> Não tem que ter explicação, tutorial, introdução, apresentação, nada disso.»
+
+**Nada de prosa dentro de um formulário.** Saem: o resumo do que está à vista («esta sala tem duas
+faixas horárias, clique em editar…»), o tutorial do gesto, a apresentação do ecrã, a frase do
+presente («hoje esta sala é medida por…») e as leituras que se procuram noutro sítio (a tradição e a
+régua, que vivem no perfil do professor e na listagem).
+
+Ficam: **os campos**, **os rótulos** e **as ações**. E três coisas que não são texto de apoio:
+
+1. o `<option>` vazio que diz o passo anterior («— escolha a modalidade primeiro —»), porque é o
+   próprio campo a falar;
+2. a frase que **impede o gesto** — validação e «falta …» —, escondida até haver falta;
+3. o resultado do gesto (`.res`, `.veu`).
+
+A regra completa, com o caso, está em `IDENTIDADE-VISUAL.md` §«O formulário tem campos e rótulos».
+
 ## O «Gravar» só acende quando algo muda *(23/11/2026)*
 
 **A regra, e ela é do GÉNERO do formulário, não de um ecrã.** Há dois géneros, e o botão trata-se

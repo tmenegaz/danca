@@ -351,9 +351,21 @@ console.log('\nE. O PAR POR FAIXA — um bloco só, o editor abre no «Editar» 
     /Balé clássico/.test(d.querySelector('[data-faixa-resumo="f3"]').textContent)
     && /pe-torto/.test(d.querySelector('[data-faixa-resumo="f3"]').textContent),
     d.querySelector('[data-faixa-resumo="f3"]').textContent);
-  provar('…e a nota diz que todas as faixas têm par',
-    /todas as faixas/i.test(d.getElementById('vinc-faixas-nota').textContent),
-    d.getElementById('vinc-faixas-nota').textContent);
+  /* O FORMULÁRIO TEM CAMPOS E RÓTULOS — E MAIS NADA (02/12/2026).
+   *
+   * «Os formulários não podem ter nada mais do que o que eles precisam fazer e os seus labels. […]
+   * Não tem que ter explicação, tutorial, introdução, apresentação, nada disso.» O bloco perdeu a
+   * nota («esta sala tem N faixas, clique em editar»), a tradição, o nome da régua e a frase do
+   * presente. Esta asserção é a regra a ser medida: os elementos de prosa não existem. */
+  provar('o bloco não tem nota de explicação',
+    !d.getElementById('vinc-faixas-nota'), null);
+  provar('…nem a tradição nem a régua lidas no formulário',
+    !d.getElementById('vinc-tradicao') && !d.getElementById('vinc-regua'), null);
+  provar('…nem a frase do presente', !d.getElementById('vinc-estado'), null);
+  const blocoAssoc = d.getElementById('vinc-faixas');
+  const rotulos = (blocoAssoc && blocoAssoc.textContent) || '';
+  provar('…e o que sobra são rótulos, campos e a lista — nenhuma frase de apoio',
+    !/Clique em|Esta sala tem|Tradição|Hoje:|medida por/i.test(rotulos), rotulos.replace(/\s+/g, ' ').slice(0, 240));
 
   /* A COMPOSIÇÃO DO CORPO LÊ O RASCUNHO DE TODAS — inclusive das que estão fechadas. */
   const corpo = w.camposDaSala().campos;

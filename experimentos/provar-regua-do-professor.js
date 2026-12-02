@@ -222,8 +222,11 @@ async function salas(env) {
   provar('…e com ele o editor da régua e o select de rubricas',
     !/id="form-rubrica"/.test(pagina) && !/id="vinc-rubrica"/.test(pagina), null);
   provar('o passo 2 pergunta o professor', /<select id="vinc-professor"/.test(pagina), null);
-  provar('…e mostra a tradição e a régua dele em leitura',
-    /id="vinc-tradicao"/.test(pagina) && /id="vinc-regua"/.test(pagina), null);
+  /* A TRADIÇÃO E A RÉGUA SAÍRAM DO FORMULÁRIO (02/12/2026) — «não tem que ter explicação, tutorial,
+   * introdução». A régua continua a compor-se em Professores e a ler-se na listagem das salas; o que
+   * deixou de haver é uma linha de leitura dentro do passo que pergunta quem dá a sala. */
+  provar('…e já não mostra a tradição nem a régua em leitura no formulário',
+    !/id="vinc-tradicao"/.test(pagina) && !/id="vinc-regua"/.test(pagina), null);
   provar('o gesto que conclui a sala diz «Gravar», como todas as secções',
     /id="vinc-gravar"[^>]*>Gravar</.test(pagina), null);
 
