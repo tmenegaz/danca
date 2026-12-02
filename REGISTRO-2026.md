@@ -65480,3 +65480,60 @@ conferência ao vivo é **uma carga por escola**, e não foi feita nesta altera�
 ensino e a ficha continuam a ler a raiz da sala, e está certo: a raiz é a faixa 1, e a Turma escolhe
 a faixa que ocupa. (c) A ordem dos blocos é a ordem das faixas no registo — não há ordenação por
 hora, e não foi pedida.
+
+## 02/12/2026 — O «Associar» filtra por faixa, e o par da faixa 2 abre com o que está gravado
+
+**O que motivou.** Duas frases, e a segunda é um defeito medido: «quando eu clico em editar, tá
+carregando sem o padrão do segundo [professor]» e «na medida que for criando faixas, ele vai empilhar
+faixas em quem dá as outras faixas desta sala. E isso fica estranho de administrar. Então a gente vai
+criar filtro. O filtro é por faixa.»
+
+**As duas causas do professor em branco.**
+
+- **A leitura recortava demais.** `repintarProfessoresDaFaixa` montava a lista pela modalidade e não
+  tinha a rede do `pintarProfessores`: um professor gravado que não declarasse aquela modalidade no
+  perfil (ou cujo perfil não tivesse sido lido) ficava fora da lista, e `select.value = slug` falhava
+  em silêncio. O campo abria vazio.
+- **A escolha vivia no DOM.** Cada faixa tinha os seus dois `<select>`; trocar de faixa ou repintar a
+  lista desmontava-os, e o que estava escolhido só existia enquanto aquela linha existisse.
+
+**O que foi decidido.**
+
+- **A lista e o editor, em vez de N formulários abertos.** O bloco «Quem dá as outras faixas desta
+  sala» passa a ter uma **lista de resumo** — uma linha por faixa, com o nome dela (número, dia e
+  horário) e o par que a dá — e um botão **«Editar»** ao lado. O editor abre com o **filtro da faixa**
+  (`select` com o número, o dia e o horário), a **modalidade** e, recortado por ela, o **professor**.
+  É a ordem que ela pediu: faixa → modalidade → professor.
+- **O rascunho vive na página (`PARES_DAS_FAIXAS`), e não no DOM.** Trocar de faixa desmonta os
+  `<select>`; com o mapa, a escolha de cada uma sobrevive à troca, ao «Fechar» e à ida ao passo 1 e
+  volta — e só se descarta quando a sala em foco muda. É também o que faz o «Editar» reabrir com o
+  que está gravado.
+- **O que já estava escolhido nunca desaparece da lista por não estar no recorte** — entra como opção
+  própria («fora desta modalidade»), a mesma rede que o bloco de cima já tinha.
+- **Trocar a modalidade desfaz o professor daquela faixa** (o da anterior pode não dar esta), e o
+  resumo passa a dizê-lo.
+- **A faixa 1 continua no bloco «Quem dá esta sala»**, acima: é ela que o servidor espelha na raiz, e
+  o filtro pergunta as **outras**. Uma faixa de cada vez, e não a mesma pergunta duas vezes na
+  mesma tela.
+
+**Onde entrou.** `motor/servidor/bastidores.js` — o passo «Associar»: a lista, o editor
+(`vinc-faixa-escolhida`, `vinc-faixa-modalidade`, `vinc-faixa-professor`), `PARES_DAS_FAIXAS`,
+`carregarParesDasFaixas`, `abrirEditorDaFaixa`, `pintarProfessorDaFaixa`, `pintarTradicaoDaFaixa`,
+`faixasComOPar` (que passou a ler o rascunho) e as regras `.par-associar .sub` /
+`.par-associar + .par-associar` / `#vinc-faixa-editor` na folha da página.
+
+**Com o quê.** `experimentos/provar-o-ciclo-das-faixas.js` — a secção **E** foi reescrita para o
+filtro: a linha por faixa, o «Editar» a abrir a faixa 2 **com a modalidade e o professor gravados**
+(inclusive quando ele está fora do recorte), a troca de faixa no seletor, a ordem
+modalidade → professor, a composição do corpo a ler o rascunho das faixas que não estão abertas, e o
+rascunho a sobreviver à ida ao passo 1 e volta. **60 asserções, todas verdes**, e as provas vizinhas
+(`provar-as-faixas-na-tela` 51, `provar-associar-grava` 49) continuam verdes. `node
+tools/check-identidade.js` passa.
+
+**Referências.** `motor/nucleo/ocupacao.js` (`faixasDaSala`, a decisão de 25/11/2026) · a regra da
+casa do `pintarProfessores` («o valor que já estava entra como opção própria»).
+
+**O que ainda não está feito.** (a) A medição é de bancada (jsdom); a conferência ao vivo é uma carga
+por escola, e não foi feita nesta alteração. (b) O filtro lista as **outras** faixas, e não a primeira
+— a primeira tem o bloco de cima. (c) A ordem das linhas é a ordem das faixas no registo; ordenar por
+hora não foi pedido.

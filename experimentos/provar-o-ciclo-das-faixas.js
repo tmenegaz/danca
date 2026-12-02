@@ -41,6 +41,9 @@ function provar(titulo, condicao, detalhe) {
   console.log('  FALHOU ' + titulo + (detalhe === undefined ? '' : ' → ' + JSON.stringify(detalhe)));
 }
 
+/** O intervalo que deixa uma promessa de leitura de perfil resolver dentro do DOM da prova. */
+const espera = (ms) => new Promise((r) => setTimeout(r, ms || 30));
+
 const ESCOLA = 'barra';
 const SENHA = 'prova';
 
@@ -227,12 +230,26 @@ console.log('\nC. O CORPO DA TELA NA ROTA VERDADEIRA — grava as três?');
 }
 
 /* ── E. O PAR (modalidade, professor) POR FAIXA ─────────────────────────── */
-console.log('\nE. O PAR POR FAIXA — docentes diferentes, ou o mesmo nas duas');
+console.log('\nE. O PAR POR FAIXA — o filtro por faixa do «Associar»');
 
 {
-  /* A frase dela: «faz o «Associar» perguntar o par por faixa pois precisa de docentes diferentes
-   * por faixa podendo até ser o mesmo». */
-  const dom = abrir(PAGINA);
+  /* A frase dela, em duas metades: «faz o «Associar» perguntar o par por faixa pois precisa de
+   * docentes diferentes por faixa podendo até ser o mesmo» — e, a 02/12/2026, o filtro:
+   *
+   *   «Na medida que for criando faixas, ele vai empilhar faixas em quem dá as outras faixas desta
+   *    sala. E isso fica estranho de administrar. Então a gente vai criar filtro. O filtro é por
+   *    faixa. […] quando escolhido a faixa, aí mostra as possibilidades para escolher a modalidade.
+   *    Aí escolhe-se a modalidade. Aí mostra as possibilidades para escolher o professor.»
+   *
+   * A SALA TEM TRÊS FAIXAS, e a segunda já chega com par — é ela que reproduz o defeito relatado:
+   * «quando eu clico em editar, tá carregando sem o padrão do segundo». */
+  const sala = SALA_DUAS();
+  sala.faixas[1].modalidade = 'Jazz';
+  sala.faixas[1].professor = 'outra-pessoa';
+  sala.faixas.push({ id: 'f3', dias: ['qua'], horarios: { qua: '14:00' }, duracaoMin: 90,
+    periodoInicio: '2026-01-01', periodoFim: '2026-12-31', modalidade: '', professor: '' });
+
+  const dom = abrir(montarPagina([sala]));
   const w = dom.window;
   const d = w.document;
 
@@ -241,64 +258,106 @@ console.log('\nE. O PAR POR FAIXA — docentes diferentes, ou o mesmo nas duas')
   w.atualizarTurmaEmFoco();
 
   const bloco = d.getElementById('vinc-outras-faixas');
-  provar('com duas faixas, o passo «Associar» abre o bloco das outras', bloco && bloco.hidden === false,
+  provar('com mais de uma faixa, o «Associar» abre o bloco das outras', bloco && bloco.hidden === false,
     bloco && bloco.hidden);
   const linhas = d.querySelectorAll('[data-faixa-par]');
-  provar('…com UMA linha — a faixa 2; a faixa 1 é o bloco de cima', linhas.length === 1, linhas.length);
-  provar('…e a linha diz qual faixa é, com o ritmo dela',
+  provar('…com UMA linha de resumo por faixa — as duas que não são a primeira', linhas.length === 2,
+    linhas.length);
+  provar('…e a linha diz qual faixa é, com o dia e o horário dela',
     /Faixa 2/.test(linhas[0].textContent) && /seg/.test(linhas[0].textContent)
     && /10:00/.test(linhas[0].textContent), linhas[0].textContent);
-  provar('…e traz modalidade e professor próprios',
-    !!linhas[0].querySelector('[data-faixa-modalidade]')
-    && !!linhas[0].querySelector('[data-faixa-professor]'));
+  provar('…e diz o par que já a dá',
+    /Jazz/.test(linhas[0].textContent) && /outra-pessoa/.test(linhas[0].textContent),
+    linhas[0].textContent);
+  provar('…e a terceira faixa aparece sem par',
+    /Faixa 3/.test(linhas[1].textContent) && /sem par/.test(linhas[1].textContent),
+    linhas[1].textContent);
+  /* AS LINHAS EMPILHADAS DE FORMULÁRIO SAÍRAM — é o que ela mandou trocar pelo filtro. */
+  provar('as três linhas de selects empilhados já não existem',
+    !d.querySelector('[data-faixa-modalidade]') && !d.querySelector('[data-faixa-professor]'));
 
-  /* O corpo leva o par de cada faixa: a 1 do bloco de cima, a 2 da linha. */
-  const selM = d.getElementById('vinc-modalidade');
-  const selP = d.getElementById('vinc-professor');
-  selM.innerHTML = '<option value="Balé clássico">Balé clássico</option>' +
-    '<option value="Jazz">Jazz</option>';
+  /* O «EDITAR» DA FAIXA 2 — e o defeito que ela viu, medido no valor do campo. */
+  const editar2 = d.querySelector('[data-editar-faixa="f2"]');
+  provar('cada linha tem o seu botão «Editar»', Boolean(editar2) && Boolean(d.querySelector('[data-editar-faixa="f3"]')));
+  if (editar2) editar2.click();
+  const editor = d.getElementById('vinc-faixa-editor');
+  provar('o «Editar» abre o editor da faixa', editor && editor.hidden === false, editor && editor.hidden);
+  provar('…com a faixa certa escolhida no filtro',
+    d.getElementById('vinc-faixa-escolhida').value === 'f2',
+    d.getElementById('vinc-faixa-escolhida').value);
+  provar('…com a modalidade dela carregada',
+    d.getElementById('vinc-faixa-modalidade').value === 'Jazz',
+    d.getElementById('vinc-faixa-modalidade').value);
+  await espera(60);
+  provar('…e com o professor dela carregado (o defeito de 02/12/2026)',
+    d.getElementById('vinc-faixa-professor').value === 'outra-pessoa',
+    d.getElementById('vinc-faixa-professor').value);
+  provar('…mesmo não estando ele na lista da modalidade — entra como opção própria',
+    /fora desta modalidade/.test(d.getElementById('vinc-faixa-professor').textContent),
+    d.getElementById('vinc-faixa-professor').textContent);
+
+  /* O FILTRO: trocar de faixa no seletor carrega a outra. */
+  const selFaixa = d.getElementById('vinc-faixa-escolhida');
+  selFaixa.value = 'f3';
+  selFaixa.dispatchEvent(new w.Event('change', { bubbles: true }));
+  await espera(60);
+  provar('escolher a faixa 3 no filtro carrega o estado dela',
+    d.getElementById('vinc-faixa-modalidade').value === ''
+    && d.getElementById('vinc-faixa-professor').disabled === true,
+    { mod: d.getElementById('vinc-faixa-modalidade').value, desabilitado: d.getElementById('vinc-faixa-professor').disabled });
+
+  /* MODALIDADE → PROFESSOR, na ordem. */
+  const selM = d.getElementById('vinc-faixa-modalidade');
   selM.value = 'Balé clássico';
-  selP.innerHTML = '<option value="pe-torto">Pe Torto</option>';
+  selM.dispatchEvent(new w.Event('change', { bubbles: true }));
+  await espera(60);
+  provar('escolhida a modalidade, o professor abre para escolha',
+    d.getElementById('vinc-faixa-professor').disabled === false);
+  const selP = d.getElementById('vinc-faixa-professor');
+  const op = d.createElement('option');
+  op.value = 'pe-torto'; op.textContent = 'Pe Torto';
+  selP.appendChild(op);
   selP.value = 'pe-torto';
-  /* A modalidade da faixa 2 é Jazz, e o professor dela é outra-pessoa. */
-  const linha = linhas[0];
-  const m2 = linha.querySelector('[data-faixa-modalidade]');
-  m2.value = 'Jazz';
-  const p2 = linha.querySelector('[data-faixa-professor]');
-  p2.innerHTML = '<option value="outra-pessoa">Outra Pessoa</option>';
-  p2.value = 'outra-pessoa';
+  selP.dispatchEvent(new w.Event('change', { bubbles: true }));
+  provar('…e o par da faixa entra no rascunho da página',
+    w.PARES_DAS_FAIXAS.f3 && w.PARES_DAS_FAIXAS.f3.modalidade === 'Balé clássico'
+    && w.PARES_DAS_FAIXAS.f3.professor === 'pe-torto', w.PARES_DAS_FAIXAS.f3);
+  provar('…e o resumo da faixa 3 passa a dizê-lo',
+    /Balé clássico/.test(d.querySelector('[data-faixa-resumo="f3"]').textContent)
+    && /pe-torto/.test(d.querySelector('[data-faixa-resumo="f3"]').textContent),
+    d.querySelector('[data-faixa-resumo="f3"]').textContent);
 
+  /* A COMPOSIÇÃO DO CORPO LÊ O RASCUNHO DE TODAS — inclusive das que não estão abertas. */
+  d.getElementById('vinc-modalidade').value = 'Balé clássico';
+  d.getElementById('vinc-professor').innerHTML = '<option value="pe-torto">Pe Torto</option>';
+  d.getElementById('vinc-professor').value = 'pe-torto';
   const corpo = w.camposDaSala().campos;
-  provar('a leitura do ritmo ainda não traz o par — quem o põe é a composição do «Gravar sala»',
-    Array.isArray(corpo.faixas) && corpo.faixas.length === 2 && corpo.faixas[1].professor === undefined,
-    corpo.faixas[1]);
-
-  /* A FAIXA ESCOLHIDA VAI NO CORPO — e é o que faltava do lado da tela.
-   *
-   * O CAMINHO DELA: abrir a Turma em «Derivar» é a função da curadoria que escreve a sala no
-   * `#cuturma` e chama `pintarDaSala()`. A bancada faz o mesmo — escrever o campo e pintar —,
-   * porque é esse par de gestos que enche a lista das faixas. */
-  d.getElementById('cuturma').value = 'Sala do Piano';
-  w.pintarDaSala();
-  const selF = d.getElementById('cufaixa');
-  provar('o campo da faixa existe e tem as duas faixas', selF && selF.querySelectorAll('option').length === 3,
-    selF && selF.querySelectorAll('option').length);
-  selF.value = 'f1';
-  /* O corpo do PEDIDO da Turma não é o `camposDaSala` — é outro. O que se mede aqui é que o
-   * `select` está vivo e com as faixas certas; o envio é medido pela asserção da página que exige
-   * o campo na validação, e pela rota nas secções anteriores. */
-  /* E A COMPOSIÇÃO, exercitada à parte — é ela que junta o par ao ritmo. */
   const compostas = w.faixasComOPar(corpo.faixas, 'Balé clássico', 'pe-torto');
   provar('a composição põe na faixa 1 o par do bloco de cima',
     compostas[0].modalidade === 'Balé clássico' && compostas[0].professor === 'pe-torto', compostas[0]);
-  provar('…e na faixa 2 o par da linha dela — docentes diferentes',
+  provar('…na faixa 2 o par que ela já tinha — mesmo com o editor fechado noutra',
     compostas[1].modalidade === 'Jazz' && compostas[1].professor === 'outra-pessoa', compostas[1]);
+  provar('…e na faixa 3 o que se acabou de escolher nela',
+    compostas[2].modalidade === 'Balé clássico' && compostas[2].professor === 'pe-torto', compostas[2]);
+
   /* O MESMO DOCENTE NAS DUAS — a segunda metade da frase dela. */
-  m2.value = '';
-  p2.innerHTML = '<option value="">—</option>';
+  d.getElementById('vinc-faixa-escolhida').value = 'f3';
+  const m3 = d.getElementById('vinc-faixa-modalidade');
+  m3.value = '';
+  m3.dispatchEvent(new w.Event('change', { bubbles: true }));
   const iguais = w.faixasComOPar(corpo.faixas, 'Balé clássico', 'pe-torto');
-  provar('uma faixa sem par escolhido fica SEM par no corpo — o servidor herda o da raiz',
-    iguais[1].professor === '' && iguais[1].modalidade === '', iguais[1]);
+  provar('trocar a modalidade desfaz o professor daquela faixa',
+    iguais[2].modalidade === '' && iguais[2].professor === '', iguais[2]);
+  provar('…e as outras faixas não são tocadas por isso',
+    iguais[1].professor === 'outra-pessoa' && iguais[0].professor === 'pe-torto', iguais);
+
+  /* E O RASCUNHO SOBREVIVE A ANDAR ENTRE PASSOS — antes de «Gravar sala». */
+  w.irParaPassoTurma('turma');
+  w.irParaPassoTurma('vincular');
+  provar('ir ao passo 1 e voltar não apaga a escolha das faixas',
+    w.PARES_DAS_FAIXAS.f2 && w.PARES_DAS_FAIXAS.f2.professor === 'outra-pessoa',
+    w.PARES_DAS_FAIXAS.f2);
+  dom.window.close();
 }
 
 /* ── F. O PAR POR FAIXA NA ROTA ─────────────────────────────────────────── */

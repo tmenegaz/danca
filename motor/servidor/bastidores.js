@@ -9445,6 +9445,13 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     // O CAMPO TAMBÉM CEDE (17/11/2026). A regra acima cedência é do `select`; a chave Pix
     // é um `input`, e sem esta linha ele não encolhe e o «Copiar» sai da caixa no telemóvel.
     '.par-associar input{flex:1 1 auto;min-width:0;max-width:none;}' +
+    /* AS LINHAS DAS FAIXAS NO «ASSOCIAR» (02/12/2026). A mesma peça serve a linha do exercício
+     * (um campo e um «+») e a da faixa (um resumo e um «Editar»): aqui o texto é que cresce, e o
+     * botão fica à direita. O `.sub` traz `margin` de parágrafo, que dentro de uma linha de flex
+     * vira desalinhamento — anula-se só nesta colocação. */
+    '.par-associar .sub{flex:1 1 auto;min-width:0;margin:0;}' +
+    '.par-associar + .par-associar{margin-top:.45rem;}' +
+    '#vinc-faixa-editor{margin-top:.7rem;}' +
     /* O `.par-botoes` SAIU DAQUI A 25/11/2026 — está na folha (`tools/templates/ciclo.css`), que é
      * o sítio das peças. Ele vivia nesta folha inline e três páginas do painel usavam-no sem
      * desenho: os botões saíam colados ao texto. A checagem 8 apanhou-o quando a página do link
@@ -10634,15 +10641,47 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      *
      * O bloco acima é o par da faixa 1, e continua a ser: é o que a esmagadora maioria das salas
      * tem, e mudá-lo partiria tudo o que já lê este passo. O que se acrescenta é o par das
-     * restantes — uma linha por faixa, cada uma com a sua modalidade e o seu professor, repintada
-     * quando a sala em foco muda (`pintarParesDasFaixas`).
+     * restantes, uma por faixa, repintado quando a sala em foco muda (`pintarParesDasFaixas`).
      *
-     * Nasce VAZIO e escondido: com uma faixa só não há segunda linha a perguntar, e um bloco que
-     * se mostra para não oferecer nada ensina a ignorar blocos. */
+     * O FILTRO POR FAIXA SUBSTITUIU AS LINHAS EMPILHADAS (02/12/2026).
+     *
+     * «Na medida que for criando faixas, ele vai empilhar faixas em quem dá as outras faixas desta
+     * sala. E isso fica estranho de administrar. Então a gente vai criar filtro. O filtro é por
+     * faixa. […] quando escolhido a faixa, aí mostra as possibilidades para escolher a modalidade.
+     * Aí escolhe-se a modalidade. Aí mostra as possibilidades para escolher o professor.»
+     *
+     * A LISTA diz o que está decidido — um resumo por faixa, com o nome dela e o par que a dá —, e
+     * o botão «Editar» ao lado abre a faixa no editor. O EDITOR é o filtro: o `<select>` da faixa,
+     * a modalidade e, recortado por ela, o professor. Uma faixa de cada vez, e não N formulários
+     * iguais abertos ao mesmo tempo.
+     *
+     * O RASCUNHO VIVE NA PÁGINA (`PARES_DAS_FAIXAS`), e não no DOM: trocar de faixa no editor
+     * desmonta os `<select>`, e sem a memória a escolha da anterior perdia-se a cada troca. É
+     * também o que faz o «Editar» reabrir com o que está gravado — o defeito de 02/12/2026, em que
+     * a faixa 2 carregava sem o seu professor.
+     *
+     * Nasce escondido: com uma faixa só não há segunda a perguntar, e um bloco que se mostra para
+     * não oferecer nada ensina a ignorar blocos. */
     '<fieldset class="bloco-assoc" id="vinc-outras-faixas" hidden>' +
     '<legend>Quem dá as outras faixas desta sala</legend>' +
     '<p class="sub" id="vinc-outras-nota">—</p>' +
     '<div id="vinc-outras-lista"></div>' +
+    '<div id="vinc-faixa-editor" hidden>' +
+    '<label class="campo-rotulo" for="vinc-faixa-escolhida">Faixa da aula</label>' +
+    '<select id="vinc-faixa-escolhida"></select>' +
+    '<label class="campo-rotulo" for="vinc-faixa-modalidade">Modalidade da faixa</label>' +
+    '<select id="vinc-faixa-modalidade"><option value="">— escolher —</option>' +
+    MODALIDADES.modalidades.map((m) => '<option value="' + esc(m.nome) + '">' + esc(m.nome) +
+      (m.temConteudo ? '' : ' — sem conteúdo ainda') + '</option>').join('') +
+    '</select>' +
+    '<label class="campo-rotulo" for="vinc-faixa-professor">Professor que aplica a régua</label>' +
+    '<select id="vinc-faixa-professor" disabled>' +
+    '<option value="">— escolha a modalidade primeiro —</option></select>' +
+    '<p class="sub" id="vinc-faixa-tradicao">—</p>' +
+    '<span class="par-botoes">' +
+    '<button type="button" class="acao secundario" id="vinc-faixa-fechar">Fechar</button>' +
+    '</span>' +
+    '</div>' +
     '</fieldset>' +
     /* O RECADO DESTE PASSO TEM DE ESTAR À VISTA (19/11/2026) — e a falta dele custou três relatos.
      *
@@ -15387,19 +15426,23 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     'function faixasComOPar(faixas, modalidade, professor){' +
     '  if (!Array.isArray(faixas) || !faixas.length) return faixas;' +
     '  return faixas.map(function(f, i){' +
-    '    var par = {modalidade: "", professor: ""};' +
     '    if (i === 0) {' +
-    '      par = {modalidade: modalidade || "", professor: professor || ""};' +
-    '    } else {' +
-    '      var id = String(f.id || "");' +
-    '      var sm = document.querySelector("[data-faixa-modalidade=\u0027" + id + "\u0027]");' +
-    '      var sp = document.querySelector("[data-faixa-professor=\u0027" + id + "\u0027]");' +
-    '      par = {modalidade: sm ? sm.value : "", professor: sp ? sp.value : ""};' +
+    '      return Object.assign({}, f, {' +
+    '        modalidade: modalidade || f.modalidade || "",' +
+    '        professor: professor || f.professor || ""' +
+    '      });' +
+    '    }' +
+    /* AS OUTRAS FAIXAS VÊM DO RASCUNHO DA PÁGINA (02/12/2026) — não de um `<select>` por linha.
+     * O editor mostra uma faixa de cada vez, e `PARES_DAS_FAIXAS` guarda a escolha de todas; ler o
+     * DOM aqui perdia as que não estivessem abertas. Quando não há rascunho (a página não passou
+     * pelo «Associar»), fica o que a faixa já declara — a mesma regra de proveniência do resto. */
+    '    var par = (typeof PARES_DAS_FAIXAS !== "undefined" && PARES_DAS_FAIXAS[String(f.id || "")]) || null;' +
+    '    if (par) {' +
+    '      return Object.assign({}, f, {' +
+    '        modalidade: par.modalidade || "", professor: par.professor || "" });' +
     '    }' +
     '    return Object.assign({}, f, {' +
-    '      modalidade: par.modalidade || f.modalidade || "",' +
-    '      professor: par.professor || f.professor || ""' +
-    '    });' +
+    '      modalidade: f.modalidade || "", professor: f.professor || "" });' +
     '  });' +
     '}' +
     'function clonarFaixaVazia(){' +
@@ -17661,72 +17704,180 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '    }' +
     '  });' +
     '}' +
-    /* QUEM DÁ CADA FAIXA (25/11/2026) — as linhas que o «Associar» passa a perguntar.
+    /* QUEM DÁ CADA FAIXA (25/11/2026, refeito a 02/12/2026) — o filtro por faixa do «Associar».
      *
      * O bloco de cima continua a ser o par da faixa 1: é o que quase todas as salas têm, e trocá-lo
-     * partiria tudo o que lê aquele passo. Estas linhas são as OUTRAS faixas — a partir da segunda.
+     * partiria tudo o que lê aquele passo. O que se acrescenta são as OUTRAS faixas, a partir da
+     * segunda.
      *
-     * SELEÇÃO POR ATRIBUTO, E NÃO POR `id`: o id de uma faixa vem do servidor e pode ter caracteres
-     * que um id de elemento não aceita. `data-faixa-modalidade`/`data-faixa-professor` dizem o mesmo
-     * e não têm essa restrição.
+     * TRÊS PEÇAS, E CADA UMA COM UMA FUNÇÃO:
+     *   · a LISTA (`vinc-outras-lista`) diz o que está decidido — um resumo por faixa, com o nome
+     *     dela e o par que a dá —, e o «Editar» ao lado abre-a no editor;
+     *   · o SELETOR (`vinc-faixa-escolhida`) é o filtro que ela pediu: a faixa escolhida, com o dia
+     *     da semana e o horário na etiqueta;
+     *   · o EDITOR mostra a modalidade e, recortado por ela, o professor daquela faixa.
      *
-     * A LISTA DE PROFESSORES É RECORTADA PELA MODALIDADE DA LINHA, como no bloco de cima: um
-     * professor de clássico e jazz tem habilitações diferentes em cada um, e a pergunta aqui é «nesta
-     * faixa». A leitura é assíncrona e a resposta de uma modalidade que já não está escolhida não se
-     * aplica — a mesma protecção do bloco de cima. */
+     * O RASCUNHO VIVE EM `PARES_DAS_FAIXAS`, e não no DOM. Trocar de faixa desmonta os `<select>`,
+     * e sem a memória a escolha da anterior perdia-se a cada troca. É também o que faz o «Editar»
+     * reabrir com o que está gravado — o defeito de 02/12/2026, em que a faixa 2 carregava sem o
+     * seu professor. */
+    'var PARES_DAS_FAIXAS = {};' +
+    'var PARES_DA_SALA = "";' +
+    'function faixasEditaveis(){' +
+    '  var t = salaEmFocoNoRegisto();' +
+    '  return t ? faixasDaSalaNoCliente(t).slice(1) : [];' +
+    '}' +
+    'function rotuloCurtoDaFaixa(f, i){' +
+    // O RÓTULO É O DA FAIXA SEM O PAR: quem escolhe a faixa pergunta «qual dia e que horas», e o
+    // par é a resposta do editor, não a identidade da faixa.
+    '  return "Faixa " + (i + 2) + " — " + rotuloDeFaixa({dias: f.dias, horarios: f.horarios, duracaoMin: f.duracaoMin});' +
+    '}' +
+    'function nomeDoProfessorNoCliente(slug){' +
+    '  var s = String(slug || "");' +
+    '  if (!s) return "";' +
+    '  return (NOMES_DE_PROFESSOR && NOMES_DE_PROFESSOR[s]) || s;' +
+    '}' +
+    'function resumoDoParDaFaixa(id){' +
+    '  var par = PARES_DAS_FAIXAS[id] || {};' +
+    '  var partes = [];' +
+    '  if (par.modalidade) partes.push(String(par.modalidade));' +
+    '  if (par.professor) partes.push(nomeDoProfessorNoCliente(par.professor));' +
+    '  return partes.length ? partes.join(" · ") : "— ainda sem par";' +
+    '}' +
+    'function carregarParesDasFaixas(){' +
+    '  var t = salaEmFocoNoRegisto();' +
+    '  var idSala = t ? String(t.id || "") : "";' +
+    /* O RASCUNHO NÃO SE PERDE AO ANDAR ENTRE PASSOS (02/12/2026). `atualizarTurmaEmFoco` é o funil
+     * do «Avançar», do «Voltar» e da abertura da edição; sem esta guarda, ir ao passo 1 e voltar
+     * apagava o que se tinha acabado de escolher nas faixas — antes de «Gravar sala». O rascunho
+     * só se descarta quando a sala em foco MUDA. */
+    '  if (idSala !== PARES_DA_SALA) { PARES_DAS_FAIXAS = {}; PARES_DA_SALA = idSala; }' +
+    '  var faixas = t ? faixasDaSalaNoCliente(t).slice(1) : [];' +
+    '  for (var i = 0; i < faixas.length; i++) {' +
+    '    var f = faixas[i];' +
+    '    var k = String(f.id || "");' +
+    '    if (!PARES_DAS_FAIXAS[k]) {' +
+    '      PARES_DAS_FAIXAS[k] = {' +
+    '        modalidade: String(f.modalidade || ""), professor: String(f.professor || "") };' +
+    '    }' +
+    '  }' +
+    '  return faixas;' +
+    '}' +
     'function pintarParesDasFaixas(){' +
     '  var bloco = document.getElementById("vinc-outras-faixas");' +
     '  var lista = document.getElementById("vinc-outras-lista");' +
     '  if (!bloco || !lista) return;' +
-    '  var t = salaEmFocoNoRegisto();' +
-    '  var faixas = t ? faixasDaSalaNoCliente(t).slice(1) : [];' +
+    '  var faixas = carregarParesDasFaixas();' +
+    '  var editor = document.getElementById("vinc-faixa-editor");' +
+    '  if (editor) editor.hidden = true;' +
     '  if (!faixas.length) { bloco.hidden = true; lista.innerHTML = ""; return; }' +
     '  var partes = [];' +
     '  for (var i = 0; i < faixas.length; i++) {' +
-    '    var f = faixas[i];' +
-    '    var id = String(f.id || "");' +
-    '    var mods = ["<option value=\u0027\u0027>— escolher —</option>"];' +
-    '    for (var m = 0; m < CATALOGO_DE_MODALIDADES.length; m++) {' +
-    '      var mod = CATALOGO_DE_MODALIDADES[m];' +
-    '      mods.push("<option value=\u0027" + mod.nome + "\u0027" + (mod.nome === String(f.modalidade || "") ? " selected" : "") + ">" + mod.nome + "</option>");' +
-    '    }' +
+    '    var id = String(faixas[i].id || "");' +
     '    partes.push("<div class=\u0027par-associar\u0027 data-faixa-par=\u0027" + id + "\u0027>"' +
-    '      + "<label class=\u0027campo-rotulo\u0027>Faixa " + (i + 2) + " — " + rotuloDeFaixa(f) + "</label>"' +
-    '      + "<select data-faixa-modalidade=\u0027" + id + "\u0027>" + mods.join("") + "</select>"' +
-    '      + "<select data-faixa-professor=\u0027" + id + "\u0027><option value=\u0027\u0027>— escolha a modalidade primeiro —</option></select>"' +
+    '      + "<span class=\u0027sub\u0027 data-faixa-resumo=\u0027" + id + "\u0027><b>"' +
+    '      + rotuloCurtoDaFaixa(faixas[i], i) + "</b> · " + resumoDoParDaFaixa(id) + "</span>"' +
+    '      + "<button type=\u0027button\u0027 class=\u0027acao secundario pequena\u0027"' +
+    '        + " data-editar-faixa=\u0027" + id + "\u0027>Editar</button>"' +
     '      + "</div>");' +
     '  }' +
     '  lista.innerHTML = partes.join("");' +
     '  bloco.hidden = false;' +
     '  var nota = document.getElementById("vinc-outras-nota");' +
     '  if (nota) nota.textContent = "Esta sala tem " + (faixas.length + 1) + " faixas horárias. " +' +
-    '    "Diga quem dá as que não são a primeira — pode ser o mesmo professor.";' +
-    '  for (var j = 0; j < faixas.length; j++) {' +
-    '    repintarProfessoresDaFaixa(String(faixas[j].id || ""), String(faixas[j].professor || ""));' +
+    '    "Escolha a faixa para dizer quem a dá — pode ser o mesmo professor.";' +
+    '}' +
+    'function repintarResumosDasFaixas(){' +
+    '  var faixas = faixasEditaveis();' +
+    '  for (var i = 0; i < faixas.length; i++) {' +
+    '    var id = String(faixas[i].id || "");' +
+    '    var el = document.querySelector("[data-faixa-resumo=\u0027" + id + "\u0027]");' +
+    '    if (el) el.innerHTML = "<b>" + rotuloCurtoDaFaixa(faixas[i], i) + "</b> · " + resumoDoParDaFaixa(id);' +
     '  }' +
     '}' +
-    'function repintarProfessoresDaFaixa(id, escolhido){' +
-    '  var selM = document.querySelector("[data-faixa-modalidade=\u0027" + id + "\u0027]");' +
-    '  var selP = document.querySelector("[data-faixa-professor=\u0027" + id + "\u0027]");' +
-    '  if (!selM || !selP) return;' +
-    '  var mod = String(selM.value || "");' +
+    'function pintarSelectDaFaixa(id){' +
+    '  var sel = document.getElementById("vinc-faixa-escolhida");' +
+    '  var faixas = faixasEditaveis();' +
+    '  if (!sel) return;' +
+    '  var partes = [];' +
+    '  for (var i = 0; i < faixas.length; i++) {' +
+    '    var fid = String(faixas[i].id || "");' +
+    '    partes.push("<option value=\u0027" + fid + "\u0027" + (fid === id ? " selected" : "") + ">"' +
+    '      + rotuloCurtoDaFaixa(faixas[i], i) + "</option>");' +
+    '  }' +
+    '  sel.innerHTML = partes.join("");' +
+    '  if (id) sel.value = id;' +
+    '}' +
+    'function pintarProfessorDaFaixa(id, escolhido){' +
+    '  var selP = document.getElementById("vinc-faixa-professor");' +
+    '  if (!selP) return;' +
+    '  var mod = String((document.getElementById("vinc-faixa-modalidade") || {}).value || "");' +
     '  if (!mod) {' +
     '    selP.innerHTML = "<option value=\u0027\u0027>— escolha a modalidade primeiro —</option>";' +
     '    selP.disabled = true;' +
     '    return;' +
     '  }' +
     '  professoresDaModalidade(mod).then(function(lista){' +
-    '    var aindaVale = String((document.querySelector("[data-faixa-modalidade=\u0027" + id + "\u0027]") || {}).value || "");' +
-    '    if (aindaVale !== mod) return;' +
+    '    if (!temTela()) return;' +
+    // A RESPOSTA DE UMA FAIXA OU DE UMA MODALIDADE QUE JÁ NÃO ESTÁ ESCOLHIDA NÃO SE APLICA.
+    '    var agora = String((document.getElementById("vinc-faixa-escolhida") || {}).value || "");' +
+    '    var modAgora = String((document.getElementById("vinc-faixa-modalidade") || {}).value || "");' +
+    '    if (agora !== id || modAgora !== mod) return;' +
     '    var partes = ["<option value=\u0027\u0027>— escolher —</option>"];' +
+    '    var presente = false;' +
     '    for (var k = 0; k < lista.length; k++) {' +
-    '      partes.push("<option value=\u0027" + lista[k].slug + "\u0027" + (lista[k].slug === escolhido ? " selected" : "") + ">" + lista[k].rotulo + "</option>");' +
+    '      if (lista[k].slug === escolhido) presente = true;' +
+    '      partes.push("<option value=\u0027" + lista[k].slug + "\u0027>" + lista[k].rotulo + "</option>");' +
     '    }' +
-    '    var alvo = document.querySelector("[data-faixa-professor=\u0027" + id + "\u0027]");' +
-    '    if (!alvo) return;' +
-    '    alvo.innerHTML = partes.join("");' +
-    '    alvo.disabled = false;' +
-    '    if (escolhido) alvo.value = escolhido;' +
+    /* O QUE JÁ ESTAVA ESCOLHIDO NÃO SE PERDE POR NÃO ESTAR NA LISTA (02/12/2026) — é a lição do
+     * `pintarProfessores`: o professor de uma faixa gravada pode não declarar a modalidade no
+     * perfil (ou o perfil não ter sido lido), e sem esta linha o `select` abria vazio — o defeito
+     * que ela viu («está carregando sem o padrão do segundo»). */
+    '    if (escolhido && !presente) {' +
+    '      partes.push("<option value=\u0027" + escolhido + "\u0027>" + nomeDoProfessorNoCliente(escolhido)' +
+    '        + " (fora desta modalidade)</option>");' +
+    '    }' +
+    '    selP.innerHTML = partes.join("");' +
+    '    selP.disabled = false;' +
+    '    selP.value = escolhido || "";' +
+    '  });' +
+    '}' +
+    'function abrirEditorDaFaixa(id){' +
+    '  var editor = document.getElementById("vinc-faixa-editor");' +
+    '  if (!editor) return;' +
+    '  var par = PARES_DAS_FAIXAS[id];' +
+    '  if (!par) return;' +
+    '  pintarSelectDaFaixa(id);' +
+    '  var selM = document.getElementById("vinc-faixa-modalidade");' +
+    '  if (selM) selM.value = par.modalidade || "";' +
+    '  pintarProfessorDaFaixa(id, par.professor || "");' +
+    '  pintarTradicaoDaFaixa(id, par.professor || "", par.modalidade || "");' +
+    '  editor.hidden = false;' +
+    '}' +
+    'function pintarTradicaoDaFaixa(id, slug, modalidade){' +
+    '  var el = document.getElementById("vinc-faixa-tradicao");' +
+    '  if (!el) return;' +
+    '  if (!slug || !modalidade) { el.textContent = "Tradição que ele ensina: —"; return; }' +
+    '  el.textContent = "Tradição que ele ensina: …";' +
+    '  var modId = idDaModalidadeDoCatalogo(modalidade);' +
+    '  perfilDoProfessor(slug).then(function(corpo){' +
+    '    if (!temTela()) return;' +
+    '    var e2 = document.getElementById("vinc-faixa-tradicao");' +
+    '    var agora = String((document.getElementById("vinc-faixa-escolhida") || {}).value || "");' +
+    '    if (!e2 || agora !== id) return;' +
+    '    if (!corpo) {' +
+    '      e2.textContent = "Tradição que ele ensina: não foi possível ler as habilitações agora"; return;' +
+    '    }' +
+    '    if (!modId) {' +
+    '      e2.textContent = "Tradição que ele ensina: a modalidade ainda não está declarada"; return;' +
+    '    }' +
+    '    var mapa = corpo.tradicoes || {};' +
+    '    if (!Object.prototype.hasOwnProperty.call(mapa, modId)) {' +
+    '      e2.textContent = "Tradição que ele ensina: ainda não declarada para " + modalidade; return;' +
+    '    }' +
+    '    var lista = Array.isArray(mapa[modId]) ? mapa[modId] : [];' +
+    '    e2.textContent = "Tradição que ele ensina: " +' +
+    '      (lista.length ? lista.join(" · ") : "não ensina tradição nesta modalidade");' +
     '  });' +
     '}' +
     /* A SALA EM FOCO, NO REGISTO — não o id em sessão: o registo tem as faixas, e é delas que se
@@ -17740,12 +17891,37 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  }' +
     '  return null;' +
     '}' +
+    /* OS GESTOS DO FILTRO (02/12/2026) — quatro, e cada um escreve em `PARES_DAS_FAIXAS`; o DOM é
+     * só a vista. O «Editar» da lista e a troca no seletor abrem o mesmo editor. */
+    'document.addEventListener("click", function(e){' +
+    '  var alvo = e.target;' +
+    '  if (!alvo || !alvo.closest) return;' +
+    '  var editar = alvo.closest("[data-editar-faixa]");' +
+    '  if (editar) { e.preventDefault(); abrirEditorDaFaixa(editar.getAttribute("data-editar-faixa")); return; }' +
+    '  if (alvo.closest("#vinc-faixa-fechar")) { e.preventDefault();' +
+    '    var caixa = document.getElementById("vinc-faixa-editor"); if (caixa) caixa.hidden = true; }' +
+    '});' +
     'document.addEventListener("change", function(e){' +
     '  var alvo = e.target;' +
-    '  if (!alvo || !alvo.getAttribute) return;' +
-    '  var id = alvo.getAttribute("data-faixa-modalidade");' +
-    '  if (id === null) return;' +
-    '  repintarProfessoresDaFaixa(id, "");' +
+    '  if (!alvo || !alvo.id) return;' +
+    '  if (alvo.id === "vinc-faixa-escolhida") { abrirEditorDaFaixa(String(alvo.value || "")); return; }' +
+    '  var id = String((document.getElementById("vinc-faixa-escolhida") || {}).value || "");' +
+    '  if (!id || !PARES_DAS_FAIXAS[id]) return;' +
+    '  if (alvo.id === "vinc-faixa-modalidade") {' +
+    '    PARES_DAS_FAIXAS[id].modalidade = String(alvo.value || "");' +
+    // TROCAR A MODALIDADE DESFAZ O PROFESSOR: o da anterior pode não dar esta, e um par inventado
+    // seria pior do que um par vazio.
+    '    PARES_DAS_FAIXAS[id].professor = "";' +
+    '    pintarProfessorDaFaixa(id, "");' +
+    '    pintarTradicaoDaFaixa(id, "", "");' +
+    '    repintarResumosDasFaixas();' +
+    '    return;' +
+    '  }' +
+    '  if (alvo.id === "vinc-faixa-professor") {' +
+    '    PARES_DAS_FAIXAS[id].professor = String(alvo.value || "");' +
+    '    pintarTradicaoDaFaixa(id, PARES_DAS_FAIXAS[id].professor, PARES_DAS_FAIXAS[id].modalidade);' +
+    '    repintarResumosDasFaixas();' +
+    '  }' +
     '});' +
     'var selTurmaCu = document.getElementById("cuturma");' +
     'if (selTurmaCu) selTurmaCu.addEventListener("change", pintarDaSala);' +
