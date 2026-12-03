@@ -1,27 +1,47 @@
 {
   "ancora": {
     "algoritmo": "SHA-256",
-    "ancorado_em": "2026-12-02",
+    "ancorado_em": "2026-12-03",
     "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.fipp",
     "cobertura": [
+      "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md",
+      "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-01.md",
+      "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-dados.json",
+      "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-glossario-codigo_de_danca.md",
+      "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-harmonizacao.md",
+      "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-notacao.md",
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-plano.md",
+      "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-po.md",
+      "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-referencias.md",
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf",
       "professores/demi-plie/ciclos/ciclo-01.conf"
     ],
-    "hash": "cc524da285c7c2c04f870d7deba523fc4449010f83ec8d7a35cf8d04e1b5de26",
-    "hash_conteudo": "3f9134d64f54cacebb8c1d32e5bf267871e7e4cd36cbf0b408e04221fc0cbd4d",
+    "hash": "0231244ee6d11c2759baf57b433bbf30b6810924939f7d41eed5c98d6872d64e",
+    "hash_conteudo": "0fdbcb722fba0d29e2c2026632d27bd1461b91e8d3b17e8dd803818e2d5ec175",
     "id": "ciclo-01-breu-cortina-branca-bale-classico",
     "lida": true,
     "parent_hash": ""
   },
-  "aulas": [],
+  "aulas": [
+    "ciclo:demi-plie/01/breu/cortina-branca-bale-classico/aula-01"
+  ],
   "ciclo": "01",
   "documentos": [
+    "documento:ancora:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.fipp",
     "documento:ancora:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.fipp",
     "documento:ancora:professores/demi-plie/ciclos/ciclo-01-breu.fipp",
+    "documento:aula:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md",
+    "documento:aula:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-01.md",
+    "documento:dados:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-dados.cifrado.json",
+    "documento:dados:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-dados.json",
+    "documento:declaracao:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-declaracao.json",
+    "documento:harmonizacao:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-harmonizacao.md",
     "documento:manifesto:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf",
     "documento:manifesto:professores/demi-plie/ciclos/ciclo-01-breu.conf",
+    "documento:notacao:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-notacao.md",
     "documento:plano:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-plano.md",
+    "documento:po:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-po.md",
+    "documento:referencias:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-referencias.md",
     "documento:schema:professores/demi-plie/ciclos/ciclo-01-breu/plano-observacao/envelope/elicitacao-schema.json"
   ],
   "escola": "breu",
@@ -29,9 +49,29 @@
   "filtros": {
     "tipos": [
       {
-        "contagem": 2,
+        "contagem": 3,
         "rotulo": "ancora",
         "valor": "ancora"
+      },
+      {
+        "contagem": 2,
+        "rotulo": "aula",
+        "valor": "aula"
+      },
+      {
+        "contagem": 2,
+        "rotulo": "dados",
+        "valor": "dados"
+      },
+      {
+        "contagem": 1,
+        "rotulo": "declaracao",
+        "valor": "declaracao"
+      },
+      {
+        "contagem": 1,
+        "rotulo": "harmonizacao",
+        "valor": "harmonizacao"
       },
       {
         "contagem": 2,
@@ -40,8 +80,23 @@
       },
       {
         "contagem": 1,
+        "rotulo": "notacao",
+        "valor": "notacao"
+      },
+      {
+        "contagem": 1,
         "rotulo": "plano",
         "valor": "plano"
+      },
+      {
+        "contagem": 1,
+        "rotulo": "po",
+        "valor": "po"
+      },
+      {
+        "contagem": 1,
+        "rotulo": "referencias",
+        "valor": "referencias"
       },
       {
         "contagem": 1,
@@ -52,9 +107,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "3ca0dd9"
+    "commit": "24ed27f"
   },
-  "gerado_em": "2026-12-02T20:12",
+  "gerado_em": "2026-12-03T02:13",
   "id": "ciclo:demi-plie/01/breu",
   "professor": "demi-plie",
   "versao": 7
