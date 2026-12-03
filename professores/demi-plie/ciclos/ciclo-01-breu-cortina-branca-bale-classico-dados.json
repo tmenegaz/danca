@@ -98,27 +98,20 @@
         "harmonia": 1,
         "mudou": ""
       },
-      "solo": {
-        "vava": {
-          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Recomeçar",
-          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
-        }
-      },
       "barra": {
         "vava": {
           "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Recomeçar",
-          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Recomeçar"
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Recomeçar",
+          "battement_jete": "Bom",
+          "battement_tendu": "Bom"
         }
       },
       "centro": {
         "vava": {
           "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Recomeçar",
-          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
-        }
-      },
-      "musicalidade": {
-        "vava": {
-          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar",
+          "battement_jete": "Precisa melhorar",
+          "battement_tendu": "Bom"
         }
       },
       "linha_de_base": {
@@ -135,31 +128,34 @@
           }
         ]
       },
+      "solo": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Recomeçar",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
+        }
+      },
+      "musicalidade": {
+        "vava": {
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
+        }
+      },
       "relatorio": {
         "texto": "teste",
         "surpresas": "sim",
         "ajustes": ""
       },
-      "ultimo_lancamento": "2026-12-03T09:25"
+      "ultimo_lancamento": "2026-12-03T10:33"
     }
   },
   "_nota": "JSON de dados do ciclo: `aulas` traz as 2 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO.",
   "ajustes": [
-    "aula 01.barra.vava.battement_jete: — → Bom",
-    "aula 01.barra.vava.battement_tendu: — → Bom",
-    "aula 01.barra.vava.plie: — → Bom",
-    "aula 01.barra.vava.releve: — → Bom",
-    "aula 01.centro.vava.battement_jete: — → Bom",
-    "aula 01.centro.vava.battement_tendu: — → Bom",
-    "aula 01.centro.vava.plie: — → Bom",
-    "aula 01.centro.vava.releve: — → Bom",
-    "aula 01.solo.vava.battement_jete: — → Bom",
-    "aula 01.solo.vava.battement_tendu: — → Bom",
-    "aula 01.solo.vava.plie: — → Bom",
-    "aula 01.solo.vava.releve: — → Bom"
+    "aula 02.barra.vava.battement_jete: — → Bom",
+    "aula 02.barra.vava.battement_tendu: — → Bom",
+    "aula 02.centro.vava.battement_jete: — → Precisa melhorar",
+    "aula 02.centro.vava.battement_tendu: — → Bom"
   ],
-  "motivo": "teste",
+  "motivo": "teste 2",
   "ajustado_por": "eu",
-  "ajustado_em": "2026-12-03T10:32",
-  "ajuste_de": "ciclo-01-breu-cortina-branca-bale-classico-dados.json"
+  "ajustado_em": "2026-12-03T10:33",
+  "ajuste_de": "ciclo-01-breu-cortina-branca-bale-classico-dados-2026-12-03T1032.json"
 }
