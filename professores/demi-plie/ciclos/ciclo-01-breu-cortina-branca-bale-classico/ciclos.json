@@ -39,7 +39,7 @@
           "inicio": "10:00",
           "fim": "10:45",
           "marco": "sustentar a transferência com musicalidade e controle do movimento",
-          "lancada": false,
+          "lancada": true,
           "ancora": null,
           "prazo": "2026-12-15T10:00",
           "config": "captura-aula-03.json"
