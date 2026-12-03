@@ -7,14 +7,14 @@ responsavel: demi-plie
 professor: demi-plie
 title: "Plano de Observação do Ciclo 01 — breu"
 state: Input_PO_Validado
-envelope: po-20261203-1434
+envelope: po-20261203-1638
 ---
 
 **Fenómeno.** A rotação externa visível na 1ª posição e no en dehors: o joelho acompanha o pé sem forçar, e o quadril não sobe quando a perna roda.
 
 ## Plano de ensino
 
-plano-20261203-1433
+plano-20261203-1637
 
 ## Horizonte
 
@@ -55,7 +55,7 @@ Calendário: 2026-12-09 → 2026-12-25 · Volume de trabalho: 3–6 séries · C
 | Técnica | **Barra** | Peso · Perna | reconhecer o apoio e alinhar o eixo vertical; transferir o peso entre os pés sem perder o alinhamento |
 | Técnica | **Centro** | Peso · Perna | transferir o peso entre os pés sem perder o alinhamento; sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
 | Poiesis | **Musicalidade** | a música | sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
-| Poiesis | **Expressão** | Braço | Braço |
+| Poiesis | **Expressão** | Braço | Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
 
 ## Metodologia e notação
 

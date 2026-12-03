@@ -34,8 +34,9 @@ referencias: "RAD (2015) e material de teste do Projeto Ciclo."
 |:--|--:|--:|
 | Solo | 20,4 | 30% |
 | Barra | 20,4 | 30% |
-| Centro | 20,4 | 30% |
+| Centro | 13,6 | 20% |
 | Musicalidade | 6,8 | 10% |
+| Expressão | 6,8 | 10% |
 | **Total** | **68** | **100%** |
 
 ## 3.1 O que a aula anterior mostrou
@@ -124,7 +125,7 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 
 ### Poiesis
 
-#### Musicalidade
+#### Musicalidade · Expressão
 
 | Bloco | O que se observa | Resultado na Aula 04 |
 |:--|:--|:--|
@@ -132,6 +133,8 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 | Musicalidade | Battement tendu | não marcado na Aula 04 |
 | Musicalidade | Plié | 1 de 1 em «Bom» |
 | Musicalidade | Relevé | não marcado na Aula 04 |
+| Expressão | a musicalidade | não marcado na Aula 04 |
+| Expressão | Musicalidade e pulsação rítmica | não marcado na Aula 04 |
 
 #### Linha de base
 
@@ -142,8 +145,8 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 
 ## 6. Proveniência consolidada
 
-- **[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-1434?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho?
-- **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-1433?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.
+- **[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-1638?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho?
+- **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-1637?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.
 
 **Anamnese de cada aluna**
 

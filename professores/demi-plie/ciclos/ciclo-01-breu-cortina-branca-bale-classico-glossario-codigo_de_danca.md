@@ -23,22 +23,22 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 | `[` | abre bloco | em todos os blocos de notação |
 | `]` | fecha bloco | em todos os blocos de notação |
 | `:` | dois-pontos | em todos os blocos de notação |
-| `Peso` | categoria peso | exercício 1, 5, 8, 12, 16 e 20 |
-| `Perna` | categoria perna | exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21 e 22 |
-| `Braço` | categoria braço | exercício 1, 5, 8, 12, 16 e 20 |
-| `→` | conduz a | exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20 e 22 |
-| `●` | fecha | exercício 1, 2, 5, 6, 8, 9, 12, 13, 16, 17, 20 e 21 |
-| `○` | abre | exercício 2, 6, 9, 13, 17 e 21 |
-| `+` | à frente | exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20 e 22 |
-| `-` | ao lado | exercício 1, 2, 5, 6, 8, 9, 12, 13, 16, 17, 20 e 21 |
-| `×` | atrás | exercício 1, 5, 8, 12, 16 e 20 |
-| `↓` | cede | exercício 3, 4, 7, 10, 11, 14, 15, 18, 19 e 22 |
-| `↑` | sobe | exercício 3, 4, 7, 10, 11, 14, 15, 18, 19 e 22 |
-| `ED` | varredura para fora | exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21 e 22 |
-| `prep` | preparatória | exercício 1, 5, 8, 12, 16 e 20 |
-| `1ª` | primeira posição | exercício 1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20 e 21 |
-| `2ª` | segunda posição | exercício 1, 5, 8, 12, 16 e 20 |
-| `5ª` | quinta posição | exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20 e 22 |
+| `Peso` | categoria peso | exercício 1, 5, 8, 12, 16, 20, 24 e 28 |
+| `Perna` | categoria perna | exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21, 22, 23, 25, 26, 27, 29, 30 e 31 |
+| `Braço` | categoria braço | exercício 1, 5, 8, 12, 16, 20, 24 e 28 |
+| `→` | conduz a | exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20, 22, 24, 27, 28 e 31 |
+| `●` | fecha | exercício 1, 2, 5, 6, 8, 9, 12, 13, 16, 17, 20, 21, 24, 25, 28 e 29 |
+| `○` | abre | exercício 2, 6, 9, 13, 17, 21, 25 e 29 |
+| `+` | à frente | exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20, 22, 24, 27, 28 e 31 |
+| `-` | ao lado | exercício 1, 2, 5, 6, 8, 9, 12, 13, 16, 17, 20, 21, 24, 25, 28 e 29 |
+| `×` | atrás | exercício 1, 5, 8, 12, 16, 20, 24 e 28 |
+| `↓` | cede | exercício 3, 4, 7, 10, 11, 14, 15, 18, 19, 22, 23, 26, 27, 30 e 31 |
+| `↑` | sobe | exercício 3, 4, 7, 10, 11, 14, 15, 18, 19, 22, 23, 26, 27, 30 e 31 |
+| `ED` | varredura para fora | exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21, 22, 23, 25, 26, 27, 29, 30 e 31 |
+| `prep` | preparatória | exercício 1, 5, 8, 12, 16, 20, 24 e 28 |
+| `1ª` | primeira posição | exercício 1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20, 21, 23, 24, 25, 26, 28, 29 e 30 |
+| `2ª` | segunda posição | exercício 1, 5, 8, 12, 16, 20, 24 e 28 |
+| `5ª` | quinta posição | exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20, 22, 24, 27, 28 e 31 |
 
 ## Convenções de escrita do ciclo
 
@@ -66,19 +66,19 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 
 - **Significado:** a distribuição do peso entre os dois pés, ou a sua passagem de um lado ao outro.
 - **Origem:** sistema.
-- **Onde aparece:** exercício 1, 5, 8, 12, 16 e 20.
+- **Onde aparece:** exercício 1, 5, 8, 12, 16, 20, 24 e 28.
 
 ### `Perna` — categoria perna {#categoria_perna}
 
 - **Significado:** a flexão e a extensão do joelho — o eixo desce e sobe, e o apoio cede.
 - **Origem:** sistema.
-- **Onde aparece:** exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21 e 22.
+- **Onde aparece:** exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21, 22, 23, 25, 26, 27, 29, 30 e 31.
 
 ### `Braço` — categoria braço {#categoria_braco}
 
 - **Significado:** o caminho do braço: a posição de partida, o arco e a condução.
 - **Origem:** sistema.
-- **Onde aparece:** exercício 1, 5, 8, 12, 16 e 20.
+- **Onde aparece:** exercício 1, 5, 8, 12, 16, 20, 24 e 28.
 
 ## Movimento
 
@@ -86,55 +86,55 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 
 - **Significado:** transição — sai do estado declarado à esquerda e chega ao estado à direita.
 - **Origem:** convenção do ciclo.
-- **Onde aparece:** exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20 e 22.
+- **Onde aparece:** exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20, 22, 24, 27, 28 e 31.
 
 ### `●` — fecha {#fecha}
 
 - **Significado:** retorno ou permanência — volta ao estado declarado à esquerda, ou sustenta o estado em que está.
 - **Origem:** convenção do ciclo.
-- **Onde aparece:** exercício 1, 2, 5, 6, 8, 9, 12, 13, 16, 17, 20 e 21.
+- **Onde aparece:** exercício 1, 2, 5, 6, 8, 9, 12, 13, 16, 17, 20, 21, 24, 25, 28 e 29.
 
 ### `○` — abre {#abre}
 
 - **Significado:** sai do estado declarado à esquerda, e o membro afasta-se do eixo — o contrário de «fecha».
 - **Origem:** sistema.
-- **Onde aparece:** exercício 2, 6, 9, 13, 17 e 21.
+- **Onde aparece:** exercício 2, 6, 9, 13, 17, 21, 25 e 29.
 
 ### `+` — à frente {#a_frente}
 
 - **Significado:** a direção à frente do corpo (devant).
 - **Origem:** convenção do ciclo.
-- **Onde aparece:** exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20 e 22.
+- **Onde aparece:** exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20, 22, 24, 27, 28 e 31.
 
 ### `-` — ao lado {#ao_lado}
 
 - **Significado:** a direção ao lado do corpo (à la seconde).
 - **Origem:** convenção do ciclo.
-- **Onde aparece:** exercício 1, 2, 5, 6, 8, 9, 12, 13, 16, 17, 20 e 21.
+- **Onde aparece:** exercício 1, 2, 5, 6, 8, 9, 12, 13, 16, 17, 20, 21, 24, 25, 28 e 29.
 
 ### `×` — atrás {#atras}
 
 - **Significado:** a direção atrás do corpo (derrière).
 - **Origem:** convenção do ciclo.
-- **Onde aparece:** exercício 1, 5, 8, 12, 16 e 20.
+- **Onde aparece:** exercício 1, 5, 8, 12, 16, 20, 24 e 28.
 
 ### `↓` — cede {#cede}
 
 - **Significado:** o apoio cede — a descida, sem sair do lugar.
 - **Origem:** convenção do ciclo.
-- **Onde aparece:** exercício 3, 4, 7, 10, 11, 14, 15, 18, 19 e 22.
+- **Onde aparece:** exercício 3, 4, 7, 10, 11, 14, 15, 18, 19, 22, 23, 26, 27, 30 e 31.
 
 ### `↑` — sobe {#sobe}
 
 - **Significado:** o apoio sobe — o retorno ao eixo.
 - **Origem:** convenção do ciclo.
-- **Onde aparece:** exercício 3, 4, 7, 10, 11, 14, 15, 18, 19 e 22.
+- **Onde aparece:** exercício 3, 4, 7, 10, 11, 14, 15, 18, 19, 22, 23, 26, 27, 30 e 31.
 
 ### `ED` — varredura para fora {#varredura_para_fora}
 
 - **Significado:** a perna varre para fora do eixo do corpo, a partir do apoio.
 - **Origem:** convenção do ciclo.
-- **Onde aparece:** exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21 e 22.
+- **Onde aparece:** exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21, 22, 23, 25, 26, 27, 29, 30 e 31.
 
 ## Posições dos pés e braços
 
@@ -142,25 +142,25 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 
 - **Significado:** os braços baixos e arredondados à frente do corpo, abaixo da cintura (bras bas na RAD).
 - **Origem:** sistema.
-- **Onde aparece:** exercício 1, 5, 8, 12, 16 e 20.
+- **Onde aparece:** exercício 1, 5, 8, 12, 16, 20, 24 e 28.
 
 ### `1ª` — primeira posição {#primeira_posicao}
 
 - **Significado:** pés: as pernas em 1ª, os calcanhares juntos e os pés em linha. braços: arredondados à frente do corpo, à altura da cintura.
 - **Origem:** sistema.
-- **Onde aparece:** exercício 1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20 e 21.
+- **Onde aparece:** exercício 1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20, 21, 23, 24, 25, 26, 28, 29 e 30.
 
 ### `2ª` — segunda posição {#segunda_posicao}
 
 - **Significado:** pés: as pernas em 2ª, a uma distância de um pé uma da outra. braços: abertos ao lado, um pouco abaixo da linha do ombro.
 - **Origem:** sistema.
-- **Onde aparece:** exercício 1, 5, 8, 12, 16 e 20.
+- **Onde aparece:** exercício 1, 5, 8, 12, 16, 20, 24 e 28.
 
 ### `5ª` — quinta posição {#quinta_posicao}
 
 - **Significado:** pés: as pernas em 5ª, um pé colado ao outro.
 - **Origem:** sistema.
-- **Onde aparece:** exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20 e 22.
+- **Onde aparece:** exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20, 22, 24, 27, 28 e 31.
 
 ## Verbetes por exercício
 
@@ -188,6 +188,15 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 | 20 | Centro — Battement jeté | 4 | composto |
 | 21 | Centro — Battement tendu | 2 | composto |
 | 22 | Centro — Relevé | 2 | composto |
+| 23 | Centro — Plié | 1 | composto |
+| 24 | Centro — Battement jeté | 4 | composto |
+| 25 | Centro — Battement tendu | 2 | composto |
+| 26 | Centro — Plié | 1 | composto |
+| 27 | Centro — Relevé | 2 | composto |
+| 28 | Expressão — Battement jeté | 4 | composto |
+| 29 | Expressão — Battement tendu | 2 | composto |
+| 30 | Expressão — Plié | 1 | composto |
+| 31 | Expressão — Relevé | 2 | composto |
 
 > **Declarados e não usados.** O alfabeto tem sinais que este registro não usa: `Pé` (categoria pé), `Cabeça` (categoria cabeça), `⌒` (arco), `↺` (rotação para fora), `↻` (rotação para dentro), `EI` (varredura para dentro), `3ª` (terceira · quinta (braços)), `4ª` (quarta posição), `cp` (coupé), `cdp` (sur le cou-de-pied), `D` (lado direito), `E` (lado esquerdo), `F` (lado da frente), `T` (lado de trás), `C` (lado de cima), `B` (lado de baixo). Eles só entram no glossário quando um exercício os usar — um
 > glossário maior do que o registro é um glossário a mais.

@@ -45,6 +45,15 @@ subtitle: "Folha de marcação para uso durante a aula"
 | Plié |   |
 | Relevé |   |
 
+## Bloco 5 — Expressão
+
+> **Objetivo desta aula neste bloco:** Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta
+
+| Critério | Vavá |
+|:--|:--:|
+| a musicalidade |   |
+| Musicalidade e pulsação rítmica |   |
+
 ## Linha de base revisitada
 
 > O ponto de partida de cada aluna está na **linha de base do Corpo** (a leitura do

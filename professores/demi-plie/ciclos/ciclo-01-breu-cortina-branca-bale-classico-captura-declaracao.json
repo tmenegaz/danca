@@ -102,6 +102,37 @@
         }
       }
     },
+    "Bloco 5 — Expressão": {
+      "chave": "expressao",
+      "rotulo": "Expressão",
+      "grao": "aluna",
+      "colunas": {
+        "Battement jeté": {
+          "chave": "battement_jete",
+          "tipo": "rubrica"
+        },
+        "Battement tendu": {
+          "chave": "battement_tendu",
+          "tipo": "rubrica"
+        },
+        "Plié": {
+          "chave": "plie",
+          "tipo": "rubrica"
+        },
+        "Relevé": {
+          "chave": "releve",
+          "tipo": "rubrica"
+        },
+        "a musicalidade": {
+          "chave": "a_musicalidade",
+          "tipo": "rubrica"
+        },
+        "Musicalidade e pulsação rítmica": {
+          "chave": "musicalidade_e_pulsacao_ritmica",
+          "tipo": "rubrica"
+        }
+      }
+    },
     "Bloco 4 — Musicalidade": {
       "chave": "musicalidade",
       "rotulo": "Musicalidade",

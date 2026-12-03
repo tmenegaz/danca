@@ -47,7 +47,18 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 ## Bloco 3 — Centro
 
-> **Objetivo desta aula neste bloco:** 2 — transferir o peso entre os pés sem perder o alinhamento · 3 — sustentar a transferência com musicalidade e controle do movimento
+> **Objetivo desta aula neste bloco:** 2 — transferir o peso entre os pés sem perder o alinhamento · 3 — sustentar a transferência com musicalidade e controle do movimento · 4 — dobra e estica · 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta
+
+| Critério | Vavá |
+|:--|:--:|
+| Battement jeté |   |
+| Battement tendu |   |
+| Plié |   |
+| Relevé |   |
+
+## Bloco 5 — Expressão
+
+> **Objetivo desta aula neste bloco:** 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta
 
 | Critério | Vavá |
 |:--|:--:|
