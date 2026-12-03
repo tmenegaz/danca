@@ -59,14 +59,20 @@ console.log('A. Os dados que o modal recebe');
   conferir('a tabela do plano vem inteira, por objetivo',
     JSON.stringify(p['3']) === JSON.stringify(['Battement jeté', 'Battement tendu', 'Relevé', 'Rond de jambe']),
     JSON.stringify(p['3']));
-  conferir('…e o objetivo 2 traz o «Port de bras», que o repertório não tem',
+  /* A TABELA GUARDA O RESÍDUO, e é honesto mostrá-lo: os `parametros` vêm da tabela tal como está,
+   * e a pré-seleção só marca o que a lista oferece. Assim o dado não se reescreve e a tela não
+   * promete um exercício que não existe na turma. */
+  conferir('…e a tabela guarda o resíduo, que a pré-seleção simplesmente não marca',
     (p['2'] || []).indexOf('Port de bras') !== -1, JSON.stringify(p['2']));
-  conferir('a lista oferecida junta o repertório e o que a tabela manda observar',
-    ['Battement jeté', 'Battement tendu', 'Plié', 'Relevé', 'Port de bras', 'Rond de jambe']
-      .every((x) => (dados.repertorio || []).indexOf(x) !== -1),
+  /* A LISTA É A DA TURMA, E NÃO CRESCE COM A TABELA (03/12/2026). Medido: `aula-1-parametro`
+   * marca «Port de bras» e «Rond de jambe», que não estão em sequência nenhuma nem no repertório do
+   * ciclo. São resíduo, e oferecê-los punha no modal um exercício que a turma não trabalha. */
+  conferir('a lista oferecida é o repertório da turma, e só ele',
+    JSON.stringify(dados.repertorio) === JSON.stringify(['Battement jeté', 'Battement tendu', 'Plié', 'Relevé']),
     JSON.stringify(dados.repertorio));
-  conferir('…e não inventa exercício nenhum além dos dois lados',
-    (dados.repertorio || []).length === 6, String((dados.repertorio || []).length));
+  conferir('…e um exercício marcado na tabela mas fora do repertório NÃO é oferecido',
+    (dados.repertorio || []).indexOf('Port de bras') === -1
+    && (dados.repertorio || []).indexOf('Rond de jambe') === -1);
 }
 
 console.log('B. A tabela do plano vence a cópia que o diálogo gravou');

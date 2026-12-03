@@ -642,9 +642,17 @@ function dialogoDaAula(envelope, contexto) {
    * o primeiro que declara um marco fica. As outras aulas servem de reserva para um marco que a
    * tabela do plano não tenha — um objetivo criado depois dela.
    *
-   * E cada exercício marcado entra na LISTA mesmo que ainda não esteja no repertório: a tabela e o
-   * repertório são duas declarações, e a segunda nasce da primeira — um exercício que o plano manda
-   * observar não pode desaparecer da caixa por o repertório ainda não o ter. */
+   * A LISTA NÃO CRESCE COM A TABELA (03/12/2026). A primeira versão oferecia também os exercícios
+   * que a tabela marca e o repertório não tem — e a pesquisadora apanhou-o de imediato: «Veja que
+   * não está selecionado Port de bras e Rond de jambe para essa turma. O professor não fez essa
+   * seleção.» Medido: os dois estão em `aula-1-parametro` mas em **nenhuma** sequência, e o
+   * repertório do ciclo é `Battement jeté · Battement tendu · Plié · Relevé`. São resíduo de uma
+   * tabela anterior, e oferecê-los punha no modal um exercício que a turma não trabalha.
+   *
+   * A REGRA PASSA A TER UMA SÓ DIREÇÃO: a tabela **pré-seleciona** dentro do repertório, nunca
+   * acrescenta. O repertório é o que a turma tem; a tabela é onde se diz quais deles servem de
+   * medida em cada objetivo. Um exercício que não está no repertório não é oferecido — nem para
+   * pré-marcar nem para marcar. */
   const parametros = {};
   for (const id of Object.keys((envelope && envelope.respostas) || {}).sort()) {
     if (!/^aula-0*\d+-parametro$/.test(id)) continue;
@@ -658,12 +666,6 @@ function dialogoDaAula(envelope, contexto) {
       if (!parametros[n]) parametros[n] = marcados;
     }
   }
-  const doPlano = [];
-  for (const lista of Object.values(parametros)) {
-    for (const nome of lista) if (doPlano.indexOf(nome) === -1) doPlano.push(nome);
-  }
-  const exerciciosOferecidos = repertorio.concat(doPlano.filter((x) => repertorio.indexOf(x) === -1));
-
   const dados = {
     id,
     ciclo: String(contexto.ciclo || ''),
@@ -671,10 +673,10 @@ function dialogoDaAula(envelope, contexto) {
     escola: String(contexto.escola || ''),
     turma: String(contexto.turma || turmaDoDocumento(envelope) || ''),
     marcos,
-    repertorio: exerciciosOferecidos,
+    repertorio,
     parametros,
     blocos: blocosDaAula,
-    temRepertorio: exerciciosOferecidos.length > 0,
+    temRepertorio: repertorio.length > 0,
     musicas,
   };
 
