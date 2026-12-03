@@ -53,23 +53,38 @@
     "Técnica": [
       {
         "bloco": "Centro",
-        "oQueSeObserva": "Battement jeté",
-        "resultadoNaAula04": "1 de 1 em «Recomeçar»"
+        "oQueSeObserva": "Battement jeté · [Peso: 5ª → - ● × 5ª]: Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.",
+        "resultadoNaAula04": "não marcado na Aula 04"
       },
       {
         "bloco": "Centro",
-        "oQueSeObserva": "Battement tendu",
-        "resultadoNaAula04": "1 de 1 em «Recomeçar»"
+        "oQueSeObserva": "Battement jeté · [Peso: 5ª → - ● + 5ª]: Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.",
+        "resultadoNaAula04": "não marcado na Aula 04"
       },
       {
         "bloco": "Centro",
-        "oQueSeObserva": "Plié",
-        "resultadoNaAula04": "1 de 1 em «Recomeçar»"
+        "oQueSeObserva": "Battement tendu · [Perna: ED 1ª ○ - ●]: Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.",
+        "resultadoNaAula04": "não marcado na Aula 04"
       },
       {
         "bloco": "Centro",
-        "oQueSeObserva": "Relevé",
-        "resultadoNaAula04": "1 de 1 em «Recomeçar»"
+        "oQueSeObserva": "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]: Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.",
+        "resultadoNaAula04": "não marcado na Aula 04"
+      },
+      {
+        "bloco": "Centro",
+        "oQueSeObserva": "Plié · [Perna: ED 1ª ↓ ↑ ED]: Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.",
+        "resultadoNaAula04": "não marcado na Aula 04"
+      },
+      {
+        "bloco": "Centro",
+        "oQueSeObserva": "Relevé · [Perna: 5ª ↑ → + ED]: Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora.",
+        "resultadoNaAula04": "não marcado na Aula 04"
+      },
+      {
+        "bloco": "Centro",
+        "oQueSeObserva": "Relevé · [Perna: ED → ↓ 5ª]: Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.",
+        "resultadoNaAula04": "não marcado na Aula 04"
       }
     ],
     "Poiesis": "#### Musicalidade · Expressão #### Linha de base"

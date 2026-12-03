@@ -36,13 +36,13 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "Battement jeté · [Peso: 5ª → - ● × 5ª]",
-          "chave": "battement_jete_peso_5_5",
+          "rotulo": "Battement jeté · [Perna: 5ª → - ● × 5ª]",
+          "chave": "battement_jete_perna_5_5",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "Battement jeté · [Peso: 5ª → - ● + 5ª]",
-          "chave": "battement_jete_peso_5_5_2",
+          "rotulo": "Battement jeté · [Perna: 5ª → - ● + 5ª]",
+          "chave": "battement_jete_perna_5_5_2",
           "tipo": "rubrica"
         },
         {
@@ -68,13 +68,13 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "Battement jeté · [Peso: 5ª → - ● × 5ª]",
-          "chave": "battement_jete_peso_5_5",
+          "rotulo": "Battement jeté · [Perna: 5ª → - ● × 5ª]",
+          "chave": "battement_jete_perna_5_5",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "Battement jeté · [Peso: 5ª → - ● + 5ª]",
-          "chave": "battement_jete_peso_5_5_2",
+          "rotulo": "Battement jeté · [Perna: 5ª → - ● + 5ª]",
+          "chave": "battement_jete_perna_5_5_2",
           "tipo": "rubrica"
         },
         {
