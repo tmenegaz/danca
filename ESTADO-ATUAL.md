@@ -4,7 +4,17 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 03/12/2026 — **um objetivo por escrever deixou de renumerar os outros, e
+> **Última fotografia:** 03/12/2026 — **«o passo seguinte precisa de 27», e a segunda passagem que
+> ninguém pedia.** Ela criou «os braços» no estilo e mandou atualizar a Turma; o gesto recusou as
+> fontes por orçamento e a tela mostrou a frase do teto. **O servidor declarou o fecho numa
+> invocação própria — e nada o pediu.** Eram quatro defeitos encadeados: a conta das fontes era a
+> constante `7` (um ciclo de cinco aulas tem **dezasseis** fontes, e **27** com as onze chamadas do
+> commit); a guarda do orçamento **não guardava** (chamava o escritor na mesma, gastando as três
+> leituras que existia para poupar); o `porTurma` deixava a declaração **cair no caminho** até à
+> resposta; e a tela lia «a cadeia não fechou» como «deu erro», deitando fora o estado que traz a
+> continuação. Ver §9. **E a régua não era decisão nenhuma** — a pendência da entrada anterior
+> fecha-se em §9, com as palavras dela.
+> Antes, no mesmo dia: **um objetivo por escrever deixou de renumerar os outros, e
 > o plano do ciclo perdeu os textos de apoio.** «Na aula 4 o botão no Plano do Ciclo ainda tá criar
 > aula, e ela já foi criada e já lancei os dados.» A aula 04 **nunca foi criada**: o pacote não tem
 > `aula-04.html`, o plano não tem `aula-4-sequencia`, e o índice declara a linha dela sem `config`.
@@ -6353,7 +6363,24 @@ desligado, oito asserções caem.
 
 ## 9. Validação
 
-### Executado nesta fotografia (03/12/2026 — o que cada bloco observa, e porque duas tabelas iguais não são iguais)
+### Executado nesta fotografia (03/12/2026 — «o passo seguinte precisa de 27», e a segunda passagem que ninguém pedia)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «Eu fui em estilo e criei no os braços. E aí vim atualizar [as turmas atribuídas]» — e a tela respondeu «esta invocação do Worker já gastou 25 dos 50 subpedidos permitidos, e o passo seguinte precisa de 27. Este passo não foi escrito — o que veio antes dele está gravado. […] · as fontes do ciclo não ficaram prontas.» |
+| **o que o log da cadeia diz** | `/api/bastidores/cadeia`, entrada de `17:33:57Z`: o elo do plano e o do PO derivaram, o escritor recusou as fontes por orçamento, o servidor **declarou** a segunda passagem — e ela nunca partiu. Quatro defeitos encadeados, cada um suficiente para matar o gesto |
+| **1 — a conta era uma constante** | `fontesPrevistas = 7` foi escrita quando todo o ciclo tinha uma aula. Desde 21/11/2026 há uma fonte **e** uma folha por aula: um ciclo de cinco aulas tem **dezasseis** fontes. O escritor anunciava 18, gastava três leituras (`.conf`, perfil, `-dados.json`) e só então contava a sério: **27** |
+| **2 — a guarda não guardava** | o `concluirPO` calculava `naoCabe`, escrevia a recusa em dois campos — e chamava o escritor na mesma, logo abaixo. A recusa custava exactamente as leituras que existia para poupar |
+| **3 — a declaração morria um nível abaixo** | o `concluirPacote` devolve `fecharPacote`; o `executar` lê esse campo em cada alvo; no meio está o `porTurma`, que guardava o relatório e não copiava a declaração. Chegava a quem a lê como `undefined` |
+| **4 — a tela lia «não fechou» como «deu erro»** | o `enviar` dos Bastidores só tratava a resposta dentro de `if (d.ok)`. A rota da cadeia responde `ok: false` sempre que a travessia não fecha — e é aí que o corpo traz o estado e a continuação. O `aoOk` não corria, o `pintarCadeia` não corria, e sobrava a frase do erro |
+| **a correcção** | a conta passa a **seguir o plano** (`previsaoDe(plano)`, e a conta exata antes do primeiro `GET`); a recusa **não chama** o escritor (`escreverCiclo && !naoCabe`); o `porTurma` **sobe** a declaração; e na tela **um estado de cadeia é um resultado** (`d.ok \|\| d.cadeia`), com a recarga do gesto a não atravessar uma cadeia por fechar. `CUSTO_DO_PO` 4 → 1: desde 20/11/2026 o `-po.md` viaja no mesmo commit das fontes |
+| `provar-o-fecho-que-nao-chegava-a-tela` (**nova**) | **29/29** — a conta contra o `DOCS` verdadeiro do manifesto da `breu` (5 aulas → 5 guias + 5 folhas + 6 fixas = 16 → **27** com as onze chamadas do commit); a recusa que não chama o escritor e não gasta **nenhum** subpedido; a declaração a chegar ao **topo** da resposta da cadeia; e a **página dos Bastidores a correr em jsdom**, onde o `enviar` recebe `ok:false` com estado de cadeia e o pedido a `/cadeia-pacote` acontece |
+| **controlo negativo executado contra `HEAD`** | num worktree separado, a mesma prova dá **14/29**: as quatro secções reprovam — incluindo a da tela, que mostra o gesto feito e **nenhum** pedido de fecho. Dois controlos dentro da própria prova: uma recusa sem estado de cadeia não pede fecho, e um escritor sem `previsaoDe` continua a correr (o piso de uma aula) |
+| as vizinhas | `provar-fecho-do-pacote` 70/70 · `provar-cadeia-automatica` 136/136 · `provar-as-rotas-da-cadeia` 15/15 · `provar-coerencia-do-po-no-pacote` 6/6 · `provar-a-importacao-de-alunas` 80/80 · `provar-geracao` 54/54 |
+| **vermelho na linha de base** | `provar-producao` — «Cannot read properties of undefined (reading 'linhaDeBase')». Reprova **também** no código anterior a esta mudança (medido com `git stash`): não é regressão daqui, e fica como dívida declarada |
+| **o que falta para ela ver** | o gesto tem de ser repetido **depois do deploy**: a segunda passagem corre sozinha, e o pacote do ciclo da `breu` (27 subpedidos) cabe nos 50 de uma invocação própria |
+
+### Executado nesta fotografia anterior (03/12/2026 — o que cada bloco observa, e porque duas tabelas iguais não são iguais)
 
 | Verificação | Resultado |
 |:--|:--|
@@ -6364,7 +6391,7 @@ desligado, oito asserções caem.
 | **a correcção** | `eixos.js` ganha `CATEGORIAS_DO_BLOCO`, `categoriasDoBloco` e `eixoDaCategoria` — a declaração única, ao lado de `eixoDoBloco` e `CAMPOS_DA_POIESE`. A folha passa a imprimir `Observa: Pé · Peso · Perna.` debaixo da justificativa de cada bloco da técnica; a musicalidade não leva lista, porque não tem uma |
 | `provar-o-que-cada-bloco-observa` (**nova**) | **20/20** — a partição contra o alfabeto (as duas listas juntas são o alfabeto inteiro, sem resto nem repetição, e nenhuma categoria cai em dois eixos), a folha **renderizada em jsdom** com as libs do próprio pacote, as duas matrizes com as mesmas colunas, e o **fio**: com a taxonomia trocada por um stub na janela, o Centro passa a dizer «Braço · Cabeça» e «Pé · Peso · Perna» desaparece. É o que prova que a página **pergunta** pelo bloco, e não que tem a frase escrita ao lado |
 | as vizinhas | `provar-a-poiese-no-formulario` 41/41 · `provar-o-objetivo-que-ficava-por-decidir` 16/16 · `provar-eixos-do-po` 42/42 · `provar-a-tabela-que-nao-atualizava` 30/30 · `check-pacote` **0 erro** · `check-identidade` **0 erro** · `hash-ciclo --check` **íntegro** |
-| **PENDENTE — a régua por exercício** | ela confirmou que a musicalidade se mede **pelo exercício e pela régua** — é o que a folha já faz. O que fica por decidir é **que critério** se lê nesse exercício de musicalidade: hoje a coluna pede o nível da régua e o cabeçalho diz o critério em prosa («Pulso e frase»), mas a coluna em si não o nomeia, e uma segunda aula com outro critério não teria onde o dizer |
+| **a régua por exercício — FECHADO, não havia o que decidir** | a nota anterior tratava como **decisão em aberto** uma coisa que não é decisão nenhuma. As palavras dela, 03/12 14:41: «o professor criou lá a sua própria régua […] **é a mesma régua** […] é o que foi que o professor escreveu. […] É simples assim.» **Está certo e a pergunta estava mal posta:** a régua é a dele, o critério é o que ele escreveu, e a folha já o lê **de forma dinâmica** da `distribuicao-de-volume` do plano, bloco a bloco (`justificativasDoPlano`); sem justificativa não imprime frase nenhuma. O que eu perguntava era se a coluna devia **repetir** o critério — e não há o que repetir: ele já está lá, lido da fonte, e o que a tabela acrescenta é o que se observa do exercício. **Nenhum código mudou por causa desta nota; mudou a leitura.** |
 
 ### Executado nesta fotografia anterior (03/12/2026 — o objetivo criado no calendário não declarava os seus blocos)
 

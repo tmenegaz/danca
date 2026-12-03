@@ -16516,7 +16516,25 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '    headers: {"Content-Type": "application/json"},' +
     '    body: JSON.stringify(corpo)' +
     '  }).then(function(r){ return r.json(); }).then(function(d){' +
-    '    if (d.ok) {' +
+    /* O ESTADO DA CADEIA É UM RESULTADO, E NÃO UM ERRO (03/12/2026).
+     *
+     * AQUI ESTAVA `if (d.ok) {`, e o `else` era `recado("erro", "Erro: " + d.erro)`. Como a rota
+     * da cadeia responde `ok: false` sempre que a travessia NÃO FECHOU — que é o caso normal
+     * quando uma etapa fica pendente —, o corpo inteiro era lido como avaria: o `aoOk` não
+     * corria, o `cadeia` (com as etapas e o `porOrcamento`) era deitado fora, e a única coisa que
+     * sobrava na tela era a frase da paragem.
+     *
+     * MEDIDO A 03/12/2026, na `breu`. Ela clicou em «Atualizar o ciclo», a travessia derivou o
+     * plano e o PO, o escritor recusou as fontes por orçamento («precisa de 27»), o servidor
+     * declarou a segunda passagem — e o pedido que a faria nunca partiu, porque quem o pede é o
+     * `pintarCadeia`, que vive no `aoOk`. O sintoma que ela descreveu é exactamente este: o erro
+     * na tela, e nada mais a acontecer.
+     *
+     * A REGRA. `ok` diz se a cadeia FECHOU; `d.cadeia` diz ONDE ela parou. Quem recebe o segundo
+     * recebeu um resultado — e é dele que sai a continuação. Sem estado de cadeia, nada muda: a
+     * recusa continua a ser uma recusa. */
+    '    var temCadeia = !!(d.cadeia && d.cadeia.executada !== false);' +
+    '    if (d.ok || temCadeia) {' +
     /* QUEM ENCADEIA MANDA NA RECARGA (19/11/2026) — a guarda FICA, mesmo depois de a cadeia da sala
      * ter deixado de existir.
      *
@@ -16570,7 +16588,10 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      *
      * A LISTA FICA FRESCA SEM F5 DO PROFESSOR: os botões, os ids e o histórico vêm do servidor,
      * como antes de 09/11. */
-    '      if (recarregar) {' +
+    /* A RECARGA NÃO ATRAVESSA UMA CADEIA QUE NÃO FECHOU (03/12/2026). `recarregar` é do GESTO, e
+     * um gesto que deixou etapas por concluir não terminou: recarregar aqui abria a página por
+     * cima do `pintarCadeia` que ia continuar a geração — e a continuação perdia-se no `reload`. */
+    '      if (recarregar && d.ok) {' +
     /* O VÉU NÃO SAI ANTES DA RECARGA: quem está a olhar não deve ver a página velha destrancada
      * por um instante. A recarga leva-o, e a página nova nasce sem véu. */
     '        guardarCadeiaDaGravacao(d.cadeia, res);' +
@@ -16627,6 +16648,9 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '        return;' +
     '      }' +
     '      liberar();' +
+    /* UM ESTADO DE CADEIA SEM ETAPAS EM FALTA É UMA PARAGEM SEM LINHA ONDE A LER (03/12/2026).
+     * Não se pinta «ok» sobre uma travessia que não fechou: diz-se o motivo que veio. */
+    '      if (!d.ok) { recado("erro", "Erro: " + (d.erro || "desconhecido")); return; }' +
     '      res.className = "res ok"; res.textContent = "ok (" + (d.turmasNovas != null ? d.turmasNovas + " turmas, " + d.termosNovos + " termos, " + d.associacoes + " associações" : "feito") + ")";' +
     '    }' +
     /* O SERVIDOR PERGUNTOU ANTES DE GRAVAR (20/11/2026) — e a pergunta tem números, não uma

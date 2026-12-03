@@ -67023,3 +67023,86 @@ aula com outro critério não teria onde o dizer. **PENDENTE.**
 **Uma nota de método.** Este foi um caso em que a explicação e a correcção são a mesma coisa: o
 parágrafo que ela não entendeu dizia «falta decidir que pergunta a coluna faz», e a resposta não era
 um parágrafo melhor — era a folha a dizer, em cada bloco, o que ali se observa.
+
+> **Correção de 03/12/2026 (mesmo dia, 14:41).** A secção «O que fica pendente» desta entrada
+> tratava como **decisão em aberto** uma coisa que não é decisão nenhuma. As palavras dela: «o
+> professor criou lá a sua própria régua […] eu preciso olhar para isso, o que é perna, pé […] e ver:
+> ah, isso aqui é pé, então técnica, eu vou aplicar essa régua; isso aqui é poiese, então é uma
+> expressão ou é musicalidade, eu vou aplicar essa régua que o professor já definiu. **É a mesma
+> régua.** […] É o que foi que o professor escreveu. […] É simples assim. Não entendi exatamente o
+> que você quer saber.»
+>
+> **Está certo, e a pergunta estava mal posta.** Não há nada a decidir: a régua é a dele, e o
+> critério é o que ele escreveu — o `lancamento.html` já o lê **de forma dinâmica** da
+> `distribuicao-de-volume` do plano, bloco a bloco (`justificativasDoPlano`), e sem justificativa não
+> imprime frase nenhuma. O que eu estava a perguntar era se a coluna devia **repetir** o critério no
+> cabeçalho — e a resposta é que não há o que repetir: o critério já está lá, lido da fonte, e o que
+> a tabela acrescenta é o que se observa do exercício (`Observa: Pé · Peso · Perna.`).
+>
+> A pendência **fecha**. Nenhum código mudou por causa desta nota; o que mudou foi a leitura.
+
+## 03/12/2026 — Quatro defeitos numa mensagem de erro, e a segunda passagem que ninguém pedia
+
+**O que ela viu.** «Eu fui em estilo e criei no os braços. E aí vim atualizar [as turmas
+atribuídas]» — e recebeu: «esta invocação do Worker já gastou 25 dos 50 subpedidos permitidos, e o
+passo seguinte precisa de 27. Este passo não foi escrito — o que veio antes dele está gravado. […]
+· as fontes do ciclo não ficaram prontas.»
+
+**O que estava por baixo, medido no log da cadeia da `breu`** (`/api/bastidores/cadeia`, entrada de
+17:33:57Z): o elo do plano e o do PO derivaram, o escritor recusou as fontes por orçamento, o
+servidor **declarou** a segunda passagem — e ela nunca partiu. Quatro defeitos encadeados, cada um
+suficiente para matar o gesto:
+
+1. **A conta era uma constante.** `fontesPrevistas = 7` foi escrita quando todo o ciclo tinha uma
+   aula; desde 21/11/2026 o ciclo tem uma fonte **e** uma folha por aula, e um ciclo de cinco aulas
+   tem **dezasseis**. O escritor anunciava 18, gastava três leituras (`.conf`, perfil,
+   `-dados.json`) e só então contava a sério: 27.
+2. **A guarda não guardava.** O `concluirPO` calculava `naoCabe`, escrevia a recusa em dois campos —
+   e chamava o escritor na mesma, logo abaixo. A recusa custava exactamente as leituras que existia
+   para poupar.
+3. **A declaração morria um nível abaixo.** O `concluirPacote` devolve `fecharPacote`; o `executar`
+   lê esse campo em cada alvo; no meio está o `porTurma`, que guardava o relatório e não copiava a
+   declaração. Chegava a quem a lê como `undefined`.
+4. **A tela lia «não fechou» como «deu erro».** O `enviar` dos Bastidores só tratava a resposta
+   dentro de `if (d.ok)`. A rota da cadeia responde `ok: false` sempre que a travessia não fecha — e
+   é aí que o corpo traz o estado e a continuação. O `aoOk` não corria, o `pintarCadeia` não corria,
+   e sobrava a frase do erro.
+
+**O que foi decidido.**
+
+- A conta **segue o plano**: `previsaoDe(plano)` conta as fontes que `escrever` vai montar (duas por
+  aula, mais referências, harmonização, dados e notação/glossário). O número deixa de ser escrito à
+  mão — a regra do projeto, aplicada a um número.
+- A recusa por orçamento **não chama o escritor**: custa zero subpedidos, que é o que a guarda
+  prometia desde 08/11.
+- O `porTurma` **sobe** a declaração para o resultado, e a resposta leva-a no topo.
+- Na tela, **um estado de cadeia é um resultado**: `d.ok || d.cadeia` abre o ramo que chama o
+  `aoOk` e a continuação. Sem estado de cadeia, a recusa continua a ser recusa. E a recarga do gesto
+  **não atravessa** uma cadeia por fechar.
+- `CUSTO_DO_PO` passou de 4 para 1: desde 20/11/2026 o `-po.md` viaja no mesmo commit das fontes, e
+  o que acrescenta é a leitura que já se faz por ficheiro. Com isso a conta do ciclo da `breu` dá os
+  **27** da mensagem antes de qualquer leitura.
+
+**Com o quê.** `motor/servidor/escrever-ciclo.js` (`fontesPrevistasPara`, `previsaoDe`, a conta
+exata antes do primeiro `GET`) · `motor/servidor/concluir-po.js` (`previsaoDe(saida.plano)`,
+`CUSTO_DO_PO = 1`, e o `if (escreverCiclo && !naoCabe)`) · `motor/servidor/cadeia.js` (o `porTurma`
+a subir `fecharPacote`) · `motor/servidor/bastidores.js` (o ramo do `enviar` e a guarda da recarga).
+
+**Com o quê — as provas.** `provar-o-fecho-que-nao-chegava-a-tela` (**nova**) **29/29**: a conta
+contra o `DOCS` verdadeiro do manifesto da `breu` (5 aulas → 5 guias + 5 folhas + 6 fixas = 16 → 27
+com as onze chamadas do commit); a recusa que não chama o escritor e não gasta um subpedido; a
+declaração a chegar ao topo da resposta da cadeia; e a **página dos Bastidores a correr em jsdom**,
+onde o `enviar` recebe `ok:false` com estado de cadeia e o pedido a `/cadeia-pacote` **acontece**.
+Dois controlos negativos (uma recusa sem estado de cadeia não pede fecho; um escritor sem
+`previsaoDe` continua a correr). **Controlo negativo executado contra o código de `HEAD`** num
+worktree separado: **14/29** — as quatro secções reprovam, incluindo a da tela, que mostra o gesto
+feito e **nenhum** pedido de fecho. Vizinhas: `provar-fecho-do-pacote` 70/70 ·
+`provar-cadeia-automatica` 136/136 · `provar-as-rotas-da-cadeia` 15/15 ·
+`provar-coerencia-do-po-no-pacote` 6/6 · `provar-a-importacao-de-alunas` 80/80 ·
+`provar-geracao` 54/54.
+
+**O que ainda não está feito.** Nada foi reenviado ao ar por esta correção: ela precisa de clicar em
+«Atualizar o ciclo» outra vez depois do deploy, e então a segunda passagem corre sozinha (o pacote
+do ciclo da `breu` tem 27 subpedidos e cabe nos 50 de uma invocação própria). O `provar-producao`
+está **vermelho na linha de base** («Cannot read properties of undefined (reading 'linhaDeBase')»),
+também no código anterior a esta mudança — não é regressão daqui, e fica registado como dívida.

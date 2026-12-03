@@ -1068,6 +1068,17 @@ function criarCadeia({
         resultado.erro = r.erro || 'a geração não partiu';
       }
       resultado.pacote = r;
+      /* A DECLARAÇÃO DA SEGUNDA PASSAGEM SOBE ATÉ AQUI (03/12/2026).
+       *
+       * O `concluirPacote` diz quando o fecho não coube no orçamento e pede uma invocação própria
+       * (`fecharPacote`); o `executar` lê esse campo em cada alvo (`r.fecharPacote`). No meio
+       * deles está esta função — e ela guardava o relatório em `resultado.pacote` sem copiar a
+       * declaração para cima. O campo chegava a `executar` como `undefined`, a resposta saía sem
+       * ele, e a tela não tinha como saber que havia um segundo passo a pedir.
+       *
+       * MEDIDO A 03/12/2026, na `breu`: o «Atualizar o ciclo» da Turma parou no teto («precisa de
+       * 27»), o servidor sabia que o fecho tinha de correr noutro pedido, e nada o pediu. */
+      if (r && r.fecharPacote) resultado.fecharPacote = r.fecharPacote;
     }
 
     resultado.ok = etapas.every((e) => e.estado === 'feita');

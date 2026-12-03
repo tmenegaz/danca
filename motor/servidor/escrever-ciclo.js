@@ -573,8 +573,32 @@ function criarEscritorDeCiclo({ token, dono, repo, ref, senhaCripto, fetchImpl }
    * Por cima do real, e não por baixo: recusar a mais custa uma repetição; recusar a menos custa
    * um ciclo pela metade.
    */
-  const fontesPrevistas = 7;   // aula, referências, captura, harmonização, dados, notação, glossário
-  const custoPrevisto = 1 + 1 + fontesPrevistas + 1 + 1 + 1 + 1 + 5;
+  /* A CONTA DAS FONTES, DERIVADA DO PLANO (03/12/2026).
+   *
+   * Aqui esteve `fontesPrevistas = 7` — «aula, referências, captura, harmonização, dados, notação,
+   * glossário» —, escrita quando todo o ciclo tinha UMA aula. A 21/11/2026 o ciclo passou a ter uma
+   * fonte por aula (e uma folha por aula), e a constante ficou a mentir sem que ninguém a
+   * corrigisse: um ciclo de cinco aulas tem DEZASSEIS fontes, não sete.
+   *
+   * MEDIDO A 03/12/2026, na `breu`. O «Atualizar o ciclo» da Turma gastou 25 dos 50 subpedidos a
+   * gravar os vínculos e os dois elos; o escritor anunciou que precisava de 18 (a constante), leu
+   * o `.conf`, o perfil e o `-dados.json` — três subpedidos — e só então contou as fontes a sério:
+   * 27. Não cabia, e a invocação já tinha gasto três leituras para descobrir um número que o
+   * próprio plano dizia. «Precisa de 27» na tela, e nenhum documento escrito.
+   *
+   * A regra que fica: um número que se pode CONTAR não se escreve à mão. A lista das fontes é a
+   * que `escrever` monta (duas por aula — o guia e a folha —, mais referências, harmonização,
+   * dados, e notação+glossário quando o plano escolhe uma); esta função conta a mesma coisa a partir
+   * do plano, e é a única diferença: aqui não se deriva nada. */
+  const fontesPrevistasPara = (plano) => {
+    const aulas = new Set(['01']);
+    for (const n of aulasDeclaradasPeloPlano(plano)) aulas.add(n);
+    return 2 /* referências + harmonização */ + 1 /* dados */
+      + aulas.size * 2 /* guia + folha, por aula */
+      + (notacaoEscolhida(plano) ? 2 : 0);
+  };
+  /* O PISO, para quem chama sem plano: uma aula, que é o mínimo de qualquer ciclo. Ele deixa de ser
+   * o número que se usa — é só a reserva de quem não pode perguntar. */
   const custoDasFontes = (n) => 1 + 1 + n + 1 + 1 + 1 + 1 + 5;
 
   const escrever = async ({ plano, po, contexto, linhaDeBase, anamneses, poMarkdown }) => {
@@ -595,13 +619,15 @@ function criarEscritorDeCiclo({ token, dono, repo, ref, senhaCripto, fetchImpl }
      * relatório continua a dizer arquivo por arquivo o que entrou.
      */
     /* A PRIMEIRA PERGUNTA, ANTES ATÉ DA LEITURA DO `.conf` (08/11/2026). Com o orçamento já no
-     * limite, nem os dois `GET` de preparação devem sair: a recusa tem de custar ZERO. A conta
-     * aqui é a do pior caso (sete fontes); a exata volta a ser feita quando o plano já disse
-     * quantas são. */
+     * limite, nem os `GET` de preparação devem sair: a recusa tem de custar ZERO.
+     *
+     * E ELA PASSA A SER EXATA (03/12/2026): o `plano` já está na mão de quem chama, portanto o
+     * número de fontes não é uma estimativa — é a mesma conta que `escrever` faz, feita antes de
+     * qualquer leitura. Antes, esta linha usava a constante das sete fontes, deixava passar um
+     * ciclo de dezasseis, e o escritor descobria a verdade três subpedidos mais tarde. */
     const orcamentoDeFora = orcamentoDe(fetchImpl);
-    /* Uma fonte a mais quando o `-po.md` viaja neste lote (20/11/2026): a conta é do pior caso, e
-     * incluir o ficheiro que passou a ser escrito aqui é o que a mantém honesta. */
-    const custoDaChamada = poMarkdown ? custoPrevisto + 1 : custoPrevisto;
+    /* Uma fonte a mais quando o `-po.md` viaja neste lote (20/11/2026). */
+    const custoDaChamada = custoDasFontes(fontesPrevistasPara(plano) + (poMarkdown ? 1 : 0));
     if (orcamentoDeFora && !orcamentoDeFora.coube(custoDaChamada)) {
       return Object.assign(relatorio, {
         ok: false,
@@ -1155,8 +1181,13 @@ function criarEscritorDeCiclo({ token, dono, repo, ref, senhaCripto, fetchImpl }
 
   /* A PREVISÃO VAI PENDURADA NO ESCRITOR, para quem chama perguntar ANTES de gastar o primeiro
    * subpedido. `custoDasFontes` é pública pela mesma razão que a conta existe: quem sabe quantas
-   * fontes o plano gera consegue ser exato. */
-  escrever.previsao = () => custoPrevisto;
+   * fontes o plano gera consegue ser exato.
+   *
+   * E `previsaoDe(plano)` é a exata (03/12/2026): quem já tem o plano na mão pergunta por ele, e
+   * não pelo piso de uma aula. `previsao()` fica para quem não tem plano nenhum, e é isso que o
+   * nome dela passa a significar — uma reserva, não uma medida. */
+  escrever.previsao = () => custoDasFontes(7);
+  escrever.previsaoDe = (plano) => custoDasFontes(fontesPrevistasPara(plano));
   escrever.custoDasFontes = custoDasFontes;
   /* O ESTADO DO ORÇAMENTO, para quem chama perguntar o que sobra ANTES de gastar (a rota usa-o
    * para decidir se a cadeia inteira — `-po.md` e fontes — cabe, em vez de gravar metade). */

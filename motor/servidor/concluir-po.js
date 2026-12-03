@@ -79,10 +79,21 @@ function criarConcluirPO({
      *
      * Perguntar antes torna o par ATÓMICO na prática: ou entram os dois, ou não entra nenhum
      * — e a resposta diz qual dos dois foi, em vez de deixar o ciclo meio escrito. */
-    const previsao = (escreverCiclo && typeof escreverCiclo.previsao === 'function')
-      ? escreverCiclo.previsao() : 0;
-    // O `-po.md` custa 2 subpedidos (o `sha` e o `PUT`); os schemas do ciclo, mais 2 ou 3.
-    const CUSTO_DO_PO = 4;
+    /* A PREVISÃO PASSA A SER A DO PLANO, E NÃO A DA CONSTANTE (03/12/2026).
+     *
+     * `previsao()` respondia «sete fontes» desde que todo o ciclo tinha uma aula. Um ciclo de
+     * cinco aulas tem dezasseis, e a diferença é a que se mediu na `breu`: a conta dizia 18,
+     * cabia, e o escritor recusava depois com 27 — gastando três leituras para chegar à verdade
+     * que o plano já dizia. Com o plano na mão (`saida.plano` é resolvido no topo) a conta é
+     * exata e custa zero. */
+    const previsao = (escreverCiclo && typeof escreverCiclo.previsaoDe === 'function' && saida.plano)
+      ? escreverCiclo.previsaoDe(saida.plano)
+      : (escreverCiclo && typeof escreverCiclo.previsao === 'function' ? escreverCiclo.previsao() : 0);
+    /* O `-po.md` CUSTA UM, E NÃO QUATRO (03/12/2026). Desde 20/11/2026 ele viaja no lote atómico
+     * das fontes: é mais um ficheiro do mesmo commit, e o que ele acrescenta é a leitura que o
+     * escritor já faz por ficheiro — um subpedido. Os «2 do `sha` e do `PUT`» eram o preço de
+     * quando ele era gravado sozinho, e somá-los aqui inflacionava a conta exacta em três. */
+    const CUSTO_DO_PO = 1;
     const orcamento = (escreverCiclo && typeof escreverCiclo.orcamento === 'function')
       ? escreverCiclo.orcamento() : null;
     const naoCabe = Boolean(orcamento && previsao && !orcamento.coube(previsao + CUSTO_DO_PO));
@@ -147,7 +158,14 @@ function criarConcluirPO({
       fonteNoLote = Boolean(poMarkdown);
     }
 
-    if (escreverCiclo) {
+    /* A GUARDA PASSA A GUARDAR (03/12/2026).
+     *
+     * O `naoCabe` acima só ESCREVIA a recusa: a linha seguinte chamava o escritor de qualquer
+     * maneira, e ele repetia a conta (mal, pela constante), lia o `.conf`, o perfil e o
+     * `-dados.json`, e recusava outra vez. Duas contas, três leituras, e uma delas já sabia a
+     * resposta. Com `!naoCabe` aqui, a recusa custa ZERO subpedidos — que é o que a guarda
+     * prometia desde 08/11. */
+    if (escreverCiclo && !naoCabe) {
       try {
         /* E A MESMA LINHA DE BASE VAI AO CICLO (06/11/2026): o eixo do Corpo da Aula 01
          * imprime o que a turma mostra em cada aspecto, e essa é a leitura do passo 3. Uma

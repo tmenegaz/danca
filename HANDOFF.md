@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-03T14:28:45-0300`
-Commit atual: `8937cd01` — chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+Gerado em: `2026-12-03T14:50:51-0300`
+Commit atual: `e3563333` — feat(estrutura): a folha diz o que cada bloco observa, e a taxonomia fecha em tres e dois
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,7 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+e3563333 feat(estrutura): a folha diz o que cada bloco observa, e a taxonomia fecha em tres e dois
 8937cd01 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 4919c9dc chore(estrutura): fechar os derivados — âncoras e índices
 7f8e2f14 feat(lancamento): a aula 01 e 02 e 03 e 04 de breu/demi-plie/breu-cortina-branca-bale-classico
@@ -104,7 +105,6 @@ adfc79a8 feat(acervo): envelope/.indice.json
 46af3011 chore(estrutura): fechar os derivados — âncoras e índices
 89a8c775 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
 a65e4684 feat(acervo): envelope/po-20261203-1228.json
-0a938803 feat(acervo): envelope/.indice.json
 ```
 
 ## Por professor
@@ -214,66 +214,73 @@ a65e4684 feat(acervo): envelope/po-20261203-1228.json
 
 ## Última entrada do REGISTRO
 
-## 03/12/2026 — Duas tabelas com as mesmas colunas, e o que as distingue
+## 03/12/2026 — Quatro defeitos numa mensagem de erro, e a segunda passagem que ninguém pedia
 
-**O que aconteceu.**
-Ela respondeu a um parágrafo meu com «Não entendi» e, na mesma mensagem, deu a decisão: «pé também
-pertence a técnica e para expressão as categorias são braço e cabeça». Antes já tinha dito «a parte
-braço e cabeça diz respeito [à expressão], e a contagem diz respeito à musicalidade».
+**O que ela viu.** «Eu fui em estilo e criei no os braços. E aí vim atualizar [as turmas
+atribuídas]» — e recebeu: «esta invocação do Worker já gastou 25 dos 50 subpedidos permitidos, e o
+passo seguinte precisa de 27. Este passo não foi escrito — o que veio antes dele está gravado. […]
+· as fontes do ciclo não ficaram prontas.»
 
-**O que estava igual, e estava medido.** Na folha da aula 05 do ciclo da `breu`, o bloco **Centro** e
-o bloco **Musicalidade** tinham exactamente as mesmas quatro colunas — «Battement jeté · Battement
-tendu · Plié · Relevé» —, o mesmo componente e a mesma régua «Bom · Precisa melhorar · Recomeçar».
-Quem preenche marca o **mesmo exercício duas vezes**, e a coluna pede a régua sem dizer de quê.
+**O que estava por baixo, medido no log da cadeia da `breu`** (`/api/bastidores/cadeia`, entrada de
+17:33:57Z): o elo do plano e o do PO derivaram, o escritor recusou as fontes por orçamento, o
+servidor **declarou** a segunda passagem — e ela nunca partiu. Quatro defeitos encadeados, cada um
+suficiente para matar o gesto:
 
-O critério em prosa já existia e continua: «Centro — Transferência e sequência.» e «Musicalidade —
-Pulso e frase.», lidos da justificativa que ela escreveu no bloco 8 do plano. **Confirmado na página
-renderizada**, não por leitura do código. O que faltava era a outra metade da resposta: **que partes
-do corpo** cada bloco observa do exercício.
+1. **A conta era uma constante.** `fontesPrevistas = 7` foi escrita quando todo o ciclo tinha uma
+   aula; desde 21/11/2026 o ciclo tem uma fonte **e** uma folha por aula, e um ciclo de cinco aulas
+   tem **dezasseis**. O escritor anunciava 18, gastava três leituras (`.conf`, perfil,
+   `-dados.json`) e só então contava a sério: 27.
+2. **A guarda não guardava.** O `concluirPO` calculava `naoCabe`, escrevia a recusa em dois campos —
+   e chamava o escritor na mesma, logo abaixo. A recusa custava exactamente as leituras que existia
+   para poupar.
+3. **A declaração morria um nível abaixo.** O `concluirPacote` devolve `fecharPacote`; o `executar`
+   lê esse campo em cada alvo; no meio está o `porTurma`, que guardava o relatório e não copiava a
+   declaração. Chegava a quem a lê como `undefined`.
+4. **A tela lia «não fechou» como «deu erro».** O `enviar` dos Bastidores só tratava a resposta
+   dentro de `if (d.ok)`. A rota da cadeia responde `ok: false` sempre que a travessia não fecha — e
+   é aí que o corpo traz o estado e a continuação. O `aoOk` não corria, o `pintarCadeia` não corria,
+   e sobrava a frase do erro.
 
-**O que foi decidido.** **Técnica** = Pé · Peso · Perna · **Expressão** = Braço · Cabeça. E a
-partição fecha, o que não é coincidência: as cinco categorias do alfabeto da notação
-(`biblioteca/modalidades/bale-classico/notacao.json`) partem-se em **três e dois, sem resto**. A
-**Musicalidade** não observa uma parte do corpo — observa a música, e o critério dela é o que o
-professor escreve.
+**O que foi decidido.**
 
-**Com o quê.** `motor/nucleo/eixos.js` (`CATEGORIAS_DO_BLOCO`, `categoriasDoBloco`,
-`eixoDaCategoria`, ao lado de `eixoDoBloco` e `CAMPOS_DA_POIESE`) · `tools/templates/lancamento.html`
-(o `Observa:` debaixo da justificativa de cada bloco).
+- A conta **segue o plano**: `previsaoDe(plano)` conta as fontes que `escrever` vai montar (duas por
+  aula, mais referências, harmonização, dados e notação/glossário). O número deixa de ser escrito à
+  mão — a regra do projeto, aplicada a um número.
+- A recusa por orçamento **não chama o escritor**: custa zero subpedidos, que é o que a guarda
+  prometia desde 08/11.
+- O `porTurma` **sobe** a declaração para o resultado, e a resposta leva-a no topo.
+- Na tela, **um estado de cadeia é um resultado**: `d.ok || d.cadeia` abre o ramo que chama o
+  `aoOk` e a continuação. Sem estado de cadeia, a recusa continua a ser recusa. E a recarga do gesto
+  **não atravessa** uma cadeia por fechar.
+- `CUSTO_DO_PO` passou de 4 para 1: desde 20/11/2026 o `-po.md` viaja no mesmo commit das fontes, e
+  o que acrescenta é a leitura que já se faz por ficheiro. Com isso a conta do ciclo da `breu` dá os
+  **27** da mensagem antes de qualquer leitura.
 
-**Motivo declarado para mexer em `tools/`.** A frase que passa a aparecer na folha vive na folha, e
-nenhuma alteração ao motor a poria lá — a taxonomia é do motor, e a sua impressão é da página.
+**Com o quê.** `motor/servidor/escrever-ciclo.js` (`fontesPrevistasPara`, `previsaoDe`, a conta
+exata antes do primeiro `GET`) · `motor/servidor/concluir-po.js` (`previsaoDe(saida.plano)`,
+`CUSTO_DO_PO = 1`, e o `if (escreverCiclo && !naoCabe)`) · `motor/servidor/cadeia.js` (o `porTurma`
+a subir `fecharPacote`) · `motor/servidor/bastidores.js` (o ramo do `enviar` e a guarda da recarga).
 
-**Com o quê — as provas.** `provar-o-que-cada-bloco-observa` (**nova**) **20/20**: a partição
-medida contra o alfabeto (as duas listas juntas são o alfabeto inteiro, sem resto nem repetição, e
-nenhuma categoria cai em dois eixos); a folha **renderizada em jsdom** com as libs do próprio pacote
-e o `fetch` apontado ao disco; as duas matrizes com as mesmas colunas; e **o fio** — com a taxonomia
-trocada por um stub na janela, o Centro passa a dizer «Braço · Cabeça» e «Pé · Peso · Perna»
-desaparece. É o que prova que a página **pergunta** pelo bloco, e não que tem a frase escrita ao
-lado. Vizinhas: `provar-a-poiese-no-formulario` 41/41 · `provar-o-objetivo-que-ficava-por-decidir`
-16/16 · `provar-eixos-do-po` 42/42 · `provar-a-tabela-que-nao-atualizava` 30/30 · `check-pacote`
-**0 erro** · `check-identidade` **0 erro** · `hash-ciclo … --check` **íntegro**.
+**Com o quê — as provas.** `provar-o-fecho-que-nao-chegava-a-tela` (**nova**) **29/29**: a conta
+contra o `DOCS` verdadeiro do manifesto da `breu` (5 aulas → 5 guias + 5 folhas + 6 fixas = 16 → 27
+com as onze chamadas do commit); a recusa que não chama o escritor e não gasta um subpedido; a
+declaração a chegar ao topo da resposta da cadeia; e a **página dos Bastidores a correr em jsdom**,
+onde o `enviar` recebe `ok:false` com estado de cadeia e o pedido a `/cadeia-pacote` **acontece**.
+Dois controlos negativos (uma recusa sem estado de cadeia não pede fecho; um escritor sem
+`previsaoDe` continua a correr). **Controlo negativo executado contra o código de `HEAD`** num
+worktree separado: **14/29** — as quatro secções reprovam, incluindo a da tela, que mostra o gesto
+feito e **nenhum** pedido de fecho. Vizinhas: `provar-fecho-do-pacote` 70/70 ·
+`provar-cadeia-automatica` 136/136 · `provar-as-rotas-da-cadeia` 15/15 ·
+`provar-coerencia-do-po-no-pacote` 6/6 · `provar-a-importacao-de-alunas` 80/80 ·
+`provar-geracao` 54/54.
 
-**O que fica pendente.** Ela confirmou que a musicalidade se mede **pelo exercício e pela régua** — é
-o que a folha já faz. Falta decidir **que critério** se lê nesse exercício de musicalidade: hoje o
-cabeçalho diz o critério em prosa («Pulso e frase»), mas a coluna em si não o nomeia, e uma segunda
-aula com outro critério não teria onde o dizer. **PENDENTE.**
-
-**Uma nota de método.** Este foi um caso em que a explicação e a correcção são a mesma coisa: o
-parágrafo que ela não entendeu dizia «falta decidir que pergunta a coluna faz», e a resposta não era
-um parágrafo melhor — era a folha a dizer, em cada bloco, o que ali se observa.
+**O que ainda não está feito.** Nada foi reenviado ao ar por esta correção: ela precisa de clicar em
+«Atualizar o ciclo» outra vez depois do deploy, e então a segunda passagem corre sozinha (o pacote
+do ciclo da `breu` tem 27 subpedidos e cabe nos 50 de uma invocação própria). O `provar-producao`
+está **vermelho na linha de base** («Cannot read properties of undefined (reading 'linhaDeBase')»),
+também no código anterior a esta mudança — não é regressão daqui, e fica registado como dívida.
 
 ## O que está pendente
-
-## 03/12/2026 — O lançamento da aula pede a senha do PROFESSOR, e a da escola deixa de abrir a aula
-
-- **O ar.** O que está publicado é o deploy anterior; depois dele, 123 é recusada e 2805 abre.
-- **A prova não corre o Worker a sério:** ela lê a ligação no código e exercita as funções. O gesto
-  dela, ao vivo, é o que fecha.
-- **A investigação do funil foi feita e NÃO alterada.** O formulário da aula 2 mostra os objetivos
-  de outras aulas como colunas, e a documentação do plano diz que o **exercício** é «o que você
-  observa para saber se cada objetivo foi alcançado». A correcção muda a **chave** das marcas já
-  lançadas (aulas 1 e 2), e por isso espera decisão dela. O detalhe está no `ESTADO-ATUAL.md` §8.
 
 ## 03/12/2026 — O funil da observação: o exercício é a coluna, o objetivo é a lente
 
@@ -322,6 +329,14 @@ um parágrafo melhor — era a folha a dizer, em cada bloco, o que ali se observ
   pedido à parte.
 - **O ar.** O pacote novo vai no deploy; é a abertura do plano e do lançamento da `breu` que fecha
   o desenho.
+
+## 03/12/2026 — Quatro defeitos numa mensagem de erro, e a segunda passagem que ninguém pedia
+
+Nada foi reenviado ao ar por esta correção: ela precisa de clicar em
+«Atualizar o ciclo» outra vez depois do deploy, e então a segunda passagem corre sozinha (o pacote
+do ciclo da `breu` tem 27 subpedidos e cabe nos 50 de uma invocação própria). O `provar-producao`
+está **vermelho na linha de base** («Cannot read properties of undefined (reading 'linhaDeBase')»),
+também no código anterior a esta mudança — não é regressão daqui, e fica registado como dívida.
 
 ## Pendências anteriores (índice)
 
@@ -846,6 +861,7 @@ um parágrafo melhor — era a folha a dizer, em cada bloco, o que ali se observ
 - **02/12/2026** — A lista de alunas entra por CSV, e os pedidos de anamnese… → `REGISTRO-2026.md` L66120
 - **03/12/2026** — A aula criada pelo calendário nunca existia: a segunda… → `REGISTRO-2026.md` L66243
 - **03/12/2026** — A carga de alunas passa a exigir que o professor ensine a… → `REGISTRO-2026.md` L66329
+- **03/12/2026** — O lançamento da aula pede a senha do PROFESSOR, e a da… → `REGISTRO-2026.md` L66394
 - **demi-plie · ciclo 01:** aulas escritas em detalhe: 5 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 
