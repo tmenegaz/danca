@@ -1,0 +1,124 @@
+{
+  "identificacao": {
+    "professorResponsavel": "Demi Plié",
+    "sala": "Cortina branca",
+    "dataEDia": "quarta-feira, 09/12/2026",
+    "parametroDeMedicao": "1 reconhecer o apoio e alinhar o eixo vertical — observa: Battement jeté · Battement tendu · Plié · Relevé",
+    "duracao": "45 minutos (Pré-requisito 4)",
+    "volumeAtivo": "68 tempos (faixa 60–75 da duração de 45 min — Regra 9, etapa 1)"
+  },
+  "condicoesPreliminares": "Sala com barra, espelho e aparelho de som; piso adequado.",
+  "sequenciaDaAula": "Bloco · Tempos · Fatia Solo · 20,4 · 30% Barra · 20,4 · 30% Centro · 20,4 · 30% Musicalidade · 6,8 · 10% **Total** · **68** · **100%**",
+  "blocoDeMusicalidade": [
+    "**Os compassos desta aula.** 2/4.",
+    {
+      "compasso": "2/4",
+      "exercicio": "Battement jeté",
+      "tempos": "8",
+      "contagem": "1–2"
+    },
+    {
+      "compasso": "2/4",
+      "exercicio": "Battement tendu",
+      "tempos": "8",
+      "contagem": "1–2"
+    },
+    {
+      "compasso": "2/4",
+      "exercicio": "Plié",
+      "tempos": "4",
+      "contagem": "1–2"
+    },
+    {
+      "compasso": "2/4",
+      "exercicio": "Relevé",
+      "tempos": "8",
+      "contagem": "1–2"
+    },
+    "Uma linha por exercício, e uma vez só: o mesmo exercício em Barra, Centro e Expressão tem a **mesma** música — ela é do exercício, não do bloco. Os tempos e o compasso vêm da sequência do plano e, quando ela não os declara, do verbete de cada exercício — que é onde a música se declara; a contagem, sempre do verbete."
+  ],
+  "guiaDeObservacao": {
+    "Corpo": [
+      {
+        "criterio": "o tendu",
+        "oQueSeObserva": "1 de 1 em «razoável» (com a barra como apoio) — ponto de atenção"
+      },
+      {
+        "criterio": "Flexibilidade dos isquiotibiais",
+        "oQueSeObserva": "1 de 1 em «Baixa (\"dura\")» — nota do professor: «Nota de teste: observação registrada para exercitar o campo de nota.» — ponto de atenção"
+      }
+    ],
+    "Técnica": [
+      {
+        "bloco": "Solo",
+        "oQueSeObserva": "reconhecer o apoio e alinhar o eixo vertical"
+      },
+      {
+        "bloco": "Solo",
+        "oQueSeObserva": "sustentar a transferência com musicalidade e controle do movimento"
+      },
+      {
+        "bloco": "Barra",
+        "oQueSeObserva": "reconhecer o apoio e alinhar o eixo vertical"
+      },
+      {
+        "bloco": "Barra",
+        "oQueSeObserva": "transferir o peso entre os pés sem perder o alinhamento"
+      },
+      {
+        "bloco": "Centro",
+        "oQueSeObserva": "transferir o peso entre os pés sem perder o alinhamento"
+      },
+      {
+        "bloco": "Centro",
+        "oQueSeObserva": "sustentar a transferência com musicalidade e controle do movimento"
+      }
+    ],
+    "Poiesis": [
+      {
+        "criterio": "a musicalidade",
+        "oQueSeObserva": "1 de 1 em «Domínio parcial» — ponto de atenção"
+      },
+      {
+        "criterio": "Memória e retenção de sequências",
+        "oQueSeObserva": "1 de 1 em «Precisa de apoio visual prolongado» — ponto de atenção"
+      },
+      {
+        "criterio": "Discriminação de lateralidade",
+        "oQueSeObserva": "1 de 1 em «Confusão severa» — ponto de atenção"
+      },
+      {
+        "criterio": "Orientação espacial básica",
+        "oQueSeObserva": "1 de 1 em «Perde a referência ao mudar de direção» — ponto de atenção"
+      },
+      {
+        "criterio": "Espiral / rotação de tronco",
+        "oQueSeObserva": "1 de 1 em «Rigidez total» — ponto de atenção"
+      },
+      {
+        "criterio": "Musicalidade e pulsação rítmica",
+        "oQueSeObserva": "1 de 1 em «Domina»"
+      },
+      {
+        "criterio": "Coordenação motora e dissociação",
+        "oQueSeObserva": "1 de 1 em «Executa movimentos cruzados»"
+      }
+    ]
+  },
+  "proveniencia": "**[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261202-2312?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho? **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261202-1707?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento. **Anamnese de cada aluna** A anamnese de cada aluna do elenco desta turma está na **Área do Professor** — **editar** abre o formulário (a senha é pedida lá, e é ela que autoriza a escrita) e **imprimir** abre a folha dela, para ler ou levar para a aula. Uma anamnese já vinculada a este ciclo diz **novo registo**: o retrato anterior fica como está, e o novo nasce com a data de hoje.",
+  "auditoria": [
+    {
+      "verificacao": "Objetivo específico declarado",
+      "resultado": "ok"
+    },
+    {
+      "verificacao": "Duração declarada (Pré-requisito 4)",
+      "resultado": "ok — 45 minutos"
+    },
+    {
+      "verificacao": "Volume dentro da faixa (Regra 9)",
+      "resultado": "ok — 68 tempos em 60–75"
+    }
+  ],
+  "proximoPasso": "Item · Proposta **Marco da Aula 02** · transferir o peso entre os pés sem perder o alinhamento — a Aula 02 ainda não foi elaborada"
+}

@@ -4,7 +4,16 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 03/12/2026 — **a expressão entra na aula pelo exercício que a declara.**
+> **Última fotografia:** 03/12/2026 — **o exercício é o exercício, e os eixos estão dentro dele.**
+> «A gente trabalha exercícios, né? Então não tem sentido [na parte de] exercício a gente colocar
+> exercício que não é específico para a questão.» Musicalidade e Expressão deixaram de ser **entradas**
+> da notação: o mesmo Battement jeté aparecia três vezes — Centro, Musicalidade, Expressão — com a
+> mesma tabela nas três. Agora a entrada é o **exercício no seu lugar**, e os eixos estão dentro dele:
+> **Musicalidade** agrupa as colunas do compasso e da contagem (`colspan`), **Expressão** agrupa as
+> linhas cujo sinal é braço ou cabeça (`rowspan`), e **Técnica** as do peso, perna e pé. O lugar virou
+> coluna (`Onde`) e o título diz o exercício. E as cinco linhas que não são poiese saíram da tabela da
+> Aula 01 — as sete eram sete só porque a aula nunca foi regerada. Ver §9.
+> Antes, no mesmo dia: **a expressão entra na aula pelo exercício que a declara.**
 > «O batman GT é o exercício que tem o elemento da expressão, que são os braços. Mas ele não consta
 > aqui no exercício. […] eu tenho o bloco da musicalidade, mas eu não tenho o bloco da expressão.» **A
 > causa é uma:** a sequência da aula é a resposta do **diálogo do calendário**, escrita quando a aula
@@ -6384,7 +6393,26 @@ desligado, oito asserções caem.
 
 ## 9. Validação
 
-### Executado nesta fotografia (03/12/2026 — a expressão entra na aula pelo exercício que a declara)
+### Executado nesta fotografia (03/12/2026 — o exercício é o exercício, e os eixos estão dentro dele)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «a gente trabalha exercícios, né? Então não tem sentido [na parte de] exercício a gente colocar exercício que não é específico para a questão.» E o desenho pedido: «Onde eles acontecem? no solo, no centro, na barra. […] a gente vai criar uma outra coluna. […] compasso e contagem na linha acima você vai agrupar isso chamando de musicalidade. […] a expressão você vai colocar essa união de duas linhas […] que é a parte que trata dos braços.» E a segunda queixa: «na notação ainda tem um erro na parte da poiese […] memória e retenção da sequência, discriminação da lateralidade […] nós já ajustamos isso.» |
+| **a causa** | Musicalidade e Expressão estavam a ser tratadas como **lugares**. A notação compunha uma entrada por linha da sequência, e a sequência tem linhas de poiese — que não são lugares nem exercícios: são **eixos**, e o exercício é o mesmo. O mesmo Battement jeté saía três vezes, com a mesma tabela nas três |
+| **a correcção — a entrada** | `entradasDaNotacao` agrupa por (lugar, exercício, objetivo) e **absorve a linha de poiese no exercício**: o lugar de uma linha de poiese é o lugar onde aquele exercício acontece nesta aula. O que não se perde são os **eixos** de cada entrada — `Musicalidade` quando o professor a marcou, `Expressão` quando o exercício decompõe braço ou cabeça |
+| **a correcção — a tabela** | HTML, porque é a única forma de desenhar o que ela pediu: `<th colspan="2">Musicalidade</th>` sobre **Compasso** e **Contagem**, e um `<td rowspan>` **Eixo** com `Técnica` (peso, perna, pé) e `Expressão` (braço, cabeça). A união de colunas e a união de linhas, com as bordas a fazê-las. O eixo vem de `eixoDaCategoria(lerBloco(...))` — um sinal novo no alfabeto entra sozinho no sítio certo |
+| **a correcção — o título** | `### 1. Battement jeté`, e o lugar passa a COLUNA (`Onde`). As âncoras publicadas não mudaram: o `id` continua a nascer com o lugar (`centro-battement-jeté-ob5-a05`) |
+| **a prosa da aula** | a tabela da aula é a da notação sem a coluna dos sinais; `tools/gerar-aula-prosa.js` passa a ler a tabela em HTML (expande `rowspan`/`colspan`, tira a coluna `Notação`, reemite em barras). «Isso não é só para anotação, na aula também» — as duas páginas mudaram |
+| **a tabela dos objetivos** | `tools/tabela-objetivos.js` lê o `Onde` e os `eixos`; uma linha de `Musicalidade` ou `Expressão` procura o exercício pelo eixo. **Efeito medido:** `Musicalidade · 03` deixou de dizer «—» e diz `Plié` — o Plié da aula 3 tem compasso e contagem, que é a razão que ela mesma deu quando estranhou «porque é que nos outros exercícios, mesmo sem eu ter marcado, eu não tenho poiese?» |
+| **a poiese da Aula 01** | era a única tabela que ainda tinha as sete linhas; as aulas dadas não se regeram, e corrigiu-se **no próprio documento**, com nota datada e o motivo (a régua é o instrumento de quem lança) — a mesma decisão já tomada para a Aula 03. **CONFIRMADO**: as cinco saíram, ficaram «a musicalidade» e «Musicalidade e pulsação rítmica», na fonte e nas duas páginas (aula 01 e notação) |
+| **o glossário deixava de contar** | `check-glossario` lia os sinais entre crases; com a tabela em HTML passou a ler `<code>` nas linhas `<tr>`. Sem isso o par saía «0 símbolos no corpo, 8 verbetes no glossário» — um validador que não encontra o que devia contar não aprova, não mede |
+| `provar-a-notacao-que-se-le-por-eixos` (**nova**) | **32/32** — quatro entradas na Aula 05 e nenhuma âncora de poiese; `Onde`, `Eixo` e o `colspan` da musicalidade; a página com os `rowspan`; a tabela dos objetivos a nomear o jeté na Expressão **e** na Musicalidade, com a âncora a existir na página; as duas linhas da poiese da Aula 01; e o glossário a contar 19 símbolos. **Três controlos negativos** (a prosa antiga; os `<code>` trocados por `<span>` — o contador volta a zero; um exercício só de técnica, que não ganha grupo de Expressão) e a **prova inteira contra `HEAD`**: **11/32** |
+| as vizinhas | `provar-notacao` **92/92** (três asserções lidas na forma nova: o sinal mudou de marcação, não de forma) · `provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 · `provar-o-objetivo-que-ficava-por-decidir` 18/18 · `provar-a-expressao-que-a-aula-nao-mostrava` 26/26 · `provar-derivador-da-aula` 35/35 · `provar-aula-e-plano-legiveis` 13/13 · `provar-corpo-da-linha-de-base` 30/30 · `provar-eixos-do-po` 42/42 · `check-pacote` **0 erro** · `check-identidade` **0 erro** · `check-glossario` **0 aviso** · `hash-ciclo --check` **íntegro** |
+| **reancoragem** | sim, e era inevitável: a notação é fonte e o documento mudou. Âncora do ciclo e as cinco das aulas refeitas (`hash: acf570d7…`), pacote reconstruído, cadeia intacta |
+| **o que fica por decidir** | a marca de `Musicalidade` continua a vir do que o professor **declarou** para aquele objetivo. O exercício que tem música e não foi marcado não ganha a dimensão — ela perguntou se isso não seria esquisito e não decidiu. Não se inventa: fica como está, e muda-se num sítio só quando ela disser |
+| **uma dívida pequena, declarada** | em telemóvel a tabela de seis colunas rola dentro de si (a regra da casa abaixo de 900px). As colunas de grupo são estreitas (65 e 89px num ecrã de 852px) e a descrição paga o resto; a peça para a leitura estreita com setas existe (`.rolagem-caixa`) e é uma linha de marcação a mais — não se fez sem ela pedir |
+
+### Executado nesta fotografia anterior (03/12/2026 — a expressão entra na aula pelo exercício que a declara)
 
 | Verificação | Resultado |
 |:--|:--|

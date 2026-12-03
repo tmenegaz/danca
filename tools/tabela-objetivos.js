@@ -188,8 +188,14 @@ function tabela(plano, aulasComDocumento, indiceDeExercicios) {
       const nn = dois(aula);
       if (!comDocumento.has(nn)) { partes.push('a criar na Aula ' + nn); continue; }
       const daAula = exercicios.get(nn) || [];
+      /* O EXERCÍCIO SERVE O BLOCO DE DUAS MANEIRAS (03/12/2026): pelo LUGAR onde acontece
+       * (`e.bloco` — Solo, Barra, Centro) ou por ser um EIXO que ele observa (Musicalidade,
+       * Expressão). A segunda é a que permite apagar as entradas que só repetiam a tabela: o
+       * exercício é um só, e a musicalidade dele está no compasso e na contagem. */
+      const alvo = String(bloco).toLowerCase();
       const deste = daAula.filter((e) => e.objetivo === Number(objetivo)
-        && String(e.bloco).toLowerCase() === String(bloco).toLowerCase());
+        && (String(e.bloco).toLowerCase() === alvo
+          || (e.eixos || []).some((x) => String(x).toLowerCase() === alvo)));
       if (!deste.length) { partes.push('—'); continue; }
       for (const e of deste) {
         partes.push('[' + e.exercicio + '](aula-' + nn + '.html#' + e.id + ')');
@@ -261,15 +267,54 @@ function exerciciosDaFonte(texto) {
     if (!m) continue;
     const rotulo = m[2];
     const partes = rotulo.split(/\s+[—–]\s+/);
-    const bloco = partes.length > 1 ? partes[0].trim() : '';
+    /* DUAS FORMAS DE TÍTULO, E AS DUAS SE LEEM (03/12/2026).
+     *
+     * A antiga — `### 1. Centro — Battement jeté` — traz o bloco no título. A nova — `### 1.
+     * Battement jeté` — traz só o exercício: o lugar passou a ser COLUNA da tabela (`Onde`),
+     * porque Musicalidade e Expressão não são lugares, são eixos, e por isso deixaram de ter
+     * entrada própria. A leitura aceita as duas, e não é tolerância: há ciclos publicados com a
+     * forma antiga, e um documento antigo não deixa de se ler só porque a forma mudou. */
+    let bloco = partes.length > 1 ? partes[0].trim() : '';
     const exercicio = partes.length > 1 ? partes.slice(1).join(' — ').trim() : rotulo.trim();
     let objetivo = null;
     for (let j = i + 1; j < Math.min(i + 4, linhas.length); j += 1) {
       const o = /\bobjetivo\s+(\d+)/i.exec(linhas[j]);
       if (o) { objetivo = Number(o[1]); break; }
     }
+    /* A SECÇÃO DA TABELA VAI ATÉ AO PRÓXIMO TÍTULO — é dela que saem o lugar e os eixos. */
+    let fim = linhas.length;
+    for (let j = i + 1; j < linhas.length; j += 1) {
+      if (/^#{2,3}\s/.test(linhas[j])) { fim = j; break; }
+    }
+    const corpo = linhas.slice(i + 1, fim).join('\n');
+    if (!bloco) {
+      /* O `Onde` É A PRIMEIRA CÉLULA DO CORPO, e a tabela chega aqui em DUAS FORMAS: a da notação
+       * (HTML, com `rowspan`) e a da PROSA da aula (tabela de barras sem a coluna dos sinais) —
+       * é a da prosa que o `gerar-ciclo.sh` passa para as aulas, porque é dela que a página as
+       * cita. Ler só o HTML deixava a coluna «Exercício» inteira em «—». */
+      const onde = /<tbody>\s*<tr>\s*<td[^>]*>([^<]+)<\/td>/.exec(corpo);
+      if (onde) {
+        bloco = onde[1].trim();
+      } else {
+        const linhas2 = corpo.split('\n');
+        const cabecalho2 = linhas2.findIndex((l) => /^\|\s*Onde\s*\|/.test(l.trim()));
+        const primeira = cabecalho2 >= 0 ? (linhas2[cabecalho2 + 2] || '') : '';
+        const celula = /^\|\s*([^|]+?)\s*\|/.exec(primeira.trim());
+        bloco = celula ? celula[1].trim() : '';
+      }
+    }
+    /* OS EIXOS QUE A TABELA DECLARA. Musicalidade é o grupo de duas colunas que toda a tabela com
+     * música tem (compasso e contagem são a estrutura musical do exercício); Expressão é o grupo
+     * de linhas, e só existe quando o exercício decompõe braço ou cabeça. Uma tabela de lacuna não
+     * declara nenhum dos dois: não há música nem sinal. */
+    const eixos = [];
+    if (/<td>\s*\d+\s*<\/td>\s*<td>/.test(corpo)
+      || (/^\|\s*Onde\s*\|/m.test(corpo) && /\|\s*\d+\s*\|\s*[\d–\-]+\s*\|/.test(corpo))) {
+      eixos.push('Musicalidade');
+    }
+    if (/>Expressão<\/td>/.test(corpo) || /\|\s*Expressão\s*\|/.test(corpo)) eixos.push('Expressão');
     if (!bloco || !objetivo) continue;
-    saida.push({ bloco, exercicio, objetivo, id: m[3].trim() });
+    saida.push({ bloco, exercicio, objetivo, id: m[3].trim(), eixos });
   }
   return saida;
 }

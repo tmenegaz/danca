@@ -31,8 +31,9 @@ exercícios deste ciclo podem ser lidos de volta sem depender da memória de que
 
 | Coluna | O que diz |
 |:--|:--|
-| **Compasso** | o compasso da frase, contado de 1 |
-| **Contagem** | as contagens do exercício dentro daquele compasso |
+| **Onde** | o lugar onde o exercício acontece: **Solo**, **Barra** ou **Centro** |
+| **Eixo** | o que as linhas daquele grupo observam: **Técnica** (o que o corpo faz no espaço) ou **Expressão** (como o corpo se diz) |
+| **Musicalidade** | o grupo de duas colunas da estrutura musical: **Compasso** (o compasso da frase, contado de 1) e **Contagem** (as contagens do exercício dentro dele) |
 | **Notação** | o bloco de notação, sempre entre colchetes |
 | **Descrição** | o que o corpo faz, na palavra de quem deu a aula |
 
@@ -40,546 +41,659 @@ Todo bloco tem a forma [Categoria: conteúdo]. A categoria diz de que se está a
 conteúdo diz o **estado de partida**, o **movimento** e o **estado de chegada**. O bloco
 inteiro lê-se da esquerda para a direita, no tempo da música.
 
+**Musicalidade** e **Expressão** não são lugares nem exercícios: são os dois eixos que se
+observam **dentro** do exercício. Por isso não têm entrada própria — a musicalidade é o
+grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Braço ou Cabeça. Um exercício que não decompõe braço nem cabeça não tem grupo de Expressão, e isso não é uma falta: é o que ele declara.
+
 ## Exercícios da Aula 01
 
-### 1. Solo — Battement jeté {#solo-battement-jete-ob1}
+### 1. Battement jeté {#solo-battement-jete-ob1}
 
 *8 tempos, 2/4 · pernas cruzadas · objetivo 1 — reconhecer o apoio e alinhar o eixo vertical*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="4">Solo</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+</tbody>
+</table>
 
-### 2. Solo — Battement tendu {#solo-battement-tendu-ob1}
+### 2. Battement tendu {#solo-battement-tendu-ob1}
 
 *8 tempos, 2/4 · objetivo 1 — reconhecer o apoio e alinhar o eixo vertical*
 
 > **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
-| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Solo</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ●]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ● 1ª]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.</td></tr>
+</tbody>
+</table>
 
-### 3. Solo — Plié {#solo-plie-ob1}
+### 3. Plié {#solo-plie-ob1}
 
 *4 tempos, 2/4 · objetivo 1 — reconhecer o apoio e alinhar o eixo vertical*
 
 > **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="1">Solo</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+</tbody>
+</table>
 
-### 4. Solo — Relevé {#solo-releve-ob1}
+### 4. Relevé {#solo-releve-ob1}
 
 *8 tempos, 2/4 · objetivo 1 — reconhecer o apoio e alinhar o eixo vertical*
 
 > **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
-| 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Solo</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª ↑ → + ED]</code></td><td>Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED → ↓ 5ª]</code></td><td>Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.</td></tr>
+</tbody>
+</table>
 
-### 5. Solo — Battement jeté {#solo-battement-jete-ob3}
+### 5. Battement jeté {#solo-battement-jete-ob3}
 
 *8 tempos, 2/4 · pernas cruzadas · objetivo 3 — sustentar a transferência com musicalidade e controle do movimento*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="4">Solo</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+</tbody>
+</table>
 
-### 6. Solo — Battement tendu {#solo-battement-tendu-ob3}
+### 6. Battement tendu {#solo-battement-tendu-ob3}
 
 *8 tempos, 2/4 · objetivo 3 — sustentar a transferência com musicalidade e controle do movimento*
 
 > **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
-| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Solo</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ●]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ● 1ª]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.</td></tr>
+</tbody>
+</table>
 
-### 7. Solo — Relevé {#solo-releve-ob3}
+### 7. Relevé {#solo-releve-ob3}
 
 *8 tempos, 2/4 · objetivo 3 — sustentar a transferência com musicalidade e controle do movimento*
 
 > **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
-| 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Solo</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª ↑ → + ED]</code></td><td>Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED → ↓ 5ª]</code></td><td>Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.</td></tr>
+</tbody>
+</table>
 
-### 8. Barra — Battement jeté {#barra-battement-jete-ob1}
+### 8. Battement jeté {#barra-battement-jete-ob1}
 
 *8 tempos, 2/4 · pernas cruzadas · objetivo 1 — reconhecer o apoio e alinhar o eixo vertical*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="4">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+</tbody>
+</table>
 
-### 9. Barra — Battement tendu {#barra-battement-tendu-ob1}
+### 9. Battement tendu {#barra-battement-tendu-ob1}
 
 *8 tempos, 2/4 · objetivo 1 — reconhecer o apoio e alinhar o eixo vertical*
 
 > **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
-| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ●]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ● 1ª]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.</td></tr>
+</tbody>
+</table>
 
-### 10. Barra — Plié {#barra-plie-ob1}
+### 10. Plié {#barra-plie-ob1}
 
 *4 tempos, 2/4 · objetivo 1 — reconhecer o apoio e alinhar o eixo vertical*
 
 > **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="1">Barra</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+</tbody>
+</table>
 
-### 11. Barra — Relevé {#barra-releve-ob1}
+### 11. Relevé {#barra-releve-ob1}
 
 *8 tempos, 2/4 · objetivo 1 — reconhecer o apoio e alinhar o eixo vertical*
 
 > **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
-| 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª ↑ → + ED]</code></td><td>Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED → ↓ 5ª]</code></td><td>Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.</td></tr>
+</tbody>
+</table>
 
-### 12. Barra — Battement jeté {#barra-battement-jete-ob2}
-
-*8 tempos, 2/4 · pernas cruzadas · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
-
-> **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
-
-### 13. Barra — Battement tendu {#barra-battement-tendu-ob2}
-
-*8 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
-
-> **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
-| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
-
-### 14. Barra — Plié {#barra-plie-ob2}
-
-*4 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
-
-> **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
-
-### 15. Barra — Relevé {#barra-releve-ob2}
-
-*8 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
-
-> **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
-| 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
-
-### 16. Centro — Battement jeté {#centro-battement-jete-ob2}
+### 12. Battement jeté {#barra-battement-jete-ob2}
 
 *8 tempos, 2/4 · pernas cruzadas · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="4">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+</tbody>
+</table>
 
-### 17. Centro — Battement tendu {#centro-battement-tendu-ob2}
+### 13. Battement tendu {#barra-battement-tendu-ob2}
 
 *8 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
 
 > **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
-| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ●]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ● 1ª]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.</td></tr>
+</tbody>
+</table>
 
-### 18. Centro — Plié {#centro-plie-ob2}
+### 14. Plié {#barra-plie-ob2}
 
 *4 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
 
 > **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="1">Barra</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+</tbody>
+</table>
 
-### 19. Centro — Relevé {#centro-releve-ob2}
+### 15. Relevé {#barra-releve-ob2}
 
 *8 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
 
 > **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
-| 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª ↑ → + ED]</code></td><td>Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED → ↓ 5ª]</code></td><td>Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.</td></tr>
+</tbody>
+</table>
 
-### 20. Centro — Battement jeté {#centro-battement-jete-ob3}
+### 16. Battement jeté {#centro-battement-jete-ob2}
+
+*8 tempos, 2/4 · pernas cruzadas · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
+
+> **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
+
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+</tbody>
+</table>
+
+### 17. Battement tendu {#centro-battement-tendu-ob2}
+
+*8 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
+
+> **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
+
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ●]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ● 1ª]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.</td></tr>
+</tbody>
+</table>
+
+### 18. Plié {#centro-plie-ob2}
+
+*4 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
+
+> **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
+
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+</tbody>
+</table>
+
+### 19. Relevé {#centro-releve-ob2}
+
+*8 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
+
+> **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
+
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª ↑ → + ED]</code></td><td>Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED → ↓ 5ª]</code></td><td>Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.</td></tr>
+</tbody>
+</table>
+
+### 20. Battement jeté {#centro-battement-jete-ob3}
 
 *8 tempos, 2/4 · pernas cruzadas · objetivo 3 — sustentar a transferência com musicalidade e controle do movimento*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+</tbody>
+</table>
 
-### 21. Centro — Battement tendu {#centro-battement-tendu-ob3}
+### 21. Battement tendu {#centro-battement-tendu-ob3}
 
 *8 tempos, 2/4 · objetivo 3 — sustentar a transferência com musicalidade e controle do movimento*
 
 > **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
-| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ●]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ● 1ª]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.</td></tr>
+</tbody>
+</table>
 
-### 22. Centro — Relevé {#centro-releve-ob3}
+### 22. Relevé {#centro-releve-ob3}
 
 *8 tempos, 2/4 · objetivo 3 — sustentar a transferência com musicalidade e controle do movimento*
 
 > **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
-| 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª ↑ → + ED]</code></td><td>Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED → ↓ 5ª]</code></td><td>Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.</td></tr>
+</tbody>
+</table>
 
-### 23. Centro — Plié {#centro-plie-ob4}
+### 23. Plié {#centro-plie-ob4}
 
 *4 tempos, 2/4 · objetivo 4 — dobra e estica*
 
 > **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+</tbody>
+</table>
 
-### 24. Centro — Battement jeté {#centro-battement-jete-ob5}
-
-*8 tempos, 2/4 · pernas cruzadas · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
-
-> **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
-
-### 25. Centro — Battement tendu {#centro-battement-tendu-ob5}
-
-*8 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
-
-> **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
-| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
-
-### 26. Centro — Plié {#centro-plie-ob5}
-
-*4 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
-
-> **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
-
-### 27. Centro — Relevé {#centro-releve-ob5}
-
-*8 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
-
-> **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
-| 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
-
-### 28. Expressão — Battement jeté {#expressao-battement-jete-ob5}
+### 24. Battement jeté {#centro-battement-jete-ob5}
 
 *8 tempos, 2/4 · pernas cruzadas · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+</tbody>
+</table>
 
-### 29. Expressão — Battement tendu {#expressao-battement-tendu-ob5}
+### 25. Battement tendu {#centro-battement-tendu-ob5}
 
 *8 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
 
 > **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
-| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ●]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ● 1ª]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.</td></tr>
+</tbody>
+</table>
 
-### 30. Expressão — Plié {#expressao-plie-ob5}
+### 26. Plié {#centro-plie-ob5}
 
 *4 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
 
 > **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+</tbody>
+</table>
 
-### 31. Expressão — Relevé {#expressao-releve-ob5}
+### 27. Relevé {#centro-releve-ob5}
 
 *8 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
 
 > **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
-| 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª ↑ → + ED]</code></td><td>Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED → ↓ 5ª]</code></td><td>Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.</td></tr>
+</tbody>
+</table>
 
 ## Exercícios da Aula 02
 
-### 1. Barra — Battement jeté {#barra-battement-jete-ob2-a02}
+### 1. Battement jeté {#barra-battement-jete-ob2-a02}
 
 *8 tempos, 2/4 · pernas cruzadas · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="4">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+</tbody>
+</table>
 
-### 2. Barra — Battement tendu {#barra-battement-tendu-ob2-a02}
+### 2. Battement tendu {#barra-battement-tendu-ob2-a02}
 
 *8 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
 
 > **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
-| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ●]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ● 1ª]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.</td></tr>
+</tbody>
+</table>
 
-### 3. Centro — Battement jeté {#centro-battement-jete-ob2-a02}
+### 3. Battement jeté {#centro-battement-jete-ob2-a02}
 
 *8 tempos, 2/4 · pernas cruzadas · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+</tbody>
+</table>
 
-### 4. Centro — Battement tendu {#centro-battement-tendu-ob2-a02}
+### 4. Battement tendu {#centro-battement-tendu-ob2-a02}
 
 *8 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
 
 > **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
-| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ●]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ● 1ª]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.</td></tr>
+</tbody>
+</table>
 
 ## Exercícios da Aula 03
 
-### 1. Barra — Plié {#barra-plie-ob3-a03}
+### 1. Plié {#barra-plie-ob3-a03}
 
 *4 tempos, 2/4 · objetivo 3 — sustentar a transferência com musicalidade e controle do movimento*
 
 > **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="1">Barra</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+</tbody>
+</table>
 
 ## Exercícios da Aula 04
 
-### 1. Centro — Plié {#centro-plie-ob4-a04}
+### 1. Plié {#centro-plie-ob4-a04}
 
 *4 tempos, 2/4 · objetivo 4 — dobra e estica*
 
 > **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
-
-### 2. Musicalidade — Plié {#musicalidade-plie-ob4-a04}
-
-*4 tempos, 2/4 · objetivo 4 — dobra e estica*
-
-> **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+</tbody>
+</table>
 
 ## Exercícios da Aula 05
 
-### 1. Centro — Battement jeté {#centro-battement-jete-ob5-a05}
+### 1. Battement jeté {#centro-battement-jete-ob5-a05}
 
 *8 tempos, 2/4 · pernas cruzadas · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
+</tbody>
+</table>
 
-### 2. Centro — Battement tendu {#centro-battement-tendu-ob5-a05}
+### 2. Battement tendu {#centro-battement-tendu-ob5-a05}
 
 *8 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
 
 > **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
-| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ●]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ● 1ª]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.</td></tr>
+</tbody>
+</table>
 
-### 3. Centro — Plié {#centro-plie-ob5-a05}
-
-*4 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
-
-> **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
-
-### 4. Centro — Relevé {#centro-releve-ob5-a05}
-
-*8 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
-
-> **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
-| 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
-
-### 5. Musicalidade — Battement jeté {#musicalidade-battement-jete-ob5-a05}
-
-*8 tempos, 2/4 · pernas cruzadas · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
-
-> **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
-
-### 6. Musicalidade — Battement tendu {#musicalidade-battement-tendu-ob5-a05}
-
-*8 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
-
-> **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
-| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
-
-### 7. Musicalidade — Plié {#musicalidade-plie-ob5-a05}
+### 3. Plié {#centro-plie-ob5-a05}
 
 *4 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
 
 > **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+</tbody>
+</table>
 
-### 8. Musicalidade — Relevé {#musicalidade-releve-ob5-a05}
+### 4. Relevé {#centro-releve-ob5-a05}
 
 *8 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
 
 > **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
 
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
-| 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
-
-### 9. Expressão — Battement jeté {#expressao-battement-jete-ob5-a05}
-
-*8 tempos, 2/4 · pernas cruzadas · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
-
-> **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
-
-| Compasso | Contagem | Notação | Descrição |
-|:----------:|:----------:|:----------------------|:---------------------------------------------------|
-| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
-| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
-| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
-| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª ↑ → + ED]</code></td><td>Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED → ↓ 5ª]</code></td><td>Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.</td></tr>
+</tbody>
+</table>
 
 > **Sobre os símbolos:** os sinais deste código são digitáveis e legíveis numa folha
 > impressa. Nenhum deles substitui a escrita completa do sistema — eles **apontam** para a

@@ -275,7 +275,7 @@ function numeroEmPortugues(n) {
  * dimensão no eixo técnico na aula e na poiesis no cartão. Agora é `motor/nucleo/eixos.js`, lido
  * pelos dois — e pelos três, com o Plano de Observação. */
 const eixosDaDanca = require('./eixos.js');
-const { blocoDaDimensao, eixoDoBloco, rotuloDoEixo } = eixosDaDanca;
+const { blocoDaDimensao, eixoDoBloco, rotuloDoEixo, eixoDaCategoria } = eixosDaDanca;
 
 /**
  * AS TRÊS FRENTES DA OBSERVAÇÃO, tiradas do que os documentos JÁ têm.
@@ -2367,6 +2367,105 @@ function objetivoDaSequencia(linha) {
   return v;
 }
 
+/**
+ * AS ENTRADAS DA NOTAÇÃO — o exercício no seu LUGAR, e não o bloco por onde ele passou
+ * (03/12/2026).
+ *
+ * O QUE ELA VIU, e é o defeito que isto fecha: no documento da Aula 05 o mesmo Battement jeté
+ * aparecia três vezes — `Centro — Battement jeté`, `Musicalidade — Battement jeté` e
+ * `Expressão — Battement jeté` —, com a MESMA tabela nas três. Palavras dela: «de fato existem
+ * elementos de expressão aqui, que são os braços […] então tem também na parte do exercício
+ * Centro. […] a gente trabalha exercícios, né? Então não tem sentido [na parte de] exercício a gente
+ * colocar exercício que não é específico para a questão.»
+ *
+ * O QUE MUSICALIDADE E EXPRESSÃO SÃO, na palavras dela: «expressão e musicalidade são elementos que
+ * a gente vai ter atenção DENTRO do exercício». Não são lugares nem exercícios: são EIXOS de
+ * leitura. Quem tem lugar é o exercício — solo, centro, barra —, e é isso que a coluna `Onde`
+ * passa a dizer.
+ *
+ * A REGRA DA JUNÇÃO, e ela tem de ser estreita para não juntar o que não é o mesmo: duas
+ * composições entram na mesma entrada quando têm o MESMO exercício, o MESMO objetivo e o mesmo
+ * lugar — e o lugar de uma linha de poiese é o lugar onde aquele exercício acontece nesta aula.
+ * Sem essa última parte, `Centro — Plié` e `Musicalidade — Plié` continuariam a ser duas entradas
+ * (é o caso da Aula 04). Com ela, e só com ela, a linha de poiese é absorvida.
+ *
+ * O QUE NÃO SE PERDE NA JUNÇÃO: os EIXOS. Cada entrada passa a saber quais eixos ela observa
+ * (`Musicalidade` quando o professor a marcou para este exercício; `Expressão` quando o exercício
+ * decompõe braço ou cabeça), e é deles que a tabela «Objetivos por bloco e por aula» passa a tirar
+ * a coluna «Exercício» — em vez de a tirar de uma entrada que só existia para repetir a tabela.
+ */
+function entradasDaNotacao(composicoes, linhas) {
+  const chave = (partes) => partes.map((x) => String(x == null ? '' : x)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()).join('|');
+  const objetivoDe = (c, i) => objetivoDaSequencia(linhas[i]);
+
+  /* O LUGAR DE CADA EXERCÍCIO NESTA AULA: a primeira composição de eixo técnico. É o que permite
+   * absorver a linha de poiese no exercício — e não no contrário. */
+  const lugarDe = new Map();
+  composicoes.forEach((c, i) => {
+    if (eixoDoBloco(c.bloco) === 'poiesis') return;
+    const k = chave([c.exercicio, objetivoDe(c, i)]);
+    if (!lugarDe.has(k)) lugarDe.set(k, c.bloco);
+  });
+
+  const entradas = [];
+  const porChave = new Map();
+  composicoes.forEach((c, i) => {
+    const objetivo = objetivoDe(c, i);
+    const dePoiese = eixoDoBloco(c.bloco) === 'poiesis';
+    const lugar = (dePoiese && lugarDe.get(chave([c.exercicio, objetivo]))) || c.bloco;
+    const k = chave([lugar, c.exercicio, objetivo]);
+    let entrada = porChave.get(k);
+    if (!entrada) {
+      entrada = {
+        bloco: lugar, exercicio: c.exercicio, objetivo,
+        musica: c.musica, posicao: c.posicao, orientacoes: c.orientacoes || [],
+        estado: c.estado, detalhe: c.detalhe, compassoDoResto: c.compassoDoResto,
+        segmentos: [], eixos: [], marcados: [],
+      };
+      porChave.set(k, entrada);
+      entradas.push(entrada);
+    }
+    /* OS EIXOS QUE O PROFESSOR MARCOU para este exercício — a linha de poiese é a declaração, e
+     * é ela que sobrevive à junção. */
+    if (dePoiese) {
+      /* O NOME DO BLOCO, e não o do eixo: «Musicalidade» e «Expressão» são as duas dimensões que a
+       * tabela dos objetivos nomeia, e é por esses nomes que ela as procura. `rotuloDoEixo` daria
+       * «Poiesis» para as duas, que é a família e não a dimensão. */
+      if (entrada.marcados.indexOf(c.bloco) === -1) entrada.marcados.push(c.bloco);
+    }
+    if (c.estado === 'lacuna') return;
+    for (const sg of c.segmentos) {
+      const jaTem = entrada.segmentos.some((x) => x.bloco === sg.bloco
+        && String(x.compasso) === String(sg.compasso) && String(x.contagem) === String(sg.contagem));
+      if (!jaTem) entrada.segmentos.push(sg);
+    }
+  });
+
+  /* E CADA ENTRADA SABE LER O EIXO DE UMA LINHA SUA: pela categoria do sinal, e não por uma lista
+   * escrita aqui. Um símbolo novo no alfabeto entra sozinho no sítio certo. */
+  for (const entrada of entradas) {
+    /* O RÓTULO VEM DO EIXO DA CATEGORIA, e não do eixo do bloco: `rotuloDoEixo` fala das três
+     * famílias (Corpo, Técnica, Poiesis) e devolveria «Poiesis» para o braço — que é a família, não
+     * o eixo da linha. As categorias só têm dois eixos, e são estes dois que a tabela mostra. */
+    /* A CATEGORIA SAI DE DENTRO DO BLOCO — `sg.bloco` é o sinal inteiro (`[Braço: prep → 1ª → 2ª]`),
+     * e é o que está antes dos dois pontos que diz de que se fala. `lerBloco` já é quem sabe ler
+     * esta forma (é ele que o glossário e a validação usam): não se escreve aqui uma segunda regex
+     * da mesma gramática. */
+    entrada.eixoDaLinha = (sg) => {
+      const categoria = moduloNotacao.lerBloco(sg.bloco).categoria;
+      return eixoDaCategoria(categoria) === 'expressao' ? 'Expressão' : 'Técnica';
+    };
+    entrada.eixos = entrada.marcados.slice();
+    for (const sg of entrada.segmentos) {
+      const eixo = entrada.eixoDaLinha(sg);
+      if (entrada.eixos.indexOf(eixo) === -1) entrada.eixos.push(eixo);
+    }
+    if (!entrada.eixos.length) entrada.eixos = ['Técnica'];
+  }
+  return entradas;
+}
+
 function derivarNotacao({ plano, contexto }) {
   const notacao = notacaoEscolhida(plano);
   if (!notacao) return null;
@@ -2432,16 +2531,40 @@ function derivarNotacao({ plano, contexto }) {
 
   saida.push('## Como ler o registro');
   saida.push('');
+  /* O QUE A TABELA DIZ, COLUNA A COLUNA — E OS DOIS EIXOS QUE ELA AGRUPA (03/12/2026).
+   *
+   * A tabela do exercício deixou de ser uma lista de sinais e passou a ser uma leitura por eixos:
+   * o `colspan` do cabeçalho diz que **Compasso** e **Contagem** são uma coisa só — a musicalidade
+   * —, e o `rowspan` diz que um grupo de linhas é outra — a técnica de um lado, a expressão do
+   * outro. Esta legenda é o que torna a tabela legível sem que ninguém tenha de a explicar:
+   * palavras dela, «a gente vai criar uma outra coluna […] você precisa sinalizar aqui nas tabelas
+   * de alguma maneira essas combinações».
+   *
+   * AS CATEGORIAS DA EXPRESSÃO NÃO SÃO ESCRITAS AQUI (P-16): vêm do alfabeto do ciclo, e no dia em
+   * que ela decompar um exercício em cabeça a frase já o diz. */
+  const categoriasDaExpressao = eixosDaDanca.categoriasDoBloco('expressao');
+  const listaDaExpressao = categoriasDaExpressao.length > 1
+    ? categoriasDaExpressao.slice(0, -1).join(', ') + ' ou ' + categoriasDaExpressao.slice(-1)
+    : (categoriasDaExpressao[0] || '');
   saida.push('| Coluna | O que diz |');
   saida.push('|:--|:--|');
-  saida.push('| **Compasso** | o compasso da frase, contado de 1 |');
-  saida.push('| **Contagem** | as contagens do exercício dentro daquele compasso |');
+  saida.push('| **Onde** | o lugar onde o exercício acontece: **Solo**, **Barra** ou **Centro** |');
+  saida.push('| **Eixo** | o que as linhas daquele grupo observam: **Técnica** (o que o corpo faz no'
+    + ' espaço) ou **Expressão** (como o corpo se diz) |');
+  saida.push('| **Musicalidade** | o grupo de duas colunas da estrutura musical: **Compasso** (o'
+    + ' compasso da frase, contado de 1) e **Contagem** (as contagens do exercício dentro dele) |');
   saida.push('| **Notação** | o bloco de notação, sempre entre colchetes |');
   saida.push('| **Descrição** | o que o corpo faz, na palavra de quem deu a aula |');
   saida.push('');
   saida.push('Todo bloco tem a forma [Categoria: conteúdo]. A categoria diz de que se está a falar; o');
   saida.push('conteúdo diz o **estado de partida**, o **movimento** e o **estado de chegada**. O bloco');
   saida.push('inteiro lê-se da esquerda para a direita, no tempo da música.');
+  saida.push('');
+  saida.push('**Musicalidade** e **Expressão** não são lugares nem exercícios: são os dois eixos que se');
+  saida.push('observam **dentro** do exercício. Por isso não têm entrada própria — a musicalidade é o');
+  saida.push('grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é '
+    + (listaDaExpressao || 'braço ou cabeça') + '. Um exercício que não decompõe'
+    + ' braço nem cabeça não tem grupo de Expressão, e isso não é uma falta: é o que ele declara.');
   saida.push('');
   /* UM BLOCO POR AULA, E NÃO SÓ O DA PRIMEIRA (03/12/2026).
    *
@@ -2481,23 +2604,28 @@ function derivarNotacao({ plano, contexto }) {
     }
     saida.push('');
   } else {
-    composicoes.forEach((c, i) => {
-      const musica = c.musica ? c.musica.tempos + ' tempos, ' + c.musica.compasso : null;
+    entradasDaNotacao(composicoes, linhas).forEach((e, i) => {
+      const musica = e.musica ? e.musica.tempos + ' tempos, ' + e.musica.compasso : null;
       /* A ÂNCORA VAI DECLARADA (21/11/2026) — ver `idDoExercicio`. Sem o `{#…}`, o id era o que o
        * normalizador inventava, e a tabela dos objetivos não o podia citar sem uma segunda cópia da
-       * regra. O id é o MESMO de antes: nenhum link publicado se parte. */
-      saida.push('### ' + (i + 1) + '. ' + rotuloDoExercicio(c) + ' {#'
-        + idDoExercicio(c.bloco, c.exercicio, objetivoDaSequencia(linhas[i]), nnDaVez) + '}');
+       * regra. O id é o MESMO de antes: nenhum link publicado se parte.
+       *
+       * O TÍTULO PERDE O BLOCO A 03/12/2026, e ganha-o a tabela. Palavras dela: «qual é o exercício?
+       * […] onde eles acontecem? no solo, no centro, na barra. São os lugares onde eles acontecem.
+       * Então a gente vai criar uma outra coluna.» O lugar passa a ser COLUNA (`Onde`), e o título
+       * passa a dizer o que o documento regista: o exercício. */
+      saida.push('### ' + (i + 1) + '. ' + (e.exercicio || 'exercício') + ' {#'
+        + idDoExercicio(e.bloco, e.exercicio, e.objetivo, nnDaVez) + '}');
       saida.push('');
-      const objetivo = objetivoDaSequencia(linhas[i]);
+      const objetivo = e.objetivo;
       // A POSIÇÃO EM PALAVRAS (28/10/2026). O cabeçalho do exercício passa a dizer em que posição
       // ele acontece — é a informação que a notação dava e a prosa não, e a primeira coisa que se
       // pergunta ao ler «extensão à frente, a ponta no chão». Vem do verbete, não é escrita aqui.
-      const posicao = moduloNotacao.posicaoEmPalavras(alfabetoDoCiclo, c.posicao);
+      const posicao = moduloNotacao.posicaoEmPalavras(alfabetoDoCiclo, e.posicao);
       // AS ORIENTAÇÕES DO CORPO, quando não são `en face`. É o outro eixo (28/10/2026): a
       // direção diz para onde a perna vai, a orientação diz como o corpo está voltado — e um
       // exercício de centro sem «en croisé» na legenda fica com metade da informação.
-      const orientacoes = (c.orientacoes || []).filter(Boolean);
+      const orientacoes = (e.orientacoes || []).filter(Boolean);
       const legenda = [musica ? musica : 'música ainda não declarada',
         posicao ? posicao.emPalavras : '',
         orientacoes.length ? orientacoes.join(' · ') : '',
@@ -2539,7 +2667,7 @@ function derivarNotacao({ plano, contexto }) {
        * `Lê-se` nenhum NÃO sobe, porque a célula ficaria com um travessão e a única informação
        * útil teria saído de lá. Subir serve para mostrar a leitura; sem leitura, não há o que
        * mostrar em baixo. */
-      const partes = c.estado === 'lacuna' ? [] : c.segmentos.map((sg) => partirDescricao(sg.descricao));
+      const partes = e.estado === 'lacuna' ? [] : e.segmentos.map((sg) => partirDescricao(sg.descricao));
       const fixas = [...new Set(partes.map((x) => x.fixa))].filter(Boolean);
       const subir = fixas.length === 1 && partes.filter((x) => x.lida).length > 0;
       if (subir) {
@@ -2547,42 +2675,93 @@ function derivarNotacao({ plano, contexto }) {
         saida.push('');
       }
 
-      saida.push('| Compasso | Contagem | Notação | Descrição |');
-      /* AS LARGURAS SÃO AS DA LINHA DE SEPARAÇÃO (04/11/2026), e não uma preferência de estilo.
-       * O pandoc calcula a largura relativa de cada coluna a partir da PROPORÇÃO DOS TRAÇOS desta
-       * linha, e só quando ela passa dos 72 caracteres (o `--columns` por omissão, e o
-       * `gerar-ciclo.sh` não o muda). Com todos os traços iguais — que era o caso — as quatro
-       * colunas saíam a 28/28/21/21: o «1» do compasso e o «1–2» da contagem ficavam com a mesma
-       * largura que o parágrafo da descrição, e era a descrição que encolhia. A pesquisadora:
-       * «todas as colunas estão com o mesmo tamanho, espremendo os textos descritivos».
+      /* A TABELA PASSA A DIZER OS EIXOS (03/12/2026) — e é a parte que ela pediu com mais cuidado:
        *
-       * A proporção daqui dá, medido no HTML gerado: **12 / 12 / 23 / 52**. As duas numéricas
-       * descem a mais de metade do que tinham (28 → 12), e o espaço vai para a descrição
-       * (21 → 52) e para a notação (21 → 23) — que precisa dele, porque `[Perna: ED 1ª ○ - ● 1ª]`
-       * são 24 caracteres numa coluna.
+       *   «a gente tem a coluna compasso e contagem, que é da musicalidade […] na linha acima você
+       *    vai agrupar isso chamando de musicalidade. […] e a expressão você vai colocar essa união
+       *    de duas linhas […] que é a parte que trata dos braços.»
        *
-       * NÃO ponha traços mais curtos do que estes: abaixo de 72 caracteres de linha o pandoc
-       * desiste das larguras e volta a distribuir por igual, que é o defeito. A prova
-       * (`experimentos/provar-colunas-da-aula.js`) mede a linha e as percentagens. */
-      saida.push('|:----------:|:----------:|:----------------------|:---------------------------------------------------|');
-
-      if (c.estado === 'lacuna') {
-        // A LACUNA NÃO ESCONDE O MOTIVO. Uma célula vazia diria «não sei»; a frase diz o que falta.
-        saida.push('| — | — | [Preencher: notação do exercício] | ' + c.detalhe + ' |');
+       * São DUAS uniões, e cada uma responde a uma pergunta:
+       *
+       *   · **Musicalidade**, em cima de duas COLUNAS (`Compasso` e `Contagem`) — o `colspan` diz
+       *     que as duas são a mesma coisa: a estrutura musical do exercício;
+       *   · **Expressão** (e **Técnica**), sobre um GRUPO DE LINHAS — o `rowspan` diz que aquelas
+       *     linhas são a mesma coisa: o que o corpo faz, já repartido pelo eixo a que pertence.
+       *
+       * PORQUE HTML, E NÃO A TABELA DE BARRAS. A tabela do Markdown não tem `colspan` nem
+       * `rowspan`: a única forma de a desenhar era escrever o grupo numa célula e deixar as outras
+       * vazias — que é o desenho de uma tabela que perdeu a linha, não o de uma que a ganhou. O
+       * `pandoc` deixa passar o HTML, e a folha (`ciclo.css`) já estiliza `table`/`th`/`td`: não se
+       * inventou peça nenhuma, usou-se a que existe. A prosa da aula continua sem a coluna da
+       * notação — quem a tira é o `tools/gerar-aula-prosa.js`, que lê esta tabela.
+       *
+       * O EIXO VEM DA CATEGORIA DO SINAL (`eixoDaCategoria`), e não de uma lista escrita aqui:
+       * Peso, Perna e Pé são técnica; Braço e Cabeça são expressão. Um sinal novo no alfabeto entra
+       * sozinho no sítio certo — e é o que faz isto continuar verdadeiro quando ela acrescentar
+       * cabeça ao exercício.
+       */
+      const linhasDaTabela = [];
+      const grupos = [];
+      for (const sg of e.segmentos) {
+        const eixo = e.eixoDaLinha(sg);
+        let grupo = grupos.find((g) => g.eixo === eixo);
+        if (!grupo) { grupo = { eixo, linhas: [] }; grupos.push(grupo); }
+        grupo.linhas.push(sg);
+      }
+      if (e.estado === 'lacuna') {
+        grupos.length = 0;
+        grupos.push({ eixo: 'Técnica', linhas: [] });
+        linhasDaTabela.push('<tr><td>' + escaparHtml(e.bloco || '—') + '</td><td>Técnica</td>'
+          + '<td>—</td><td>—</td><td>[Preencher: notação do exercício]</td><td>'
+          + escaparHtml(e.detalhe || '') + '</td></tr>');
       } else {
-        c.segmentos.forEach((sg, k) => {
-          const p = partes[k];
-          const descricao = subir
-            ? (p.lida ? 'Lê-se: ' + p.lida : '—')
-            : (p.fixa + (p.lida ? ' — Lê-se: ' + p.lida : '') || '—');
-          saida.push('| ' + sg.compasso + ' | ' + sg.contagem + ' | `' + sg.bloco + '` | ' + descricao + ' |');
+        let primeira = true;
+        grupos.forEach((grupo) => {
+          grupo.linhas.forEach((sg, k) => {
+            const indice = e.segmentos.indexOf(sg);
+            const p = partes[indice] || { fixa: '', lida: '' };
+            const descricao = subir
+              ? (p.lida ? 'Lê-se: ' + p.lida : '—')
+              : (p.fixa + (p.lida ? ' — Lê-se: ' + p.lida : '') || '—');
+            const onde = primeira
+              ? '<td rowspan="' + Math.max(1, e.segmentos.length + (e.estado === 'parcial' ? 1 : 0))
+                + '">' + escaparHtml(e.bloco || '—') + '</td>'
+              : '';
+            const eixo = k === 0
+              ? '<td rowspan="' + grupo.linhas.length + '">' + escaparHtml(grupo.eixo) + '</td>'
+              : '';
+            primeira = false;
+            linhasDaTabela.push('<tr>' + onde + eixo
+              + '<td>' + escaparHtml(String(sg.compasso)) + '</td>'
+              + '<td>' + escaparHtml(String(sg.contagem)) + '</td>'
+              + '<td><code>' + escaparHtml(String(sg.bloco)) + '</code></td>'
+              + '<td>' + escaparHtml(descricao) + '</td></tr>');
+          });
         });
-        if (c.estado === 'parcial') {
+        if (e.estado === 'parcial') {
           // O QUE O VERBETE NÃO EXPLICA FICA ESCRITO, e com `conferir` — sem colchetes de código,
           // que os tornariam um «sinal» do registro aos olhos de quem o lê de volta.
-          saida.push('| ' + (c.compassoDoResto || '—') + ' | — | **conferir** | ' + c.detalhe + ' |');
+          const onde = primeira
+            ? '<td rowspan="' + (e.segmentos.length + 1) + '">' + escaparHtml(e.bloco || '—') + '</td>'
+            : '';
+          linhasDaTabela.push('<tr>' + onde + '<td>Técnica</td>'
+            + '<td>' + escaparHtml(String(e.compassoDoResto || '—')) + '</td>'
+            + '<td>—</td><td><strong>conferir</strong></td><td>' + escaparHtml(e.detalhe || '')
+            + '</td></tr>');
         }
       }
+
+      saida.push('<table>');
+      saida.push('<thead>');
+      saida.push('<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th>'
+        + '<th colspan="2">Musicalidade</th><th rowspan="2">Notação</th>'
+        + '<th rowspan="2">Descrição</th></tr>');
+      saida.push('<tr><th>Compasso</th><th>Contagem</th></tr>');
+      saida.push('</thead>');
+      saida.push('<tbody>');
+      for (const linha of linhasDaTabela) saida.push(linha);
+      saida.push('</tbody>');
+      saida.push('</table>');
       saida.push('');
     });
 

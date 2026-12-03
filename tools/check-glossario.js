@@ -106,10 +106,21 @@ const tokenizar = (bloco) => bloco.match(/\[|\]|:|[^\s[\]:]+/g) || [];
 
 const blocos = [];
 registro.split('\n').forEach((linha, i) => {
+  /* A TABELA DO EXERCÍCIO PASSOU A SER HTML (03/12/2026) — ela precisa de `colspan`/`rowspan` para
+   * dizer os eixos (Musicalidade sobre o compasso e a contagem, Expressão sobre o grupo de linhas),
+   * e a tabela de barras do Markdown não os tem. O sinal continua a ser um `code`, só mudou de
+   * marcação: `<code>[Peso: …]</code>` em vez de `` `[Peso: …]` ``.
+   *
+   * SEM ESTA LINHA O PAR FICAVA VAZIO, e o validador dava-o por bom: media «0 símbolos no corpo, 8
+   * verbetes no glossário» e escrevia os oito avisos como se fossem do glossário. Um validador que
+   * não encontra o que devia contar não está a aprovar — está a não medir. */
+  const deTabela = /^\s*\|/.test(linha);
+  const deTabelaHtml = /^\s*<tr[\s>]/.test(linha);
   // Só linhas de tabela: as notas didáticas citam exemplos entre crases (inclusive
   // formas antigas, como o `+` corrigido) e não são uso no registro.
-  if (!/^\s*\|/.test(linha)) return;
-  for (const m of linha.matchAll(/`([^`\n]+)`/g)) {
+  if (!deTabela && !deTabelaHtml) return;
+  const padrao = deTabelaHtml ? /<code>([^<]+)<\/code>/g : /`([^`\n]+)`/g;
+  for (const m of linha.matchAll(padrao)) {
     const texto = m[1].trim();
     if (!texto.startsWith('[') || !texto.endsWith(']')) continue;
     blocos.push({ texto, linha: i + 1, tokens: tokenizar(texto) });

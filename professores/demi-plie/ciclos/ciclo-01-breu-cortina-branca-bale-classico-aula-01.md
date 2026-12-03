@@ -117,12 +117,16 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 | Critério | O que se observa |
 |:--|:--|
 | a musicalidade | 1 de 1 em «Domínio parcial» — ponto de atenção |
-| Memória e retenção de sequências | 1 de 1 em «Precisa de apoio visual prolongado» — ponto de atenção |
-| Discriminação de lateralidade | 1 de 1 em «Confusão severa» — ponto de atenção |
-| Orientação espacial básica | 1 de 1 em «Perde a referência ao mudar de direção» — ponto de atenção |
-| Espiral / rotação de tronco | 1 de 1 em «Rigidez total» — ponto de atenção |
 | Musicalidade e pulsação rítmica | 1 de 1 em «Domina» |
-| Coordenação motora e dissociação | 1 de 1 em «Executa movimentos cruzados» |
+
+> **A régua desta tabela foi corrigida a 03/12/2026.** Ela: «Musicalidade é poiese. Coordenação
+> motora e dissociação não são poiese. Memória e retenção de sequência não são poiese. Discriminação
+> de lateralidade e orientação espacial básica não são poiese. Espiral e rotação de tronco também não
+> são poiese.» Saíram as cinco linhas que não o são, e ficam as duas — as mesmas que a linha de base
+> da turma mediu. **A correcção entra no próprio documento desta aula**, e não só na próxima, pela
+> mesma razão da Aula 03: a régua é o **instrumento** de quem lança, e com sete linhas no papel e duas
+> no formulário a marca não se pode ler de volta. O que não se tocou foi o facto — data, duração,
+> lançamentos, proveniência: isso é o que aconteceu, e o que aconteceu não se reescreve.
 
 ## 6. Proveniência consolidada
 

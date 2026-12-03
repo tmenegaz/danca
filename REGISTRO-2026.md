@@ -67278,3 +67278,82 @@ aparece **duas** vezes — no bloco Centro e no bloco Expressão —, com o mesm
 contagem: é o mesmo exercício, e a segunda entrada diz onde ele **também** se olha. Se ela quiser ali
 a leitura só dos braços, é outra decisão; a notação compõe o exercício inteiro, e não se inventou um
 recorte que ninguém pediu.
+
+## 03/12/2026 — O exercício é o exercício, o lugar é uma coluna, e os eixos estão dentro dele
+
+**O que ela viu, e as duas queixas eram a mesma tabela.** No documento da notação o mesmo Battement
+jeté aparecia três vezes — `Centro`, `Musicalidade` e `Expressão` —, com a mesma tabela nas três.
+Palavras dela: «a gente trabalha exercícios, né? Então não tem sentido [na parte de] exercício a
+gente colocar exercício que não é específico para a questão.» E, na mesma mensagem, o desenho que
+queria: «Qual é o exercício? […] Onde eles acontecem? no solo, no centro, na barra. São os lugares
+onde eles acontecem. Então a gente vai criar uma outra coluna. […] a gente vai chamar aqui compasso e
+contagem na linha acima você vai agrupar isso chamando de musicalidade. […] e a expressão você vai
+colocar essa união de duas linhas […] que é a parte que trata dos braços.»
+
+**A causa.** Musicalidade e Expressão estavam a ser tratadas como **lugares**. A notação compunha uma
+entrada por linha da sequência, e a sequência tem linhas de poiese — que não são lugares nem
+exercícios: são **eixos** de leitura, e o exercício é o mesmo.
+
+**Com o quê.** `motor/nucleo/derivar-ciclo.js`:
+
+- `entradasDaNotacao(composicoes, linhas)` agrupa por (lugar, exercício, objetivo) e **absorve a
+  linha de poiese no exercício** — o lugar de uma linha de poiese é o lugar onde aquele exercício
+  acontece nesta aula. O que não se perde na junção são os EIXOS: cada entrada passa a saber quais
+  observa (`Musicalidade` quando o professor a marcou, `Expressão` quando o exercício decompõe braço
+  ou cabeça).
+- a tabela do exercício passa a ser **HTML**, e é a única forma de dizer o que ela pediu: `<th
+  colspan="2">Musicalidade</th>` sobre `Compasso` e `Contagem`, e um `<td rowspan>` `Eixo` com
+  `Técnica` (peso, perna, pé) e `Expressão` (braço, cabeça) — a união de colunas e a união de linhas,
+  com as bordas a fazê-las. O eixo vem de `eixoDaCategoria(lerBloco(categoria).categoria)`, e não de
+  uma lista escrita aqui: um sinal novo no alfabeto entra sozinho no sítio certo.
+- a coluna `Onde` (o lugar) **entra**, e o título da entrada **perde** o bloco: `### 1. Battement
+  jeté`. As âncoras publicadas não mudam — o `id` continua a nascer com o lugar.
+
+**E a prosa da aula.** A tabela da aula é a da notação sem a coluna dos sinais, e o
+`tools/gerar-aula-prosa.js` passou a ler a tabela em HTML: expande `rowspan`/`colspan` numa grade,
+tira a coluna `Notação` e reemite em barras, com o valor repetido nas linhas em que vale.
+
+**A tabela «Objetivos por bloco e por aula» voltou a nomear os exercícios** — e agora pelo eixo:
+`tools/tabela-objetivos.js` lê o `Onde` e os `eixos` de cada entrada, e a célula de uma linha de
+`Musicalidade` ou `Expressão` procura o exercício pelo eixo dele. Efeito colateral medido: a linha
+`Musicalidade · 03` deixou de dizer «—» e passou a dizer `Plié`, porque o Plié da aula 3 tem
+compasso e contagem — a mesma razão que ela deu quando estranhou «porque é que nos outros exercícios,
+mesmo sem eu ter marcado, eu não tenho poiese?».
+
+**E as sete linhas da Aula 01.** «Na notação ainda tem um erro na parte da poiese […] memória e
+retenção da sequência, discriminação da lateralidade […] nós já ajustamos isso.» A tabela da Aula 01
+era a única que ainda as tinha, porque as aulas dadas não se regeram. Corrigiu-se **no próprio
+documento**, com nota datada e o motivo — a régua é o instrumento de quem lança —, a mesma decisão que
+já se tinha tomado para a Aula 03.
+
+**E o glossário deixava de contar.** `tools/check-glossario.js` lia os sinais entre crases nas linhas
+de tabela; com a tabela em HTML passou a ler `<code>` nas linhas `<tr>`. Sem isso o par (registro ↔
+glossário) saía «0 símbolos no corpo, 8 verbetes no glossário» — um validador que não encontra o que
+devia contar não está a aprovar, está a não medir.
+
+**O QUE FICA DECLARADO, e é uma decisão por tomar.** A regra dos eixos só marca `Musicalidade` quando
+o professor a declarou para aquele objetivo. O exercício que tem música e não foi marcado continua
+sem a dimensão na tabela dos objetivos — ela perguntou se isso não seria esquisito, e não decidiu.
+Não se inventa: fica como está, e o dia em que ela disser, muda-se num sítio só.
+
+**As provas.** `provar-a-notacao-que-se-le-por-eixos` (**nova**) **32/32**: quatro entradas na Aula
+05 e nenhuma âncora de poiese; o `Onde`, o `Eixo` e o `colspan` da musicalidade; a página publicada
+com os `rowspan`; a tabela dos objetivos a nomear o jeté na Expressão e na Musicalidade, com a âncora
+a existir na página; as duas linhas da poiese da Aula 01; e o glossário a contar 19 símbolos.
+**Três controlos negativos** — a prosa antiga, os `<code>` trocados por `<span>` (o contador volta a
+zero) e um exercício só de técnica (não ganha grupo de Expressão) — e a **prova inteira contra
+`HEAD`**: **11/32**. Vizinhas: `provar-notacao` **92/92** · `provar-o-marco-em-branco-nao-empurra-os-outros`
+19/19 · `provar-o-objetivo-que-ficava-por-decidir` 18/18 · `provar-a-expressao-que-a-aula-nao-mostrava`
+26/26 · `provar-derivador-da-aula` 35/35 · `provar-aula-e-plano-legiveis` 13/13 ·
+`check-pacote` **0 erro** · `check-identidade` **0 erro** · `check-glossario` **0 aviso** ·
+`hash-ciclo --check` **íntegro**.
+
+**Reancoragem.** Sim, e era inevitável: a notação é FONTE, e o documento dela mudou. A âncora do
+ciclo e as cinco das aulas foram refeitas (`hash: acf570d7…`), o pacote foi reconstruído e o
+`hash-ciclo --check` confirma a cadeia intacta. É o que se espera de um elo novo: a proveniência
+acrescenta, e a âncora diz que este documento passou a ser outro.
+
+**Uma dívida pequena, declarada.** Em telemóvel a tabela de seis colunas rola dentro de si (a regra
+da casa abaixo de 900px). As colunas de grupo são estreitas (65 e 89px num ecrã de 852), mas a de
+descrição paga o preço. Se ela quiser a leitura de telemóvel mais desafogada, a peça existe
+(`.rolagem-caixa`, com as setas) e é uma linha de marcação a mais.

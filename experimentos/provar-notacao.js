@@ -785,16 +785,25 @@ function oDocumento() {
     celulaDeProva = todas.find((c) => c.categoria === 'Perna') || todas[0] || null;
   }
   if (celulaDeProva) {
+    /* O SINAL MUDOU DE MARCAÇÃO, NÃO DE FORMA (03/12/2026): a tabela do exercício é HTML desde
+     * que precisa de `colspan`/`rowspan`, e o bloco passou de `` `[Peso: …]` `` a
+     * `<code>[Peso: …]</code>`. O que a asserção mede é o mesmo: o bloco que a célula compõe
+     * está escrito no documento, tal e qual. */
+    const blocoDeProva = '[' + celulaDeProva.categoria + ': ' + celulaDeProva.sinais.join(' ') + ']';
     checar('a linha composta traz os blocos da célula do verbete',
-      md.indexOf('`[' + celulaDeProva.categoria + ': ' + celulaDeProva.sinais.join(' ') + ']`') !== -1,
+      md.indexOf('`' + blocoDeProva + '`') !== -1 || md.indexOf('<code>' + blocoDeProva + '</code>') !== -1,
       { exercicio: compostaNoDocumento.exercicio, sinais: celulaDeProva.sinais });
   } else {
     naoMedido('a linha composta traz os blocos', 'nenhuma entrada do alfabeto compõe para esta escola');
   }
+  /* A LACUNA E O MOTIVO DELA, nas duas formas da tabela (a de barras do Markdown e a HTML). O
+   * que se mede não é o separador: é que a célula da notação NÃO fica vazia e o motivo vem ao lado. */
+  const lacunaComMotivo = (motivo) => new RegExp('\\[Preencher: notação do exercício\\]'
+    + '(?:\\s*\\|\\s*|\\s*</td>\\s*<td>)(?:' + motivo + ')').test(md);
   checar('a linha sem música traz a lacuna, e não uma célula vazia',
-    /\[Preencher: notação do exercício\] \| (os tempos e o compasso|o verbete de)/.test(md),
-    (md.match(/\| \[Preencher: notação do exercício\][^\n]*/) || []).slice(0, 2));
-  checar('o exercício sem verbete também', /\[Preencher: notação do exercício\] \| o alfabeto não tem verbete/.test(md));
+    lacunaComMotivo('os tempos e o compasso|o verbete de'),
+    (md.match(/[^\n]*Preencher: notação do exercício[^\n]*/) || []).slice(0, 1));
+  checar('o exercício sem verbete também', lacunaComMotivo('o alfabeto não tem verbete'));
 
   // O MARCADOR DE CONFERIR NÃO PODE SER UM «SINAL». O validador lê todo o code span que começa
   // por `[` e acaba em `]` como um bloco de notação — um `[conferir]` entre crases seria um
@@ -833,8 +842,10 @@ function oDocumento() {
       };
       const mdParcial = derivar.derivarNotacao({ plano: planoParcial, contexto: CONTEXTO });
       const restam = (mdParcial.match(/restam (\d+) tempos/) || [])[1];
+      /* «Não é um sinal» quer dizer: não está num `code` — nem entre crases nem em `<code>`. */
       checar('o marcador de conferir não está entre crases (não é um sinal)',
-        /\*\*conferir\*\*/.test(mdParcial) && !/`\[conferir\]`/.test(mdParcial),
+        /(\*\*|<strong>)conferir(\*\*|<\/strong>)/.test(mdParcial) && !/`\[conferir\]`/.test(mdParcial)
+        && !/<code>\[conferir\]<\/code>/.test(mdParcial),
         (mdParcial.match(/[^\n]*conferir[^\n]*/) || [])[0]);
       checar('e a linha parcial diz quantos tempos ficaram por explicar',
         Boolean(restam) && Number(restam) > 0, restam);

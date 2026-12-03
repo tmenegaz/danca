@@ -112,7 +112,12 @@ console.log('C. A notação da aula 05 tem os oito exercícios');
     const sec = String(md || '').split('## Exercícios da Aula ' + nn)[1] || '';
     return ancoras(sec.split(/\n## /)[0]).filter((a) => /-ob\d/.test(a));
   };
-  conferir('a notação tem oito exercícios na Aula 05', daAula(notacao, '05').length === 8,
+  /* QUATRO, E NÃO OITO (03/12/2026) — e a diferença é a correcção, não uma perda. Musicalidade e
+   * Expressão deixaram de ser ENTRADAS: são eixos que se leem DENTRO do exercício (o compasso e a
+   * contagem de um lado, as linhas de braço do outro). Palavras dela: «a gente trabalha exercícios
+   * […] não tem sentido [na parte de] exercício a gente colocar exercício que não é específico para
+   * a questão». Os quatro exercícios da aula 05 continuam todos lá, um por âncora. */
+  conferir('a notação tem os quatro exercícios da Aula 05', daAula(notacao, '05').length === 4,
     String(daAula(notacao, '05').length));
   conferir('…e nenhuma âncora da aula 05 se repete',
     new Set(daAula(notacao, '05')).size === daAula(notacao, '05').length);
@@ -123,8 +128,8 @@ console.log('C. A notação da aula 05 tem os oito exercícios');
     [daAula(notacao, '01').length, daAula(notacao, '02').length, daAula(notacao, '03').length].join(' · '));
 
   const doControlo = ciclo.derivarNotacao({ plano: semBuraco, contexto });
-  conferir('CONTROLO: com o buraco preenchido, a Aula 05 tem os mesmos oito',
-    daAula(doControlo, '05').length === 8, String(daAula(doControlo, '05').length));
+  conferir('CONTROLO: com o buraco preenchido, a Aula 05 tem os mesmos quatro',
+    daAula(doControlo, '05').length === 4, String(daAula(doControlo, '05').length));
 }
 
 console.log('D. O documento e o pacote');
@@ -137,12 +142,14 @@ console.log('D. O documento e o pacote');
   /* O ÍNDICE DA PÁGINA repete cada âncora com o prefixo `toc-`: contam-se as do documento, e não
    * as duas cópias. */
   const ancorasDaPagina = new Set([...html.matchAll(/<h3 id="([^"]*ob\d-a05)"/g)].map((m) => m[1]));
-  /* NOVE DESDE 03/12/2026, e o nono é o mesmo jeté noutro bloco: a Expressão passou a ser trabalhada
-   * no objetivo 5, e a notação dá-lhe a âncora dela (`expressao-battement-jete-ob5-a05`). O que a
-   * asserção mede — a página traz os exercícios da aula, um por âncora — não muda. */
+  /* QUATRO OUTRA VEZ, E A EXPRESSÃO NÃO SE PERDEU (03/12/2026): ela deixou de ter âncora própria
+   * porque deixou de ser uma entrada — passou a ser o grupo de linhas dentro da tabela do
+   * Battement jeté. O que a asserção mede é que a página traz os exercícios da aula, um por âncora;
+   * o que a expressão é agora mede-se no sítio dela (o `provar-a-expressao-que-a-aula-nao-mostrava`
+   * e a tabela da notação). */
   conferir('a página publicada traz os exercícios da aula 05, um por âncora',
-    ancorasDaPagina.size === 9
-    && [...ancorasDaPagina].some((id) => id.indexOf('expressao-battement-jete') === 0),
+    ancorasDaPagina.size === 4
+    && ![...ancorasDaPagina].some((id) => id.indexOf('expressao-') === 0),
     [...ancorasDaPagina].join(' · '));
   /* O §1 DA AULA 05 NOMEIA O OBJETIVO DELA — o desalinhamento tinha chegado até aqui. */
   conferir('…e o §1 dela diz o parâmetro do objetivo 5',
