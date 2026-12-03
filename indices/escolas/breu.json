@@ -73,8 +73,8 @@
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.md",
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-03.md"
         ],
-        "hash": "ccd00c31dc833a8b71dfe7e25ba414bcb5377988b72074ba5339d58b719c65f7",
-        "hash_conteudo": "02175dfb8029c76d7572473028b642463b90dcdfa9ca7483b1838db1ce1ebbd1",
+        "hash": "20251161206d63fe5aeb2def46b6a1a9d5b54ad40901389b81b18079d30cfc05",
+        "hash_conteudo": "ef34f4b7e23296b7741c304e3e2abcfc3beca44653f15f74f05eb494180723e1",
         "id": "ciclo-01-breu-cortina-branca-bale-classico-aula-03",
         "lida": true,
         "parent_hash": ""
@@ -109,8 +109,8 @@
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf",
           "professores/demi-plie/ciclos/ciclo-01.conf"
         ],
-        "hash": "b3d9f6bef2db679a59bb3f4c44cfed0cf8d56f828f6ac0fdd199df576a3dd1f9",
-        "hash_conteudo": "ac83bc1a68dcec502059419ec055198fad7ffbaffba4b27c5caa84f8ecc10f16",
+        "hash": "b1a88384d8d750117c3cd7700ca024a94d21287dfd8ddc6d584641d0de97dfa9",
+        "hash_conteudo": "0a5c165c66f1f2a02339c742ff46baa71a8b04c72ff928ed0d825a34bab2612e",
         "id": "ciclo-01-breu-cortina-branca-bale-classico",
         "lida": true,
         "parent_hash": ""
@@ -165,8 +165,8 @@
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.md",
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-03.md"
             ],
-            "hash": "ccd00c31dc833a8b71dfe7e25ba414bcb5377988b72074ba5339d58b719c65f7",
-            "hash_conteudo": "02175dfb8029c76d7572473028b642463b90dcdfa9ca7483b1838db1ce1ebbd1",
+            "hash": "20251161206d63fe5aeb2def46b6a1a9d5b54ad40901389b81b18079d30cfc05",
+            "hash_conteudo": "ef34f4b7e23296b7741c304e3e2abcfc3beca44653f15f74f05eb494180723e1",
             "id": "ciclo-01-breu-cortina-branca-bale-classico-aula-03",
             "lida": true,
             "parent_hash": ""
@@ -599,9 +599,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "858eeb3"
+    "commit": "c81f2c7"
   },
-  "gerado_em": "2026-12-03T14:28",
+  "gerado_em": "2026-12-03T15:00",
   "nao_indexado": [
     {
       "familia": "conteudo",
