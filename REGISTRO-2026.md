@@ -66239,3 +66239,89 @@ faz»), §9 e §11 · `biblioteca/modalidades/modalidades.json` · `motor/servid
   inventa quando falta.
 - **Nada disto foi visto ao vivo.** A prova corre a página e o cliente em jsdom com o `fetch`
   interceptado; o que falta medir é o deploy e um ficheiro de verdade, na mão dela.
+
+## 03/12/2026 — A aula criada pelo calendário nunca existia: a segunda invocação que ninguém pedia
+
+**O que motivou.** Palavras dela: «Eu cliquei em criar e mostrou o véu por tempo, o processo rolou no
+workflow do GitHub, e aí o botão criar aula não mudou para abrir. E lá em aulas, na listagem, o plano
+para a aula 2 não tá habilitado pra eu abrir a aula 2.» E o pedido, que é uma regra: «O botão Criar
+aula não pode ficar disponível para o usuário clicar de novo, porque ele já fez essa ação. Então, até
+que de fato o botão possa mudar […] para abrir, […] ele deve ficar desabilitado.»
+
+**O que estava acontecendo — medido no repositório e no Actions, não suposto.**
+
+- **O workflow que rolou era outro.** O que corria era o `derivados` (reancoragem e índices, um por
+  commit do acervo). **Nenhuma execução «Gerar o ciclo» partiu depois do plano das 23:38** — a lista
+  de execuções do Actions mostra-o sem ambiguidade.
+- **O plano estava certo, o documento é que não existia.** O envelope `plano-20261202-2338` tem
+  `aula-2-sequencia` e `aula-2-parametro`; o `.conf` da variante declara `aula-02 captura-aula-02`
+  no `DOCS`; e o `-aula-02.md` **nunca foi escrito** — `node tools/regerar-derivados.js` dizia
+  «novo» para ele e para a captura.
+- **A causa é o teto de 50 subpedidos.** O `POST /api/elicitar` com `fonte:"plano"` gasta a
+  invocação a gravar o envelope, o índice, o `-plano.md`, o `.conf` (o `escreverPlano`, dois
+  commits) e o elo do PO. Chegado ao `concluirPO`, já não cabe `escreverCiclo` + disparo — e ele
+  **recusa**, em vez de gravar meio ciclo, que é a regra desde 08/11/2026.
+- **A saída já existia, e a página não a usava.** O servidor declara `cadeia.fecharPacote` (o
+  mecanismo de 10/11/2026, `concluir-po.js`), e a Porta pede-o em `geracao-cliente.js`. O diálogo do
+  calendário vive na página do **PACOTE**, que não recebe o `/scripts/geracao.js` (ele só entra em
+  `data-tela="porta"`): ninguém lia o campo.
+
+**O que foi decidido.**
+
+- **A página pede o que o servidor declara.** O guionista do diálogo lê `x.fecharPacote` e
+  `x.cadeia.fecharPacote`, e faz `POST /api/bastidores/cadeia-pacote` com a turma que o servidor
+  mandou. **Quem decide continua a ser o servidor**: sem o campo, nada é pedido, e o caminho de uma
+  invocação só fica exactamente como estava.
+- **O botão da LINHA tranca no mesmo gesto que o do diálogo.** `mandado(sim)` passou a desabilitar
+  também o botão da linha e a escrevê-lo «a criar…» — uma função só decide o estado, para os dois
+  botões não contarem histórias diferentes. É a regra que ela pediu, e a razão é de proveniência: um
+  segundo clique elicia um **segundo elo** do plano com o mesmo conteúdo, o mesmo acto gravado duas
+  vezes.
+- **O botão só destranca se a gravação falhar ANTES de o envelope existir.** Depois disso a aula está
+  no plano, e o que falta é a geração — que não se resolve criando a aula outra vez.
+- **A promessa escrita na tela passa a ser cumprida.** «Esta página fica em dia sozinha» não tinha
+  quem a cumprisse: a página perguntava a `/api/geracao` e recarregava quando a geração fecha — é a
+  recarga que repinta a linha como «Abrir», porque o `plano.html` é o do pacote.
+- **O «não sei» diz-se.** Sem conseguir acompanhar (sem registo, sem consulta, ou tecto de ~5
+  minutos), a página pára de perguntar e di-lo — em vez de girar para sempre, que é a mesma mentira
+  ao contrário.
+
+**A reparação do estado, no mesmo dia.** O `-aula-02.md` e o `-captura-aula-02.md` foram escritos por
+`tools/regerar-derivados.js … --escrever`, e o `-plano.md` foi reescrito com o guionista novo. A
+**aula 01 ficou travada** — já foi dada, e o comando recusa reescrever facto («aula 01 já
+lançada»). A âncora foi refeita (`tools/hash-ciclo.sh`), e o `--check` diz a cadeia íntegra.
+
+**Onde entrou.** `motor/nucleo/derivar-plano-ciclo.js` (o guionista: `botaoDaLinha`, `mandado` com o
+botão da linha, `parar`/`seguir`/`acompanhar`, o segundo pedido ao `cadeia-pacote`, e o
+acompanhamento pela `/api/geracao`; e as exportações `DIALOGO_DA_AULA_JS`/`PEDIR_JS` para a bancada) ·
+`experimentos/provar-a-aula-que-nao-virava-abrir.js` (**nova**) · `.gitignore` (a prova sai do
+arquivo) · as fontes do ciclo, regeradas (`-aula-02.md`, `-captura-aula-02.md`, `-plano.md`, a
+âncora da aula 02) · `ESTADO-ATUAL.md` e `REGISTRO-2026.md`.
+
+**Com o quê.** `provar-a-aula-que-nao-virava-abrir` **17/17**, em três camadas: os **ids** que o
+guionista procura existem todos (14, medidos contra a marcação que ele próprio exige); o guionista **a
+correr** em jsdom, com `fetch` de mentira — o clique na linha abre o diálogo, o «Criar» tranca o botão
+da linha («a criar…», `disabled`), a resposta que declara `cadeia.fecharPacote` faz **o segundo
+pedido com a turma**, o acompanhamento pergunta a `/api/geracao` com professor, ciclo e turma, e a
+geração que fecha **pede a recarga**; e os **controlos negativos** — sem `fecharPacote` **nenhum**
+segundo pedido sai (o caminho antigo intacto), a gravação que falha **destranca** o botão e não diz
+«criada», e o `disparo.ok:false` da primeira invocação é dito com o motivo, sem prometer documento.
+`node tools/hash-ciclo.sh … --check` **íntegro** · `node tools/check-identidade.js` **23 ok, 0 erro**
+(nenhuma peça nova — é a peça do botão) · `correr-provas.js --mudou motor/nucleo/derivar-plano-ciclo.js`
+**6/12**, e as 6 vermelhas estão na linha de base desde antes.
+
+**Referências.** `ESTADO-ATUAL.md` §8 («a criação de uma aula pede duas invocações»), §9 e §11 ·
+`motor/servidor/concluir-po.js` (a declaração do `fecharPacote` e o orçamento) ·
+`motor/servidor/geracao-cliente.js` (o mesmo mecanismo, na Porta) · `motor/servidor/bastidores.js`
+(`POST /api/bastidores/cadeia-pacote`) · `motor/servidor/geracao.js` (`/api/geracao`).
+
+**O que ainda não está feito.**
+- **O pacote e o deploy.** `tools/gerar-ciclo.sh` **não corre nesta máquina** (`pandoc: command not
+  found`), e a geração local parou a meio — o pacote foi restaurado ao commit e a âncora conferida
+  depois disso. Quem gera é o workflow «Gerar o ciclo» de sempre.
+- **A segunda invocação continua a ser da PÁGINA.** Se a aba fechar entre os dois pedidos, ninguém
+  pede o fecho e o `-aula-NN.md` fica por escrever. O caminho de reparação existe e está nomeado
+  (`POST /api/bastidores/cadeia-pacote`, e `tools/regerar-derivados.js` para as fontes). Um `cron` do
+  Worker resolveria — é peça nova, e **PENDENTE** de decisão dela.
+- **Nada disto foi visto ao vivo.** A prova corre o guionista em jsdom; o que falta medir é o clique
+  dela, depois do deploy.

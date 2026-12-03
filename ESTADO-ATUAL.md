@@ -4,7 +4,20 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 02/12/2026 — **a lista de alunas passa a entrar por ficheiro, e os
+> **Última fotografia:** 03/12/2026 — **a aula criada pelo calendário passa a existir de facto, e o
+> botão da linha deixa de se poder carregar duas vezes.** «Eu cliquei em criar e […] o botão criar
+> aula não mudou para abrir. E lá em aulas […] o plano para a aula 2 não tá habilitado.» A causa foi
+> medida no repositório e no Actions: o `POST /api/elicitar` de um plano gasta a invocação a gravar
+> o envelope, o índice, o `-plano.md`, o `.conf` e o elo do PO, e o teto de 50 subpedidos já não
+> deixa escrever as fontes do ciclo nem disparar — o servidor **declara** a saída
+> (`cadeia.fecharPacote`, o mecanismo de 10/11) e a página do PACOTE **nunca a pedia**. Nenhuma
+> execução «Gerar o ciclo» partiu depois do plano das 23:38, e o `-aula-02.md` nunca foi escrito.
+> Agora o diálogo do calendário faz **o segundo pedido** quando o servidor o declara, **tranca o
+> botão da linha** («a criar…», desabilitado) até o documento existir, e **cumpre a promessa que
+> estava escrita na tela** — pergunta a `/api/geracao` e recarrega quando a geração fecha, que é o
+> que repinta a linha como «Abrir». `provar-a-aula-que-nao-virava-abrir` **17 asserções** em jsdom,
+> com os controlos negativos.
+> Antes disso, no mesmo dia: **a lista de alunas passa a entrar por ficheiro, e os
 > pedidos de anamnese saem depois, em fila.** «a gente precisa fazer agora botão bem discreto […]
 > nos alunos […] que é importar CSV» — e o botão existe, no fim da coluna da lista, depois do
 > paginador (pouco acima do rodapé), com o «modelo» ao lado. O ficheiro traz `nome; cpf; modalidade; professor; motivo`
@@ -6090,6 +6103,14 @@ recorta» como «a rota está fechada».
 
 ### Pendências de infraestrutura — de datas anteriores
 
+- **A CRIAÇÃO DE UMA AULA PEDE DUAS INVOCAÇÕES, E A SEGUNDA É DA PÁGINA (03/12/2026).**
+  O `POST /api/elicitar` de um plano gasta o teto de 50 subpedidos antes de chegar às fontes do
+  ciclo; o servidor declara `fecharPacote` e quem o pede é a tela. Isso está feito nos dois sítios
+  que criam aula (a Porta, por `geracao-cliente.js`, e o calendário do plano, por esta correcção).
+  **O que continua a depender do cliente é o desenho**, e é dívida declarada: se a aba fechar entre
+  o primeiro pedido e o segundo, ninguém pede o fecho — o plano fica com a aula declarada e o
+  `-aula-NN.md` por escrever. **HIPÓTESE** de que a solução seja o próprio Worker declarar o fecho
+  numa fila (um `cron`) em vez de confiar na página; não avaliado, e é peça nova.
 - **A CARGA DE ALUNAS POR CSV — o que ela NÃO faz, e está declarado (02/12/2026).**
   - **O e-mail é uma fila, não uma promessa.** A carga grava e enfileira; a página esvazia a fila em
     lotes de dez enquanto estiver aberta. Fechar o navegador a meio **não perde nada** (a fila vive
@@ -6169,7 +6190,24 @@ recorta» como «a rota está fechada».
 
 ## 9. Validação
 
-### Executado nesta fotografia (02/12/2026 — a lista de alunas entra por CSV, e o correio sai depois)
+### Executado nesta fotografia (03/12/2026 — a aula que não virava «Abrir»)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «Eu cliquei em criar e mostrou o véu por tempo, o processo rolou no workflow do GitHub, e aí o botão criar aula não mudou para abrir. E lá em aulas, na listagem, o plano para a aula 2 não tá habilitado pra eu abrir a aula 2.» E o pedido: o botão não pode ficar disponível para um segundo clique |
+| **o que rolou foi OUTRO workflow** | o que corria era o `derivados` (reancoragem e índices, a cada commit do acervo). **Nenhuma execução «Gerar o ciclo» partiu depois do plano das 23:38** — medido na lista de execuções do Actions (`47021396543` em diante) |
+| **o facto, medido** | o envelope `plano-20261202-2338` **tem** `aula-2-sequencia` e `aula-2-parametro`; o `.conf` **declara** `aula-02 captura-aula-02` no `DOCS`; e **o `-aula-02.md` não existia** — `node tools/regerar-derivados.js …` dizia «novo» para ele e para a captura |
+| **a causa** | o `POST /api/elicitar` com `fonte:"plano"` gasta a invocação a gravar o envelope, o índice, o `-plano.md`, o `.conf` (`escreverPlano`) e o elo do PO. Chegado ao `concluirPO`, o teto de 50 subpedidos não dá para `escreverCiclo` + disparo — e ele **recusa em vez de gravar meio ciclo**, o que está certo. O servidor declara a saída em `cadeia.fecharPacote` (`concluir-po.js`), e é o mecanismo de 10/11/2026 que a Porta já usa em `geracao-cliente.js` |
+| **o que faltava** | o diálogo do calendário (`motor/nucleo/derivar-plano-ciclo.js`) vive na página do **PACOTE**, que não recebe o `/scripts/geracao.js` (ele só entra em `data-tela="porta"`). Ninguém lia o campo, ninguém pedia a segunda invocação — e a frase «esta página fica em dia sozinha» não tinha quem a cumprisse |
+| a correcção | (a) o guionista lê `x.fecharPacote` **e** `x.cadeia.fecharPacote`, e faz o `POST /api/bastidores/cadeia-pacote` com a turma; (b) `mandado(sim)` **tranca o botão da LINHA** («a criar…» + `disabled`) — a decisão de estado continua a ser uma só, para os dois botões não contarem histórias diferentes; (c) `seguir`/`acompanhar` perguntam a `/api/geracao` de 5 em 5 s (o mesmo intervalo da Porta) e **recarregam quando a geração fecha** — é a recarga que repinta a linha como «Abrir»; (d) sem conseguir acompanhar, a página **diz isso** e não promete |
+| **as três recusas, ditas** | a do orçamento («o ciclo pede uma segunda passagem»), a do disparo («o gerador não partiu: …») e a da gravação («nada foi alterado») — cada uma com a frase que resolve, e nunca «criada» sobre uma aula que não existe |
+| **o que NÃO destranca o botão** | uma falha **depois** de o plano ter sido gravado. A aula já está no plano, e um segundo clique eliciaria um **segundo elo** com o mesmo conteúdo — o mesmo acto gravado duas vezes. O botão só volta a «Criar aula» se a gravação falhar **antes** de o envelope existir |
+| `provar-a-aula-que-nao-virava-abrir` (**nova**) | **17/17**, em três camadas: os ids que o guionista procura existem (14, medidos no bloco emitido); o guionista a correr em jsdom (o clique tranca a linha, a resposta com `cadeia.fecharPacote` faz o segundo pedido com a turma, a geração que fecha **pede a recarga**, a que falha di-lo); e os controlos negativos (sem `fecharPacote` **nada é pedido**; a gravação que falha destranca; o `disparo.ok:false` não é lido como sucesso) |
+| **a reparação do estado** | `tools/regerar-derivados.js demi-plie 01 breu-cortina-branca-bale-classico --escrever` escreveu o `-aula-02.md`, o `-captura-aula-02.md` e o `-plano.md` (com o guionista novo). A aula 01 ficou **travada**: já foi dada, e o parser recusa reescrever facto |
+| as vizinhas | `tools/hash-ciclo.sh … --check` **íntegro** depois de restaurar o pacote que a geração local deixou a meio · `check-identidade` **0 erro** · `correr-provas --mudou motor/nucleo/derivar-plano-ciclo.js` **6/12**, e as 6 vermelhas são as da linha de base |
+| **PENDENTE — o pacote e o deploy** | `gerar-ciclo.sh` local **não corre**: `pandoc: command not found` nesta máquina. O pacote é gerado pelo workflow «Gerar o ciclo» (o caminho de sempre), e é ele que publica |
+
+### Executado nesta fotografia anterior (02/12/2026 — a lista de alunas entra por CSV, e o correio sai depois)
 
 | Verificação | Resultado |
 |:--|:--|
@@ -8336,6 +8374,22 @@ Não se muda sem ela decidir.
 
 Alterações materiais desde a fotografia anterior (não existia; a referência é o `REGISTRO.md`):
 
+- **03/12/2026** — **A aula criada pelo calendário passa a existir de facto, e o botão da linha não
+  se carrega duas vezes.** O que ela viu: «o botão criar aula não mudou para abrir» e «o plano para
+  a aula 2 não tá habilitado». O que rolou foi o workflow `derivados`, não a geração: o `POST
+  /api/elicitar` de um plano gasta os 50 subpedidos em envelope + índice + `-plano.md` + `.conf` +
+  elo do PO, e o `concluirPO` recusa (correctamente) escrever as fontes do ciclo a meio. O servidor
+  **declara** a saída em `cadeia.fecharPacote`, e a página do **pacote** — que não recebe o
+  `/scripts/geracao.js` — nunca a pedia. Agora: o diálogo faz o segundo `POST
+  /api/bastidores/cadeia-pacote` quando o campo vem; `mandado(sim)` tranca **o botão da linha**
+  («a criar…», `disabled`), e ele só volta a «Criar aula» se a gravação falhar **antes** de o
+  envelope existir — depois disso a aula está no plano, e um segundo clique faria um segundo elo; e
+  `seguir`/`acompanhar` perguntam a `/api/geracao` (5 s, o intervalo da Porta) e **recarregam quando
+  a geração fecha**, que é o que repinta a linha como «Abrir». A frase «esta página fica em dia
+  sozinha», que estava escrita e não acontecia, passa a ser verdade. `provar-a-aula-que-nao-virava-abrir`
+  **17/17**. **E o estado dela foi reparado:** `tools/regerar-derivados.js --escrever` escreveu o
+  `-aula-02.md` e o `-captura-aula-02.md` que nunca existiram (a aula 01 ficou travada — já foi
+  dada), e a âncora foi refeita.
 - **02/12/2026** — **A lista de alunas entra por CSV, e o correio sai depois, em fila.**
   O botão («Importar CSV», `.acao secundario pequena`, no fim da coluna da lista, depois do
   paginador) abre o campo do ficheiro; o «modelo» ao lado descarrega o cabeçalho. As colunas são

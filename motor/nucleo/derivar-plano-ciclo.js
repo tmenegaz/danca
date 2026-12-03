@@ -947,14 +947,109 @@ function DIALOGO_DA_AULA_JS() {
     '    caixa.hidden = true;',
     '    document.removeEventListener("keydown", aoTeclar);',
     '  }',
-    /* O ESTADO DEPOIS DE MANDAR. Uma função só o decide, para os dois botões não poderem contar
-     * histórias diferentes: `mandado` desabilita o «Criar» (não se cria a mesma aula duas vezes) e
-     * troca o rótulo do outro. Ao voltar atrás — uma falha antes de gravar —, os dois voltam. */
+    /* O ESTADO DEPOIS DE MANDAR. Uma função só o decide, para os DOIS botões não poderem contar
+     * histórias diferentes: `mandado` desabilita o «Criar» do diálogo (não se cria a mesma aula
+     * duas vezes), troca o rótulo do outro e — desde 03/12/2026 — tranca também o botão da LINHA.
+     *
+     * A LINHA É A QUE ELA VIU FICAR ABERTA. Palavras dela: «O botão Criar aula não pode ficar
+     * disponível para o usuário clicar de novo, porque ele já fez essa ação. Então, até que de fato
+     * o botão possa mudar para abrir, ele deve ficar desabilitado.» O diálogo fechava, a linha
+     * continuava a oferecer «Criar aula», e um segundo clique eliciava um SEGUNDO elo do plano com
+     * o mesmo conteúdo — o mesmo acto gravado duas vezes, que é o que a proveniência não faz.
+     *
+     * Ele fica trancado até a página ser recarregada, e é assim que deve ser: quem o destranca é o
+     * documento existir, e é a recarga (depois da geração) que repinta a linha como «Abrir». */
+    '  function botaoDaLinha(nn) {',
+    '    return document.querySelector("[data-criar-aula=\\"" + nn + "\\"]");',
+    '  }',
     '  function mandado(sim) {',
     '    btnGuardar.disabled = sim || !dados.temRepertorio;',
     '    btnCancelar.textContent = sim ? "Fechar" : "Cancelar";',
+    '    var b = botaoDaLinha(alvo);',
+    '    if (b) {',
+    '      b.disabled = sim;',
+    '      b.textContent = sim ? "a criar…" : "Criar aula";',
+    '    }',
     '  }',
     '  function aoTeclar(e) { if (e.key === "Escape") fechar(); }',
+    /* A PROMESSA DA TELA, CUMPRIDA (03/12/2026).
+     *
+     * A frase que aqui estava — «esta página fica em dia sozinha» — não tinha quem a cumprisse: a
+     * página dizia-o e ficava como estava, com a linha 2 a oferecer «Criar aula» para uma aula que
+     * já existia no plano. Uma promessa escrita na tela e não cumprida é pior do que o silêncio.
+     *
+     * O que se faz agora é perguntar ao servidor pela GERAÇÃO — a rota `/api/geracao` que a Porta
+     * já usa (`geracao-cliente.js`, o mesmo intervalo de 5 s) —, e recarregar quando ela fecha com
+     * sucesso. Recarregar é o gesto certo: o `plano.html` é o do pacote, e é a geração dele que
+     * repinta a linha como «Abrir». Até lá o botão fica TRancado, que é o que ela pediu.
+     *
+     * O TECTO É DECLARADO: ao fim de ~5 minutos a página pára de perguntar e di-lo. Uma tela a
+     * girar para sempre é a mesma mentira ao contrário. */
+    '  var MAXIMO_DE_PERGUNTAS = 60;',
+    '  function parar(frase) {',
+    '    noVeu(frase);',
+    '    setTimeout(liberarVeu, 14000);',
+    '  }',
+    '  function acompanhar(tentativas) {',
+    '    var n = tentativas || 0;',
+    '    var q = "?professor=" + encodeURIComponent(dados.professor || "") +',
+    '      "&ciclo=" + encodeURIComponent(dados.ciclo || "") +',
+    '      "&turma=" + encodeURIComponent(dados.turma || "");',
+    '    fetch("/api/geracao" + q, { cache: "no-store" }).then(function (r) { return r.json(); })',
+    '      .then(function (d) {',
+    '        var fase = String((d && d.fase) || "");',
+    '        if (fase === "concluida") {',
+    '          noVeu("A aula " + alvo + " está no ciclo. A recarregar a página para a linha passar a «Abrir»…");',
+    '          location.reload();',
+    '          return;',
+    '        }',
+    '        if (fase === "falhou" || fase === "falhou-no-disparo") {',
+    '          parar("A aula " + alvo + " está gravada no plano, mas a geração " +',
+    '            (fase === "falhou" ? "falhou" : "não partiu") + ": " +',
+    '            ((d && (d.erro || d.etapaQueFalhou)) || "motivo não informado") +',
+    '            ". Os documentos não vão sair sozinhos — o botão fica travado, porque a aula já foi criada.");',
+    '          return;',
+    '        }',
+    '        if (fase === "sem-registro" || fase === "indisponivel" || fase === "sem-consulta") {',
+    /* «NÃO SEI» NÃO É «NÃO ACONTECEU». A página não consegue acompanhar daqui — e o que se diz é
+     * isso, sem prometer nem negar: o trabalho está pedido, e o botão continua travado. */
+    '          if (n >= 4) {',
+    '            parar("A aula " + alvo + " está criada e a geração foi pedida, mas esta página não " +',
+    '              "consegue acompanhá-la daqui. Recarregue-a dentro de alguns minutos: se a linha " +',
+    '              "já disser «Abrir», está pronta.");',
+    '            return;',
+    '          }',
+    '        } else if (fase === "em-andamento") {',
+    '          noVeu("A gerar o ciclo da aula " + alvo + " — " +',
+    '            ((d && d.etapaAtual) || "a trabalhar") + ". Não feche esta aba.");',
+    '        } else {',
+    '          noVeu("A aula " + alvo + " está criada e a geração está na fila do GitHub.");',
+    '        }',
+    '        if (n + 1 >= MAXIMO_DE_PERGUNTAS) {',
+    '          parar("A geração da aula " + alvo + " está a demorar mais do que o costume. " +',
+    '            "Recarregue esta página dentro de alguns minutos: se a linha já disser «Abrir», está pronta.");',
+    '          return;',
+    '        }',
+    '        setTimeout(function () { acompanhar(n + 1); }, 5000);',
+    '      }, function () {',
+    '        if (n + 1 >= MAXIMO_DE_PERGUNTAS) {',
+    '          parar("Perdi o contacto com o servidor a acompanhar a aula " + alvo + ". Recarregue esta " +',
+    '            "página dentro de alguns minutos.");',
+    '          return;',
+    '        }',
+    '        setTimeout(function () { acompanhar(n + 1); }, 5000);',
+    '      });',
+    '  }',
+    '  function seguir(f) {',
+    '    if (f && f.ok === false) {',
+    '      parar("A aula " + alvo + " está gravada no plano, mas o ciclo não foi gerado: " +',
+    '        ((f && f.erro) || "motivo não informado") + ". O botão fica travado, porque a aula " +',
+    '        "já foi criada — criar outra vez faria um segundo elo do mesmo plano.");',
+    '      return;',
+    '    }',
+    '    noVeu("Aula " + alvo + " criada. O ciclo está a ser gerado — não feche esta aba.");',
+    '    acompanhar(0);',
+    '  }',
     '  function abrir(nn, linha) {',
     '    alvo = nn;',
     '    titulo.textContent = "Criar a aula " + nn;',
@@ -1067,13 +1162,42 @@ function DIALOGO_DA_AULA_JS() {
     '        dizer("O plano foi gravado, mas a aula " + alvo + " NÃO foi criada: o plano recusou a resposta dela (" + perdidas.join(", ") + "). Nada foi gerado — e clicar outra vez daria o mesmo. O defeito é do sistema, não seu.");',
     '        return;',
     '      }',
-    '      noVeu("Aula " + alvo + " criada. O ciclo está a ser gerado — ela aparece em Aulas quando a geração fechar, e esta página fica em dia sozinha.");',
+    /* O SEGUNDO PEDIDO — ELE EXISTE, E A PÁGINA NÃO O FAZIA (03/12/2026).
+     *
+     * O QUE ELA VIU: «Eu cliquei em criar e mostrou o véu por tempo, o processo rolou no workflow
+     * do GitHub, e aí o botão criar aula não mudou para abrir. […] o plano para a aula 2 não tá
+     * habilitado pra eu abrir a aula 2.»
+     *
+     * O QUE ACONTECEU, medido no repositório e no Actions. O `POST /api/elicitar` com
+     * `fonte:"plano"` gasta a invocação a gravar o envelope, o índice, o `-plano.md`, o `.conf` e o
+     * elo do PO. Quando chega à hora de escrever as FONTES do ciclo e disparar a geração, o teto de
+     * 50 subpedidos do Worker já não dá — e o `concluirPO` recusa, correctamente, em vez de gravar
+     * meio ciclo. O servidor declara a saída: `cadeia.fecharPacote`, com a turma. É o mecanismo de
+     * 10/11/2026, que a Porta já usa (`geracao-cliente.js`) — e o diálogo do calendário, que vive na
+     * página do PACOTE, nunca o pediu.
+     *
+     * O resultado tinha as duas caras do mesmo defeito: o `-aula-02.md` não existia (logo a linha
+     * 2 do calendário continuava «Criar aula», e a listagem das aulas não tinha a aula 2), e a
+     * promessa escrita na tela — «esta página fica em dia sozinha» — não tinha quem a cumprisse.
+     *
+     * QUEM DECIDE CONTINUA A SER O SERVIDOR: sem o campo, nada é pedido, e o caminho de uma
+     * invocação só fica exactamente como estava. */
+    '      var pedido = (x && x.fecharPacote) || (x && x.cadeia && x.cadeia.fecharPacote) || null;',
+    '      var disparo = (x && x.disparo) || (x && x.cadeia && x.cadeia.disparo) || null;',
     '      fechar();',
-    '      setTimeout(liberarVeu, 5000);',
-    '      if (x && x.disparo && x.disparo.ok === false) {',
-    '        noVeu("Aula " + alvo + " criada e gravada, mas o gerador não partiu: " + (x.disparo.erro || "motivo não informado") + ". O documento não vai sair sozinho.");',
-    '        setTimeout(liberarVeu, 9000);',
+    '      if (pedido) {',
+    '        noVeu("Aula " + alvo + " gravada no plano. O ciclo pede uma segunda passagem para escrever os documentos — a pedi agora.");',
+    '        pedir("/api/bastidores/cadeia-pacote", {',
+    '          method: "POST", headers: { "Content-Type": "application/json" },',
+    '          body: JSON.stringify(pedido),',
+    '        }).then(function (f) { seguir(f); })',
+    '          .catch(function (erro) {',
+    '            parar("A aula " + alvo + " está gravada no plano, mas a segunda passagem não chegou: " +',
+    '              (erro && erro.message || erro) + ". Os documentos não vão sair sozinhos.");',
+    '          });',
+    '        return;',
     '      }',
+    '      seguir({ ok: !(disparo && disparo.ok === false), erro: (disparo && disparo.erro) || "" });',
     '    })',
     '    .catch(function (erro) {',
     '      liberarVeu(); mandado(false);',
@@ -1481,4 +1605,14 @@ module.exports = {
   linhasDaTabela,
   objetivoDaAula1,
   objetivoDaAula,
+  /* O GUIONISTA DO DIÁLOGO, EXPORTADO PARA A BANCADA (03/12/2026). Ele é TEXTO dentro de uma
+   * string — não há verificador que o leia —, e o defeito que esta exportação serve para medir é
+   * exactamente o de um script que o browser corre e ninguém confere: a página dizia «a aula foi
+   * criada» e não fazia o segundo pedido que a cria de facto. Uma prova que monta o diálogo em
+   * jsdom precisa das linhas, e não de um ficheiro gerado que muda com os dados da escola. */
+  DIALOGO_DA_AULA_JS,
+  /* E O `pedir` — a outra metade do mesmo `<script>`. O guionista não vive sem ele (o diálogo
+   * chama `pedir` para ler o envelope e para gravar), e uma bancada que montasse só metade media
+   * um script que não existe em página nenhuma. */
+  PEDIR_JS,
 };

@@ -307,11 +307,82 @@ NaN
     caixa.hidden = true;
     document.removeEventListener("keydown", aoTeclar);
   }
+  function botaoDaLinha(nn) {
+    return document.querySelector("[data-criar-aula=\"" + nn + "\"]");
+  }
   function mandado(sim) {
     btnGuardar.disabled = sim || !dados.temRepertorio;
     btnCancelar.textContent = sim ? "Fechar" : "Cancelar";
+    var b = botaoDaLinha(alvo);
+    if (b) {
+      b.disabled = sim;
+      b.textContent = sim ? "a criar…" : "Criar aula";
+    }
   }
   function aoTeclar(e) { if (e.key === "Escape") fechar(); }
+  var MAXIMO_DE_PERGUNTAS = 60;
+  function parar(frase) {
+    noVeu(frase);
+    setTimeout(liberarVeu, 14000);
+  }
+  function acompanhar(tentativas) {
+    var n = tentativas || 0;
+    var q = "?professor=" + encodeURIComponent(dados.professor || "") +
+      "&ciclo=" + encodeURIComponent(dados.ciclo || "") +
+      "&turma=" + encodeURIComponent(dados.turma || "");
+    fetch("/api/geracao" + q, { cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (d) {
+        var fase = String((d && d.fase) || "");
+        if (fase === "concluida") {
+          noVeu("A aula " + alvo + " está no ciclo. A recarregar a página para a linha passar a «Abrir»…");
+          location.reload();
+          return;
+        }
+        if (fase === "falhou" || fase === "falhou-no-disparo") {
+          parar("A aula " + alvo + " está gravada no plano, mas a geração " +
+            (fase === "falhou" ? "falhou" : "não partiu") + ": " +
+            ((d && (d.erro || d.etapaQueFalhou)) || "motivo não informado") +
+            ". Os documentos não vão sair sozinhos — o botão fica travado, porque a aula já foi criada.");
+          return;
+        }
+        if (fase === "sem-registro" || fase === "indisponivel" || fase === "sem-consulta") {
+          if (n >= 4) {
+            parar("A aula " + alvo + " está criada e a geração foi pedida, mas esta página não " +
+              "consegue acompanhá-la daqui. Recarregue-a dentro de alguns minutos: se a linha " +
+              "já disser «Abrir», está pronta.");
+            return;
+          }
+        } else if (fase === "em-andamento") {
+          noVeu("A gerar o ciclo da aula " + alvo + " — " +
+            ((d && d.etapaAtual) || "a trabalhar") + ". Não feche esta aba.");
+        } else {
+          noVeu("A aula " + alvo + " está criada e a geração está na fila do GitHub.");
+        }
+        if (n + 1 >= MAXIMO_DE_PERGUNTAS) {
+          parar("A geração da aula " + alvo + " está a demorar mais do que o costume. " +
+            "Recarregue esta página dentro de alguns minutos: se a linha já disser «Abrir», está pronta.");
+          return;
+        }
+        setTimeout(function () { acompanhar(n + 1); }, 5000);
+      }, function () {
+        if (n + 1 >= MAXIMO_DE_PERGUNTAS) {
+          parar("Perdi o contacto com o servidor a acompanhar a aula " + alvo + ". Recarregue esta " +
+            "página dentro de alguns minutos.");
+          return;
+        }
+        setTimeout(function () { acompanhar(n + 1); }, 5000);
+      });
+  }
+  function seguir(f) {
+    if (f && f.ok === false) {
+      parar("A aula " + alvo + " está gravada no plano, mas o ciclo não foi gerado: " +
+        ((f && f.erro) || "motivo não informado") + ". O botão fica travado, porque a aula " +
+        "já foi criada — criar outra vez faria um segundo elo do mesmo plano.");
+      return;
+    }
+    noVeu("Aula " + alvo + " criada. O ciclo está a ser gerado — não feche esta aba.");
+    acompanhar(0);
+  }
   function abrir(nn, linha) {
     alvo = nn;
     titulo.textContent = "Criar a aula " + nn;
@@ -405,13 +476,22 @@ NaN
         dizer("O plano foi gravado, mas a aula " + alvo + " NÃO foi criada: o plano recusou a resposta dela (" + perdidas.join(", ") + "). Nada foi gerado — e clicar outra vez daria o mesmo. O defeito é do sistema, não seu.");
         return;
       }
-      noVeu("Aula " + alvo + " criada. O ciclo está a ser gerado — ela aparece em Aulas quando a geração fechar, e esta página fica em dia sozinha.");
+      var pedido = (x && x.fecharPacote) || (x && x.cadeia && x.cadeia.fecharPacote) || null;
+      var disparo = (x && x.disparo) || (x && x.cadeia && x.cadeia.disparo) || null;
       fechar();
-      setTimeout(liberarVeu, 5000);
-      if (x && x.disparo && x.disparo.ok === false) {
-        noVeu("Aula " + alvo + " criada e gravada, mas o gerador não partiu: " + (x.disparo.erro || "motivo não informado") + ". O documento não vai sair sozinho.");
-        setTimeout(liberarVeu, 9000);
+      if (pedido) {
+        noVeu("Aula " + alvo + " gravada no plano. O ciclo pede uma segunda passagem para escrever os documentos — a pedi agora.");
+        pedir("/api/bastidores/cadeia-pacote", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(pedido),
+        }).then(function (f) { seguir(f); })
+          .catch(function (erro) {
+            parar("A aula " + alvo + " está gravada no plano, mas a segunda passagem não chegou: " +
+              (erro && erro.message || erro) + ". Os documentos não vão sair sozinhos.");
+          });
+        return;
       }
+      seguir({ ok: !(disparo && disparo.ok === false), erro: (disparo && disparo.erro) || "" });
     })
     .catch(function (erro) {
       liberarVeu(); mandado(false);

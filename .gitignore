@@ -2182,6 +2182,10 @@ experimentos/modelo-formulario/*
 # destas não se escreve para não ser lida: fica versionada, e o REGISTRO cita-a pelo nome.
 !experimentos/provar-a-importacao-de-alunas.js
 
+# A AULA QUE NÃO VIRAVA «ABRIR» (03/12/2026). A prova da segunda invocação que a página do plano
+# nunca pedia — e a que tranca o botão da linha enquanto a aula não existe. Citada no REGISTRO.
+!experimentos/provar-a-aula-que-nao-virava-abrir.js
+
 # ============================================================================
 # A EVIDÊNCIA PORTÁTIL — o TEXTO viaja, as IMAGENS não (01/12/2026)
 # ============================================================================

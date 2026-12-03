@@ -1,0 +1,93 @@
+{
+  "identificacao": {
+    "professorResponsavel": "Demi Plié",
+    "sala": "Cortina branca",
+    "dataEDia": "sexta-feira, 11/12/2026",
+    "parametroDeMedicao": "2 transferir o peso entre os pés sem perder o alinhamento — observa: Battement jeté · Battement tendu",
+    "duracao": "45 minutos (Pré-requisito 4)",
+    "volumeAtivo": "68 tempos (faixa 60–75 da duração de 45 min — Regra 9, etapa 1)"
+  },
+  "condicoesPreliminares": "Sala com barra, espelho e aparelho de som; piso adequado.",
+  "sequenciaDaAula": "Bloco · Tempos · Fatia Solo · 20,4 · 30% Barra · 20,4 · 30% Centro · 20,4 · 30% Musicalidade · 6,8 · 10% **Total** · **68** · **100%**",
+  "aulaAnterior": "**Presença** — 100% (1 de 1 aluna do elenco) **A turma no dia** — ânimo 5/5 · interesse 5/5 · harmonia 5/5 **Data e duração** — não OK: durou 40 min, e o plano previa 45. **Sala** — a programada era «Cortina branca»; o formulário não pergunta onde a aula aconteceu, e por isso esta linha não confirma nem desmente. **O plano foi seguido?** — em parte: «teste em partes teste» **Algo surpreendeu?** — sim **O que aconteceu de novo** — «teste teste»",
+  "blocoDeMusicalidade": [
+    "**Os compassos desta aula.** 2/4.",
+    {
+      "compasso": "2/4",
+      "exercicio": "Battement jeté",
+      "tempos": "8",
+      "contagem": "1–2"
+    },
+    {
+      "compasso": "2/4",
+      "exercicio": "Battement tendu",
+      "tempos": "8",
+      "contagem": "1–2"
+    },
+    "Uma linha por exercício, e uma vez só: o mesmo exercício em Barra, Centro e Expressão tem a **mesma** música — ela é do exercício, não do bloco. Os tempos e o compasso vêm da sequência do plano e, quando ela não os declara, do verbete de cada exercício — que é onde a música se declara; a contagem, sempre do verbete."
+  ],
+  "guiaDeObservacao": {
+    "Corpo": [
+      {
+        "criterio": "Aspecto físico — o que a turma mostra",
+        "oQueSeObserva": "[A decidir: esta turma ainda não tem aspectos do corpo escolhidos. A escolha faz-se na linha de base do Corpo, e o que se observa em cada aspecto aparece aqui.]",
+        "resultadoNaAula01": "não marcado na Aula 01"
+      }
+    ],
+    "Técnica": [
+      {
+        "bloco": "Solo",
+        "oQueSeObserva": "reconhecer o apoio e alinhar o eixo vertical",
+        "resultadoNaAula01": "1 de 1 em «Precisa melhorar»"
+      },
+      {
+        "bloco": "Solo",
+        "oQueSeObserva": "sustentar a transferência com musicalidade e controle do movimento",
+        "resultadoNaAula01": "1 de 1 em «Precisa melhorar»"
+      },
+      {
+        "bloco": "Barra",
+        "oQueSeObserva": "reconhecer o apoio e alinhar o eixo vertical",
+        "resultadoNaAula01": "1 de 1 em «Precisa melhorar»"
+      },
+      {
+        "bloco": "Barra",
+        "oQueSeObserva": "transferir o peso entre os pés sem perder o alinhamento",
+        "resultadoNaAula01": "1 de 1 em «Precisa melhorar»"
+      },
+      {
+        "bloco": "Centro",
+        "oQueSeObserva": "transferir o peso entre os pés sem perder o alinhamento",
+        "resultadoNaAula01": "1 de 1 em «Precisa melhorar»"
+      },
+      {
+        "bloco": "Centro",
+        "oQueSeObserva": "sustentar a transferência com musicalidade e controle do movimento",
+        "resultadoNaAula01": "1 de 1 em «Precisa melhorar»"
+      }
+    ],
+    "Poiesis": [
+      {
+        "bloco": "Musicalidade",
+        "oQueSeObserva": "sustentar a transferência com musicalidade e controle do movimento",
+        "resultadoNaAula01": "1 de 1 em «Precisa melhorar»"
+      }
+    ]
+  },
+  "proveniencia": "**[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261202-2338?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho? **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261202-2338?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento. **Anamnese de cada aluna** A anamnese de cada aluna do elenco desta turma está na **Área do Professor** — **editar** abre o formulário (a senha é pedida lá, e é ela que autoriza a escrita) e **imprimir** abre a folha dela, para ler ou levar para a aula. Uma anamnese já vinculada a este ciclo diz **novo registo**: o retrato anterior fica como está, e o novo nasce com a data de hoje.",
+  "auditoria": [
+    {
+      "verificacao": "Objetivo específico declarado",
+      "resultado": "ok"
+    },
+    {
+      "verificacao": "Duração declarada (Pré-requisito 4)",
+      "resultado": "ok — 45 minutos"
+    },
+    {
+      "verificacao": "Volume dentro da faixa (Regra 9)",
+      "resultado": "ok — 68 tempos em 60–75"
+    }
+  ],
+  "proximoPasso": "Item · Proposta **Marco da Aula 03** · sustentar a transferência com musicalidade e controle do movimento — a Aula 03 ainda não foi elaborada"
+}

@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-02T23:56:51-0300`
-Commit atual: `cd6484b3` — chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+Gerado em: `2026-12-03T00:21:22-0300`
+Commit atual: `e4c8316e` — feat(estrutura): a lista de alunas entra por CSV, e o correio sai depois, numa fila
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,26 +85,26 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+e4c8316e feat(estrutura): a lista de alunas entra por CSV, e o correio sai depois, numa fila
+7bd4bd2b chore(estrutura): fechar os derivados — âncoras e índices
+fdcd6247 feat(acervo): envelope/po-20261202-2338.json
+0680c8bf feat(acervo): envelope/.indice.json
+16ac7ecf feat(ciclo): o manifesto da variante passa a derivar do cadastro da turma
+7c9eafee feat(plano): o plano elicitado vira a fonte do ciclo
+e5f8dd9a feat(acervo): envelope/plano-20261202-2338.json
+e6b85db2 feat(acervo): envelope/.indice.json
+a674af27 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+ae824bab chore(estrutura): fechar os derivados — âncoras e índices
+8ea7f7d4 feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-classico
+23f6a24b feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-classico
+0c85d200 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+4e5f71f3 chore(estrutura): fechar os derivados — âncoras e índices
+ef326d3f feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-classico
+ac052cbd feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-classico
 cd6484b3 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 c0a02e88 chore(estrutura): fechar os derivados — âncoras e índices
 24ed27fa feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
 4e3e1737 feat(acervo): envelope/po-20261202-2312.json
-414d4e35 feat(acervo): envelope/.indice.json
-9c0e1aff chore(estrutura): fechar os derivados — âncoras e índices
-3ca0dd9e feat(ciclo): o manifesto da variante passa a derivar do cadastro da turma
-77904743 feat(plano): o plano elicitado vira a fonte do ciclo
-0e70124a feat(acervo): envelope/plano-20261202-1707.json
-2d54676f feat(acervo): envelope/.indice.json
-3eb19c0d docs(registro): a decisao do plano orfao foi apagar quando esta solto
-15137810 chore(estrutura): fechar os derivados — âncoras e índices
-5b5f9dac feat(acervo): envelope/.indice.json
-e6ecadca chore(acervo): apagar envelope/plano-20261126-1547.json
-6040722c feat(acervo): envelope/.indice.json
-e268f08c chore(acervo): apagar envelope/po-20261126-1548.json
-7edefde2 feat(acervo): envelope/.indice.json
-05acdab7 chore(acervo): apagar envelope/plano-20261125-0627.json
-002a0b6d feat(acervo): envelope/.indice.json
-6e02302d chore(acervo): apagar envelope/po-20261125-0627.json
 ```
 
 ## Por professor
@@ -133,7 +133,7 @@ e268f08c chore(acervo): apagar envelope/po-20261126-1548.json
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `0231244ee6d1` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `3f8463112b59` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -214,136 +214,93 @@ e268f08c chore(acervo): apagar envelope/po-20261126-1548.json
 
 ## Última entrada do REGISTRO
 
-## 02/12/2026 — A lista de alunas entra por CSV, e os pedidos de anamnese saem depois, numa fila
+## 03/12/2026 — A aula criada pelo calendário nunca existia: a segunda invocação que ninguém pedia
 
-**O que motivou.** Palavras dela: «a gente precisa fazer agora botão bem discreto […] nos alunos, e
-ele vai ficar […] pouco acima do rodapé, no […] lado direito, lá no canto direito […] bem
-pequenininho, que é importar CSV. […] Aí a gente vai usar esse botão pra escola pegar o Excel dela ou
-a outra ferramenta que ela utiliza e montar». E os campos, na ordem em que os disse: «o nome desse
-aluno, o CPF desse aluno, aí […] a modalidade que ele vai aprender […] Tem que ter o nome do
-professor […] o nome do professor já precisa existir no nosso sistema. Se não existir, tem que
-aparecer uma mensagem que diz que esse professor não existe. […] E aí, o motivo do ajuste, que é
-opcional […] Se não tiver essa modalidade de aula, tem que indicar que […] não existe, então não vai
-dar pra criar». E o volume, que é a razão de a funcionalidade existir: «a gente pode ter lá, sei lá,
-milhão de alunos».
+**O que motivou.** Palavras dela: «Eu cliquei em criar e mostrou o véu por tempo, o processo rolou no
+workflow do GitHub, e aí o botão criar aula não mudou para abrir. E lá em aulas, na listagem, o plano
+para a aula 2 não tá habilitado pra eu abrir a aula 2.» E o pedido, que é uma regra: «O botão Criar
+aula não pode ficar disponível para o usuário clicar de novo, porque ele já fez essa ação. Então, até
+que de fato o botão possa mudar […] para abrir, […] ele deve ficar desabilitado.»
 
-**As três respostas que fecharam o desenho, antes de uma linha de código.** Os e-mails **sim, mas
-depois** («primeiro faz os imports, gera o que tem que gerar, e aí internamente […] você faz o envio
-dos e-mails»); a linha má **não derruba o ficheiro** (importa as boas e devolve o relatório das
-recusadas); e o formato é **CSV** — porque é o que o Excel e as outras ferramentas da escola
-exportam.
+**O que estava acontecendo — medido no repositório e no Actions, não suposto.**
+
+- **O workflow que rolou era outro.** O que corria era o `derivados` (reancoragem e índices, um por
+  commit do acervo). **Nenhuma execução «Gerar o ciclo» partiu depois do plano das 23:38** — a lista
+  de execuções do Actions mostra-o sem ambiguidade.
+- **O plano estava certo, o documento é que não existia.** O envelope `plano-20261202-2338` tem
+  `aula-2-sequencia` e `aula-2-parametro`; o `.conf` da variante declara `aula-02 captura-aula-02`
+  no `DOCS`; e o `-aula-02.md` **nunca foi escrito** — `node tools/regerar-derivados.js` dizia
+  «novo» para ele e para a captura.
+- **A causa é o teto de 50 subpedidos.** O `POST /api/elicitar` com `fonte:"plano"` gasta a
+  invocação a gravar o envelope, o índice, o `-plano.md`, o `.conf` (o `escreverPlano`, dois
+  commits) e o elo do PO. Chegado ao `concluirPO`, já não cabe `escreverCiclo` + disparo — e ele
+  **recusa**, em vez de gravar meio ciclo, que é a regra desde 08/11/2026.
+- **A saída já existia, e a página não a usava.** O servidor declara `cadeia.fecharPacote` (o
+  mecanismo de 10/11/2026, `concluir-po.js`), e a Porta pede-o em `geracao-cliente.js`. O diálogo do
+  calendário vive na página do **PACOTE**, que não recebe o `/scripts/geracao.js` (ele só entra em
+  `data-tela="porta"`): ninguém lia o campo.
 
 **O que foi decidido.**
 
-- **A carga é UM acto, e a decisão é de um módulo puro.** `motor/nucleo/importacao-de-alunas.js`
-  recebe o texto e as listas que a escola já tem e devolve o plano da carga; não lê o KV, não manda
-  correio, não grava. A rota chama-o **uma vez** e depois escreve o cadastro e os vínculos de uma só
-  vez — mil alunos são **um** pedido, e não mil.
-- **Uma linha má não derruba o ficheiro.** Cada linha sai com o **número do CSV** (contando o
-  cabeçalho) e a razão; as outras entram. Recusar mil linhas por causa de uma é a forma mais rápida
-  de a escola desistir da funcionalidade.
-- **Ignorada ≠ recusada.** *Ignorada* é a linha que **não precisa de ser feita** — o CPF já é de uma
-  aluna da escola —, e é o que faz a carga poder ser **repetida** sem duplicar ninguém e sem gritar
-  «erro em 300 linhas». *Recusada* é a que **não pode** ser feita.
-- **Nada se inventa.** A modalidade tem de ser uma do **catálogo** (`biblioteca/modalidades/
-  modalidades.json`: balé clássico, dança moderna, jazz, contemporâneo, circo), e o professor tem de
-  existir **nesta** escola (a lista do KV mais o dono). Um nome parecido não é o nome: a carga não
-  corrige o que a escola escreveu — diz o que não reconheceu e por quê.
-- **O apelido identifica uma pessoa enquanto ela está na escola.** O mesmo apelido com outro CPF é
-  recusado, como no cadastro um a um; e o mesmo CPF duas vezes no ficheiro também, apontando a linha
-  da primeira.
-- **O teto do plano é o mesmo das outras rotas** (`travaDaCota`). Na assinatura paga não há teto; na
-  consultoria, a carga **corta as linhas que sobram** — e não o ficheiro —, e o relatório di-lo. Se o
-  plano não se conseguiu ler, **capacidade 0**: a leitura falhada não vira permissão.
-- **O correio sai da carga, e é uma fila.** A carga grava e deixa os pedidos de anamnese em
-  `bastidores/<escola>/importacao-emails`, no KV — portanto sobrevive à recarga e ao fecho do
-  navegador. Um segundo gesto esvazia a fila em **lotes de dez com 200 ms de pausa**; um envio que
-  falha nomeia a aluna e **não pára os outros**.
-- **Sem `RESEND_API_KEY` a fila NÃO se esgota.** A tentação era tratar a falta da chave como as
-  outras falhas; isso esvaziaria a fila a registar «não saiu» para cada aluna, e o pedido de cada uma
-  perdia-se — o professor nunca saberia. A rota **recusa-se** e diz onde pôr a chave (o Worker que
-  serve a escola; na `breu`, o shard).
-- **O botão é a peça do botão.** `.acao secundario pequena`, no fim da coluna da lista — depois do
-  paginador, que é o que o põe «pouco acima do rodapé» —, e o «modelo» ao lado descarrega o
-  cabeçalho. O **lugar** é uma regra da própria página (`.fim-da-lista`), como o `.corpo` e o
-  `.lateral`: `tools/templates/ciclo.css` é congelado, e uma peça nova lá exigiria motivo declarado
-  por uma regra de duas linhas.
+- **A página pede o que o servidor declara.** O guionista do diálogo lê `x.fecharPacote` e
+  `x.cadeia.fecharPacote`, e faz `POST /api/bastidores/cadeia-pacote` com a turma que o servidor
+  mandou. **Quem decide continua a ser o servidor**: sem o campo, nada é pedido, e o caminho de uma
+  invocação só fica exactamente como estava.
+- **O botão da LINHA tranca no mesmo gesto que o do diálogo.** `mandado(sim)` passou a desabilitar
+  também o botão da linha e a escrevê-lo «a criar…» — uma função só decide o estado, para os dois
+  botões não contarem histórias diferentes. É a regra que ela pediu, e a razão é de proveniência: um
+  segundo clique elicia um **segundo elo** do plano com o mesmo conteúdo, o mesmo acto gravado duas
+  vezes.
+- **O botão só destranca se a gravação falhar ANTES de o envelope existir.** Depois disso a aula está
+  no plano, e o que falta é a geração — que não se resolve criando a aula outra vez.
+- **A promessa escrita na tela passa a ser cumprida.** «Esta página fica em dia sozinha» não tinha
+  quem a cumprisse: a página perguntava a `/api/geracao` e recarregava quando a geração fecha — é a
+  recarga que repinta a linha como «Abrir», porque o `plano.html` é o do pacote.
+- **O «não sei» diz-se.** Sem conseguir acompanhar (sem registo, sem consulta, ou tecto de ~5
+  minutos), a página pára de perguntar e di-lo — em vez de girar para sempre, que é a mesma mentira
+  ao contrário.
 
-**Dois defeitos apanhados a escrever isto, e os dois eram silenciosos.**
+**A reparação do estado, no mesmo dia.** O `-aula-02.md` e o `-captura-aula-02.md` foram escritos por
+`tools/regerar-derivados.js … --escrever`, e o `-plano.md` foi reescrito com o guionista novo. A
+**aula 01 ficou travada** — já foi dada, e o comando recusa reescrever facto («aula 01 já
+lançada»). A âncora foi refeita (`tools/hash-ciclo.sh`), e o `--check` diz a cadeia íntegra.
 
-- **A chave nova não estava na lista do expurgo.** `CHAVES_FIXAS_DA_ESCOLA`
-  (`motor/servidor/expurgar-escola.js`) é o plano B do dia em que o `kv.list` não responde — nesse
-  dia, o que não estiver nela **fica**. E `importacao-emails` guarda o **apelido** de cada aluna, a
-  modalidade e o **e-mail do professor**: numa escola expurgada, é a lista de quem estudava lá, e é
-  exactamente o que a carta do expurgo promete ter removido. Apanhou-a a prova que compara o **código
-  com a lista** (`provar-os-fluxos-da-derivacao` §D: `fora: ["importacao-emails"]`), e a chave entrou
-  no mesmo dia em que nasceu — como devia ter acontecido às duas de 19/11.
-- **A coluna do motivo era invisível.** A lista de nomes de coluna estava escrita **com acentos**
-  («Observação») e a comparação era feita sobre o texto **normalizado** (`observacao`). O ficheiro
-  que trouxesse um motivo via-o ignorado em silêncio, e o relatório não dizia nada porque não havia
-  nada a dizer — a coluna simplesmente não existia. As duas partes passam a ser normalizadas
-  (`COLUNAS_NORMALIZADAS`, derivado da mesma lista, em vez de escrita duas vezes).
+**Onde entrou.** `motor/nucleo/derivar-plano-ciclo.js` (o guionista: `botaoDaLinha`, `mandado` com o
+botão da linha, `parar`/`seguir`/`acompanhar`, o segundo pedido ao `cadeia-pacote`, e o
+acompanhamento pela `/api/geracao`; e as exportações `DIALOGO_DA_AULA_JS`/`PEDIR_JS` para a bancada) ·
+`experimentos/provar-a-aula-que-nao-virava-abrir.js` (**nova**) · `.gitignore` (a prova sai do
+arquivo) · as fontes do ciclo, regeradas (`-aula-02.md`, `-captura-aula-02.md`, `-plano.md`, a
+âncora da aula 02) · `ESTADO-ATUAL.md` e `REGISTRO-2026.md`.
 
-**Uma prova que media o estado de uma escola, e não foi esta mudança que a deitou abaixo.**
-`provar-a-dobra-so-onde-ela-pediu` exigia o aviso «ainda não há ciclo gerado para esta escola» no
-índice **publicado** da `breu` — verdade enquanto a escola não tinha ciclo nenhum. No mesmo dia o
-primeiro ciclo dela foi publicado (`cd6484b3`), o índice passou a mostrar o cartão da turma, e a
-prova ficou vermelha **sobre uma página certa**. Passou a medir as duas metades da regra sem depender
-de haver ciclo hoje: a **frase**, palavra por palavra, no gerador que a escreve, e a **coerência** da
-página (o aviso está lá se e só se não há turma). **36/36**, e a bancada deixa de envelhecer com o
-dado.
+**Com o quê.** `provar-a-aula-que-nao-virava-abrir` **17/17**, em três camadas: os **ids** que o
+guionista procura existem todos (14, medidos contra a marcação que ele próprio exige); o guionista **a
+correr** em jsdom, com `fetch` de mentira — o clique na linha abre o diálogo, o «Criar» tranca o botão
+da linha («a criar…», `disabled`), a resposta que declara `cadeia.fecharPacote` faz **o segundo
+pedido com a turma**, o acompanhamento pergunta a `/api/geracao` com professor, ciclo e turma, e a
+geração que fecha **pede a recarga**; e os **controlos negativos** — sem `fecharPacote` **nenhum**
+segundo pedido sai (o caminho antigo intacto), a gravação que falha **destranca** o botão e não diz
+«criada», e o `disparo.ok:false` da primeira invocação é dito com o motivo, sem prometer documento.
+`node tools/hash-ciclo.sh … --check` **íntegro** · `node tools/check-identidade.js` **23 ok, 0 erro**
+(nenhuma peça nova — é a peça do botão) · `correr-provas.js --mudou motor/nucleo/derivar-plano-ciclo.js`
+**6/12**, e as 6 vermelhas estão na linha de base desde antes.
 
-**Onde entrou.** `motor/nucleo/importacao-de-alunas.js` (**novo**: `analisar`, `lerCsv`,
-`mapearCabecalho`, `modeloDoCsv`) · `motor/servidor/bastidores.js` (`SCRIPT_DA_CARGA_DE_ALUNAS`, a
-fileira `.fim-da-lista` e a caixa do relatório em `#sec-alunas`, as quatro rotas
-`/alunas-importar/modelo`, `/alunas-importar`, `/importacao-emails` e `/importacao-emails/enviar`, e
-o `.res` das importações) · `motor/servidor/expurgar-escola.js` (`importacao-emails` na lista do
-expurgo) · `experimentos/provar-a-importacao-de-alunas.js` (**nova**) ·
-`experimentos/provar-a-dobra-so-onde-ela-pediu.js` (§C, a asserção que media o estado da escola) ·
-`.gitignore` (a prova nova sai do arquivo) · `ESTADO-ATUAL.md` e `REGISTRO-2026.md`.
-
-**Com o quê.** `provar-a-importacao-de-alunas` **67/67**, em cinco camadas: a **leitura** (o `;` do
-Excel e a `,` de outras ferramentas, as aspas e as aspas dobradas, o cabeçalho traduzido de «Aluno /
-Documento / Curso»), a **decisão** (oito casos de recusa com a razão certa, a ignorada, o teto, o
-ficheiro sem cabeçalho, o ficheiro sem a coluna da modalidade e o vazio), a **rota** com KV falso (o
-modelo como descarga, a carga a escrever cadastro e vínculos com id próprio, a fila, o professor sem
-e-mail, a carga repetida, o teto da consultoria e a chave do correio em falta), a **página** (o botão
-no fim da coluna, o campo escondido, a caixa do relatório, o script emitido uma vez só) e o
-**cliente em jsdom** (o ficheiro escolhido a partir, o relatório que atravessa a recarga, a fila
-esvaziada em lotes, e o «pararam» quando não há chave). `provar-os-fluxos-da-derivacao` 74/74 ·
-`provar-expurgo-sem-listagem` 56/56 · `provar-a-dobra-so-onde-ela-pediu` 36/36 ·
-`node tools/check-identidade.js` **23 ok, 0 erro** (nenhuma peça nova) ·
-`node tools/check-sem-destruicao.js` **0 violações** · `tools/correr-provas.js --mudou` (6 caminhos,
-137 provas): **0 regressões, 42 já conhecidas**.
-
-**Referências.** `ESTADO-ATUAL.md` §6 (a decisão 195), §8 («A carga de alunas por CSV — o que ela NÃO
-faz»), §9 e §11 · `biblioteca/modalidades/modalidades.json` · `motor/servidor/correio.js`
-(`comporPedidoDeAnamnese`, e a recusa sem chave) · `motor/nucleo/cotas.js` (`travaDaCota`) ·
-`IDENTIDADE-VISUAL.md` §«O catálogo das peças» (`.acao`, `.res`, `.sub`).
+**Referências.** `ESTADO-ATUAL.md` §8 («a criação de uma aula pede duas invocações»), §9 e §11 ·
+`motor/servidor/concluir-po.js` (a declaração do `fecharPacote` e o orçamento) ·
+`motor/servidor/geracao-cliente.js` (o mesmo mecanismo, na Porta) · `motor/servidor/bastidores.js`
+(`POST /api/bastidores/cadeia-pacote`) · `motor/servidor/geracao.js` (`/api/geracao`).
 
 **O que ainda não está feito.**
-- **O e-mail sai quando alguém abre a página.** Não há agendador: uma fila que ficou por enviar só
-  sai na próxima visita à Produção. Um `cron` do Worker resolveria, e é uma peça nova — **PENDENTE**
-  de decisão dela.
-- **O professor sem e-mail não segura nada, mas exige um gesto.** A aluna entra, o pedido não é
-  enfileirado, e o relatório diz o nome do professor e onde preencher. O aviso a ele continua a ser
-  humano.
-- **A carga não muda vínculos de quem já está.** Ela só conhece as alunas novas: uma aluna que já
-  existe e entra no ficheiro com outra modalidade é **ignorada** (o CPF é dela). Mudar modalidade
-  continua a ser o «Derivar», um a um — e é uma decisão, não uma falta.
-- **O `motivo` vai para `motivoDoAjuste` do vínculo**, que é a casa que o formulário um a um usa.
-  **HIPÓTESE** de que seja o que ela quer dizer com «motivo do ajuste»; é opcional, e a carga não o
-  inventa quando falta.
-- **Nada disto foi visto ao vivo.** A prova corre a página e o cliente em jsdom com o `fetch`
-  interceptado; o que falta medir é o deploy e um ficheiro de verdade, na mão dela.
+- **O pacote e o deploy.** `tools/gerar-ciclo.sh` **não corre nesta máquina** (`pandoc: command not
+  found`), e a geração local parou a meio — o pacote foi restaurado ao commit e a âncora conferida
+  depois disso. Quem gera é o workflow «Gerar o ciclo» de sempre.
+- **A segunda invocação continua a ser da PÁGINA.** Se a aba fechar entre os dois pedidos, ninguém
+  pede o fecho e o `-aula-NN.md` fica por escrever. O caminho de reparação existe e está nomeado
+  (`POST /api/bastidores/cadeia-pacote`, e `tools/regerar-derivados.js` para as fontes). Um `cron` do
+  Worker resolveria — é peça nova, e **PENDENTE** de decisão dela.
+- **Nada disto foi visto ao vivo.** A prova corre o guionista em jsdom; o que falta medir é o clique
+  dela, depois do deploy.
 
 ## O que está pendente
-
-## 02/12/2026 — As listagens das pessoas passam a ser o cartão da sala
-
-`provar-cartao-da-turma` continua a estourar no `puppeteer` por
-tempo de espera (medido com o `stash`: falha igual sem esta mudança — é ambiente, não regressão), e
-`provar-vinculo-do-elenco` continua sem a fixture `escola/breu/linhas-de-base`.
 
 ## 02/12/2026 — A listagem do elenco, no padrão: Alunas, Recorte e a Turma
 
@@ -408,6 +365,18 @@ passa a mostrar a tabela no dia em que a turma tiver exercícios no «Associar»
   inventa quando falta.
 - **Nada disto foi visto ao vivo.** A prova corre a página e o cliente em jsdom com o `fetch`
   interceptado; o que falta medir é o deploy e um ficheiro de verdade, na mão dela.
+
+## 03/12/2026 — A aula criada pelo calendário nunca existia: a segunda invocação que ninguém pedia
+
+- **O pacote e o deploy.** `tools/gerar-ciclo.sh` **não corre nesta máquina** (`pandoc: command not
+  found`), e a geração local parou a meio — o pacote foi restaurado ao commit e a âncora conferida
+  depois disso. Quem gera é o workflow «Gerar o ciclo» de sempre.
+- **A segunda invocação continua a ser da PÁGINA.** Se a aba fechar entre os dois pedidos, ninguém
+  pede o fecho e o `-aula-NN.md` fica por escrever. O caminho de reparação existe e está nomeado
+  (`POST /api/bastidores/cadeia-pacote`, e `tools/regerar-derivados.js` para as fontes). Um `cron` do
+  Worker resolveria — é peça nova, e **PENDENTE** de decisão dela.
+- **Nada disto foi visto ao vivo.** A prova corre o guionista em jsdom; o que falta medir é o clique
+  dela, depois do deploy.
 
 ## Pendências anteriores (índice)
 
@@ -925,7 +894,8 @@ passa a mostrar a tabela no dia em que a turma tiver exercícios no «Associar»
 - **02/12/2026** — O formulário tem campos e rótulos, e mais nada — a… → `REGISTRO-2026.md` L65656
 - **02/12/2026** — A mesma regra nos Professores e nas Alunas: os campos, e a… → `REGISTRO-2026.md` L65708
 - **02/12/2026** — A linha do cartão da sala diz só se ela tem turma — o… → `REGISTRO-2026.md` L65771
-- **demi-plie · ciclo 01:** aulas escritas em detalhe: 1 de 5 (as demais entram depois da aula anterior).
+- **02/12/2026** — As listagens das pessoas passam a ser o cartão da sala → `REGISTRO-2026.md` L65826
+- **demi-plie · ciclo 01:** aulas escritas em detalhe: 2 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 
 ## Documentos-chave (para leitura)
