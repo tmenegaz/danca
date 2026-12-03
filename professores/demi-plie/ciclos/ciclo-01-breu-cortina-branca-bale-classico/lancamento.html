@@ -102,9 +102,6 @@ document.documentElement.setAttribute('data-barra-compacta', 'sim');</script>
      O CORTE É O 900px, e no desktop NADA MUDA: lá a barra tem uma linha só e não come
      altura de ninguém. A transição também só existe aqui — quem pediu menos movimento
      no sistema recebe o esconder sem animação, e não a barra sempre à vista. */
-  .mais { display:none; cursor:pointer; background:var(--fundo-faixa);
-          border:1px solid var(--borda); border-radius:6px; padding:4px 10px;
-          font:700 15px/1 var(--ui); color:var(--marca-texto); }
   @media (max-width: 899px) {
     [data-barra-compacta="sim"] footer.barra-de-controle { gap:4px 10px; padding:6px 10px;
                   transition:transform .18s ease, opacity .18s ease; }
@@ -117,18 +114,11 @@ document.documentElement.setAttribute('data-barra-compacta', 'sim');</script>
        com 70px a menos a paginação quebrava em duas linhas e a barra ia de 47 para 76px. */
     [data-barra-compacta="sim"] .topo {
       bottom: calc(var(--barra-altura, 62px) + 12px); }
-    [data-barra-compacta="sim"] footer.barra-de-controle .por-pagina,
-    [data-barra-compacta="sim"] footer.barra-de-controle .contagem { display:none; }
-    [data-barra-compacta="sim"] footer.barra-de-controle .mais { display:inline-block;
-                  margin-left:auto; }
-    [data-barra-compacta="sim"] footer.barra-de-controle[data-aberto="sim"] .por-pagina,
-    [data-barra-compacta="sim"] footer.barra-de-controle[data-aberto="sim"] .contagem {
-                  display:inline; }
-    [data-barra-compacta="sim"] footer.barra-de-controle[data-aberto="sim"] .por-pagina {
-                  width:100%; }
-    [data-barra-compacta="sim"] footer.barra-de-controle .paginacao { gap:6px; }
-    [data-barra-compacta="sim"] footer.barra-de-controle strong { font-size:13px; }
-    [data-barra-compacta="sim"] footer.barra-de-controle button { padding:4px 9px; }
+    /* SEM O «⋯» E SEM O SELETOR DE TAMANHO, o que resta é a `.paginas` — e ela cabe numa
+       linha de 390px: quatro botões de 30px, o contador e os vãos dão 226px. A compactação que
+       sobra é a que ela pediu para manter: a barra sai da frente enquanto se lê e volta ao
+       subir. O que NÃO se toca é o alvo do dedo: os botões continuam com o `padding` da peça. */
+    [data-barra-compacta="sim"] footer.barra-de-controle .paginas { gap:6px; }
     [data-barra-compacta="sim"][data-rolando="desce"] footer.barra-de-controle {
       transform:translateY(130%); opacity:0; pointer-events:none; }
   }
@@ -198,6 +188,84 @@ document.documentElement.setAttribute('data-barra-compacta', 'sim');</script>
      "Gerar .md" continuava aparecendo no modo captura — o atributo era ignorado. O
      harness não vê CSS, então ele aprovava o que a tela mostrava; esta regra é
      verificada no HTML pelo próprio teste. */
+  /* ------------------------------------------------------------------ A FICHA DA ALUNA
+   (
+   03/12/2026 — o lançamento em blocos e nichos.
+
+   O QUE ESTA PÁGINA DECLARA, E PORQUÊ. A peça vem da folha: o bloco é `.caixa`, a seta é
+   `.secao-dobra`, o agrupamento é `.trio` + `.trio-item` + `.trio-painel`, o campo é `.campo` e a
+   régua é o `select` dele. O que a folha não pode saber é o que é DESTE formulário — uma fileira
+   de partes de um exercício, a leitura de uma notação que é uma frase e não uma palavra —, e é só
+   isso que se declara aqui. A checagem 7 («Forma») reprova quem redeclara componente: nenhuma
+   regra daqui tem um componente da folha como alvo.
+   ------------------------------------------------------------------------------------------ */
+
+  /* O PAINEL DO LANÇAMENTO NÃO É UMA CAIXA DENTRO DE OUTRA. O `.captura` embrulha o formulário
+     inteiro e os blocos já são `.caixa`: com moldura própria, o respiro dobrava (medido a 390px:
+     12 + 24 de padding em cada lado) e a ficha ficava com 279px de conteúdo numa tela de 390. */
+  .captura { border:0; padding:0; margin:0 0 var(--esp-4); background:transparent; }
+  .captura summary { cursor:pointer; font-weight:600; margin:0 0 var(--esp-3); }
+  .captura[open] summary { margin-bottom:var(--esp-3); }
+
+  /* O BLOCO DENTRO DO PAINEL: o `.caixa` já traz margem; aqui ela é a de uma ficha, e não a de um
+     cartão solto no meio de prosa. */
+  .captura .caixa { margin:0 0 var(--esp-4); }
+  .captura .caixa > h2 { margin:0 0 var(--esp-3); }
+
+  /* A LEITURA DE UMA PARTE — o «Lê-se» de uma notação.
+     Uma FRASE, e não uma palavra em versalete: por isso ela não é `.campo-rotulo` (o componente da
+     folha, que é uma etiqueta curta), e sim uma linha de texto com o peso do rótulo. A largura
+     mínima mantém as duas partes de um exercício lado a lado na tela larga; no telefone ela cede
+     — a fileira quebra, e o nome do exercício fica com a fila inteira. */
+  .leitura-da-parte {
+    display:block; margin:0 0 3px; font:600 .8rem/1.3 var(--ui); color:var(--marca-texto);
+  }
+  .campo-literal { flex:1 1 14rem; min-width:0; }
+  .campo-literal > select { grid-column:1 / -1; width:100%; max-width:none; }
+  /* O NOME DO EXERCÍCIO NA LINHA não tem controle: é o rótulo da fila. Alinha pelo TOPO — pela
+     base, quando a fileira parte no telefone, o nome cai para o fundo e lê-se depois das partes. */
+  .campos-do-ato > .campo:nth-child(1) { align-self:flex-start; }
+  @media (max-width: 560px) {
+    /* NO TELEFONE O NOME OCUPA A FILA INTEIRA — medido: a 390px a fila tem 273px, e «Battement
+       tendu» (121px) mais uma parte partiam a linha enquanto «Plié» (27px) cabia. Metade dos
+       exercícios alinhados de uma maneira e a outra de outra é o que se via. */
+    .campo-literal { flex:1 1 100%; }
+  }
+
+  /* O TEXTO LONGO OCUPA A LINHA — «generoso pra poder escrever». `campos-do-ato` é uma fileira, e
+     um campo de texto numa fileira fica com a largura de uma palavra. */
+  .campos-do-ato > .campo.estende { flex:1 1 22rem; }
+  .campos-do-ato > .campo.estende > textarea { width:100%; box-sizing:border-box; }
+
+  /* OS CAMPOS DE DATA E DE NÚMERO na fileira: `auto` dá-lhes a largura do navegador, e o
+     `date` do Chrome pede 200px. */
+  .campos-do-ato input[type="date"], .campos-do-ato input[type="number"] { max-width:9rem; }
+
+  /* O MARCO DA AULA — o objetivo que o plano fixou para esta aula. É um dado, e não prosa de
+     ajuda: fica acima dos presentes, na cor do texto de marca. */
+  .marco-do-lancamento { font:600 .95rem/1.5 var(--serif); color:var(--marca-texto);
+    margin:var(--esp-3) 0 0; }
+
+  /* DUAS CAIXAS NUMA FILA DE TRÊS deixam um terço vazio ao lado, que se lê como «falta uma» — o
+     mesmo motivo do `.trio-duo` da folha. Com UMA (a musicalidade que só tem um tempo, a
+     expressão que só tem braços), a `.trio-um` é a terceira cedência, e a 360px ela não muda. */
+  .trio.trio-um { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 360px) { .trio.trio-um { grid-template-columns: minmax(0, 1fr); } }
+
+  /* A FICHA: o nome da aluna é o título da página dela, e não um bloco — sem caixa, sem seta. */
+  .captura .caixa + h2, .captura [data-aluna] > h2 { margin:var(--esp-5) 0 var(--esp-3); }
+
+  /* OS PRESENTES já são a `.eixo` (a caixa que abre); dentro do bloco da aula ela não leva a
+     moldura de um terceiro cartão. */
+  .captura .presenca-da-turma { margin:var(--esp-4) 0 0; }
+
+  /* A SENHA NO TELEFONE — medido a 390px (03/12/2026): o campo saía com 342px de largura e
+     transbordava 127px para fora da página. A causa é a folha: o `input` do sistema é
+     `width:100%`, e dentro de uma fileira que quebra, ao lado do rótulo em linha, ele tomava a
+     fila inteira. O campo tem a medida do que recebe (9rem), e é uma identidade — não uma
+     largura de página. */
+  #senha { width: 9rem; max-width: 100%; }
+
   [hidden] { display: none !important; }
 </style>
 <script>/* Anti-flash: aplica o modo guardado ANTES de a página pintar. O comportamento
@@ -359,18 +427,20 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
 <!-- Rodapé: tamanho da página e navegação. Não é conteúdo — é o controle de
      quem lê, então fica sempre no pé da tela, nunca escondido. -->
 <footer class="barra-de-controle">
-  <span class="por-pagina"><label class="campo-rotulo em-linha" for="porPagina">Blocos por página:</label>
-    <select id="porPagina">
-      <option value="5">5</option>
-      <option value="10">10</option>
-      <option value="50">50</option>
-      <option value="100">100</option>
-    </select></span>
-  <nav id="paginacao" class="paginacao" aria-label="Paginação"></nav>
-  <!-- O «⋯» existe só onde a barra é compacta (o CSS o esconde acima de 900px). Ele
-       abre e fecha o que a versão compacta guarda, e anuncia o estado. -->
-  <button type="button" id="maisPag" class="mais" aria-expanded="false"
-          aria-controls="porPagina paginacao" title="Mais opções da barra">&#8943;</button>
+  <!-- O RODAPÉ É O DA CASA (03/12/2026) — a `.paginas` da listagem do dicionário, e não esta
+       barra com o «Blocos por página». Palavras dela: «A gente não vai mais ter isso de quantos
+       itens por página, igual a gente adotou ali no dicionário.»
+       A peça é a MESMA (`motor/nucleo/paginacao.js`): quatro botões — primeira, anterior,
+       contador, seguinte, última —, e o rodapé escondido quando há uma página só. O que muda
+       aqui é só quem o alimenta: a leitura pagina de dez em dez, e as fichas da aluna, uma por
+       página (cada ficha é uma aluna, e é ela que manda no lançamento). -->
+  <nav class="paginas" id="paginacao" aria-label="Paginação" hidden>
+    <button type="button" class="paginas-primeira acao secundario pequena" aria-label="Primeira página">&#171;</button>
+    <button type="button" class="paginas-ant acao secundario pequena" aria-label="Página anterior">&#8249;</button>
+    <span class="paginas-info"></span>
+    <button type="button" class="paginas-prox acao secundario pequena" aria-label="Página seguinte">&#8250;</button>
+    <button type="button" class="paginas-ultima acao secundario pequena" aria-label="Última página">&#187;</button>
+  </nav>
 </footer>
 
 <!-- As duas libs do projeto, publicadas em assets/ pelo gerador: o pacote é o que se publica, e
@@ -412,11 +482,14 @@ const periodo = el('periodo');
 let pagina = 1;                    // página atual
 // Quantos blocos por página: quem lê escolhe (5 é o padrão, e é a primeira opção
 // do seletor). Se o seletor sumir/ficar vazio, o padrão vale.
-const porPaginaSel = el('porPagina');
-const quantosPorPagina = () => {
-  const v = porPaginaSel && porPaginaSel.value;
-  return v === 'todos' ? Infinity : (Number(v) || 5);
-};
+/* QUANTOS BLOCOS POR PÁGINA — DEIXOU DE SER UMA ESCOLHA (03/12/2026).
+ *
+ * Havia um `<select>` «Blocos por página» (5, 10, 50, 100) no rodapé. Ela tirou-o: «a gente não
+ * vai mais ter isso de quantos itens por página, igual a gente adotou ali no dicionário». O
+ * tamanho passa a ser da PÁGINA, e não de quem lê — dez aulas por página é o que um ciclo tem de
+ * sobra, e o rodapé `.paginas` esconde-se sozinho quando há uma só. */
+const POR_PAGINA = 10;
+const quantosPorPagina = () => POR_PAGINA;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -454,6 +527,44 @@ const CHAVE_SENHA = 'lancamento:senha';
  * vazio e a página volta ao comportamento de antes: o pacote manda. Um formulário a mais é um
  * incómodo; um formulário a menos esconderia a aula que o professor precisa de lançar. */
 const lancadasPorCiclo = {};
+
+/* O RECORTE DO CORPO DE CADA ALUNA — a linha de base dela (03/12/2026).
+ *
+ * «O aspecto do corpo também tem que trazer aquilo que foi selecionado pro corpo daquela aluna»,
+ * e cada uma tem o seu: o recorte é o que a anamnese gravou no passo 4, e não uma lista da turma.
+ * A fonte é `GET /api/linhas-de-base` — a MESMA rota que a porta lê —, e o mapa é por CHAVE de
+ * aluna (`vava`), porque é essa que o `-dados.json` usa.
+ *
+ * O QUE FALHA NÃO INVENTA. Sem a resposta (uma escola sem linha de base publicada, um pacote
+ * aberto de `file://`), o formulário cai no recorte do PO (`linhaDeBase`), que é o da turma — e é
+ * o que ele sempre mostrou. O que não se faz é deixar o corpo vazio: a lacuna seria lida como «o
+ * corpo não se mede nesta aula».
+ */
+let camposDaAluna = null;          // Map: nome sem acento -> os campos do recorte dela
+let recortesPromessa = null;
+async function lerLinhasDeBase() {
+  if (camposDaAluna) return camposDaAluna;
+  if (!recortesPromessa) {
+    recortesPromessa = (async () => {
+      const mapa = new Map();
+      try {
+        const r = await fetch('/api/linhas-de-base', { headers: { Accept: 'application/json' } });
+        const d = await r.json();
+        const linhas = (d && Array.isArray(d.linhas)) ? d.linhas : [];
+        linhas.forEach((l) => {
+          const campos = (l && Array.isArray(l.campos)) ? l.campos : [];
+          if (!campos.length) return;
+          (Array.isArray(l.alunas) ? l.alunas : []).forEach((nome) => {
+            mapa.set(semAcento(nome), campos);
+          });
+        });
+      } catch (e) { /* sem rede: o PO é o recorte que fica */ }
+      return mapa;
+    })();
+  }
+  camposDaAluna = await recortesPromessa;
+  return camposDaAluna;
+}
 /* A aula que o endereço pediu (`?aula=06`), à espera de o ciclo abrir. Ver `trocarCiclo`. */
 let aulaPedidaNaUrl = '';
 const lancadaNoSite = (idDoCiclo, nn) =>
@@ -655,6 +766,9 @@ async function carregarCiclo(c) {
       }, null, 2) + '\n';
     }
     const dados = JSON.parse(texto);
+    // O RECORTE DO CORPO DE CADA ALUNA vem da linha de base dela — uma leitura por página, e não
+    // uma por ciclo. Falha em silêncio: o formulário cai no recorte do PO (ver `lerLinhasDeBase`).
+    await lerLinhasDeBase();
     // O JSON de produção pode não trazer o mapa de apelidos (o do experimento trazia). Sem ele a
     // tela não quebra: mostra a chave, que é o apelido em slug.
     dados.apelidos = dados.apelidos || {};
@@ -664,10 +778,16 @@ async function carregarCiclo(c) {
     // troca a aula no seletor o arquivo já tem de estar em memória.
     const legado = await peca(c.id, 'captura');
     const capturas = {};
+    const planosDaAula = {};
     const aulasDoIndice = Array.isArray(c.aulas) ? c.aulas : [];
     await Promise.all(aulasDoIndice.map(async (a) => {
       if (!a || !a.config) return;
       capturas[String(a.n)] = await pecaArquivo(a.config);
+      /* O PLANO DA AULA — o que ela declarou de música (03/12/2026). A folha de captura da
+       * musicalidade traz o NOME do exercício e mais nada; o TEMPO e o COMPASSO de cada um estão
+       * no plano da aula (`blocoDeMusicalidade`), e é por eles que os nichos se agrupam. O nome
+       * do arquivo é a convenção do gerador (`plano-aula-NN.json`, ao lado do `plano-NN.json`). */
+      planosDaAula[String(a.n)] = await pecaArquivo(`plano-aula-${String(a.n).padStart(2, '0')}.json`);
     }));
     cache[c.id] = {
       meta: c,
@@ -675,6 +795,7 @@ async function carregarCiclo(c) {
       texto,
       captura: legado,
       capturas,
+      planosDaAula,
       po: await peca(c.id, 'po'),
       plano: await peca(c.id, 'plano'),
     };
@@ -838,14 +959,11 @@ function blocoAluna(meta, dados, chave, soAula, captura) {
 // padrão, um ciclo cabe de uma vez; as páginas maiores servem às vistas de todos
 // os ciclos, e é aí que a navegação do rodapé passa a ter o que folhear.
 function paginar(blocos) {
-  const n = quantosPorPagina();          // pode ser Infinity ("todos")
-  const infinito = !Number.isFinite(n);
-  const total = infinito ? 1 : Math.max(1, Math.ceil(blocos.length / n));
+  const n = quantosPorPagina();
+  const total = Math.max(1, Math.ceil(blocos.length / n));
   pagina = Math.min(Math.max(1, pagina), total);
-  // Cuidado com a aritmética: (pagina - 1) * Infinity = NaN, e slice(NaN, NaN) = [].
-  const inicio = infinito ? 0 : (pagina - 1) * n;
-  return { visiveis: blocos.slice(inicio, infinito ? blocos.length : inicio + n),
-           total, quantos: blocos.length };
+  const inicio = (pagina - 1) * n;
+  return { visiveis: blocos.slice(inicio, inicio + n), total, quantos: blocos.length };
 }
 /* A BARRA DO RODAPÉ É DA LEITURA — E SÓ DA LEITURA (06/11/2026).
  *
@@ -871,18 +989,34 @@ function barraDeLeitura(tem) {
 // O arranque liga esta função à medição de verdade (ver o bloco da barra compacta).
 let alturaDaBarra = null;
 
-// A barra do rodapé tem SEMPRE a mesma forma: os dois botões existem sempre (ficam
-// desabilitados quando não há para onde ir) e a contagem aparece sempre. O controle
-// não pisca nem muda de lugar quando o filtro muda de tamanho.
-function barra(total, quantos) {
-  const botao = (ir, rotulo) => {
-    const fora = ir < 1 || ir > total;
-    return `<button type="button" data-ir="${ir}"${fora ? ' disabled' : ''}>${rotulo}</button>`;
+/* O RODAPÉ É PINTADO, E NÃO CONSTRUÍDO (03/12/2026).
+ *
+ * A `.paginas` é a peça do dicionário: os quatro botões nascem na marcação, e o que o cliente faz
+ * é o que o `motor/nucleo/paginacao.js` faz — escreve o contador, desabilita os passos que não vão
+ * a lado nenhum, e esconde o rodapé quando há uma página só. Reconstruir o `innerHTML` a cada
+ * render perdia o foco do teclado e não era a mesma peça; pintar os mesmos botões é.
+ */
+/* Quantos blocos a leitura tem, para o passo do rodapé não ter de recalcular o filtro. O
+   `render()` escreve-o a cada passagem; o clique lê-o. */
+const quantosBlocos = function () { return quantosBlocos.total || 0; };
+quantosBlocos.total = 0;
+
+function barra(total) {
+  const nav = el('paginacao');
+  if (!nav) return;
+  nav.hidden = total <= 1;
+  const info = nav.querySelector('.paginas-info');
+  if (info) info.textContent = `${pagina} / ${total}`;
+  const primeiro = pagina <= 1;
+  const ultimo = pagina >= total;
+  const desligar = (cls, sim) => {
+    const b = nav.querySelector('.' + cls);
+    if (b) b.disabled = !!sim;
   };
-  return botao(pagina - 1, '‹ anterior') +
-    `<strong>Página ${pagina} de ${total}</strong>` +
-    botao(pagina + 1, 'próxima ›') +
-    `<span class="fraco contagem">${quantos} bloco(s) no filtro</span>`;
+  desligar('paginas-primeira', primeiro);
+  desligar('paginas-ant', primeiro);
+  desligar('paginas-prox', ultimo);
+  desligar('paginas-ultima', ultimo);
 }
 
 // --------------------------------------------------------------- proveniência
@@ -1787,71 +1921,6 @@ function fundirComOJaLancado(anterior, novos, blocos) {
   return saida;
 }
 
-/** A FAIXA DO QUE JÁ ESTAVA LANÇADO — o que a folha desta aula já não pede, em leitura. */
-function mantidoDoLancamento(a, blocos) {
-  const saida = marcasQueSaíram(a, blocos);
-  if (!saida.length) return '';
-  const corpo = saida.map((b) => '<p class="matriz-objectivo">' + esc(b.rotulo) + '</p>'
-    + '<table class="captura matriz">'
-    + '<tr><th>Aluna</th>' + b.linhas.map(([aluna]) => `<th>${esc(aluna)}</th>`).join('') + '</tr>'
-    + b.linhas[0][1].map(([rotulo], i) => '<tr><th class="aluna">' + esc(rotulo) + '</th>'
-      + b.linhas.map(([, marcas]) => `<td>${esc((marcas[i] || [])[1] ?? '')}</td>`).join('') + '</tr>').join('')
-    + '</table>').join('');
-  return `<p><strong>O que já está registado nesta aula</strong> —
-    <span class="fraco">a folha desta aula passou a pedir os <strong>exercícios</strong> dela, e o
-    objetivo do plano deixou de ser coluna (fica dito acima, no marco da aula). O que você já
-    marcou continua no registo: aqui fica em leitura, e é reenviado quando você guardar.</span></p>
-  ${corpo}`;
-}
-
-function blocoDoDepois(a) {
-  const r = (a && a.relatorio) || {};
-  const cc = (a && a.condicoes_contorno) || {};
-  const surpresa = r.surpresas === 'sim' || r.surpresas === 'nao' ? r.surpresas : '';
-  // Prosa anterior no campo da surpresa: guardada e mostrada, nunca apagada em silêncio — a
-  // marca nova só a substitui quando o professor escolhe uma.
-  const prosaAntiga = surpresa ? '' : String(r.surpresas || '').trim();
-  const seguido = ['sim', 'parcial', 'nao'].includes(cc.plano_seguido) ? cc.plano_seguido : 'sim';
-  const mudou = seguido === 'sim' ? '' : String(cc.mudou || r.ajustes || '').trim();
-  return `<fieldset class="depois"><legend>Depois da aula</legend>
-    ${/* A PERGUNTA QUE SE FAZIA DUAS VEZES (06/11/2026). Havia «Plano seguido?» no alto, com
-         sim/parcial/não e um campo do «o que mudou», e havia «Precisou de ajuste?» aqui, com
-         sim/não e outro campo. Ela viu o que era: «me parece que estão redundantes». Eram — «em
-         parte» e «precisou de ajuste = sim» são a mesma frase dita duas vezes. Ficou UMA pergunta
-         de três estados, porque nenhum dos dois vocabulários sozinho sabe dizer a diferença entre
-         «segui o plano e mexi num detalhe» e «não segui o plano»:
-             sim      → o plano foi seguido (e o texto fica vazio: vazio é «nada mudou»)
-             parcial  → segui, mas mexi
-             nao      → não segui
-         e UM texto, obrigatório fora do «sim» — que é o que `condicoes_contorno.mudou` guarda. */ ''}
-    <p class="linha"><strong>O plano foi seguido?</strong>
-      <label class="presenca"><input type="radio" name="captura-plano" value="sim"${
-        seguido === 'sim' ? ' checked' : ''}> sim</label>
-      <label class="presenca"><input type="radio" name="captura-plano" value="parcial"${
-        seguido === 'parcial' ? ' checked' : ''}> em parte</label>
-      <label class="presenca"><input type="radio" name="captura-plano" value="nao"${
-        seguido === 'nao' ? ' checked' : ''}> não</label></p>
-    <p class="linha" id="linha-mudou"${seguido === 'sim' ? ' hidden' : ''}>
-      <label class="campo-rotulo em-linha" for="captura-mudou">O que mudou em relação ao plano —
-        e o que foi ajustado:</label>
-      <textarea id="captura-mudou" rows="2">${esc(mudou)}</textarea><br>
-      <span class="fraco">Obrigatório quando o plano <strong>não</strong> é seguido. Com o plano
-        seguido o campo fica vazio — e vazio quer dizer <em>nada mudou</em>.</span></p>
-    <p class="linha"><strong>Surpreendeu?</strong>
-      <label class="presenca"><input type="radio" name="captura-surpreendeu" value="sim"${
-        surpresa === 'sim' ? ' checked' : ''}> sim</label>
-      <label class="presenca"><input type="radio" name="captura-surpreendeu" value="nao"${
-        surpresa === 'nao' ? ' checked' : ''}> não</label>
-      ${prosaAntiga ? `<br><span class="fraco">Registro anterior, em prosa: «${esc(prosaAntiga)}» —
-        escolher uma marca o substitui.</span>` : ''}</p>
-    <p class="linha"><label class="campo-rotulo em-linha" for="captura-texto">O que aconteceu de
-      novo — o que nenhum item acima previa:</label>
-      <textarea id="captura-texto" rows="3">${esc(r.texto || '')}</textarea><br>
-      <span class="fraco">Obrigatório. É a única parte que se escreve por inteiro: o resto já
-        está nas marcas e nas tabelas.</span></p>
-  </fieldset>`;
-}
-
 /**
  * A PRESENÇA — uma caixa que abre, e não uma linha de cinquenta nomes.
  *
@@ -1898,55 +1967,90 @@ function blocoPresentes(dados, a) {
   </details>`;
 }
 
-function camposCaptura(m, dados, id, captura, po, planoDoCiclo) {
+/* ============================================================================================
+   O LANÇAMENTO DA AULA — A FICHA DA ALUNA, EM BLOCOS E NICHOS (03/12/2026)
+   --------------------------------------------------------------------------------------------
+   «Tá muito difícil para um professor entender, tá aparecendo uma planilha de Excel, não tá de
+   acordo com a nossa identidade visual.» A MATRIZ aluna × coluna saiu. O que ficou no lugar são
+   as peças que a casa já usa nas listagens:
+
+     · o BLOCO é uma `.caixa` com a SETA REDONDA (`.secao-dobra`) a recolhê-lo — a mesma dos
+       Bastidores e dos títulos do plano;
+     · o AGRUPAMENTO é um NICHO (`.trio` + `.trio-item`, com o `.trio-painel` por baixo, como no
+       cartão de uma pessoa). É o que ela pediu: «eu tenho nicho oito tempos e eu tenho nicho
+       quatro tempos»;
+     · a ALUNA manda: cada uma é uma FICHA, e as fichas FOLHEIAM-SE com o rodapé `.paginas` da
+       casa — uma por página, porque é ela que se observa.
+
+   O QUE NÃO SE PERDE. O `id` de cada campo é o de sempre — `t-<bloco>-<aluna>-<coluna>` para as
+   colunas da folha e `lb-<aluna>-<índice>` para o corpo —, e é por ele que `coletarCaptura` lê.
+   Um desenho novo não pode custar um lançamento: o que já está gravado abre-se aqui, no campo
+   que tem o mesmo nome.
+
+   O QUE NÃO EXISTE AQUI: contagem («2 de 7»), prosa de ajuda e o resumo do que vai ser gravado.
+   «O formulário tem campos e rótulos — e mais nada» (02/12/2026), e ela tirou os contadores.
+   ============================================================================================ */
+
+/** A LEITURA DA NOTAÇÃO — o rótulo de uma coluna, partido em exercício e categoria.
+ *
+ *  A coluna chega como a folha a imprime: `Battement jeté · [Peso: 5ª → - ● × 5ª]`. O que
+ *  agrupa é a CATEGORIA (Peso, Perna, Braço, Cabeça), e o que fica na linha é o EXERCÍCIO. Uma
+ *  coluna sem categoria (a musicalidade, cujo rótulo é só o nome do exercício) devolve
+ *  `categoria: ''` e o agrupamento é o do bloco. */
+function parteDaColuna(rotulo) {
+  const t = String(rotulo == null ? '' : rotulo);
+  const i = t.indexOf(' · ');
+  if (i < 0) return { exercicio: t.trim(), categoria: '', nota: '' };
+  const resto = t.slice(i + 3).trim();
+  const m = /^\[([^\]:]+)\s*:/.exec(resto);
+  return { exercicio: t.slice(0, i).trim(), categoria: m ? m[1].trim() : '', nota: resto };
+}
+
+/* OS ITENS DO CORPO DE UMA ALUNA — o recorte DELA, e uma resposta só (03/12/2026).
+ *
+ * O formulário desenha um campo por item (`lb-<aluna>-<índice>`) e o `coletarCaptura` lê pelo
+ * mesmo índice: duas listas diferentes davam um valor lido noutro aspecto, e o sintoma seria um
+ * dado errado sem nada falhar. Por isso a lista é UMA função, e os dois lados a chamam.
+ *
+ * A FONTE É A LINHA DE BASE DELA (o que a anamnese gravou no passo 4). O PO do ciclo é a rede:
+ * uma escola sem linha de base publicada continua a ter o recorte da turma, que é o que o
+ * formulário sempre mostrou.
+ */
+function itensDoCorpoDaAluna(k, dados, po) {
+  const nome = (dados && dados.apelidos ? dados.apelidos[k] : '') || k;
+  const campos = camposDaAluna ? camposDaAluna.get(semAcento(nome)) : null;
+  if (Array.isArray(campos) && campos.length) {
+    return campos.map((c) => ({
+      grupo: String(c.grupo || 'Corpo'),
+      item: String(c.nome || ''),
+      chave: Vistas.helpers.chaveDoItem(c.nome),
+    })).filter((x) => x.item);
+  }
+  return eixosDoPo(po).corpo.itens.map((x) => ({
+    grupo: x.dimensao || '', item: x.item, chave: Vistas.helpers.chaveDoItem(x.item),
+  }));
+}
+
+function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
   const a = dados.aulas[id] || null;
   const ajuste = !!estadoAjuste();     // reabrindo o que já estava lançado
-  // A RÉGUA do ciclo em cena ANTES de qualquer render: é ela que monta os campos de critério
-  // (abaixo) e a leitura das tabelas (`mdCelula`, na vista de resultados).
+  // A RÉGUA do ciclo em cena ANTES de qualquer render: é ela que monta os campos de critério.
   usarRegua(planoDoCiclo);
-  // `cc` ainda se lê aqui: as três notas (ânimo, interesse, harmonia) são do topo. A pergunta do
-  // plano desceu para «Depois da aula», com o texto do que mudou — mas o valor guardado é o mesmo.
+  // `cc` ainda se lê aqui: as três notas saíram da aula para a aluna (03/12/2026), e o `cc` fica
+  // para o que é da AULA — o plano seguido e o que mudou.
   const cc = (a && a.condicoes_contorno) || {};
-  // O MARCO DA AULA vem do plano do ciclo (`plano-XX.json`): é o que esta aula existe para deixar
-  // pronto. Sem o plano não há linha de marco — não se inventa o que a aula persegue.
   const marcos = Vistas.helpers.objetosDe((planoDoCiclo && planoDoCiclo.marcosPorAula) || []);
   const marco = marcos.find((x) => String(Number(x.n)) === String(Number(id)));
-  // AS COLUNAS DA VEZ (o config da aula; sem ele, o `captura-XX.json` do ciclo): um bloco por
-  // dimensão declarada, com o rótulo e o
-  // TIPO de cada coluna. Antes, estas colunas eram fixas em código — as do Duo —, e o formulário
-  // lançava as mesmas em todo ciclo, mesmo nos que não as têm (o Ritmos lançava `tonus` e não
-  // alcançava o Par).
   const blocos = captura ? Vistas.helpers.blocosDaCaptura(captura) : [];
   const doBloco = (b, quem) => (a && a[b.chave] && a[b.chave][quem]) || {};
-  // O que a folha USA governa o que a tela explica: uma folha cujos critérios se medem pela
-  // régua não se explica pelas cinco marcas, e vice-versa.
-  const usaTipo = (t) => blocos.some((b) => (b.colunas || []).some((c) => c.tipo === t));
-  const comRegua = usaTipo('rubrica');
-  /* UMA FOLHA, UMA RÉGUA (22/11/2026).
-   *
-   * O DEFEITO, medido por ela: «Nós temos duas matrizes, está errado isso. A régua da turma é só
-   * uma, não pode ser duas […] a parte do corpo está com uma régua que ela está chumbada no
-   * código. Ela é OK, parcial, não aconteceu e não vi. Está errado isso.» A página mostrava DUAS
-   * legendas — «Régua desta turma: Satisfatório · Razoável · …» e «Marcas: ✓ aconteceu · ~
-   * parcial · X não aconteceu · ? não vi» — para medir critérios da mesma aula: os blocos mediam-se
-   * pela régua, e a matriz do corpo (a «linha de base revisitada») pelas cinco marcas.
-   *
-   * A COLUNA DO CORPO NASCE AGORA `rubrica` na derivação (`declaracaoDeCaptura`), e esta é a
-   * segunda metade da mesma regra — porque esta página é servida SOZINHA, de um pacote que pode ter
-   * sido gerado ontem. A regra é a da PÁGINA, e não a da coluna: se a folha em cena mede critérios
-   * pela régua (declarada ou a de recurso), o corpo mede-se pela MESMA — é isso que faz haver uma
-   * escala só. Uma folha inteira em marcas — o ciclo antigo — fica como estava: não se inventa uma
-   * escala nova em cima de um ciclo que nunca a teve. */
-  const medePelaRegua = comRegua || reguaDeclarada;
+  /* UMA FOLHA, UMA RÉGUA (22/11/2026) — a regra é a da PÁGINA: se a folha em cena mede critérios
+   * pela régua, o corpo mede-se pela MESMA. A resposta sai de `medePelaReguaNaFolha`, a mesma que
+   * `coletarCaptura` usa para ler — desenhar por uma regra e ler por outra foi o defeito de
+   * 26/11/2026. */
+  const medePelaRegua = medePelaReguaNaFolha(captura, planoDoCiclo);
   const tipoDaColuna = (b, c) => tipoDaColunaEm(medePelaRegua, b, c);
-  // A legenda das marcas aparece quando alguma coluna RENDERIZA como marca — e `marca` é o ramo
-  // padrão de `campo()`: uma coluna cujo tipo ninguém declarou cai nele, e a legenda tem de
-  // explicá-la. Só o que é de outro registro declarado (número, booleano, texto, régua) fica fora.
-  const comMarcas = blocos.some((b) => (b.colunas || [])
-    .some((c) => !['numero', 'booleano', 'texto', 'rubrica'].includes(tipoDaColuna(b, c))));
   // Um campo por TIPO declarado: marca (os cinco da folha), rubrica (os níveis da turma),
-  // número, booleano. `texto` e `checkbox` não são coluna de tabela nestes ciclos (ver a
-  // declaração no schema da captura).
+  // número, booleano, texto.
   const campo = (idCampo, tipo, valor, sugestao) => {
     if (tipo === 'numero') {
       return `<input type="number" id="${esc(idCampo)}" min="0" step="5"`
@@ -1955,369 +2059,349 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo) {
     if (tipo === 'booleano') {
       return `<input type="checkbox" id="${esc(idCampo)}"${valor ? ' checked' : ''}>`;
     }
+    if (tipo === 'texto') {
+      return `<input type="text" id="${esc(idCampo)}" value="${esc(valor ?? '')}">`;
+    }
     if (tipo === 'rubrica') return `<select id="${esc(idCampo)}">${opcoesDaRegua(valor)}</select>`;
     return `<select id="${esc(idCampo)}">${opcoesDe(MARCAS, valor)}</select>`;
   };
-  const opcoesDeApelido = (sel) => '<option value=""></option>' + pessoasDaAula(dados, a)
-    .map(([k, nome]) => `<option value="${esc(k)}"${k === sel ? ' selected' : ''
+  const opcoesDeApelido = (escolhido) => '<option value=""></option>' + pessoasDaAula(dados, a)
+    .map(([k, nome]) => `<option value="${esc(k)}"${k === escolhido ? ' selected' : ''
       }>${esc(nome)}</option>`).join('');
 
-  /* ========================================================== A MATRIZ DA AULA
-   *
-   * «eu preciso ter isso [a linha de base] orientada por aluno […] a gente tem que elaborar um
-   * outro modelo onde a parte de cima a gente tem por linha os alunos e por coluna a gente precisa
-   * acrescentar outras colunas» (06/11/2026).
-   *
-   * AS LINHAS SÃO AS ALUNAS, AS COLUNAS SÃO OS ASPECTOS — e as colunas não se inventam aqui: cada
-   * uma é uma coluna da folha de captura, no bloco da dimensão a que pertence. É a mesma tríade
-   * que o índice de lançamentos lê (§4.9 do PLANO-INDICES.md: aula, data, **aluna**, **coluna**,
-   * bloco, marca), e é o que o caderno já sabe imprimir.
-   *
-   * O QUE ISTO SUBSTITUI, E POR QUÊ. Havia três blocos para a mesma coisa, e dois deles errados:
-   *
-   *   · cinco tabelas, uma por dimensão, cada uma com as MESMAS duas colunas do plano repetidas
-   *     (Solo, Barra e Centro pedem os mesmos dois objectivos; Musicalidade e Expressão, os
-   *     mesmos outros dois) — seis perguntas iguais por aluna;
-   *   · um bloco «o que se observou», com os mesmos objectivos de novo e **sem aluna** — não
-   *     respondia a nenhuma pergunta do catálogo, que é sempre sobre uma aluna;
-   *   · o bloco «linha de base revisitada», que **nunca funcionou**: procurava no PO uma lista por
-   *     aluna (`precisaDesenvolver`) que o PO não tem, e imprimia «o PO não declara linha de base
-   *     dela» para TODA a gente (medido: as duas alunas da calango). Os quatro aspectos do corpo
-   *     — os que ela escolheu no recorte — não tinham coluna nenhuma.
-   *
-   * A matriz une os três: o corpo ganha as suas quatro colunas, os objectivos da técnica e da
-   * poiesis aparecem UMA vez por espaço (não seis), e toda marca é de uma aluna.
-   */
-  const eixos = eixosDoPo(po);
-  /* A QUE EIXO PERTENCE UM BLOCO DA FOLHA — pela regra CANÓNICA, servida em `assets/eixos.js`.
-   *
-   * AQUI HAVIA UMA SEGUNDA CÓPIA DA REGRA, e ela divergiu. Comparava o rótulo INTEIRO do bloco
-   * («Técnica — Barra») com as dimensões do PO («Barra»), e por isso nenhum bloco escrito com o
-   * prefixo caía em eixo nenhum: no ciclo da `breu` eram CINCO — Técnica — Solo, — Barra, —
-   * Centro, — Musicalidade, — Expressão —, todos desenhados ao fim do formulário com o aviso
-   * «este bloco não cai em nenhum dos três eixos do PO». Os critérios que o professor escreveu
-   * ficavam fora da matriz, e o formulário pedia-os à parte.
-   *
-   * `Eixos.blocoDaDimensao` existe precisamente para tirar o prefixo, e `Eixos.eixoDoBloco` é a
-   * taxonomia decidida («musicalidade e expressão jamais sob o eixo técnico»). O módulo é servido à
-   * página como `assets/eixos.js` — uma declaração, dois consumidores —, e não reescrito aqui.
-   *
-   * Sem bloco nenhum (um rótulo vazio, uma folha avariada) devolve `null`: é o único caso que
-   * continua a merecer o aviso, porque não há sequer um nome por onde decidir. */
-  const eixoDoBloco = (b) => {
-    if (b.secoes) return 'corpo';            // a linha de base revisitada É o eixo do corpo
-    const bloco = Eixos.blocoDaDimensao(b.rotulo || b.titulo || '');
-    return bloco ? Eixos.eixoDoBloco(bloco) : null;
-  };
-  // QUEM APARECE: quem está presente. Uma aluna ausente numa matriz de marcas é uma linha de
-  // selects que ninguém vai preencher, e «ausente» já está dito na folha de presença.
-  //
-  // E SEGUE A PRESENÇA AO VIVO (06/11/2026). «a gente tem aluno A e aluno B, e se tiver aqui 50
-  // alunos, como é que faz isso?» — o professor desmarca quem faltou e a matriz passa a ter as
-  // linhas de quem veio, sem recarregar a página e sem 50 linhas de selects para percorrer. O
-  // `presencaAoVivo` é a lista que os checkboxes dizem AGORA; sem ele (primeira renderização, ou
-  // troca de aula) vale o que está gravado.
+  /* QUEM APARECE: quem está presente — e a presença é AO VIVO (06/11/2026). Desmarcar quem
+   * faltou reconstrói as fichas sem recarregar a página; sem `presencaAoVivo` (primeira
+   * renderização, troca de aula) vale o que está gravado. */
   const presentes = pessoasDaAula(dados, a).filter(([k]) => (presencaAoVivo
     ? presencaAoVivo.has(k) : (!a || a.presentes.includes(k))));
 
-  // A MATRIZ DE UM BLOCO: as colunas da folha são as colunas, a aluna é a linha.
-  const matrizDeBloco = (b) => {
-    const quantas = (b.colunas || []).length;
-    return comRolagem(`<table class="captura matriz" style="--colunas:${quantas}">
-      <tr><th>Aluna</th>${(b.colunas || []).map((c) => `<th>${esc(c.rotulo)}</th>`).join('')}</tr>
-      ${presentes.map(([k, nome]) => `<tr><th class="aluna">${esc(nome)}</th>`
-        + (b.colunas || []).map((c) => `<td>${campo(`t-${b.chave}-${k}-${c.chave}`, c.tipo,
-          doBloco(b, k)[c.chave],
-          c.tipo === 'numero' ? ((a && a.duracao_min) ?? (m.duracao_min ?? '')) : '')}</td>`).join('')
-        + '</tr>').join('')}
-    </table>`, quantas, b.rotulo || b.titulo || 'Matriz');
+  // ------------------------------------------------------------------ as peças
+  /* O BLOCO. O título é o `<h2>` que a seta redonda habita — a peça é a mesma dos documentos, e a
+   * marcação é a que o `nav.js` criaria se estes títulos existissem quando ele corre (não
+   * existem: o painel nasce depois dos dados, e é por isso que os dois lados estão escritos aqui).
+   * Nasce ABERTO: um formulário que se abre por partes esconde o trabalho de quem veio preencher,
+   * ao contrário de um documento, que se lê primeiro e se abre depois. */
+  const bloco = (chave, titulo, corpo) => `<section class="caixa" id="bloco-${esc(chave)}">
+      <h2 id="sec-${esc(chave)}">${esc(titulo)}<button type="button" class="secao-dobra"
+        aria-expanded="true" aria-controls="corpo-${esc(chave)}"
+        aria-label="Recolher ${esc(titulo)}" title="Recolher ${esc(titulo)}"
+        ><span class="secao-dobra-sinal" aria-hidden="true">&#9662;</span></button></h2>
+      <div class="secao-corpo" id="corpo-${esc(chave)}" data-recolhido="nao">${corpo}</div>
+    </section>`;
+
+  /* O NICHO. A caixa fechada diz o rótulo do agrupamento e um valor curto («2 partes»,
+   * «3 exercícios», «2/4»); o painel por baixo abre o que se mede. Um aberto de cada vez, e o
+   * mesmo toque fecha — o gesto da Produção. */
+  const nicho = (qual, rotulo, valor, dica) => `<button type="button" class="trio-item"
+      data-balao="${esc(qual)}" aria-expanded="false" aria-label="${esc(dica || rotulo)}"
+      title="${esc(dica || rotulo)}"><span class="trio-k">${esc(rotulo)}</span>
+      <span class="trio-v">${esc(valor)}</span>
+      <span class="trio-q" aria-hidden="true">?</span></button>`;
+
+  // A grade do nicho: três caixas por fila é a forma da casa; com uma só, o terço vazio ao lado
+  // lê-se como «falta uma» (o mesmo motivo do `.trio-duo`).
+  const gradeDeNichos = (nichos) => {
+    const classe = nichos.length === 1 ? 'trio trio-um' : (nichos.length === 2 ? 'trio trio-duo' : 'trio');
+    return `<div class="${classe}">${nichos.join('')}</div>`;
   };
 
-  // A MATRIZ DA LINHA DE BASE: as colunas são os itens do eixo do corpo, que vêm do PO — a folha
-  // declara-os em branco de propósito («não se reescreve aqui: aqui anota-se o que a aula
-  // mostrou»), e é o PO que sabe quais são. Uma marca por aluna e por aspecto, guardada como
-  // lista posicional — a mesma forma que a `secoes` da folha já declarava.
-  const matrizDaBase = (b) => {
-    const itens = eixos.corpo.itens;
-    if (!itens.length) {
-      return '<p class="fraco">[Preencher: o PO deste ciclo não declara os itens do corpo — sem'
-        + ' eles não há o que revisitar. O recorte do passo 4 da linha de base é a fonte.]</p>';
-    }
-    return comRolagem(`<table class="captura matriz" style="--colunas:${itens.length}">
-      <tr><th>Aluna</th>${itens.map((x) => `<th>${esc(x.item)}</th>`).join('')}</tr>
-      ${presentes.map(([k, nome]) => {
-        const lancado = Array.isArray((a && a[b.chave] || {})[k]) ? a[b.chave][k] : [];
-        return `<tr><th class="aluna">${esc(nome)}</th>`
-          + itens.map((x, j) => `<td>${campo(`lb-${k}-${j}`, tipoDaColuna(b, b.colunas[0]),
-            (lancado[j] || {}).marca)}</td>`).join('')
-          + '</tr>';
-      }).join('')}
-    </table>`, itens.length, b.rotulo || 'Linha de base');
-  };
+  /* O CORPO DESTA ALUNA — o RECORTE dela, e não o de outra (03/12/2026).
+   *
+   * «O aspecto do corpo também tem que trazer aquilo que foi selecionado pro corpo daquela
+   * aluna.» A fonte é a LINHA DE BASE dela (`/api/linhas-de-base`), que é o que a anamnese
+   * gravou; o `po-XX.json` é a rede de segurança para uma escola que ainda não tenha linha de
+   * base publicada. `chave` é o slug do item — é ele que o índice de lançamentos usa para
+   * reconhecer o mesmo aspecto em aulas diferentes. */
+  const itensDoCorpo = (k) => itensDoCorpoDaAluna(k, dados, po);
 
-  /* OS BLOCOS DA FOLHA, AGRUPADOS POR ESPAÇO (20/11/2026) — e a transposição que aqui estava sai.
-   *
-   * O QUE ELA FAZIA. Uma tabela por OBJECTIVO, com os espaços como colunas, para o objectivo não
-   * aparecer escrito três vezes como coluna em três tabelas. Estava certa enquanto cada espaço era
-   * UMA tabela da folha.
-   *
-   * PORQUE DEIXOU DE SERVIR. A folha pode declarar o MESMO espaço duas vezes — uma com os
-   * objectivos do plano («Bloco 1 — Solo») e outra com os critérios que o professor escreveu
-   * («Bloco 5 — Técnica — Solo») —, porque `dimensoes-de-observacao` e `itens-por-dimensao` são
-   * duas escritas do mesmo recorte, e `itensComObjetivos` põe os objectivos do plano à frente das
-   * DUAS. Transposta, a tabela do objectivo «reconhecer o apoio» saía com quatro colunas, e duas
-   * delas eram o mesmo espaço: «Solo» e «Técnica — Solo». A pergunta repetida voltava, agora em
-   * coluna em vez de em tabela.
-   *
-   * A REGRA NOVA É A DA FOLHA IMPRESSA, que é o que o professor tem na mão durante a aula: um
-   * bloco por ESPAÇO. Os blocos que nomeiam o mesmo espaço juntam-se, as colunas são a UNIÃO dos
-   * itens (os objectivos do plano vêm à frente porque é assim que `itensComObjetivos` os põe), e
-   * cada par (item, espaço) aparece UMA vez. Nada se perde: a coluna guarda de que bloco veio
-   * (`{b, c}`), e é por ele que o valor é lido e gravado.
-   *
-   * A leitura por objectivo não se perdeu — ela vive na §4 e na §5 da aula, onde o objectivo é o
-   * título da tabela. Aqui, na hora de marcar, o que organiza é o espaço. */
-  const espacosDoEixo = (lista) => {
-    const porEspaco = new Map();
-    for (const b of lista) {
-      const nome = Eixos.blocoDaDimensao(b.rotulo || b.titulo || '') || (b.rotulo || b.chave || '');
-      const chave = semAcento(nome);
-      if (!porEspaco.has(chave)) porEspaco.set(chave, { nome, colunas: [] });
-      const esp = porEspaco.get(chave);
-      for (const c of (b.colunas || [])) {
-        if (esp.colunas.some((x) => semAcento(x.c.chave) === semAcento(c.chave))) continue;
-        esp.colunas.push({ b, c });
-      }
-    }
-    return [...porEspaco.values()];
-  };
-  /* A JUSTIFICATIVA DO BLOCO, DO PLANO — e ela é DINÂMICA (03/12/2026).
-   *
-   * Palavras dela: «no formulário, quando eu estou aqui no bloco técnico, eu tenho solo, e aí tem
-   * que acompanhar aqui do solo essa justificativa, barra, a justificativa, centro, a justificativa,
-   * e aqui na poiese é o que ele escolheu ali […] no caso da musicalidade, é pulso e frase. […]
-   * isso é construído de forma dinâmica, vai depender do que ele escreve na justificativa.»
-   *
-   * A FONTE É O PLANO DE ENSINO, e não uma lista escrita aqui: `distribuicao-de-volume` do
-   * `plano-XX.json`, o campo «Justificativa» de cada bloco — o mesmo que ele escreve no bloco 8 do
-   * plano. Copiar «pulso e frase» para o código seria a segunda cópia da mesma frase, e a que fica
-   * para trás é sempre a que se lê.
-   *
-   * O BLOCO DA POIESE USA A MESMA PORTA: ele chama-se «Musicalidade», e a justificativa dela é a
-   * que ele escreveu. Trocar musicalidade por expressão no plano muda esta linha sem se tocar no
-   * formulário.
-   *
-   * SEM JUSTIFICATIVA NÃO SE INVENTA FRASE: a linha não sai. */
-  const justificativasDoPlano = (() => {
-    const linhas = (planoDoCiclo && Array.isArray(planoDoCiclo.distribuicaoDeVolume))
-      ? planoDoCiclo.distribuicaoDeVolume : [];
+  // Os grupos do recorte, na ordem em que a linha de base os declarou.
+  const gruposDoCorpo = (k) => {
     const mapa = new Map();
-    for (const l of linhas) {
-      if (!l || typeof l !== 'object') continue;
-      const bloco = String(l.bloco || l.Bloco || '').trim();
-      const texto = String(l.justificativa || l.Justificativa || '').trim();
-      if (bloco && texto && !mapa.has(semAcento(bloco))) mapa.set(semAcento(bloco), texto);
-    }
-    return mapa;
-  })();
-  const justificativaDoBloco = (nome) => justificativasDoPlano.get(semAcento(nome)) || '';
-
-  /* O QUE A TABELA OBSERVA — e é isto que distingue duas tabelas com as mesmas colunas.
-   *
-   * Medido na aula 05 do ciclo da `breu`: os blocos Centro e Musicalidade tinham exactamente as
-   * mesmas quatro colunas («Battement jeté · Battement tendu · Plié · Relevé»), o mesmo componente,
-   * e o mesmo «Bom · Precisa melhorar · Recomeçar». Quem preenche marca o MESMO exercício duas
-   * vezes e nada no ecrã diz o que muda — a coluna pede a régua, e não diz de quê.
-   *
-   * A DECISÃO É DELA (03/12/2026): «pé também pertence a técnica e para expressão as categorias são
-   * braço e cabeça». As cinco categorias do alfabeto — Pé · Peso · Perna · Braço · Cabeça — partem-
-   * se em três e dois, e é o que cada bloco observa do exercício. A musicalidade devolve `[]` de
-   * propósito: ela não observa uma parte do corpo, observa a música, e o critério dela é o que o
-   * professor escreveu na justificativa do plano («pulso e frase»).
-   *
-   * A FONTE É UMA (`eixos.js`), e a página não a reescreve: a taxonomia do corpo é a mesma que o
-   * Estilo compõe e que o documento imprime.
-   */
-  const observaDoBloco = (nome) => (Eixos.categoriasDoBloco
-    ? Eixos.categoriasDoBloco(nome) : []);
-  const matrizDoEspaco = (esp, mostrarNome) => {
-    const quantas = esp.colunas.length;
-    const justificativa = justificativaDoBloco(esp.nome);
-    const categorias = observaDoBloco(esp.nome);
-    const observa = categorias.length
-      ? `<p class="fraco">Observa: <strong>${categorias.map(esc).join(' · ')}</strong>.</p>`
-      : '';
-    const cabeca = (mostrarNome ? `<p class="matriz-objectivo">${esc(esp.nome)}</p>` : '')
-      + (justificativa
-        ? (mostrarNome
-          ? `<p class="fraco">${esc(justificativa)}</p>`
-          : `<p class="fraco"><strong>${esc(esp.nome)}</strong> — ${esc(justificativa)}</p>`)
-        : '')
-      + observa;
-    return cabeca + comRolagem(`<table class="captura matriz" style="--colunas:${quantas}">
-      <tr><th>Aluna</th>${esp.colunas.map(({ c }) => `<th>${esc(c.rotulo)}</th>`).join('')}</tr>
-      ${presentes.map(([k, nome]) => `<tr><th class="aluna">${esc(nome)}</th>`
-        + esp.colunas.map(({ b, c }) => `<td>${campo(`t-${b.chave}-${k}-${c.chave}`, c.tipo,
-          doBloco(b, k)[c.chave])}</td>`).join('')
-        + '</tr>').join('')}
-    </table>`, quantas, esp.nome);
+    itensDoCorpo(k).forEach((x, j) => {
+      const nome = String(x.grupo || 'Corpo');
+      if (!mapa.has(nome)) mapa.set(nome, []);
+      mapa.get(nome).push({ item: x.item, j });
+    });
+    return [...mapa.entries()].map(([nome, itens]) => ({ nome, itens }));
   };
 
-  /** Os valores do grupo, na ordem em que se lêem — é o que a contagem do sumário conta. */
-  const valoresDoGrupo = (g) => {
-    const vals = [];
-    g.blocos.forEach((b) => presentes.forEach(([k]) => {
-      if (b.secoes) {
-        const lancado = Array.isArray((a && a[b.chave] || {})[k]) ? a[b.chave][k] : [];
-        eixos.corpo.itens.forEach((_, j) => vals.push((lancado[j] || {}).marca));
-      } else {
-        (b.colunas || []).forEach((c) => vals.push(doBloco(b, k)[c.chave]));
+  /* OS GRUPOS DE UM BLOCO DA FOLHA. A categoria vem da própria coluna (`[Peso: …]`); a
+   * musicalidade não tem categoria — o que agrupa é o TEMPO, que vem do plano da aula
+   * (`blocoDeMusicalidade`: exercício, tempos, compasso), e não de uma lista escrita aqui. */
+  const musicalidadeDe = (exercicio) => {
+    const lista = (planoDaAula && Array.isArray(planoDaAula.blocoDeMusicalidade))
+      ? planoDaAula.blocoDeMusicalidade : [];
+    const alvo = semAcento(exercicio);
+    const achado = lista.find((x) => x && semAcento(x.exercicio) === alvo);
+    return achado || null;
+  };
+  const ehMusicalidade = (b) => semAcento(b.rotulo || b.titulo || '') === 'musicalidade';
+
+  const gruposDoBloco = (b) => {
+    const mapa = new Map();
+    for (const c of (b.colunas || [])) {
+      const p = parteDaColuna(c.rotulo);
+      let nome = p.categoria || b.rotulo || '';
+      let valor = '';
+      if (ehMusicalidade(b)) {
+        const mus = musicalidadeDe(p.exercicio);
+        nome = mus && mus.tempos ? `${mus.tempos} tempos` : (b.rotulo || 'Musicalidade');
+        valor = (mus && mus.compasso) ? String(mus.compasso) : '';
       }
-    }));
-    return vals;
+      const chave = semAcento(nome);
+      if (!mapa.has(chave)) mapa.set(chave, { nome, valor, exercicios: [] });
+      const g = mapa.get(chave);
+      let ex = g.exercicios.find((x) => semAcento(x.nome) === semAcento(p.exercicio));
+      if (!ex) { ex = { nome: p.exercicio, colunas: [] }; g.exercicios.push(ex); }
+      ex.colunas.push(c);
+    }
+    const grupos = [...mapa.values()];
+    for (const g of grupos) {
+      if (!g.valor) {
+        g.valor = `${g.exercicios.length} `
+          + (g.exercicios.length === 1 ? 'exercício' : 'exercícios');
+      }
+    }
+    return grupos;
   };
 
-  /* ---------------------------------------- A MATRIZ QUE NÃO CABE ROLA DENTRO DE SI
+  /* A LINHA DE UM EXERCÍCIO — o nome, e as partes ao lado, cada uma com a sua leitura.
    *
-   * «tem que prever que quando ultrapassar a largura da página precisa de um scroll horizontal
-   * […] E como é que fica o layout dimensionado para celular de uma forma fácil de usar, que o
-   * usuário não se confunda e ele perceba que tem que andar para o lado? Eu pensei em colocar
-   * aqueles botãozinhos que tem geralmente para os carrosséis.»
-   *
-   * A CAIXA É A PEÇA `.rolagem` (folha + catálogo do IDENTIDADE-VISUAL). Ela existe porque um
-   * corte ao meio não diz se é o desenho ou o fim do conteúdo — e a seta é a única coisa que o
-   * diz. `--colunas` é o número de colunas da tabela, escrito aqui porque é AQUI que se sabe:
-   * com 10rem por coluna, a matriz enche o espaço quando cabe e rola quando não cabe.
-   *
-   * SEM JAVASCRIPT NÃO HÁ SETA NENHUMA (a fileira nasce escondida, e só `data-rolagem="sim"` a
-   * mostra) — e a caixa continua a rolar pelo gesto, como antes. A seta é conforto, não função.
+   * É a leitura que se escreve, e não a notação: «ao invés de colocar a descrição em forma de
+   * código, você vai colocar da maneira como ela é lida». A leitura vem da folha de captura
+   * (o «Lê-se:» de cada critério, que o gerador passou a levar ao config em `leitura`); quando o
+   * config é antigo e não a tem, mostra-se a notação — o que nunca se faz é inventar a leitura.
    */
-  const comRolagem = (tabela, colunas, rotulo) => `<div class="rolagem">
-      <div class="rolagem-setas">
-        <span class="conta fraco">${esc(rotulo)} — ${colunas} coluna(s)</span>
-        <button type="button" class="acao secundario pequena" data-seta="esq"
-          aria-label="Ver as colunas da esquerda" disabled>&#8592;</button>
-        <button type="button" class="acao secundario pequena" data-seta="dir"
-          aria-label="Ver as colunas da direita">&#8594;</button>
+  const linhaDoExercicio = (b, grupo, k) => `<div class="campos-do-ato">`
+    + grupo.exercicios.map((ex) => `<div class="campo"><span class="campo-rotulo">${esc(ex.nome)}</span></div>`
+      + ex.colunas.map((c) => {
+        const idCampo = `t-${b.chave}-${k}-${c.chave}`;
+        const leitura = String(c.leitura || parteDaColuna(c.rotulo).nota || '').trim();
+        return `<div class="campo campo-literal">
+            <label class="leitura-da-parte" for="${esc(idCampo)}">${esc(leitura)}</label>
+            ${campo(idCampo, tipoDaColuna(b, c), doBloco(b, k)[c.chave])}</div>`;
+      }).join('')).join('') + '</div>';
+
+  // O corpo de um bloco: uma grade de nichos e um painel por nicho, na ordem do config.
+  const nichosDoBloco = (b, indice, k) => {
+    const grupos = gruposDoBloco(b);
+    if (!grupos.length) {
+      return '<p class="fraco">[Preencher: a folha de captura desta aula não declara nenhuma'
+        + ' coluna neste bloco.]</p>';
+    }
+    const nichos = grupos.map((g, i) => nicho(`b${indice}-${i}`, g.nome, g.valor,
+      `abrir o que se mede em ${g.nome}`));
+    const paineis = grupos.map((g, i) => `<div class="trio-painel" data-painel="b${indice}-${i}"`
+      + ` hidden>${linhaDoExercicio(b, g, k)}</div>`);
+    return gradeDeNichos(nichos) + paineis.join('');
+  };
+
+  // O corpo do bloco da LINHA DE BASE: os nichos são os grupos do recorte de cada aluna.
+  const nichosDoCorpo = (b, k) => {
+    const grupos = gruposDoCorpo(k);
+    if (!grupos.length) {
+      return '<p class="fraco">[Preencher: a linha de base desta aluna não declara os aspectos'
+        + ' do corpo — sem eles não há o que revisitar.]</p>';
+    }
+    const finais = grupos.map((g, i) => {
+      const id = `n-corpo-${i}`;
+      const painel = `<div class="trio-painel" data-painel="${id}" hidden><div class="campos-do-ato">`
+        + g.itens.map((x) => {
+          const idCampo = `lb-${k}-${x.j}`;
+          const lancado = Array.isArray((a && a[b.chave] || {})[k]) ? a[b.chave][k] : [];
+          return `<div class="campo campo-literal">
+              <label class="leitura-da-parte" for="${esc(idCampo)}">${esc(x.item)}</label>
+              ${campo(idCampo, tipoDaColuna(b, b.colunas[0]), (lancado[x.j] || {}).marca)}</div>`;
+        }).join('') + '</div></div>';
+      return { nicho: nicho(id, String(g.nome), `${g.itens.length} `
+        + (g.itens.length === 1 ? 'aspecto' : 'aspectos'), `abrir ${g.nome}`), painel };
+    });
+    return gradeDeNichos(finais.map((x) => x.nicho)) + finais.map((x) => x.painel).join('');
+  };
+
+  /* O BLOCO DE UM PAR (`grao: 'dupla'`) — nenhum ciclo desta escola o usa, e ele continua a ser
+   * desenhado como era: uma tabela dentro de um painel. O que se recusa é perdê-lo em silêncio: um
+   * bloco da folha que ninguém desenha é um campo que não se lança. */
+  const blocoDePares = (b, indice) => {
+    const pares = Array.isArray(a && a[b.chave]) ? a[b.chave] : [];
+    const quantos = Math.max(pares.length, 3);
+    const linhas = Array.from({ length: quantos }, (_, i) => {
+      const p = pares[i] || {};
+      return `<tr><th><select id="par-${i}-p1">${opcoesDeApelido(p.p1)}</select>`
+        + ` + <select id="par-${i}-p2">${opcoesDeApelido(p.p2)}</select></th>`
+        + (b.colunas || []).map((c) => `<td>${campo(`t-${b.chave}-par${i}-${c.chave}`,
+          c.tipo, p[c.chave])}</td>`).join('') + '</tr>';
+    }).join('');
+    return nichosDoBlocoComTabela(b, indice, `<table class="captura"><tr><th>Par</th>`
+      + (b.colunas || []).map((c) => `<th>${esc(c.rotulo)}</th>`).join('') + `</tr>${linhas}</table>`);
+  };
+  const nichosDoBlocoComTabela = (b, indice, tabela) => {
+    const id = `b${indice}-0`;
+    return gradeDeNichos([nicho(id, b.rotulo || 'Pares', 'por par', `abrir ${b.rotulo || 'Pares'}`)])
+      + `<div class="trio-painel" data-painel="${id}" hidden>${tabela}</div>`;
+  };
+
+  /* O QUE ELA MOSTROU — as quatro perguntas da ALUNA (03/12/2026).
+   *
+   * «Apenas um surpreendeu. E esse surpreendeu é da aluna. E aí ele que abre o texto — o que
+   * surpreendeu na aluna. Ele não tá depois da aula, ele tá no que ela mostrou.» As três notas e
+   * a surpresa eram da turma e passam a ser dela; a pergunta de três estados do plano fica na
+   * aula, porque o plano é da aula.
+   *
+   * A surpresa abre a caixa generosa do que surpreendeu — é texto, e o professor escreve-o por
+   * inteiro. Uma caixa de texto escondida é uma pergunta a menos à vista, e não uma pergunta
+   * respondida: ela nasce fechada e só abre com um «sim». */
+  const blocoEla = (k) => {
+    const ela = ((a && a.por_aluna) || {})[k] || {};
+    const surpreendeu = String(ela.surpreendeu || '');
+    const texto = String(ela.surpreendeu_texto || '');
+    const marcado = (v, n) => (String(ela[v] == null ? '' : ela[v]) === String(n) ? ' selected' : '');
+    const corpo = `<div class="campos-do-ato">
+        <div class="campo">
+          <label class="campo-rotulo" for="ela-animo-${esc(k)}">Ânimo</label>
+          <select id="ela-animo-${esc(k)}"><option value="">—</option>${[1, 2, 3, 4, 5]
+            .map((n) => `<option${marcado('animo', n)}>${n}</option>`).join('')}</select>
+        </div>
+        <div class="campo">
+          <label class="campo-rotulo" for="ela-interesse-${esc(k)}">Interesse</label>
+          <select id="ela-interesse-${esc(k)}"><option value="">—</option>${[1, 2, 3, 4, 5]
+            .map((n) => `<option${marcado('interesse', n)}>${n}</option>`).join('')}</select>
+        </div>
+        <div class="campo">
+          <label class="campo-rotulo" for="ela-harmonia-${esc(k)}">Harmonia</label>
+          <select id="ela-harmonia-${esc(k)}"><option value="">—</option>${[1, 2, 3, 4, 5]
+            .map((n) => `<option${marcado('harmonia', n)}>${n}</option>`).join('')}</select>
+        </div>
+        <div class="campo">
+          <label class="campo-rotulo" for="ela-surpreendeu-${esc(k)}">Surpreendeu?</label>
+          <select id="ela-surpreendeu-${esc(k)}"><option value="">—</option>
+            <option value="sim"${surpreendeu === 'sim' ? ' selected' : ''}>sim</option>
+            <option value="nao"${surpreendeu === 'nao' ? ' selected' : ''}>não</option></select>
+        </div>
       </div>
-      <div class="rolagem-caixa" tabindex="0" role="region"
-        aria-label="${esc(rotulo)} — tabela que rola na horizontal">${tabela}</div>
+      <div class="campos-do-ato" id="linha-surpreendeu-${esc(k)}"${surpreendeu === 'sim' ? '' : ' hidden'}>
+        <div class="campo estende">
+          <label class="campo-rotulo" for="ela-surpreendeu-texto-${esc(k)}">O que surpreendeu</label>
+          <textarea id="ela-surpreendeu-texto-${esc(k)}" rows="3">${esc(texto)}</textarea>
+        </div>
+      </div>`;
+    return bloco(`ela-${k}`, 'O que ela mostrou', corpo);
+  };
+
+  // ------------------------------------------------------------------ os blocos
+  /* A AULA — o que é da aula inteira: quando, quanto tempo, quem veio, e o marco que o plano
+   * fixou. O marco é o do PLANO: sem ele não há linha nenhuma, porque não se inventa o que a
+   * aula persegue. */
+  const corpoDaAula = `<div class="campos-do-ato">
+      <div class="campo">
+        <label class="campo-rotulo" for="captura-data">Data</label>
+        <input id="captura-data" type="date" data-original="${esc(a ? a.data : dataDaCaptura(m, id))}"
+          value="${esc(a ? a.data : dataDaCaptura(m, id))}"></div>
+      <div class="campo">
+        <label class="campo-rotulo" for="captura-duracao">Duração (min)</label>
+        <input id="captura-duracao" type="number" min="0" step="5"
+          value="${esc(a ? a.duracao_min : (m.duracao_min ?? ''))}"></div>
+    </div>
+    ${marco ? `<p class="marco-do-lancamento">${esc(marco.marco)}</p>` : ''}
+    ${blocoPresentes(dados, a)}
+    ${ajuste ? `<div class="campos-do-ato">
+      <div class="campo estende">
+        <label class="campo-rotulo" for="captura-motivo">Motivo do ajuste</label>
+        <input id="captura-motivo" type="text"></div>
+      <div class="campo">
+        <label class="campo-rotulo" for="captura-autor">Gerado por</label>
+        <input id="captura-autor" type="text" value="${esc(nomeDoAutor())}"></div>
+    </div>` : ''}
+    ${linhaDaOrigem(dados, m, id)}`;
+
+  // A FICHA DE UMA ALUNA: o corpo dela, os blocos da folha e o que ela mostrou.
+  const ficha = ([k, nome]) => {
+    const partes = [];
+    const base = blocos.find((b) => b.secoes);
+    if (base) partes.push(bloco('corpo', base.rotulo === 'Linha de base' ? 'Corpo' : (base.rotulo || 'Corpo'),
+      nichosDoCorpo(base, k)));
+    let indice = 0;
+    blocos.filter((b) => !b.secoes).forEach((b) => {
+      indice += 1;
+      const titulo = b.rotulo || b.titulo || b.chave;
+      partes.push(bloco(`${b.chave}-${k}`,
+        String(titulo).replace(/^(Bloco\s*\d+\s*—\s*)/i, ''),
+        b.grao === 'dupla' ? blocoDePares(b, indice) : nichosDoBloco(b, indice, k)));
+    });
+    partes.push(blocoEla(k));
+    return `<div data-aluna="${esc(k)}">
+      <h2 id="ficha-${esc(k)}">${esc(nome)}</h2>
+      ${partes.join('')}
     </div>`;
+  };
 
-  const grupos = EIXOS_DA_CAPTURA.map(([chave, rotulo]) => ({
-    chave, rotulo,
-    blocos: blocos.filter((b) => eixoDoBloco(b) === chave),
-  }));
+  /* AS FICHAS FOLHEIAM-SE — uma aluna por página, com o rodapé `.paginas` da casa. É o que ela
+   * escolheu («a minha escolha é a opção C, que é a aluna manda»), e com uma turma de trinta a
+   * página não vira trinta fichas seguidas. O `data-paginar`/`data-por-pagina` é o MESMO acordo do
+   * `motor/nucleo/paginacao.js`, para o cliente ser o mesmo comportamento e não um segundo. */
+  const fichas = presentes.length
+    ? `<div data-paginar data-por-pagina="1" data-pagina="1">
+        <div data-linhas>${presentes.map(ficha).join('')}</div>
+        <div class="paginas" hidden>
+          <button type="button" class="paginas-primeira acao secundario pequena" aria-label="Primeira aluna">&#171;</button>
+          <button type="button" class="paginas-ant acao secundario pequena" aria-label="Aluna anterior">&#8249;</button>
+          <span class="paginas-info"></span>
+          <button type="button" class="paginas-prox acao secundario pequena" aria-label="Aluna seguinte">&#8250;</button>
+          <button type="button" class="paginas-ultima acao secundario pequena" aria-label="Última aluna">&#187;</button>
+        </div>
+      </div>`
+    : '<p class="vazio">Nenhuma aluna marcada nos presentes — marque quem veio para abrir a ficha.</p>';
 
-  // OS EIXOS, EM ACORDEÃO. O sumário diz o que está lá dentro — o nome do eixo e quantas marcas
-  // já tem —, para que um eixo fechado não esconda trabalho feito nem trabalho por fazer. Abre-se
-  // o corpo (é a âncora da aula) e todo o eixo que já tenha marca; o resto espera fechado.
-  const acordeoes = grupos.map((g) => {
-    const vals = valoresDoGrupo(g);
-    const marcados = vals.filter((v) => v !== '' && v !== null && v !== undefined && v !== false).length;
-    const aberto = g.chave === 'corpo' || marcados > 0;
-    let corpo;
-    if (!g.blocos.length) {
-      corpo = '<p class="fraco">[Preencher: a folha de captura desta aula não declara nenhuma'
-        + ' dimensão deste eixo.]</p>';
-    } else {
-      const base = g.blocos.filter((b) => b.secoes);
-      const resto = g.blocos.filter((b) => !b.secoes);
-      const partes = base.map(matrizDaBase);
-      /* UMA TABELA POR ESPAÇO — e o título diz QUAL quando o eixo tem mais do que uma: com uma
-       * tabela só, o título do eixo já é o nome dela. O bloco repetido deixa de ser duas
-       * perguntas, e é essa a mudança. */
-      const espacos = espacosDoEixo(resto);
-      for (const esp of espacos) {
-        partes.push(matrizDoEspaco(esp, espacos.length > 1));
-      }
-      corpo = partes.join('');
-    }
-    return `<details class="eixo"${aberto ? ' open' : ''}>
-      <summary>${esc(g.rotulo)} <span class="fraco">— ${marcados} de ${vals.length} marcados</span></summary>
-      ${corpo}</details>`;
-  }).join('');
-
-  // NADA SOME EM SILÊNCIO: um bloco da folha que não caia em nenhum eixo (uma dimensão nova, um
-  // nome diferente no PO) continua a ser desenhado — com o aviso, e pela matriz de um bloco. A cor
-  // de um bloco órfão é esta, e não o silêncio: o que não é lido por ninguém é pior do que o que
-  // aparece no lugar errado.
-  const semEixo = blocos.filter((b) => !eixoDoBloco(b));
-  const tabelas = semEixo.map((b) => {
-    const titulo = `<h4>${esc(b.rotulo || b.titulo)}</h4>`;
-    if (b.grao === 'dupla') {
-      const pares = Array.isArray(a && a[b.chave]) ? a[b.chave] : [];
-      const quantos = Math.max(pares.length, 3);        // a folha traz três linhas em branco
-      return titulo + '<p class="fraco">Por par — escolha quem dançou com quem.</p>'
-        + `<table class="captura"><tr><th>Par</th>${b.colunas.map((c) => `<th>${esc(c.rotulo)}</th>`).join('')}</tr>`
-        + Array.from({ length: quantos }, (_, i) => {
-          const p = pares[i] || {};
-          return `<tr><th><select id="par-${i}-p1">${opcoesDeApelido(p.p1)}</select>`
-            + ` + <select id="par-${i}-p2">${opcoesDeApelido(p.p2)}</select></th>`
-            + b.colunas.map((c) => `<td>${campo(`t-${b.chave}-par${i}-${c.chave}`, c.tipo, p[c.chave])}</td>`).join('')
-            + '</tr>';
-        }).join('') + '</table>';
-    }
-    return titulo + '<p class="fraco">Este bloco da folha não cai em nenhum dos três eixos do PO —'
-      + ' continue a lançá-lo aqui, mas a dimensão dele não está declarada no plano de observação.</p>'
-      + matrizDeBloco(b);
-  }).join('');
-
-  return `<p class="fraco">Ciclo ${esc(m.id)} · ${esc(m.escola)} — ` +
-    `${Object.keys(dados.aulas).length} de ${m.total_aulas || '?'} aula(s) lançada(s).
-    ${ajuste
-      ? `Ajustando a <strong>aula ${esc(id)}</strong> — o que estava lançado vem
-         carregado, e o motivo é obrigatório.`
-      : `Lançando a <strong>aula ${esc(id)}</strong> (ainda sem dado, campos em branco).
-         Os resultados da leitura voltam quando você filtrar uma aula que já tem dado.`}</p>
-  ${marco ? `<p class="marco"><strong>Marco da aula ${esc(id)}</strong> (do plano do ciclo):
-    ${esc(marco.marco)}</p>` : ''}
-  ${comRegua ? `<p class="linha"><strong>Régua desta turma:</strong>
-    ${reguaAtual.map(esc).join(' · ')}</p>` : ''}
-  ${linhaDaOrigem(dados, m, id)}
-  ${captura ? '' : `<p class="fraco">[Preencher: o config desta aula
-    (<code>${esc(configDaAula(m, id) || 'captura-' + m.id + '.json')}</code>) não está no pacote —
-    sem ele o painel não sabe o que esta aula observa.]</p>`}
-  ${ajuste ? `<p class="linha"><label class="campo-rotulo em-linha" for="captura-motivo">Motivo do ajuste
-    (obrigatório):</label>
-    <input id="captura-motivo" type="text" size="60"
-      placeholder="por que este lançamento está sendo corrigido"></p>
-  <p class="linha"><label class="campo-rotulo em-linha" for="captura-autor">Gerado por (obrigatório):</label>
-    <input id="captura-autor" type="text" size="24" value="${esc(nomeDoAutor())}"
-      placeholder="quem está ajustando"></p>` : ''}
-  <div class="filtros">
-    <span><label class="campo-rotulo em-linha" for="captura-data">Data:</label>
-      <input id="captura-data" type="date"
-        value="${esc(a ? a.data : dataDaCaptura(m, id))}"></span>
-    <span><label class="campo-rotulo em-linha" for="captura-duracao">Duração executada (min):</label>
-      <input id="captura-duracao" type="number" min="0" step="5"
-        value="${esc(a ? a.duracao_min : (m.duracao_min ?? ''))}"></span>
-  </div>
-  <p class="linha"><span class="fraco">A data vem do <strong>índice do ciclo</strong>
-    (a aula declarada nele) e a duração, do <strong>planejamento do ciclo</strong> — ajuste se
-    a aula aconteceu em outro dia ou durou outro tempo.</span></p>
-  <div class="filtros">
-    <span><label class="campo-rotulo em-linha" for="captura-animo">Ânimo (1-5):</label>
-      <input id="captura-animo" type="number" min="1" max="5" value="${esc(cc.animo ?? '')}"></span>
-    <span><label class="campo-rotulo em-linha" for="captura-interesse">Interesse (1-5):</label>
-      <input id="captura-interesse" type="number" min="1" max="5"
-        value="${esc(cc.interesse ?? '')}"></span>
-    <span><label class="campo-rotulo em-linha" for="captura-harmonia">Harmonia (1-5):</label>
-      <input id="captura-harmonia" type="number" min="1" max="5" value="${esc(cc.harmonia ?? '')}"></span>
-  </div>
-  ${blocoPresentes(dados, a)}
-  ${tabelas}
-  ${acordeoes}
-  ${mantidoDoLancamento(a, blocos)}
-  ${blocoDoDepois(a)}
-  <p class="fraco">${[
-    comMarcas ? `Marcas: ✓ aconteceu · ~ parcial · X não aconteceu · ? não vi ·
-      vazio = não observei — as mesmas da folha de captura.` : '',
-    comRegua ? `Critério: um nível da RÉGUA desta turma — vazio = não medido nesta aula.` : '',
-    comMarcas || comRegua ? `A marca é âncora de memória; a régua é a medida do resultado ao
-      final (§ «o resultado medido»), e é ela que o relatório de coleta usa.` : '',
-  ].filter(Boolean).join(' ')}</p>`;
+  return `${bloco('aula', 'A aula', corpoDaAula)}
+  ${fichas}
+  ${blocoDoDepois(a)}`;
 }
+
+/**
+ * DEPOIS DA AULA — o que é da AULA, e só isso (03/12/2026).
+ *
+ * «O parcial é depois da aluna, depois da aula. Então plano seguiu: sim, parcial e não.» A
+ * pergunta de três estados continua aqui, e é ela que governa o texto do que mudou: com «sim» a
+ * caixa desaparece, e com «parcial» ou «não» ela abre — obrigatória, porque um plano que não foi
+ * seguido sem dizer o que mudou apaga o elo entre o plano e o que se aplicou.
+ *
+ * A SURPRESA SAIU DAQUI. Ela é da aluna, e vive no bloco «O que ela mostrou» — um só
+ * «surpreendeu», e é o da ficha.
+ */
+function blocoDoDepois(a) {
+  const r = (a && a.relatorio) || {};
+  const cc = (a && a.condicoes_contorno) || {};
+  const seguido = ['sim', 'parcial', 'nao'].includes(cc.plano_seguido) ? cc.plano_seguido : 'sim';
+  const mudou = seguido === 'sim' ? '' : String(cc.mudou || r.ajustes || '').trim();
+  const corpo = `<p class="campo-rotulo">O plano foi seguido?</p>
+    <label class="presenca"><input type="radio" name="captura-plano" value="sim"${
+      seguido === 'sim' ? ' checked' : ''}> sim</label>
+    <label class="presenca"><input type="radio" name="captura-plano" value="parcial"${
+      seguido === 'parcial' ? ' checked' : ''}> em parte</label>
+    <label class="presenca"><input type="radio" name="captura-plano" value="nao"${
+      seguido === 'nao' ? ' checked' : ''}> não</label>
+    <div class="campos-do-ato" id="linha-mudou"${seguido === 'sim' ? ' hidden' : ''}>
+      <div class="campo estende">
+        <label class="campo-rotulo" for="captura-mudou">O que mudou em relação ao plano</label>
+        <textarea id="captura-mudou" rows="3">${esc(mudou)}</textarea>
+      </div>
+    </div>
+    <div class="campos-do-ato">
+      <div class="campo estende">
+        <label class="campo-rotulo" for="captura-texto">O que aconteceu de novo</label>
+        <textarea id="captura-texto" rows="3">${esc(r.texto || '')}</textarea>
+      </div>
+    </div>
+`;
+  return `<section class="caixa" id="bloco-depois">
+      <h2 id="sec-depois">Depois da aula<button type="button" class="secao-dobra"
+        aria-expanded="true" aria-controls="corpo-depois" aria-label="Recolher Depois da aula"
+        title="Recolher Depois da aula"
+        ><span class="secao-dobra-sinal" aria-hidden="true">&#9662;</span></button></h2>
+      <div class="secao-corpo" id="corpo-depois" data-recolhido="nao">${corpo}</div>
+    </section>`;
+}
+
 
 // O painel existe SÓ no modo captura (o filtro numa aula sem dado). Fora disso ele sai
 // de cena: o formulário de lançamento não fica ao lado dos resultados da leitura.
@@ -2384,28 +2468,129 @@ function renderCaptura(opcoes) {
   // A captura vem da AULA; o PO e o plano continuam do CICLO. Sem config da aula no pacote
   // (ciclo antigo, sem `aulas[]`), cai no `captura-XX.json`, que é o formato de antes.
   const pecas = cache[f.meta.id] || {};
-  alvo.innerHTML = camposCaptura(f.meta, f.dados, sel.aula.value,
-    (pecas.capturas || {})[sel.aula.value] ?? pecas.captura, pecas.po, pecas.plano);
-  // «O PLANO FOI SEGUIDO?» governa o texto do que mudou: com «sim» a linha desaparece, e com
-  // «em parte» ou «não» aparece. O que já estava escrito NÃO se apaga ao voltar para «sim» — quem
-  // decide o que é gravado é `coletarCaptura` (com «sim», `mudou` sai vazio). Delegado no painel:
-  // o painel é reconstruído a cada render, e um listener por campo perder-se-ia na reconstrução.
+  const aulaDaVez = sel.aula.value;
+  alvo.innerHTML = camposCaptura(f.meta, f.dados, aulaDaVez,
+    (pecas.capturas || {})[aulaDaVez] ?? pecas.captura, pecas.po, pecas.plano,
+    (pecas.planosDaAula || {})[aulaDaVez] || null);
+  /* A PRESENÇA E AS DUAS CONDIÇÕES — delegados no painel, porque o painel é reconstruído a cada
+   * render e um ouvinte por campo perder-se-ia na reconstrução.
+   *
+   * As duas condições são a mesma regra em dois sítios: a pergunta de três estados do PLANO (da
+   * aula) e a da SURPRESA (da aluna, uma por ficha). Cada uma abre a sua caixa de texto, e o que
+   * já estava escrito não se apaga ao voltar atrás — quem decide o que se grava é
+   * `coletarCaptura`. */
   alvo.onchange = (ev) => {
     const t = ev.target;
-    if (t && (t.id || '').startsWith('pres-')) { presencaMudou(alvo, f0); return; }
-    if (!t || t.name !== 'captura-plano') return;
-    const linha = el('linha-mudou');
-    if (linha) linha.hidden = t.value === 'sim';
+    if (!t) return;
+    const id = t.id || '';
+    if (id.startsWith('pres-')) { presencaMudou(alvo, f0); return; }
+    if (t.name === 'captura-plano') {
+      const linha = el('linha-mudou');
+      if (linha) linha.hidden = t.value === 'sim';
+      return;
+    }
+    if (id.startsWith('ela-surpreendeu-') && !id.endsWith('-texto')) {
+      const linha = el('linha-surpreendeu-' + id.slice('ela-surpreendeu-'.length));
+      if (linha) linha.hidden = t.value !== 'sim';
+    }
   };
-  // OS BOTÕES DE TODOS/NENHUM vivem dentro do painel, e o painel é reconstruído: delegado.
+  // OS GESTOS DO PAINEL: os presentes de todos/nenhum, a seta redonda de cada bloco e o nicho.
   alvo.onclick = (ev) => {
-    const b = ev.target && ev.target.closest ? ev.target.closest('[data-presenca]') : null;
-    if (!b) return;
-    const todos = b.dataset.presenca === 'todos';
-    alvo.querySelectorAll('input[id^="pres-"]').forEach((x) => { x.checked = todos; });
-    presencaMudou(alvo, f0);
+    const alvoDoClique = ev.target && ev.target.closest ? ev.target : null;
+    if (!alvoDoClique) return;
+    const presenca = alvoDoClique.closest('[data-presenca]');
+    if (presenca) {
+      const todos = presenca.dataset.presenca === 'todos';
+      alvo.querySelectorAll('input[id^="pres-"]').forEach((x) => { x.checked = todos; });
+      presencaMudou(alvo, f0);
+      return;
+    }
+    const seta = alvoDoClique.closest('.secao-dobra');
+    if (seta) {
+      const aberto = seta.getAttribute('aria-expanded') === 'true';
+      const corpo = document.getElementById(seta.getAttribute('aria-controls'));
+      if (corpo) corpo.setAttribute('data-recolhido', aberto ? 'sim' : 'nao');
+      seta.setAttribute('aria-expanded', aberto ? 'false' : 'true');
+      const sinal = seta.querySelector('.secao-dobra-sinal');
+      if (sinal) sinal.textContent = aberto ? '\u25B8' : '\u25BE';
+      const nome = (seta.parentNode.textContent || '').trim();
+      seta.setAttribute('aria-label', (aberto ? 'Abrir ' : 'Recolher ') + nome);
+      return;
+    }
+    const item = alvoDoClique.closest('.trio-item');
+    if (item) {
+      const dono = item.parentNode;
+      const qual = item.getAttribute('data-balao');
+      const jaAberto = item.getAttribute('aria-expanded') === 'true';
+      alvo.querySelectorAll('.trio-item[aria-expanded="true"]').forEach((x) => {
+        x.setAttribute('aria-expanded', 'false');
+        const p = x.parentNode.parentNode.querySelector(
+          '.trio-painel[data-painel="' + x.getAttribute('data-balao') + '"]');
+        if (p) p.hidden = true;
+      });
+      if (jaAberto) return;
+      item.setAttribute('aria-expanded', 'true');
+      const painel = dono.parentNode.querySelector('.trio-painel[data-painel="' + qual + '"]');
+      if (painel) { painel.hidden = false; painel.scrollIntoView({ block: 'nearest' }); }
+      return;
+    }
+    if (!alvoDoClique.closest('.trio-painel')) {
+      // Um toque fora fecha o nicho aberto — o gesto da Produção.
+      alvo.querySelectorAll('.trio-item[aria-expanded="true"]').forEach((x) => {
+        x.setAttribute('aria-expanded', 'false');
+        const p = x.parentNode.parentNode.querySelector(
+          '.trio-painel[data-painel="' + x.getAttribute('data-balao') + '"]');
+        if (p) p.hidden = true;
+      });
+    }
   };
-  ligarRolagem(alvo);
+  folhearFichas(alvo);
+}
+
+/* ------------------------------------------------------------------ AS FICHAS FOLHEIAM-SE
+ *
+ * A peça é a `.paginas` da casa e o acordo é o do `motor/nucleo/paginacao.js` — `[data-paginar]`,
+ * `data-por-pagina`, a lista em `[data-linhas]` e o rodapé que nasce `hidden`. Uma aluna por
+ * página: é ela que manda no lançamento, e com trinta na turma a página não vira trinta fichas
+ * seguidas.
+ *
+ * O QUE É DIFERENTE DO NÚCLEO, E PORQUÊ. Lá o `data-pagina` vive no atributo e o `paginar()`
+ * global o lê; aqui há UM painel só, e o estado pode viver em memória — mas fica no atributo pela
+ * mesma razão de lá: re-renderizar o painel (a presença muda, a aula troca) não pode fazer a
+ * pessoa perder a ficha em que estava.
+ */
+function folhearFichas(raiz) {
+  const painel = raiz.querySelector('[data-paginar]');
+  if (!painel) return;
+  const lista = painel.querySelector('[data-linhas]');
+  const rodape = painel.querySelector('.paginas');
+  if (!lista || !rodape) return;
+  const porPagina = Math.max(1, parseInt(painel.getAttribute('data-por-pagina') || '1', 10));
+  const fichas = Array.prototype.slice.call(lista.children);
+  const paginas = Math.max(1, Math.ceil(fichas.length / porPagina));
+  const atual = Math.min(Math.max(1, parseInt(painel.getAttribute('data-pagina') || '1', 10)), paginas);
+  painel.setAttribute('data-pagina', String(atual));
+  fichas.forEach((f, i) => { f.hidden = (Math.floor(i / porPagina) + 1) !== atual; });
+  const info = rodape.querySelector('.paginas-info');
+  if (info) info.textContent = atual + ' / ' + paginas;
+  const primeiro = atual <= 1;
+  const ultimo = atual >= paginas;
+  ['paginas-primeira', 'paginas-ant'].forEach((c) => {
+    const b = rodape.querySelector('.' + c); if (b) b.disabled = primeiro;
+  });
+  ['paginas-prox', 'paginas-ultima'].forEach((c) => {
+    const b = rodape.querySelector('.' + c); if (b) b.disabled = ultimo;
+  });
+  rodape.hidden = paginas <= 1;
+  rodape.onclick = (ev) => {
+    const b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!b) return;
+    if (b.classList.contains('paginas-primeira')) painel.setAttribute('data-pagina', '1');
+    else if (b.classList.contains('paginas-ant')) painel.setAttribute('data-pagina', String(atual - 1));
+    else if (b.classList.contains('paginas-prox')) painel.setAttribute('data-pagina', String(atual + 1));
+    else if (b.classList.contains('paginas-ultima')) painel.setAttribute('data-pagina', String(paginas));
+    folhearFichas(raiz);
+  };
 }
 
 /**
@@ -2467,59 +2652,26 @@ function presencaMudou(raiz, f0) {
   if (depois) reporValores(depois, antes);
 }
 
-/**
- * AS SETAS DA MATRIZ — só aparecem quando há para onde ir.
- *
- * `scrollWidth > clientWidth` é a única medida honesta de «não cabe»: não se pergunta a largura
- * do ecrã, pergunta-se à caixa. Com as colunas a crescerem de forma dinâmica, a mesma tela pode
- * ter e não ter sobra em duas aulas diferentes do mesmo ciclo.
- */
-function ligarRolagem(raiz) {
-  raiz.querySelectorAll('.rolagem').forEach((bloco) => {
-    const caixa = bloco.querySelector('.rolagem-caixa');
-    if (!caixa) return;
-    const esq = bloco.querySelector('[data-seta="esq"]');
-    const dir = bloco.querySelector('[data-seta="dir"]');
-    const arrumar = () => {
-      const sobra = caixa.scrollWidth - caixa.clientWidth;
-      bloco.dataset.rolagem = sobra > 2 ? 'sim' : 'nao';
-      if (esq) esq.disabled = caixa.scrollLeft <= 2;
-      if (dir) dir.disabled = caixa.scrollLeft >= sobra - 2;
-    };
-    const andar = (sinal) => caixa.scrollBy({
-      left: sinal * Math.max(160, Math.round(caixa.clientWidth * 0.8)), behavior: 'smooth',
-    });
-    if (esq) esq.onclick = () => andar(-1);
-    if (dir) dir.onclick = () => andar(1);
-    caixa.onscroll = arrumar;
-    arrumar();
-    // A LARGURA MUDA SEM GESTO (girar o telemóvel, encolher a janela): sem o observador, as setas
-    // ficavam a dizer a verdade de um ecrã que já não é este.
-    if (typeof ResizeObserver === 'function') {
-      const ro = new ResizeObserver(arrumar);
-      ro.observe(caixa);
-      bloco._ro = ro;
-    }
-  });
-}
-
 // Depois de gerar, os campos são limpos: o que ficou salvo está no arquivo, não no
 // formulário — lançar de novo (ou gerar o .md de novo) é um ato deliberado. A limpeza é
 // GENÉRICA (o que a captura declarou, não uma lista fixa de colunas): anda pelos campos do painel
 // e zera; quem manda no que existe ali é o config da vez (o da aula, se houver).
 function limparCamposCaptura() {
-  ['captura-data', 'captura-duracao', 'captura-plano', 'captura-animo', 'captura-interesse',
-   'captura-harmonia', 'captura-mudou', 'captura-texto']
-    .forEach((id) => { const x = el(id); if (x) x.value = ''; });
-  const linhaMudou = el('linha-mudou');
-  if (linhaMudou) linhaMudou.hidden = true;
+  /* A LIMPEZA É GENÉRICA, e agora ainda mais: não há uma lista de `id` a manter. Tudo o que a
+   * captura desenha vive dentro de `#captura-campos` (`camposCaptura`), e o que se zera é o que
+   * lá está — menos a DATA, que volta ao valor que o índice do ciclo declara, porque limpar para
+   * um campo vazio a tornaria obrigatória outra vez num campo que já tem resposta. */
   const alvo = el('captura-campos');
-  if (alvo) {
-    alvo.querySelectorAll('select').forEach((x) => { x.value = ''; });
-    alvo.querySelectorAll('input[type="number"]').forEach((x) => { x.value = ''; });
-    alvo.querySelectorAll('input[type="checkbox"], input[type="radio"]')
-      .forEach((x) => { x.checked = false; });
-  }
+  if (!alvo) return;
+  const data = el('captura-data');
+  if (data) data.value = data.getAttribute('data-original') || data.value;
+  alvo.querySelectorAll('select').forEach((x) => { x.value = ''; });
+  alvo.querySelectorAll('input[type="number"]').forEach((x) => { x.value = ''; });
+  alvo.querySelectorAll('textarea').forEach((x) => { x.value = ''; });
+  alvo.querySelectorAll('input[type="checkbox"], input[type="radio"]')
+    .forEach((x) => { x.checked = false; });
+  alvo.querySelectorAll('[id^="linha-surpreendeu-"], #linha-mudou')
+    .forEach((x) => { x.hidden = true; });
 }
 
 // Lê o painel e monta a aula na ORDEM do schema — para o diff ficar no que mudou, e
@@ -2546,11 +2698,19 @@ function coletarCaptura(dados) {
   // A PERGUNTA FUNDIDA (06/11/2026): um rádio de três estados em vez de dois campos que diziam a
   // mesma coisa. O valor guardado continua a ser o do contrato — `plano_seguido` ∈
   // {sim, parcial, nao} —, e o texto vai para `mudou`, que é onde o PAR da §4.1 o exige.
+  /* AS TRÊS NOTAS SAÍRAM DA AULA E FORAM PARA A ALUNA (03/12/2026).
+   *
+   * «Exceto os aspectos do ânimo, do interesse e da harmonia e do surpreendeu. E aí isso é por
+   * aluno.» As três chaves continuam no `condicoes_contorno` — em `null` —, e não são apagadas:
+   * um ciclo lançado antes desta data tem lá o número da turma, e o registo não se reescreve. O
+   * que nasce agora é `aula.por_aluna`, uma entrada por aluna presente.
+   *
+   * `plano_seguido` e `mudou` ficam na AULA, porque o plano é da aula. */
   const cc = {
     plano_seguido: marcada('captura-plano'),
-    animo: Number(v('captura-animo')),
-    interesse: Number(v('captura-interesse')),
-    harmonia: Number(v('captura-harmonia')),
+    animo: null,
+    interesse: null,
+    harmonia: null,
     mudou: v('captura-mudou').trim(),
   };
   // O estado da captura sobe para aqui: o relatório lê a aula já gravada (a prosa de um ciclo
@@ -2565,7 +2725,9 @@ function coletarCaptura(dados) {
   const aulaAnterior = (f0.dados && f0.dados.aulas && f0.dados.aulas[id]) || null;
   const relAnterior = (aulaAnterior && aulaAnterior.relatorio) || {};
 
-  const marcaDaSurpresa = marcada('captura-surpreendeu');
+  /* A SURPRESA É DA ALUNA (03/12/2026) e vive em `por_aluna`, não aqui. Um ciclo antigo que a
+   * tenha em prosa continua a lê-la: o valor não se apaga, e o campo fica com o que estava — é
+   * registo, e a regra do repositório é que o passado se acrescenta. */
   const surpresaAnterior = String(relAnterior.surpresas || '').trim();
   // `relatorio.ajustes` passa a ser o MESMO texto de `condicoes_contorno.mudou` (06/11/2026, a
   // pergunta fundida). Duas cópias de uma string num JSON é um cheiro, e é assumido: os dois
@@ -2574,8 +2736,7 @@ function coletarCaptura(dados) {
   // sítio e mais nenhum, e é por isso que não divergem.
   const relatorio = {
     texto: v('captura-texto').trim(),
-    surpresas: marcaDaSurpresa
-      || (surpresaAnterior === 'sim' || surpresaAnterior === 'nao' ? '' : surpresaAnterior),
+    surpresas: (surpresaAnterior === 'sim' || surpresaAnterior === 'nao' ? '' : surpresaAnterior),
     ajustes: cc.plano_seguido === 'sim' ? '' : cc.mudou,
   };
   // A regra do PAR: `plano_seguido` e `mudou` andam juntos. Plano seguido → `mudou` vazio
@@ -2587,12 +2748,7 @@ function coletarCaptura(dados) {
   if (!data) faltando.push('a data');
   if (dur === '' || Number.isNaN(Number(dur))) faltando.push('a duração executada');
   if (!cc.plano_seguido) faltando.push('o plano seguido');
-  const cinco = (n, nome) => { if (!(n >= 1 && n <= 5)) faltando.push(nome); };
-  cinco(cc.animo, 'o ânimo (1-5)');
-  cinco(cc.interesse, 'o interesse (1-5)');
-  cinco(cc.harmonia, 'a harmonia (1-5)');
   if (!relatorio.texto) faltando.push('o que aconteceu de novo');
-  if (!relatorio.surpresas) faltando.push('a marca do «surpreendeu?»');
   // O motivo só existe no ajuste — e lá é obrigatório: sem ele, o ajuste muda o
   // registro sem dizer por quê, e a correção deixa de ser auditável.
   if (estadoAjuste()) {
@@ -2607,6 +2763,30 @@ function coletarCaptura(dados) {
   apelidosDoCiclo(dados).forEach(([k]) => {
     const p = el('pres-' + k);
     if (p && p.checked) presentes.push(k); else ausentes.push(k);
+  });
+  /* O QUE CADA ALUNA MOSTROU — o ânimo, o interesse, a harmonia e a surpresa dela (03/12/2026).
+   * Vai por aluno presente, e o que não foi respondido vai `null`: em branco é «não respondi», e
+   * responder pelo professor é pôr palavra na boca dele. A surpresa que não é «sim» não guarda
+   * texto — a caixa do texto só existe quando ela abre. */
+  const numeroOuNulo = (id) => {
+    const x = el(id);
+    const bruto = x ? String(x.value ?? '') : '';
+    if (bruto === '') return null;
+    const n = Number(bruto);
+    return Number.isFinite(n) ? n : null;
+  };
+  const porAluna = {};
+  presentes.forEach((k) => {
+    const s = el(`ela-surpreendeu-${k}`);
+    const marca = s ? String(s.value || '') : '';
+    const surpreendeu = (marca === 'sim' || marca === 'nao') ? marca : '';
+    porAluna[k] = {
+      animo: numeroOuNulo(`ela-animo-${k}`),
+      interesse: numeroOuNulo(`ela-interesse-${k}`),
+      harmonia: numeroOuNulo(`ela-harmonia-${k}`),
+      surpreendeu,
+      surpreendeu_texto: surpreendeu === 'sim' ? v(`ela-surpreendeu-texto-${k}`).trim() : '',
+    };
   });
   // AS MARCAS POR CHAVE DECLARADA (o config da vez — o da aula, ou o `captura-XX.json` de antes):
   // bloco por bloco, pela chave do bloco e a
@@ -2661,9 +2841,11 @@ function coletarCaptura(dados) {
       // A CHAVE É GRAVADA UMA VEZ, AQUI, e nunca recalculada: é ela que o índice de lançamentos usa
       // para reconhecer o MESMO aspecto em aulas diferentes («em quantas aulas ela demorou a
       // estabilizar o adágio?»). O texto vai ao lado, porque é o que o professor leu.
-      const itens = eixosDoPo(pecas.po).corpo.itens;
       const porPessoa = {};
       presentes.forEach((k) => {
+        /* O RECORTE É DESTA ALUNA (03/12/2026) — cada uma tem os seus aspectos, e a lista é a
+         * mesma que desenhou os campos dela (`itensDoCorpoDaAluna`). */
+        const itens = itensDoCorpoDaAluna(k, dados, pecas.po);
         const marcas = itens.map((x, j) => ({
           chave: Vistas.helpers.chaveDoItem(x.item),
           item: x.item,
@@ -2687,6 +2869,7 @@ function coletarCaptura(dados) {
     aula: {
       data, presentes, ausentes, duracao_min: Number(dur),
       condicoes_contorno: cc,
+      por_aluna: porAluna,
       /* O QUE JÁ ESTAVA LANÇADO VAI OUTRA VEZ (03/12/2026) — ver `fundirComOJaLancado`. O bloco
        * da aula é reescrito por inteiro no `-dados.json`, de modo que o que não fosse reenviado
        * aqui desaparecia do registo no primeiro «Guardar» depois de a folha mudar. */
@@ -3114,7 +3297,8 @@ async function render() {
       if (aluna) blocos.push(cabecalho + blocoAluna(m, dados, aluna, aula, captura));
       else aulas.forEach((k) => blocos.push(cabecalho + blocoAula(m, dados, k, captura)));
     }
-    const { visiveis, total, quantos } = paginar(blocos);
+    quantosBlocos.total = blocos.length;
+    const { visiveis, total } = paginar(blocos);
     /* «JÁ FOI LANÇADA, E O SITE AINDA NÃO A PUBLICOU» (06/11/2026). A lista das aulas dadas abre
      * esta página numa aula que já tem lançamento; se a geração ainda não correu, o pacote não
      * tem os dados dela, e a área de resultados ficaria com o vazio genérico — que se lê como «não
@@ -3130,7 +3314,7 @@ async function render() {
           'O registro está gravado; quem abre os entregáveis é a geração, quando terminar.</p>'
         : '<p class="vazio">Nenhum dado para estes filtros.</p>';
     barraDeLeitura(true);
-    el('paginacao').innerHTML = barra(total, quantos);
+    barra(total);
   } catch (e) {
     out.innerHTML = `<p class="erro">${esc(e.message)}</p>`;
     barraDeLeitura(false);          // não há resultado nenhum: a barra não tem o que folhear
@@ -3306,9 +3490,13 @@ async function trocarCiclo(modo) {
     ['aula', 'aluna'].forEach((k) => sel[k].addEventListener('change', aoFiltrar));
     // ...e a paginação NÃO volta: é ela que permite folhear
     el('paginacao').addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-ir]');
-      if (!b) return;
-      pagina = Number(b.dataset.ir);
+      const b = e.target.closest('button');
+      if (!b || !el('paginacao').contains(b)) return;
+      const total = Math.max(1, Math.ceil(quantosBlocos() / POR_PAGINA));
+      if (b.classList.contains('paginas-primeira')) pagina = 1;
+      else if (b.classList.contains('paginas-ant')) pagina = Math.max(1, pagina - 1);
+      else if (b.classList.contains('paginas-prox')) pagina = Math.min(total, pagina + 1);
+      else if (b.classList.contains('paginas-ultima')) pagina = total;
       render();
     });
     // A BARRA COMPACTA DO CELULAR (21/10/2026). O «⋯» mostra o que a versão compacta
@@ -3446,8 +3634,6 @@ async function trocarCiclo(modo) {
       }
     } catch (e) { /* sem armazenamento: o campo só não é lembrado */ }
     atualizarBotaoMd();        // o botão nasce desabilitado: "Gerado por" é obrigatório
-    // mudar quantos blocos por página também volta à primeira
-    porPaginaSel.addEventListener('change', aoFiltrar);
     /* DE ONDE A PÁGINA ABRE — e agora há dois caminhos (06/11/2026).
      *
      * SEM PARÂMETRO, começa onde o trabalho está: no ciclo vigente (o período declarado contém

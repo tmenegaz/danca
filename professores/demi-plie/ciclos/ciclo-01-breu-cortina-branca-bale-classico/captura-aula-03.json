@@ -38,7 +38,8 @@
         {
           "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
           "chave": "plie_perna_ed_1_ed",
-          "tipo": "rubrica"
+          "tipo": "rubrica",
+          "leitura": "Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora"
         }
       ],
       "linhas": [

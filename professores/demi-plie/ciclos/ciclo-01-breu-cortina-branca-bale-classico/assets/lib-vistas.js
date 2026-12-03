@@ -127,6 +127,21 @@ function linhasDoObservado(a) {
 
 // A MARCA DO «SURPREENDEU» (06/11/2026): `sim`/`nao`. A prosa de um lançamento anterior passa
 // INTACTA, verbatim — ela é registro, e o que se traduz é a marca nova, não o que já estava dito.
+/* AS QUATRO RESPOSTAS DA ALUNA (03/12/2026) — `aula.por_aluna`.
+ *
+ * O ânimo, o interesse, a harmonia e a surpresa deixaram de ser da turma: «isso é por aluno». O
+ * leitor que os imprimia lia `condicoes_contorno`, e num ciclo novo encontra lá `null`. Esta
+ * função é a ponte: devolve a lista de `{nome, animo, interesse, harmonia, surpreendeu,
+ * surpreendeu_texto}` de quem esteve — vazia quando o ciclo é anterior à mudança. */
+function respostasPorAluna(aula, dados) {
+  const pa = (aula && aula.por_aluna) || {};
+  const apelidos = (dados && dados.apelidos) || {};
+  const presentes = Array.isArray(aula && aula.presentes) ? aula.presentes : [];
+  return presentes.filter((k) => pa[k]).map((k) => Object.assign({ nome: apelidos[k] || k }, pa[k]));
+}
+
+const escalaDeCinco = (n) => (Number(n) >= 1 && Number(n) <= 5 ? Number(n) + '/5' : '');
+
 function textoDaSurpresa(v) {
   const t = String(v == null ? '' : v).trim();
   if (t === 'sim') return 'Sim.';
@@ -267,7 +282,17 @@ function mdEntradaCaderno(m, dados, id, captura) {
       : '- O que mudou em relação ao plano: [Preencher: o plano não foi seguido, e a ' +
         'mudança não foi lançada no ato.]'));
   l.push('', '### O que me surpreendeu', '');
-  l.push(`- ${textoDaSurpresa(a.relatorio.surpresas)}`);
+  const surpresas = respostasPorAluna(a, dados)
+    .filter((r) => r.surpreendeu === 'sim' || String(r.surpreendeu_texto || '').trim());
+  if (surpresas.length) {
+    surpresas.forEach((r) => {
+      l.push(`- **${r.nome}:** ${String(r.surpreendeu_texto || '').trim()
+        || (r.surpreendeu === 'sim' ? '[Preencher: o professor marcou «sim» e não escreveu o quê.]'
+          : 'não surpreendeu')}`);
+    });
+  } else {
+    l.push(`- ${textoDaSurpresa(a.relatorio.surpresas)}`);
+  }
   l.push('', '### Pergunta emergente', '');
   l.push('- [Preencher: a pergunta que ficou sem resposta — o JSON não tem esse campo.]');
   l.push('');

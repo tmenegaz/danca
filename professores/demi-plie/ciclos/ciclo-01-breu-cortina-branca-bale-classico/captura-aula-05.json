@@ -38,37 +38,44 @@
         {
           "rotulo": "Battement jeté · [Perna: 5ª → - ● × 5ª]",
           "chave": "battement_jete_perna_5_5",
-          "tipo": "rubrica"
+          "tipo": "rubrica",
+          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição"
         },
         {
           "rotulo": "Battement jeté · [Perna: 5ª → - ● + 5ª]",
           "chave": "battement_jete_perna_5_5_2",
-          "tipo": "rubrica"
+          "tipo": "rubrica",
+          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição"
         },
         {
           "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ●]",
           "chave": "battement_tendu_perna_ed_1",
-          "tipo": "rubrica"
+          "tipo": "rubrica",
+          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha"
         },
         {
           "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]",
           "chave": "battement_tendu_perna_ed_1_1",
-          "tipo": "rubrica"
+          "tipo": "rubrica",
+          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição"
         },
         {
           "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
           "chave": "plie_perna_ed_1_ed",
-          "tipo": "rubrica"
+          "tipo": "rubrica",
+          "leitura": "Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora"
         },
         {
           "rotulo": "Relevé · [Perna: 5ª ↑ → + ED]",
           "chave": "releve_perna_5_ed",
-          "tipo": "rubrica"
+          "tipo": "rubrica",
+          "leitura": "Perna, quinta posição, sobe, conduz a, à frente, varredura para fora"
         },
         {
           "rotulo": "Relevé · [Perna: ED → ↓ 5ª]",
           "chave": "releve_perna_ed_5",
-          "tipo": "rubrica"
+          "tipo": "rubrica",
+          "leitura": "Perna, varredura para fora, conduz a, cede, quinta posição"
         }
       ],
       "linhas": [
@@ -117,12 +124,14 @@
         {
           "rotulo": "Battement jeté · [Braço: prep → 1ª → 2ª]",
           "chave": "battement_jete_braco_prep_1_2",
-          "tipo": "rubrica"
+          "tipo": "rubrica",
+          "leitura": "Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição"
         },
         {
           "rotulo": "Battement jeté · [Braço: → 1ª → 2ª]",
           "chave": "battement_jete_braco_1_2",
-          "tipo": "rubrica"
+          "tipo": "rubrica",
+          "leitura": "Braço, conduz a, primeira posição, conduz a, segunda posição"
         }
       ],
       "linhas": [
