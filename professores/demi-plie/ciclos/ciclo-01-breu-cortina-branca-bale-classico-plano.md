@@ -42,6 +42,7 @@ Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turm
 | **01** | reconhecer o apoio e alinhar o eixo vertical | Solo · Barra |
 | **02** | transferir o peso entre os pés sem perder o alinhamento | Barra · Centro |
 | **03** | sustentar a transferência com musicalidade e controle do movimento | Solo · Centro · Musicalidade |
+| **04** | dobra e estica | [a decidir] |
 | **05** | Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta | [a decidir] |
 
 ## Marcos parciais por aula
@@ -51,6 +52,7 @@ Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turm
 | **01** | 01 | reconhecer o apoio e alinhar o eixo vertical |
 | **02** | 02 | transferir o peso entre os pés sem perder o alinhamento |
 | **03** | 03 | sustentar a transferência com musicalidade e controle do movimento |
+| **04** | 04 | dobra e estica |
 | **05** | 05 | Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
 
 <!-- CALENDARIO -->
@@ -122,7 +124,7 @@ Plano derivado da metodologia RAD, adaptado ao âmbito da turma; Plano derivado 
 </div>
 </div>
 </div>
-<script type="application/json" id="dados-criar-aula">{"id":"plano-20261203-1228","ciclo":"01","professor":"demi-plie","escola":"breu","turma":"Cortina branca","marcos":["reconhecer o apoio e alinhar o eixo vertical","transferir o peso entre os pés sem perder o alinhamento","sustentar a transferência com musicalidade e controle do movimento",false,"Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta"],"repertorio":["Battement jeté","Battement tendu","Plié","Relevé"],"parametros":{"1":["Battement jeté","Battement tendu","Plié","Relevé"],"2":["Battement jeté","Battement tendu","Plié","Relevé"],"3":["Battement jeté","Battement tendu","Relevé"],"5":["Battement jeté","Battement tendu","Plié","Relevé"]},"blocos":["Solo","Barra","Centro","Musicalidade"],"temRepertorio":true,"musicas":{"Battement jeté":["8|2/4"],"Battement tendu":["8|2/4"],"Plié":["4|2/4"],"Relevé":["8|2/4"]}}</script>
+<script type="application/json" id="dados-criar-aula">{"id":"plano-20261203-1337","ciclo":"01","professor":"demi-plie","escola":"breu","turma":"Cortina branca","marcos":["reconhecer o apoio e alinhar o eixo vertical","transferir o peso entre os pés sem perder o alinhamento","sustentar a transferência com musicalidade e controle do movimento","dobra e estica","Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta"],"repertorio":["Battement jeté","Battement tendu","Plié","Relevé"],"parametros":{"1":["Battement jeté","Battement tendu","Plié","Relevé"],"2":["Battement jeté","Battement tendu","Plié","Relevé"],"3":["Battement jeté","Battement tendu","Relevé"],"4":["Plié"],"5":["Battement jeté","Battement tendu","Plié","Relevé"]},"blocos":["Solo","Barra","Centro","Musicalidade"],"temRepertorio":true,"musicas":{"Battement jeté":["8|2/4"],"Battement tendu":["8|2/4"],"Plié":["4|2/4"],"Relevé":["8|2/4"]}}</script>
 <script>
   var PORTA = "/plano-ensino/";
   function pedir(caminho, init) {
