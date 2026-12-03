@@ -26,6 +26,12 @@
     },
     {
       "chave": "ancora.aula_id",
+      "de": "ancora:demi-plie/01/breu-cortina-branca-bale-classico/aula-04",
+      "para": "aula:demi-plie/01/breu-cortina-branca-bale-classico/04",
+      "tipo": "ancora"
+    },
+    {
+      "chave": "ancora.aula_id",
       "de": "ancora:demi-plie/01/breu-cortina-branca-bale-classico/aula-05",
       "para": "aula:demi-plie/01/breu-cortina-branca-bale-classico/05",
       "tipo": "ancora"
@@ -89,6 +95,12 @@
       "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/03",
       "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
       "tipo": "pertence_a"
+    },
+    {
+      "chave": "aula.ancora_id",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/04",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico/aula-04",
+      "tipo": "ancorada_por"
     },
     {
       "chave": "aula.ciclo_id",
@@ -206,6 +218,18 @@
     },
     {
       "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-04",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-04",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ancora_id",
       "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-05",
       "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
       "tipo": "ancorado_por"
@@ -249,6 +273,18 @@
     {
       "chave": "documento.ciclo_id",
       "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-03",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-04",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-04",
       "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
       "tipo": "pertence_a"
     },
@@ -363,16 +399,16 @@
   ],
   "ciclo": "demi-plie/01/breu-cortina-branca-bale-classico",
   "contagens": {
-    "arestas": 59,
+    "arestas": 65,
     "marcas": 0,
-    "nos": 44,
+    "nos": 47,
     "porTipo": {
-      "ancora": 5,
+      "ancora": 6,
       "aspecto": 5,
       "aula": 8,
       "captura": 4,
       "ciclo": 1,
-      "documento": 14,
+      "documento": 16,
       "escola": 1,
       "marco": 4,
       "professor": 1,
@@ -403,6 +439,11 @@
     {
       "id": "ancora:demi-plie/01/breu-cortina-branca-bale-classico/aula-03",
       "rotulo": "ciclo-01-breu-cortina-branca-bale-classico-aula-03.fipp",
+      "tipo": "ancora"
+    },
+    {
+      "id": "ancora:demi-plie/01/breu-cortina-branca-bale-classico/aula-04",
+      "rotulo": "ciclo-01-breu-cortina-branca-bale-classico-aula-04.fipp",
       "tipo": "ancora"
     },
     {
@@ -536,6 +577,12 @@
       "tipoDocumento": "aula-03"
     },
     {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-04",
+      "rotulo": "aula-04",
+      "tipo": "documento",
+      "tipoDocumento": "aula-04"
+    },
+    {
       "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-05",
       "rotulo": "aula-05",
       "tipo": "documento",
@@ -558,6 +605,12 @@
       "rotulo": "captura-aula-03",
       "tipo": "documento",
       "tipoDocumento": "captura-aula-03"
+    },
+    {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-04",
+      "rotulo": "captura-aula-04",
+      "tipo": "documento",
+      "tipoDocumento": "captura-aula-04"
     },
     {
       "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-05",

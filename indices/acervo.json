@@ -2,13 +2,13 @@
   "ciclos": [
     {
       "ancora": {
-        "hash": "d7916f8daad2ef679b939e34f76f4cd7b5ab698992a072d7b5e98d00bb59f685",
+        "hash": "e45dbb4aa7ae5dbc1dd76759800979113e83bcfe1ff482b8e24fd55141248d4c",
         "id": "ciclo-01-breu-cortina-branca-bale-classico",
         "lida": true,
         "parent_hash": ""
       },
-      "aulas": 4,
-      "documentos": 28,
+      "aulas": 5,
+      "documentos": 31,
       "escola": "breu",
       "estado": "ancorado",
       "id": "ciclo:demi-plie/01/breu",
@@ -81,13 +81,13 @@
       ],
       "contagens": {
         "anamneses": 2,
-        "aulas": 4,
+        "aulas": 5,
         "ciclos": 1,
         "ciclos_com_ancora": 1,
-        "planos": 4,
-        "pos": 4,
+        "planos": 5,
+        "pos": 5,
         "recortes": 1,
-        "registros": 10
+        "registros": 12
       },
       "criada_em": "2026-11-27T10:03:38.469176+00:00",
       "expurgada": false,
@@ -109,10 +109,12 @@
         "plano:plano-20261202-2338",
         "plano:plano-20261203-0944",
         "plano:plano-20261203-1228",
+        "plano:plano-20261203-1337",
         "po:po-20261202-2312",
         "po:po-20261202-2338",
         "po:po-20261203-0944",
-        "po:po-20261203-1228"
+        "po:po-20261203-1228",
+        "po:po-20261203-1338"
       ],
       "slug": "breu"
     },
@@ -210,7 +212,7 @@
   "filtros": {
     "anos": [
       {
-        "contagem": 10,
+        "contagem": 12,
         "rotulo": "2026",
         "valor": "2026"
       }
@@ -413,12 +415,12 @@
         "valor": "anamnese"
       },
       {
-        "contagem": 4,
+        "contagem": 5,
         "rotulo": "Plano de ensino",
         "valor": "plano"
       },
       {
-        "contagem": 4,
+        "contagem": 5,
         "rotulo": "Plano de observação",
         "valor": "po"
       }
@@ -426,9 +428,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "46af3011"
+    "commit": "e358a35"
   },
-  "gerado_em": "2026-12-03T16:14",
+  "gerado_em": "2026-12-03T16:38",
   "nao_indexado": [
     {
       "familia": "conteudo",
