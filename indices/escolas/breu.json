@@ -73,8 +73,8 @@
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.md",
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-03.md"
         ],
-        "hash": "7357cf798712399e3891b3ef801073d4b69f45406dbad94e17a533d668dcb20c",
-        "hash_conteudo": "84e32afc8fb5d67ccfa4ce335cb749c00ca1eea44cbbf433d2d808865ca87ffe",
+        "hash": "1654a269f666f6d326d505da15efdc688f9976b9d021892c02996a291f95823b",
+        "hash_conteudo": "e6581d61bc228a1c9cee597de0ca12617059e4beed1e7beb1d625aebafa596f7",
         "id": "ciclo-01-breu-cortina-branca-bale-classico-aula-03",
         "lida": true,
         "parent_hash": ""
@@ -94,8 +94,8 @@
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-04.md",
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-04.md"
         ],
-        "hash": "296314dcaa5d08ecc39adc9b0282bfaa2349200fe1c78ddd5aef4b4ba02b4bb5",
-        "hash_conteudo": "1778116530746f212762c1f0d5fa631ab426b8c88385afce251deafbcaefbb2f",
+        "hash": "c68f2009db2536a03b3921dcb127ccfefddfd1ca26b1d45aeb8880a4eca653bb",
+        "hash_conteudo": "094a227073dd81272f640b8bbfc172d1d547331bd2efe90dbaaf76ca8f4298fc",
         "id": "ciclo-01-breu-cortina-branca-bale-classico-aula-04",
         "lida": true,
         "parent_hash": ""
@@ -115,8 +115,8 @@
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-05.md",
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-05.md"
         ],
-        "hash": "8acb82af705371bca45e116b740b6882b3ad161ddbe6d12e32d26f5f29b82a0c",
-        "hash_conteudo": "c9f74be30d0cc5199e2ab1d4d58411d79084531ab62b273fedff5d82e36c3605",
+        "hash": "2eead110bd2a74798242fdfdda447bdaa0d82d9884cd18bcd482b73d13571153",
+        "hash_conteudo": "222e5f9eeb6b578c5f3cf54c2109b3b2259c13c0b3a6a12945266ab1ddb776e8",
         "id": "ciclo-01-breu-cortina-branca-bale-classico-aula-05",
         "lida": true,
         "parent_hash": ""
@@ -155,8 +155,8 @@
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf",
           "professores/demi-plie/ciclos/ciclo-01.conf"
         ],
-        "hash": "d1831eaa0e6ae759a4e1dd14bc7b7ac09ae9bda6c033e245228142cc887964b6",
-        "hash_conteudo": "dca506711d8d124e7f462f6b088003a502991498c92c9a918c9c69915c4918f5",
+        "hash": "de01b61ceb044b51453677b4749eaccd49eb21397ad46c41725ab9191fbfafff",
+        "hash_conteudo": "9e7315032c11607e8822b870aaa4511d709b39d24e06cfd76322a32fda8a34a7",
         "id": "ciclo-01-breu-cortina-branca-bale-classico",
         "lida": true,
         "parent_hash": ""
@@ -211,8 +211,8 @@
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.md",
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-03.md"
             ],
-            "hash": "7357cf798712399e3891b3ef801073d4b69f45406dbad94e17a533d668dcb20c",
-            "hash_conteudo": "84e32afc8fb5d67ccfa4ce335cb749c00ca1eea44cbbf433d2d808865ca87ffe",
+            "hash": "1654a269f666f6d326d505da15efdc688f9976b9d021892c02996a291f95823b",
+            "hash_conteudo": "e6581d61bc228a1c9cee597de0ca12617059e4beed1e7beb1d625aebafa596f7",
             "id": "ciclo-01-breu-cortina-branca-bale-classico-aula-03",
             "lida": true,
             "parent_hash": ""
@@ -231,8 +231,8 @@
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-04.md",
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-04.md"
             ],
-            "hash": "296314dcaa5d08ecc39adc9b0282bfaa2349200fe1c78ddd5aef4b4ba02b4bb5",
-            "hash_conteudo": "1778116530746f212762c1f0d5fa631ab426b8c88385afce251deafbcaefbb2f",
+            "hash": "c68f2009db2536a03b3921dcb127ccfefddfd1ca26b1d45aeb8880a4eca653bb",
+            "hash_conteudo": "094a227073dd81272f640b8bbfc172d1d547331bd2efe90dbaaf76ca8f4298fc",
             "id": "ciclo-01-breu-cortina-branca-bale-classico-aula-04",
             "lida": true,
             "parent_hash": ""
@@ -251,8 +251,8 @@
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-05.md",
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-05.md"
             ],
-            "hash": "8acb82af705371bca45e116b740b6882b3ad161ddbe6d12e32d26f5f29b82a0c",
-            "hash_conteudo": "c9f74be30d0cc5199e2ab1d4d58411d79084531ab62b273fedff5d82e36c3605",
+            "hash": "2eead110bd2a74798242fdfdda447bdaa0d82d9884cd18bcd482b73d13571153",
+            "hash_conteudo": "222e5f9eeb6b578c5f3cf54c2109b3b2259c13c0b3a6a12945266ab1ddb776e8",
             "id": "ciclo-01-breu-cortina-branca-bale-classico-aula-05",
             "lida": true,
             "parent_hash": ""
@@ -781,9 +781,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "c685a7f"
+    "commit": "9ea0e61"
   },
-  "gerado_em": "2026-12-03T19:43",
+  "gerado_em": "2026-12-03T20:04",
   "nao_indexado": [
     {
       "familia": "conteudo",
