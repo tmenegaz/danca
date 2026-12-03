@@ -1,7 +1,29 @@
 'use strict';
 
 /* A DECLARAÇÃO DOS EIXOS — uma só, partilhada com o gerador e com o cartão (04/11/2026). */
-const { EIXOS, blocoDaDimensao, eixoDoBloco } = require('./eixos.js');
+const { EIXOS, CATEGORIAS_DO_BLOCO, blocoDaDimensao, eixoDoBloco,
+  blocosQueAsCategoriasDeclaram } = require('./eixos.js');
+/* A ORDEM CANÓNICA DOS BLOCOS DA AULA — a mesma do plano e da folha. Uma ordem própria aqui
+ * arrumaria a lista de dimensões de outra maneira, e os três documentos discordariam. */
+const BLOCOS_DA_AULA = ['Solo', 'Barra', 'Centro', 'Musicalidade', 'Expressão'];
+const ORDEM_DAS_CATEGORIAS = CATEGORIAS_DO_BLOCO.tecnica.concat(CATEGORIAS_DO_BLOCO.expressao);
+/* OS BLOCOS DE CADA OBJETIVO TÊM UMA RESOLUÇÃO SÓ (03/12/2026): a estrutura do plano é a
+ * autoridade; quando ela não declara um objetivo, a sequência da aula que o trabalha responde.
+ * Quem a implementa é `derivar-plano-ciclo.js` — que REQUER este ficheiro, e por isso o pedido é
+ * feito dentro da função e não no topo: um `require` cruzado no arranque deixaria um dos dois com
+ * as exportações a meio (`respostaDo`, `emLista` e mais cinco chegavam a `undefined`).
+ */
+let blocosDeCadaObjetivoMemo = null;
+function blocosDeCadaObjetivoDoPlano(plano) {
+  if (!blocosDeCadaObjetivoMemo) {
+    blocosDeCadaObjetivoMemo = require('./derivar-plano-ciclo.js').blocosDeCadaObjetivo;
+  }
+  return blocosDeCadaObjetivoMemo(plano);
+}
+/* O QUE OS EXERCÍCIOS DECLARAM NO ESTILO (03/12/2026) — as categorias do corpo de cada verbete,
+ * na vista da escola. É de aqui que sai a dimensão «Expressão» quando o professor decompõe um
+ * exercício em braços ou cabeça, sem ter de marcar um bloco no plano. */
+const { categoriasDosExercicios } = require('./notacao.js');
 /* O CONJUNTO DE PERGUNTAS VEM DO MOTOR (15/11/2026) — é ele que define o que se pergunta e o que
  * é obrigatório. Ler o conteúdo por conta própria dava mais um obrigatório do que os do mapa. */
 const motor = require('./elicitar.js');
@@ -606,14 +628,18 @@ function objetivosPorBlocoDoPlano(plano) {
     const prefixo = i > 0 ? t.slice(0, i).trim() : '';
     return (/^\d{1,3}$/.test(prefixo) ? t.slice(i + 1) : t).trim();
   }).filter(Boolean);
-  const estrutura = respostaDo(plano, 'estrutura-de-cada-aula');
-  for (const linha of (Array.isArray(estrutura) ? estrutura : [])) {
-    if (!linha || typeof linha !== 'object' || Array.isArray(linha)) continue;
-    const n = Number(linha.marco);
-    if (!Number.isFinite(n) || n < 1) continue;
+  /* A LEITURA PASSA PELA RESOLUÇÃO ÚNICA (03/12/2026). Aqui lia-se a `estrutura-de-cada-aula` em
+   * bruto, e por isso os objetivos cujos blocos ficaram declarados na SEQUÊNCIA da aula — os que o
+   * diálogo do calendário criou antes de ele passar a escrever a estrutura — não apareciam em
+   * bloco nenhum desta tabela. Medido no ciclo da `breu`: os objetivos 4 e 5 (aulas 4 e 5, criadas
+   * pelo calendário) não entravam em «Itens de cada dimensão» do PO, e o PO é o documento que diz
+   * o que se observa. A resolução única é `blocosDeCadaObjetivo`, e é a mesma que o plano e a aula
+   * já usavam. */
+  const porObjetivo = blocosDeCadaObjetivoDoPlano(plano);
+  for (const [n, blocos] of porObjetivo) {
     const texto = textos[n - 1];
     if (!texto) continue;
-    for (const b of (Array.isArray(linha.marcados) ? linha.marcados : [])) {
+    for (const b of (Array.isArray(blocos) ? blocos : [])) {
       const bloco = String(b).trim();
       if (!bloco) continue;
       if (!porBloco.has(bloco)) porBloco.set(bloco, []);
@@ -621,6 +647,40 @@ function objetivosPorBlocoDoPlano(plano) {
     }
   }
   return porBloco;
+}
+
+/**
+ * AS CATEGORIAS DO CORPO QUE O CICLO DECLARA — a união, sobre o repertório do plano, do que cada
+ * verbete decompõe (03/12/2026).
+ *
+ * Palavras dela: «os elementos da técnica aqui que eu vou trabalhar? […] é pé, peso e perna. Daí tem
+ * que se referir aos elementos no corpo, né? Que estão marcados também, que foi o professor que
+ * escolheu.» E, para a poiese: «faltou o da expressão. Porque agora eu tenho lá braços que eu
+ * coloquei dentro do GT […] se tiver, por exemplo, cabeça também, aí tem que entrar.»
+ *
+ * A FONTE É O ESTILO, NÃO UMA LISTA AQUI. `categoriasDosExercicios` lê as células dos verbetes na
+ * vista da escola — é o professor que as declarou ao decompor os exercícios, e é isso que entra. Um
+ * ciclo cujos exercícios não tenham braço nenhum não vê «Braço» em lado nenhum; um que os tenha vê.
+ *
+ * A ORDEM É A DO ALFABETO (Pé · Peso · Perna · Braço · Cabeça) e não a de descoberta: o mesmo
+ * conjunto tem de aparecer pela mesma ordem em todos os documentos.
+ */
+function categoriasDoCorpoDoCiclo(plano, escola) {
+  const declaradas = new Set();
+  if (plano) {
+    const porExercicio = categoriasDosExercicios(escola);
+    const normal = (t) => String(t == null ? '' : t).normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    for (const nome of emLista(respostaDo(plano, 'repertorio'))) {
+      const exato = porExercicio.get(nome);
+      if (exato) { for (const c of exato) declaradas.add(c); continue; }
+      for (const [chave, lista] of porExercicio) {
+        if (normal(chave) !== normal(nome)) continue;
+        for (const c of lista) declaradas.add(c);
+      }
+    }
+  }
+  return ORDEM_DAS_CATEGORIAS.filter((c) => declaradas.has(c));
 }
 
 /**
@@ -792,6 +852,10 @@ function derivarPO(envelope, plano, opcoes) {
    * sujeito e as RESTRIÇÕES declaradas — que é o que o professor consolidou da anamnese, e é o
    * mesmo par que a §5 da aula publica. Sem sujeito escolhido, o eixo DIZ que falta. */
   const baseDoPO = linhaDeBaseDoActo(opcoes) || { nome: '', em: null, turma: '', alunas: [], recorte: [] };
+  /* O QUE OS EXERCÍCIOS DECLARAM NO CORPO (03/12/2026) — ver `categoriasDoCorpoDoCiclo`. Lido uma
+   * vez: serve às dimensões (para a expressão entrar), aos itens (para ela ter o que observar) e à
+   * coluna «No corpo» de todas as linhas. */
+  const categoriasDoCiclo = categoriasDoCorpoDoCiclo(plano, contexto.escola);
   const dimensoesDoPo = emLista(respostaDo(envelope, 'dimensoes-de-observacao'));
   const porEixo = new Map();
   for (const d of dimensoesDoPo) {
@@ -807,21 +871,71 @@ function derivarPO(envelope, plano, opcoes) {
     const bloco = blocoDaDimensao(d);
     if (bloco && declaradas.indexOf(bloco) === -1) declaradas.push(bloco);
   }
+  /* A EXPRESSÃO ENTRA PELO EXERCÍCIO (03/12/2026).
+   *
+   * Palavras dela: «faltou o da expressão. Porque agora eu tenho lá braços que eu coloquei dentro
+   * do GT». A lista de dimensões vinha só dos blocos que o plano marca — e não há bloco «Expressão»
+   * com volume próprio na aula dela: os braços estão DENTRO do exercício, no Estilo. A regra que
+   * ela ditou é a implicação: se o exercício declara braço (ou cabeça), a expressão trabalha-se
+   * ali, e por isso observa-se.
+   *
+   * A ORDEM É A CANÓNICA, e por isso a lista é reordenada depois de a expressão entrar: a mesma
+   * lista de blocos, na ordem em que a aula os tem. */
+  for (const bloco of blocosQueAsCategoriasDeclaram(categoriasDoCiclo)) {
+    if (declaradas.indexOf(bloco) === -1) declaradas.push(bloco);
+  }
+  declaradas.sort((a, b) => {
+    const ia = BLOCOS_DA_AULA.indexOf(blocoDaDimensao(a));
+    const ib = BLOCOS_DA_AULA.indexOf(blocoDaDimensao(b));
+    return (ia === -1 ? BLOCOS_DA_AULA.length : ia) - (ib === -1 ? BLOCOS_DA_AULA.length : ib);
+  });
   lista('Dimensões observadas', declaradas);
   {
     /* OS OBJETIVOS DO PLANO ENTRAM COMO CRITÉRIOS (06/11/2026) — o híbrido decidido por ela na
      * §5.15: o que o plano decide não se reescreve, e o campo do professor fica com o critério.
      * Sem plano legível, a lista é a que o PO tem — e o documento não inventa nada. */
+    /* AS LINHAS SÃO AS DIMENSÕES RESOLVIDAS (03/12/2026) — e não só as que o envelope declarou.
+     * Era `emLista(respostaDo(envelope,'dimensoes-de-observacao'))`, e com isso a expressão — que
+     * entra pela decomposição dos exercícios — ficava fora da tabela mesmo depois de entrar na
+     * lista de cima: as duas secções do MESMO documento diriam coisas diferentes. */
     const itens = itensComObjetivos(
-      itensPorDimensao(respostaDo(envelope, 'itens-por-dimensao'),
-        emLista(respostaDo(envelope, 'dimensoes-de-observacao'))), plano);
+      itensPorDimensao(respostaDo(envelope, 'itens-por-dimensao'), declaradas), plano);
+    /* AS CATEGORIAS DO CORPO QUE CADA DIMENSÃO OBSERVA (03/12/2026) — a coluna «No corpo».
+     *
+     * Palavras dela: «o que é que tá dentro da musicalidade e da expressão? […] o da categoria
+     * braço e cabeça. E o que que são os elementos da técnica aqui? […] então é pé, peso e perna.
+     * Daí tem que se referir aos elementos no corpo, né? Que estão marcados também, que foi o
+     * professor que escolheu.»
+     *
+     * A REGRA É A DE `eixos.js` (`CATEGORIAS_DO_BLOCO`), filtrada pelo que o ciclo DECLARA: um
+     * ciclo sem braço nos exercícios não imprime «Braço». A musicalidade não tem categorias — o que
+     * ela observa é a música, e o critério é a frase que o professor escreve no plano. */
+    const noCorpo = (bloco) => {
+      const doBloco = (bloco === 'Musicalidade'
+        ? [] : eixoDoBloco(bloco) === 'poiesis'
+          ? CATEGORIAS_DO_BLOCO.expressao : CATEGORIAS_DO_BLOCO.tecnica);
+      return categoriasDoCiclo.filter((c) => doBloco.indexOf(c) !== -1);
+    };
     /* A COLUNA DO EIXO É DECLARADA, e não deduzida por quem lê o documento. É o que impede a
      * reincidência: o eixo deixa de ser um prefixo dentro do nome e passa a ser um campo. */
     const linhasPorEixo = { corpo: [], tecnica: [], poiesis: [] };
     for (const i of itens) {
-      const eixo = eixoDoBloco(blocoDaDimensao(i.dimensao));
-      if (!linhasPorEixo[eixo]) linhasPorEixo[eixo] = [];
-      linhasPorEixo[eixo].push(['**' + blocoDaDimensao(i.dimensao) + '**', i.itens.join('; ') || '[a decidir]']);
+      const bloco = blocoDaDimensao(i.dimensao);
+      const eixo = eixoDoBloco(bloco);
+      const categorias = noCorpo(bloco);
+      const itensDaVez = i.itens.length
+        ? i.itens
+        /* A EXPRESSÃO OBSERVA O CORPO E SÓ ELE: não há objetivo marcado para ela no plano, e as
+         * categorias do exercício são exactamente o que ali se olha. Sem isto a linha saía
+         * `[a decidir]` sobre um dado que o professor já declarou no Estilo. */
+        : (bloco === 'Expressão' ? categorias : []);
+      if (linhasPorEixo[eixo]) {
+        linhasPorEixo[eixo].push([
+          '**' + bloco + '**',
+          categorias.length ? categorias.join(' · ') : (bloco === 'Musicalidade' ? 'a música' : '—'),
+          itensDaVez.join('; ') || '[a decidir]',
+        ]);
+      }
     }
     /* O CORPO: APONTA, NÃO COPIA. O ponto de partida de cada sujeito já está na secção «Linha de
      * base», e repeti-lo aqui punha a mesma afirmação duas vezes no mesmo documento — a segunda
@@ -835,13 +949,16 @@ function derivarPO(envelope, plano, opcoes) {
      * ser declaradas na linha de base (a anamnese por sujeito). O que se imprime aqui é o recorte
      * — os mesmos grupos que a folha do passo 4 mostra, na mesma ordem, e nada mais. É a mesma
      * arrumação das dimensões: o eixo, o grupo, o que nele se observa. */
+    /* AS TRÊS COLUNAS VALEM PARA OS TRÊS EIXOS. O corpo já É o recorte do corpo — a coluna «No
+     * corpo» não tem o que dizer dele, e imprime «—». Uma linha com menos células do que o
+     * cabeçalho parte a tabela no Markdown, e o extrator lê a metade. */
     const gruposDoCorpo = agruparRecorte(baseDoPO.recorte);
     if (gruposDoCorpo.length) {
       for (const g of gruposDoCorpo) {
-        linhasPorEixo.corpo.push(['**' + g.grupo + '**', g.aspectos.join('; ')]);
+        linhasPorEixo.corpo.push(['**' + g.grupo + '**', '—', g.aspectos.join('; ')]);
       }
     } else {
-      linhasPorEixo.corpo.push(['**Recorte do corpo**',
+      linhasPorEixo.corpo.push(['**Recorte do corpo**', '—',
         '[a decidir: a linha de base da turma ainda não tem recorte — ele é o passo 4 do Corpo]']);
     }
     /* AS RESTRIÇÕES FICAM (06/11/2026) — e é a única linha desta tabela que continua a ser
@@ -851,18 +968,20 @@ function derivarPO(envelope, plano, opcoes) {
      * que não se pode pedir. Este é o único sítio do sistema onde «lesão, dor, limitação médica» se
      * DECLARA (P-22) — tirá-lo apagaria a informação, e não a tornaria redundante. */
     const restricoes = String(respostaDo(envelope, 'restricoes') || '').trim();
-    linhasPorEixo.corpo.push(['**Restrições**', restricoes || 'sem restrições declaradas']);
+    linhasPorEixo.corpo.push(['**Restrições**', '—', restricoes || 'sem restrições declaradas']);
 
-    const corpo = ['| Eixo | Dimensão | Itens |', '|:--|:--|:--|'];
+    const corpo = ['| Eixo | Dimensão | No corpo | Itens |', '|:--|:--|:--|:--|'];
     for (const e of EIXOS) {
-      for (const [rotulo, valor] of linhasPorEixo[e.id] || []) {
-        corpo.push('| ' + e.rotulo + ' | ' + rotulo + ' | ' + valor + ' |');
+      for (const [rotulo, noCorpoDaVez, valor] of linhasPorEixo[e.id] || []) {
+        corpo.push('| ' + e.rotulo + ' | ' + rotulo + ' | ' + noCorpoDaVez + ' | ' + valor + ' |');
       }
     }
     /* Nenhuma dimensão caiu em eixo nenhum — e isso não se cala: a tabela diz que o PO declarou
      * dimensões e nenhuma foi classificada. */
     if (corpo.length === 2 && itens.length) {
-      for (const i of itens) corpo.push('| — | **' + i.dimensao + '** | ' + (i.itens.join('; ') || '[a decidir]') + ' |');
+      for (const i of itens) {
+        corpo.push('| — | **' + i.dimensao + '** | — | ' + (i.itens.join('; ') || '[a decidir]') + ' |');
+      }
     }
     secao('Itens de cada dimensão', corpo);
   }

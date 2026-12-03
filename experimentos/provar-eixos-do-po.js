@@ -303,7 +303,12 @@ async function main() {
 
     const secaoItens = md.slice(md.indexOf('## Itens de cada dimensão'));
     const tabela = secaoItens.slice(0, secaoItens.indexOf('\n\n', secaoItens.indexOf('|:')));
-    provar('a tabela dos itens declara a coluna do eixo', /\| Eixo \| Dimensão \| Itens \|/.test(tabela), tabela);
+    /* A COLUNA «NO CORPO» ENTROU A 03/12/2026 — cada dimensão diz o que observa do corpo (o que
+     * está em `eixos.js`, filtrado pelo que o ciclo declara). A tabela passou de três colunas a
+     * quatro, e a asserção acompanha o desenho decidido: o que ela guarda continua a ser o eixo
+     * declarado na primeira coluna. */
+    provar('a tabela dos itens declara as colunas do eixo e do corpo',
+      /\| Eixo \| Dimensão \| No corpo \| Itens \|/.test(tabela), tabela);
     provar('a Barra está no eixo Técnica', /\| Técnica \| \*\*Barra\*\* \|/.test(tabela), tabela);
     provar('a Musicalidade está no eixo Poiesis',
       /\| Poiesis \| \*\*Musicalidade\*\* \|/.test(tabela), tabela);
@@ -319,7 +324,7 @@ async function main() {
       /\| Corpo \| \*\*[^*]+\*\* \|/.test(tabela)
         && /a linha de base da turma ainda não tem recorte/.test(tabela), tabela);
     provar('…e diz as restrições, mesmo quando não há nenhuma',
-      /\| Corpo \| \*\*Restrições\*\* \| sem restrições declaradas/.test(tabela), tabela);
+      /\| Corpo \| \*\*Restrições\*\* \| — \| sem restrições declaradas/.test(tabela), tabela);
 
     const lista = md.slice(md.indexOf('## Dimensões observadas'), md.indexOf('## Itens de cada dimensão'));
     provar('a lista das dimensões já não traz o prefixo «Técnica —»',

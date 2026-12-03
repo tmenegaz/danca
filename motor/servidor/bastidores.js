@@ -1556,6 +1556,13 @@ function musicasDosExercicios(escola) {
   return require('../nucleo/notacao.js').musicasDosExercicios(escola);
 }
 
+/* A MESMA PORTA PARA AS CATEGORIAS DO CORPO (03/12/2026) — `categoriasDosExercicios` vive no
+ * núcleo, junto das músicas e pela mesma razão: a regra do dono do registo é uma só, e o servidor
+ * não a reescreve. */
+function categoriasDosExercicios(escola) {
+  return require('../nucleo/notacao.js').categoriasDosExercicios(escola);
+}
+
 /**
  * OS EXERCÍCIOS QUE TÊM NOTAÇÃO **NESTA ESCOLA** — `Set(nome)`, e é o que a CURADORIA oferece
  * (03/11/2026; a vista da escola entrou a 05/11/2026).
@@ -27366,9 +27373,24 @@ async function fetch(request, env, extras) {
      * complexidade em caixas de leitura, e a chave gravada (`posicao`, `compartilhada`) não é o que
      * se lê. O rótulo é derivado AQUI, do mesmo mapa que serviu o `<select>` do formulário — duas
      * traduções do mesmo vocabulário divergiriam ao primeiro item novo. */
+    /* AS CATEGORIAS DO CORPO DE CADA EXERCÍCIO VÃO JUNTO (03/12/2026). É a mesma ideia das
+     * músicas e a mesma razão: o dado já está no alfabeto, e o plano de observação precisa dele para
+     * dizer o que cada dimensão observa do exercício — e para a expressão entrar quando o professor
+     * decompõe um exercício em braços ou cabeça. Uma rota nova seria uma leitura a mais, e esta já
+     * é pedida pela porta. */
+    const categorias = categoriasDosExercicios(escola);
+    /* E OS BLOCOS QUE ESSAS CATEGORIAS DECLARAM (03/12/2026) — resolvidos AQUI, e não na página.
+     * Palavras dela: «faltou o da expressão. Porque agora eu tenho lá braços que eu coloquei dentro
+     * do GT». O exercício declarar braço (ou cabeça) é o professor a dizer que a expressão se
+     * trabalha ali, e a implicação é uma só — `Eixos.blocosQueAsCategoriasDeclaram`, a mesma que a
+     * folha do lançamento lê. Servida pronta, a página não reescreve a regra nem precisa de carregar
+     * o módulo do motor para a ter. */
+    const eixos = require('../nucleo/eixos.js');
     const comMusicas = lista.map((t) => Object.assign({}, t,
       {
         musicas: musica.get(String(t.termo || '')) || [],
+        categorias: categorias.get(String(t.termo || '')) || [],
+        blocos: eixos.blocosQueAsCategoriasDeclaram(categorias.get(String(t.termo || '')) || []),
         categoriaRotulo: rotuloDaCategoria(t.categoria),
         tradicaoRotulo: t.tradicao ? rotuloDaTradicao(t.tradicao) : '',
       }));

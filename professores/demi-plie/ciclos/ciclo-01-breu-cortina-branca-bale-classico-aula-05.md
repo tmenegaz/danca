@@ -154,7 +154,7 @@ A anamnese de cada aluna do elenco desta turma está na **Área do Professor** �
 <option value="">— escolha a aluna —</option>
 <option value="Vavá">Vavá · por demi-plie em 02/12/2026</option>
 </select>
-<div class="acoes-da-aluna" data-prov-par="Vavá"><a class="acao secundario pequena" href="/anamnese/?professor=demi-plie&amp;ciclo=01&amp;novo=anamnese-20261202-0822&amp;aluna=Vav%C3%A1">novo registo</a> <a class="acao secundario pequena" href="/anamnese/api/ficha-preenchida.anamnese-20261202-0822?formato=html">imprimir</a><span class="origem-da-aluna">anamnese por demi-plie em 02/12/2026 · origem metodológica declarada: <strong>Francesa/Cecchetti</strong></span></div>
+<div class="acoes-da-aluna" data-prov-par="Vavá"><a class="acao secundario pequena" href="/anamnese/?professor=demi-plie&amp;ciclo=01&amp;novo=anamnese-20261202-0822&amp;aluna=Vav%C3%A1">novo registo</a> <a class="acao secundario pequena" href="/anamnese/api/ficha-preenchida.anamnese-20261202-0822?formato=html">imprimir</a><span class="origem-da-aluna">anamnese por demi-plie em 02/12/2026 · origem metodológica não declarada</span></div>
 <script>(function(){
 var s=document.getElementById("prov-seletor");if(!s)return;
 var p=document.querySelectorAll("[data-prov-par]");

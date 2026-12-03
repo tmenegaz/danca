@@ -1788,6 +1788,203 @@ function noDasDimensoes() {
  * O QUE ELE **NÃO** FAZ: não inventa objetivo, nem completa o que falta. Um bloco que nenhum
  * objetivo do plano marca fica com a lista vazia — e é essa a verdade que a tela tem de dizer,
  * porque é ali que o que o professor escreve é dele e não do plano (§5.15). */
+/* ============================================================================================
+ * AS DUAS RESERVAS DO PLANO — o que o gesto de criar a aula declarou, lido no sítio onde ficou
+ *
+ * PORQUE EXISTEM (03/12/2026). Palavras dela, a olhar o formulário: «aparece aqui no bloco [7], os
+ * blocos de cada objetivo. O objetivo da aula 4 e da aula 5. Isso está certo. Só que não apareceu
+ * marcado aqui quais foram os escolhidos à época. […] e o 4 e o 5 estão desmarcados. Isso não tá
+ * certo, isso tem que estar marcados aqui conforme eu marquei utilizando o modal lá no ciclo. […]
+ * e isso impacta aqui na minha sequência de exercícios por bloco […] as aulas 4 e 5».
+ *
+ * O QUE ACONTECEU, medido no envelope `plano-20261203-1433` da `breu`. Os objetivos 4 e 5 foram
+ * criados pelo DIÁLOGO DO CALENDÁRIO, que grava `aula-N-parametro`, `aula-N-sequencia` e
+ * `aula-de-cada-objetivo`. A `estrutura-de-cada-aula` só passou a ser escrita por ele a 03/12 — e
+ * por isso os três primeiros objetivos lá estão e os dois últimos não. O formulário lia a
+ * estrutura em bruto: os blocos saíam vazios, a matriz do parâmetro saía desmarcada, e a sequência
+ * — que é semeada a partir da estrutura — não abria linha nenhuma para as aulas 4 e 5.
+ *
+ * A REGRA É A MESMA DO MOTOR (`blocosDeCadaObjetivo`, em `derivar-plano-ciclo.js`): a estrutura é a
+ * autoridade; quando ela não declara um objetivo, a SEQUÊNCIA DA AULA que o trabalha responde — as
+ * linhas dela foram produzidas exactamente pela marcação que a pessoa fez. Não é adivinhar: é ler a
+ * mesma declaração no sítio onde ela ficou.
+ *
+ * O parâmetro tem a mesma falta e a mesma resposta: a matriz é do CICLO (uma linha por objetivo) e
+ * o diálogo grava-a na chave da aula. Um objetivo cuja matriz própria existe lê-se dela.
+ * ========================================================================================== */
+function valorDoEnvelope(envelope, id) {
+  const reg = envelope && envelope.respostas ? envelope.respostas[id] : undefined;
+  return reg && typeof reg === 'object' && !Array.isArray(reg) && reg.valor !== undefined
+    ? reg.valor : reg;
+}
+
+/** Os objetivos que uma aula trabalha — `aula-de-cada-objetivo`, com a reserva 1:1 da Regra 2. */
+function aulasPorObjetivoDoPlano(envelope) {
+  const mapa = new Map();
+  const bruto = valorDoEnvelope(envelope, 'aula-de-cada-objetivo');
+  for (const linha of (Array.isArray(bruto) ? bruto : [])) {
+    if (!linha || typeof linha !== 'object') continue;
+    const n = Number(linha.objetivo);
+    if (!Number.isFinite(n) || n < 1) continue;
+    const aulas = (Array.isArray(linha.aulas) ? linha.aulas : [])
+      .map((a) => String(a).trim()).filter(Boolean);
+    if (aulas.length) mapa.set(n, aulas);
+  }
+  return mapa;
+}
+
+/** OS BLOCOS DE CADA OBJETIVO — mapa `objetivo → [blocos]`, com a reserva da sequência. */
+function blocosPorObjetivoDoPlano(envelope) {
+  const mapa = new Map();
+  const estrutura = valorDoEnvelope(envelope, 'estrutura-de-cada-aula');
+  for (const linha of (Array.isArray(estrutura) ? estrutura : [])) {
+    if (!linha || typeof linha !== 'object') continue;
+    const n = Number(linha.marco);
+    if (!Number.isFinite(n) || n < 1) continue;
+    const blocos = (Array.isArray(linha.marcados) ? linha.marcados : [])
+      .map((b) => String(b).trim()).filter(Boolean);
+    if (blocos.length) mapa.set(n, blocos);
+  }
+  const objetivos = valorDoEnvelope(envelope, 'marcos-por-aula');
+  const total = Array.isArray(objetivos) ? objetivos.length : 0;
+  const porObjetivo = aulasPorObjetivoDoPlano(envelope);
+  const daSequencia = (aula) => {
+    const seq = valorDoEnvelope(envelope, 'aula-' + Number(aula) + '-sequencia');
+    const vistos = [];
+    for (const linha of (Array.isArray(seq) ? seq : [])) {
+      if (!linha || typeof linha !== 'object') continue;
+      const b = String(linha.Bloco || linha.bloco || '').trim();
+      if (b && vistos.indexOf(b) === -1) vistos.push(b);
+    }
+    return vistos;
+  };
+  for (let n = 1; n <= total; n += 1) {
+    if (mapa.has(n)) continue;
+    const aulas = porObjetivo.get(n) || [String(n).padStart(2, '0')];
+    const blocos = [];
+    for (const aula of aulas) {
+      for (const b of daSequencia(aula)) if (blocos.indexOf(b) === -1) blocos.push(b);
+    }
+    if (blocos.length) mapa.set(n, blocos);
+  }
+  return mapa;
+}
+
+/** A UNIÃO dos blocos — é ela que a lista de dimensões do PO lê. */
+function blocosDeCadaObjetivoDoPlano(envelope) {
+  const vistos = [];
+  for (const blocos of blocosPorObjetivoDoPlano(envelope).values()) {
+    for (const b of blocos) if (vistos.indexOf(b) === -1) vistos.push(b);
+  }
+  return vistos;
+}
+
+/** A MATRIZ DO CICLO, com a reserva das matrizes de cada aula: `objetivo → [marcados]`. */
+function matrizDoCicloDoPlano(envelope) {
+  const mapa = new Map();
+  const ler = (id) => {
+    for (const linha of (Array.isArray(valorDoEnvelope(envelope, id))
+      ? valorDoEnvelope(envelope, id) : [])) {
+      if (!linha || typeof linha !== 'object') continue;
+      const n = Number(linha.marco);
+      if (!Number.isFinite(n) || n < 1) continue;
+      if (mapa.has(n)) continue;
+      const marcados = (Array.isArray(linha.marcados) ? linha.marcados : [])
+        .map((v) => String(v).trim()).filter(Boolean);
+      if (marcados.length) mapa.set(n, marcados);
+    }
+  };
+  /* A MATRIZ DO CICLO MANDA — é ela que o formulário grava, e o que está lá é o que a pessoa
+   * decidiu no plano. Só os objetivos que ela não declara descem às matrizes das aulas. */
+  ler('aula-1-parametro');
+  const objetivos = valorDoEnvelope(envelope, 'marcos-por-aula');
+  const total = Array.isArray(objetivos) ? objetivos.length : 0;
+  const porObjetivo = aulasPorObjetivoDoPlano(envelope);
+  for (let n = 1; n <= total; n += 1) {
+    if (mapa.has(n)) continue;
+    for (const aula of (porObjetivo.get(n) || [])) ler('aula-' + Number(aula) + '-parametro');
+    if (mapa.has(n)) continue;
+    if (!porObjetivo.has(n)) ler('aula-' + Number(n) + '-parametro');
+  }
+  /* Quando a matriz do ciclo existir, a reserva ENTRA NELA: um objetivo por linha, na ordem da
+   * lista — é a forma que `lerPorMarco` grava de volta. */
+  return mapa;
+}
+
+/**
+ * As linhas que faltam à estrutura e à matriz do ciclo, na forma do envelope.
+ *
+ * Devolve `{ estrutura, parametro }` — listas `[{marco, marcados}]` SÓ com os objetivos que a
+ * resposta não declarava. Aplicadas no arranque do formulário, o professor vê marcado o que marcou
+ * (e a sequência do bloco 10 abre as linhas das aulas 4 e 5), e o que ele gravar consolida: a
+ * declaração passa a estar no sítio onde o resto do sistema a lê.
+ */
+function reservasDoPlano(envelope) {
+  const estruturaAtual = new Set();
+  for (const linha of (Array.isArray(valorDoEnvelope(envelope, 'estrutura-de-cada-aula'))
+    ? valorDoEnvelope(envelope, 'estrutura-de-cada-aula') : [])) {
+    const n = Number(linha && linha.marco);
+    if (Number.isFinite(n)) estruturaAtual.add(n);
+  }
+  const parametroAtual = new Set();
+  for (const linha of (Array.isArray(valorDoEnvelope(envelope, 'aula-1-parametro'))
+    ? valorDoEnvelope(envelope, 'aula-1-parametro') : [])) {
+    const n = Number(linha && linha.marco);
+    if (Number.isFinite(n)) parametroAtual.add(n);
+  }
+  const estrutura = [];
+  for (const [n, blocos] of blocosPorObjetivoDoPlano(envelope)) {
+    if (!estruturaAtual.has(n)) estrutura.push({ marco: n, marcados: blocos.slice() });
+  }
+  const parametro = [];
+  for (const [n, marcados] of matrizDoCicloDoPlano(envelope)) {
+    if (!parametroAtual.has(n)) parametro.push({ marco: n, marcados: marcados.slice() });
+  }
+  return { estrutura, parametro };
+}
+
+/**
+ * A EXPRESSÃO QUE O EXERCÍCIO DECLARA (03/12/2026).
+ *
+ * Palavras dela: «faltou o da expressão. Porque agora eu tenho lá braços que eu coloquei dentro do
+ * GT». A lista de dimensões vinha só dos blocos que o plano marca, e a aula dela não tem um bloco
+ * «Expressão» com volume próprio: os braços estão DENTRO do exercício, no Estilo. A regra é a
+ * implicação — se o exercício declara braço (ou cabeça), a expressão trabalha-se ali.
+ *
+ * A FONTE É O ALFABETO, na vista da escola: `/api/bastidores/termos` devolve `categorias` por
+ * exercício, lidas das células do verbete. Sem essa lista carregada, não se inventa nada.
+ */
+function categoriasDoCicloQueDeclaramExpressao(envelope) {
+  if (!TERMOS_DA_ESCOLA || !TERMOS_DA_ESCOLA.length) return [];
+  /* A REGRA NÃO SE ESCREVE AQUI — ela vem resolvida no `blocos` de cada termo (03/12/2026).
+   *
+   * A rota dos termos já devolve, por exercício, as categorias que ele decompõe E os blocos de
+   * poiésis que essas categorias declaram — a mesma `blocosQueAsCategoriasDeclaram` do motor
+   * (`motor/nucleo/eixos.js`), que é a regra que a folha do lançamento também lê. Uma cópia na
+   * página divergiria à primeira categoria nova, e ainda por cima teria de carregar o módulo do
+   * motor só para isto.
+   *
+   * A LIÇÃO DE UMA TENTATIVA (03/12/2026): a primeira versão chamava um `semAcento` que a página
+   * NÃO tem no escopo global (o dela vive dentro de uma função), e o `try` do
+   * `carregarDimensoesDoPlano` engolia o `ReferenceError` inteiro — a lista caía nos blocos
+   * canónicos, que já incluem a expressão, e o defeito ficava invisível: o pedido dela parecia
+   * atendido sem um único exercício declarar braço. */
+  const doExercicio = new Map();
+  for (const termo of TERMOS_DA_ESCOLA) {
+    const nome = String((termo && termo.termo) || '').trim();
+    if (!nome) continue;
+    doExercicio.set(nome, Array.isArray(termo.blocos) ? termo.blocos : []);
+  }
+  const blocos = [];
+  for (const nome of (Array.isArray(valorDoEnvelope(envelope, 'repertorio'))
+    ? valorDoEnvelope(envelope, 'repertorio') : [])) {
+    for (const b of (doExercicio.get(nome) || [])) {
+      if (blocos.indexOf(b) === -1) blocos.push(b);
+    }
+  }
+  return blocos;
+}
+
 function oQueOPlaoDizDeCadaBloco(envelope) {
   const porBloco = {};
   if (!envelope || !envelope.respostas) return porBloco;
@@ -1839,6 +2036,12 @@ async function carregarDimensoesDoPlano() {
   const carimbo = RESPOSTAS.get('plano-de-ensino') || null;
   if (DIMENSOES_DO_PLANO && DIMENSOES_DO_PLANO.carimbo === carimbo) return;
   DIMENSOES_CARREGANDO = true;
+  /* AS CATEGORIAS DOS EXERCÍCIOS VÊM DA MESMA LEITURA DAS TURMAS (03/12/2026). A expressão entra
+   * pelas categorias que o alfabeto declara nos verbetes, e elas chegam na rota dos termos — que é
+   * pedida por `carregarTurmasDaEscola`. Sem esta espera, a lista era calculada antes de os termos
+   * existirem, e a expressão nunca entrava no primeiro desenho. É idempotente (a função tem
+   * guarda), e a mesma leitura serve as duas coisas. */
+  try { await carregarTurmasDaEscola(); } catch (erro) { /* sem termos, a lista fica a do plano */ }
   const decl = no.doPlano;
   const canonico = Array.isArray(decl.blocos) ? decl.blocos.slice() : [];
   /* O EIXO DEIXOU DE SER UM PREFIXO ÚNICO (04/11/2026). Era `decl.eixo` — um só valor, «Técnica»,
@@ -1869,14 +2072,18 @@ async function carregarDimensoesDoPlano() {
       const r = await fetch('api/envelope/' + encodeURIComponent(carimbo));
       if (r.ok) {
         envelope = await r.json();
-        const cru = envelope && envelope.respostas && envelope.respostas[decl.no];
-        const valor = cru && (cru.valor !== undefined ? cru.valor : cru);
-        if (Array.isArray(valor)) {
-          for (const linha of valor) {
-            for (const m of (linha && linha.marcados) || []) {
-              if (!marcados.includes(m)) marcados.push(m);
-            }
-          }
+        /* OS BLOCOS SÃO LIDOS PELA RESOLUÇÃO ÚNICA (03/12/2026) — a estrutura do plano e, quando
+         * ela não declara um objetivo, a sequência da aula que o trabalha. Era a estrutura em
+         * bruto, e por isso os objetivos 4 e 5 do ciclo da `breu` — criados pelo calendário antes de
+         * o diálogo passar a escrever a estrutura — não davam bloco nenhum. */
+        for (const b of blocosDeCadaObjetivoDoPlano(envelope)) {
+          if (!marcados.includes(b)) marcados.push(b);
+        }
+        /* E A EXPRESSÃO ENTRA PELO EXERCÍCIO (03/12/2026). Ver `blocosQueAsCategoriasDeclaram`:
+         * se o professor decompôs um exercício do repertório em braço (ou cabeça), a expressão
+         * trabalha-se ali, e por isso observa-se — sem ele ter de marcar um bloco no plano. */
+        for (const b of categoriasDoCicloQueDeclaramExpressao(envelope)) {
+          if (!marcados.includes(b)) marcados.push(b);
         }
       }
     }
@@ -9194,6 +9401,29 @@ function carregarPlanoNaConducao(envelope) {
     const valor = v && v.valor !== undefined ? v.valor : v;
     RESPOSTAS.set(k, valor);
     if (v && v.nota) NOTAS.set(k, v.nota);
+  }
+  /* AS DUAS RESERVAS DO PLANO (03/12/2026) — ver `reservasDoPlano`.
+   *
+   * O QUE ELA VIU, e por que isto é aqui. Ao abrir o plano, os blocos dos objetivos 4 e 5 saíam
+   * vazios e a matriz do parâmetro também: as duas declarações viviam nas chaves das AULAS (o
+   * diálogo do calendário grava-as lá), e a estrutura e a matriz do ciclo ficaram sem elas — as
+   * aulas 4 e 5 são anteriores à correcção que fez o diálogo escrever a estrutura.
+   *
+   * O QUE A RESERVA FAZ: completa a resposta com o que ela NÃO declarou naquele sítio, na forma do
+   * envelope. Não apaga, não reescreve, e não inventa — lê a mesma declaração onde ela ficou. A
+   * partir daí a matriz desenha as marcas, e a sequência do bloco 10 abre as linhas das aulas 4 e
+   * 5. Gravar consolida: o que sai daqui é o que ela vê e confirma. */
+  if (FONTE === 'plano') {
+    const reservas = reservasDoPlano(envelope);
+    for (const [chave, linhas] of [['estrutura-de-cada-aula', reservas.estrutura],
+      ['aula-1-parametro', reservas.parametro]]) {
+      if (!linhas.length) continue;
+      const atual = RESPOSTAS.get(chave);
+      const base = Array.isArray(atual) ? atual.slice() : [];
+      for (const linha of linhas) base.push(linha);
+      RESPOSTAS.set(chave, base);
+      DERIVADOS.add(chave);
+    }
   }
   // O CONTEXTO vem do envelope, como na edição da anamnese: sem isto a barra abria vazia e
   // o professor editava ou derivava o plano às cegas (o defeito que se corrigiu na anamnese

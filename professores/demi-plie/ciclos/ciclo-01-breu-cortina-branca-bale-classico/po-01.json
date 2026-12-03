@@ -11,43 +11,57 @@
     "Solo",
     "Barra",
     "Centro",
-    "Musicalidade"
+    "Musicalidade",
+    "Expressão"
   ],
   "itensPorDimensao": [
     {
       "eixo": "Corpo",
       "dimensao": "Os elementos basilares",
+      "noCorpo": "—",
       "itens": "o tendu"
     },
     {
       "eixo": "Corpo",
       "dimensao": "Flexibilidade e Amplitude Articular",
+      "noCorpo": "—",
       "itens": "Flexibilidade dos isquiotibiais"
     },
     {
       "eixo": "Corpo",
       "dimensao": "Restrições",
+      "noCorpo": "—",
       "itens": "sem restrições declaradas"
     },
     {
       "eixo": "Técnica",
       "dimensao": "Solo",
+      "noCorpo": "Peso · Perna",
       "itens": "reconhecer o apoio e alinhar o eixo vertical; sustentar a transferência com musicalidade e controle do movimento"
     },
     {
       "eixo": "Técnica",
       "dimensao": "Barra",
+      "noCorpo": "Peso · Perna",
       "itens": "reconhecer o apoio e alinhar o eixo vertical; transferir o peso entre os pés sem perder o alinhamento"
     },
     {
       "eixo": "Técnica",
       "dimensao": "Centro",
-      "itens": "transferir o peso entre os pés sem perder o alinhamento; sustentar a transferência com musicalidade e controle do movimento"
+      "noCorpo": "Peso · Perna",
+      "itens": "transferir o peso entre os pés sem perder o alinhamento; sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta"
     },
     {
       "eixo": "Poiesis",
       "dimensao": "Musicalidade",
-      "itens": "sustentar a transferência com musicalidade e controle do movimento"
+      "noCorpo": "a música",
+      "itens": "sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta"
+    },
+    {
+      "eixo": "Poiesis",
+      "dimensao": "Expressão",
+      "noCorpo": "Braço",
+      "itens": "Braço"
     }
   ],
   "metodologiaENotacao": "Metodologia de referência: Francesa · Notação de dança: Código de dança",

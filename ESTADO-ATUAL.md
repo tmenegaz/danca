@@ -4,7 +4,18 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 03/12/2026 — **«o passo seguinte precisa de 27», e a segunda passagem que
+> **Última fotografia:** 03/12/2026 — **o que o modal declarou, o formulário tem de mostrar.** «No
+> bloco 7, os blocos de cada objetivo. […] não apareceu marcado aqui quais foram os escolhidos à
+> época. […] o 4 e o 5 estão desmarcados. […] isso impacta na minha sequência de exercícios por
+> bloco.» **A causa é uma e os sintomas eram três:** as aulas 4 e 5 nasceram no diálogo do
+> calendário, que grava as chaves da aula e não a `estrutura-de-cada-aula` — e o formulário lia a
+> estrutura em bruto. Passa a ler a **mesma resolução do motor** (a estrutura manda; a sequência da
+> aula que trabalha o objetivo responde), e a matriz do ciclo desce às matrizes de cada aula.
+> **E a expressão entra pelo exercício:** os braços que ela pôs dentro do GT são uma categoria do
+> alfabeto, e o plano de observação passa a listar «Expressão» — com a coluna **«No corpo»**, que diz
+> o que cada dimensão observa (técnica: Peso · Perna; expressão: Braço; musicalidade: a música),
+> sempre pelo que o ciclo **declara**. Ver §9.
+> Antes, no mesmo dia: **«o passo seguinte precisa de 27», e a segunda passagem que
 > ninguém pedia.** Ela criou «os braços» no estilo e mandou atualizar a Turma; o gesto recusou as
 > fontes por orçamento e a tela mostrou a frase do teto. **O servidor declarou o fecho numa
 > invocação própria — e nada o pediu.** Eram quatro defeitos encadeados: a conta das fontes era a
@@ -6363,7 +6374,23 @@ desligado, oito asserções caem.
 
 ## 9. Validação
 
-### Executado nesta fotografia (03/12/2026 — «o passo seguinte precisa de 27», e a segunda passagem que ninguém pedia)
+### Executado nesta fotografia (03/12/2026 — o que o modal declarou, o formulário tem de mostrar)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «no bloco 7, os blocos de cada objetivo. O objetivo da aula 4 e da aula 5. […] não apareceu marcado aqui quais foram os escolhidos à época. […] o 4 e o 5 estão desmarcados. […] isso impacta aqui na minha sequência de exercícios por bloco […] não tem […] as aulas 4 e 5.» E, no plano de observação: «faltou o da expressão. Porque agora eu tenho lá braços que eu coloquei dentro do GT.» |
+| **a causa, uma, e três sintomas** | os objetivos 4 e 5 nasceram no **diálogo do calendário**, que grava `aula-N-parametro`, `aula-N-sequencia` e `aula-de-cada-objetivo`; a `estrutura-de-cada-aula` só passou a ser escrita por ele a 03/12, e as duas aulas são anteriores. Medido no envelope `plano-20261203-1433`: estrutura com os marcos 1–3, parâmetro 4 e 5 nas chaves das aulas, sequências a declarar Centro e Musicalidade. O formulário lia a estrutura em bruto → bloco 7 sem marca, bloco 9 sem as colunas 4 e 5, e bloco 10 sem linhas para as aulas 4 e 5 (as linhas nascem da estrutura) |
+| **a correcção** | o formulário passa a ler a **mesma resolução** do motor: a estrutura manda e, quando não declara um objetivo, a sequência da aula que o trabalha responde (`blocosDeCadaObjetivo`); e a matriz do ciclo desce às matrizes de cada aula para os objetivos que ela não declara. `reservasDoPlano(envelope)`, aplicado só ao abrir o plano (`FONTE === 'plano'`), completa o que falta — **não apaga, não reescreve, não inventa** |
+| **a expressão entra pelo exercício** | ela decompôs o Battement jeté em braço no Estilo, e o alfabeto regista-o (`8|2/4@breu`, `categoria: "Braço"`). `blocosQueAsCategoriasDeclaram` (a `CATEGORIAS_DO_BLOCO` ao contrário) resolve, e a rota dos termos serve-o pronto (`blocos` por exercício) — a página não reescreve a taxonomia |
+| **a coluna «No corpo»** | cada dimensão do PO diz o que observa do corpo, com as categorias que o ciclo **declara**: técnica → Peso · Perna (o Pé não é declarado por nenhum exercício da `breu`, e por isso não se imprime); expressão → Braço; musicalidade → «a música», porque o critério dela é o que o professor escreve |
+| **o que se lê agora** | **CONFIRMADO** no `-po.md` regerado: `- Expressão` na lista das dimensões; a tabela com quatro colunas; `| Poiesis | **Expressão** | Braço | Braço |`; e os objetivos 4 e 5 nas linhas de Centro e de Musicalidade |
+| `provar-o-plano-que-o-formulario-esqueceu` (**nova**) | **46/46** — a taxonomia ao contrário; o alfabeto na vista da escola; o PO derivado dos **envelopes verdadeiros**; a **página do plano em jsdom** (11 marcas no bloco 7 com as do modal, 16 no bloco 9 com as colunas 4 e 5, e `Centro4`/`Centro5` no bloco 10); e a **página do PO** (a expressão na lista, com `deOnde: plano`) |
+| **controlos negativos** | sem as sequências das aulas, os objetivos 4 e 5 desaparecem; um repertório sem braço não tem expressão; sem as categorias dos exercícios a expressão não é inventada; e a **prova inteira contra `HEAD`** (worktree separado) dá **13/46** |
+| as vizinhas | `provar-eixos-do-po` 42/42 · `provar-o-que-cada-bloco-observa` 20/20 · `provar-a-poiese-no-formulario` 41/41 · `provar-a-tabela-que-nao-atualizava` 30/30 · `provar-notacao` 92/92 · `provar-as-telas` 42/42 · `check-pacote` **0 erro** · `check-identidade` **0 erro** · `check-indices` **16/16** · `hash-ciclo --check` **íntegro** |
+| **um defeito apanhado a escrever a prova** | a primeira versão chamava um `semAcento` que a página **não tem** no escopo global, e o `try` engolia o `ReferenceError`: a lista caía nos blocos canónicos — que já incluem a expressão — e o pedido dela parecia atendido **sem um único exercício declarar braço**. A asserção `deOnde === 'plano'` é o que fecha a porta |
+| **o que falta para ela ver** | o envelope do PO continua sem «Expressão» na resposta; o **documento** já a deriva, e a **aula** e a **folha** recebem-na quando o PO for gravado outra vez (o formulário passa a semeá-la). Não se reescreveu o envelope: as respostas são dela |
+
+### Executado nesta fotografia anterior (03/12/2026 — «o passo seguinte precisa de 27», e a segunda passagem que ninguém pedia)
 
 | Verificação | Resultado |
 |:--|:--|

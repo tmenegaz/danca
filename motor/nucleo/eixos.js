@@ -118,6 +118,9 @@ const CATEGORIAS_DO_BLOCO = {
  * AS CATEGORIAS DO CORPO QUE UM BLOCO OBSERVA — a lista, ou `[]` quando o bloco não observa o
  * corpo (a musicalidade observa a música, e o critério dela é o que o plano escreve).
  */
+/** O RÓTULO de cada bloco de poiésis — o nome que os documentos e a folha escrevem. */
+const ROTULO_DO_BLOCO = { musicalidade: 'Musicalidade', expressao: 'Expressão' };
+
 function categoriasDoBloco(bloco) {
   const chave = semAcento(bloco);
   if (chave === 'musicalidade') return CATEGORIAS_DO_BLOCO.musicalidade.slice();
@@ -131,6 +134,40 @@ function eixoDaCategoria(categoria) {
   if (CATEGORIAS_DO_BLOCO.expressao.some((c) => semAcento(c) === chave)) return 'expressao';
   if (CATEGORIAS_DO_BLOCO.tecnica.some((c) => semAcento(c) === chave)) return 'tecnica';
   return '';
+}
+
+/**
+ * QUE BLOCOS DE POIÉSIS AS CATEGORIAS DECLARAM — a leitura ao contrário da `CATEGORIAS_DO_BLOCO`.
+ *
+ * Palavras dela, 03/12/2026: «faltou o da expressão. Porque agora eu tenho lá braços que eu coloquei
+ * dentro do GT». E, na mesma frase, a regra que isto implementa: «se tiver, por exemplo, cabeça
+ * também, aí tem que entrar. Lembra que tudo isso é dinâmico, né? Não é monolítico. É decidido pelo
+ * professor e o professor decide é o que acontece.»
+ *
+ * O QUE ELA DESCREVEU É UMA IMPLICAÇÃO: o professor decompôs o exercício em **Braço** (e, se
+ * quiser, em **Cabeça**) no Estilo — e isso é ele a dizer que a expressão se trabalha ali. A
+ * dimensão «Expressão» não é uma caixa que se marque à parte: ela entra porque o exercício declara
+ * categorias que são dela.
+ *
+ * A MUSICALIDADE NÃO ENTRA POR AQUI — e não é uma falta: ela não tem categorias do corpo (`[]`), e
+ * o critério dela é a frase que o professor escreve na justificativa do bloco. Uma implicação que a
+ * inventasse seria a segunda resposta para a mesma pergunta.
+ *
+ * Devolve os RÓTULOS, na ordem canónica de `BLOCOS_DA_POIESIS` — quem chama não ordena outra vez.
+ */
+function blocosQueAsCategoriasDeclaram(categorias) {
+  const declaradas = (Array.isArray(categorias) ? categorias : [])
+    .map((c) => semAcento(c)).filter(Boolean);
+  if (!declaradas.length) return [];
+  const ditos = [];
+  for (const chave of BLOCOS_DA_POIESIS) {
+    const doBloco = CATEGORIAS_DO_BLOCO[chave] || [];
+    if (!doBloco.length) continue;
+    if (doBloco.some((c) => declaradas.indexOf(semAcento(c)) !== -1)) {
+      ditos.push(ROTULO_DO_BLOCO[chave]);
+    }
+  }
+  return ditos;
 }
 
 /** O campo da anamnese (pelo id) mede poiese? */
@@ -171,7 +208,8 @@ function rotuloDoEixo(id) {
 
   return {
     EIXOS, BLOCOS_DA_POIESIS, CAMPOS_DA_POIESE, ehCampoDaPoiese,
-    CATEGORIAS_DO_BLOCO, categoriasDoBloco, eixoDaCategoria,
+    CATEGORIAS_DO_BLOCO, ROTULO_DO_BLOCO, categoriasDoBloco, eixoDaCategoria,
+    blocosQueAsCategoriasDeclaram,
     semAcento, blocoDaDimensao, eixoDoBloco, rotuloDoEixo,
   };
 }));

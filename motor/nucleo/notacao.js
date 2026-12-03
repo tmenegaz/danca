@@ -124,6 +124,55 @@ function musicasDosExercicios(escola) {
 }
 
 /**
+ * AS CATEGORIAS DO CORPO QUE CADA EXERCÍCIO DECLARA — lidas das CÉLULAS do verbete, na vista da
+ * escola (03/12/2026).
+ *
+ * PORQUE EXISTE. A pesquisadora decompôs o «Battement jeté» em braços no Estilo — «eu tenho lá
+ * braços que eu coloquei dentro do GT» — e esperava que a expressão aparecesse como dimensão
+ * observada. A informação estava no alfabeto, dentro das células (`categoria: "Braço"`), e ninguém
+ * a lia: a lista de dimensões vinha só dos blocos que o plano marcava, e o plano não tem um bloco
+ * «Expressão» com volume próprio.
+ *
+ * A REGRA DO DONO É A MESMA DE `musicasDosExercicios` (e é a mesma de `verbetePara`): o registo de
+ * outra escola não entra, a escola vence o catálogo, e sem escola vale o catálogo. Uma segunda
+ * forma de ler o dono divergiria da primeira ao primeiro exercício novo.
+ *
+ * A ORDEM É A DO ALFABETO (`alfabeto.categorias`: Pé · Peso · Perna · Braço · Cabeça) e não a de
+ * descoberta: duas escolas com as mesmas categorias têm de as listar pela mesma ordem.
+ */
+function categoriasDosExercicios(escola) {
+  const mapa = new Map();
+  for (const { alfabeto } of alfabetos()) {
+    const verbetes = (alfabeto && alfabeto.verbetes) || {};
+    const ordem = Array.isArray(alfabeto && alfabeto.categorias) ? alfabeto.categorias : [];
+    for (const nome of Object.keys(verbetes)) {
+      if (nome.startsWith('_')) continue;
+      const registos = registosDaEscola(verbetes[nome], escola);
+      const vistas = [];
+      for (const musica of Object.keys(registos)) {
+        const registo = registos[musica] || {};
+        const celulas = registo.celulas;
+        if (!celulas || typeof celulas !== 'object') continue;
+        for (const direcao of Object.keys(celulas)) {
+          for (const celula of (Array.isArray(celulas[direcao]) ? celulas[direcao] : [])) {
+            const categoria = String((celula && celula.categoria) || '').trim();
+            if (categoria && vistas.indexOf(categoria) === -1) vistas.push(categoria);
+          }
+        }
+      }
+      if (!vistas.length) continue;
+      vistas.sort((a, b) => {
+        const ia = ordem.indexOf(a) === -1 ? ordem.length : ordem.indexOf(a);
+        const ib = ordem.indexOf(b) === -1 ? ordem.length : ordem.indexOf(b);
+        return ia === ib ? vistas.indexOf(a) - vistas.indexOf(b) : ia - ib;
+      });
+      mapa.set(nome, vistas);
+    }
+  }
+  return mapa;
+}
+
+/**
  * A NOTAÇÃO DO CICLO — o código que este produto escreve, e o único nome que procura alfabeto.
  *
  * MOROU EM `derivar-ciclo.js` ATÉ 22/11/2026, e mudou de casa quando passou a ser precisa em DOIS
@@ -1036,6 +1085,7 @@ module.exports = {
   escolaDoRegisto,
   musicaDaChave,
   musicasDosExercicios,
+  categoriasDosExercicios,
   musicaUnicaDoExercicio,
   NOTACAO_DO_CICLO,
   alfabetoDoCiclo,

@@ -67106,3 +67106,76 @@ feito e **nenhum** pedido de fecho. Vizinhas: `provar-fecho-do-pacote` 70/70 ·
 do ciclo da `breu` tem 27 subpedidos e cabe nos 50 de uma invocação própria). O `provar-producao`
 está **vermelho na linha de base** («Cannot read properties of undefined (reading 'linhaDeBase')»),
 também no código anterior a esta mudança — não é regressão daqui, e fica registado como dívida.
+
+## 03/12/2026 — O que o modal declarou, o formulário tem de mostrar
+
+**O que ela viu.** «aparece aqui no bloco 7, os blocos de cada objetivo. O objetivo da aula 4 e da
+aula 5. Isso está certo. Só que não apareceu marcado aqui quais foram os escolhidos à época. […] e o
+4 e o 5 estão desmarcados. […] isso impacta aqui na minha sequência de exercícios por bloco […] não
+tem nessa sequência […] as aulas 4 e 5.» E, no plano de observação: «faltou o da expressão. Porque
+agora eu tenho lá braços que eu coloquei dentro do GT.»
+
+**A causa é uma, e os sintomas eram três.** Os objetivos 4 e 5 nasceram no **diálogo do calendário**,
+que grava `aula-N-parametro`, `aula-N-sequencia` e `aula-de-cada-objetivo`. A
+`estrutura-de-cada-aula` — o bloco «Blocos de cada objetivo» — só passou a ser escrita por ele a
+03/12, e essas duas aulas são anteriores. Medido no envelope `plano-20261203-1433`: a estrutura tinha
+os marcos 1, 2 e 3; o parâmetro 4 e 5 vivia em `aula-4-parametro`/`aula-5-parametro`; e as sequências
+das duas aulas declaravam Centro e Musicalidade. O formulário lia a estrutura em bruto:
+
+| bloco | sintoma |
+|:--|:--|
+| «Blocos de cada objetivo» | os objetivos 4 e 5 sem marca nenhuma |
+| «Parâmetro de medição» | as colunas 4 e 5 desmarcadas |
+| «Sequência de exercícios por bloco» | nenhuma linha para as aulas 4 e 5 — as linhas nascem da estrutura |
+
+**O que foi decidido.** O formulário passa a ler a **mesma resolução** que o motor já usava: a
+estrutura manda e, quando ela não declara um objetivo, a **sequência da aula que o trabalha**
+responde (`blocosDeCadaObjetivo`); e a matriz do parâmetro desce às matrizes de cada aula para os
+objetivos que a matriz do ciclo não declara. Não se inventa: lê-se a mesma declaração onde ela ficou.
+O que ele gravar consolida a declaração no sítio onde o resto do sistema a lê.
+
+E a expressão entra **pelo exercício**: ela decompôs o Battement jeté em braço no Estilo, e o
+alfabeto regista-o (`8|2/4@breu`, `categoria: "Braço"`). A regra é uma implicação — `CATEGORIAS_DO_BLOCO`
+ao contrário, em `blocosQueAsCategoriasDeclaram` —, servida pronta pela rota dos termos (`blocos` por
+exercício), para a página não reescrever a taxonomia. E cada dimensão passa a dizer **o que observa
+do corpo**: a coluna «No corpo», com as categorias que o ciclo **declara** (sem braço nos exercícios,
+não se imprime braço; «se tiver, por exemplo, cabeça também, aí tem que entrar»).
+
+**Com o quê.** `motor/nucleo/eixos.js` (`ROTULO_DO_BLOCO`, `blocosQueAsCategoriasDeclaram`) ·
+`motor/nucleo/notacao.js` (`categoriasDosExercicios`, na vista da escola) · `motor/nucleo/derivar-po.js`
+(`categoriasDoCorpoDoCiclo`, a expressão nas dimensões, a coluna «No corpo», e as linhas do corpo com
+três células) · `motor/servidor/bastidores.js` (a rota dos termos devolve `categorias` e `blocos`) ·
+`porta/index.html` (as duas reservas, `reservasDoPlano`, e a expressão na lista das dimensões).
+
+**Motivo declarado para mexer em `porta/`.** É a página onde ela vê o que declarou; a correcção é
+dela. Não há ficheiro de `CONGELAMENTO.md` tocado.
+
+**Com o quê — as provas.** `provar-o-plano-que-o-formulario-esqueceu` (**nova**) **46/46**: a
+taxonomia ao contrário; o alfabeto na vista da `breu` (o Battement jeté declara Peso e Braço, outra
+escola não herda); o PO derivado dos **envelopes verdadeiros** (a expressão nas dimensões, «Braço» na
+coluna do corpo, e os objetivos 4 e 5 nas linhas de Centro e Musicalidade); a **página do plano em
+jsdom** (11 marcas no bloco 7 com as do modal, 16 no bloco 9 com as colunas 4 e 5, e as linhas
+`Centro4`/`Centro5` no bloco 10); e a **página do PO** (a expressão na lista, com `deOnde: plano` —
+a asserção que impede o falso positivo). **Quatro controlos negativos**: sem as sequências das aulas
+os objetivos 4 e 5 desaparecem; um repertório sem braço não tem expressão; sem as categorias dos
+exercícios a expressão não é inventada; e a **prova inteira contra o código de `HEAD`** — **13/46**.
+Vizinhas: `provar-eixos-do-po` 42/42 · `provar-o-que-cada-bloco-observa` 20/20 ·
+`provar-a-poiese-no-formulario` 41/41 · `provar-a-tabela-que-nao-atualizava` 30/30 ·
+`provar-notacao` 92/92 · `provar-as-telas` 42/42 · `check-pacote` **0 erro** ·
+`check-identidade` **0 erro** · `check-indices` **16/16** · `hash-ciclo --check` **íntegro**.
+
+**Reancoragem.** Sim: o `-po.md` foi regerado (a coluna nova e a expressão) e a âncora do ciclo e as
+cinco das aulas foram refeitas; `hash-ciclo --check` confirma a cadeia intacta.
+
+**Um defeito apanhado a escrever a prova, e que valeu a pena.** A primeira versão chamava um
+`semAcento` que a página **não tem** no escopo global (o dela vive dentro de uma função), e o `try` do
+`carregarDimensoesDoPlano` engolia o `ReferenceError` inteiro: a lista caía nos blocos canónicos, que
+já incluem a expressão — e o pedido dela parecia atendido **sem um único exercício declarar braço**.
+A asserção `deOnde === 'plano'` é o que fecha essa porta: sem ela a prova passava por acidente.
+
+**O que ainda não está feito.** O envelope do PO (`po-20261203-1434`) continua sem «Expressão» na
+resposta `dimensoes-de-observacao` — o **documento** já a deriva, e a **aula** e a **folha** só a
+recebem quando o PO for gravado outra vez (o formulário passa a semeá-la). Não se reescreveu o
+envelope: as respostas são dela. E as seis fontes de aula/captura mudaram de **«Francesa/Cecchetti»**
+para **«origem metodológica não declarada»** — não é efeito desta correcção: a anamnese vigente
+(`anamnese-20261202-0822`) não declara `metodo`, e os ficheiros estavam por regerar desde então.

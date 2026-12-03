@@ -42,18 +42,20 @@ Calendário: 2026-12-09 → 2026-12-25 · Volume de trabalho: 3–6 séries · C
 - Barra
 - Centro
 - Musicalidade
+- Expressão
 
 ## Itens de cada dimensão
 
-| Eixo | Dimensão | Itens |
-|:--|:--|:--|
-| Corpo | **Os elementos basilares** | o tendu |
-| Corpo | **Flexibilidade e Amplitude Articular** | Flexibilidade dos isquiotibiais |
-| Corpo | **Restrições** | sem restrições declaradas |
-| Técnica | **Solo** | reconhecer o apoio e alinhar o eixo vertical; sustentar a transferência com musicalidade e controle do movimento |
-| Técnica | **Barra** | reconhecer o apoio e alinhar o eixo vertical; transferir o peso entre os pés sem perder o alinhamento |
-| Técnica | **Centro** | transferir o peso entre os pés sem perder o alinhamento; sustentar a transferência com musicalidade e controle do movimento |
-| Poiesis | **Musicalidade** | sustentar a transferência com musicalidade e controle do movimento |
+| Eixo | Dimensão | No corpo | Itens |
+|:--|:--|:--|:--|
+| Corpo | **Os elementos basilares** | — | o tendu |
+| Corpo | **Flexibilidade e Amplitude Articular** | — | Flexibilidade dos isquiotibiais |
+| Corpo | **Restrições** | — | sem restrições declaradas |
+| Técnica | **Solo** | Peso · Perna | reconhecer o apoio e alinhar o eixo vertical; sustentar a transferência com musicalidade e controle do movimento |
+| Técnica | **Barra** | Peso · Perna | reconhecer o apoio e alinhar o eixo vertical; transferir o peso entre os pés sem perder o alinhamento |
+| Técnica | **Centro** | Peso · Perna | transferir o peso entre os pés sem perder o alinhamento; sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
+| Poiesis | **Musicalidade** | a música | sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
+| Poiesis | **Expressão** | Braço | Braço |
 
 ## Metodologia e notação
 

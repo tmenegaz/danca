@@ -112,6 +112,11 @@ const TECTOS_DECLARADOS = new Map(Object.entries({
   // 03/12/2026: 64 s sozinha. Não pendura — e a prova DIZ «não executado» quando não há Chrome,
   // em vez de esperar por ele.
   'provar-as-telas.js': 150,
+  // Uma prova jsdom sobre a porta, sozinha em 14,4 s (medido a 03/12/2026, e o mesmo número no código
+  // de antes da alteração daquele dia): não pendura, e o que a empurra para lá do tecto é a corrida a
+  // SEIS em paralelo. Declarar 60 s devolve-lhe o que ela mede, sem esconder nada — a prova continua
+  // a falhar quando falha.
+  'provar-associar-grava.js': 60,
 }));
 
 /** O tecto de UMA prova: o maior entre o da corrida e o que ela declara. */
