@@ -17,7 +17,7 @@
           "inicio": "10:00",
           "fim": "10:45",
           "marco": "reconhecer o apoio e alinhar o eixo vertical",
-          "lancada": false,
+          "lancada": true,
           "ancora": null,
           "prazo": "2026-12-10T10:00",
           "config": "captura-aula-01.json"
