@@ -83,8 +83,7 @@
             "Battement jeté",
             "Battement tendu",
             "Plié",
-            "Relevé",
-            "Port de bras"
+            "Relevé"
           ]
         },
         {
@@ -92,8 +91,7 @@
           "marcados": [
             "Battement jeté",
             "Battement tendu",
-            "Relevé",
-            "Rond de jambe"
+            "Relevé"
           ]
         }
       ],

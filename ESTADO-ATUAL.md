@@ -4,8 +4,29 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 03/12/2026 — **o lançamento da aula pede a senha do PROFESSOR, e a da escola
-> deixou de abrir a aula.** «Não é a senha da escola, é a senha do professor. […] Tem que ser sempre
+> **Última fotografia:** 03/12/2026 — **a tabela dos objetivos cita o exercício da aula, a poiese
+> são dois campos, e a justificativa do bloco vem do plano.** «Os objetivos 3 também eu já fiz isso,
+> e também não está atualizado aqui. Então, isso tem que ser sempre atualizado.» A coluna
+> «Exercício» saía «—» nos objetivos 2 e 3, e eram **três** defeitos encadeados: a notação só
+> escrevia a secção da aula 01; o gerador só compunha a `aula-01`; e a âncora de um exercício
+> fechava no objetivo, de modo que o mesmo exercício em duas aulas escrevia o mesmo `{#…}` e o
+> `normalizar-ids.py` desempatava com um `-1` posicional — a página saía com `…-ob2-1`, a tabela
+> citava `…-ob2`, e nenhum dos três falhava em voz alta. **CONFIRMADO**: as três páginas com 22, 4 e
+> 1 exercícios, e as treze ligações do plano a apontar para âncoras que existem.
+> **A POIESE SÃO DOIS CAMPOS, e ela corrigiu os sete.** «Musicalidade é poiese. Coordenação motora e
+> dissociação não são poiese. Memória e retenção de sequência não são poiese. Discriminação de
+> lateralidade e orientação espacial básica não são poiese. Espiral e rotação de tronco também não
+> são poiese.» A declaração é uma só (`CAMPOS_DA_POIESE` em `eixos.js`), a filtragem é **pelo id** e
+> não pelo eixo já gravado no acto, e o «Resultado na Aula anterior» passou a encontrar a marca —
+> procurava o rótulo e o formulário grava o slug. **DECLARADO:** a poiese continua a entrar pela
+> `estrutura-de-cada-aula` do plano; a hipótese dela de a derivar da música do exercício não foi
+> aplicada, porque ela não a pediu.
+> **E A JUSTIFICATIVA DE CADA BLOCO NO FORMULÁRIO VEM DO BLOCO 8 DO PLANO** — «no caso da
+> musicalidade, é pulso e frase» —, e não de uma frase escrita no código.
+> **O RESÍDUO QUE ELA VIU NÃO ERA DO EXPURGO.** `Port de bras` e `Rond de jambe` estavam na tabela do
+> bloco 9: em sequência nenhuma, no repertório nenhum, e já vinham da tabela do ciclo anterior pelo
+> campo de texto livre. Ela: «Lixo, pode remover» — e saíram do envelope. **CONFIRMADO.**
+> **DECLARADO:** o lançamento da aula pede a senha do PROFESSOR, e a da escola deixou de abrir a aula. «Não é a senha da escola, é a senha do professor. […] Tem que ser sempre
 > a senha do professor em todos os formulários, porque é ele que lança, não é a escola.» O campo
 > dizia «Sua senha» e as frases diziam «senha da escola» — e a rota aceitava as duas. O lançamento
 > é o registo de quem deu a aula, e a senha da direção apagava a autoria no único sítio onde ela é
@@ -6311,7 +6332,30 @@ desligado, oito asserções caem.
 
 ## 9. Validação
 
-### Executado nesta fotografia (03/12/2026 — a poiese passa a ter onde se marcar)
+### Executado nesta fotografia (03/12/2026 — a tabela que não atualizava, os dois campos da poiese, e a justificativa do plano)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «Eu também já dei a aula 2, que tem barra e centro marcado. Objetivo 2, aqui nos objetivos específicos, só que a coluna exercício está vazia, mas eu já escolhi esses exercícios no modal e já dei essa aula, já lancei os dados. […] Os objetivos 3 também eu já fiz isso, e também não está atualizado aqui» |
+| **os três defeitos encadeados** | medidos, e nenhum falhava em voz alta: (1) `derivarNotacao` escrevia **uma** secção, «Exercícios da Aula 01», composta da sequência do ciclo — as aulas 02 e 03 não tinham exercício na notação; (2) o `gerar-ciclo.sh` compunha **só** a `aula-01` e passava `--exercicios aula-01=`; (3) o id do exercício fechava no **objetivo**, e o mesmo exercício em duas aulas escrevia o mesmo `{#…}` — o `normalizar-ids.py` desempatava com um `-1` **posicional**, a página saía com `barra-battement-jete-ob2-1` e a tabela citava `…-ob2` |
+| **a correcção** | `derivarNotacao` percorre as aulas com sequência e emite um bloco por aula; o `gerar-ciclo.sh` normaliza e compõe **antes** do laço principal (a tabela lê as âncoras das fontes compostas, e elas têm de existir antes do primeiro documento); `idDoExercicio(bloco, exercício, objetivo, nn)` acrescenta `-aNN` **da aula 02 em diante** |
+| **a aula 01 fica sem sufixo** | de propósito: as âncoras dela estão publicadas (glossário, aulas entregues), e mudá-las partiria links que ninguém pediu para partir. **CONFIRMADO**: `grep` das âncoras da aula 01 devolve as 22 de sempre |
+| **a linha do objetivo 3 que o plano não declara** | o objetivo 3 está em **Solo · Centro · Musicalidade** (`estrutura-de-cada-aula`) e a aula 3 foi criada em **Barra** com o `Plié`. Nenhuma das três linhas declaradas tem par em Barra. A tabela passa a acrescentar o par que a **sequência da aula** trabalhou — a fonte é uma resposta do plano, não uma suposição — e as declaradas continuam a sair primeiro |
+| **as âncoras, medidas no pacote** | aula 01: 22 · aula 02: 4 · aula 03: 1 · **as treze ligações do `plano.html` apontam todas para âncoras que a página daquela aula declara** · nenhuma âncora desempatada por posição |
+| **a poiese são DOIS campos** | «Musicalidade é poiese. Coordenação motora e dissociação não são poiese. Memória e retenção de sequência não são poiese. Discriminação de lateralidade e orientação espacial básica não são poiese. Espiral e rotação de tronco também não são poiese.» A dimensão `musicalidade` do catálogo tem **sete**, e ficam dois: `musicalidade` e `musicalidade-e-pulsacao-ritmica`. A declaração é uma só (`CAMPOS_DA_POIESE` em `motor/nucleo/eixos.js`) e a filtragem é **pelo id**, nunca pelo eixo gravado — o acto da linha de base já guarda `eixo: 'Musicalidade'` nos sete, e filtrar pelo eixo não corrigiria o dado que existe |
+| **o «Resultado na Aula anterior» voltou a achar a marca** | a tabela procurava o **rótulo** («Musicalidade e pulsação rítmica») e o formulário grava o **slug** (`musicalidade_e_pulsacao_ritmica`). Medido no documento da aula 3: **sete linhas, sete «não marcado na Aula 02»**. O rótulo cru continua a ser tentado — uma captura anterior pode tê-lo guardado |
+| **a justificativa do bloco no formulário** | vem do bloco 8 do plano (`distribuicao-de-volume` → «Justificativa»), lida por `justificativasDoPlano`, e não de uma frase escrita no código. «No caso da musicalidade, ele escreveu que a proporção do alvo vai ser de 10%, e o que ele justifica essa escolha é trabalhar o pulso e a frase.» Trocar musicalidade por expressão no plano muda a linha sem se tocar no formulário |
+| **o resíduo, e a origem dele** | `Port de bras` e `Rond de jambe` estavam na tabela do bloco 9 (`aula-1-parametro`), em **sequência nenhuma** e no **repertório nenhum**. **Não é falha do expurgo**: o `3ffa914f` (22/11) apagou `escola/breu/**` e os `ciclo-01-breu*`, e os dois já vinham da tabela do ciclo anterior pelo campo de texto livre do plano. Ela: «Lixo, pode remover» — e saíram do envelope (`plano-20261203-0944.json`) |
+| **um dado que a correcção teve de acertar** | a folha da aula 03 saía **sem** o bloco da poiese porque o `regerar-derivados.js` não sabia qual elenco era o da turma — desde 07/11/2026 quem o declara é a **Turma**, e a ligação vive no KV. Com `--elenco=tami` a folha ganhou `## Bloco 4 — Musicalidade` com as duas colunas, e o config da aula 3 passou a declará-lo. **É a mesma família do `senhaOk`**: uma ferramenta a perguntar a coisa certa ao sítio que já não a tem |
+| `provar-a-tabela-que-nao-atualizava` (**nova**) | **27/27** — a notação com três secções, nenhuma âncora repetida, a aula 01 sem sufixo, cada secção só com os exercícios dela, a tabela a citar âncoras existentes, a ligação morta ausente do pacote, e a justificativa do plano nas quatro palavras que ela leu em voz alta. **Controlos negativos:** um plano de uma só aula continua com uma secção; uma aula inexistente não devolve secção; **sem o índice, a célula volta a «—»**; um bloco fora do plano não ganha justificativa |
+| `provar-a-poiese-no-formulario` | **35/35** (era 32) — passou a medir os **dois** campos em vez dos sete, a medir o **negativo** (os cinco que ela tirou não voltam), a declaração única, e o par marca / «não marcado» do «Resultado na Aula 02» |
+| `provar-a-preselecao-do-modal` | **12/12** — as asserções do resíduo foram **invertidas**: medem a ausência, agora que ele saiu do envelope. Uma prova que exigisse o resíduo impediria a limpeza que ela pediu |
+| as vizinhas | `provar-o-funil-da-observacao` 41/41 · `check-pacote` **0 erro** (1 aviso de PDF) · `check-identidade` **0 erro** · `hash-ciclo … --check` **íntegro** · `correr-provas --mudou HEAD`: 59 provas, **0 regressões** (as 19 falhas são as conhecidas, em `experimentos/provas-vermelhas.json`) |
+| **PENDENTE — o ar** | o pacote novo vai no deploy. Depois: abrir a aula 2 e a 3 da `breu` e ver a coluna «Exercício» preenchida no plano, e a poiese da aula 3 a poder ser marcada |
+| **PENDENTE — a poiese vir da música** | ela raciocinou nesse sentido («eu tenho poiese, se eu tenho música»), mas não pediu a mudança da regra. Hoje a porta continua a ser `estrutura-de-cada-aula`. **HIPÓTESE** declarada, não implementada |
+| **PENDENTE — onde nasce «expressão»** | não existe em fonte nenhuma: não há dimensão `expressao` na anamnese, não há campo no plano, e o PO só tem «Musicalidade». O bloco `expressao` de `blocosDePoieseDaAula` é a porta aberta, e nada a preenche |
+
+### Executado nesta fotografia anterior (03/12/2026 — a poiese passa a ter onde se marcar)
 
 | Verificação | Resultado |
 |:--|:--|

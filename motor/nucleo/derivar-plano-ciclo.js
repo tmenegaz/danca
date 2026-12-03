@@ -660,8 +660,13 @@ function dialogoDaAula(envelope, contexto) {
     for (const linha of (Array.isArray(valor) ? valor : [])) {
       const n = Number(linha && linha.marco);
       if (!Number.isFinite(n) || n < 1) continue;
+      /* SÓ ENTRA O QUE A TURMA TEM (03/12/2026). A tabela guarda marcas antigas de exercícios que
+       * saíram do nível — «Port de bras» e «Rond de jambe» estavam no `aula-1-parametro` da `breu`
+       * e em sequência nenhuma. Elas ficam no envelope (o dado não se reescreve), mas não entram
+       * na PRÉ-SELEÇÃO do modal: uma marca órfã não se propaga para a aula seguinte. */
       const marcados = (Array.isArray(linha.marcados) ? linha.marcados : [])
-        .map((x) => String(x == null ? '' : x).trim()).filter(Boolean);
+        .map((x) => String(x == null ? '' : x).trim())
+        .filter((x) => x && repertorio.indexOf(x) !== -1);
       if (!marcados.length) continue;
       if (!parametros[n]) parametros[n] = marcados;
     }

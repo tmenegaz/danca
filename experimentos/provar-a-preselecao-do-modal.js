@@ -15,9 +15,14 @@
  * objetivo); `aula-N-parametro` é o que o próprio diálogo gravou ao criar cada aula. Ler a segunda
  * primeiro faria o modal repetir a última escolha em vez de mostrar o plano.
  *
- * E A LISTA CRESCE: um exercício que a tabela manda observar e o repertório ainda não tem (o «Rond
- * de jambe» do objetivo 3, o «Port de bras» do objetivo 2) tem de aparecer — senão a marcação do
- * plano não se pode cumprir.
+ * E A LISTA NÃO CRESCE (03/12/2026). Houve um dia em que a tabela mandava observar exercícios que
+ * o repertório da turma não tem — «Rond de jambe» no objetivo 3, «Port de bras» no objetivo 2 —, e
+ * a lista oferecida era a união dos dois. Palavras dela: «Veja que não está selecionado Port de
+ * bras e Rond de jambe para essa turma. O professor não fez essa seleção.» Medido: os dois não
+ * estavam em sequência nenhuma nem no repertório, e eram resíduo da tabela do bloco 9 — a união
+ * punha no modal um exercício que a turma não trabalha. A lista passou a ser o repertório, e só
+ * ele; em 03/12/2026 os dois saíram também do envelope (ela: «Lixo, pode remover»), e as asserções
+ * abaixo medem a ausência.
  */
 
 const fs = require('node:fs');
@@ -57,16 +62,18 @@ console.log('A. Os dados que o modal recebe');
   conferir('o diálogo entrega um objeto `dados` ao script', !!dados);
   const p = (dados && dados.parametros) || {};
   conferir('a tabela do plano vem inteira, por objetivo',
-    JSON.stringify(p['3']) === JSON.stringify(['Battement jeté', 'Battement tendu', 'Relevé', 'Rond de jambe']),
+    JSON.stringify(p['3']) === JSON.stringify(['Battement jeté', 'Battement tendu', 'Relevé']),
     JSON.stringify(p['3']));
-  /* A TABELA GUARDA O RESÍDUO, e é honesto mostrá-lo: os `parametros` vêm da tabela tal como está,
-   * e a pré-seleção só marca o que a lista oferece. Assim o dado não se reescreve e a tela não
-   * promete um exercício que não existe na turma. */
-  conferir('…e a tabela guarda o resíduo, que a pré-seleção simplesmente não marca',
-    (p['2'] || []).indexOf('Port de bras') !== -1, JSON.stringify(p['2']));
-  /* A LISTA É A DA TURMA, E NÃO CRESCE COM A TABELA (03/12/2026). Medido: `aula-1-parametro`
-   * marca «Port de bras» e «Rond de jambe», que não estão em sequência nenhuma nem no repertório do
-   * ciclo. São resíduo, e oferecê-los punha no modal um exercício que a turma não trabalha. */
+  /* O RESÍDUO SAIU DO ENVELOPE (03/12/2026). «Port de bras» e «Rond de jambe» estavam na tabela
+   * do bloco 9, em sequência nenhuma e no repertório nenhum — resíduo do ciclo anterior à
+   * recriação da escola. Ela: «Lixo, pode remover.» A asserção mede a ausência, e não a presença
+   * que media antes: uma prova que exigisse o resíduo impediria a limpeza que ela pediu. */
+  conferir('…e a tabela já não guarda o resíduo que ela mandou remover',
+    (p['2'] || []).indexOf('Port de bras') === -1
+    && (p['3'] || []).indexOf('Rond de jambe') === -1,
+    JSON.stringify(p['2']) + ' / ' + JSON.stringify(p['3']));
+  /* A LISTA É A DA TURMA, E NÃO CRESCE COM A TABELA (03/12/2026): oferecer o que não está no
+   * repertório punha no modal um exercício que a turma não trabalha. */
   conferir('a lista oferecida é o repertório da turma, e só ele',
     JSON.stringify(dados.repertorio) === JSON.stringify(['Battement jeté', 'Battement tendu', 'Plié', 'Relevé']),
     JSON.stringify(dados.repertorio));
@@ -78,16 +85,16 @@ console.log('A. Os dados que o modal recebe');
 console.log('B. A tabela do plano vence a cópia que o diálogo gravou');
 {
   /* O CASO REAL: a aula 3 foi criada com `Plié`, e o diálogo gravou `aula-3-parametro` com esse
-   * único exercício — mas a tabela do plano (bloco 9) marca quatro para o objetivo 3. O modal de
-   * uma aula NOVA tem de mostrar os quatro, e não o resíduo da última criação. */
+   * único exercício — mas a tabela do plano (bloco 9) marca três para o objetivo 3. O modal de
+   * uma aula NOVA tem de mostrar os três, e não o resíduo da última criação. */
   const comResiduo = JSON.parse(JSON.stringify(plano));
   comResiduo.respostas['aula-3-parametro'] = {
     valor: [{ marco: 3, marcados: ['Plié'] }], origem: 'perguntado', respondente: 'professor', nota: null,
   };
   const dados = dadosDoDialogo(dialogo(comResiduo));
   conferir('a cópia da aula 3 diz «Plié»', JSON.stringify(comResiduo.respostas['aula-3-parametro'].valor[0].marcados) === '["Plié"]');
-  conferir('…e o modal continua a mostrar os quatro da tabela do plano',
-    (dados.parametros['3'] || []).length === 4, JSON.stringify(dados.parametros['3']));
+  conferir('…e o modal continua a mostrar os três da tabela do plano',
+    (dados.parametros['3'] || []).length === 3, JSON.stringify(dados.parametros['3']));
 
   /* A RESERVA: um objetivo que a tabela do plano não declara usa a linha que existir. */
   const semMarco4 = JSON.parse(JSON.stringify(plano));

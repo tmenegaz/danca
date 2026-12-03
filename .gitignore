@@ -2191,6 +2191,7 @@ experimentos/modelo-formulario/*
 !experimentos/provar-a-senha-do-professor-no-lancamento.js
 !experimentos/provar-o-funil-da-observacao.js
 !experimentos/provar-a-poiese-no-formulario.js
+!experimentos/provar-a-tabela-que-nao-atualizava.js
 !experimentos/provar-a-preselecao-do-modal.js
 
 # ============================================================================

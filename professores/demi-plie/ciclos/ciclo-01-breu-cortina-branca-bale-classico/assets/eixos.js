@@ -59,6 +59,35 @@ const EIXOS = [
  */
 const BLOCOS_DA_POIESIS = ['musicalidade', 'expressao'];
 
+/**
+ * OS CAMPOS DA ANAMNESE QUE SÃO POIESE — decidido por ela a 03/12/2026.
+ *
+ * Palavras dela: «Musicalidade e pulsação rítmica são poiesia. Coordenação motora e dissociação não
+ * são poiesia. Memória e retenção de sequência não são poiesia. Discriminação de lateralidade e
+ * orientação espacial básica não são poiesia. Espiral e rotação de tronco também não são poiesia.»
+ *
+ * PORQUE UMA LISTA, E NÃO A DIMENSÃO DO CATÁLOGO. O catálogo declara a dimensão da ANAMNESE — a
+ * taxonomia dela, onde «Aptidões Coordenadas e Cognitivo-Musicais» é um bloco legítimo. O eixo da
+ * OBSERVAÇÃO (corpo · técnica · poiesis) é outra pergunta, e a resposta é esta: entre os quinze
+ * campos que a anamnese oferece, dois medem poiese. Ler o eixo pela dimensão dava sete, e os cinco
+ * a mais apareciam como colunas do formulário da aula que ninguém escolheu observar.
+ *
+ * A LISTA É POR ID, e não por dimensão, por uma razão medida: o eixo já está GRAVADO dentro de cada
+ * leitura da linha de base (`leitura.classificacao[].eixo`), e as leituras anteriores a hoje dizem
+ * «Musicalidade» nos sete. Uma correcção que dependesse do eixo do catálogo não chegaria ao dado que
+ * já existe; a lista por id chega aos dois — ao que está gravado e ao que se gravar.
+ *
+ * `musicalidade` é o campo da OBSERVAÇÃO INICIAL («a musicalidade»), e tem o id igual ao do bloco
+ * por coincidência do nome: é campo, não bloco — e é poiese, como ela disse («musicalidade é
+ * poiesia»).
+ */
+const CAMPOS_DA_POIESE = ['musicalidade', 'musicalidade-e-pulsacao-ritmica'];
+
+/** O campo da anamnese (pelo id) mede poiese? */
+function ehCampoDaPoiese(id) {
+  return CAMPOS_DA_POIESE.indexOf(String(id == null ? '' : id).trim().toLowerCase()) !== -1;
+}
+
 /** Sem acento, minúsculo — a forma de comparar rótulos que vêm de sítios diferentes. */
 const semAcento = (t) => String(t == null ? '' : t)
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
@@ -90,5 +119,8 @@ function rotuloDoEixo(id) {
 }
 
 
-  return { EIXOS, BLOCOS_DA_POIESIS, semAcento, blocoDaDimensao, eixoDoBloco, rotuloDoEixo };
+  return {
+    EIXOS, BLOCOS_DA_POIESIS, CAMPOS_DA_POIESE, ehCampoDaPoiese,
+    semAcento, blocoDaDimensao, eixoDoBloco, rotuloDoEixo,
+  };
 }));

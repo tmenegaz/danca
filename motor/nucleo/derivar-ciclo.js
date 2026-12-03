@@ -305,8 +305,12 @@ const { blocoDaDimensao, eixoDoBloco, rotuloDoEixo } = eixosDaDanca;
  * formulário a gravar outro.
  */
 function linhasDaPoiese(linhaDeBase) {
+  /* O QUE É POIESE É DECLARADO EM `eixos.js`, e não deduzido do eixo gravado (03/12/2026). A
+   * leitura da linha de base já guarda `eixo: 'Musicalidade'` nos sete campos que o catálogo põe
+   * nessa dimensão, e a decisão dela é que só dois o são. Filtrar pelo eixo gravado não corrigiria
+   * o dado que já existe; filtrar pelo id corrige os dois. Ver `CAMPOS_DA_POIESE`. */
   const musicais = Array.isArray(linhaDeBase && linhaDeBase.mostraCompleta)
-    ? linhaDeBase.mostraCompleta.filter((m) => m && m.eixo === 'Musicalidade')
+    ? linhaDeBase.mostraCompleta.filter((m) => m && eixosDaDanca.ehCampoDaPoiese(m.id))
     : [];
   return musicais.map((m) => {
     const notas = (Array.isArray(m.notas) ? m.notas : [])
@@ -1658,7 +1662,15 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
          * guardavam, e um registo antigo não se reescreve. */
         tabelaDe(e.linhas, e.id === 'poiesis'
           ? (criterio) => blocosDePoieseDaAula(plano, nn)
-            .map((b) => ({ bloco: slugDe(b), chave: criterio }))
+            /* A CHAVE É O SLUG DO RÓTULO, e não o rótulo (03/12/2026). É a mesma regra que
+             * `declaracaoDeCaptura` segue ao declarar a coluna (`slugDe(rotuloDoItem(item))`), e
+             * sem ela a coluna «Resultado na Aula anterior» nunca encontrava a marca: o formulário
+             * grava em `musicalidade_e_pulsacao_ritmica`, e a tabela procurava «Musicalidade e
+             * pulsação rítmica». Medido no documento da aula 3 do `breu`: sete linhas, sete «não
+             * marcado na Aula 02». O rótulo cru continua a ser tentado — é onde uma captura
+             * anterior as pode ter guardado, e um registo antigo não se reescreve. */
+            .map((b) => ({ bloco: slugDe(b), chave: slugDe(rotuloDoItem(criterio)) }))
+            .concat(blocosDePoieseDaAula(plano, nn).map((b) => ({ bloco: slugDe(b), chave: criterio })))
             .concat([{ bloco: 'linha_de_base', chave: criterio }])
           : null);
         /* A NOTA É CITAÇÃO, e não parágrafo — por uma razão de CONTRATO, medida: o extrator lê
@@ -2267,20 +2279,35 @@ function rotuloDoExercicio(c) {
  * nenhum link já publicado se parte. A regra segue a dele: sem acentos, sem numeração, o travessão
  * cai, os espaços viram hífen.
  */
-function idDoExercicio(bloco, exercicio, objetivo) {
+function idDoExercicio(bloco, exercicio, objetivo, nn) {
   /* O OBJETIVO ENTRA NO ID, E É O QUE O TORNA ÚNICO (21/11/2026). O mesmo exercício aparece em
    * mais de um objetivo — «Solo — Battement tendu» serve o 1 e o 3 —, e o mesmo par (bloco,
    * exercício) repetia a âncora: o `normalizar-ids.py` desempatava com um `-1` POSICIONAL
    * (`solo-battement-tendu-1`), que ninguém pode prever de fora. Com `-ob1`/`-ob3`, a âncora diz a
    * que objetivo aquele exercício serve, e é isso que a tabela dos objetivos precisa de citar. */
   const numero = Number(String(objetivo == null ? '' : objetivo).replace(/\D.*$/, ''));
-  const sufixo = numero > 0 ? '-ob' + numero : '';
+  /* E A AULA TAMBÉM, A PARTIR DA SEGUNDA (03/12/2026).
+   *
+   * O DOCUMENTO DA NOTAÇÃO PASSOU A TER UM BLOCO POR AULA, e o mesmo exercício do ciclo aparece
+   * em mais de um deles: «Barra — Battement jeté» serve o objetivo 2 e está na sequência da aula
+   * 01 e na da aula 02. Com o id a fechar no objetivo, os dois blocos escreviam
+   * `{#barra-battement-jete-ob2}` — e o `normalizar-ids.py` desempatava com um `-1` posicional
+   * outra vez, exactamente o que esta função existe para evitar. Medido: a página da aula 02 saía
+   * com `barra-battement-jete-ob2-1` e a tabela «Objetivos por bloco e por aula» citava
+   * `…-ob2`, e a coluna «Exercício» saía «—».
+   *
+   * A AULA 01 FICA SEM SUFIXO de propósito: as âncoras dela estão publicadas (glossário, aulas já
+   * entregues) e mudá-las partiria links que ninguém pediu para partir. Da 02 em diante, o `-aNN`
+   * entra, e é previsível de fora — que é a regra. */
+  const daAula = String(nn == null ? '' : nn).replace(/\D/g, '');
+  const sufixoDaAula = daAula && daAula !== '01' ? '-a' + daAula.padStart(2, '0') : '';
+  const sufixo = (numero > 0 ? '-ob' + numero : '');
   return String([bloco, exercicio].filter(Boolean).join(' ') || 'exercicio')
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[.,;:!?/\\|'"()[\]{}]/g, '')
     .replace(/[^a-z0-9\s-]/g, '')
-    .trim().replace(/\s+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '') + sufixo
+    .trim().replace(/\s+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '') + sufixo + sufixoDaAula
     || 'exercicio';
 }
 
@@ -2296,7 +2323,6 @@ function derivarNotacao({ plano, contexto }) {
 
   const ciclo = String((contexto && contexto.ciclo) || 'NN');
   const alfabetoDoCiclo = moduloNotacao.paraNotacao(notacao);
-  const linhas = sequenciaComoObjetos(plano);
 
   const saida = [];
   saida.push('---');
@@ -2367,7 +2393,25 @@ function derivarNotacao({ plano, contexto }) {
   saida.push('conteúdo diz o **estado de partida**, o **movimento** e o **estado de chegada**. O bloco');
   saida.push('inteiro lê-se da esquerda para a direita, no tempo da música.');
   saida.push('');
-  saida.push('## Exercícios da Aula 01');
+  /* UM BLOCO POR AULA, E NÃO SÓ O DA PRIMEIRA (03/12/2026).
+   *
+   * Palavras dela: «Eu também já dei a aula 2, que tem barra e centro marcado […] só que a coluna
+   * exercício está vazia […] essa tabela aqui tem que ser atualizada.»
+   *
+   * O QUE ESTAVA ERRADO, medido. Este documento saía com UMA secção — «Exercícios da Aula 01» —,
+   * composta de `sequenciaComoObjetos(plano)` sem número. A aula 02 e a 03 tinham sequência no
+   * plano e não tinham exercício aqui; a tabela «Objetivos por bloco e por aula» lê as âncoras
+   * DESTE documento, e por isso a coluna «Exercício» saía «—» para os objetivos 2 e 3. O defeito
+   * não era da tabela: era desta fonte, que só conhecia a primeira aula.
+   *
+   * A ORDEM É A DAS AULAS, e a Aula 01 continua a sair primeiro com o mesmo título — nenhuma
+   * âncora publicada muda de endereço. */
+  const aulasDaNotacao = (typeof aulasComSequencia === 'function' ? aulasComSequencia(plano) : []);
+  const numerosDaNotacao = aulasDaNotacao.length ? aulasDaNotacao : [1];
+  for (const numeroDaVez of numerosDaNotacao) {
+  const nnDaVez = String(numeroDaVez).padStart(2, '0');
+  const linhas = sequenciaComoObjetos(plano, nnDaVez);
+  saida.push('## Exercícios da Aula ' + nnDaVez);
   saida.push('');
 
   const composicoes = linhas
@@ -2376,7 +2420,8 @@ function derivarNotacao({ plano, contexto }) {
 
   if (!composicoes) {
     // A VIA ANTIGA, para o plano em prosa: uma linha por exercício, e a lacuna em todas.
-    const sequencia = sequenciaEmLinhas(resp(plano, 'aula-1-sequencia')).filter((v) => !GABARITO_VAZADO.test(v));
+    const sequencia = sequenciaEmLinhas(resp(plano, 'aula-' + numeroDaVez + '-sequencia'))
+      .filter((v) => !GABARITO_VAZADO.test(v));
     saida.push('| Exercício | Registro |');
     saida.push('|:--|:--|');
     if (sequencia.length) {
@@ -2392,7 +2437,7 @@ function derivarNotacao({ plano, contexto }) {
        * normalizador inventava, e a tabela dos objetivos não o podia citar sem uma segunda cópia da
        * regra. O id é o MESMO de antes: nenhum link publicado se parte. */
       saida.push('### ' + (i + 1) + '. ' + rotuloDoExercicio(c) + ' {#'
-        + idDoExercicio(c.bloco, c.exercicio, objetivoDaSequencia(linhas[i])) + '}');
+        + idDoExercicio(c.bloco, c.exercicio, objetivoDaSequencia(linhas[i]), nnDaVez) + '}');
       saida.push('');
       const objetivo = objetivoDaSequencia(linhas[i]);
       // A POSIÇÃO EM PALAVRAS (28/10/2026). O cabeçalho do exercício passa a dizer em que posição
@@ -2520,6 +2565,7 @@ function derivarNotacao({ plano, contexto }) {
       saida.push('aparência de fato, e não se distingue do certo por leitura. A lacuna, sim.');
       saida.push('');
     }
+  }
   }
 
   saida.push('> **Sobre os símbolos:** os sinais deste código são digitáveis e legíveis numa folha');

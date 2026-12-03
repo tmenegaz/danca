@@ -17,8 +17,16 @@
  * Por isso a aula 3 (objetivo 3, marcado em Solo · Centro · Musicalidade) tem poiese, e as aulas 1
  * e 2 não.
  *
- * AS CAMADAS: a regra (quais aulas), as colunas (os sete aspectos da anamnese, a MESMA fonte que o
- * documento já imprime), a folha, a declaração do schema, o documento e a página.
+ * AS CAMADAS: a regra (quais aulas), as colunas (os aspectos da anamnese que SÃO poiese, a MESMA
+ * fonte que o documento já imprime), a folha, a declaração do schema, o documento e a página.
+ *
+ * E NEM TODO ASPECTO DA ANAMNESE É POIESE (03/12/2026). A primeira versão desta prova exigia os
+ * SETE aspectos de dimensão `musicalidade`, e ela corrigiu: «Coordenação motora e dissociação não
+ * são poiese. Memória e retenção de sequência não são poiese. Discriminação de lateralidade e
+ * orientação espacial básica não são poiese. Espiral e rotação de tronco também não são poiese.»
+ * São dois: a musicalidade e a musicalidade e pulsação rítmica — e é `eixos.CAMPOS_DA_POIESE` que
+ * o declara, uma vez. As asserções abaixo medem os dois, e uma delas mede o negativo: um aspecto
+ * que ficou de fora não pode voltar a entrar por descuido.
  */
 
 const fs = require('node:fs');
@@ -78,8 +86,15 @@ console.log('B. As colunas: os sete aspectos que a anamnese mediu');
   const sete = ciclo.dimensoesEItens(po, plano, '03', forma).filter((d) => d.dimensao === 'Musicalidade');
   const b = sete[0] || { itens: [], objetivo: '', ordem: null, dimensao: '' };
   conferir('a aula 3 tem UM bloco de poiese', sete.length === 1, String(sete.length));
-  conferir('…com os sete aspectos da anamnese', b.itens.length === 7, String(b.itens.length));
+  conferir('…com os dois aspectos que SÃO poiese', b.itens.length === 2, String(b.itens.length));
   conferir('…e o primeiro é «a musicalidade»', b.itens[0] === 'a musicalidade', b.itens[0]);
+  /* O NEGATIVO, medido: os cinco aspectos que ela tirou da poiese não podem voltar a entrar. */
+  conferir('…e os cinco que ela tirou da poiese não estão',
+    b.itens.every((i) => !/mem[oó]ria e reten|coordena[cç][aã]o motora|discrimina[cç][aã]o de lateralidade|orienta[cç][aã]o espacial|espiral/i.test(i)),
+    b.itens.join(' · '));
+  conferir('a declaração de que aspecto é poiese é uma só (`CAMPOS_DA_POIESE`)',
+    JSON.stringify(eixos.CAMPOS_DA_POIESE) === JSON.stringify(['musicalidade', 'musicalidade-e-pulsacao-ritmica']),
+    JSON.stringify(eixos.CAMPOS_DA_POIESE));
   conferir('…e o objetivo da aula vai junto (a lente, dita uma vez)',
     String(b.objetivo).indexOf('sustentar a transferência') !== -1, b.objetivo);
   conferir('o número do bloco é o do espaço no ciclo (Musicalidade = 4)', b.ordem === 4, String(b.ordem));
@@ -104,7 +119,7 @@ console.log('C. A folha e a declaração do schema');
 {
   const md = ciclo.derivarCaptura({ nn: '03', po, plano, contexto, linhaDeBase: forma, anamneses: {} });
   conferir('a folha da aula 3 imprime «Bloco 4 — Musicalidade»', /^## Bloco 4 — Musicalidade$/m.test(md));
-  conferir('…com os sete critérios como linhas', (md.match(/^\| (?:a musicalidade|Memória e retenção)/gm) || []).length === 2);
+  conferir('…com os dois critérios como linhas', (md.match(/^\| (?:a musicalidade|Musicalidade e pulsação)/gm) || []).length === 2);
   const md2 = ciclo.derivarCaptura({ nn: '02', po, plano, contexto, linhaDeBase: forma, anamneses: {} });
   conferir('a folha da aula 2 NÃO imprime bloco de poiese', !/— Musicalidade$/m.test(md2));
 
@@ -112,15 +127,14 @@ console.log('C. A folha e a declaração do schema');
   const musical = decl.blocos['Bloco 4 — Musicalidade'] || { chave: null, colunas: {} };
   conferir('a declaração declara o bloco da Musicalidade', !!decl.blocos['Bloco 4 — Musicalidade']);
   conferir('…com a chave do espaço, e não uma chave nova', musical.chave === 'musicalidade', musical.chave);
-  conferir('…e com os sete aspectos declarados',
-    ['a musicalidade', 'Memória e retenção de sequências', 'Coordenação motora e dissociação']
-      .every((c) => !!musical.colunas[c]));
+  conferir('…e com os dois aspectos declarados',
+    ['a musicalidade', 'Musicalidade e pulsação rítmica'].every((c) => !!musical.colunas[c]));
   /* O CONTROLO: sem a linha de base a declaração fica sem estas colunas — e é por isso que a
    * folha e a declaração têm de receber a MESMA. */
   const semBase = ciclo.declaracaoDeCaptura({ po, plano, escola: 'Breu' });
   conferir('CONTROLO: sem a linha de base, a coluna não é declarada',
     !(semBase.blocos['Bloco 4 — Musicalidade'] || { colunas: {} })
-      .colunas['Memória e retenção de sequências']);
+      .colunas['Musicalidade e pulsação rítmica']);
 }
 
 console.log('D. O pacote publicado');
@@ -130,7 +144,7 @@ console.log('D. O pacote publicado');
   const dois = ler(rel + '02.json');
   const bloco = (c) => (c.blocos || []).find((b) => b.chave === 'musicalidade');
   conferir('o config da aula 3 traz o bloco da poiese', !!bloco(tres));
-  conferir('…com sete colunas', bloco(tres) && (bloco(tres).colunas || []).length === 7);
+  conferir('…com duas colunas', bloco(tres) && (bloco(tres).colunas || []).length === 2);
   conferir('o config da aula 2 não o traz', !bloco(dois));
   /* O TIPO DAS COLUNAS: os aspectos medem-se pela RÉGUA DA TURMA, como todo o critério. */
   conferir('…e cada coluna é do tipo `rubrica` (a régua da turma)',
@@ -142,26 +156,44 @@ console.log('E. O documento: a poiese só na aula que a trabalha');
   const md = ciclo.derivarAula({ nn: '03', plano, po, contexto, linhaDeBase: forma,
     calibracao: null, anamneses: {}, aulas: {}, calendario: null, lancamentos: null, professorNome: null });
   conferir('a aula 3 imprime o eixo Poiesis', /^### Poiesis$/m.test(md));
-  conferir('…com as sete linhas', (md.match(/^\| (?:a musicalidade|Memória e retenção|Discriminação|Orientação|Espiral|Musicalidade e pulsação|Coordenação motora)/gm) || []).length === 7);
+  conferir('…com as duas linhas', (md.match(/^\| (?:a musicalidade|Musicalidade e pulsação)/gm) || []).length === 2);
   const md2 = ciclo.derivarAula({ nn: '02', plano, po, contexto, linhaDeBase: forma,
     calibracao: null, anamneses: {}, aulas: {}, calendario: null, lancamentos: null, professorNome: null });
   conferir('a aula 2 NÃO imprime o eixo Poiesis (não há formulário que o preencha)',
     !/^### Poiesis$/m.test(md2));
 
   /* O «RESULTADO NA AULA ANTERIOR» DA POIESE LÊ O BLOCO DA POIESE — e é a chave que o formulário
-   * grava. Antes lia `linha_de_base`, onde as marcas da poiese nunca estiveram. */
-  const dados = {
-    aulas: {
-      '02': { presentes: ['vava'], ausentes: [], data: '2026-12-02', duracao_min: 60,
-        condicoes_contorno: {}, relatorio: {},
-        musicalidade: { vava: { memoria_e_retencao_de_sequencias: 'Precisa de apoio visual prolongado' } } },
+   * grava. Antes lia `linha_de_base`, onde as marcas da poiese nunca estiveram.
+   *
+   * A CHAVE É O SLUG DO RÓTULO (03/12/2026). A tabela procurava «Musicalidade e pulsação rítmica»
+   * — o rótulo —, e o formulário grava `musicalidade_e_pulsacao_ritmica`. Medido no documento da
+   * aula 3 do `breu`: sete linhas, sete «não marcado na Aula 02». As duas asserções abaixo são um
+   * par: a primeira mede a marca a chegar, a segunda é o CONTROLO — sem a marca, a coluna diz que
+   * não houve. Sem o controlo, uma coluna que escrevesse sempre a mesma coisa passaria.
+   *
+   * O `lancamentos` vai DENTRO do `contexto` (é de lá que `derivarAula` o lê), e a aula anterior
+   * tem de existir como lançamento para a coluna sequer aparecer. */
+  const comMarca = (val) => ({
+    ciclo: '01', escola: 'Breu', escolaNome: 'Breu',
+    lancamentos: {
+      aulas: {
+        '02': { presentes: ['vava'], ausentes: [], data: '2026-12-02', duracao_min: 60,
+          condicoes_contorno: {}, relatorio: {}, musicalidade: { vava: val } },
+      },
     },
-  };
-  const md3 = ciclo.derivarAula({ nn: '03', plano, po, contexto, linhaDeBase: forma,
-    calibracao: null, anamneses: {}, aulas: {}, calendario: null, lancamentos: dados, professorNome: null });
+  });
+  const md3 = ciclo.derivarAula({ nn: '03', plano, po,
+    contexto: comMarca({ musicalidade_e_pulsacao_ritmica: 'Bom' }), linhaDeBase: forma,
+    calibracao: null, anamneses: {}, aulas: {}, calendario: null, professorNome: null });
   conferir('a marca do bloco `musicalidade` preenche o «Resultado na Aula 02»',
-    /Memória e retenção de sequências.*Precisa de apoio visual prolongado/.test(md3),
-    (md3.match(/^\| Memória e retenção.*$/m) || [''])[0]);
+    /^\| Musicalidade e pulsação rítmica \|.*\| 1 de 1 em «Bom» \|$/m.test(md3),
+    (md3.match(/^\| Musicalidade e pulsação.*$/m) || [''])[0]);
+  const semMarca = ciclo.derivarAula({ nn: '03', plano, po,
+    contexto: comMarca({}), linhaDeBase: forma,
+    calibracao: null, anamneses: {}, aulas: {}, calendario: null, professorNome: null });
+  conferir('CONTROLO: sem a marca, a mesma coluna diz «não marcado na Aula 02»',
+    /^\| Musicalidade e pulsação rítmica \|.*\| não marcado na Aula 02 \|$/m.test(semMarca),
+    (semMarca.match(/^\| Musicalidade e pulsação.*$/m) || [''])[0]);
 }
 
 console.log('F. A página desenha o bloco no eixo certo');

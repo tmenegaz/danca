@@ -131,8 +131,53 @@ function transformarExercicios(markdown) {
   return resultado.join('\n');
 }
 
+/**
+ * A SECÇÃO DA NOTAÇÃO QUE PERTENCE A ESTA AULA (03/12/2026).
+ *
+ * A notação passou a trazer um bloco por aula — `## Exercícios da Aula 01`, `… 02`, `… 03` —, e
+ * cada bloco pode trazer o seu «O que ficou em lacuna» logo abaixo. Uma aula que recebesse o corpo
+ * inteiro ficaria com os exercícios das OUTRAS aulas e com âncoras repetidas (`#barra-plie-ob3`
+ * em duas páginas, e duas vezes na mesma).
+ *
+ * Palavras dela, que é o defeito que isto fecha: «Eu também já dei a aula 2 […] só que a coluna
+ * exercício está vazia […] essa tabela aqui tem que ser atualizada.»
+ *
+ * O PREÂMBULO VAI SEMPRE (o aviso, o código declarado, como ler o registo): é dele que a aula
+ * precisa para ler os exercícios dela. O que sai são os blocos das outras aulas.
+ */
+function secaoDaAula(notacao, nn) {
+  const linhas = notacao.split(/\r?\n/);
+  const numero = String(nn == null ? '' : nn).replace(/[^0-9]/g, '').replace(/^0+/, '') || '01';
+  const inicioDoPrimeiro = linhas.findIndex((l) => /^##\s+Exerc[ií]cios da Aula \d+\b/.test(l));
+  if (inicioDoPrimeiro < 0) return notacao;
+  const antes = linhas.slice(0, inicioDoPrimeiro);
+  const blocos = [];
+  let atual = null;
+  for (let i = inicioDoPrimeiro; i < linhas.length; i += 1) {
+    const cabecalho = /^##\s+Exerc[ií]cios da Aula (\d+)\b/.exec(linhas[i]);
+    if (cabecalho) {
+      if (atual) blocos.push(atual);
+      atual = { numero: String(Number(cabecalho[1])), linhas: [linhas[i]] };
+      continue;
+    }
+    if (!atual) continue;
+    // O bloco acaba no primeiro título de nível 2 que não seja o «O que ficou em lacuna» — que é
+    // DA AULA — nem no aviso final dos símbolos, que é do documento.
+    if (/^##\s/.test(linhas[i]) && !/^##\s+O que ficou em lacuna/i.test(linhas[i])) {
+      blocos.push(atual);
+      atual = null;
+      continue;
+    }
+    atual.linhas.push(linhas[i]);
+  }
+  if (atual) blocos.push(atual);
+  const meu = blocos.find((b) => b.numero === String(Number(numero)));
+  return antes.concat(meu ? meu.linhas : []).join('\n');
+}
+
 function gerarAulaProsa(aula, notacao) {
-  return aula.trimEnd() + '\n\n' + transformarExercicios(notacao) + '\n';
+  const numero = (partesDoMarkdown(aula, 'Aula').cabecalho.match(/^aula:\s*"?([0-9]+)"?\s*$/m) || [])[1];
+  return aula.trimEnd() + '\n\n' + transformarExercicios(secaoDaAula(notacao, numero)) + '\n';
 }
 
 function gerarAulaNotacao(aula, notacao) {
@@ -164,4 +209,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { gerarAulaNotacao, gerarAulaProsa, transformarExercicios };
+module.exports = { gerarAulaNotacao, gerarAulaProsa, transformarExercicios, secaoDaAula };

@@ -2015,9 +2015,47 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo) {
     }
     return [...porEspaco.values()];
   };
-  const matrizDoEspaco = (esp) => {
+  /* A JUSTIFICATIVA DO BLOCO, DO PLANO — e ela é DINÂMICA (03/12/2026).
+   *
+   * Palavras dela: «no formulário, quando eu estou aqui no bloco técnico, eu tenho solo, e aí tem
+   * que acompanhar aqui do solo essa justificativa, barra, a justificativa, centro, a justificativa,
+   * e aqui na poiese é o que ele escolheu ali […] no caso da musicalidade, é pulso e frase. […]
+   * isso é construído de forma dinâmica, vai depender do que ele escreve na justificativa.»
+   *
+   * A FONTE É O PLANO DE ENSINO, e não uma lista escrita aqui: `distribuicao-de-volume` do
+   * `plano-XX.json`, o campo «Justificativa» de cada bloco — o mesmo que ele escreve no bloco 8 do
+   * plano. Copiar «pulso e frase» para o código seria a segunda cópia da mesma frase, e a que fica
+   * para trás é sempre a que se lê.
+   *
+   * O BLOCO DA POIESE USA A MESMA PORTA: ele chama-se «Musicalidade», e a justificativa dela é a
+   * que ele escreveu. Trocar musicalidade por expressão no plano muda esta linha sem se tocar no
+   * formulário.
+   *
+   * SEM JUSTIFICATIVA NÃO SE INVENTA FRASE: a linha não sai. */
+  const justificativasDoPlano = (() => {
+    const linhas = (planoDoCiclo && Array.isArray(planoDoCiclo.distribuicaoDeVolume))
+      ? planoDoCiclo.distribuicaoDeVolume : [];
+    const mapa = new Map();
+    for (const l of linhas) {
+      if (!l || typeof l !== 'object') continue;
+      const bloco = String(l.bloco || l.Bloco || '').trim();
+      const texto = String(l.justificativa || l.Justificativa || '').trim();
+      if (bloco && texto && !mapa.has(semAcento(bloco))) mapa.set(semAcento(bloco), texto);
+    }
+    return mapa;
+  })();
+  const justificativaDoBloco = (nome) => justificativasDoPlano.get(semAcento(nome)) || '';
+
+  const matrizDoEspaco = (esp, mostrarNome) => {
     const quantas = esp.colunas.length;
-    return comRolagem(`<table class="captura matriz" style="--colunas:${quantas}">
+    const justificativa = justificativaDoBloco(esp.nome);
+    const cabeca = (mostrarNome ? `<p class="matriz-objectivo">${esc(esp.nome)}</p>` : '')
+      + (justificativa
+        ? (mostrarNome
+          ? `<p class="fraco">${esc(justificativa)}</p>`
+          : `<p class="fraco"><strong>${esc(esp.nome)}</strong> — ${esc(justificativa)}</p>`)
+        : '');
+    return cabeca + comRolagem(`<table class="captura matriz" style="--colunas:${quantas}">
       <tr><th>Aluna</th>${esp.colunas.map(({ c }) => `<th>${esc(c.rotulo)}</th>`).join('')}</tr>
       ${presentes.map(([k, nome]) => `<tr><th class="aluna">${esc(nome)}</th>`
         + esp.colunas.map(({ b, c }) => `<td>${campo(`t-${b.chave}-${k}-${c.chave}`, c.tipo,
@@ -2092,8 +2130,7 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo) {
        * perguntas, e é essa a mudança. */
       const espacos = espacosDoEixo(resto);
       for (const esp of espacos) {
-        partes.push((espacos.length > 1 ? `<p class="matriz-objectivo">${esc(esp.nome)}</p>` : '')
-          + matrizDoEspaco(esp));
+        partes.push(matrizDoEspaco(esp, espacos.length > 1));
       }
       corpo = partes.join('');
     }

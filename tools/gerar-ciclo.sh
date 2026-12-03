@@ -72,6 +72,11 @@ CONF_BASE="$CICLOS/ciclo-$CICLO.conf"
 CONF_VARIANTE="$CICLOS/ciclo-$CICLO${ESCOLA_SLUG:+-$ESCOLA_SLUG}.conf"
 TPL="$RAIZ/tools/templates"
 TMP="$(mktemp -d)"
+# A FONTE COMPOSTA DE CADA AULA (03/12/2026) — declarada AQUI, e não onde é preenchida, porque a
+# tabela «Objetivos por bloco e por aula» a lê ANTES: `set -u` com um array associativo não
+# declarado trata o índice como aritmética, e `aula-02` virava «aula: unbound variable».
+declare -A AULA_PROSA_DE=()
+declare -A AULA_NOTACAO_DE=()
 trap 'rm -rf "$TMP"' EXIT
 
 # O MANIFESTO BASE NÃO É OBRIGATÓRIO (22/10/2026).
@@ -146,6 +151,7 @@ for campo in ESCOLA FREQUENCIA DIAS DURACOES DATA_INICIO TOTAL_AULAS; do
     exit 1
   fi
 done
+
 echo "variante: $ESCOLA — $FREQUENCIA ($DIAS) — $DURACAO_POR_DIA"
 
 DUR_CURTA="${DURACOES%%,*}"
@@ -775,6 +781,57 @@ ANAMNESE_URL="/anamnese/?professor=$PROFESSOR_SLUG&escola=${VARIANTE:-$ESCOLA_SL
 PLANO_URL="/plano-ensino/?professor=$PROFESSOR_SLUG&escola=${VARIANTE:-$ESCOLA_SLUG}&ciclo=$CICLO&fonte=plano"
 PO_URL="/plano-observacao/?professor=$PROFESSOR_SLUG&escola=${VARIANTE:-$ESCOLA_SLUG}&ciclo=$CICLO&fonte=po"
 
+# AS FONTES QUE A COMPOSIÇÃO PRECISA, NORMALIZADAS ANTES DO LAÇO PRINCIPAL (03/12/2026).
+#
+# A tabela «Objetivos por bloco e por aula» é montada dentro do laço, e lê as âncoras dos
+# exercícios das fontes COMPOSTAS. Elas têm de existir antes de o primeiro documento ser gerado —
+# e por isso a normalização das aulas e da notação sobe para aqui. O laço principal volta a
+# normalizá-las; é a mesma entrada e a mesma saída, e por isso a repetição não custa nada.
+if [ -f "$(fonte_md notacao)" ]; then
+  for _doc in $DOCS; do
+    case "$_doc" in aula-*|notacao) ;; *) continue ;; esac
+    _origem="$(fonte_md "$_doc")"
+    [ -f "$_origem" ] || continue
+    mkdir -p "$TMP/src"
+    python3 "$RAIZ/tools/normalizar-ids.py" "$_origem" "$TMP/src/ciclo-$CICLO-$_doc.md"
+  done
+fi
+
+# A aula em prosa combina a fonte da aula com os exercícios declarados na fonte de Notação.
+# É uma saída derivada: preserva compasso, contagem e descrição, mas omite a coluna de sinais.
+AULA_PROSA_SRC=""
+AULA_NOTACAO_SRC=""
+AULA_FONTE="$TMP/src/ciclo-$CICLO-aula-01.md"
+NOTACAO_FONTE="$TMP/src/ciclo-$CICLO-notacao.md"
+# CADA AULA, E NÃO SÓ A PRIMEIRA (03/12/2026).
+#
+# Palavras dela: «Eu também já dei a aula 2 […] só que a coluna exercício está vazia […] essa
+# tabela aqui tem que ser atualizada.» Este bloco compunha SÓ a `aula-01`: a página da aula 2
+# nunca recebia as secções `### N. Bloco — Exercício {#id}`, e a tabela «Objetivos por bloco e por
+# aula» — que lê essas âncoras — ficava com «—» nos objetivos 2 e 3.
+#
+# O laço percorre as aulas que o `DOCS` declara. O que ele NÃO faz é inventar: a aula sem fonte
+# continua de fora, com o aviso do laço principal.
+if [ -f "$NOTACAO_FONTE" ]; then
+  for _doc in $DOCS; do
+    case "$_doc" in aula-*) ;; *) continue ;; esac
+    _fonte="$TMP/src/ciclo-$CICLO-$_doc.md"
+    [ -f "$_fonte" ] || continue
+    AULA_PROSA_DE["$_doc"]="$TMP/src/ciclo-$CICLO-$_doc-prosa.md"
+    node "$RAIZ/tools/gerar-aula-prosa.js" "$_fonte" "$NOTACAO_FONTE" \
+      "${AULA_PROSA_DE[$_doc]}" || exit 1
+    AULA_NOTACAO_DE["$_doc"]="$TMP/src/ciclo-$CICLO-$_doc-com-notacao.md"
+    node "$RAIZ/tools/gerar-aula-prosa.js" --notacao "$_fonte" "$NOTACAO_FONTE" \
+      "${AULA_NOTACAO_DE[$_doc]}" || exit 1
+  done
+  AULA_PROSA_SRC="${AULA_PROSA_DE[aula-01]:-}"
+  if [ -f "$AULA_FONTE" ]; then
+    AULA_NOTACAO_SRC="$TMP/src/ciclo-$CICLO-notacao-com-aula.md"
+    node "$RAIZ/tools/gerar-aula-prosa.js" --notacao "$AULA_FONTE" "$NOTACAO_FONTE" \
+      "$AULA_NOTACAO_SRC" || exit 1
+  fi
+fi
+
 for doc in index $DOCS $ACOMP_DOCS; do
   if e_vista "$doc"; then
     # A VISTA é GERADA (peça 3 da migração): o PO e o plano passam pelos extratores e pela lib das
@@ -809,6 +866,7 @@ if marca != 1:
 alvo.write_text(texto.replace('<!-- CALENDARIO -->', cal), encoding='utf-8')
 PY
   fi
+
   # «OBJETIVOS POR BLOCO E POR AULA» (26/10/2026) — a tabela-resumo do plano, e o MESMO
   # mecanismo do calendário logo acima, pela mesma razão: ela é DERIVADA e CRESCE.
   #
@@ -821,6 +879,7 @@ PY
   # plano e a tabela não cresceria. Por isso é o gerador que a monta, de `plano-$CICLO.json`
   # (já extraído acima) mais a lista de aulas que o pacote vai ter. O link só aparece quando a
   # página da aula existe de facto — link para página inexistente é âncora morta.
+
   if grep -q '<!-- OBJETIVOS -->' "$destino"; then
     # O ÍNDICE DOS EXERCÍCIOS (21/11/2026). A coluna «Exercício» liga cada linha ao exercício
     # daquele bloco dentro da aula — «Solo» e «Barra» deixam de levar ao mesmo sítio. O índice sai
@@ -838,9 +897,18 @@ PY
     EXERCICIOS_ARG=()
     case " $DOCS " in
       *" notacao "*)
-        if [ -f "$(fonte_md notacao)" ]; then
-          EXERCICIOS_ARG=(--exercicios "aula-01=$(fonte_md notacao)")
-        fi
+        # UMA ENTRADA POR AULA (03/12/2026) — a notação já traz um bloco por aula, e a fonte
+        # composta de cada uma tem só os SEUS exercícios e as SUAS âncoras. Antes passava-se só
+        # `aula-01=`, e era por isso que a coluna «Exercício» saía «—» nas outras.
+        for _doc in $DOCS; do
+          case "$_doc" in aula-*) ;; *) continue ;; esac
+          _nn="${_doc#aula-}"
+          if [ -n "${AULA_PROSA_DE[$_doc]:-}" ]; then
+            EXERCICIOS_ARG+=(--exercicios "$_doc=${AULA_PROSA_DE[$_doc]}")
+          elif [ "$_doc" = "aula-01" ] && [ -f "$(fonte_md notacao)" ]; then
+            EXERCICIOS_ARG+=(--exercicios "aula-01=$(fonte_md notacao)")
+          fi
+        done
         ;;
     esac
     node "$RAIZ/tools/tabela-objetivos.js" "$PACOTE/plano-$CICLO.json" $DOCS \
@@ -862,18 +930,6 @@ PY
   fi
 done
 
-# A aula em prosa combina a fonte da aula com os exercícios declarados na fonte de Notação.
-# É uma saída derivada: preserva compasso, contagem e descrição, mas omite a coluna de sinais.
-AULA_PROSA_SRC=""
-AULA_NOTACAO_SRC=""
-AULA_FONTE="$TMP/src/ciclo-$CICLO-aula-01.md"
-NOTACAO_FONTE="$TMP/src/ciclo-$CICLO-notacao.md"
-if [ -f "$AULA_FONTE" ] && [ -f "$NOTACAO_FONTE" ]; then
-  AULA_PROSA_SRC="$TMP/src/ciclo-$CICLO-aula-01-prosa.md"
-  node "$RAIZ/tools/gerar-aula-prosa.js" "$AULA_FONTE" "$NOTACAO_FONTE" "$AULA_PROSA_SRC" || exit 1
-  AULA_NOTACAO_SRC="$TMP/src/ciclo-$CICLO-notacao-com-aula.md"
-  node "$RAIZ/tools/gerar-aula-prosa.js" --notacao "$AULA_FONTE" "$NOTACAO_FONTE" "$AULA_NOTACAO_SRC" || exit 1
-fi
 
 # Âncoras estáveis: são as mesmas no HTML (#id da página) e no menu do pacote,
 # e é isso que permite ligar de um arquivo a outro sem quebrar em nenhum formato.
@@ -1226,11 +1282,10 @@ PY
 gerados=0
 for doc in $TODOS; do
   src="$TMP/src/ciclo-$CICLO-$doc.md"
-  if [ "$doc" = "aula-01" ] && [ -n "$AULA_PROSA_SRC" ]; then
-    src="$AULA_PROSA_SRC"
-  elif [ "$doc" = "notacao" ] && [ -n "$AULA_NOTACAO_SRC" ]; then
-    src="$AULA_NOTACAO_SRC"
-  fi
+  case "$doc" in
+    aula-*) [ -n "${AULA_PROSA_DE[$doc]:-}" ] && src="${AULA_PROSA_DE[$doc]}" ;;
+    notacao) [ -n "$AULA_NOTACAO_SRC" ] && src="$AULA_NOTACAO_SRC" ;;
+  esac
   if [ ! -f "$src" ]; then
     echo "aviso: fonte ausente, pulando: $doc ($(fonte_md "$doc"))" >&2
     continue

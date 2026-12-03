@@ -184,10 +184,38 @@ function tabela(plano, aulasComDocumento, indiceDeExercicios) {
     return partes.join(' · ');
   };
 
+  /* O BLOCO ONDE A AULA O TRABALHOU TAMBÉM É UMA LINHA (03/12/2026).
+   *
+   * Palavras dela: «Os objetivos 3 também eu já fiz isso, e também não está atualizado aqui.»
+   * Medido no `breu`: o objetivo 3 está declarado em **Solo · Centro · Musicalidade**
+   * (`estrutura-de-cada-aula`), e a aula 3 — criada por ela no modal — foi dada em **Barra**
+   * com o `Plié` (`aula-3-sequencia`). As três linhas do objetivo 3 não têm par nenhum em
+   * Barra, e por isso saíam «—»; a âncora do exercício existia, e a tabela não tinha linha
+   * onde a citar.
+   *
+   * A LINHA NÃO SE INVENTA: ela vem de uma resposta do plano — a sequência da aula —, e é o par
+   * (bloco, objetivo) que a aula de facto trabalhou. O que a tabela NÃO faz é deixar de mostrar
+   * a declaração: os blocos declarados continuam a sair primeiro, e os que só a aula declara
+   * entram depois. Quando as duas fontes coincidem, nada muda. */
+  const blocosDoObjetivo = (o) => {
+    const lista = o.blocos.slice();
+    const chave = (b) => String(b).toLowerCase();
+    const vistos2 = new Set(lista.map(chave));
+    for (const aula of (aulasDoObjetivo.get(Number(o.n)) || [])) {
+      for (const e of (exercicios.get(dois(aula)) || [])) {
+        if (e.objetivo !== Number(o.n)) continue;
+        if (vistos2.has(chave(e.bloco))) continue;
+        vistos2.add(chave(e.bloco));
+        lista.push(e.bloco);
+      }
+    }
+    return lista;
+  };
+
   const linhas = ['| Bloco | Objetivo específico | Exercício |', '|:--|:--|:--|'];
   const vistos = new Set();
   for (const o of objetivos) {
-    for (const bloco of o.blocos) {
+    for (const bloco of blocosDoObjetivo(o)) {
       const chave = bloco + '\u0000' + o.n;
       if (vistos.has(chave)) continue;   // o mesmo par bloco x objetivo, uma vez só
       vistos.add(chave);

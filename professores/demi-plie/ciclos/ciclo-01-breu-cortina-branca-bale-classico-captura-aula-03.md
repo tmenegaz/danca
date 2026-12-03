@@ -38,12 +38,7 @@ subtitle: "Folha de marcação para uso durante a aula"
 | Critério | Vavá |
 |:--|:--:|
 | a musicalidade |   |
-| Memória e retenção de sequências |   |
-| Discriminação de lateralidade |   |
-| Orientação espacial básica |   |
-| Espiral / rotação de tronco |   |
 | Musicalidade e pulsação rítmica |   |
-| Coordenação motora e dissociação |   |
 
 ## Linha de base revisitada
 

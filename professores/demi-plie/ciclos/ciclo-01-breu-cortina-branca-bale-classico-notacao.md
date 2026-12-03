@@ -280,6 +280,64 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 | 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
 | 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
 
+## Exercícios da Aula 02
+
+### 1. Barra — Battement jeté {#barra-battement-jete-ob2-a02}
+
+*8 tempos, 2/4 · pernas cruzadas · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
+
+> **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
+| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+
+### 2. Barra — Battement tendu {#barra-battement-tendu-ob2-a02}
+
+*8 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
+
+> **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
+| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+
+### 3. Centro — Battement jeté {#centro-battement-jete-ob2-a02}
+
+*8 tempos, 2/4 · pernas cruzadas · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
+
+> **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
+| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+
+### 4. Centro — Battement tendu {#centro-battement-tendu-ob2-a02}
+
+*8 tempos, 2/4 · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
+
+> **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
+| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+
+## Exercícios da Aula 03
+
+### 1. Barra — Plié {#barra-plie-ob3-a03}
+
+*4 tempos, 2/4 · objetivo 3 — sustentar a transferência com musicalidade e controle do movimento*
+
+> **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+
 > **Sobre os símbolos:** os sinais deste código são digitáveis e legíveis numa folha
 > impressa. Nenhum deles substitui a escrita completa do sistema — eles **apontam** para a
 > frase, e a frase é que é a aula.
