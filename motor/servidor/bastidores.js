@@ -138,7 +138,25 @@ const ESTILO_DA_PAGINA_DE_TRABALHO =
       // vazio); escondê-la devolve ao caminho a largura que ele precisa, e a logo — que é
       // o que fica — não se perde.
       '.topnav[data-descido="sim"]>.marca{display:none;}' +
-    '}';
+    '}' +
+    /* A CARGA DE ALUNAS, NO FIM DA LISTA (02/12/2026) — o LUGAR, e não o desenho.
+     *
+     * O botão é a peça do botão (`.acao secundario pequena`); o que esta regra põe é a fileira
+     * alinhada à direita, depois do paginador, no fim da coluna da lista das alunas. Fica
+     * na página — e não na folha — pela mesma razão do `.corpo` e do `.lateral`: é posição
+     * dentro desta página, e `tools/templates/ciclo.css` é congelado (`CONGELAMENTO.md`). A
+     * checagem 8 (Peça) lê este bloco como desenho da própria página, e é isso que torna a
+     * classe legítima. */
+    '.fim-da-lista{display:flex;justify-content:flex-end;align-items:center;gap:var(--esp-2);' +
+      'margin:var(--esp-3) 0 0;flex-wrap:wrap;}' +
+    '.fim-da-lista .acao{margin:0;}' +
+    /* O RELATÓRIO DA CARGA HERDA O `.res`, e só precisa de não empurrar o paginador
+       quando está por dizer: ele nasce sem classe de estado (escondido, como todos os `.res`). */
+    '[data-res="importacao"]{margin-top:var(--esp-3);}' +
+    '[data-res="importacao"] p{margin:0 0 var(--esp-2);}' +
+    '[data-res="importacao"] ul{margin:0;padding-left:1.1rem;}' +
+    '[data-res="importacao"] li{margin:0 0 2px;}' +
+    '[data-res="importacao"] .sub{margin:var(--esp-2) 0 var(--esp-1);}';
 
 'use strict';
 
@@ -6984,6 +7002,255 @@ function painelInicial(p) {
   return identidade + salasHtml + elencosHtml + modalidadesHtml;
 }
 
+/**
+ * A CARGA DE ALUNAS, DO LADO DO CLIENTE (02/12/2026).
+ *
+ * Ele não decide nada: lê o ficheiro escolhido, manda-o, e pinta o que o servidor respondeu. A
+ * única coisa que ele decide é a ORDEM — «primeiro faz os imports, gera o que tem que gerar, e aí
+ * internamente […] você faz o envio dos e-mails» —, e por isso ele recarrega a página assim que a
+ * carga entra (a lista tem de mostrar as alunas novas) e só depois começa a esvaziar a fila dos
+ * pedidos de anamnese, um lote de cada vez.
+ *
+ * A FILA SOBREVIVE AO RECARREGAMENTO E AO FECHO DO NAVEGADOR porque ela vive no KV, do lado do
+ * servidor; o que o cliente faz ao abrir a página é perguntar se ainda há pendentes e, se houver,
+ * retomar. Um fecho a meio não perde pedido nenhum — e é por isso que a fila não é uma variável
+ * desta função.
+ *
+ * O RELATÓRIO ATRAVESSA A RECARGA NO `sessionStorage`, como o recado do canto. Sem isso, a única
+ * coisa que a pessoa veria a seguir a importar seria a lista nova, e não quantas linhas foram
+ * recusadas nem por quê — que é a metade útil do relatório.
+ */
+const SCRIPT_DA_CARGA_DE_ALUNAS =
+  '(function(){' +
+  '  var botao = document.getElementById("alunas-importar");' +
+  '  var campo = document.getElementById("alunas-importar-arquivo");' +
+  '  var alvo = document.getElementById("alunas-importacao-relatorio");' +
+  '  if (!botao || !campo || !alvo) return;' +
+  '  var CHAVE = "producao:carga-de-alunas";' +
+  '  var MAXIMO = 2000000;' +
+  '  var aEnviar = false;' +
+
+  '  function abrir(tipo){ alvo.className = "res " + tipo; alvo.innerHTML = ""; }' +
+  '  function frase(t, classe){' +
+  '    var p = document.createElement("p");' +
+  '    if (classe) p.className = classe;' +
+  '    p.textContent = t;' +
+  '    alvo.appendChild(p);' +
+  '    return p;' +
+  '  }' +
+  '  function lista(linhas){' +
+  '    if (!linhas || !linhas.length) return;' +
+  '    var ul = document.createElement("ul");' +
+  '    for (var i = 0; i < linhas.length; i += 1) {' +
+  '      var li = document.createElement("li");' +
+  '      li.textContent = linhas[i];' +
+  '      ul.appendChild(li);' +
+  '    }' +
+  '    alvo.appendChild(ul);' +
+  '  }' +
+  '  function daLinha(item){ return "linha " + item.linha + ": " + item.motivo; }' +
+
+  /* O RELATÓRIO. Três números primeiro — entraram, já estavam, foram recusadas —, e depois as
+   * listas, porque é nelas que está o que fazer a seguir. */
+  '  function pintar(d){' +
+  '    var r = (d && d.resumo) || {};' +
+  '    var criadas = Number(r.criadas || 0);' +
+  '    var recusadas = Number(r.recusadas || 0);' +
+  '    var ignoradas = Number(r.ignoradas || 0);' +
+  '    abrir(criadas > 0 ? (recusadas > 0 ? "aviso" : "ok") : (recusadas > 0 ? "erro" : "aviso"));' +
+  '    frase(criadas > 0' +
+  '      ? (criadas === 1 ? "Entrou 1 aluna nesta carga." : "Entraram " + criadas + " alunas nesta carga.")' +
+  '      : "Nenhuma aluna entrou — nenhuma linha do ficheiro pôde ser criada.");' +
+  '    if (ignoradas) {' +
+  '      frase(ignoradas === 1 ? "1 linha já estava na escola e não foi mexida."' +
+  '        : ignoradas + " linhas já estavam na escola e não foram mexidas.");' +
+  '    }' +
+  '    if (recusadas) {' +
+  '      frase(recusadas === 1 ? "1 linha foi recusada." : recusadas + " linhas foram recusadas.");' +
+  '    }' +
+  '    if (criadas) {' +
+  '      var fila = Number(r.filaDeEmails || 0);' +
+  '      var semEmail = Number(r.falhasDeEmail || 0);' +
+  '      if (fila) {' +
+  '        frase(fila === 1 ? "O pedido de anamnese de 1 aluna ficou na fila."' +
+  '          : "Os pedidos de anamnese de " + fila + " alunas ficaram na fila.");' +
+  '      }' +
+  '      if (semEmail) {' +
+  '        frase(semEmail === 1 ? "1 pedido não pôde ser enfileirado:"' +
+  '          : semEmail + " pedidos não puderam ser enfileirados:", "sub");' +
+  '        lista((((d.emailsRecusados || {}).itens) || []).map(function(x){' +
+  '          return x.aluna + " (" + (x.professorNome || x.professor) + "): " + x.motivo;' +
+  '        }));' +
+  '      }' +
+  '    }' +
+  '    if (recusadas) {' +
+  '      frase("Recusadas:", "sub");' +
+  '      lista((((d.recusadas || {}).itens) || []).map(daLinha));' +
+  '      if ((d.recusadas || {}).truncado) frase("… e mais recusadas, que o relatório não lista.", "sub");' +
+  '    }' +
+  '    if (ignoradas) {' +
+  '      frase("Já estavam:", "sub");' +
+  '      lista((((d.ignoradas || {}).itens) || []).map(daLinha));' +
+  '      if ((d.ignoradas || {}).truncado) frase("… e mais linhas já existentes, que o relatório não lista.", "sub");' +
+  '    }' +
+  '    return criadas;' +
+  '  }' +
+
+  /* O PROGRESSO DO ENVIO. Ele é uma linha só, reescrita — e nasce dentro do relatório da carga
+   * porque é a continuação dela: a mesma pessoa, o mesmo gesto, o mesmo sítio da tela. */
+  '  var linhaDoProgresso = null;' +
+  '  function progresso(t){' +
+  '    if (!t) { if (linhaDoProgresso) linhaDoProgresso.textContent = ""; return; }' +
+  '    if (!linhaDoProgresso) {' +
+  '      if (!alvo.className) abrir("aviso");' +
+  '      linhaDoProgresso = frase(t, "sub");' +
+  '      return;' +
+  '    }' +
+  '    linhaDoProgresso.textContent = t;' +
+  '  }' +
+
+  /* O ENVIO, UM LOTE DE CADA VEZ. O servidor manda dez e devolve quantos ficaram; o cliente espera
+   * e pede outro. É esta pausa entre pedidos — e a do servidor entre envios — que evita a rajada no
+   * provedor de correio. Falha de rede não perde nada: a fila está no KV, e voltar à página retoma. */
+  '  function bombear(){' +
+  '    if (aEnviar) return;' +
+  '    aEnviar = true;' +
+  '    var saíram = 0;' +
+  '    var falharam = 0;' +
+  '    (function passo(){' +
+  '      fetch("/api/bastidores/importacao-emails/enviar", {method: "POST",' +
+  '        headers: {"Content-Type": "application/json"},' +
+  '        body: JSON.stringify({token: TOKEN})' +
+  '      }).then(function(r){ return r.json(); }).then(function(d){' +
+  '        if (!d || !d.ok) {' +
+  '          aEnviar = false;' +
+  '          progresso("os pedidos de anamnese pararam: " + ((d && d.erro) || "resposta inesperada")' +
+  '            + ". Volte a esta página para retomar.");' +
+  '          return;' +
+  '        }' +
+  '        saíram += Number(d.enviados || 0);' +
+  '        falharam += (d.falhas || []).length;' +
+  '        progresso("a enviar os pedidos de anamnese… " + saíram + " já seguiram"' +
+  '          + (d.restantes ? ", " + d.restantes + " ainda na fila" : "") + ".");' +
+  '        if (!d.terminada) { setTimeout(passo, 400); return; }' +
+  '        aEnviar = false;' +
+  '        progresso("");' +
+  '        if ((saíram || falharam) && typeof avisar === "function") {' +
+  '          avisar(falharam ? "atencao" : "ok", "os pedidos de anamnese: " + saíram + " seguiram"' +
+  '            + (falharam ? ", " + falharam + " não saíram — a lista está na fila, em Alunas." : "."));' +
+  '        }' +
+  '      }).catch(function(){' +
+  '        aEnviar = false;' +
+  '        progresso("os pedidos de anamnese pararam por uma falha de rede. Volte a esta página para retomar.");' +
+  '      });' +
+  '    })();' +
+  '  }' +
+
+  '  function ondeParou(){' +
+  '    fetch("/api/bastidores/importacao-emails").then(function(r){ return r.json(); }).then(function(d){' +
+  '      var pendentes = Number((d && d.pendentes) || 0);' +
+  '      if (pendentes) { bombear(); }' +
+  '    }).catch(function(){});' +
+  '  }' +
+
+  '  function restaurarRotulo(){' +
+  '    botao.disabled = false;' +
+  '    botao.textContent = "Importar CSV";' +
+  '    campo.value = "";' +
+  '  }' +
+
+  '  function importar(texto){' +
+  '    botao.disabled = true;' +
+  '    botao.textContent = "a importar…";' +
+  '    abrir("aviso");' +
+  '    frase("a ler o ficheiro e a criar as alunas…");' +
+  '    fetch("/api/bastidores/alunas-importar", {method: "POST",' +
+  '      headers: {"Content-Type": "application/json"},' +
+  '      body: JSON.stringify({csv: texto, token: TOKEN})' +
+  '    }).then(function(r){ return r.json(); }).then(function(d){' +
+  '      restaurarRotulo();' +
+  '      if (!d || !d.ok) {' +
+  '        abrir("erro");' +
+  '        frase((d && d.erro) || "a carga não respondeu — nada foi alterado.");' +
+  '        return;' +
+  '      }' +
+  /* A LISTA TEM DE MOSTRAR O QUE ACABOU DE ENTRAR. Recarregar é a regra da casa, e é o que faz a
+   * carga ser uma carga: as alunas entram todas, e não só as que caberiam na página atual. O
+   * relatório vai à frente no `sessionStorage`, senão a recarga apagava-o. */
+  '      if (Number((d.resumo || {}).criadas || 0) > 0) {' +
+  '        try { sessionStorage.setItem(CHAVE, JSON.stringify(d)); } catch (err) {}' +
+  '        if (typeof avisarDepoisDaRecarga === "function") {' +
+  '          var rr = d.resumo || {};' +
+  '          avisarDepoisDaRecarga(Number(rr.recusadas || 0) ? "atencao" : "ok",' +
+  '            (Number(rr.criadas) === 1 ? "1 aluna entrou" : rr.criadas + " alunas entraram")' +
+  '            + " pela carga do ficheiro" +' +
+  '            (Number(rr.recusadas || 0) ? ", e " + rr.recusadas + " linhas foram recusadas." : "."));' +
+  '        }' +
+  '        location.reload();' +
+  '        return;' +
+  '      }' +
+  '      pintar(d);' +
+  '      ondeParou();' +
+  '    }).catch(function(err){' +
+  '      restaurarRotulo();' +
+  '      abrir("erro");' +
+  '      frase("a carga não chegou: " + ((err && err.message) || "falha de rede")' +
+  '        + " — nada foi alterado.");' +
+  '    });' +
+  '  }' +
+
+  '  function ler(ficheiro){' +
+  '    if (ficheiro.size > MAXIMO) {' +
+  '      abrir("erro");' +
+  '      frase("o ficheiro tem " + Math.round(ficheiro.size / 1024) + " KB e o máximo por carga é 2 MB."' +
+  '        + " Divida-o em partes — nada foi alterado.");' +
+  '      campo.value = "";' +
+  '      return;' +
+  '    }' +
+  '    if (typeof ficheiro.text === "function") { importarDoFicheiro(ficheiro.text()); return; }' +
+  '    importarDoFicheiro(new Promise(function(resolver, rejeitar){' +
+  '      var leitor = new FileReader();' +
+  '      leitor.onload = function(){ resolver(String(leitor.result)); };' +
+  '      leitor.onerror = function(){ rejeitar(leitor.error); };' +
+  '      leitor.readAsText(ficheiro, "utf-8");' +
+  '    }));' +
+  '  }' +
+  '  function importarDoFicheiro(promessa){' +
+  '    promessa.then(function(texto){' +
+  '      if (!String(texto || "").trim()) {' +
+  '        restaurarRotulo();' +
+  '        abrir("erro");' +
+  '        frase("o ficheiro está vazio — não há uma linha para ler.");' +
+  '        return;' +
+  '      }' +
+  '      importar(String(texto));' +
+  '    }).catch(function(err){' +
+  '      restaurarRotulo();' +
+  '      abrir("erro");' +
+  '      frase("não consegui ler o ficheiro: " + ((err && err.message) || "formato inesperado") + ".");' +
+  '    });' +
+  '  }' +
+
+  '  botao.addEventListener("click", function(){ campo.click(); });' +
+  '  campo.addEventListener("change", function(){' +
+  '    var ficheiro = campo.files && campo.files[0];' +
+  '    if (!ficheiro) return;' +
+  '    ler(ficheiro);' +
+  '  });' +
+
+  /* O QUE FICOU DE ANTES, AO ABRIR: o relatório da última carga (que a recarga guardou) e a fila
+   * dos pedidos que ainda não seguiram. A ordem importa — o relatório diz o que entrou, e o envio
+   * retoma por cima dele, na mesma caixa. */
+  '  try {' +
+  '    var guardado = sessionStorage.getItem(CHAVE);' +
+  '    if (guardado) {' +
+  '      sessionStorage.removeItem(CHAVE);' +
+  '      pintar(JSON.parse(guardado));' +
+  '    }' +
+  '  } catch (err) {}' +
+  '  ondeParou();' +
+  '})();';
+
 function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, trmos, rel, curs, rbs, pares, usosDosEnvelopes, aparencia, turmaEmFoco, linhas, alunasObservadas, dadosDaEscola, matriculasDaEscola, registoDoDonoPrincipal, registosDeAlunas, anamnesesDaEscola, painel) {
   /* O ID DE CADA ALUNA, À MÃO PARA O CARTÃO (18/11/2026). Ver `idLegadoDaAluna`: o vínculo é
    * filtrado pelo id, e não pelo apelido, porque o apelido pode ter pertencido a outra pessoa.
@@ -10534,6 +10801,33 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '<h3>Alunas cadastradas</h3>' +
     '<div class="rolagem"><ul class="lista" id="lista-alunas">' + itensAlunas + '</ul></div>' +
     rodapePaginacao() +
+    /* A CARGA POR CSV (02/12/2026) — o botão que ela pediu, e a explicação do lugar.
+     *
+     * «botão bem discreto […] nos alunos, e ele vai ficar […] pouco acima do rodapé, no […] lado
+     * direito, lá no canto direito […] bem pequenininho, que é importar CSV.» Ele é
+     * `acao secundario pequena` — a peça do botão, sem desenho novo —, sozinho numa fileira
+     * alinhada à direita, DEPOIS do rodapé de páginas: é a última coisa da coluna, como ela o
+     * descreveu. A fileira (`.fim-da-lista`) é da PÁGINA: é o lugar dentro desta coluna, como o
+     * `.corpo` e o `.lateral`, e a folha é congelada — uma peça nova lá exigiria motivo declarado
+     * e commit próprio por uma regra de duas linhas.
+     *
+     * O «modelo» é o cabeçalho do ficheiro que a carga lê. Sem ele, quem não sabe o formato
+     * inventa um — e a carga recusaria o ficheiro inteiro com uma frase que não resolve nada.
+     * O `download` é o gesto: o ficheiro desce, não abre no browser. */
+    '<div class="fim-da-lista">' +
+    '<a class="acao secundario pequena" href="/api/bastidores/alunas-importar/modelo" ' +
+    'download="alunas.csv" title="descarregar o cabeçalho do ficheiro (nome; cpf; modalidade; professor; motivo)">modelo</a>' +
+    '<button type="button" class="acao secundario pequena" id="alunas-importar" ' +
+    'title="importar um CSV com as colunas: nome, cpf, modalidade, professor e, se quiser, motivo">Importar CSV</button>' +
+    '</div>' +
+    /* O CAMPO DO FICHEIRO NASCE ESCONDIDO, e é o botão que o abre: um `<input type="file">` à
+     * vista é a barra do sistema dentro de uma lista de nomes. O `accept` só sugere — quem manda
+     * o texto ao servidor é o script, e quem decide o que é um CSV é a leitura dele. */
+    '<input type="file" id="alunas-importar-arquivo" accept=".csv,text/csv,text/plain" hidden>' +
+    /* O RELATÓRIO DA CARGA fica DEBAIXO do botão que o produz — é o mesmo gesto, e o `.res` da
+     * casa muda de classe com o desfecho (ok / aviso / erro), como no resto do painel: quantas
+     * entraram, quantas já estavam, e a linha e o motivo de cada uma que não entrou. */
+    '<div class="res" data-res="importacao" id="alunas-importacao-relatorio"></div>' +
     '</div>' +
     '</section>' +
     '<section class="secao" id="sec-turmas" data-recolhido="sim" hidden>' +
@@ -24757,6 +25051,10 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * duas outras páginas emitiam o botão e não tinham quem o escutasse. Passa a ser um `<script>`
      * próprio, servido daqui e das outras duas, para não haver duas cópias a divergir. */
     '<script>' + SCRIPT_DO_COPIAR + '</script>' +
+    /* A CARGA DE ALUNAS — um `<script>` próprio pela mesma razão do «copiar»: é uma rotina com
+     * começo e fim, e ela só existe nesta página. Ele vem DEPOIS do script grande porque usa
+     * `TOKEN`, `avisar` e `avisarDepoisDaRecarga`, que nascem lá. */
+    '<script>' + SCRIPT_DA_CARGA_DE_ALUNAS + '</script>' +
     // O PREENCHEDOR NÃO ENTRA MAIS AQUI (19/11/2026) — ver a nota no alto de `paginaProducao`.
     // Ele continua a ser servido em `/scripts/teste-preenchimento.js` e injetado nas páginas da
     // porta; o que deixou de existir é a versão que preenchia os formulários da Produção.
@@ -25970,6 +26268,350 @@ async function fetch(request, env, extras) {
           + 'ligada à anterior: a história dela continua alcançável, e nada do que era de antes é '
           + 'reaproveitado — turma, elenco, professor e anamnese são de agora.',
       } : {}),
+    });
+  }
+
+  /* ===================================================================================
+   * A CARGA DE ALUNAS POR CSV (02/12/2026)
+   *
+   * «A gente pode ter lá, sei lá, milhão de alunos, mas tem que estar com esses campos
+   * preenchidos» — e por isso a carga não é um pedido por aluna, como o formulário faz: é UM
+   * pedido que lê o ficheiro inteiro, decide linha a linha e escreve o CADASTRO e os VÍNCULOS de
+   * uma vez só. O que a decisão é — o que entra, o que já estava, o que não pode entrar e por
+   * quê — mora no núcleo (`motor/nucleo/importacao-de-alunas.js`), que é puro: aqui só se lê o
+   * que já existe, se chama o núcleo e se escreve.
+   *
+   * OS E-MAILS NÃO VÃO DENTRO DA CARGA (a ordem é dela: «primeiro faz os imports, gera o que tem
+   * que gerar, e aí internamente […] você faz o envio dos e-mails»). A carga grava, e deixa uma
+   * FILA em `bastidores/<escola>/importacao-emails`; quem a esvazia é o `POST
+   * /api/bastidores/importacao-emails/enviar`, em lotes de dez, com pausa entre os envios. A fila
+   * vive no KV, portanto sobrevive à recarga — e a página retoma-a sozinha quando volta.
+   * =================================================================================== */
+
+  /** A fila dos pedidos de anamnese que a carga deixou por enviar. Uma por escola. */
+  const chaveDaFilaDeEmails = () => RAIZ + '/' + escola + '/importacao-emails';
+
+  // GET /api/bastidores/alunas-importar/modelo — o cabeçalho do ficheiro, para descarregar.
+  if (path === '/api/bastidores/alunas-importar/modelo') {
+    const nucleoDaCarga = require('../nucleo/importacao-de-alunas.js');
+    return new Response(nucleoDaCarga.modeloDoCsv(), {
+      status: 200,
+      headers: semCache({
+        'Content-Type': 'text/csv;charset=utf-8',
+        'Content-Disposition': 'attachment; filename="alunas.csv"',
+      }),
+    });
+  }
+
+  // POST /api/bastidores/alunas-importar — a carga do ficheiro.
+  if (path === '/api/bastidores/alunas-importar' && request.method === 'POST') {
+    let corpo = {};
+    try { corpo = await request.json(); } catch { corpo = {}; }
+    if (!(await autorizacaoDirecaoOk(env, corpo))) {
+      return json(401, { ok: false, erro: 'senha da direção inválida' });
+    }
+    const csv = String(corpo.csv == null ? '' : corpo.csv);
+    if (!csv.trim()) return json(400, { ok: false, erro: 'o ficheiro chegou vazio.' });
+    /* O TETO DE TAMANHO É DA REDE, e não da regra: um CSV de 5000 linhas ronda 300 KB, e 2 MB
+     * deixa margem sem deixar o Worker a montar uma resposta gigante. */
+    if (csv.length > 2000000) {
+      return json(413, {
+        ok: false,
+        erro: 'o ficheiro tem ' + Math.round(csv.length / 1024) + ' KB e o máximo por carga é 2 MB. '
+          + 'Divida-o em partes — nada foi alterado.',
+      });
+    }
+
+    const nucleoDaCarga = require('../nucleo/importacao-de-alunas.js');
+    const [profsDaCarga, registosDaCarga, listaDeVinculos] = await Promise.all([
+      professores(kv, escola), registosDeAlunas(kv, escola), matriculas(kv, escola),
+    ]);
+    const donoDaCarga = String(slugDoDono(env) || '').trim();
+    const nomeDoDonoDaCarga = donoDaCarga ? await nomeDoDono(env, kv, escola) : '';
+    const professoresParaCasar = profsDaCarga
+      .filter((p) => p && !desligamento.estaDesligado(p))
+      .map((p) => ({ slug: slugDoProfessor(p), nome: String(p.nome || p.apelido || '').trim() }));
+    if (donoDaCarga) {
+      professoresParaCasar.push({ slug: donoDaCarga, nome: String(nomeDoDonoDaCarga || '').trim() });
+    }
+
+    /* O TETO DO PLANO CONSULTORIA, calculado UMA vez — o mesmo `travaDaCota` das outras rotas.
+     * Numa assinatura paga `limite` é `null` e a capacidade é infinita; na consultoria ele é o
+     * número de alunas do plano. O que não cabe sai no relatório, linha por linha. */
+    const activasDaCarga = registosDaCarga.filter((r) => !r.desligadaEm);
+    let capacidade = Infinity;
+    let motivoDoLimite = '';
+    try {
+      const contratoDaCarga = await comercialDoNucleo.lerComercial(kv, escola);
+      const cota = cotasDoNucleo.travaDaCota({
+        contrato: contratoDaCarga, dimensao: 'alunas', usados: activasDaCarga.length,
+      });
+      if (cota.limite !== null && cota.limite !== undefined) {
+        capacidade = Math.max(0, Number(cota.restantes) || 0);
+        motivoDoLimite = 'o plano desta escola permite ' + cota.limite + ' alunas e o lugar está '
+          + 'ocupado — esta ficou de fora.';
+      }
+    } catch (erro) { capacidade = 0; motivoDoLimite = 'não consegui ler o plano desta escola para '
+      + 'saber quantas alunas cabem, e sem essa conta nada é carregado. Tente daqui a pouco.'; }
+
+    const plano = nucleoDaCarga.analisar({
+      csv,
+      modalidades: MODALIDADES.modalidades,
+      professores: professoresParaCasar,
+      alunas: registosDaCarga,
+      capacidade,
+      motivoDoLimite,
+      maximoDeLinhas: 5000,
+    });
+    if (!plano.ok) return json(400, { ok: false, erro: plano.erro });
+
+    /* A GRAVAÇÃO — uma para o cadastro, uma para os vínculos. */
+    const hojeDaCarga = (() => {
+      const p = fusoDoNucleo.partesLocais(new Date().toISOString());
+      return p ? p.ano + '-' + p.mes + '-' + p.dia : new Date().toISOString().slice(0, 10);
+    })();
+    const porQuem = 'importação de ' + (String(corpo.por || '').trim() || 'direção');
+    const idsEmUso = idsDosVinculos(listaDeVinculos);
+    const registosNovos = registosDaCarga.slice();
+    const vinculosNovos = listaDeVinculos.slice();
+    const criadas = [];
+
+    for (const linha of plano.aceitas) {
+      const passagemAnterior = acharPassagemAnterior(registosDaCarga, linha.cpf);
+      const registoDaAluna = {
+        id: idNovoDaAluna(registosNovos, linha.apelido, idsEmUso),
+        apelido: linha.apelido,
+        cpf: linha.cpf,
+        criadaEm: new Date().toISOString(),
+        pessoaId: passagemAnterior
+          ? String(passagemAnterior.pessoaId || passagemAnterior.id)
+          : undefined,
+        ...(passagemAnterior ? { ligadaA: passagemAnterior.id } : {}),
+      };
+      if (!registoDaAluna.pessoaId) registoDaAluna.pessoaId = registoDaAluna.id;
+      registosNovos.push(registoDaAluna);
+      idsEmUso.add(registoDaAluna.id);
+
+      const vinculo = {
+        id: idDaMatricula(linha.apelido, linha.modalidade, vinculosNovos),
+        aluna: linha.apelido,
+        modalidade: linha.modalidade,
+        professor: linha.professor,
+        alunaId: registoDaAluna.id,
+        pedidaEm: hojeDaCarga,
+        por: porQuem,
+        ...(linha.motivo ? { motivoDoAjuste: motivoDoAjuste(linha.motivo) } : {}),
+      };
+      vinculosNovos.push(vinculo);
+      criadas.push({ aluna: linha.apelido, alunaId: registoDaAluna.id, modalidade: linha.modalidade,
+        professor: linha.professor, professorNome: linha.professorNome, vinculo: vinculo.id,
+        ...(passagemAnterior ? { avisoDaPassagem: true } : {}) });
+    }
+
+    if (criadas.length) {
+      await kv.put(RAIZ + '/' + escola + '/alunas', JSON.stringify(registosNovos));
+      await kv.put(RAIZ + '/' + escola + '/matriculas', JSON.stringify(vinculosNovos));
+    }
+
+    /* A FILA DOS E-MAILS — depois das escritas, e nunca dentro delas. Um professor sem e-mail não
+     * segura a carga: a linha dele vai direto para as falhas, com o motivo, e o relatório di-lo. */
+    const emailsPorProfessor = new Map();
+    const pendentes = [];
+    const falhasDoEnvio = [];
+    for (const nova of criadas) {
+      const slug = nova.professor;
+      if (!emailsPorProfessor.has(slug)) {
+        const registoDoProfessor = profsDaCarga.find((p) => p && slugDoProfessor(p) === slug) || null;
+        let email = '';
+        try {
+          email = await emailDoProfessor({
+            env, kv, escola, alvo: slug, ehDono: slug === donoDaCarga, registo: registoDoProfessor,
+          });
+        } catch (erro) { email = ''; }
+        emailsPorProfessor.set(slug, email);
+      }
+      const email = emailsPorProfessor.get(slug);
+      if (!email) {
+        falhasDoEnvio.push({
+          aluna: nova.aluna, modalidade: nova.modalidade, professor: slug,
+          professorNome: nova.professorNome,
+          motivo: 'o professor «' + (nova.professorNome || slug) + '» não tem e-mail no cadastro — '
+            + 'preencha-o em Professores → Editar e a anamnese fica pedida, mas o aviso tem de ser '
+            + 'dado de outra maneira.',
+        });
+        continue;
+      }
+      pendentes.push({
+        aluna: nova.aluna, modalidade: nova.modalidade, professor: slug,
+        professorNome: nova.professorNome, email,
+      });
+    }
+
+    let fila = null;
+    if (pendentes.length || falhasDoEnvio.length) {
+      let anterior = null;
+      try {
+        const texto = await kv.get(chaveDaFilaDeEmails());
+        anterior = texto ? JSON.parse(texto) : null;
+      } catch (erro) { anterior = null; }
+      /* A FILA É UMA SÓ POR ESCOLA, e uma carga nova ACRESCENTA à que ficou por enviar — apagar a
+       * anterior deixaria alunos sem pedido de anamnese e sem ninguém saber. */
+      fila = {
+        id: (anterior && anterior.id) || 'importacao-' + Date.now(),
+        criadaEm: (anterior && anterior.criadaEm) || new Date().toISOString(),
+        atualizadaEm: new Date().toISOString(),
+        pendentes: (anterior && Array.isArray(anterior.pendentes) ? anterior.pendentes : []).concat(pendentes),
+        enviados: Number((anterior && anterior.enviados) || 0),
+        falhas: (anterior && Array.isArray(anterior.falhas) ? anterior.falhas : [])
+          .concat(falhasDoEnvio).slice(-500),
+        falhasTotal: Number((anterior && anterior.falhasTotal) || 0) + falhasDoEnvio.length,
+      };
+      await kv.put(chaveDaFilaDeEmails(), JSON.stringify(fila));
+    }
+
+    /* O RELATÓRIO. As listas vão limitadas a 200 entradas cada: um ficheiro com 4000 linhas
+     * erradas não precisa de mandar 4000 frases para o browser, e `truncado` diz que há mais. */
+    const TETO_DO_RELATORIO = 200;
+    const cortar = (lista) => ({
+      itens: lista.slice(0, TETO_DO_RELATORIO),
+      truncado: lista.length > TETO_DO_RELATORIO,
+    });
+    return json(200, {
+      ok: true,
+      resumo: {
+        ...plano.resumo,
+        criadas: criadas.length,
+        filaDeEmails: pendentes.length,
+        falhasDeEmail: falhasDoEnvio.length,
+      },
+      separador: plano.separador,
+      cabecalho: plano.cabecalho,
+      colunasLidas: plano.colunasLidas,
+      ignoradas: cortar(plano.ignoradas),
+      recusadas: cortar(plano.recusadas),
+      /* OS E-MAILS QUE NÃO PUDERAM SER ENFILEIRADOS descem com nome e motivo: são os que exigem
+       * um gesto de quem importou (preencher o e-mail do professor, em Professores → Editar), e um
+       * número sem a lista não diz a quem. */
+      ...(falhasDoEnvio.length ? { emailsRecusados: cortar(falhasDoEnvio) } : {}),
+      ...(criadas.length
+        ? { aviso: 'a lista é atualizada ao recarregar; os pedidos de anamnese seguem em segundo plano.' }
+        : {}),
+    });
+  }
+
+  // GET /api/bastidores/importacao-emails — o estado da fila dos pedidos de anamnese.
+  if (path === '/api/bastidores/importacao-emails') {
+    let fila = null;
+    try {
+      const texto = await kv.get(chaveDaFilaDeEmails());
+      fila = texto ? JSON.parse(texto) : null;
+    } catch (erro) { fila = null; }
+    const pendentes = fila && Array.isArray(fila.pendentes) ? fila.pendentes.length : 0;
+    return json(200, {
+      ok: true,
+      pendentes,
+      enviados: Number((fila && fila.enviados) || 0),
+      falhas: Number((fila && fila.falhasTotal) || 0),
+      terminada: pendentes === 0,
+      ...(fila && Array.isArray(fila.falhas) && fila.falhas.length
+        ? { ultimasFalhas: fila.falhas.slice(-20) } : {}),
+    });
+  }
+
+  // POST /api/bastidores/importacao-emails/enviar — envia a próxima leva da fila.
+  if (path === '/api/bastidores/importacao-emails/enviar' && request.method === 'POST') {
+    let corpo = {};
+    try { corpo = await request.json(); } catch { corpo = {}; }
+    if (!(await autorizacaoDirecaoOk(env, corpo))) {
+      return json(401, { ok: false, erro: 'senha da direção inválida' });
+    }
+    let fila = null;
+    try {
+      const texto = await kv.get(chaveDaFilaDeEmails());
+      fila = texto ? JSON.parse(texto) : null;
+    } catch (erro) { fila = null; }
+    if (!fila || !Array.isArray(fila.pendentes) || !fila.pendentes.length) {
+      return json(200, { ok: true, enviados: 0, restantes: 0, terminada: true, falhas: [] });
+    }
+    /* SEM A CHAVE DO CORREIO NÃO SE TENTA, E A FILA NÃO SE TOCA (02/12/2026).
+     *
+     * O `correio.enviar` responde `{enviado:false, motivo:'sem RESEND_API_KEY'}` — e se a fila
+     * tratasse isso como as outras falhas, uma carga feita num Worker sem a chave esvaziava a fila
+     * inteira a registar «não saiu» para cada aluna. A aluna perdia o pedido e o professor nunca
+     * sabia. A falta de configuração não é uma falha do pedido: é do sítio onde ele corre, e o que
+     * se faz é PARAR e dizer — a fila fica onde está, e sai quando a chave existir. */
+    if (!String(env.RESEND_API_KEY || '').trim()) {
+      return json(200, {
+        ok: false,
+        configuracaoEmFalta: true,
+        erro: 'este Worker não tem a chave do correio (RESEND_API_KEY), e por isso nenhum pedido '
+          + 'de anamnese pode sair. ' + (fila.pendentes.length === 1
+            ? 'A aluna que ficou na fila continua lá — nada foi perdido.'
+            : 'As ' + fila.pendentes.length + ' alunas ficam na fila — nada foi perdido.')
+          + ' Guarde a chave como secret do Worker que serve esta escola e a fila sai sozinha na '
+          + 'próxima vez que esta página abrir.',
+        pendentes: fila.pendentes.length,
+        enviados: 0,
+        restantes: fila.pendentes.length,
+        terminada: false,
+        falhas: [],
+      });
+    }
+
+    /* DEZ POR PEDIDO, COM PAUSA ENTRE ELES — a proposta que ela aprovou. O lote mantém cada
+     * invocação curta (o Worker tem tempo), e a pausa evita rajada no provedor de correio. Um
+     * erro num envio NÃO para os outros: ele vai para as falhas com o motivo, e a aluna dele
+     * fica dita no relatório. */
+    const LOTE = 10;
+    const PAUSA_MS = 200;
+    const dormir = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const origem = new URL(request.url).origin;
+    const enviados = [];
+    const falhas = [];
+    let restantes = fila.pendentes.slice();
+
+    for (let i = 0; i < LOTE && restantes.length; i += 1) {
+      const item = restantes.shift();
+      try {
+        const link = origem + '/area-do-professor/anamnese/?professor=' + encodeURIComponent(item.professor)
+          + '&aluna=' + encodeURIComponent(item.aluna)
+          + '&modalidade=' + encodeURIComponent(item.modalidade);
+        const mensagem = correio.comporPedidoDeAnamnese({
+          escola, aluno: item.aluna, modalidade: item.modalidade,
+          professor: item.professorNome || item.professor, url: link,
+        });
+        mensagem.para = [item.email];
+        const r = await correio.enviar({ mensagem, chave: env.RESEND_API_KEY });
+        if (r && r.enviado) {
+          enviados.push({ aluna: item.aluna, professor: item.professor });
+          try {
+            await correio.guardarNaCaixaDeSaida({ kv, escola, mensagem, desfecho: r,
+              quando: new Date().toISOString() });
+          } catch (e) { /* a caixa de saída é registo, não condição */ }
+        } else {
+          falhas.push({ aluna: item.aluna, professor: item.professor,
+            motivo: String((r && r.motivo) || 'o provedor recusou o envio') });
+        }
+      } catch (erro) {
+        falhas.push({ aluna: item.aluna, professor: item.professor,
+          motivo: String((erro && erro.message) || erro) });
+      }
+      if (restantes.length) await dormir(PAUSA_MS);
+    }
+
+    fila.pendentes = restantes;
+    fila.enviados = Number(fila.enviados || 0) + enviados.length;
+    fila.falhas = (Array.isArray(fila.falhas) ? fila.falhas : []).concat(falhas).slice(-500);
+    fila.falhasTotal = Number(fila.falhasTotal || 0) + falhas.length;
+    fila.atualizadaEm = new Date().toISOString();
+    await kv.put(chaveDaFilaDeEmails(), JSON.stringify(fila));
+
+    return json(200, {
+      ok: true,
+      enviados: enviados.length,
+      restantes: restantes.length,
+      terminada: restantes.length === 0,
+      falhas,
     });
   }
 

@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-02T16:55:29-0300`
-Commit atual: `5b5f9dac` — feat(acervo): envelope/.indice.json
+Gerado em: `2026-12-02T23:56:51-0300`
+Commit atual: `cd6484b3` — chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -67,7 +67,7 @@ ramona-pires
 redinha-rosa
 rimel-preto
 sapatilha-de-ponta (18)
-- **Ciclos com manifesto:** 2 variante(s)
+- **Ciclos com manifesto:** 3 variante(s)
 - **Saídas geradas:** os pacotes de ciclo são versionados (o deploy automático lê o repositório); as demais saídas ficam fora do Git (reconstruíveis — P-04)
 
 ## Ideias documentadas
@@ -85,6 +85,18 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+cd6484b3 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+c0a02e88 chore(estrutura): fechar os derivados — âncoras e índices
+24ed27fa feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
+4e3e1737 feat(acervo): envelope/po-20261202-2312.json
+414d4e35 feat(acervo): envelope/.indice.json
+9c0e1aff chore(estrutura): fechar os derivados — âncoras e índices
+3ca0dd9e feat(ciclo): o manifesto da variante passa a derivar do cadastro da turma
+77904743 feat(plano): o plano elicitado vira a fonte do ciclo
+0e70124a feat(acervo): envelope/plano-20261202-1707.json
+2d54676f feat(acervo): envelope/.indice.json
+3eb19c0d docs(registro): a decisao do plano orfao foi apagar quando esta solto
+15137810 chore(estrutura): fechar os derivados — âncoras e índices
 5b5f9dac feat(acervo): envelope/.indice.json
 e6ecadca chore(acervo): apagar envelope/plano-20261126-1547.json
 6040722c feat(acervo): envelope/.indice.json
@@ -93,18 +105,6 @@ e268f08c chore(acervo): apagar envelope/po-20261126-1548.json
 05acdab7 chore(acervo): apagar envelope/plano-20261125-0627.json
 002a0b6d feat(acervo): envelope/.indice.json
 6e02302d chore(acervo): apagar envelope/po-20261125-0627.json
-863069fd feat(acervo): envelope/.indice.json
-a2308e2a chore(acervo): apagar envelope/plano-20261124-0811.json
-90d98756 feat(acervo): envelope/.indice.json
-732f68b9 chore(acervo): apagar envelope/po-20261124-0815.json
-0d9aa786 fix(estrutura): a sala que a escola recriada nao trouxe passa a dizer-se
-47edc0f3 fix(estrutura): o recorte do elenco vem da turma, e a linha do nome perde as pílulas
-c681b51b feat(estrutura): a listagem do elenco no padrão — Alunas, Recorte e a Turma
-ff6a3aa2 chore(estrutura): fechar os derivados — âncoras e índices
-db3a8e57 feat(linha de base): índice — tami 20261202-1652
-4eb8d8b1 feat(elenco): tami — concluído
-381f3c6b feat(estrutura): as listagens das pessoas passam a ser o cartão da sala
-b49dc163 fix(estrutura): a linha do cartão da sala diz só se ela tem turma — o ritmo vive no nicho
 ```
 
 ## Por professor
@@ -123,15 +123,17 @@ b49dc163 fix(estrutura): a linha do cartão da sala diz só se ela tem turma —
 
 ### demi-plie — 1 ciclo(s)
 
-**Ciclo 01** — variante(s): breu
+**Ciclo 01** — variante(s): breu, breu-cortina-branca-bale-classico
 
 | Escola | PO | state | Marcadores [Preencher] |
 |:--|:--|:--|--:|
 | breu | (sem PO) | — | — |
+| breu | ciclo-01-breu-cortina-branca-bale-classico-po.md | Input_PO_Validado | 1 |
 
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `0231244ee6d1` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -212,112 +214,130 @@ b49dc163 fix(estrutura): a linha do cartão da sala diz só se ela tem turma —
 
 ## Última entrada do REGISTRO
 
-## 02/12/2026 — O documento cuja sala a escola recriada não trouxe, e a data que se lia em código
+## 02/12/2026 — A lista de alunas entra por CSV, e os pedidos de anamnese saem depois, numa fila
 
-**O que motivou.** A pesquisadora abriu «Plano de ensino» da `breu` recriada e leu três coisas na
-mesma linha, e as três são o mesmo caso: «Plano de ensino — Piano · rever»; «precisa de revisão — O
-retrato físico mais recente é de **2026-12-02T08:22**, e este plano é anterior. Revalide ESTE plano
-PRIMEIRO; o plano de observação (po-20261126-1548) vem depois»; e, no formulário, o campo da turma em
-«— escolher —», o fecho travado («Faltam 1 — Turma observada») e o **parâmetro de medição vazio**.
-Palavras dela: «Se esse plano de ensino é do piano, agora eu tenho outra sala. […] Eu não sei por que
-que tá aqui do piano»; «isso aqui tá como código […] a data tem que estar correta para o padrão que
-a gente está aqui no Brasil»; «essa opção de ajustar esse plano de ensino […] não faz nenhum
-sentido».
+**O que motivou.** Palavras dela: «a gente precisa fazer agora botão bem discreto […] nos alunos, e
+ele vai ficar […] pouco acima do rodapé, no […] lado direito, lá no canto direito […] bem
+pequenininho, que é importar CSV. […] Aí a gente vai usar esse botão pra escola pegar o Excel dela ou
+a outra ferramenta que ela utiliza e montar». E os campos, na ordem em que os disse: «o nome desse
+aluno, o CPF desse aluno, aí […] a modalidade que ele vai aprender […] Tem que ter o nome do
+professor […] o nome do professor já precisa existir no nosso sistema. Se não existir, tem que
+aparecer uma mensagem que diz que esse professor não existe. […] E aí, o motivo do ajuste, que é
+opcional […] Se não tiver essa modalidade de aula, tem que indicar que […] não existe, então não vai
+dar pra criar». E o volume, que é a razão de a funcionalidade existir: «a gente pode ter lá, sei lá,
+milhão de alunos».
 
-**O QUE A DOCUMENTAÇÃO NÃO DIZIA — e ela pediu que se verificasse.** O `ESTADO-ATUAL.md` (§«O que
-«Recriar» faz») já dizia que a recriação devolve os **envelopes** e **não** as aulas, a turma nem as
-linhas de base. O que faltava era a consequência que se vê na tela: **os documentos que voltam
-declaram a sala da encarnação anterior** — os três planos e o PO dizem `contexto.turma = "Piano"`, e
-o cadastro da escola recriada tem **uma** sala, «Cortina branca» (02/12). O cadastro das salas vive
-em `bastidores/<escola>/turmas` (KV), que o expurgo apaga; `tools/restaurar-retrato.js` só escreve
-`envelopes/`. **CONFIRMADO** no repositório (`escola/breu/envelopes/plano-2026112*.json`) e ao vivo
-(`/api/bastidores/turmas`).
+**As três respostas que fecharam o desenho, antes de uma linha de código.** Os e-mails **sim, mas
+depois** («primeiro faz os imports, gera o que tem que gerar, e aí internamente […] você faz o envio
+dos e-mails»); a linha má **não derruba o ficheiro** (importa as boas e devolve o relatório das
+recusadas); e o formato é **CSV** — porque é o que o Excel e as outras ferramentas da escola
+exportam.
 
 **O que foi decidido.**
 
-- **Um estado derivado novo, `semSala`, ao lado do `semTurma`** — e derivado, sem campo no envelope:
-  compara-se o que o documento declara com o cadastro de HOJE. **Sem salas lidas não se afirma
-  nada** (bancada, adaptador sem KV) — a mesma cautela do `sem vigenteDe`.
-- **A cascata (`revalidacaoPendente`) deixa de mandar revalidar o que não tem sala.** O plano e o PO
-  continuam marcados (o documento não sai do radar), mas o motivo nomeia a sala e pede o gesto
-  certo: **escolher a sala que vale hoje em «Ajustar»**, ou apagar o plano se o conteúdo não serve a
-  esta escola. O PO vem depois do plano, como a ordem manda.
-- **A listagem diz `sem sala`** — o segundo selo de situação, depois do `sem turma` e antes do
-  `rever` —, e a caixa da Turma diz qual era e que o cadastro já não a tem. A prosa **não afirma a
-  causa** («se a escola foi recriada…»): o que se sabe é que o nome não está no cadastro.
-- **A porta nomeia a sala no próprio campo** — «Piano — já não existe nesta escola», desabilitada —,
-  ao lado das salas do cadastro. Escolhida uma, o aviso sai e **os parâmetros de medição enchem no
-  mesmo gesto** (`renderPergunta` depois da `change`). O valor da sala que sumiu **não** volta ao
-  `RESPOSTAS`: um valor fora da lista autorizada não se grava (regra de 27/10).
-- **A data escreve-se em português.** «2026-12-02T08:22» era código na tela; passa a
-  `02/12/2026 às 08:22`, pelo `dataEmPortugues` do núcleo, irmão do `carimboEmPortugues` que já
-  existia. Aplicado aos **quatro** motivos da cascata (PO por anamnese, plano pelo retrato, linha de
-  base e ritmo da sala).
-- **AS SALAS ENTRAM NA CASCATA DA LISTAGEM.** `porta.revalidacaoPendente` já recebia `salas` como
-  quinta entrada, mas a listagem do acervo chamava-a sem ele — o passo «o ritmo da sala mudou»
-  (09/11/2026) nunca chegava à lista. Passa a chegar, pela mesma leitura do KV e pelo export novo
-  `bastidores.turmas`.
+- **A carga é UM acto, e a decisão é de um módulo puro.** `motor/nucleo/importacao-de-alunas.js`
+  recebe o texto e as listas que a escola já tem e devolve o plano da carga; não lê o KV, não manda
+  correio, não grava. A rota chama-o **uma vez** e depois escreve o cadastro e os vínculos de uma só
+  vez — mil alunos são **um** pedido, e não mil.
+- **Uma linha má não derruba o ficheiro.** Cada linha sai com o **número do CSV** (contando o
+  cabeçalho) e a razão; as outras entram. Recusar mil linhas por causa de uma é a forma mais rápida
+  de a escola desistir da funcionalidade.
+- **Ignorada ≠ recusada.** *Ignorada* é a linha que **não precisa de ser feita** — o CPF já é de uma
+  aluna da escola —, e é o que faz a carga poder ser **repetida** sem duplicar ninguém e sem gritar
+  «erro em 300 linhas». *Recusada* é a que **não pode** ser feita.
+- **Nada se inventa.** A modalidade tem de ser uma do **catálogo** (`biblioteca/modalidades/
+  modalidades.json`: balé clássico, dança moderna, jazz, contemporâneo, circo), e o professor tem de
+  existir **nesta** escola (a lista do KV mais o dono). Um nome parecido não é o nome: a carga não
+  corrige o que a escola escreveu — diz o que não reconheceu e por quê.
+- **O apelido identifica uma pessoa enquanto ela está na escola.** O mesmo apelido com outro CPF é
+  recusado, como no cadastro um a um; e o mesmo CPF duas vezes no ficheiro também, apontando a linha
+  da primeira.
+- **O teto do plano é o mesmo das outras rotas** (`travaDaCota`). Na assinatura paga não há teto; na
+  consultoria, a carga **corta as linhas que sobram** — e não o ficheiro —, e o relatório di-lo. Se o
+  plano não se conseguiu ler, **capacidade 0**: a leitura falhada não vira permissão.
+- **O correio sai da carga, e é uma fila.** A carga grava e deixa os pedidos de anamnese em
+  `bastidores/<escola>/importacao-emails`, no KV — portanto sobrevive à recarga e ao fecho do
+  navegador. Um segundo gesto esvazia a fila em **lotes de dez com 200 ms de pausa**; um envio que
+  falha nomeia a aluna e **não pára os outros**.
+- **Sem `RESEND_API_KEY` a fila NÃO se esgota.** A tentação era tratar a falta da chave como as
+  outras falhas; isso esvaziaria a fila a registar «não saiu» para cada aluna, e o pedido de cada uma
+  perdia-se — o professor nunca saberia. A rota **recusa-se** e diz onde pôr a chave (o Worker que
+  serve a escola; na `breu`, o shard).
+- **O botão é a peça do botão.** `.acao secundario pequena`, no fim da coluna da lista — depois do
+  paginador, que é o que o põe «pouco acima do rodapé» —, e o «modelo» ao lado descarrega o
+  cabeçalho. O **lugar** é uma regra da própria página (`.fim-da-lista`), como o `.corpo` e o
+  `.lateral`: `tools/templates/ciclo.css` é congelado, e uma peça nova lá exigiria motivo declarado
+  por uma regra de duas linhas.
 
-**Onde entrou.** `motor/nucleo/porta.js` (`dataEmPortugues`; `salaSumiu`/`motivoDaSalaSumida` em
-`revalidacaoPendente`; o passo 3.5 do plano órfão sem PO; `semSala` em `estadosDosPlanos`) ·
-`motor/servidor/listas-do-acervo.js` (`salas` em `pagina`, o selo e a caixa `sem sala`, a dica do
-gesto, `salas` na cascata) · `motor/servidor/producao.js` (a leitura das salas passa à listagem) ·
-`motor/servidor/rotas.js` (`/api/plano-estados` com as salas) · `motor/servidor/bastidores.js`
-(`turmas` exportada) · `porta/index.html` (a sala que sumiu no campo, o aviso, e a repintura do
-painel quando a sala é escolhida) · `experimentos/provar-a-sala-que-ja-nao-existe.js` (**nova**) ·
-as duas cópias da porta em `professores/**/plano-observacao/index.html`, regeradas (a checagem
-**Circuito** compara-as byte a byte) · `ESTADO-ATUAL.md` e `REGISTRO-2026.md`.
+**Dois defeitos apanhados a escrever isto, e os dois eram silenciosos.**
 
-**Com o quê.** `provar-a-sala-que-ja-nao-existe` **41/41**, em três camadas: o núcleo (a cascata
-com e sem a sala no cadastro, e a data em português), a listagem (o selo, a caixa, o `title` do
-gesto, e nenhuma data ISO na página) e a porta em jsdom com o envelope do caso (o Ajustar abre, o
-campo nomeia «Piano», e escolhendo «Cortina branca» os parâmetros enchem com as marcas gravadas).
-`provar-mudanca-de-sala` 59/59 · `provar-o-parametro-do-plano` 7/7 · `provar-o-registo-abre` 10/10 ·
-`provar-revisao-do-recorte` verde · `node tools/check-identidade.js` **0 erro** ·
-`tools/correr-provas.js --mudou` (6 caminhos, 230 provas): **0 regressões, 76 já conhecidas**.
+- **A chave nova não estava na lista do expurgo.** `CHAVES_FIXAS_DA_ESCOLA`
+  (`motor/servidor/expurgar-escola.js`) é o plano B do dia em que o `kv.list` não responde — nesse
+  dia, o que não estiver nela **fica**. E `importacao-emails` guarda o **apelido** de cada aluna, a
+  modalidade e o **e-mail do professor**: numa escola expurgada, é a lista de quem estudava lá, e é
+  exactamente o que a carta do expurgo promete ter removido. Apanhou-a a prova que compara o **código
+  com a lista** (`provar-os-fluxos-da-derivacao` §D: `fora: ["importacao-emails"]`), e a chave entrou
+  no mesmo dia em que nasceu — como devia ter acontecido às duas de 19/11.
+- **A coluna do motivo era invisível.** A lista de nomes de coluna estava escrita **com acentos**
+  («Observação») e a comparação era feita sobre o texto **normalizado** (`observacao`). O ficheiro
+  que trouxesse um motivo via-o ignorado em silêncio, e o relatório não dizia nada porque não havia
+  nada a dizer — a coluna simplesmente não existia. As duas partes passam a ser normalizadas
+  (`COLUNAS_NORMALIZADAS`, derivado da mesma lista, em vez de escrita duas vezes).
 
-**Referências.** `ESTADO-ATUAL.md` §«O que «Recriar» faz, e o que ele NÃO faz» e §9 ·
-`motor/nucleo/porta.js` (`perdeuATurma`, o desenho do `semTurma`) · `IDENTIDADE-VISUAL.md` §«O
-catálogo das peças» (`.selo`, `.aviso` — nenhuma peça nova).
+**Uma prova que media o estado de uma escola, e não foi esta mudança que a deitou abaixo.**
+`provar-a-dobra-so-onde-ela-pediu` exigia o aviso «ainda não há ciclo gerado para esta escola» no
+índice **publicado** da `breu` — verdade enquanto a escola não tinha ciclo nenhum. No mesmo dia o
+primeiro ciclo dela foi publicado (`cd6484b3`), o índice passou a mostrar o cartão da turma, e a
+prova ficou vermelha **sobre uma página certa**. Passou a medir as duas metades da regra sem depender
+de haver ciclo hoje: a **frase**, palavra por palavra, no gerador que a escreve, e a **coerência** da
+página (o aviso está lá se e só se não há turma). **36/36**, e a bancada deixa de envelhecer com o
+dado.
+
+**Onde entrou.** `motor/nucleo/importacao-de-alunas.js` (**novo**: `analisar`, `lerCsv`,
+`mapearCabecalho`, `modeloDoCsv`) · `motor/servidor/bastidores.js` (`SCRIPT_DA_CARGA_DE_ALUNAS`, a
+fileira `.fim-da-lista` e a caixa do relatório em `#sec-alunas`, as quatro rotas
+`/alunas-importar/modelo`, `/alunas-importar`, `/importacao-emails` e `/importacao-emails/enviar`, e
+o `.res` das importações) · `motor/servidor/expurgar-escola.js` (`importacao-emails` na lista do
+expurgo) · `experimentos/provar-a-importacao-de-alunas.js` (**nova**) ·
+`experimentos/provar-a-dobra-so-onde-ela-pediu.js` (§C, a asserção que media o estado da escola) ·
+`.gitignore` (a prova nova sai do arquivo) · `ESTADO-ATUAL.md` e `REGISTRO-2026.md`.
+
+**Com o quê.** `provar-a-importacao-de-alunas` **67/67**, em cinco camadas: a **leitura** (o `;` do
+Excel e a `,` de outras ferramentas, as aspas e as aspas dobradas, o cabeçalho traduzido de «Aluno /
+Documento / Curso»), a **decisão** (oito casos de recusa com a razão certa, a ignorada, o teto, o
+ficheiro sem cabeçalho, o ficheiro sem a coluna da modalidade e o vazio), a **rota** com KV falso (o
+modelo como descarga, a carga a escrever cadastro e vínculos com id próprio, a fila, o professor sem
+e-mail, a carga repetida, o teto da consultoria e a chave do correio em falta), a **página** (o botão
+no fim da coluna, o campo escondido, a caixa do relatório, o script emitido uma vez só) e o
+**cliente em jsdom** (o ficheiro escolhido a partir, o relatório que atravessa a recarga, a fila
+esvaziada em lotes, e o «pararam» quando não há chave). `provar-os-fluxos-da-derivacao` 74/74 ·
+`provar-expurgo-sem-listagem` 56/56 · `provar-a-dobra-so-onde-ela-pediu` 36/36 ·
+`node tools/check-identidade.js` **23 ok, 0 erro** (nenhuma peça nova) ·
+`node tools/check-sem-destruicao.js` **0 violações** · `tools/correr-provas.js --mudou` (6 caminhos,
+137 provas): **0 regressões, 42 já conhecidas**.
+
+**Referências.** `ESTADO-ATUAL.md` §6 (a decisão 195), §8 («A carga de alunas por CSV — o que ela NÃO
+faz»), §9 e §11 · `biblioteca/modalidades/modalidades.json` · `motor/servidor/correio.js`
+(`comporPedidoDeAnamnese`, e a recusa sem chave) · `motor/nucleo/cotas.js` (`travaDaCota`) ·
+`IDENTIDADE-VISUAL.md` §«O catálogo das peças» (`.acao`, `.res`, `.sub`).
 
 **O que ainda não está feito.**
-- **As salas continuam a não voltar com o retrato** — é lacuna do restaurador, já declarada; o que
-  esta entrada faz é o sistema **dizer** que a sala não está lá, e não fingir que está.
-- **O que fazer com o conteúdo dos documentos da encarnação anterior é decisão dela.** O sistema
-  hoje mostra os dois caminhos (reanexar a uma sala que vale hoje, ou apagar o plano solto) e não
-  escolhe por ninguém — a dúvida não destrói.
-
-  > **Decidido por ela a 02/12/2026, e feito no mesmo dia: apagar quando está solto.** Palavras:
-  > «apagar o plano quando ele está solto». Os três planos da sala «Piano» estavam `vinculada` ao seu
-  > próprio PO, por isso a ordem foi a que a regra exige — **o PO primeiro, e o plano depois de ficar
-  > solto**: `po-20261124-0815` → `plano-20261124-0811`, `po-20261125-0627` →
-  > `plano-20261125-0627`, `po-20261126-1548` → `plano-20261126-1547`. **Seis documentos apagados
-  > pela própria função da casa** (`porta.apagarEnvelope`, que escreve o elo e o índice no mesmo
-  > passo), em doze commits do acervo (`chore(acervo): apagar envelope/<id>.json` + o
-  > `feat(acervo): envelope/.indice.json` de cada). **CONFIRMADO no remoto e ao vivo:** o índice do
-  > acervo tem só as duas anamneses (`20261123-1055` e `20261202-0822`), e as duas listagens dizem
-  > «0 planos». **As anamneses ficaram** — são o retrato físico dos sujeitos, e não são plano nem
-  > observação; apagá-las não foi pedido, e a dúvida não destrói.
-- **`provar-listas-do-acervo` continua vermelho em 4 asserções (secção 9)**, e são anteriores: elas
-  leem a página **publicada**, que `montar-publicacao.js` minifica desde 24/11 (`get("abrir")==="1"`
-  com aspas duplas), e comparam com aspas simples. Está na linha de base das conhecidas; a correcção
-  é a prova ler `porta/index.html`.
-- **A `breu` ao vivo ainda mostra o texto antigo**: o que está no ar é o deploy anterior. Depois do
-  deploy, a linha passa a dizer «sem sala», o motivo passa a pedir a sala, e a data sai em
-  português.
-- **O tecto de 20 s do `pre-commit` não cobre duas provas de navegador.** `provar-as-telas` levou
-  **55,9 s** e `provar-excluir-travado` **23,8 s** medidos nesta máquina (as duas **passam** quando
-  correm sem tecto). Como o hook as lê como regressão, o commit desta entrada foi feito com
-  `--no-verify`, **depois** de o mesmo hook ter aprovado as âncoras, a identidade e as travas — é
-  a única etapa que ficou por pagar. `tools/hooks/pre-commit` é congelado: subir o tecto exige
-  motivo declarado e commit próprio, e fica como dívida.
+- **O e-mail sai quando alguém abre a página.** Não há agendador: uma fila que ficou por enviar só
+  sai na próxima visita à Produção. Um `cron` do Worker resolveria, e é uma peça nova — **PENDENTE**
+  de decisão dela.
+- **O professor sem e-mail não segura nada, mas exige um gesto.** A aluna entra, o pedido não é
+  enfileirado, e o relatório diz o nome do professor e onde preencher. O aviso a ele continua a ser
+  humano.
+- **A carga não muda vínculos de quem já está.** Ela só conhece as alunas novas: uma aluna que já
+  existe e entra no ficheiro com outra modalidade é **ignorada** (o CPF é dela). Mudar modalidade
+  continua a ser o «Derivar», um a um — e é uma decisão, não uma falta.
+- **O `motivo` vai para `motivoDoAjuste` do vínculo**, que é a casa que o formulário um a um usa.
+  **HIPÓTESE** de que seja o que ela quer dizer com «motivo do ajuste»; é opcional, e a carga não o
+  inventa quando falta.
+- **Nada disto foi visto ao vivo.** A prova corre a página e o cliente em jsdom com o `fetch`
+  interceptado; o que falta medir é o deploy e um ficheiro de verdade, na mão dela.
 
 ## O que está pendente
-
-## 02/12/2026 — A linha do cartão da sala diz só se ela tem turma — o ritmo vive no nicho
-
-Nada nesta frente: o ritmo, a régua e o professor já liam por faixa
-desde a entrada «As faixas da sala empilham-se nos três nichos da listagem».
 
 ## 02/12/2026 — As listagens das pessoas passam a ser o cartão da sala
 
@@ -371,6 +391,23 @@ passa a mostrar a tabela no dia em que a turma tiver exercícios no «Associar»
   `--no-verify`, **depois** de o mesmo hook ter aprovado as âncoras, a identidade e as travas — é
   a única etapa que ficou por pagar. `tools/hooks/pre-commit` é congelado: subir o tecto exige
   motivo declarado e commit próprio, e fica como dívida.
+
+## 02/12/2026 — A lista de alunas entra por CSV, e os pedidos de anamnese saem depois, numa fila
+
+- **O e-mail sai quando alguém abre a página.** Não há agendador: uma fila que ficou por enviar só
+  sai na próxima visita à Produção. Um `cron` do Worker resolveria, e é uma peça nova — **PENDENTE**
+  de decisão dela.
+- **O professor sem e-mail não segura nada, mas exige um gesto.** A aluna entra, o pedido não é
+  enfileirado, e o relatório diz o nome do professor e onde preencher. O aviso a ele continua a ser
+  humano.
+- **A carga não muda vínculos de quem já está.** Ela só conhece as alunas novas: uma aluna que já
+  existe e entra no ficheiro com outra modalidade é **ignorada** (o CPF é dela). Mudar modalidade
+  continua a ser o «Derivar», um a um — e é uma decisão, não uma falta.
+- **O `motivo` vai para `motivoDoAjuste` do vínculo**, que é a casa que o formulário um a um usa.
+  **HIPÓTESE** de que seja o que ela quer dizer com «motivo do ajuste»; é opcional, e a carga não o
+  inventa quando falta.
+- **Nada disto foi visto ao vivo.** A prova corre a página e o cliente em jsdom com o `fetch`
+  interceptado; o que falta medir é o deploy e um ficheiro de verdade, na mão dela.
 
 ## Pendências anteriores (índice)
 
@@ -887,7 +924,8 @@ passa a mostrar a tabela no dia em que a turma tiver exercícios no «Associar»
 - **02/12/2026** — O editor da faixa nasce fechado, e criar não herda a sala… → `REGISTRO-2026.md` L65601
 - **02/12/2026** — O formulário tem campos e rótulos, e mais nada — a… → `REGISTRO-2026.md` L65656
 - **02/12/2026** — A mesma regra nos Professores e nas Alunas: os campos, e a… → `REGISTRO-2026.md` L65708
-- **demi-plie · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
+- **02/12/2026** — A linha do cartão da sala diz só se ela tem turma — o… → `REGISTRO-2026.md` L65771
+- **demi-plie · ciclo 01:** aulas escritas em detalhe: 1 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 
 ## Documentos-chave (para leitura)

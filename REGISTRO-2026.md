@@ -66116,3 +66116,126 @@ catálogo das peças» (`.selo`, `.aviso` — nenhuma peça nova).
   `--no-verify`, **depois** de o mesmo hook ter aprovado as âncoras, a identidade e as travas — é
   a única etapa que ficou por pagar. `tools/hooks/pre-commit` é congelado: subir o tecto exige
   motivo declarado e commit próprio, e fica como dívida.
+
+## 02/12/2026 — A lista de alunas entra por CSV, e os pedidos de anamnese saem depois, numa fila
+
+**O que motivou.** Palavras dela: «a gente precisa fazer agora botão bem discreto […] nos alunos, e
+ele vai ficar […] pouco acima do rodapé, no […] lado direito, lá no canto direito […] bem
+pequenininho, que é importar CSV. […] Aí a gente vai usar esse botão pra escola pegar o Excel dela ou
+a outra ferramenta que ela utiliza e montar». E os campos, na ordem em que os disse: «o nome desse
+aluno, o CPF desse aluno, aí […] a modalidade que ele vai aprender […] Tem que ter o nome do
+professor […] o nome do professor já precisa existir no nosso sistema. Se não existir, tem que
+aparecer uma mensagem que diz que esse professor não existe. […] E aí, o motivo do ajuste, que é
+opcional […] Se não tiver essa modalidade de aula, tem que indicar que […] não existe, então não vai
+dar pra criar». E o volume, que é a razão de a funcionalidade existir: «a gente pode ter lá, sei lá,
+milhão de alunos».
+
+**As três respostas que fecharam o desenho, antes de uma linha de código.** Os e-mails **sim, mas
+depois** («primeiro faz os imports, gera o que tem que gerar, e aí internamente […] você faz o envio
+dos e-mails»); a linha má **não derruba o ficheiro** (importa as boas e devolve o relatório das
+recusadas); e o formato é **CSV** — porque é o que o Excel e as outras ferramentas da escola
+exportam.
+
+**O que foi decidido.**
+
+- **A carga é UM acto, e a decisão é de um módulo puro.** `motor/nucleo/importacao-de-alunas.js`
+  recebe o texto e as listas que a escola já tem e devolve o plano da carga; não lê o KV, não manda
+  correio, não grava. A rota chama-o **uma vez** e depois escreve o cadastro e os vínculos de uma só
+  vez — mil alunos são **um** pedido, e não mil.
+- **Uma linha má não derruba o ficheiro.** Cada linha sai com o **número do CSV** (contando o
+  cabeçalho) e a razão; as outras entram. Recusar mil linhas por causa de uma é a forma mais rápida
+  de a escola desistir da funcionalidade.
+- **Ignorada ≠ recusada.** *Ignorada* é a linha que **não precisa de ser feita** — o CPF já é de uma
+  aluna da escola —, e é o que faz a carga poder ser **repetida** sem duplicar ninguém e sem gritar
+  «erro em 300 linhas». *Recusada* é a que **não pode** ser feita.
+- **Nada se inventa.** A modalidade tem de ser uma do **catálogo** (`biblioteca/modalidades/
+  modalidades.json`: balé clássico, dança moderna, jazz, contemporâneo, circo), e o professor tem de
+  existir **nesta** escola (a lista do KV mais o dono). Um nome parecido não é o nome: a carga não
+  corrige o que a escola escreveu — diz o que não reconheceu e por quê.
+- **O apelido identifica uma pessoa enquanto ela está na escola.** O mesmo apelido com outro CPF é
+  recusado, como no cadastro um a um; e o mesmo CPF duas vezes no ficheiro também, apontando a linha
+  da primeira.
+- **O teto do plano é o mesmo das outras rotas** (`travaDaCota`). Na assinatura paga não há teto; na
+  consultoria, a carga **corta as linhas que sobram** — e não o ficheiro —, e o relatório di-lo. Se o
+  plano não se conseguiu ler, **capacidade 0**: a leitura falhada não vira permissão.
+- **O correio sai da carga, e é uma fila.** A carga grava e deixa os pedidos de anamnese em
+  `bastidores/<escola>/importacao-emails`, no KV — portanto sobrevive à recarga e ao fecho do
+  navegador. Um segundo gesto esvazia a fila em **lotes de dez com 200 ms de pausa**; um envio que
+  falha nomeia a aluna e **não pára os outros**.
+- **Sem `RESEND_API_KEY` a fila NÃO se esgota.** A tentação era tratar a falta da chave como as
+  outras falhas; isso esvaziaria a fila a registar «não saiu» para cada aluna, e o pedido de cada uma
+  perdia-se — o professor nunca saberia. A rota **recusa-se** e diz onde pôr a chave (o Worker que
+  serve a escola; na `breu`, o shard).
+- **O botão é a peça do botão.** `.acao secundario pequena`, no fim da coluna da lista — depois do
+  paginador, que é o que o põe «pouco acima do rodapé» —, e o «modelo» ao lado descarrega o
+  cabeçalho. O **lugar** é uma regra da própria página (`.fim-da-lista`), como o `.corpo` e o
+  `.lateral`: `tools/templates/ciclo.css` é congelado, e uma peça nova lá exigiria motivo declarado
+  por uma regra de duas linhas.
+
+**Dois defeitos apanhados a escrever isto, e os dois eram silenciosos.**
+
+- **A chave nova não estava na lista do expurgo.** `CHAVES_FIXAS_DA_ESCOLA`
+  (`motor/servidor/expurgar-escola.js`) é o plano B do dia em que o `kv.list` não responde — nesse
+  dia, o que não estiver nela **fica**. E `importacao-emails` guarda o **apelido** de cada aluna, a
+  modalidade e o **e-mail do professor**: numa escola expurgada, é a lista de quem estudava lá, e é
+  exactamente o que a carta do expurgo promete ter removido. Apanhou-a a prova que compara o **código
+  com a lista** (`provar-os-fluxos-da-derivacao` §D: `fora: ["importacao-emails"]`), e a chave entrou
+  no mesmo dia em que nasceu — como devia ter acontecido às duas de 19/11.
+- **A coluna do motivo era invisível.** A lista de nomes de coluna estava escrita **com acentos**
+  («Observação») e a comparação era feita sobre o texto **normalizado** (`observacao`). O ficheiro
+  que trouxesse um motivo via-o ignorado em silêncio, e o relatório não dizia nada porque não havia
+  nada a dizer — a coluna simplesmente não existia. As duas partes passam a ser normalizadas
+  (`COLUNAS_NORMALIZADAS`, derivado da mesma lista, em vez de escrita duas vezes).
+
+**Uma prova que media o estado de uma escola, e não foi esta mudança que a deitou abaixo.**
+`provar-a-dobra-so-onde-ela-pediu` exigia o aviso «ainda não há ciclo gerado para esta escola» no
+índice **publicado** da `breu` — verdade enquanto a escola não tinha ciclo nenhum. No mesmo dia o
+primeiro ciclo dela foi publicado (`cd6484b3`), o índice passou a mostrar o cartão da turma, e a
+prova ficou vermelha **sobre uma página certa**. Passou a medir as duas metades da regra sem depender
+de haver ciclo hoje: a **frase**, palavra por palavra, no gerador que a escreve, e a **coerência** da
+página (o aviso está lá se e só se não há turma). **36/36**, e a bancada deixa de envelhecer com o
+dado.
+
+**Onde entrou.** `motor/nucleo/importacao-de-alunas.js` (**novo**: `analisar`, `lerCsv`,
+`mapearCabecalho`, `modeloDoCsv`) · `motor/servidor/bastidores.js` (`SCRIPT_DA_CARGA_DE_ALUNAS`, a
+fileira `.fim-da-lista` e a caixa do relatório em `#sec-alunas`, as quatro rotas
+`/alunas-importar/modelo`, `/alunas-importar`, `/importacao-emails` e `/importacao-emails/enviar`, e
+o `.res` das importações) · `motor/servidor/expurgar-escola.js` (`importacao-emails` na lista do
+expurgo) · `experimentos/provar-a-importacao-de-alunas.js` (**nova**) ·
+`experimentos/provar-a-dobra-so-onde-ela-pediu.js` (§C, a asserção que media o estado da escola) ·
+`.gitignore` (a prova nova sai do arquivo) · `ESTADO-ATUAL.md` e `REGISTRO-2026.md`.
+
+**Com o quê.** `provar-a-importacao-de-alunas` **67/67**, em cinco camadas: a **leitura** (o `;` do
+Excel e a `,` de outras ferramentas, as aspas e as aspas dobradas, o cabeçalho traduzido de «Aluno /
+Documento / Curso»), a **decisão** (oito casos de recusa com a razão certa, a ignorada, o teto, o
+ficheiro sem cabeçalho, o ficheiro sem a coluna da modalidade e o vazio), a **rota** com KV falso (o
+modelo como descarga, a carga a escrever cadastro e vínculos com id próprio, a fila, o professor sem
+e-mail, a carga repetida, o teto da consultoria e a chave do correio em falta), a **página** (o botão
+no fim da coluna, o campo escondido, a caixa do relatório, o script emitido uma vez só) e o
+**cliente em jsdom** (o ficheiro escolhido a partir, o relatório que atravessa a recarga, a fila
+esvaziada em lotes, e o «pararam» quando não há chave). `provar-os-fluxos-da-derivacao` 74/74 ·
+`provar-expurgo-sem-listagem` 56/56 · `provar-a-dobra-so-onde-ela-pediu` 36/36 ·
+`node tools/check-identidade.js` **23 ok, 0 erro** (nenhuma peça nova) ·
+`node tools/check-sem-destruicao.js` **0 violações** · `tools/correr-provas.js --mudou` (6 caminhos,
+137 provas): **0 regressões, 42 já conhecidas**.
+
+**Referências.** `ESTADO-ATUAL.md` §6 (a decisão 195), §8 («A carga de alunas por CSV — o que ela NÃO
+faz»), §9 e §11 · `biblioteca/modalidades/modalidades.json` · `motor/servidor/correio.js`
+(`comporPedidoDeAnamnese`, e a recusa sem chave) · `motor/nucleo/cotas.js` (`travaDaCota`) ·
+`IDENTIDADE-VISUAL.md` §«O catálogo das peças» (`.acao`, `.res`, `.sub`).
+
+**O que ainda não está feito.**
+- **O e-mail sai quando alguém abre a página.** Não há agendador: uma fila que ficou por enviar só
+  sai na próxima visita à Produção. Um `cron` do Worker resolveria, e é uma peça nova — **PENDENTE**
+  de decisão dela.
+- **O professor sem e-mail não segura nada, mas exige um gesto.** A aluna entra, o pedido não é
+  enfileirado, e o relatório diz o nome do professor e onde preencher. O aviso a ele continua a ser
+  humano.
+- **A carga não muda vínculos de quem já está.** Ela só conhece as alunas novas: uma aluna que já
+  existe e entra no ficheiro com outra modalidade é **ignorada** (o CPF é dela). Mudar modalidade
+  continua a ser o «Derivar», um a um — e é uma decisão, não uma falta.
+- **O `motivo` vai para `motivoDoAjuste` do vínculo**, que é a casa que o formulário um a um usa.
+  **HIPÓTESE** de que seja o que ela quer dizer com «motivo do ajuste»; é opcional, e a carga não o
+  inventa quando falta.
+- **Nada disto foi visto ao vivo.** A prova corre a página e o cliente em jsdom com o `fetch`
+  interceptado; o que falta medir é o deploy e um ficheiro de verdade, na mão dela.

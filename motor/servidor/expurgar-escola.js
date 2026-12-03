@@ -187,6 +187,17 @@ const CHAVES_FIXAS_DA_ESCOLA = [
    * por uma marca de outra escola. Ela entra na lista no dia em que nasce, que é como devia ter
    * acontecido às duas de cima. */
   'conteudos-migrados',
+  /* A FILA DOS PEDIDOS DE ANAMNESE DA CARGA POR CSV (02/12/2026).
+   *
+   * Ela nasce no dia em que a carga de alunas passa a existir, e é a chave mais sensível da lista:
+   * guarda o APELIDO de cada aluna, a modalidade dela e o E-MAIL do professor que vai fazer a
+   * anamnese. Numa escola expurgada isso é a lista de quem estudava lá escrita por extenso — e é
+   * exactamente o que a carta do expurgo promete ter removido.
+   *
+   * A prova `experimentos/provar-os-fluxos-da-derivacao.js` §D (que compara o código com esta
+   * lista) a apanhou já escrita e ainda fora daqui. Ela entra agora, no mesmo dia em que nasce —
+   * como devia ter acontecido às duas de 19/11. */
+  'importacao-emails',
 ];
 
 /** Os nomes completos das chaves fixas de uma escola. */

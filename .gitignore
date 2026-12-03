@@ -2177,6 +2177,11 @@ experimentos/modelo-formulario/*
 # prova citada e não versionada é uma afirmação que ninguém pode conferir.
 !experimentos/provar-a-sala-que-ja-nao-existe.js
 
+# A CARGA DA LISTA DE ALUNAS POR CSV (02/12/2026). É a prova da funcionalidade que ela pediu — o
+# botão discreto em Alunas, as cinco colunas, a recusa linha a linha e a fila dos e-mails. Uma prova
+# destas não se escreve para não ser lida: fica versionada, e o REGISTRO cita-a pelo nome.
+!experimentos/provar-a-importacao-de-alunas.js
+
 # ============================================================================
 # A EVIDÊNCIA PORTÁTIL — o TEXTO viaja, as IMAGENS não (01/12/2026)
 # ============================================================================

@@ -214,10 +214,30 @@ function medirOTexto() {
   provar('…nem a do ritmo e do calendário, que ela mandou tirar',
     !/ritmo é de cada uma/.test(h) && !/calendário/.test(h), null);
 
-  /* O AVISO FICA. «Isso está certo, tá? Isso pode deixar.» */
-  provar('o aviso do ciclo que ainda não existe FICA, palavra por palavra',
-    /Ainda não há ciclo gerado para esta escola\. O ciclo nasce quando o Plano de Observação/.test(h),
+  /* O AVISO FICA. «Isso está certo, tá? Isso pode deixar.»
+   *
+   * E ELE FICA ONDE ELE PERTENCE (02/12/2026). A asserção Media a página PUBLICADA da `breu` e
+   * exigia a frase lá — o que era verdade enquanto a escola não tinha ciclo nenhum. No dia em que
+   * o primeiro ciclo dela foi publicado (`cd6484b3`, 02/12/2026), o índice passou a mostrar o
+   * cartão da turma e a frase saiu; a prova ficou vermelha sobre uma página CERTA, e a bancada
+   * estava a medir o estado de uma escola em vez de medir o gerador.
+   *
+   * O que se mede agora são as duas metades da regra, e nenhuma delas depende de haver ciclo hoje:
+   * a FRASE, palavra por palavra, no gerador que a escreve (`tools/montar-publicacao.js`), e a
+   * COERÊNCIA da página publicada com o seu próprio estado — o aviso está lá se e só se não há
+   * turma. Uma página que perca a frase com a escola vazia continua a reprovar, e uma escola com
+   * ciclo deixa de reprovar por ter feito o que devia. */
+  const gerador = fs.readFileSync(path.join(RAIZ, 'tools', 'montar-publicacao.js'), 'utf8');
+  provar('a frase do ciclo que ainda não existe é a que ela aprovou, palavra por palavra',
+    /Ainda não há ciclo gerado para esta escola\. O ciclo nasce quando o Plano /.test(gerador),
     null);
+  /* A PÁGINA DIZ UMA COISA OU A OUTRA. O cartão de uma turma é um `<li>` com o link do plano
+   * dela; o aviso é um `<p class="aviso">`. Um índice com os dois seria uma página a contradizer-se,
+   * e um índice sem nenhum seria uma página vazia a fingir que está completa. */
+  const temTurma = /<li>[\s\S]{0,200}?\/plano\.html/.test(h);
+  const temAviso = /Ainda não há ciclo gerado para esta escola\. O ciclo nasce quando o Plano/.test(h);
+  provar('…e a página publicada diz uma coisa ou a outra, nunca as duas nem nenhuma',
+    temTurma !== temAviso, { temTurma, temAviso });
 
   /* O ATALHO PARA OS BASTIDORES. «agora você vai colocar abaixo deste aqui, ó, um link que leva
    * direto para bastidores, estúdio. E ali naquele link você vai dizer comece por aqui.» */
