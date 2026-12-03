@@ -29,15 +29,15 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 | Critério | Vavá |
 |:--|:--:|
-| Battement jeté · [Peso: 5ª → - ● × 5ª] |   |
-| Battement jeté · [Peso: 5ª → - ● + 5ª] |   |
+| Battement jeté · [Perna: 5ª → - ● × 5ª] |   |
+| Battement jeté · [Perna: 5ª → - ● + 5ª] |   |
 | Battement tendu · [Perna: ED 1ª ○ - ●] |   |
 | Battement tendu · [Perna: ED 1ª ○ - ● 1ª] |   |
 | Plié · [Perna: ED 1ª ↓ ↑ ED] |   |
 | Relevé · [Perna: 5ª ↑ → + ED] |   |
 | Relevé · [Perna: ED → ↓ 5ª] |   |
 
-*O que cada critério pede:* **Battement jeté · [Peso: 5ª → - ● × 5ª]** — Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. · **Battement jeté · [Peso: 5ª → - ● + 5ª]** — Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. · **Battement tendu · [Perna: ED 1ª ○ - ●]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. · **Battement tendu · [Perna: ED 1ª ○ - ● 1ª]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. · **Plié · [Perna: ED 1ª ↓ ↑ ED]** — Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. · **Relevé · [Perna: 5ª ↑ → + ED]** — Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. · **Relevé · [Perna: ED → ↓ 5ª]** — Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.
+*O que cada critério pede:* **Battement jeté · [Perna: 5ª → - ● × 5ª]** — Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. · **Battement jeté · [Perna: 5ª → - ● + 5ª]** — Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. · **Battement tendu · [Perna: ED 1ª ○ - ●]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. · **Battement tendu · [Perna: ED 1ª ○ - ● 1ª]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. · **Plié · [Perna: ED 1ª ↓ ↑ ED]** — Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. · **Relevé · [Perna: 5ª ↑ → + ED]** — Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. · **Relevé · [Perna: ED → ↓ 5ª]** — Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.
 
 ## Bloco 2 — Barra
 
@@ -45,15 +45,15 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 | Critério | Vavá |
 |:--|:--:|
-| Battement jeté · [Peso: 5ª → - ● × 5ª] |   |
-| Battement jeté · [Peso: 5ª → - ● + 5ª] |   |
+| Battement jeté · [Perna: 5ª → - ● × 5ª] |   |
+| Battement jeté · [Perna: 5ª → - ● + 5ª] |   |
 | Battement tendu · [Perna: ED 1ª ○ - ●] |   |
 | Battement tendu · [Perna: ED 1ª ○ - ● 1ª] |   |
 | Plié · [Perna: ED 1ª ↓ ↑ ED] |   |
 | Relevé · [Perna: 5ª ↑ → + ED] |   |
 | Relevé · [Perna: ED → ↓ 5ª] |   |
 
-*O que cada critério pede:* **Battement jeté · [Peso: 5ª → - ● × 5ª]** — Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. · **Battement jeté · [Peso: 5ª → - ● + 5ª]** — Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. · **Battement tendu · [Perna: ED 1ª ○ - ●]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. · **Battement tendu · [Perna: ED 1ª ○ - ● 1ª]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. · **Plié · [Perna: ED 1ª ↓ ↑ ED]** — Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. · **Relevé · [Perna: 5ª ↑ → + ED]** — Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. · **Relevé · [Perna: ED → ↓ 5ª]** — Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.
+*O que cada critério pede:* **Battement jeté · [Perna: 5ª → - ● × 5ª]** — Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. · **Battement jeté · [Perna: 5ª → - ● + 5ª]** — Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. · **Battement tendu · [Perna: ED 1ª ○ - ●]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. · **Battement tendu · [Perna: ED 1ª ○ - ● 1ª]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. · **Plié · [Perna: ED 1ª ↓ ↑ ED]** — Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. · **Relevé · [Perna: 5ª ↑ → + ED]** — Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. · **Relevé · [Perna: ED → ↓ 5ª]** — Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.
 
 ## Bloco 3 — Centro
 
@@ -61,15 +61,15 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 | Critério | Vavá |
 |:--|:--:|
-| Battement jeté · [Peso: 5ª → - ● × 5ª] |   |
-| Battement jeté · [Peso: 5ª → - ● + 5ª] |   |
+| Battement jeté · [Perna: 5ª → - ● × 5ª] |   |
+| Battement jeté · [Perna: 5ª → - ● + 5ª] |   |
 | Battement tendu · [Perna: ED 1ª ○ - ●] |   |
 | Battement tendu · [Perna: ED 1ª ○ - ● 1ª] |   |
 | Plié · [Perna: ED 1ª ↓ ↑ ED] |   |
 | Relevé · [Perna: 5ª ↑ → + ED] |   |
 | Relevé · [Perna: ED → ↓ 5ª] |   |
 
-*O que cada critério pede:* **Battement jeté · [Peso: 5ª → - ● × 5ª]** — Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. · **Battement jeté · [Peso: 5ª → - ● + 5ª]** — Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. · **Battement tendu · [Perna: ED 1ª ○ - ●]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. · **Battement tendu · [Perna: ED 1ª ○ - ● 1ª]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. · **Plié · [Perna: ED 1ª ↓ ↑ ED]** — Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. · **Relevé · [Perna: 5ª ↑ → + ED]** — Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. · **Relevé · [Perna: ED → ↓ 5ª]** — Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.
+*O que cada critério pede:* **Battement jeté · [Perna: 5ª → - ● × 5ª]** — Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. · **Battement jeté · [Perna: 5ª → - ● + 5ª]** — Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. · **Battement tendu · [Perna: ED 1ª ○ - ●]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. · **Battement tendu · [Perna: ED 1ª ○ - ● 1ª]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. · **Plié · [Perna: ED 1ª ↓ ↑ ED]** — Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. · **Relevé · [Perna: 5ª ↑ → + ED]** — Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. · **Relevé · [Perna: ED → ↓ 5ª]** — Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.
 
 ## Bloco 5 — Expressão
 

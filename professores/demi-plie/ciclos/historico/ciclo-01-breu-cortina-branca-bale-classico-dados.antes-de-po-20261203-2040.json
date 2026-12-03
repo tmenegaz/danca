@@ -1,0 +1,266 @@
+{
+  "ciclo": "01",
+  "escola": "breu",
+  "professor": "demi-plie",
+  "criado_em": "2026-12-03",
+  "po": "po-20261203-1641",
+  "apelidos": {
+    "vava": "Vavá"
+  },
+  "elenco": [
+    "vava"
+  ],
+  "origem": {
+    "vava": "Francesa/Cecchetti"
+  },
+  "aulas": {
+    "01": {
+      "data": "2026-12-09",
+      "presentes": [
+        "vava"
+      ],
+      "ausentes": [],
+      "duracao_min": 40,
+      "condicoes_contorno": {
+        "plano_seguido": "parcial",
+        "animo": 5,
+        "interesse": 5,
+        "harmonia": 5,
+        "mudou": "teste em partes teste"
+      },
+      "solo": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Precisa melhorar",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Precisa melhorar",
+          "battement_jete": "Bom",
+          "battement_tendu": "Bom",
+          "plie": "Bom",
+          "releve": "Bom"
+        }
+      },
+      "barra": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Precisa melhorar",
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Precisa melhorar",
+          "battement_jete": "Bom",
+          "battement_tendu": "Bom",
+          "plie": "Bom",
+          "releve": "Bom"
+        }
+      },
+      "centro": {
+        "vava": {
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Precisa melhorar",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Precisa melhorar",
+          "battement_jete": "Bom",
+          "battement_tendu": "Bom",
+          "plie": "Bom",
+          "releve": "Bom"
+        }
+      },
+      "linha_de_base": {
+        "vava": [
+          {
+            "chave": "o_tendu",
+            "item": "o tendu",
+            "marca": "Precisa melhorar"
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": "Precisa melhorar"
+          }
+        ]
+      },
+      "musicalidade": {
+        "vava": {
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Precisa melhorar"
+        }
+      },
+      "relatorio": {
+        "texto": "teste teste",
+        "surpresas": "sim",
+        "ajustes": "teste em partes teste"
+      },
+      "ultimo_lancamento": "2026-12-03T10:32"
+    },
+    "02": {
+      "data": "2026-12-11",
+      "presentes": [
+        "vava"
+      ],
+      "ausentes": [],
+      "duracao_min": 45,
+      "condicoes_contorno": {
+        "plano_seguido": "sim",
+        "animo": 5,
+        "interesse": 5,
+        "harmonia": 1,
+        "mudou": ""
+      },
+      "barra": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Recomeçar",
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Recomeçar",
+          "battement_jete": "Bom",
+          "battement_tendu": "Bom"
+        }
+      },
+      "centro": {
+        "vava": {
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Recomeçar",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar",
+          "battement_jete": "Precisa melhorar",
+          "battement_tendu": "Bom"
+        }
+      },
+      "linha_de_base": {
+        "vava": [
+          {
+            "chave": "o_tendu",
+            "item": "o tendu",
+            "marca": "Recomeçar"
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": "Recomeçar"
+          }
+        ]
+      },
+      "solo": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Recomeçar",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
+        }
+      },
+      "musicalidade": {
+        "vava": {
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
+        }
+      },
+      "relatorio": {
+        "texto": "teste",
+        "surpresas": "sim",
+        "ajustes": ""
+      },
+      "ultimo_lancamento": "2026-12-03T10:33"
+    },
+    "03": {
+      "data": "2026-12-14",
+      "presentes": [
+        "vava"
+      ],
+      "ausentes": [],
+      "duracao_min": 60,
+      "condicoes_contorno": {
+        "plano_seguido": "nao",
+        "animo": 5,
+        "interesse": 5,
+        "harmonia": 5,
+        "mudou": "teste"
+      },
+      "barra": {
+        "vava": {
+          "plie": "Bom"
+        }
+      },
+      "musicalidade": {
+        "vava": {
+          "a_musicalidade": "Bom",
+          "memoria_e_retencao_de_sequencias": "Bom",
+          "discriminacao_de_lateralidade": "Bom",
+          "orientacao_espacial_basica": "Bom",
+          "espiral_rotacao_de_tronco": "Bom",
+          "musicalidade_e_pulsacao_ritmica": "Bom",
+          "coordenacao_motora_e_dissociacao": "Bom"
+        }
+      },
+      "linha_de_base": {
+        "vava": [
+          {
+            "chave": "o_tendu",
+            "item": "o tendu",
+            "marca": "Bom"
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": "Bom"
+          }
+        ]
+      },
+      "relatorio": {
+        "texto": "teste",
+        "surpresas": "nao",
+        "ajustes": "teste"
+      },
+      "ultimo_lancamento": "2026-12-03T11:17"
+    },
+    "04": {
+      "data": "2026-12-16",
+      "presentes": [
+        "vava"
+      ],
+      "ausentes": [],
+      "duracao_min": 45,
+      "condicoes_contorno": {
+        "plano_seguido": "sim",
+        "animo": 5,
+        "interesse": 5,
+        "harmonia": 5,
+        "mudou": ""
+      },
+      "centro": {
+        "vava": {
+          "battement_jete": "Recomeçar",
+          "battement_tendu": "Recomeçar",
+          "releve": "Recomeçar",
+          "plie": "Recomeçar"
+        }
+      },
+      "musicalidade": {
+        "vava": {
+          "plie": "Bom"
+        }
+      },
+      "linha_de_base": {
+        "vava": [
+          {
+            "chave": "o_tendu",
+            "item": "o tendu",
+            "marca": "Recomeçar"
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": "Recomeçar"
+          }
+        ]
+      },
+      "solo": {
+        "vava": {
+          "battement_jete": "Recomeçar",
+          "battement_tendu": "Recomeçar",
+          "plie": "Recomeçar",
+          "releve": "Recomeçar"
+        }
+      },
+      "barra": {
+        "vava": {
+          "battement_jete": "Recomeçar",
+          "battement_tendu": "Recomeçar",
+          "plie": "Recomeçar",
+          "releve": "Recomeçar"
+        }
+      },
+      "relatorio": {
+        "texto": "teste",
+        "surpresas": "nao",
+        "ajustes": ""
+      },
+      "ultimo_lancamento": "2026-12-03T14:18"
+    }
+  },
+  "_nota": "JSON de dados do ciclo: `aulas` traz as 4 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO."
+}

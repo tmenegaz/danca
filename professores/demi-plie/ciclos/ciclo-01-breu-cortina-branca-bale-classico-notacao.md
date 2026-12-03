@@ -22,7 +22,7 @@ exercícios deste ciclo podem ser lidos de volta sem depender da memória de que
 | Item | Valor |
 |:--|:--|
 | Código | `ballet-classico` — Código de dança (ballet clássico) |
-| Versão | 66 |
+| Versão | 67 |
 | Categorias | 5 |
 | Sinais | 32 |
 | Verbetes (exercícios) | 5 |
@@ -59,8 +59,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="4">Solo</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
-<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="4">Solo</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª → - ● × 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: 5ª → - ● + 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
 <tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 <tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 </tbody>
@@ -128,8 +128,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="4">Solo</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
-<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="4">Solo</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª → - ● × 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: 5ª → - ● + 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
 <tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 <tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 </tbody>
@@ -181,8 +181,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="4">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
-<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="4">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª → - ● × 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: 5ª → - ● + 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
 <tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 <tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 </tbody>
@@ -250,8 +250,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="4">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
-<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="4">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª → - ● × 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: 5ª → - ● + 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
 <tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 <tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 </tbody>
@@ -319,8 +319,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
-<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª → - ● × 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: 5ª → - ● + 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
 <tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 <tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 </tbody>
@@ -388,8 +388,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
-<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª → - ● × 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: 5ª → - ● + 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
 <tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 <tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 </tbody>
@@ -457,8 +457,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
-<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª → - ● × 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: 5ª → - ● + 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
 <tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 <tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 </tbody>
@@ -528,8 +528,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="4">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
-<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="4">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª → - ● × 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: 5ª → - ● + 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
 <tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 <tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 </tbody>
@@ -564,8 +564,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
-<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª → - ● × 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: 5ª → - ● + 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
 <tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 <tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 </tbody>
@@ -638,8 +638,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Peso: 5ª → - ● × 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
-<tr><td>3</td><td>1–2</td><td><code>[Peso: 5ª → - ● + 5ª]</code></td><td>Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
+<tr><td rowspan="4">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: 5ª → - ● × 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: 5ª → - ● + 5ª]</code></td><td>Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.</td></tr>
 <tr><td rowspan="2">Expressão</td><td>1</td><td>1–2</td><td><code>[Braço: prep → 1ª → 2ª]</code></td><td>Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 <tr><td>3</td><td>1–2</td><td><code>[Braço: → 1ª → 2ª]</code></td><td>Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.</td></tr>
 </tbody>

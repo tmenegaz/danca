@@ -13,7 +13,7 @@ title: "Glossário do código Código de dança do ciclo"
 > **Nota.** O glossário e o registro são um par: um símbolo só existe no registro
 > se tiver verbete aqui, e todo verbete aqui aponta para onde aparece.
 
-O alfabeto deste código é `ballet-classico` versão 66 — 5 categorias, 32 sinais e 5 verbetes de exercício. Um exercício novo entra no registro
+O alfabeto deste código é `ballet-classico` versão 67 — 5 categorias, 32 sinais e 5 verbetes de exercício. Um exercício novo entra no registro
 depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glossário.
 
 ## Índice de símbolos
@@ -23,8 +23,7 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 | `[` | abre bloco | em todos os blocos de notação |
 | `]` | fecha bloco | em todos os blocos de notação |
 | `:` | dois-pontos | em todos os blocos de notação |
-| `Peso` | categoria peso | exercício 1, 5, 8, 12, 16, 20, 24 e 28 |
-| `Perna` | categoria perna | exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21, 22, 23, 25, 26, 27, 29, 30 e 31 |
+| `Perna` | categoria perna | exercício 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 e 31 |
 | `Braço` | categoria braço | exercício 1, 5, 8, 12, 16, 20, 24 e 28 |
 | `→` | conduz a | exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20, 22, 24, 27, 28 e 31 |
 | `●` | fecha | exercício 1, 2, 5, 6, 8, 9, 12, 13, 16, 17, 20, 21, 24, 25, 28 e 29 |
@@ -62,17 +61,11 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 
 ## Categorias
 
-### `Peso` — categoria peso {#categoria_peso}
-
-- **Significado:** a distribuição do peso entre os dois pés, ou a sua passagem de um lado ao outro.
-- **Origem:** sistema.
-- **Onde aparece:** exercício 1, 5, 8, 12, 16, 20, 24 e 28.
-
 ### `Perna` — categoria perna {#categoria_perna}
 
 - **Significado:** a flexão e a extensão do joelho — o eixo desce e sobe, e o apoio cede.
 - **Origem:** sistema.
-- **Onde aparece:** exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21, 22, 23, 25, 26, 27, 29, 30 e 31.
+- **Onde aparece:** exercício 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 e 31.
 
 ### `Braço` — categoria braço {#categoria_braco}
 
@@ -198,6 +191,6 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 | 30 | Expressão — Plié | 1 | composto |
 | 31 | Expressão — Relevé | 2 | composto |
 
-> **Declarados e não usados.** O alfabeto tem sinais que este registro não usa: `Pé` (categoria pé), `Cabeça` (categoria cabeça), `⌒` (arco), `↺` (rotação para fora), `↻` (rotação para dentro), `EI` (varredura para dentro), `3ª` (terceira · quinta (braços)), `4ª` (quarta posição), `cp` (coupé), `cdp` (sur le cou-de-pied), `D` (lado direito), `E` (lado esquerdo), `F` (lado da frente), `T` (lado de trás), `C` (lado de cima), `B` (lado de baixo). Eles só entram no glossário quando um exercício os usar — um
+> **Declarados e não usados.** O alfabeto tem sinais que este registro não usa: `Pé` (categoria pé), `Peso` (categoria peso), `Cabeça` (categoria cabeça), `⌒` (arco), `↺` (rotação para fora), `↻` (rotação para dentro), `EI` (varredura para dentro), `3ª` (terceira · quinta (braços)), `4ª` (quarta posição), `cp` (coupé), `cdp` (sur le cou-de-pied), `D` (lado direito), `E` (lado esquerdo), `F` (lado da frente), `T` (lado de trás), `C` (lado de cima), `B` (lado de baixo). Eles só entram no glossário quando um exercício os usar — um
 > glossário maior do que o registro é um glossário a mais.
 

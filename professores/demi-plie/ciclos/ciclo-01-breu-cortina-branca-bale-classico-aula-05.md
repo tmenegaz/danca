@@ -104,8 +104,8 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 
 | Bloco | O que se observa | Resultado na Aula 04 |
 |:--|:--|:--|
-| Centro | Battement jeté · [Peso: 5ª → - ● × 5ª]: Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. | não marcado na Aula 04 |
-| Centro | Battement jeté · [Peso: 5ª → - ● + 5ª]: Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. | não marcado na Aula 04 |
+| Centro | Battement jeté · [Perna: 5ª → - ● × 5ª]: Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. | não marcado na Aula 04 |
+| Centro | Battement jeté · [Perna: 5ª → - ● + 5ª]: Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. | não marcado na Aula 04 |
 | Centro | Battement tendu · [Perna: ED 1ª ○ - ●]: Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. | não marcado na Aula 04 |
 | Centro | Battement tendu · [Perna: ED 1ª ○ - ● 1ª]: Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. | não marcado na Aula 04 |
 | Centro | Plié · [Perna: ED 1ª ↓ ↑ ED]: Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. | não marcado na Aula 04 |
@@ -134,8 +134,8 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 
 ## 6. Proveniência consolidada
 
-- **[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-1641?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho?
-- **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-1637?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.
+- **[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-2040?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho?
+- **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-2040?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.
 
 **Anamnese de cada aluna**
 
