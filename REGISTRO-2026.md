@@ -66564,8 +66564,10 @@ de medição») · `motor/nucleo/derivar-po.js` (`objetivosPorBlocoDoPlano`) ·
 `motor/nucleo/aulas-do-ciclo.js` (`podeRegenerar`).
 
 **O que ainda não está feito.**
-- **O ar.** O pacote novo vai no deploy; é preciso abrir a aula 2 da `breu` e ver as duas tabelas de
-  exercícios, com a faixa do que já estava marcado.
+- **O ar — CONFIRMADO a 03/12/2026, depois do deploy:** o `captura-aula-02.json` publicado declara
+  dois blocos (`Bloco 2 — Barra`, `Bloco 3 — Centro`) com `Battement jeté` e `Battement tendu`, e a
+  folha impressa diz o objetivo uma vez por bloco. Falta o gesto dela: abrir a aula 2 e ver as
+  marcas antigas na faixa.
 - **A faixa mostra a chave, não o rótulo.** O rótulo antigo de uma coluna que saiu já não existe no
   config; o que se mostra é a chave com os `_` abertos em espaços («transferir o peso entre os pés
   sem perder o alinhamento»). É legível e é verdade — não se inventa o rótulo que não está guardado.

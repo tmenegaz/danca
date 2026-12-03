@@ -6316,7 +6316,7 @@ desligado, oito asserções caem.
 | **medido no pacote** | `captura-aula-02.json`: de **4 blocos** com os objetivos de todas as aulas para **2** (`Bloco 2 — Barra`, `Bloco 3 — Centro`) com `Battement jeté` e `Battement tendu`, e o objetivo 2 uma vez |
 | `provar-o-funil-da-observacao` (**nova**) | **41/41** em sete camadas (a sétima corre o validador do JSON de dados sobre a fonte real); **controlo negativo**: ramo desligado → 8 asserções caem |
 | as vizinhas | `check-pacote` **0 erro** (1 aviso de PDF) · `hash-ciclo --check` **íntegro** · `check-identidade` **23 ok, 0 erro** · `correr-provas --mudou HEAD`: 59 provas, **0 regressões**, 19 já conhecidas · `provar-aula-dada` **47/47** (actualizada: a folha é reescrita, o guia não) · `validar-dados-ciclo` **ok** sobre a fonte real |
-| **PENDENTE — o ar** | o pacote novo vai no deploy; é preciso abrir a aula 2 da `breu` e ver as duas tabelas de exercícios, com a faixa do que já estava marcado |
+| **o ar, medido (03/12/2026, depois do deploy)** | `captura-aula-02.json` ao vivo: `Bloco 2 — Barra` e `Bloco 3 — Centro`, com `Battement jeté` e `Battement tendu`, e nenhum bloco de Solo ou Musicalidade. A folha impressa diz «Objetivo desta aula neste bloco» duas vezes (uma por bloco). A página publicada tem a fusão e a faixa. **CONFIRMADO** · falta o gesto dela: abrir a aula 2 e ver as marcas antigas na faixa |
 
 ### Executado nesta fotografia (03/12/2026 — a senha do lançamento é a do professor)
 
