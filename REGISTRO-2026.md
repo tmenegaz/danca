@@ -67179,3 +67179,37 @@ recebem quando o PO for gravado outra vez (o formulário passa a semeá-la). Nã
 envelope: as respostas são dela. E as seis fontes de aula/captura mudaram de **«Francesa/Cecchetti»**
 para **«origem metodológica não declarada»** — não é efeito desta correcção: a anamnese vigente
 (`anamnese-20261202-0822`) não declara `metodo`, e os ficheiros estavam por regerar desde então.
+
+## 03/12/2026 — O que a máquina de regerar não sabe, ela não apaga
+
+**O defeito foi visto a olho, no `git diff`.** Ao regerar os derivados do ciclo
+`breu-cortina-branca-bale-classico` para levar a Expressão à folha da Aula 05, cinco folhas e a Aula
+05 trocaram «Vavá — Francesa/Cecchetti» por «Vavá — **não declarada**». O dado nunca deixou de
+existir: a anamnese vigente (`anamnese-20261202-0822`) está **cifrada** no repositório
+(`respostas._cifrado`), e o item 50 — a matriz metodológica de origem — só se lê com a chave do
+Worker. A ferramenta lê o envelope, não vê a resposta, e escreve a lacuna; o Worker, que decifra,
+escreve a verdade.
+
+**A correção anterior tinha dito o contrário, e a nota é esta.** A entrada de hoje «O que o modal
+declarou…» fechou com «a anamnese vigente não declara `metodo`». Não é o que se mediu: os ficheiros
+do `HEAD` dizem «Francesa/Cecchetti» porque foram escritos pelo Worker, que a decifrou. O que havia
+era uma **limitação da ferramenta**, e ela estava a ser lida como se fosse um facto da aluna.
+
+**Com o quê.** `tools/regerar-derivados.js` ganha `preservarMetodologia(antes, texto)`, chamada para
+cada fonte antes da comparação: onde o texto novo diz «não declarada» e o ficheiro em disco declara
+um método para o **mesmo apelido**, fica a declaração que já lá estava. As duas formas são lidas — a
+linha `**Origem metodológica (anamnese):**` do `-aula-NN.md` e das folhas, e o `<span>` da §6, cujo
+apelido vem no `data-prov-par` da mesma linha.
+
+**Motivo declarado para mexer em `tools/`** (`CONGELAMENTO.md`). É a mesma regra da guarda de
+22/11/2026, escrita no próprio ficheiro — «o que ele não consegue reproduzir, ele não apaga» —, e a
+diferença é só o âmbito: ali travava-se o ficheiro inteiro (havia risco de apagar onze linhas do
+Corpo), aqui basta repor a linha que a derivação não consegue compor, porque o resto do ficheiro é
+reproduzível e precisa mesmo de mudar — era o caso da Expressão na folha da Aula 05. **Não é
+excepção ao P-04:** o que fica no ficheiro não é texto escrito à mão, é o valor que já lá estava, com
+a forma do gerador, reposto só onde o gerador diz «não vi» — e não «não existe».
+
+**As provas.** `provar-a-expressao-que-a-aula-nao-mostrava` (escrita na entrada seguinte, e que
+mede as duas coisas) **26/26**, com duas asserções sobre isto: o derivador imprime o método que lhe
+dão, e o ficheiro regerado **não perdeu** o que já lá estava. As cinco folhas e a Aula 05 ficaram com
+«Francesa/Cecchetti» no `git diff`, e a Expressão entrou sem essa perda.

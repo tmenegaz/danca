@@ -313,11 +313,78 @@ if (notacao) {
   fontes.push({ sufixo: '-glossario-' + slugDe(notacao) + '.md', texto: derivarGlossario({ plano, contexto }) });
 }
 
+/**
+ * O QUE ELE NÃO CONSEGUE REPRODUZIR, ELE NÃO APAGA — a origem metodológica (03/12/2026).
+ *
+ * O SINTOMA, medido hoje neste repositório: `node tools/regerar-derivados.js demi-plie 01
+ * breu-cortina-branca-bale-classico --elenco=tami --escrever` trocou, em cinco folhas e na Aula
+ * 05, «Vavá — Francesa/Cecchetti» por «Vavá — não declarada». O dado nunca deixou de existir: a
+ * anamnese de `anamnese-20261202-0822` está CIFRADA no repositório (`respostas._cifrado`), e o
+ * item 50 — a matriz metodológica de origem — só se lê com a chave do Worker. A ferramenta lê o
+ * envelope, não vê a resposta, e escreve a lacuna; o Worker, que decifra, escreve a verdade.
+ *
+ * A REGRA É A MESMA DA GUARDA DE 22/11/2026: uma frase que o comando não sabe reconstruir não se
+ * reescreve. A diferença é o âmbito — ali travava-se o ficheiro inteiro (havia risco de apagar
+ * onze linhas do Corpo), aqui basta repor a linha que a derivação não consegue compor, porque o
+ * resto do ficheiro é reproduzível e precisa mesmo de mudar (era o caso da Expressão na folha da
+ * Aula 05).
+ *
+ * NÃO É UMA EXCEPÇÃO AO P-04. O que fica no ficheiro não é texto escrito à mão: é o valor que já
+ * lá estava, com a mesma forma do gerador, e ele é reposto só quando o gerador diz «não
+ * declarada» — o que quer dizer «não vi», e não «não existe».
+ */
+function preservarMetodologia(antes, texto) {
+  if (!antes || !/não declarada/.test(texto)) return texto;
+  const declaradas = new Map();
+  for (const linha of antes.split('\n')) {
+    const m = /^\*\*Origem metodológica \(anamnese\):\*\* (.+)$/.exec(linha);
+    if (!m) continue;
+    for (const par of m[1].split(' · ')) {
+      const corte = par.lastIndexOf(' — ');
+      if (corte < 0) continue;
+      const nome = par.slice(0, corte).trim();
+      const metodo = par.slice(corte + 3).trim();
+      if (nome && metodo && metodo !== 'não declarada') declaradas.set(nome, metodo);
+    }
+  }
+  /* A MESMA DECLARAÇÃO, NA FORMA DA §6 DA AULA — e ela é lida aqui porque é o único sítio onde a
+   * origem aparece naquele ficheiro: a aula diz quem é a aluna no `data-prov-par` da linha e o
+   * método no `<strong>` ao lado. Sem esta segunda leitura, o `-aula-05.md` regerado perdia a
+   * escola e a folha não — dois documentos do mesmo ciclo a dizer coisas diferentes. */
+  for (const linha of antes.split('\n')) {
+    const m = /<div class="acoes-da-aluna" data-prov-par="([^"]+)">.*?origem metodológica declarada: <strong>([^<]+)<\/strong>/.exec(linha);
+    if (m && !declaradas.has(m[1])) declaradas.set(m[1], m[2]);
+  }
+  if (!declaradas.size) return texto;
+  return texto.split('\n').map((linha) => {
+    const m = /^\*\*Origem metodológica \(anamnese\):\*\* (.+)$/.exec(linha);
+    if (m) {
+      const partes = m[1].split(' · ').map((par) => {
+        const corte = par.lastIndexOf(' — ');
+        if (corte < 0) return par;
+        const nome = par.slice(0, corte).trim();
+        const metodo = par.slice(corte + 3).trim();
+        if (metodo === 'não declarada' && declaradas.has(nome)) return nome + ' — ' + declaradas.get(nome);
+        return par;
+      });
+      return '**Origem metodológica (anamnese):** ' + partes.join(' · ');
+    }
+    /* A §6 DA AULA diz o mesmo numa `<span>`, ao lado das acções da aluna — e o apelido vem no
+     * atributo `data-prov-par` da MESMA linha, que é o que permite repor a frase certa. */
+    return linha.replace(
+      /(<div class="acoes-da-aluna" data-prov-par="([^"]+)">.*?)origem metodológica não declarada/,
+      (todo, prefixo, nome) => (declaradas.has(nome)
+        ? prefixo + 'origem metodológica declarada: <strong>' + declaradas.get(nome) + '</strong>'
+        : todo));
+  }).join('\n');
+}
+
 let mudaram = 0;
 let travadas = 0;
 for (const fonte of fontes) {
   const destino = path.join(pastaDoCiclo, 'ciclo-' + ciclo + '-' + variante + fonte.sufixo);
   const antes = fs.existsSync(destino) ? fs.readFileSync(destino, 'utf8') : null;
+  fonte.texto = preservarMetodologia(antes, fonte.texto);
   const relativo = path.relative(RAIZ, destino);
   /* A AULA JÁ DADA NÃO SE REGERA (21/11/2026) — a regra está em `aulas-do-ciclo.js`. Ausente, a
    * fonte reconstrói-se: não há facto a preservar, e um buraco no pacote não é prova de nada. */
