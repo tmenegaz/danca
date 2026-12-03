@@ -175,21 +175,27 @@ console.log('D. A régua da poiese no documento da aula já lançada');
 console.log('E. O pacote publicado — a ligação morta não volta');
 {
   const planoHtml = texto(path.join(PACOTE, 'plano.html'));
+  /* AS AULAS SÃO AS QUE O PACOTE TEM, e não uma lista escrita aqui: o ciclo cresce quando ela cria
+   * a aula seguinte, e uma prova que fixasse «01 02 03» passaria a medir o dia em que foi escrita. */
+  const aulasDoPacote = fs.readdirSync(path.join(RAIZ, PACOTE))
+    .map((n) => /^aula-(\d{2})\.html$/.exec(n)).filter(Boolean).map((m) => m[1]).sort();
   const idsDaPagina = {};
-  for (const nn of ['01', '02', '03']) {
+  for (const nn of aulasDoPacote) {
     const html = texto(path.join(PACOTE, 'aula-' + nn + '.html'));
     idsDaPagina[nn] = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
   }
   const links = [...planoHtml.matchAll(/href="aula-(\d+)\.html#([^"]+)"/g)]
-    .map((m) => ({ nn: m[1], ancora: m[2] }));
-  conferir('o plano publicado liga aos exercícios das três aulas',
-    new Set(links.map((l) => l.nn)).size === 3, String(new Set(links.map((l) => l.nn)).size));
+    .map((m) => ({ nn: m[1], ancora: m[2] }))
+    .filter((l) => idsDaPagina[l.nn]);
+  conferir('o plano publicado liga aos exercícios de todas as aulas do pacote',
+    aulasDoPacote.length > 1 && new Set(links.map((l) => l.nn)).size === aulasDoPacote.length,
+    aulasDoPacote.join(' · ') + ' → ' + [...new Set(links.map((l) => l.nn))].join(' · '));
   const mortos = links.filter((l) => !idsDaPagina[l.nn].has(l.ancora));
   conferir('…e nenhuma dessas ligações morre na página', mortos.length === 0,
     mortos.slice(0, 3).map((l) => 'aula-' + l.nn + '.html#' + l.ancora).join(' · '));
   /* O SINTOMA, medido na página: a âncora com `-1` posicional. Ela só existe quando duas secções
    * declaram o mesmo id — e a tabela nunca a pode prever. */
-  const posicionais = ['01', '02', '03']
+  const posicionais = aulasDoPacote
     .flatMap((nn) => [...idsDaPagina[nn]].filter((i) => /-ob\d+-\d+$/.test(i)));
   conferir('…e nenhuma âncora de exercício saiu desempatada por posição', posicionais.length === 0,
     posicionais.join(' · '));

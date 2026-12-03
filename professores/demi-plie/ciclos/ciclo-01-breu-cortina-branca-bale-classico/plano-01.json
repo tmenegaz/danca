@@ -27,6 +27,11 @@
       "n": "03",
       "objetivo": "sustentar a transferência com musicalidade e controle do movimento",
       "blocos": "Solo · Centro · Musicalidade"
+    },
+    {
+      "n": "05",
+      "objetivo": "Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta",
+      "blocos": "[a decidir]"
     }
   ],
   "marcosPorAula": [
@@ -44,6 +49,11 @@
       "n": "03",
       "objetivos": "03",
       "marco": "sustentar a transferência com musicalidade e controle do movimento"
+    },
+    {
+      "n": "05",
+      "objetivos": "05",
+      "marco": "Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta"
     }
   ],
   "distribuicaoDeVolume": [

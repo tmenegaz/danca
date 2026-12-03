@@ -295,7 +295,11 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
     <select id="entregavel"></select></span>
   <span data-so-leitura><label class="campo-rotulo em-linha" for="autor">Gerado por:</label>
     <input id="autor" type="text" size="16" placeholder="quem gerou (obrigatório)"></span>
-  <span><label class="campo-rotulo em-linha" for="senha">Senha do professor:</label>
+  <!-- A SENHA É A MESMA PEÇA DA PORTA (03/12/2026). Ela era um `<span>` sem nome, e por isso
+       não podia ficar verde: o aceite da senha, na porta, é o filete do campo a `--ok` — «do
+       mesmo jeito que na anamnese, ou quando eu vou criar o plano de ensino». O `.campo-senha`
+       é a classe que a porta já usa, e a regra vive na folha (`ciclo.css`), não aqui. -->
+  <span class="campo-senha"><label class="campo-rotulo em-linha" for="senha">Senha do professor:</label>
     <input id="senha" type="password" size="14" placeholder="a senha do professor — abre o ciclo e autoriza a gravar"></span>
   <span class="fraco" id="ajuda-md" data-so-leitura>gera o <strong>filtro inteiro</strong> em arquivo, não só a página aberta</span>
   <span id="aviso-gerado" data-so-leitura></span>
@@ -427,6 +431,45 @@ function senhaDoProfessor() {
   if (campo && campo.value) return campo.value;
   try { return sessionStorage.getItem(CHAVE_SENHA) || ''; } catch (e) { return ''; }
 }
+/* O SINAL DA SENHA — O MESMO DA PORTA (03/12/2026).
+ *
+ * Palavras dela: «quando eu coloco a senha lá no formulário de aula dada, ela não fica com a
+ * borda verde, igual acontece quando eu coloco a senha na anamnese, pra criar anamnese, ou
+ * quando eu vou criar o plano de ensino. Tem que ter a mesma característica desses formulários.»
+ *
+ * Lá o aceite é o FILETE do campo a `--ok`, sem texto — e a recusa continua a ser palavra, porque
+ * «senha não reconhecida» é informação que se precisa de ler. Aqui é igual: o `ok` vai para o
+ * campo (`.campo-senha`), e quem o acende é a resposta do Worker em `lerDadosDoCiclo`. Um valor
+ * novo digitado apaga-o — o verde diz «esta senha abriu o ciclo», e não «houve uma senha aqui».
+ */
+function sinalDeSenha(ok) {
+  const caixa = document.querySelector('#acoes-md .campo-senha');
+  if (caixa && caixa.classList) caixa.classList.toggle('ok', !!ok);
+}
+
+/* O VÉU DA OPERAÇÃO — A MESMA PEÇA DE TODA A ESCRITA QUE TRAVA A PÁGINA (03/12/2026).
+ *
+ * Palavras dela: «depois que eu lanço os dados da aula dada, eu clico no botão que envia esses
+ * dados, e ali não tem véu, precisa ter véu». O envio grava o `-dados.json` e o `ciclos.json`,
+ * pede a geração do pacote e espera a resposta — são segundos em que a página não diz nada. E o
+ * véu é a peça que o produto já usa para isso: `.veu-de-operacao`, montada pelo `nav.js` em todas
+ * as páginas, com `ocupar` / `dizer` / `liberar` (`window.LastroDaOperacao`).
+ *
+ * AUSENTE NÃO É ERRO. Se o `nav.js` não tiver montado a peça — uma página sem nav, uma prova em
+ * jsdom —, as três funções não fazem nada e o envio segue. Um véu que faltasse não pode impedir
+ * de gravar: ele informa, não autoriza. */
+function comVeu(frase, rotulo) {
+  const op = window.LastroDaOperacao;
+  if (op && op.ocupar) op.ocupar(frase, rotulo);
+}
+function noVeu(frase) {
+  const op = window.LastroDaOperacao;
+  if (op && op.dizer) op.dizer(frase);
+}
+function liberarVeu() {
+  const op = window.LastroDaOperacao;
+  if (op && op.liberar) op.liberar();
+}
 // O SUFIXO DA ESCOLA, que é o que os nomes de arquivo usam — não o nome de exibição do índice.
 // `c.arquivo` é o nome de dados do ciclo e o gerador o monta como
 // `ciclo-$CICLO${VARIANTE:+-$VARIANTE}-dados.json`, com `VARIANTE` já em slug. A âncora é o nome
@@ -484,9 +527,14 @@ async function lerDadosDoCiclo(texto, arquivo, c) {
     }
     claro = d.texto;
   } catch (e) {
+    /* A RECUSA APAGA O VERDE: ele diz «esta senha abriu», e deixá-lo aceso sobre uma senha
+     * recusada seria o mesmo defeito do `senhaOk` que testava a forma do objecto em vez do que
+     * ele sabia fazer — a tela a afirmar o que o sistema acabou de negar. */
+    sinalDeSenha(false);
     throw new Error(`não abri ${arquivo}: ${e.message}`);
   }
   try { sessionStorage.setItem(CHAVE_SENHA, senha); } catch (e) { /* sem armazenamento */ }
+  sinalDeSenha(true);
   return claro;
 }
 
@@ -522,6 +570,27 @@ function configDaAula(m, id) {
   if (!Array.isArray(aulas)) return '';
   const a = aulas.find((x) => x && String(x.n) === String(id));
   return (a && a.config) || '';
+}
+
+/* A AULA JÁ FOI CRIADA? — e não «existe no calendário», que é outra pergunta (03/12/2026).
+ *
+ * O DEFEITO QUE ISTO FECHA, medido no ciclo da `breu` a 03/12/2026: ela lançou os dados da
+ * **aula 04**, e a aula 04 nunca tinha sido criada — o plano não tem `aula-4-sequencia`, o
+ * pacote não tem `aula-04.html` nem `captura-aula-04.json`, e o índice declara a linha dela sem
+ * `config`. O filtro oferecia as oito aulas do calendário, ela escolheu a 04, o painel caiu no
+ * `captura-01.json` (o config do ciclo, o do formato antigo) e o lançamento foi gravado numa aula
+ * que não existe. O sintoma que ela viu: «na aula 4 o botão ainda tá criar aula, e ela já foi
+ * criada e já lancei os dados».
+ *
+ * A REGRA: o índice do ciclo diz quais aulas têm documento — `aulas[].config` é o nome do config
+ * da aula, e só existe quando o documento existe (`derivar-plano-ciclo` o declara a partir do
+ * `DOCS`). Índice SEM `aulas[]` é o antigo, e aí «não sei» não barra: vale o `captura-XX.json`,
+ * como sempre valeu. */
+function aulaCriada(m, id) {
+  const aulas = m && m.aulas;
+  if (!Array.isArray(aulas)) return true;
+  const a = aulas.find((x) => x && String(x.n) === String(id));
+  return !!(a && a.config);
 }
 
 // Carrega o JSON de um ciclo — uma vez por ciclo, sob demanda (a §2.3 do prompt).
@@ -1336,6 +1405,9 @@ function primeiraSemDado(m, dados) {
       const id = dois(n);
       // A pulada fica de fora (§3.3): não é uma aula que falta lançar — ela não aconteceu.
       // Índice antigo não declara prazo, não tem pulada, e a varredura não pula nada.
+      // E a aula que ainda não foi CRIADA também fica de fora (03/12/2026): o trabalho agora é
+      // criá-la no calendário do plano, e não lançá-la — ver `aulaCriada`.
+      if (!aulaCriada(m, id) && !dados.aulas[id]) continue;
       if (!dados.aulas[id] && !lancadaNoSite(m && m.id, id) && !pulada(m, dados, id)) return id;
     }
     return '';
@@ -2219,6 +2291,26 @@ function renderCaptura(opcoes) {
   }
   if (!f) { alvo.innerHTML = ''; return; }
   if (!caixa.open) caixa.open = true;      // chegou numa aula sem dado: o painel abre
+  /* A AULA QUE AINDA NÃO FOI CRIADA DIZ-SE, E NÃO SE VESTE COM OS BLOCOS DE OUTRA (03/12/2026).
+   *
+   * Antes, esta situação caía no `pecas.captura` — o `captura-XX.json` do CICLO, que é o config
+   * da aula 01. O painel desenhava os blocos da aula 1 para uma aula que não existe, e gravar
+   * aquilo produzia um lançamento órfão: a aula 04 do ciclo da `breu` foi lançada assim, com os
+   * blocos da aula 01, e o calendário continuou a dizer «Criar aula» — porque era verdade.
+   *
+   * O que a pessoa precisa de ler é o que resolve: a aula nasce no calendário do plano, e o
+   * lançamento vem depois. */
+  if (!aulaCriada(f.meta, sel.aula.value)) {
+    const meta = f.meta || {};
+    const linha = aulaDeclarada(meta, sel.aula.value) || {};
+    alvo.innerHTML = '<p class="vazio">A <strong>aula ' + esc(sel.aula.value) + '</strong>'
+      + (linha.data ? ' (' + esc(Vistas.helpers.dataBr(linha.data)) + ')' : '')
+      + ' ainda não foi criada: ela está no calendário, e o documento dela nasce no '
+      + '<strong>plano do ciclo</strong>, com o botão <strong>Criar aula</strong> da linha dela. '
+      + 'O lançamento vem depois — e é o documento que diz o que há para marcar.</p>';
+    caixa.open = true;
+    return;
+  }
   // A captura vem da AULA; o PO e o plano continuam do CICLO. Sem config da aula no pacote
   // (ciclo antigo, sem `aulas[]`), cai no `captura-XX.json`, que é o formato de antes.
   const pecas = cache[f.meta.id] || {};
@@ -2783,10 +2875,18 @@ async function gerarJson() {
     { nome: novoNome, texto, tipo: 'application/json;charset=utf-8' },
     { nome: 'ciclos.json', texto: indiceNovo, tipo: 'application/json;charset=utf-8' },
   ];
+  /* O VÉU SOBE AQUI, e não no princípio do gesto: tudo o que podia recusar já recusou acima, e
+   * ocupar a página para depois a libertar três linhas abaixo seria um piscar sem informação. O
+   * que demora — e é o que ele cobre — é o pedido ao Worker e a geração que ele dispara. */
+  comVeu('A lançar a aula ' + id + ' — o registro vai para a fonte e a geração do pacote começa '
+    + 'logo a seguir. Não feche esta aba.', 'Lançar a aula ' + id);
   let resposta;
   try {
     resposta = await enviar(arquivos);
   } catch (e) {
+    /* O VÉU DESCE EM TODOS OS CAMINHOS DE SAÍDA, e é o primeiro a descer: uma página coberta
+     * por um véu que ninguém liberta é a página travada — o defeito oposto ao que ele corrige. */
+    liberarVeu();
     // O envio falhou: os campos ficam como estão, o ajuste continua aberto e a página
     // DIZ que não foi — a alternativa (limpar a tela como se tivesse dado certo) faria
     // o professor perder o lançamento sem saber.
@@ -2801,6 +2901,7 @@ async function gerarJson() {
     }
     return;
   }
+  liberarVeu();                  // gravado: a página volta a estar utilizável
   f.dados = JSON.parse(texto);   // §3.3: o JSON em memória é o que acabou de ser enviado
   f.texto = texto;               // e o texto, para o próximo envio não perder este
   f.meta.arquivo = novoNome;     // a página passa a apontar para o vigente
@@ -2976,7 +3077,15 @@ function opcoes() {
     // só as que já têm dado. Sem `aulas[]` (índice antigo) o filtro segue pelas lançadas.
     ((f.meta && f.meta.aulas) || []).forEach((a) => {
       const n = Number(a && a.n);
-      if (Number.isFinite(n)) aulas.add(dois(n));
+      if (!Number.isFinite(n)) return;
+      /* A AULA QUE AINDA NÃO FOI CRIADA NÃO SE OFERECE PARA LANÇAR (03/12/2026) — ver
+       * `aulaCriada`. O calendário tem oito linhas; as que ainda não têm documento existem como
+       * PLANO, e não como aula. Oferecê-las foi como o lançamento da aula 04 foi gravado numa aula
+       * que nunca nasceu. O que já tem dado continua a ser oferecido: o passado não desaparece
+       * porque a regra mudou. */
+      const id = dois(n);
+      if (!aulaCriada(f.meta, id) && !f.dados.aulas[id]) return;
+      aulas.add(id);
     });
     Object.entries(f.dados.apelidos).forEach(([k, v]) => alunas.set(k, v));
   });
@@ -3197,6 +3306,10 @@ async function trocarCiclo(modo) {
     el('gerar').addEventListener('click', gerarMd);
     // o campo "Gerado por" é obrigatório: enquanto estiver vazio, o botão fica travado
     el('autor').addEventListener('input', atualizarBotaoMd);
+    /* ESCRITA NOVA APAGA O VERDE DA SENHA. O filete a `--ok` diz «esta senha abriu o ciclo»; a
+     * partir do momento em que o campo muda, o que ele afirma deixou de ser verdade — e o verde
+     * sobre uma senha que ninguém conferiu é exactamente o «sinal» que mente. */
+    el('senha').addEventListener('input', () => sinalDeSenha(false));
     /* O ENVIO NUNCA FALHA EM SILÊNCIO (26/11/2026).
      *
      * «Eu preenchi os campos, todos eles […] cliquei em enviar e nada foi enviado.» Nada foi
@@ -3210,6 +3323,12 @@ async function trocarCiclo(modo) {
      * vez de aparecer como um botão que não faz nada. É a diferença entre um erro e um mistério. */
     el('gerar-json').addEventListener('click', () => {
       gerarJson().catch((erro) => {
+        /* O VÉU DESCE TAMBÉM AQUI. `gerarJson` liberta-o nos seus próprios caminhos de saída, mas
+         * uma excepção que suba depois do `comVeu` — o `JSON.parse` do texto gravado, um nome fora
+         * de alcance — deixaria a página coberta. Este `catch` é a última rede, e a rede tem de
+         * apanhar o véu também, senão o próximo defeito desta família aparece como uma página
+         * travada em vez de uma frase. */
+        liberarVeu();
         const aviso = el('aviso-json');
         if (!aviso) return;
         aviso.innerHTML = '<span class="erro">não enviei: '

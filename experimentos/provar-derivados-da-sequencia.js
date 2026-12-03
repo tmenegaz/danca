@@ -364,9 +364,13 @@ const abrirNo = (w, id) => w.eval(`(async function(){
   provar('…e NÃO traz a música dos exercícios (ela vive na §4 da aula)',
     !/Plié — 4 tempos/.test(comMusica) && !/Battement tendu — 8 tempos/.test(comMusica),
     comMusica.slice(0, 200));
-  provar('…e a secção diz para onde olhar, em citação',
-    /A música de cada exercício não está aqui/.test(comMusica)
-    && /Bloco de/.test(comMusica), comMusica.slice(-260));
+  /* A CITAÇÃO QUE APONTAVA PARA A AULA SAIU (03/12/2026). Ela pedia que se tirasse «Música e vídeo de
+   * referência — tira isso […] são informações pra gente, pra o desenvolvedor», e a orientação de
+   * leitura era exactamente isso: uma nota de quem escreveu o sistema para quem lê a página. O que
+   * a secção tem de continuar a ser é o campo da professora — e só ele —, que é o que as duas
+   * asserções acima medem. Esta passou a medir a AUSÊNCIA da nota. */
+  provar('…e a nota que apontava para a aula não está lá',
+    !/A música de cada exercício não está aqui/.test(comMusica), comMusica.slice(-260));
   /* O MESMO EXERCÍCIO DUAS VEZES NA SEQUÊNCIA NÃO É UMA SEGUNDA LINHA — mas essa regra agora vive
    * na música da AULA, e é lá que ela se mede (a §4 agrupa por compasso e mostra o exercício uma
    * vez). Aqui já não há lista de exercícios para deduplicar. */

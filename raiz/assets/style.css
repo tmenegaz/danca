@@ -2672,6 +2672,24 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
 .campos-do-ato input[type="text"] { width: 4.5rem; }
 .campos-do-ato select { max-width: 13rem; }
 .campos-do-ato .campo-senha input { width: 9rem; }
+
+/* A SENHA ACEITA ACENDE-SE, E SÓ ELA (03/12/2026).
+   O filete a `--ok` é o sinal de aceite da porta do ato (anamnese, plano de ensino, plano de
+   observação) e, desde hoje, também do lançamento da aula — «tem que ter a mesma característica
+   desses formulários». A recusa continua a ser PALAVRA e não cor: um filete sozinho não distingue
+   «errada» de «vazia», e a frase é o que se precisa de ler.
+
+   A regra é do CAMPO e não do `<input>`: a cor acompanha o filete e o rótulo na mesma passagem.
+   Sem o prefixo `.barra` (que é o da porta) de propósito — a peça é a mesma, e o lançamento não
+   tem barra: `.campo-senha.ok` é o que os dois sítios partilham. A regra da porta fica como está
+   e continua a vencer onde as duas se cruzam, porque é a mais específica. */
+.campo-senha.ok input { border-color: var(--ok); }
+.campo-senha.ok label { color: var(--ok); }
+/* E O PAR NÃO SE PARTE AO MEIO. O rótulo é `inline` (`.campo-rotulo.em-linha`): quando a fileira
+   das acções fica estreita, ele quebrava e o campo caía sozinho na linha de baixo — o rótulo
+   pendurado sem o seu controle. `nowrap` mantém os dois juntos, e quem cede é a fileira, que
+   quebra entre campos e não dentro de um. */
+.acoes .campo-senha { white-space: nowrap; }
 /* A turma observada é LEITURA no PO (vem do plano de ensino) — e uma leitura não se veste de
    campo: não tem caixa, para não prometer que se escreve nela. */
 .campos-do-ato .leitura { font: 600 .95rem/1.9 var(--serif); color: var(--marca-texto); }

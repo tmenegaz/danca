@@ -29,7 +29,7 @@ const calendarioDasAulas = require('./calendario-das-aulas.js');
 // O MOTOR DO REGISTRO DE NOTAÇÃO — o alfabeto é dado, e é ele que compõe a grade (20/10/2026).
 const moduloNotacao = require('./notacao.js');
 const sequenciaDoPlano = require('./sequencia.js');
-const { marcosEmTexto, parametroEmLinhas, blocosDaEstrutura, objetivoDaAula1, objetivoDaAula, marcosDaAula, niveisDaRubrica, BLOCOS_DA_AULA, sequenciaEmLinhas, linhasDaTabela } = require('./derivar-plano-ciclo.js');
+const { marcosEmTexto, marcosPorAula, parametroEmLinhas, blocosDaEstrutura, objetivoDaAula1, objetivoDaAula, marcosDaAula, niveisDaRubrica, BLOCOS_DA_AULA, sequenciaEmLinhas, linhasDaTabela } = require('./derivar-plano-ciclo.js');
 /* O NÚMERO DA AULA E AS CHAVES DELA (21/11/2026) — a mesma regra que tranca a aula dada. */
 const { numeroDaAula, aulaSeguinte, chaveDaAula } = require('./aulas-do-ciclo.js');
 
@@ -979,7 +979,7 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
   const matrizDaVez = matrizDaAula === undefined || matrizDaAula === null || matrizDaAula === ''
     ? matrizDoCiclo : matrizDaAula;
   const parametroLinhas = parametroEmLinhas(matrizDaVez,
-    marcosEmTexto(resp(plano, 'marcos-por-aula')), resp(plano, 'repertorio'), marcosDaAula(plano, numero));
+    marcosPorAula(resp(plano, 'marcos-por-aula')), resp(plano, 'repertorio'), marcosDaAula(plano, numero));
   /*
    * UMA LINHA, NÃO VÁRIAS (20/10/2026). O parâmetro vira uma CÉLULA de tabela, e uma célula de
    * tabela Markdown não atravessa linhas: escrita com `\n`, a linha partia-se em três, o parser
@@ -2042,7 +2042,12 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
    * plano de um marco só; num plano de três, a Aula 03 tem de dizer «apenas três», senão o
    * documento afirma que o plano declarou o que ele não declarou. */
   {
-    const marcos = marcosEmTexto(resp(plano, 'marcos-por-aula')).filter((v) => !GABARITO_VAZADO.test(v));
+    /* O MARCO DA AULA SEGUINTE, LIDO POR POSIÇÃO (03/12/2026) — `marcos[numero]` é o marco
+     * `numero + 1`, e a lista densa desalinhava-o a partir do primeiro buraco. A contagem da
+     * frase continua a ser a dos marcos que EXISTEM: «o plano declarou apenas três marcos» é
+     * sobre o que ele declarou, e um buraco não é uma declaração. */
+    const marcos = marcosPorAula(resp(plano, 'marcos-por-aula'));
+    const declarados = marcos.filter((v) => v && !GABARITO_VAZADO.test(v));
     const proxima = aulaSeguinte(numero);
     const seguinte = marcos[Number(numero)] || '';
     const aulas = Array.isArray(contexto && contexto.aulas)
@@ -2052,8 +2057,8 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
     const linkSeguinte = 'aula-' + proxima + '.html';
 
     const valor = !seguinte
-      ? '— o plano declarou ' + (marcos.length === 1 ? 'apenas um marco'
-          : marcos.length ? 'apenas ' + marcos.length + ' marcos' : 'nenhum marco')
+      ? '— o plano declarou ' + (declarados.length === 1 ? 'apenas um marco'
+          : declarados.length ? 'apenas ' + declarados.length + ' marcos' : 'nenhum marco')
         + '; aguarda-se o desenvolvimento do próximo marco para a elaboração da Aula ' + proxima
       : haSeguinte
         ? '[' + seguinte + '](' + linkSeguinte + ')'
@@ -2251,7 +2256,10 @@ function sequenciaComoObjetos(plano, nn) {
    * a coluna do objetivo é só de leitura, e quem a escreveu foi o sistema quando o objetivo
    * existia. Compô-la punha na `aula-01.md` um exercício cujo objetivo a mesma página não lista.
    * A regra é a do `motor/nucleo/sequencia.js`, a mesma da tela e do plano. */
-  const objetivos = marcosEmTexto(resp(plano, 'marcos-por-aula'));
+  /* A POSIÇÃO É O QUE `linhasVivas` MEDE (03/12/2026) — ver `marcosPorAula`. Com a lista densa,
+   * um marco em branco no meio fazia o objetivo seguinte parecer órfão, e os exercícios daquela
+   * aula desapareciam da notação. */
+  const objetivos = marcosPorAula(resp(plano, 'marcos-por-aula'));
   /* E O EXERCÍCIO TEM DE SER O QUE A CURADORIA ACORDOU (03/11/2026) — a segunda porta do mesmo
    * defeito: a linha cujo conteúdo está fora do repertório entrou por uma medida marcada na
    * matriz do parâmetro, e medir não é curar. A regra é a de `motor/nucleo/sequencia.js`. */

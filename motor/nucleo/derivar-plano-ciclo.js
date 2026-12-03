@@ -175,14 +175,43 @@ function parametroEmLinhas(valor, marcos, repertorio, marcosDaAulaEscolhida) {
   return linhas;
 }
 
+/**
+ * OS MARCOS NA POSIÇÃO DELES — COM OS BURACOS (03/12/2026).
+ *
+ * A POSIÇÃO É A CHAVE. Regra 2: «o marco N é o objetivo da Aula N». Um marco em branco é um
+ * BURACO, e um buraco não deixa de existir — ele é a Aula N ainda sem objetivo declarado.
+ *
+ * O DEFEITO, medido no ciclo da `breu` a 03/12/2026: o 4.º marco estava em branco e o 5.º estava
+ * escrito (a aula 05 foi criada, com exercícios, com parâmetro e com tudo). `emLista` corta as
+ * linhas vazias, e com isso o 5.º passou a ser o 4.º para todo o resto:
+ *
+ *   · a `aula-05.md` saía com `[Preencher: marco da Aula 05]`, porque `marcos[4]` já não existia;
+ *   · o §1 dela lia a linha do marco errado (ou nenhuma) em `parametroEmLinhas`;
+ *   · e a notação perdia os OITO exercícios dela: `linhaOrfa` compara o número do objetivo com o
+ *     TAMANHO da lista (5 > 4), e dava-os por órfãos — a secção saía sem tabela e o gerador
+ *     parava com «Nenhuma tabela de exercícios reconhecida na seção da Aula 05».
+ *
+ * É o mesmo modo de falha que este ficheiro já pagou noutro lugar: uma lista densa a responder a
+ * uma pergunta posicional. Quem precisa de POSIÇÃO lê daqui; quem precisa de «os objetivos que
+ * existem» continua a ler `marcosEmTexto`, que é este menos os buracos.
+ */
+function marcosPorAula(valor) {
+  if (valor === null || valor === undefined || valor === '') return [];
+  const bruto = Array.isArray(valor)
+    ? valor.map((v) => (v === null || v === undefined ? '' : String(v)))
+    : String(valor).split(/\n+/).map((v) => v.replace(/^[-*]\s+/, '').replace(/;\s*$/, '').trim());
+  return bruto.map((linha) => {
+    const texto = String(linha == null ? '' : linha);
+    const idx = texto.indexOf(':');
+    const prefixo = idx > 0 ? texto.slice(0, idx).trim() : '';
+    if (/^\d{1,3}$/.test(prefixo)) return texto.slice(idx + 1).trim();
+    return texto.trim();
+  });
+}
+
+/** Os marcos que EXISTEM — a lista sem os buracos, que é o que se mostra e se conta. */
 function marcosEmTexto(valor) {
-  const itens = emLista(valor);
-  return itens.map((linha, i) => {
-    const idx = linha.indexOf(':');
-    const prefixo = idx > 0 ? linha.slice(0, idx).trim() : '';
-    if (/^\d{1,3}$/.test(prefixo)) return linha.slice(idx + 1).trim();
-    return linha.trim();
-  }).filter(Boolean);
+  return marcosPorAula(valor).filter(Boolean);
 }
 
 /* OS OBJETIVOS ESPECÍFICOS DO CICLO (26/10/2026) — a LISTA, e não o cruzamento.
@@ -206,7 +235,11 @@ function marcosEmTexto(valor) {
  * Sem essa resposta — envelopes antigos —, o padrão 1:1 continua a valer.
  */
 function objetivosDoEnvelope(envelope) {
-  const textos = marcosEmTexto(respostaDo(envelope, 'marcos-por-aula'));
+  /* NUMERADOS PELA POSIÇÃO, MOSTRADOS OS QUE EXISTEM (03/12/2026). O buraco não vira objetivo —
+   * um objetivo em branco na tabela seria uma linha a pedir que se escrevesse nela o que não se
+   * sabe —, mas também não pode EMPURRAR os seguintes: o 5.º marco continuava a ser o objetivo
+   * «04», e o `aula-de-cada-objetivo` (que fala em 5) deixava de o encontrar. */
+  const textos = marcosPorAula(respostaDo(envelope, 'marcos-por-aula'));
   const aulasPorObjetivo = new Map();
   const mapaDasAulas = respostaDo(envelope, 'aula-de-cada-objetivo');
   if (Array.isArray(mapaDasAulas)) {
@@ -237,7 +270,7 @@ function objetivosDoEnvelope(envelope) {
       blocos: blocosPorObjetivo.get(i + 1) || [],
       aulas: aulasPorObjetivo.get(i + 1) || [padrao],
     };
-  });
+  }).filter((o) => o.objetivo);
 }
 
 /** A TABELA dos objetivos: o número, o que se pretende e onde é trabalhado. */
@@ -338,7 +371,9 @@ function objetivoDaAula1(envelope) {
  */
 function objetivoDaAula(envelope, nn) {
   const numero = Number(String(nn == null ? '' : nn).replace(/^(?:aula-?)?0*/, '') || 0);
-  const marcos = marcosEmTexto(respostaDo(envelope, 'marcos-por-aula'));
+  /* A LEITURA É POSICIONAL, e por isso é `marcosPorAula` (03/12/2026): com um marco em branco a
+   * lista densa encolhia e o objetivo da Aula 05 caía no vazio — ver a nota de `marcosPorAula`. */
+  const marcos = marcosPorAula(respostaDo(envelope, 'marcos-por-aula'));
   if (numero >= 1 && marcos[numero - 1]) return marcos[numero - 1];
   const chave = 'aula-' + (numero || 1) + '-objetivo';
   const declarado = String(respostaDo(envelope, chave) || '').trim();
@@ -597,7 +632,11 @@ function tabelaDeContexto(envelope) {
  * o mesmo plano —, e já estão no plano que este diálogo está a acrescentar.
  */
 function dialogoDaAula(envelope, contexto) {
-  const marcos = marcosEmTexto(respostaDo(envelope, 'marcos-por-aula'));
+  /* POSICIONAL, e é o que a página espera: o script faz `dados.marcos[Number(nn) - 1]` para
+   * pré-preencher o objetivo da aula que se vai criar. Com a lista densa, criar a aula 4 oferecia
+   * o texto do objetivo 5 — e gravá-lo punha dois objetivos iguais em duas aulas. `false` quando
+   * não há marco: `null` desapareceria do JSON e mudaria os índices outra vez. */
+  const marcos = marcosPorAula(respostaDo(envelope, 'marcos-por-aula')).map((t) => t || false);
   const repertorio = emLista(respostaDo(envelope, 'repertorio'))
     .map((t) => String(t == null ? '' : t).trim()).filter(Boolean);
   const blocos = blocosDoVolume(respostaDo(envelope, 'distribuicao-de-volume'));
@@ -1433,19 +1472,13 @@ function derivarPlano(envelope, opcoes) {
    * declara o padrão — é o acervo de onde a aula parte —, e cada `aula-NN.md` declara a sua
    * quando difere. Escrever aqui as 26 estruturas seriam 104 linhas num documento que se lê.
    *
-   * A UNIDADE (minutos × percentual) viaja DENTRO da resposta (`{unidade, linhas}`, desde que o
-   * professor pode trocar a régua da coluna) e a tabela só carrega as linhas: sem a nota abaixo,
-   * o documento publicava «15» e «35» sem dizer 15 de quê. A nota sai como CITAÇÃO (`>`) de
-   * propósito — o contrato não a lê como conteúdo (blockquote é comentário), e é o que mantém as
-   * chaves da tabela como estão. */
+   * AS NOTAS DE APOIO SAÍRAM (03/12/2026). Eram duas citações por baixo desta tabela — «Unidade:
+   * percentual» e «A estrutura da aula — e o padrão do ciclo» —, e a segunda explicava a primeira
+   * e o resto do documento. Palavras dela: «tem texto no bloco das aulas de distribuição do
+   * volume, não faz sentido existir aqui […] são informações pra gente, pra o desenvolvedor, não
+   * tem que estar aqui.» A unidade continua a viajar DENTRO da resposta (`{unidade, linhas}`) e
+   * continua a ser lida por quem compõe a aula — o que sai é a explicação na página do plano. */
   const volume = respostaDo(envelope, 'distribuicao-de-volume');
-  const unidadeDoVolume = volume && !Array.isArray(volume) ? volume.unidade : null;
-  const notarUnidade = unidadeDoVolume
-    ? ['', '> **Unidade: ' + unidadeDoVolume + '.** '
-      + (String(unidadeDoVolume).toLowerCase().indexOf('percent') === 0
-        ? 'A proporção alvo é a fatia da aula — a soma fecha em 100%.'
-        : 'A proporção alvo é o tempo de aula na unidade declarada — a soma fecha com a duração da aula.')]
-    : [];
   /* OS BLOCOS SEM PROPORÇÃO DECLARADA, DITOS NO PLANO (04/11/2026). A linha do Expressão da `breu`
    * foi gravada sem «Proporção alvo», e a lacuna só aparecia — genérica — na Aula 01. O plano é o
    * sítio onde se corrige, e é aqui que ela é nomeada: uma célula vazia numa tabela de seis colunas
@@ -1472,14 +1505,7 @@ function derivarPlano(envelope, opcoes) {
       linhasDaTabela(volume),
       '| Bloco | Proporção alvo | Justificativa |',
       '|:--|:--|:--|',
-    ).concat(notarUnidade).concat(notarLacuna).concat([
-      '',
-      '> **A estrutura da aula — e o padrão do ciclo.** Estes são os blocos que a AULA tem e a',
-      '> fatia de cada um. O plano declara o padrão de onde cada aula parte; a aula que tiver',
-      '> outra estrutura declara a sua no próprio documento (`aula-NN.md`), e não aqui. O que a',
-      '> aula persegue, e em que bloco, está em «Objetivos específicos» e «Marcos parciais por',
-      '> aula» — o objetivo não diz que a aula tem só o bloco em que ele é trabalhado.',
-    ]));
+    ).concat(notarLacuna));
 
   /* «OBJETIVOS POR BLOCO E POR AULA» — o APANHADO, e não a sequência (26/10/2026).
    *
@@ -1513,17 +1539,10 @@ function derivarPlano(envelope, opcoes) {
    * `reguaDaRubrica` do `plano-XX.json`, e é o único consumidor.
    */
   const niveis = niveisDaRubrica(respostaDo(envelope, 'rubrica'));
-  secao('Régua da rubrica', niveis
-    .map((n) => '- ' + n)
-    .concat([
-      '',
-      '> **A régua da turma — e só ela.** Os níveis, como a escola os escreve, na ordem da escala',
-      '> — o primeiro é o mais baixo. É com ela que o LANÇAMENTO da aula mede cada critério: o',
-      '> professor diz o critério da aula e o nível alcançado. Quem declara a régua são os',
-      '> bastidores (Turmas) e quem a adota é o professor, no plano do ciclo. **O critério de cada',
-      '> aula não se escreve aqui**: ele nasce no lançamento da aula dada, e é por isso que esta',
-      '> página não tem uma tabela de critérios.',
-    ]));
+  /* A NOTA DA RÉGUA SAIU (03/12/2026) — «aqui na régua da rubrica, pode tirar». Ela explicava o
+   * que a lista é e o que ela não é; a lista fica, e é ela que o lançamento lê (`reguaDaRubrica`
+   * do `plano-XX.json`, o único consumidor). Uma lista de três níveis não precisa de parágrafo. */
+  secao('Régua da rubrica', niveis.map((n) => '- ' + n));
 
   /* O HORIZONTE DO CICLO (26/10/2026) — o rótulo deixou de prometer «critério».
    *
@@ -1532,16 +1551,10 @@ function derivarPlano(envelope, opcoes) {
    * marcos estão decididos**, e o que decide estender. A pesquisadora: «é o rótulo que promete
    * critério e o conteúdo é horizonte. Isso não é muito claro».
    *
-   * A nota diz também o que o campo NÃO é: o «+4 aulas» que o calendário calcula é outro, e as
-   * duas coisas apareciam lado a lado sem se explicarem. O mecanismo não muda — o texto que o
-   * professor escreve é o mesmo, e a chave do envelope também. */
+   * A NOTA DO HORIZONTE SAIU (03/12/2026) — «esses outros textos aqui em Horizonte do Ciclo, pode
+   * tirar». O mecanismo não muda: o texto que o professor escreve é o mesmo, a chave do envelope
+   * também, e o rótulo continua a dizer «horizonte» e não «critério». O que sai é a explicação. */
   prosa('Horizonte do ciclo', respostaDo(envelope, 'criterio-de-extensao'));
-  saida.push('> **O horizonte, e não um critério de nota.** Este campo declara **até onde os marcos');
-  saida.push('> estão decididos** e o que faz o ciclo estender — é o limite do planeamento, não uma');
-  saida.push('> régua de avaliação (essa é a «Régua da rubrica», acima). O **+4 aulas** que aparece no');
-  saida.push('> Calendário é conta do gerador a partir das datas e da frequência; se o horizonte');
-  saida.push('> declarado aqui for outro, é este que vale.');
-  saida.push('');
 
   /* MÚSICA e REPERTÓRIO (Bloco 10 do formulário, «Música e repertório»): dois nós que não
    * tinham SEÇÃO nenhuma — e por isso não chegavam a documento algum, nem ao `.md`.
@@ -1612,14 +1625,13 @@ function derivarPlano(envelope, opcoes) {
    * Imprimi-la aqui também punha a mesma música em dois documentos com duas formas diferentes.
    *
    * O QUE NÃO SE PERDE: o repertório continua a ser a secção de baixo, e a música de cada
-   * exercício continua a subir do verbete — na aula, que é onde se lê. A linha abaixo, em citação,
-   * diz para onde olhar, para o documento não parecer ter perdido o dado. */
+   * exercício continua a subir do verbete — na aula, que é onde se lê.
+   *
+   * A CITAÇÃO QUE APONTAVA PARA A AULA SAIU (03/12/2026) — «Música e vídeo de referência, tira
+   * isso […] são informações pra gente, pra o desenvolvedor». A secção fica com o que a
+   * professora escreveu, que é o que ela é. */
   lista('Música e vídeo de referência',
     emLista(respostaDo(envelope, 'musicas-videos')).filter(Boolean));
-  saida.push('> **A música de cada exercício não está aqui** — ela lê-se na aula, no «Bloco de');
-  saida.push('> musicalidade» (§4), onde é consolidada por compasso e com a contagem do verbete.');
-  saida.push('> Esta secção guarda só o que a professora escreveu: a faixa ou o vídeo de referência.');
-  saida.push('');
 
   lista('Repertório', respostaDo(envelope, 'repertorio'));
 
@@ -1661,6 +1673,8 @@ module.exports = {
   tabelaDeMarcos,
   tabelaDeLista,
   marcosEmTexto,
+  marcosPorAula,
+  objetivosDoEnvelope,
   parametroEmLinhas,
   blocosDaEstrutura,
   linhasDaEstrutura,

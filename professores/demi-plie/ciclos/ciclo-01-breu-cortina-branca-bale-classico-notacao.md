@@ -340,6 +340,92 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 
 ## Exercícios da Aula 05
 
+### 1. Centro — Battement jeté {#centro-battement-jete-ob5-a05}
+
+*8 tempos, 2/4 · pernas cruzadas · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
+
+> **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
+| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+
+### 2. Centro — Battement tendu {#centro-battement-tendu-ob5-a05}
+
+*8 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
+
+> **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
+| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+
+### 3. Centro — Plié {#centro-plie-ob5-a05}
+
+*4 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
+
+> **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+
+### 4. Centro — Relevé {#centro-releve-ob5-a05}
+
+*8 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
+
+> **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
+| 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
+
+### 5. Musicalidade — Battement jeté {#musicalidade-battement-jete-ob5-a05}
+
+*8 tempos, 2/4 · pernas cruzadas · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
+
+> **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
+| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+
+### 6. Musicalidade — Battement tendu {#musicalidade-battement-tendu-ob5-a05}
+
+*8 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
+
+> **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Perna: ED 1ª ○ - ●]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. |
+| 3 | 1–2 | `[Perna: ED 1ª ○ - ● 1ª]` | Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. |
+
+### 7. Musicalidade — Plié {#musicalidade-plie-ob5-a05}
+
+*4 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
+
+> **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+
+### 8. Musicalidade — Relevé {#musicalidade-releve-ob5-a05}
+
+*8 tempos, 2/4 · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
+
+> **Descrição.** Elevação para meia-ponta ou ponta, conforme o contexto.
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
+| 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
+
 > **Sobre os símbolos:** os sinais deste código são digitáveis e legíveis numa folha
 > impressa. Nenhum deles substitui a escrita completa do sistema — eles **apontam** para a
 > frase, e a frase é que é a aula.

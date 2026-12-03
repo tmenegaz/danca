@@ -91,6 +91,36 @@ const PARALELO = Math.max(1, Number(opcao('paralelo', String(os.cpus().length ||
 const TECTO = Math.max(1, Number(opcao('tecto', '60')) || 60);
 
 /**
+ * AS PROVAS QUE LEGITIMAMENTE PRECISAM DE MAIS TEMPO DO QUE O TECTO DA CORRIDA (03/12/2026).
+ *
+ * O TECTO É UMA GUARDA CONTRA PENDURAR, e não uma política de desempenho — mas ele as duas coisas
+ * quando a corrida é a do `pre-commit`, que o baixa a 20 s para não pendurar o commit. Uma prova
+ * que abre um navegador não pendura: demora. E, medida a 03/12/2026, `provar-as-telas` corre em
+ * **64 s** — entra no recorte sempre que a folha muda (ela cita `tools/templates/ciclo.css`), e
+ * sem esta declaração aparecia como REGRESSÃO em todo commit que tocasse no desenho. Foi o que
+ * aconteceu no commit das notas do plano e do sinal da senha.
+ *
+ * A DECLARAÇÃO É POR PROVA, e cada uma diz PORQUE — uma lista de nomes sem motivo é uma lista que
+ * cresce até o tecto não valer nada. Quem acrescentar aqui responde à pergunta «porque é que esta
+ * prova não pendura?», e não «quanto tempo ela leva».
+ *
+ * O tecto da corrida continua a mandar quando é MAIOR: `--tecto=180` numa medição inteira não é
+ * encurtado por esta tabela.
+ */
+const TECTOS_DECLARADOS = new Map(Object.entries({
+  // A bancada de telas sobe um `http.createServer` e conduz o Puppeteer por três páginas. Medido a
+  // 03/12/2026: 64 s sozinha. Não pendura — e a prova DIZ «não executado» quando não há Chrome,
+  // em vez de esperar por ele.
+  'provar-as-telas.js': 150,
+}));
+
+/** O tecto de UMA prova: o maior entre o da corrida e o que ela declara. */
+const tectoDe = (prova) => {
+  const nome = path.basename(String(prova || ''));
+  return Math.max(TECTO, TECTOS_DECLARADOS.get(nome) || 0);
+};
+
+/**
  * AS PROVAS VERSIONADAS. `git ls-files` e não `fs.readdir`: o que está no disco e não no
  * repositório é rascunho (é a regra da pasta, no `.gitignore`), e corrê-lo daria um vermelho que
  * ninguém pode reproduzir num clone.
@@ -167,10 +197,11 @@ function referencia(prova, mudados) {
 }
 
 function correr(prova) {
+  const limite = tectoDe(prova);
   return new Promise((resolve) => {
     const inicio = Date.now();
     execFile(process.execPath, [prova], {
-      cwd: RAIZ, timeout: TECTO * 1000, maxBuffer: 8 * 1024 * 1024, env: process.env,
+      cwd: RAIZ, timeout: limite * 1000, maxBuffer: 8 * 1024 * 1024, env: process.env,
     }, (erro, stdout, stderr) => {
       const ms = Date.now() - inicio;
       const saida = String(stdout || '') + String(stderr || '');
@@ -259,7 +290,7 @@ function causa(prova, saida) {
     console.log('');
     for (const r of regressoes.sort((a, b) => a.prova.localeCompare(b.prova))) {
       console.log('  ✗ ' + path.basename(r.prova)
-        + (r.tecto ? '  (passou o tecto de ' + TECTO + 's)' : '')
+        + (r.tecto ? '  (passou o tecto de ' + tectoDe(r.prova) + 's)' : '')
         + (base ? '  ← REGRESSÃO (não está na linha de base)' : '')
         + '\n      ' + causa(r.prova, r.saida));
     }

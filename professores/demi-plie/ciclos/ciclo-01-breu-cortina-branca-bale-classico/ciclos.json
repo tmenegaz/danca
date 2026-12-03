@@ -59,10 +59,11 @@
           "data": "2026-12-18",
           "inicio": "10:00",
           "fim": "10:45",
-          "marco": null,
+          "marco": "Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta",
           "lancada": false,
           "ancora": null,
-          "prazo": "2026-12-20T10:00"
+          "prazo": "2026-12-20T10:00",
+          "config": "captura-aula-05.json"
         },
         {
           "n": "06",

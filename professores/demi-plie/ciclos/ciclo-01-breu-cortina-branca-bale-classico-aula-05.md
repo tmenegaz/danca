@@ -3,9 +3,9 @@ projeto: Formação em Balé Clássico
 frente: Aula
 ciclo: "01"
 aula: "05"
-title: "Plano para a Aula 05"
+title: "Plano para a Aula 05 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta"
 subtitle: "Turma: Cortina branca"
-objetivo-especifico: "[Preencher: marco da Aula 05]"
+objetivo-especifico: "Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta"
 duracao: "45 minutos"
 volume-total: "68 tempos"
 referencias: "RAD (2015) e material de teste do Projeto Ciclo."
@@ -20,7 +20,7 @@ referencias: "RAD (2015) e material de teste do Projeto Ciclo."
 | **Professor responsável** | Demi Plié |
 | **Sala** | Cortina branca |
 | **Data e dia** | sexta-feira, 18/12/2026 |
-| **Parâmetro de medição** | **5** — observa: Battement jeté · Battement tendu · Plié · Relevé |
+| **Parâmetro de medição** | **5** Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta — observa: Battement jeté · Battement tendu · Plié · Relevé |
 | **Duração** | 45 minutos (Pré-requisito 4) |
 | **Volume ativo** | 68 tempos (faixa 60–75 da duração de 45 min — Regra 9, etapa 1) |
 
@@ -52,7 +52,16 @@ referencias: "RAD (2015) e material de teste do Projeto Ciclo."
 
 ## 4. Bloco de musicalidade
 
-Nenhum exercício desta aula tem tempos e compasso declarados na sequência — sem eles não há música a consolidar.
+**Os compassos desta aula.** 2/4.
+
+| Compasso | Exercício | Tempos | Contagem |
+|:--|:--|--:|:--|
+| 2/4 | Battement jeté | 8 | 1–2 |
+| 2/4 | Battement tendu | 8 | 1–2 |
+| 2/4 | Plié | 4 | 1–2 |
+| 2/4 | Relevé | 8 | 1–2 |
+
+Uma linha por exercício, e uma vez só: o mesmo exercício em Barra, Centro e Expressão tem a **mesma** música — ela é do exercício, não do bloco. Os tempos e o compasso vêm da sequência do plano e, quando ela não os declara, do verbete de cada exercício — que é onde a música se declara; a contagem, sempre do verbete.
 
 ## 5. Guia de observação do professor
 
@@ -134,7 +143,7 @@ A anamnese de cada aluna do elenco desta turma está na **Área do Professor** �
 <option value="">— escolha a aluna —</option>
 <option value="Vavá">Vavá · por demi-plie em 02/12/2026</option>
 </select>
-<div class="acoes-da-aluna" data-prov-par="Vavá"><a class="acao secundario pequena" href="/anamnese/?professor=demi-plie&amp;ciclo=01&amp;novo=anamnese-20261202-0822&amp;aluna=Vav%C3%A1">novo registo</a> <a class="acao secundario pequena" href="/anamnese/api/ficha-preenchida.anamnese-20261202-0822?formato=html">imprimir</a><span class="origem-da-aluna">anamnese por demi-plie em 02/12/2026 · origem metodológica declarada: <strong>Francesa/Cecchetti</strong></span></div>
+<div class="acoes-da-aluna" data-prov-par="Vavá"><a class="acao secundario pequena" href="/anamnese/?professor=demi-plie&amp;ciclo=01&amp;novo=anamnese-20261202-0822&amp;aluna=Vav%C3%A1">novo registo</a> <a class="acao secundario pequena" href="/anamnese/api/ficha-preenchida.anamnese-20261202-0822?formato=html">imprimir</a><span class="origem-da-aluna">anamnese por demi-plie em 02/12/2026 · origem metodológica não declarada</span></div>
 <script>(function(){
 var s=document.getElementById("prov-seletor");if(!s)return;
 var p=document.querySelectorAll("[data-prov-par]");
@@ -147,7 +156,7 @@ s.addEventListener("change",pintar);pintar();})();</script>
 
 | Verificação | Resultado |
 |:--|:--|
-| Objetivo específico declarado | não |
+| Objetivo específico declarado | ok |
 | Duração declarada (Pré-requisito 4) | ok — 45 minutos |
 | Volume dentro da faixa (Regra 9) | ok — 68 tempos em 60–75 |
 

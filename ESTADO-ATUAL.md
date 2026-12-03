@@ -4,7 +4,28 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 03/12/2026 — **a tabela dos objetivos cita o exercício da aula, a poiese
+> **Última fotografia:** 03/12/2026 — **um objetivo por escrever deixou de renumerar os outros, e
+> o plano do ciclo perdeu os textos de apoio.** «Na aula 4 o botão no Plano do Ciclo ainda tá criar
+> aula, e ela já foi criada e já lancei os dados.» A aula 04 **nunca foi criada**: o pacote não tem
+> `aula-04.html`, o plano não tem `aula-4-sequencia`, e o índice declara a linha dela sem `config`.
+> O que existia era um **lançamento** dela — o filtro do formulário oferecia as oito aulas do
+> calendário, ela escolheu a 04, o painel caiu no config do ciclo (o da aula 01) e gravou. **A aula
+> 04 continua a ser uma aula a criar, e o botão diz a verdade**; o que estava errado era o
+> formulário oferecê-la. **CONFIRMADO no índice publicado:** linhas 01, 02, 03 e 05 dizem «Abrir»,
+> a 04 diz «Criar aula», e as 06–08 esperam o lançamento da 05.
+> **E O QUARTO OBJETIVO ESTAVA EM BRANCO** — e isso renumerava o resto. O quinto marco (a aula 05,
+> já criada) passou a quarto para o derivador: a `aula-05.md` saía com `[Preencher: marco da Aula
+> 05]`, a notação perdia os **oito** exercícios dela (`linhaOrfa` compara o número do objetivo com o
+> tamanho da lista, 5 > 4), e o gerador parava com «Nenhuma tabela de exercícios reconhecida na
+> seção da Aula 05». `marcosPorAula` passa a devolver a lista **com os buracos**, e é ela que quem
+> depende da posição lê. **CONFIRMADO**: a aula 05 publicada com os oito exercícios e o objetivo
+> dela no cabeçalho.
+> **O PLANO DO CICLO PERDEU OITO NOTAS DE APOIO** — «essas são informações pra gente, pra o
+> desenvolvedor, não tem que estar aqui». Saíram as duas do calendário, as duas do volume, a do
+> apanhado dos objetivos, a da régua, a do horizonte e a da música. **E o lançamento ganhou o véu**
+> («ali não tem véu, precisa ter véu») **e a borda verde da senha** («igual acontece quando eu
+> coloco a senha na anamnese»). Ver §9.
+> Antes disso, no mesmo dia: **a tabela dos objetivos cita o exercício da aula, a poiese
 > são dois campos, e a justificativa do bloco vem do plano.** «Os objetivos 3 também eu já fiz isso,
 > e também não está atualizado aqui. Então, isso tem que ser sempre atualizado.» A coluna
 > «Exercício» saía «—» nos objetivos 2 e 3, e eram **três** defeitos encadeados: a notação só
@@ -6332,7 +6353,30 @@ desligado, oito asserções caem.
 
 ## 9. Validação
 
-### Executado nesta fotografia (03/12/2026 — a tabela que não atualizava, os dois campos da poiese, e a justificativa do plano)
+### Executado nesta fotografia (03/12/2026 — o marco em branco, o plano sem notas, e o sinal do lançamento)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «na aula 4, o botão no Plano do Ciclo, da Escola Breu, ainda tá criar aula, e ela já foi criada e já lancei os dados, inclusive. […] ele deveria estar escrito abrir, que é pra eu ir até a aula 4» |
+| **a aula 04 existe? NÃO** | medido em três sítios independentes: o pacote não tem `aula-04.html` nem `captura-aula-04.json`; o plano não tem `aula-4-sequencia` em **nenhum** envelope (verificado em todos, e em todo o histórico do Git — nunca existiu); e o índice publicado declara a linha dela **sem `config`**. A aula 05, essa, existe — criada depois |
+| **o que existia era um LANÇAMENTO órfão** | `aulas["04"]` no `-dados.json` fonte, com data, presença, blocos `solo/barra/centro` e marcas — os blocos da **aula 01**, porque o painel caía no `captura-01.json` do ciclo. O filtro oferecia as oito linhas do calendário (`meta.aulas`), e a 04 era uma delas |
+| **a correcção** | `aulaCriada(m, id)`: o índice diz quais aulas têm documento (`aulas[].config`). O filtro não oferece para lançar a aula que não tem — **excepto** se ela já tiver dado, que o passado não desaparece porque a regra mudou. Índice sem `aulas[]` (o antigo) não barra nada: «não sei» não fecha a porta a quem já entrava. E o painel, quando a aula não existe, **diz** isso em vez de vestir os blocos da aula 01 |
+| **o botão diz a verdade** | **CONFIRMADO no `plano.html` publicado**: 01, 02, 03 e 05 → «Abrir»; 04 → «Criar aula» (habilitado, porque a 03 foi lançada); 06, 07 e 08 → «Criar aula» desabilitado, à espera da 05. **DECLARADO:** o lançamento órfão da aula 04 **não foi apagado** — é dado dela, e quando a aula 4 for criada ele estará lá. Apagar dado da pesquisadora não é meu |
+| **o quarto objetivo estava em branco** | e renumerava tudo o que vinha depois: o 5.º marco passou a 4.º. `emLista` corta as linhas vazias, e a POSIÇÃO é a chave (Regra 2). Três sintomas, todos medidos: `aula-05.md` com `[Preencher: marco da Aula 05]`; a notação com a secção da aula 05 **sem tabela**; e o gerador a parar com «Nenhuma tabela de exercícios reconhecida na seção da Aula 05» |
+| **a correcção** | `marcosPorAula` devolve a lista **com os buracos** e é ela que quem depende da posição lê (`objetivoDaAula`, `objetivosDoEnvelope`, `parametroEmLinhas`, o «próximo marco», o `dados.marcos` do modal e o `linhasVivas` da notação). `marcosEmTexto` continua a ser este menos os vazios — **a mesma resposta de antes**, agora derivada |
+| **o efeito** | a `aula-05.md` declara o objetivo dela; a notação tem **8** exercícios na aula 05 (22 · 4 · 1 · 8 nas quatro aulas); o `plano.html` lista o objetivo **05** com o texto dele. **CONFIRMADO** |
+| **as notas de apoio saíram do plano do ciclo** | oito, e ela nomeou-as uma a uma: «o volume semanal acima é calculado» e o portão do «Criar aula» (calendário); «Unidade: percentual» e «A estrutura da aula — e o padrão do ciclo» (volume); «O apanhado, e não a sequência» (objetivos por bloco); «A régua da turma — e só ela»; «O horizonte, e não um critério de nota»; «A música de cada exercício não está aqui». **CONFIRMADO** no `.md` e no `.html`: a página do plano ficou **sem nenhuma** citação de apoio, e o conteúdo (volume, régua, repertório, calendário) está inteiro |
+| **o véu do lançamento** | «depois que eu lanço os dados da aula dada, eu clico no botão que envia esses dados, e ali não tem véu, precisa ter véu». A página passou a usar a peça da casa (`window.LastroDaOperacao`, do `nav.js`): sobe **antes** do envio e desce nos **três** caminhos de saída — erro, sucesso, e a rede de fora. Uma página coberta por um véu que ninguém liberta é o defeito oposto |
+| **a senha com a borda verde** | «igual acontece quando eu coloco a senha na anamnese»: o campo passou a ser a peça `.campo-senha` da porta, a regra `.campo-senha.ok` vive na `ciclo.css` (e não numa cópia), acende quando o Worker **aceita** a senha, apaga quando recusa, e apaga quando se escreve outra — o verde diz «esta senha abriu», e não «houve uma senha aqui» |
+| `provar-o-marco-em-branco-nao-empurra-os-outros` (**nova**) | **19/19** — a lista posicional, o objetivo da aula 05, os objetivos numerados pela posição, os oito exercícios na notação e na página. **Controlos negativos:** com a lista densa as oito linhas caem (era o defeito); com o buraco preenchido tudo dá o mesmo (a correcção é a regra, não o caso) |
+| `provar-o-plano-limpo-e-o-lancamento-com-sinal` (**nova**) | **31/31** — as oito notas ausentes do `.md` e do `.html`, o conteúdo intacto, `aulaCriada` corrida sobre o índice **real** do pacote (04 falsa, 05 verdadeira), o véu a subir antes e a descer nos três caminhos, e o sinal da senha nas quatro posições. **Controlo negativo:** índice sem `aulas[]` não barra nada |
+| as vizinhas | `provar-a-tabela-que-nao-atualizava` 30/30 · `provar-a-preselecao-do-modal` 12/12 · `provar-a-poiese-no-formulario` 35/35 · `provar-o-funil-da-observacao` 41/41 · `provar-a-aula-que-nao-virava-abrir` 17/17 · `provar-aula-dada` 47/47 · `provar-a-senha-do-professor-no-lancamento` 31/31 · `check-pacote` **0 erro** · `check-identidade` **0 erro** · `hash-ciclo --check` **íntegro** · `correr-provas --mudou HEAD`: 59 provas, **0 regressões** |
+| **um dado que mudou sozinho, e fica declarado** | a folha da aula 01 passou de «Vavá — Francesa/Cecchetti» para «Vavá — **não declarada**». **Não é desta correcção**: com o código anterior a regeração dá o mesmo. A anamnese vigente do elenco já não declara a origem metodológica — ela foi refeita na recriação da escola —, e o derivador diz o que existe |
+| **um tecto curto lia-se como regressão** | `tools/correr-provas.js` ganhou `TECTOS_DECLARADOS`: uma prova que **demora** não é uma prova que **pendura**. `provar-as-telas` corre em **64 s** medidas (sobe um servidor e conduz o Puppeteer por três páginas), cita a `ciclo.css` e por isso entra no recorte de todo commit que toca no desenho — e no `pre-commit`, cujo tecto é 20 s, aparecia como REGRESSÃO. Este commit apareceu com duas; uma era real (uma asserção que media a nota que ela mandou tirar, já corrigida), a outra era o tecto. A tabela declara **uma** entrada, com o motivo, e o tecto da corrida continua a mandar quando é maior |
+| **PENDENTE — a aula 4** | para o botão da linha 04 passar a «Abrir» falta **criá-la**: o plano não tem o 4.º objetivo, e é ele que o modal pede. É gesto dela, no calendário |
+| **PENDENTE — o ar** | o pacote novo vai no deploy; é a abertura do plano e do lançamento da `breu` que fecha o desenho |
+
+### Executado nesta fotografia anterior (03/12/2026 — a tabela que não atualizava, os dois campos da poiese, e a justificativa do plano)
 
 | Verificação | Resultado |
 |:--|:--|

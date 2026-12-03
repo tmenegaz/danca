@@ -1,7 +1,7 @@
 {
   "ancora": {
     "algoritmo": "SHA-256",
-    "ancorado_em": "2026-11-26",
+    "ancorado_em": "2026-12-03",
     "caminho": "professores/ramona-pires/ciclos/ciclo-01-clablun.fipp",
     "cobertura": [
       "professores/ramona-pires/ciclos/ciclo-01-clablun.conf",
@@ -43,9 +43,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "89a8c77"
+    "commit": "46af3011"
   },
-  "gerado_em": "2026-12-03T15:28",
+  "gerado_em": "2026-12-03T16:14",
   "id": "ciclo:ramona-pires/01/clablun",
   "professor": "ramona-pires",
   "versao": 7

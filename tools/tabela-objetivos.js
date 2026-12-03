@@ -260,18 +260,12 @@ function exerciciosDaFonte(texto) {
   return saida;
 }
 
-/* A LINHA DE NOTA — o que a tabela É, e o que ela NÃO diz. Sai abaixo, como CITAÇÃO (`>`), que
- * é como o resto do documento escreve comentário de leitura: o contrato não a lê como conteúdo,
- * e ela não vira campo nenhum. */
-const NOTA = [
-  '',
-  '> **O apanhado, e não a sequência.** Cada linha é o cruzamento entre o bloco e o objetivo '
-    + 'específico que ele trabalha, e diz em que aula aquele objetivo é o marco. O **detalhe** '
-    + '— exercício, conteúdo do nível, tempos e compasso — vive na **aula**: é ela que escolhe, '
-    + 'entre o acervo do ciclo, o que acontece no dia. O bloco aqui é ONDE O OBJETIVO É '
-    + 'TRABALHADO — não são os blocos que a aula tem, que estão no quadro «Blocos da aula e '
-    + 'distribuição do volume».',
-];
+/* A LINHA DE NOTA SAIU (03/12/2026) — «tem textos no outro bloco, que é ativos por bloco e por
+ * aula, pode tirar isso». Ela explicava a tabela a quem a lê; a tabela diz-se a si mesma pelo
+ * cabeçalho («Bloco · Objetivo específico · Exercício») e pelas linhas. Fica declarado aqui, e
+ * não apagado em silêncio: se um dia a tabela precisar de uma nota, este é o sítio dela.
+ * `NOTA` continua exportada (vazia) porque a exportação é contrato com quem a importa. */
+const NOTA = [];
 
 function principal() {
   const argv = process.argv.slice(2);

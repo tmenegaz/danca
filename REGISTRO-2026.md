@@ -66775,3 +66775,108 @@ sítio que já não a tem.
   anamnese, não há campo no plano, e o PO só tem «Musicalidade».
 - **O `regerar-derivados` sem `--elenco`** continua a degradar para «nenhuma linha de base» — há
   guarda (não apaga o que não consegue reproduzir), mas a ligação viva só o KV a tem.
+
+## 03/12/2026 — O objetivo em branco renumerava os outros, o plano perdeu as notas de apoio, e o lançamento ganhou o véu
+
+**O que aconteceu.**
+Ela reportou quatro coisas na mesma leitura de ecrã, e a primeira parecia um botão que não
+mudava: «na aula 4, o botão no Plano do Ciclo, da Escola Breu, ainda tá criar aula, e ela já foi
+criada e já lancei os dados, inclusive. […] ele deveria estar escrito abrir, que é pra eu ir até a
+aula 4.» Depois: o envio do lançamento sem véu, a senha do lançamento sem a borda verde da
+anamnese, e um conjunto de textos de apoio a mais no plano do ciclo.
+
+**O que foi decidido.**
+- **A aula 04 continua a ser uma aula a criar**, e o botão diz a verdade. O que estava errado era o
+  formulário oferecê-la para lançar. **DECLARADO:** o lançamento órfão que ela fez na aula 04
+  **não foi apagado** — é dado dela, e quando a aula existir ele estará lá. Criar a aula 4 exige o
+  4.º objetivo, que o plano não tem; é gesto dela.
+- **A posição é a chave, e um buraco não renumera.** `marcosPorAula` passa a devolver a lista de
+  marcos **com os vazios**, e é ela que quem depende da posição lê. `marcosEmTexto` (a lista sem
+  buracos, que é o que se mostra e se conta) continua a ser este menos os vazios — a mesma resposta
+  de antes, agora derivada.
+- **As notas de apoio saem do plano do ciclo.** Oito, nomeadas por ela uma a uma. O conteúdo fica.
+- **O lançamento usa as duas peças que já existiam**: o véu da operação (`window.LastroDaOperacao`,
+  do `nav.js`) e o campo `.campo-senha` da porta, com o aceite a `--ok`.
+
+**O que foi corrigido, e a causa medida.**
+1. **A aula 04 nunca foi criada.** Três sítios independentes o dizem: o pacote não tem
+   `aula-04.html` nem `captura-aula-04.json`; o plano não tem `aula-4-sequencia` em nenhum
+   envelope, nem em nenhum ponto do histórico; e o índice declara a linha dela sem `config`. O que
+   existia era `aulas["04"]` no `-dados.json` **fonte** — com data, presença e os blocos
+   `solo/barra/centro`, que são os da **aula 01**: o painel caía no `captura-01.json` do ciclo
+   porque não havia config daquela aula. O filtro oferecia as oito linhas do calendário.
+2. **O quarto objetivo estava em branco, e renumerava o resto.** `emLista` corta as linhas vazias, e
+   a posição é a chave (Regra 2): com o buraco cortado, o 5.º marco — a aula 05, já criada, com
+   exercícios e parâmetro — passou a 4.º para o derivador. Três sintomas medidos: `aula-05.md` com
+   `[Preencher: marco da Aula 05]`; a notação com a secção da aula 05 **sem tabela**; e o gerador a
+   parar com «Nenhuma tabela de exercícios reconhecida na seção da Aula 05» — `linhaOrfa` compara o
+   número do objetivo com o TAMANHO da lista (5 > 4) e dava os oito exercícios por órfãos.
+3. **As oito notas de apoio** saíram: as duas do calendário (o volume semanal e o portão do «Criar
+   aula»), as duas do volume (a unidade e a estrutura da aula), a do apanhado dos objetivos, a da
+   régua, a do horizonte e a da música de cada exercício.
+4. **O véu e o sinal da senha**, que eram duas peças que o produto já tinha e o lançamento não
+   usava.
+
+**Motivo declarado para mexer em `tools/`.** `tools/calendario.py` (as duas notas do calendário),
+`tools/tabela-objetivos.js` (a nota do apanhado) e `tools/templates/lancamento.html` +
+`tools/templates/ciclo.css` (o véu, a peça `.campo-senha`, e a recusa de oferecer a aula que não
+existe) mudam porque a correcção **é** deles: o texto e o comportamento estão lá, e nenhuma
+alteração ao motor os resolveria.
+
+**E `tools/correr-provas.js`, com um motivo que o commit não podia evitar.** O tecto por prova é uma
+guarda contra **pendurar**, e o `pre-commit` baixa-o a 20 s para não pendurar o commit — mas ele
+também corta o que apenas **demora**. `provar-as-telas` corre em **64 s** medidas: sobe um
+`http.createServer` e conduz o Puppeteer por três páginas. Ela cita `tools/templates/ciclo.css`, e
+por isso entra no recorte de **todo** commit que toca no desenho. Sem uma saída, este commit
+aparecia com duas «regressões» que eram um tecto curto sobre trabalho feito — que é a pior espécie
+de vermelho, porque ensina a saltar o hook. A saída é uma tabela, `TECTOS_DECLARADOS`, com uma
+entrada e o **porquê** de cada uma: quem acrescentar ali responde a «porque é que esta prova não
+pendura?», e não a «quanto tempo leva». O tecto da corrida continua a mandar quando é maior.
+
+`CONGELAMENTO.md` exige motivo declarado, entrada no registo e commit próprio; este é o commit
+próprio, e a entrada é esta.
+
+**Com o quê.**
+`motor/nucleo/derivar-plano-ciclo.js` (`marcosPorAula`, e os cinco pontos que dependiam da posição:
+`objetivoDaAula`, `objetivosDoEnvelope`, `dialogoDaAula`, o «próximo passo» e o parâmetro) ·
+`motor/nucleo/derivar-ciclo.js` (`sequenciaComoObjetos`, o parâmetro da aula e o próximo marco) ·
+`tools/calendario.py` · `tools/tabela-objetivos.js` · `tools/templates/lancamento.html`
+(`aulaCriada`, `sinalDeSenha`, `comVeu`/`noVeu`/`liberarVeu`) · `tools/templates/ciclo.css`
+(`.campo-senha.ok`, e o par rótulo+campo que não se parte).
+
+**Com o quê — as provas.**
+`provar-o-marco-em-branco-nao-empurra-os-outros` (**nova**) **19/19**: a lista posicional, a densa
+inalterada item por item, o objetivo da aula 05, os objetivos numerados pela posição, os oito
+exercícios na notação e na página. **Controlos negativos:** com a lista densa as oito linhas caem —
+era o defeito; com o buraco preenchido tudo dá o mesmo — a correcção é a regra, não o caso.
+`provar-o-plano-limpo-e-o-lancamento-com-sinal` (**nova**) **31/31**: as oito notas ausentes do
+`.md` **e** do `.html`, o conteúdo do plano intacto, `aulaCriada` corrida sobre o índice **real** do
+pacote (04 falsa, 05 verdadeira, e as três primeiras verdadeiras), o véu a subir antes do envio e a
+descer nos três caminhos, e o sinal da senha nas quatro posições (peça, aceite, recusa, escrita
+nova). **Controlo negativo:** índice sem `aulas[]` não barra nada. Vizinhas:
+`provar-a-tabela-que-nao-atualizava` 30/30 · `provar-a-preselecao-do-modal` 12/12 ·
+`provar-a-poiese-no-formulario` 35/35 · `provar-o-funil-da-observacao` 41/41 ·
+`provar-a-aula-que-nao-virava-abrir` 17/17 · `provar-aula-dada` 47/47 ·
+`provar-a-senha-do-professor-no-lancamento` 31/31 · `check-pacote` **0 erro** ·
+`check-identidade` **0 erro** · `hash-ciclo … --check` **íntegro** · `correr-provas --mudou HEAD`:
+59 provas, **0 regressões**.
+
+**Um dado que mudou sozinho, e fica declarado.** A folha da aula 01 passou de «Vavá —
+Francesa/Cecchetti» para «Vavá — não declarada». **Não é desta correcção** — com o código anterior
+a regeração dá o mesmo. A anamnese vigente do elenco já não declara a origem metodológica, porque
+foi refeita na recriação da escola; o derivador diz o que existe, e inventar a escola antiga seria
+pior.
+
+**Referências.** `ESTADO-ATUAL.md` §9 · `motor/nucleo/aulas-do-ciclo.js` (`aulasDeclaradasPeloPlano`,
+`docsComAsAulas`) · `motor/nucleo/sequencia.js` (`linhaOrfa`, `linhasVivas`) ·
+`tools/templates/nav.js` (`LastroDaOperacao`) · `porta/index.html` (`sinalDeSenha`, a peça de
+origem) · `ARQUITETURA-AULA.md` §4.2 (`aulas[].config`).
+
+**O que ainda não está feito.**
+- **A aula 4.** Para o botão da linha 04 passar a «Abrir» falta criá-la; o 4.º objetivo do plano
+  está em branco, e é ele que o modal pede. É gesto dela, no calendário.
+- **O lançamento órfão da aula 04** fica no `-dados.json` dela, como dado. Quando a aula 4 nascer,
+  ele aparece — com os blocos da aula 01, que é o que ele guardou. Se ela quiser limpá-lo, é um
+  pedido à parte.
+- **O ar.** O pacote novo vai no deploy; é a abertura do plano e do lançamento da `breu` que fecha
+  o desenho.

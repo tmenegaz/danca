@@ -179,9 +179,14 @@ def celula_da_coluna_criar(nn: int, prontas: set, criar: bool, lancadas=None) ->
     PORQUE O BOTÃO FICA, EM VEZ DE SUMIR. Um botão que desaparece não diz que existe uma regra:
     diz que a linha não tem acção, e a linha anterior tem. O que explica é o `title` — a peça que
     o resto do sistema já usa para dizer o que um botão desabilitado espera (`Excluir`, no
-    Estilo: «Não se exclui: o exercício está no repertório de uma turma»). E o motivo de a
-    coluna inteira estar travada diz-se UMA vez, na nota por baixo da tabela, em vez de se
-    repetir em treze linhas: quem lê a regra precisa dela uma vez.
+    Estilo: «Não se exclui: o exercício está no repertório de uma turma»).
+
+    A NOTA POR BAIXO DA TABELA SAIU (03/12/2026). Havia duas, e nenhuma servia a quem lê o
+    calendário: a do volume («o volume semanal acima é calculado sobre o volume declarado na Aula
+    01») e a do portão («hoje está à espera do lançamento da Aula NN»). Palavras dela: «tira isso,
+    isso não tem que existir aqui […] são informações pra gente, pra o desenvolvedor». O que
+    explica cada linha continua onde sempre esteve — no `title` do próprio botão, que diz QUAL
+    aula falta e porquê.
 
     A AULA 01 NUNCA ESPERA: não há aula anterior cujo lançamento lhe falte. É o arranque do
     ciclo, e um portão que travasse a primeira não deixaria nada começar.
@@ -425,20 +430,6 @@ def main() -> int:
         L.append(f'| {i:02d}{marco} | {br(d)} | {rotulo_do_dia(d)} | {dur} min | '
                  f'{celula_da_coluna_criar(i, prontas, a.criar_aula, lancadas)} |')
     L.append('')
-    L.append('> O volume de trabalho ativo de cada aula está na própria aula; o volume '
-             'semanal acima é calculado sobre o volume declarado na Aula 01 (Regra 9).')
-    # O MOTIVO DIZ-SE UMA VEZ, E NÃO TREZE (22/11/2026). Um botão desabilitado sem explicação
-    # visível parece avaria — é a mesma lição do «um botão que recusa é pior do que a sua
-    # ausência» (Estilo, 03/11/2026). O `title` de cada linha diz QUAL é a aula que falta; esta
-    # nota diz a REGRA, e é aqui que ela se lê sem passar o rato por treze botões.
-    if a.criar_aula and lancadas is not None:
-        travadas = [i for i in range(2, a.total + 1)
-                    if f'{i:02d}' not in prontas and f'{i - 1:02d}' not in lancadas]
-        if travadas:
-            L.append('')
-            L.append(f'> O botão «Criar aula» abre depois do **registro do lançamento** da aula '
-                     f'anterior — o facto, e não a data. Hoje está à espera do lançamento da '
-                     f'**Aula {travadas[0] - 1:02d}**, e as seguintes abrem uma de cada vez.')
 
     texto = '\n'.join(L) + '\n'
     if a.saida == '-':
