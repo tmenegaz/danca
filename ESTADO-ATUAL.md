@@ -21,10 +21,10 @@
 > o binding cru, aceitava a mesma senha. Ver §9.
 > **CONFIRMADO no ar a 03/12/2026, depois do segundo deploy:** `123` → «senha não reconhecida»;
 > `2805` → `ok: true` e o texto do ciclo.
-> **INVESTIGADO no mesmo dia, e NÃO alterado:** o formulário da aula 2 mostra os objetivos de
-> outras aulas como colunas (o objetivo 1, num bloco que a aula 2 não trabalha), e a documentação
-> diz que o **exercício** é «o que você observa para saber se cada objetivo foi alcançado» — o
-> funil está invertido. Ver §8, «o funil da observação».
+> **IMPLEMENTADO no mesmo dia:** o funil da observação estava invertido — o formulário mostrava os
+> objetivos do ciclo como colunas em vez dos exercícios da aula. Agora as colunas são os
+> **exercícios** daquela aula e o objetivo é a **lente**, dita uma vez por bloco; o que já estava
+> lançado (aulas 1 e 2) fica em leitura e é reenviado ao gravar. Ver §8 e §9.
 > Antes disso, no mesmo dia: **a carga de alunas passa a exigir que o professor ensine a
 > modalidade, e deixa de pedir um motivo.** Ela importou `Aluna A; Jazz; Cupe Bom`: a aluna entrou,
 > o e-mail saiu, e o formulário dizia «nenhum professor desta modalidade». **A aluna e o CPF
@@ -6140,7 +6140,7 @@ nas anamneses, mas planos e POs vão em claro. **PENDENTE**, sem data e sem fren
 `ARQUITETURA-AGENTE.md` §4.1 e §14 registam-na como dívida do projeto, para não se ler «o agente
 recorta» como «a rota está fechada».
 
-### O funil da observação — INVESTIGADO a 03/12/2026, **não alterado à espera de decisão**
+### O funil da observação — DECIDIDO e IMPLEMENTADO a 03/12/2026: **o exercício é a coluna, o objetivo é a lente**
 
 **O que ela viu.** Na aula 2 do `breu` (objetivo 2, `Battement jeté` e `Battement tendu`), o
 formulário de lançamento mostrava **o objetivo 1** — «reconhecer o apoio e alinhar o eixo
@@ -6183,10 +6183,31 @@ passam a ser **os exercícios daquela aula** (`aula-N-sequencia`), e o objetivo 
 vez**, acima da tabela; os blocos que a aula não trabalha saem. **O que isto mexe é a CHAVE do
 dado**: as marcas já lançadas estão debaixo do slug do objetivo (`reconhecer_o_apoio_…`), e as
 colunas novas teriam o slug do exercício. Na `breu`, as aulas **1 e 2 já foram lançadas** por ela.
-Por isso a alteração não foi feita: ou se preserva o que está gravado (o formulário passa a mostrar
-em só-leitura o que já não é coluna, e volta a enviá-lo na gravação), ou se aceita que o registo
-antigo só se leia no JSON. **PENDENTE** de decisão dela — e é uma decisão de desenho, não um
-defeito: o princípio da casa é «a dúvida não destrói».
+**A DECISÃO DELA, a 03/12/2026: preservar.** «Preservar: o formulário mostra em só-leitura o que já
+não é coluna e volta a enviá-lo ao gravar.» E aplicar já. **IMPLEMENTADO:**
+
+| peça | o que mudou |
+|:--|:--|
+| `sequenciaDaAula(plano, nn)` (`derivar-ciclo.js`, nova) | lê `aula-N-sequencia` e devolve os blocos da aula com os **exercícios** e o objetivo de cada bloco. Sem sequência devolve `null`, e nada muda |
+| `dimensoesEItens(po, plano, nn)` | com sequência, as colunas são os exercícios e o objetivo **não** é coluna (o ramo não passa por `itensComObjetivos`). Os blocos que a aula não trabalha saem; os critérios que o professor escreveu no PO ficam, e só nos blocos da aula |
+| o número do bloco | é o do **espaço no ciclo** (`Bloco 2 — Barra`, `Bloco 3 — Centro`), não a posição na aula — é o título que o schema já declarava, e sem isso duas aulas dariam dois títulos para a mesma chave |
+| a folha (`derivarCaptura`) e o guia (`derivarAula`) | os dois recebem o número da aula; a folha imprime o objetivo **uma vez**, acima da tabela do bloco |
+| `declaracaoDeCaptura` | passa a declarar a **união das aulas** (as colunas mudam de aula para aula, e o schema é um por variante); a forma sem sequência entra sempre, e é ela que mantém declaradas as folhas já publicadas |
+| `lancamento.html` | `marcasQueSaíram` + `fundirComOJaLancado`: o que já estava marcado e já não é coluna aparece em **leitura**, e é **reenviado** ao gravar. O bloco da aula é reescrito por inteiro, e sem isto o primeiro «Guardar» apagava as marcas das aulas 1 e 2 |
+| a trava da aula dada | `-captura-aula-NN.md` deixa de ser tratada como facto (`deAula` sai da fonte, em `escrever-ciclo.js` e em `regerar-derivados.js`). **Motivo declarado:** a folha é o **config do formulário**, não o plano da aula; o facto são o `-dados.json` e o `-aula-NN.md`, e esses continuam travados. Com a folha travada, um defeito no formulário nunca podia ser corrigido num ciclo em curso — que é exactamente o caso dela |
+
+**Medido no pacote da `breu`, antes e depois.** O `captura-aula-02.json` declarava **quatro**
+blocos (Solo, Barra, Centro, Musicalidade) com os objetivos de todas as aulas; agora declara
+**dois** — `Bloco 2 — Barra` e `Bloco 3 — Centro`, cada um com `Battement jeté` e
+`Battement tendu`. O objetivo 2 aparece na folha uma vez por bloco, e o objetivo 1 já não aparece
+em bloco nenhum desta aula.
+
+`provar-o-funil-da-observacao` (**nova**) **41/41**, em sete camadas: a sequência, o funil, o
+**controlo** (sem sequência, as colunas voltam a ser os objetivos, como antes), a declaração (toda
+coluna de toda folha declarada — é o que faz o pacote fechar), a **página** (as duas funções são
+extraídas do HTML e exercitadas: a marca que sai é mostrada e reenviada, a nova vale, e a data não
+volta atrás) e a folha como instrumento. **Controlo negativo corrido:** com o ramo da sequência
+desligado, oito asserções caem.
 
 ### Pendências de infraestrutura — de datas anteriores
 
@@ -6282,6 +6303,20 @@ defeito: o princípio da casa é «a dúvida não destrói».
   não foi pedida. **PENDENTE**.
 
 ## 9. Validação
+
+### Executado nesta fotografia (03/12/2026 — o funil da observação: o exercício é a coluna)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «a gente está construindo o inverso, colocando repetidamente o aspecto macro, que é o nosso objetivo específico, e não tá afunilando para os exercícios que o professor determinou» |
+| **a decisão dela** | preservar o que já está lançado: «o formulário mostra em só-leitura o que já não é coluna e volta a enviá-lo ao gravar» — e aplicar já |
+| **o que mudou na derivação** | `sequenciaDaAula` + o ramo de `dimensoesEItens`: colunas = exercícios da aula, objetivo dito uma vez por bloco, blocos que a aula não trabalha saem |
+| **o que mudou na página** | a faixa em leitura do que já não é coluna, e a fusão na gravação (`fundirComOJaLancado`) — sem ela o primeiro «Guardar» apagava as marcas das aulas 1 e 2 |
+| **o que mudou na trava** | a folha de captura deixa de ser facto da aula dada (é o config do formulário); o guia `-aula-NN.md` e o `-dados.json` continuam travados |
+| **medido no pacote** | `captura-aula-02.json`: de **4 blocos** com os objetivos de todas as aulas para **2** (`Bloco 2 — Barra`, `Bloco 3 — Centro`) com `Battement jeté` e `Battement tendu`, e o objetivo 2 uma vez |
+| `provar-o-funil-da-observacao` (**nova**) | **41/41** em sete camadas (a sétima corre o validador do JSON de dados sobre a fonte real); **controlo negativo**: ramo desligado → 8 asserções caem |
+| as vizinhas | `check-pacote` **0 erro** (1 aviso de PDF) · `hash-ciclo --check` **íntegro** · `check-identidade` **23 ok, 0 erro** · `correr-provas --mudou HEAD`: 59 provas, **0 regressões**, 19 já conhecidas · `provar-aula-dada` **47/47** (actualizada: a folha é reescrita, o guia não) · `validar-dados-ciclo` **ok** sobre a fonte real |
+| **PENDENTE — o ar** | o pacote novo vai no deploy; é preciso abrir a aula 2 da `breu` e ver as duas tabelas de exercícios, com a faixa do que já estava marcado |
 
 ### Executado nesta fotografia (03/12/2026 — a senha do lançamento é a do professor)
 

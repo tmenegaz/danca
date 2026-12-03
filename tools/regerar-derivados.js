@@ -297,8 +297,12 @@ const fontes = [
   /* A LINHA DE BASE VAI À FOLHA (06/11/2026) — é dela que saem as LINHAS das tabelas, e sem
    * ela a folha regerada voltaria a listar o elenco do PO (com a aluna a mais). Ver
    * `elencoDoCiclo` em `derivar-ciclo.js`. */
+  /* A FOLHA NÃO LEVA `deAula`: ela é o config do FORMULÁRIO, e não o plano da aula (03/12/2026).
+   * A trava da aula dada continua inteira para o `-aula-NN.md`, que é o facto; a folha é o
+   * instrumento, e um instrumento com defeito tem de poder ser corrigido numa aula já lançada.
+   * Motivo declarado também em `motor/servidor/escrever-ciclo.js`. */
   ...aulasParaDerivar.map((nn) => ({
-    sufixo: '-captura-aula-' + nn + '.md', deAula: nn,
+    sufixo: '-captura-aula-' + nn + '.md',
     texto: derivarCaptura({ nn, po, plano, contexto, linhaDeBase, anamneses }),
   })),
   { sufixo: '-harmonizacao.md', texto: derivarHarmonizacao({ plano, po, contexto }) },

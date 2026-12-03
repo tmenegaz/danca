@@ -36,13 +36,23 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "reconhecer o apoio e alinhar o eixo vertical",
-          "chave": "reconhecer_o_apoio_e_alinhar_o_eixo_vertical",
+          "rotulo": "Battement jeté",
+          "chave": "battement_jete",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "sustentar a transferência com musicalidade e controle do movimento",
-          "chave": "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento",
+          "rotulo": "Battement tendu",
+          "chave": "battement_tendu",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Plié",
+          "chave": "plie",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Relevé",
+          "chave": "releve",
           "tipo": "rubrica"
         }
       ],
@@ -58,13 +68,23 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "reconhecer o apoio e alinhar o eixo vertical",
-          "chave": "reconhecer_o_apoio_e_alinhar_o_eixo_vertical",
+          "rotulo": "Battement jeté",
+          "chave": "battement_jete",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "transferir o peso entre os pés sem perder o alinhamento",
-          "chave": "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento",
+          "rotulo": "Battement tendu",
+          "chave": "battement_tendu",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Plié",
+          "chave": "plie",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Relevé",
+          "chave": "releve",
           "tipo": "rubrica"
         }
       ],
@@ -80,30 +100,23 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "transferir o peso entre os pés sem perder o alinhamento",
-          "chave": "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento",
+          "rotulo": "Battement jeté",
+          "chave": "battement_jete",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "sustentar a transferência com musicalidade e controle do movimento",
-          "chave": "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento",
+          "rotulo": "Battement tendu",
+          "chave": "battement_tendu",
           "tipo": "rubrica"
-        }
-      ],
-      "linhas": [
-        "Vavá"
-      ]
-    },
-    {
-      "titulo": "Bloco 4 — Musicalidade",
-      "tipo": "tabela",
-      "chave": "musicalidade",
-      "rotulo": "Musicalidade",
-      "grao": "aluna",
-      "colunas": [
+        },
         {
-          "rotulo": "sustentar a transferência com musicalidade e controle do movimento",
-          "chave": "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento",
+          "rotulo": "Plié",
+          "chave": "plie",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Relevé",
+          "chave": "releve",
           "tipo": "rubrica"
         }
       ],

@@ -206,20 +206,28 @@ function dadosCom(lancadas) {
     provar('o «Guardar» do PO correu e escreveu alguma coisa (o teste não passa por vacuidade)',
       escritos.length > 0, escritos);
     provar('a `-aula-01.md` NÃO foi reescrita', escritos.indexOf(AULA) === -1, escritos);
-    provar('a `-captura-aula-01.md` NÃO foi reescrita', escritos.indexOf(CAPTURA) === -1, escritos);
-    provar('…e continuam no repositório, com o texto que tinham',
-      gh.arquivos[AULA] === AULA_NO_REPOSITORIO && gh.arquivos[CAPTURA] === CAPTURA_NO_REPOSITORIO,
-      { aula: gh.arquivos[AULA] === AULA_NO_REPOSITORIO, captura: gh.arquivos[CAPTURA] === CAPTURA_NO_REPOSITORIO });
+    /* A FOLHA DEIXOU DE SER FACTO DA AULA DADA (03/12/2026) — motivo declarado.
+     *
+     * Ela era travada aqui, ao lado do `-aula-01.md`. Deixou de o ser porque é o **config do
+     * formulário**, e não o plano da aula: o facto são o `-dados.json` e o `-aula-01.md`. A razão
+     * que a destravou é concreta — a folha da aula 2 da `breu` pedia os objetivos de outras aulas,
+     * e a correcção não podia chegar a uma aula já lançada. O que ela marcou não se perde: o
+     * lançamento é fundido, não substituído, e a página mostra em leitura o que a folha nova já
+     * não pede (`provar-o-funil-da-observacao`). */
+    provar('a `-captura-aula-01.md` É reescrita (é o config do formulário, não o plano da aula)',
+      escritos.indexOf(CAPTURA) !== -1, escritos);
+    provar('…e a `-aula-01.md` continua no repositório, com o texto que tinha',
+      gh.arquivos[AULA] === AULA_NO_REPOSITORIO, { aula: gh.arquivos[AULA] === AULA_NO_REPOSITORIO });
 
     const travadas = (r.travadas || []).map((t) => t.caminho);
-    provar('o relatório DIZ que ficaram travadas, e nomeia as duas',
-      travadas.indexOf(AULA) !== -1 && travadas.indexOf(CAPTURA) !== -1, travadas);
+    provar('o relatório DIZ que o guia ficou travado, e nomeia-o',
+      travadas.indexOf(AULA) !== -1 && travadas.indexOf(CAPTURA) === -1, travadas);
     provar('…e diz porquê, sem deixar o silêncio a explicar',
       (r.travadas || []).every((t) => /já foi lançada/.test(String(t.motivo || ''))),
       (r.travadas || []).map((t) => t.motivo));
 
-    provar('nenhum ELO foi inventado para elas (não houve substituição)',
-      (r.elos || []).every((e) => e.de !== AULA && e.de !== CAPTURA),
+    provar('nenhum ELO foi inventado para o guia (não houve substituição)',
+      (r.elos || []).every((e) => e.de !== AULA),
       (r.elos || []).map((e) => e.de));
     provar('…e nada foi para `historico/` com o texto da aula',
       (r.elos || []).every((e) => gh.arquivos[e.para] !== AULA_NO_REPOSITORIO),
@@ -279,8 +287,9 @@ function dadosCom(lancadas) {
     provar('a fonte ausente da aula lançada é reconstruída', escritos.indexOf(AULA) !== -1, escritos);
     provar('…e o relatório diz que foi uma reparação, não uma reescrita',
       (r.reparadas || []).some((x) => x.caminho === AULA), r.reparadas);
-    provar('…e a folha, que existia, continua travada',
-      (r.travadas || []).some((x) => x.caminho === CAPTURA),
+    provar('…e a folha, que existia, é reescrita como as outras (não é facto da aula dada)',
+      escritos.indexOf(CAPTURA) !== -1
+      && !(r.travadas || []).some((x) => x.caminho === CAPTURA),
       (r.travadas || []).map((x) => x.caminho));
   }
 

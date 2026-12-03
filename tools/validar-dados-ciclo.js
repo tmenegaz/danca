@@ -387,9 +387,36 @@ function conferirBlocos(aula, onde, presentes, erros, avisos, tipos) {
           + `${sobram.length ? ` — sobra(m) ${sobram.join(', ')}` : ''}`);
       }
     }
+    /* A COLUNA QUE A FOLHA JÁ NÃO PEDE É DO REGISTO DO BLOCO (03/12/2026) — motivo declarado.
+     *
+     * A folha de captura passou a pedir os EXERCÍCIOS da aula, e o objetivo deixou de ser coluna;
+     * as marcas das aulas já lançadas continuam guardadas debaixo da chave do objetivo, e a página
+     * até as mostra e as reenvia. Sem esta linha, o validador lia essas chaves como «marca» (o
+     * vocabulário fechado) e recusava dez valores de rubrica legítimos — «'Precisa melhorar' não é
+     * marca do formulário» — num dado que está certo.
+     *
+     * A REGRA É LOCAL E NÃO ENFRAQUECE NADA, e tem dois degraus:
+     *   · o bloco que ainda está no config e declara UM só tipo — é desse tipo que a chave órfã é
+     *     (o bloco da Barra mede-se por rubrica, e a coluna que saiu era um critério do mesmo
+     *     bloco);
+     *   · o bloco que já saiu do config inteiro (a aula 2 não trabalha a Musicalidade) — vale o
+     *     REGISTO DA AULA: se as colunas desta aula se medem pela régua, um critério que ficou
+     *     para trás também. Num ciclo que mede em marcas (nenhuma coluna `rubrica`), a chave órfã
+     *     continua a ser julgada a marca, e um valor de rubrica continua a ser recusado — porque
+     *     esse ciclo não tem régua nenhuma. */
+    const tipoUnicoDoBloco = (() => {
+      const mapa = (tipos && tipos[nome]) || null;
+      const vistos = new Set(Object.values(mapa || {}));
+      return vistos.size === 1 ? [...vistos][0] : null;
+    })();
+    const registoDaAula = (() => {
+      const vistos = new Set(Object.values(tipos || {}).flatMap((m) => Object.values(m || {})));
+      return vistos.size === 1 ? [...vistos][0] : null;
+    })();
     pessoas.forEach((p) => {
       Object.entries(bloco[p]).forEach(([chave, valor]) => {
-        const tipo = (tipos && tipos[nome] && tipos[nome][chave]) || 'marca';
+        const tipo = (tipos && tipos[nome] && tipos[nome][chave]) || tipoUnicoDoBloco
+          || registoDaAula || 'marca';
         const rel = `${nome}.${p}.${chave}`;
         if (valor === null) {
           avisos.push(`${onde}: ${rel} nulo — o vazio é o estado, e ele se escreve ''`);

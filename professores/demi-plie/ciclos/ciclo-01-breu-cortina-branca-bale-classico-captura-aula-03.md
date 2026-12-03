@@ -15,7 +15,7 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 **Data:** `___/___/____` · **Presentes:** ☐ Vavá · **Início:** `__:__` · **Fim:** `__:__` · **Duração efetiva:** `___ min`
 
-**Origem metodológica (anamnese):** Vavá — Francesa/Cecchetti
+**Origem metodológica (anamnese):** Vavá — não declarada
 
 ## Condições de contorno
 
@@ -23,30 +23,11 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 **O que mudou em relação ao plano:** `______________________________________________________`
 
-## Bloco 1 — Solo
-
-| Critério | Vavá |
-|:--|:--:|
-| reconhecer o apoio e alinhar o eixo vertical |   |
-| sustentar a transferência com musicalidade e controle do movimento |   |
-
 ## Bloco 2 — Barra
 
-| Critério | Vavá |
-|:--|:--:|
-| reconhecer o apoio e alinhar o eixo vertical |   |
-| transferir o peso entre os pés sem perder o alinhamento |   |
+> **Objetivo desta aula neste bloco:** 3 — sustentar a transferência com musicalidade e controle do movimento
 
-## Bloco 3 — Centro
-
-| Critério | Vavá |
-|:--|:--:|
-| transferir o peso entre os pés sem perder o alinhamento |   |
-| sustentar a transferência com musicalidade e controle do movimento |   |
-
-## Bloco 4 — Musicalidade
-
-| Aluna(o) | sustentar a transferência com musicalidade e controle do movimento |
+| Aluna(o) | Plié |
 |:--|:--:|
 | Vavá |   |
 

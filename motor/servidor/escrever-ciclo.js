@@ -765,11 +765,19 @@ function criarEscritorDeCiclo({ token, dono, repo, ref, senhaCripto, fetchImpl }
        * liam o `sujeitos` do PO e a turma saía com uma aluna a mais — a que o PO herdou de um
        * envelope anterior à regra. Ver `elencoDoCiclo` em `derivar-ciclo.js`. */
       /* A FOLHA DE CADA AULA TAMBÉM (21/11/2026): é ela que vai para a sala, e a da Aula 02 a
-       * dizer «Aula 01» no título seria a folha errada na mão do professor. */
+       * dizer «Aula 01» no título seria a folha errada na mão do professor.
+       *
+       * E ELA NÃO LEVA `deAula` — OU SEJA, NÃO É TRATADA COMO FACTO DA AULA DADA (03/12/2026).
+       * Motivo declarado: a folha é o CONFIG DO FORMULÁRIO, e não o plano da aula. O facto de uma
+       * aula dada são o `-dados.json` (o que foi marcado) e o `-aula-NN.md` (o guia); a folha é o
+       * instrumento com que se marca. Com ela travada, um defeito no formulário nunca mais podia
+       * ser corrigido num ciclo em curso — e foi exactamente isso que aconteceu: a folha da aula 2
+       * pedia os objetivos de outras aulas, e a correcção não podia chegar a uma aula já lançada.
+       * O que se marcou não se perde por isto: o lançamento é fundido, não substituído, e a página
+       * mostra em leitura o que a folha nova já não pede (ver `lancamento.html`). */
       ...aulasParaDerivar.map((nn) => ({
         sufixo: '-captura-aula-' + nn + '.md',
-        ...daAula(nn, () => derivarCaptura({ nn,
-          po, plano, contexto: ctx, linhaDeBase, anamneses })),
+        md: () => derivarCaptura({ nn, po, plano, contexto: ctx, linhaDeBase, anamneses }),
       })),
       { sufixo: '-harmonizacao.md', md: derivarHarmonizacao({ plano, po, contexto: ctx }) },
       { sufixo: '-dados.json', md: dadosDerivados },

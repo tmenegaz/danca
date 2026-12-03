@@ -1601,6 +1601,90 @@ function dataDaCaptura(m, id) {
  * ajuste é NÃO, e o do «surpreendeu» fica em branco de propósito: em branco é «não respondi», e
  * um «não» que o professor não deu seria palavra posta na boca dele.
  */
+/* ---------------------------------------- O QUE JÁ ESTÁ REGISTADO NÃO SE PERDE
+ *
+ * (03/12/2026.) A folha desta aula deixou de pedir os OBJETIVOS do plano como colunas e passa a
+ * pedir os EXERCÍCIOS dela — ver `sequenciaDaAula` em `motor/nucleo/derivar-ciclo.js`. As marcas
+ * das aulas já lançadas estão debaixo da chave do objetivo, e essas colunas deixam de existir no
+ * config: sem nada disto, o primeiro «Guardar» depois da mudança apagava-as, porque o bloco da
+ * aula é reescrito por inteiro (`textoComAula`).
+ *
+ * A REGRA É A DA CASA — a dúvida não destrói. Duas metades:
+ *   · a página MOSTRA o que já estava marcado e já não é coluna, em leitura, para ninguém pensar
+ *     que se perdeu;
+ *   · a gravação LEVA-O outra vez, sem o tocar. O que sai da folha fica no registo.
+ *
+ * O que se funde é só o que TEM FORMA DE BLOCO (`{aluna: {...}}` ou `{aluna: [...]}`): os campos
+ * da aula (`data`, `presentes`, `condicoes_contorno`, `relatorio`) são escalares ou mapas de
+ * escalares, e confundi-los com blocos faria o formulário reescrever a data com a antiga. */
+function ehBlocoDaCaptura(valor) {
+  return !!valor && typeof valor === 'object' && !Array.isArray(valor)
+    && Object.values(valor).some((x) => x && typeof x === 'object');
+}
+
+/** As marcas do lançamento anterior que as colunas de hoje já não pedem. */
+function marcasQueSaíram(anterior, blocos) {
+  const porChave = new Map((blocos || []).map((b) => [b.chave, b]));
+  const saida = [];
+  for (const [chave, valor] of Object.entries(anterior || {})) {
+    if (!ehBlocoDaCaptura(valor)) continue;
+    const bloco = porChave.get(chave);
+    const colunas = new Set(((bloco && bloco.colunas) || []).map((c) => c.chave));
+    const linhas = [];
+    for (const [aluna, marcas] of Object.entries(valor)) {
+      if (!marcas || typeof marcas !== 'object' || Array.isArray(marcas)) continue;
+      const restantes = Object.entries(marcas)
+        .filter(([c, v]) => !colunas.has(c) && v !== '' && v != null)
+        .map(([c, v]) => [String(c).split('_').join(' '), v]);
+      if (restantes.length) linhas.push([aluna, restantes]);
+    }
+    if (linhas.length) {
+      saida.push({ chave, rotulo: (bloco && (bloco.rotulo || bloco.titulo)) || chave, linhas });
+    }
+  }
+  return saida;
+}
+
+/** O bloco da aula com o que já estava lançado posto por baixo do que a folha pede hoje. */
+function fundirComOJaLancado(anterior, novos, blocos) {
+  if (!anterior || typeof anterior !== 'object') return novos;
+  const porChave = new Map((blocos || []).map((b) => [b.chave, b]));
+  const saida = Object.assign({}, novos);
+  for (const [chave, valor] of Object.entries(anterior)) {
+    if (!ehBlocoDaCaptura(valor)) continue;
+    const bloco = porChave.get(chave);
+    // O bloco inteiro saiu da folha (a aula já não trabalha este espaço): fica como estava.
+    if (!bloco || Array.isArray(valor)) { if (saida[chave] === undefined) saida[chave] = valor; continue; }
+    const colunas = new Set(((bloco.colunas) || []).map((c) => c.chave));
+    const fundido = Object.assign({}, saida[chave]);
+    for (const [aluna, marcas] of Object.entries(valor)) {
+      if (!marcas || typeof marcas !== 'object' || Array.isArray(marcas)) continue;
+      const antigas = {};
+      for (const [c, v] of Object.entries(marcas)) if (!colunas.has(c)) antigas[c] = v;
+      fundido[aluna] = Object.assign({}, antigas, fundido[aluna] || {});
+    }
+    saida[chave] = fundido;
+  }
+  return saida;
+}
+
+/** A FAIXA DO QUE JÁ ESTAVA LANÇADO — o que a folha desta aula já não pede, em leitura. */
+function mantidoDoLancamento(a, blocos) {
+  const saida = marcasQueSaíram(a, blocos);
+  if (!saida.length) return '';
+  const corpo = saida.map((b) => '<p class="matriz-objectivo">' + esc(b.rotulo) + '</p>'
+    + '<table class="captura matriz">'
+    + '<tr><th>Aluna</th>' + b.linhas.map(([aluna]) => `<th>${esc(aluna)}</th>`).join('') + '</tr>'
+    + b.linhas[0][1].map(([rotulo], i) => '<tr><th class="aluna">' + esc(rotulo) + '</th>'
+      + b.linhas.map(([, marcas]) => `<td>${esc((marcas[i] || [])[1] ?? '')}</td>`).join('') + '</tr>').join('')
+    + '</table>').join('');
+  return `<p><strong>O que já está registado nesta aula</strong> —
+    <span class="fraco">a folha desta aula passou a pedir os <strong>exercícios</strong> dela, e o
+    objetivo do plano deixou de ser coluna (fica dito acima, no marco da aula). O que você já
+    marcou continua no registo: aqui fica em leitura, e é reenviado quando você guardar.</span></p>
+  ${corpo}`;
+}
+
 function blocoDoDepois(a) {
   const r = (a && a.relatorio) || {};
   const cc = (a && a.condicoes_contorno) || {};
@@ -2045,6 +2129,7 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo) {
   ${blocoPresentes(dados, a)}
   ${tabelas}
   ${acordeoes}
+  ${mantidoDoLancamento(a, blocos)}
   ${blocoDoDepois(a)}
   <p class="fraco">${[
     comMarcas ? `Marcas: ✓ aconteceu · ~ parcial · X não aconteceu · ? não vi ·
@@ -2402,7 +2487,12 @@ function coletarCaptura(dados) {
     id, faltando, motivo, autor,
     aula: {
       data, presentes, ausentes, duracao_min: Number(dur),
-      condicoes_contorno: cc, ...blocosGravados, relatorio,
+      condicoes_contorno: cc,
+      /* O QUE JÁ ESTAVA LANÇADO VAI OUTRA VEZ (03/12/2026) — ver `fundirComOJaLancado`. O bloco
+       * da aula é reescrito por inteiro no `-dados.json`, de modo que o que não fosse reenviado
+       * aqui desaparecia do registo no primeiro «Guardar» depois de a folha mudar. */
+      ...fundirComOJaLancado(aulaAnterior, blocosGravados, blocosDoCiclo),
+      relatorio,
     },
   };
 }

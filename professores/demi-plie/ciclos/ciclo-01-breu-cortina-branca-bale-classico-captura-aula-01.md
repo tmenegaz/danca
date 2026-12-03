@@ -15,7 +15,7 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 **Data:** `___/___/____` · **Presentes:** ☐ Vavá · **Início:** `__:__` · **Fim:** `__:__` · **Duração efetiva:** `___ min`
 
-**Origem metodológica (anamnese):** Vavá — Francesa/Cecchetti
+**Origem metodológica (anamnese):** Vavá — não declarada
 
 ## Condições de contorno
 
@@ -25,30 +25,36 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 ## Bloco 1 — Solo
 
+> **Objetivo desta aula neste bloco:** 1 — reconhecer o apoio e alinhar o eixo vertical · 3 — sustentar a transferência com musicalidade e controle do movimento
+
 | Critério | Vavá |
 |:--|:--:|
-| reconhecer o apoio e alinhar o eixo vertical |   |
-| sustentar a transferência com musicalidade e controle do movimento |   |
+| Battement jeté |   |
+| Battement tendu |   |
+| Plié |   |
+| Relevé |   |
 
 ## Bloco 2 — Barra
 
+> **Objetivo desta aula neste bloco:** 1 — reconhecer o apoio e alinhar o eixo vertical · 2 — transferir o peso entre os pés sem perder o alinhamento
+
 | Critério | Vavá |
 |:--|:--:|
-| reconhecer o apoio e alinhar o eixo vertical |   |
-| transferir o peso entre os pés sem perder o alinhamento |   |
+| Battement jeté |   |
+| Battement tendu |   |
+| Plié |   |
+| Relevé |   |
 
 ## Bloco 3 — Centro
 
+> **Objetivo desta aula neste bloco:** 2 — transferir o peso entre os pés sem perder o alinhamento · 3 — sustentar a transferência com musicalidade e controle do movimento
+
 | Critério | Vavá |
 |:--|:--:|
-| transferir o peso entre os pés sem perder o alinhamento |   |
-| sustentar a transferência com musicalidade e controle do movimento |   |
-
-## Bloco 4 — Musicalidade
-
-| Aluna(o) | sustentar a transferência com musicalidade e controle do movimento |
-|:--|:--:|
-| Vavá |   |
+| Battement jeté |   |
+| Battement tendu |   |
+| Plié |   |
+| Relevé |   |
 
 ## Linha de base revisitada
 

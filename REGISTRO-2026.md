@@ -66484,10 +66484,90 @@ A correcção é `caixaDeLeitura(kv)` em `bastidores.js` — aceita as duas form
 os vizinhos (`lerCuradorias`, `lerAlunas`, `lerTurmas`). `provar-a-senha-do-professor-no-lancamento`
 ganhou o bloco **A2** (**31/31**) e o controlo negativo foi corrido: retirada a tolerância, o bloco
 **falha** em 2 asserções. `provar-senha-do-lancamento` **19/19** ·
-`correr-provas.js --mudou HEAD`: 59 provas, **0 regressões**, 19 já conhecidas. **CONFIRMADO ao vivo**
+`correr-provas.js --mudou HEAD`: 59 provas, **0 regressões**, 19 já conhecidas.
+`provar-aula-dada` foi **actualizada** (5 asserções): ela afirmava que a `-captura-aula-01.md` não é
+reescrita, e passou a afirmar o contrário — a folha é reescrita, o guia não. A prova não foi
+enfraquecida: continua a exigir que o guia fique, com o texto que tinha, e que o relatório diga
+porquê. **47/47**. **CONFIRMADO ao vivo**
 depois do segundo deploy, a 03/12/2026: `POST /api/dados` com `123` responde `senha não
 reconhecida`; com `2805` responde `ok: true` e o texto do ciclo. O campo da página lê «Senha do
 professor».
 
 A lição, e é a mesma de sempre: **um `if` que testa a forma do objecto não é uma conferência de
 acesso** — e a prova media a função, não a ponte que a alimentava.
+
+## 03/12/2026 — O funil da observação: o exercício é a coluna, o objetivo é a lente
+
+**O que ela mediu, com as palavras dela.** «A gente está construindo o inverso, colocando
+repetidamente o aspecto macro, que é o nosso objetivo específico, e não tá afunilando para os
+exercícios que o professor determinou para atingir o objetivo específico, e são esses exercícios que
+ele avalia.» E, na tela: o formulário da aula 2 pedia o **objetivo 1** — «reconhecer o apoio e
+alinhar o eixo vertical» — num bloco que a aula 2 não trabalha, e mais dois blocos que a aula não
+tem.
+
+**O que estava errado, medido no pacote da `breu`.** O `captura-aula-02.json` declarava **quatro**
+blocos e, por coluna, os objetivos de **todas** as aulas. A causa: `dimensoesEItens` lia a
+`estrutura-de-cada-aula` — que diz os objetivos de cada bloco no CICLO — e nunca soube qual aula
+estava a desenhar.
+
+**A documentação já dizia o contrário, e é dela.** O campo «Parâmetro de medição» do plano define o
+exercício como «o que você observa para saber se cada objetivo foi alcançado». O exercício é a
+unidade de observação; o objetivo é a lente. O código implementava o lado do PO, que é o oposto.
+
+**A decisão dela, antes de qualquer linha.** Preservar o que está gravado: «o formulário mostra em
+só-leitura o que já não é coluna e volta a enviá-lo ao gravar». A pergunta era inevitável, porque a
+correcção muda a **chave** do dado e as aulas 1 e 2 já estavam lançadas.
+
+**O que entrou.**
+
+- `sequenciaDaAula(plano, nn)` (`derivar-ciclo.js`, nova): lê `aula-N-sequencia` e devolve os blocos
+  da aula com os exercícios e o objetivo. Sem sequência devolve `null` — e aí nada muda.
+- `dimensoesEItens(po, plano, nn)`: com sequência, as colunas são os exercícios, o objetivo sai das
+  colunas (o ramo não passa por `itensComObjetivos`), os blocos que a aula não trabalha saem, e os
+  critérios que o professor escreveu no PO ficam — nos blocos da aula.
+- O número do bloco é o do **espaço no ciclo** (`Bloco 2 — Barra`), não a posição na aula: é o
+  título que o schema já declarava, e a alternativa daria dois títulos para a mesma chave.
+- A folha e o guia recebem o número da aula; a folha imprime o objetivo uma vez, acima da tabela.
+- `declaracaoDeCaptura` passa a declarar a **união das aulas** — as colunas mudam de aula para aula
+  e o schema é um por variante. A forma sem sequência entra sempre, e é ela que mantém declaradas as
+  folhas já publicadas.
+- `lancamento.html`: `marcasQueSaírem`/`fundirComOJaLancado` — o que já estava marcado e já não é
+  coluna aparece em leitura **e é reenviado ao gravar**. O bloco da aula é reescrito por inteiro no
+  `-dados.json`, e sem isto o primeiro «Guardar» apagava as marcas das aulas 1 e 2.
+
+**Motivo declarado para mexer em `tools/` (congelado).** `tools/templates/lancamento.html` mudou
+porque é o formulário que ela usa, e `tools/regerar-derivados.js` porque a folha de captura deixou de
+ser travada pela aula dada (ver abaixo).
+
+**Uma trava que teve de ceder, e porquê.** `-captura-aula-NN.md` era tratada como facto da aula dada
+ao lado do `-aula-NN.md`. Passa a não ser: **a folha é o config do formulário, não o plano da
+aula**. O facto são o `-dados.json` (o que foi marcado) e o `-aula-NN.md` (o guia) — e esses
+continuam travados. Com a folha travada, um defeito no formulário nunca podia ser corrigido num ciclo
+em curso, que é exactamente o caso: a aula 2 já foi dada e é ela que está errada.
+
+**Com o quê.** `provar-o-funil-da-observacao` (**nova**) **41/41**, em sete camadas: a sequência da
+aula; o funil (colunas = exercícios, objetivo fora, blocos da aula só); o **controlo** (sem
+sequência, as colunas voltam a ser os objetivos, como antes); a declaração (nenhuma coluna de nenhuma
+folha fica por declarar — é o que faz o pacote fechar); a **página** (as duas funções são extraídas
+do HTML e exercitadas: a marca que sai é mostrada e reenviada, a nova vale, e a data não volta
+atrás); e a folha como instrumento. **Controlo negativo corrido:** com o ramo da sequência desligado,
+oito asserções caem. As vizinhas: `check-pacote` **0 erro** (1 aviso de PDF) ·
+`hash-ciclo … --check` **íntegro, cadeia intacta** · `check-identidade` **23 ok, 0 erro** ·
+`correr-provas.js --mudou HEAD`: 59 provas, **0 regressões**, 19 já conhecidas.
+
+**Medido no pacote da `breu`.** O `captura-aula-02.json` passou de **quatro** blocos com os
+objetivos de todas as aulas para **dois** — `Bloco 2 — Barra` e `Bloco 3 — Centro`, cada um com
+`Battement jeté` e `Battement tendu` —, com o objetivo 2 dito uma vez por bloco.
+
+**Referências.** `ESTADO-ATUAL.md` §8 (o funil) e §9 · `porta/plano/conteudo/plano.json` («Parâmetro
+de medição») · `motor/nucleo/derivar-po.js` (`objetivosPorBlocoDoPlano`) ·
+`motor/nucleo/aulas-do-ciclo.js` (`podeRegenerar`).
+
+**O que ainda não está feito.**
+- **O ar.** O pacote novo vai no deploy; é preciso abrir a aula 2 da `breu` e ver as duas tabelas de
+  exercícios, com a faixa do que já estava marcado.
+- **A faixa mostra a chave, não o rótulo.** O rótulo antigo de uma coluna que saiu já não existe no
+  config; o que se mostra é a chave com os `_` abertos em espaços («transferir o peso entre os pés
+  sem perder o alinhamento»). É legível e é verdade — não se inventa o rótulo que não está guardado.
+- **As provas da página correm as funções copiadas do HTML**, e não a página num navegador: o gesto
+  dela, na aula 2, é o que fecha o desenho.

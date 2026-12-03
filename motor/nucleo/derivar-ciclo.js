@@ -1424,7 +1424,9 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
    * LISTA e não uma tabela de propósito: o contrato extrai UMA tabela por secção (a primeira),
    * e a segunda — a dos critérios, que é o dado — desaparecia em silêncio. */
   {
-    const dims = dimensoesEItens(po, plano);
+    /* O GUIA LEVA O NÚMERO DA AULA (03/12/2026) — pela mesma razão da folha: as colunas do §5
+     * passam a ser os exercícios DESTA aula, e não os objetivos de todas as aulas do ciclo. */
+    const dims = dimensoesEItens(po, plano, nn);
     /* A LINHA DE BASE VAI AO EIXO DO CORPO (06/11/2026). O guia é o documento que o professor
      * leva para a sala, e o corpo é um dos três eixos: deixá-lo a depender de um campo que se
      * preenche à mão no plano era deixar o eixo a dizer «[Preencher]» sobre dados que o passo 3 e
@@ -2633,12 +2635,84 @@ function derivarGlossario({ plano, contexto }) {
 // ---------------------------------------------------------------------------
 
 /**
+ * O QUE SE OBSERVA NESTA AULA É O **EXERCÍCIO**, E NÃO O OBJETIVO (03/12/2026).
+ *
+ * O DEFEITO, com as palavras dela: «a gente está construindo o inverso, colocando repetidamente o
+ * aspecto macro, que é o nosso objetivo específico, e não tá afunilando para os exercícios que o
+ * professor determinou para atingir o objetivo específico, e são esses exercícios que ele avalia».
+ * Medido na aula 2 da `breu`: a folha pedia o **objetivo 1** num bloco que a aula não trabalha e
+ * mais dois blocos que a aula não tem — porque `dimensoesEItens` lia a `estrutura-de-cada-aula`
+ * (todos os objetivos de todos os blocos do CICLO) e nunca soube qual aula estava a desenhar.
+ *
+ * A FONTE CERTA É A SEQUÊNCIA DA AULA, e ela é dela: `aula-N-sequencia` diz, linha a linha, o
+ * bloco, o objetivo e o **conteúdo do nível** — o exercício. E a documentação do plano
+ * (`porta/plano/conteudo/plano.json`) define o exercício como «o que você observa para saber se
+ * cada objetivo foi alcançado». O objetivo é a LENTE, dita uma vez por bloco; o exercício é a
+ * unidade que se marca.
+ *
+ * DEVOLVE `null` QUANDO A AULA NÃO TEM SEQUÊNCIA — e aí a derivação inteira fica como estava. Não
+ * é degradação: é a regra de sempre, não se inventa o que o plano não declarou, e os ciclos que já
+ * existem sem esta chave não mudam uma linha do que já está publicado.
+ *
+ * O `ordem` de cada bloco é o do ESPAÇO NO CICLO e não o da posição nesta aula. Dois motivos, e o
+ * segundo é o que dói: a folha da aula 2 diz «Bloco 2 — Barra», que é o número que a pessoa
+ * reconhece; e o título de um bloco é a CHAVE por que o schema o declara (`mesclarDeclaracao`
+ * casa por ela), de modo que numerar por posição daria dois blocos com a mesma chave e títulos
+ * diferentes — e a folha de uma das aulas deixaria de fechar com o schema.
+ */
+/** A chave de comparação de dois itens de coluna — a MESMA do `itensComObjetivos`. */
+const semAcentoDeItem = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+function sequenciaDaAula(plano, nn) {
+  const numero = Number(numeroDaAula(nn) || 0) || 0;
+  if (!plano || !numero) return null;
+  const cru = resp(plano, 'aula-' + numero + '-sequencia');
+  const linhas = (Array.isArray(cru) ? cru : [])
+    .filter((l) => l && typeof l === 'object' && !Array.isArray(l));
+  if (!linhas.length) return null;
+  const campo = (l, ...nomes) => {
+    for (const n of nomes) {
+      const valor = l[n];
+      if (valor != null && String(valor).trim()) {
+        const texto = String(valor).trim();
+        // O GABARITO VAZADO não é resposta (o «Bloco · Tempos» do exemplo). Passa pelo mesmo
+        // filtro do resto do ficheiro em vez de entrar como se fosse um exercício.
+        if (!GABARITO_VAZADO.test(texto)) return texto;
+      }
+    }
+    return '';
+  };
+  const porBloco = new Map();
+  const blocos = [];
+  for (const l of linhas) {
+    const bruto = campo(l, 'Bloco');
+    if (!bruto) continue;
+    const espaco = blocoDaDimensao(bruto) || bruto;
+    const chave = eixosDaDanca.semAcento(espaco);
+    if (!porBloco.has(chave)) {
+      porBloco.set(chave, blocos.length);
+      blocos.push({ dimensao: espaco, objetivo: '', itens: [] });
+    }
+    const alvo = blocos[porBloco.get(chave)];
+    const objetivo = campo(l, 'Objetivo específico', 'Objetivo', 'Marco');
+    if (objetivo && alvo.objetivo.indexOf(objetivo) === -1) {
+      alvo.objetivo = alvo.objetivo ? alvo.objetivo + ' · ' + objetivo : objetivo;
+    }
+    const exercicio = campo(l, 'Conteúdo do nível', 'Conteúdo', 'Conteúdos');
+    if (exercicio && !alvo.itens.some((x) => semAcentoDeItem(x) === semAcentoDeItem(exercicio))) {
+      alvo.itens.push(exercicio);
+    }
+  }
+  return blocos.length ? blocos : null;
+}
+
+/**
  * As dimensões e os itens por dimensão, lidos do envelope do PO na forma canónica da tela:
  * `dimensoes-de-observacao` é uma LISTA (multipla), e `itens-por-dimensao` é uma lista de
  * `{ sujeito: <dimensão>, itens: "item\nitem" }` (repetirPor). O par é normalizado para
  * `[ { dimensao, itens: [...] } ]`, tolerando as duas formas.
  */
-function dimensoesEItens(po, plano) {
+function dimensoesEItens(po, plano, nn) {
   const dimensoes = emLista(resp(po, 'dimensoes-de-observacao')).filter((v) => !GABARITO_VAZADO.test(v));
   const cru = resp(po, 'itens-por-dimensao');
   const porDimensao = new Map();
@@ -2689,6 +2763,46 @@ function dimensoesEItens(po, plano) {
   const todas = dimensoes.slice();
   for (const d of porDimensao.keys()) {
     if (!vistas.has(d)) { vistas.add(d); todas.push(d); }
+  }
+
+  /* A SEQUÊNCIA DA AULA MANDA, QUANDO EXISTE (03/12/2026) — ver `sequenciaDaAula`.
+   *
+   * O CAMINHO DA AULA: as colunas são os EXERCÍCIOS que o plano lhe atribuiu, os blocos são os que
+   * ela trabalha, e o objetivo dela não vira coluna — é a lente, e a folha dizê-lo uma vez acima
+   * da tabela. Por isso este ramo NÃO passa por `itensComObjetivos`: é exactamente ele que punha
+   * o objetivo como coluna.
+   *
+   * O QUE SE ACRESCENTA À SEQUÊNCIA: os critérios que o PROFESSOR escreveu no PO
+   * (`itens-por-dimensao`), e só os do espaço que a aula trabalha. Eles não são objetivos — são o
+   * que ele quer ver além deles —, e por isso continuam a ser coluna. Um bloco que a aula não
+   * trabalha sai inteiro: os critérios dele pertencem à aula que o trabalha, e é lá que aparecem.
+   *
+   * O `ordem` sai da ordem DECLARADA no ciclo (as dimensões do PO), e não da posição nesta aula:
+   * é o número que a pessoa reconhece («Bloco 2 — Barra»), e é a mesma chave de título que o
+   * schema já declara para a variante. Um espaço que a sequência use e o PO não declare entra a
+   * seguir, na ordem em que aparece. */
+  const daSequencia = nn ? sequenciaDaAula(plano, nn) : null;
+  if (daSequencia) {
+    const espacoDe = (nome) => {
+      const bruto = String(nome || '').trim();
+      return eixosDaDanca.semAcento(blocoDaDimensao(bruto) || bruto);
+    };
+    const ordem = new Map();
+    for (const nome of todas) {
+      const chave = espacoDe(nome);
+      if (!ordem.has(chave)) ordem.set(chave, ordem.size + 1);
+    }
+    const proprios = dimensoesEItens(po, null);
+    return daSequencia.map((b) => {
+      const chave = espacoDe(b.dimensao);
+      if (!ordem.has(chave)) ordem.set(chave, ordem.size + 1);
+      const meus = proprios.find((d) => espacoDe(d.dimensao) === chave);
+      const itens = b.itens.slice();
+      for (const item of ((meus && meus.itens) || [])) {
+        if (!itens.some((x) => semAcentoDeItem(x) === semAcentoDeItem(item))) itens.push(item);
+      }
+      return { dimensao: b.dimensao, itens, objetivo: b.objetivo, ordem: ordem.get(chave) };
+    });
   }
 
   /* UM BLOCO POR ESPAÇO — A FOLHA DEIXA DE PERGUNTAR DUAS VEZES (20/11/2026).
@@ -2766,17 +2880,54 @@ const TIPO_DO_CRITERIO = 'rubrica';
  * régua já não declara continua a aparecer (a tela mostra-o como opção extra e marca-o como fora
  * da régua) — é a mesma regra de sempre, o registo não se reescreve.
  */
+/**
+ * OS NÚMEROS DAS AULAS QUE DECLARAM SEQUÊNCIA (`aula-N-sequencia`) — a lista que a declaração do
+ * schema precisa de percorrer (03/12/2026).
+ *
+ * Sem ela, a declaração seria a de UMA aula, e o schema é UM por variante: a folha de cada aula
+ * tem as SUAS colunas, e o validador recusa «coluna da folha não declarada no schema». A união é
+ * o que faz as quatro folhas caberem na mesma declaração — e é o mesmo desenho de sempre: o
+ * schema declara o VOCABULÁRIO, a folha declara o que usa.
+ */
+function aulasComSequencia(plano) {
+  const respostas = (plano && plano.respostas) || {};
+  const numeros = [];
+  for (const id of Object.keys(respostas)) {
+    const m = /^aula-(\d+)-sequencia$/.exec(id);
+    if (!m) continue;
+    const valor = respostaDo(plano, id);
+    if (Array.isArray(valor) && valor.length) numeros.push(Number(m[1]));
+  }
+  return numeros.sort((a, b) => a - b);
+}
+
 function declaracaoDeCaptura({ po, plano, escola }) {
-  const dims = dimensoesEItens(po, plano);
+  /* AS COLUNAS DE TODAS AS AULAS, NUMA DECLARAÇÃO SÓ (03/12/2026). Desde que a folha passou a ser
+   * a dos EXERCÍCIOS daquela aula, as colunas mudam de aula para aula — e a declaração é uma por
+   * variante. A união resolve-o sem inventar nada: cada aula contribui com o que a sua folha
+   * imprime.
+   *
+   * A FORMA SEM SEQUÊNCIA ENTRA SEMPRE, e não é zelo: é ela que mantém declarados os blocos e os
+   * objetivos das folhas que já estão publicadas (e das aulas que não declaram sequência). Sem
+   * ela, a declaração encolhia e a folha antiga de um pacote já gerado deixaria de fechar. */
+  const listas = aulasComSequencia(plano).map((n) => dimensoesEItens(po, plano, n));
+  listas.push(dimensoesEItens(po, plano));
   const blocos = {};
-  dims.forEach((d, i) => {
-    const titulo = 'Bloco ' + (i + 1) + ' — ' + d.dimensao;
-    const colunas = {};
-    for (const item of d.itens) {
-      const rotulo = rotuloDoItem(item);
-      colunas[rotulo] = { chave: slugDe(rotulo), tipo: TIPO_DO_CRITERIO };
-    }
-    blocos[titulo] = { chave: slugDe(d.dimensao), rotulo: d.dimensao, grao: 'aluna', colunas };
+  listas.forEach((dims) => {
+    dims.forEach((d, i) => {
+      /* O TÍTULO É O DA FOLHA — e é por ele que o validador casa o bloco. O número é o do ESPAÇO
+       * (`d.ordem`) quando a sequência o dá, e a posição quando não dá: os dois dão o mesmo
+       * título nos ciclos em que a sequência cobre todos os espaços, e é isso que impede a
+       * declaração de mudar de cabeçalho sem ninguém o ter pedido. */
+      const titulo = 'Bloco ' + (d.ordem || (i + 1)) + ' — ' + d.dimensao;
+      const anterior = blocos[titulo];
+      const colunas = (anterior && anterior.colunas) || {};
+      for (const item of d.itens) {
+        const rotulo = rotuloDoItem(item);
+        colunas[rotulo] = { chave: slugDe(rotulo), tipo: TIPO_DO_CRITERIO };
+      }
+      blocos[titulo] = { chave: slugDe(d.dimensao), rotulo: d.dimensao, grao: 'aluna', colunas };
+    });
   });
   /* O TÍTULO É O DA FOLHA, E NÃO O DA NOTA (01/11/2026). Era «Linha de base revisitada (P-10)»,
    * e a folha imprime «## Linha de base revisitada» (sem a nota). O validador casa a coluna pelo
@@ -2900,7 +3051,10 @@ function derivarCaptura({ nn = '01', po, plano, contexto, linhaDeBase, anamneses
    * o elenco é o da linha de base da turma (todo ele, porque o professor dá aula à turma inteira),
    * e o ponto de partida de cada aluna é o recorte que ela já declarou no passo 4. O que a folha
    * imprime é a LISTA de quem se observa; o registo do corpo fica onde está. */
-  const dims = dimensoesEItens(po, plano);
+  /* O NÚMERO DA AULA VAI À DERIVAÇÃO (03/12/2026): é ele que faz a folha pedir os EXERCÍCIOS
+   * desta aula em vez dos objetivos de todas elas. Sem sequência declarada, `dimensoesEItens`
+   * devolve o que sempre devolveu, e nenhuma folha já publicada muda. */
+  const dims = dimensoesEItens(po, plano, numero);
   const ciclo = String((contexto && contexto.ciclo) || 'NN');
   const escola = nomeDaEscola(contexto);
 
@@ -2982,8 +3136,18 @@ function derivarCaptura({ nn = '01', po, plano, contexto, linhaDeBase, anamneses
   };
 
   dims.forEach((d, i) => {
-    saida.push('## Bloco ' + (i + 1) + ' — ' + d.dimensao);
+    /* O NÚMERO É O DO ESPAÇO NO CICLO, quando a sequência o declara (`d.ordem`): a folha da aula 2
+     * diz «Bloco 2 — Barra», que é o número que a pessoa reconhece e o mesmo título que o schema
+     * já declara para a variante. Sem sequência, é a posição, como sempre foi. */
+    saida.push('## Bloco ' + (d.ordem || (i + 1)) + ' — ' + d.dimensao);
     saida.push('');
+    /* O OBJETIVO, UMA VEZ, ACIMA DA TABELA (03/12/2026). Ele deixou de ser coluna — as colunas são
+     * os exercícios —, e o que sai da tabela não se perde: a lente com que se olha cada exercício
+     * fica dita aqui, uma linha por bloco, em vez de repetida em cada coluna. */
+    if (d.objetivo) {
+      saida.push('> **Objetivo desta aula neste bloco:** ' + d.objetivo);
+      saida.push('');
+    }
     for (const linha of tabelaDeDimensao(d.itens)) saida.push(linha);
     saida.push('');
     /* A DESCRIÇÃO DO CRITÉRIO NÃO CABE NO CABEÇALHO — e NÃO SE PERDE (06/11/2026).
@@ -3186,6 +3350,8 @@ module.exports = {
   derivarHarmonizacao,
   notacaoEscolhida,
   dimensoesEItens,
+  sequenciaDaAula,
+  aulasComSequencia,
   eixosDaObservacao,
   blocoDaDimensao,
   eixoDoBloco,
