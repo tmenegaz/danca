@@ -15,7 +15,7 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 **Data:** `___/___/____` · **Presentes:** ☐ Vavá · **Início:** `__:__` · **Fim:** `__:__` · **Duração efetiva:** `___ min`
 
-**Origem metodológica (anamnese):** Vavá — não declarada
+**Origem metodológica (anamnese):** Vavá — Francesa/Cecchetti
 
 ## Condições de contorno
 

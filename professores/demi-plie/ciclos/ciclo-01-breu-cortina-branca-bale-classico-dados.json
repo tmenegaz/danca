@@ -3,7 +3,7 @@
   "escola": "breu",
   "professor": "demi-plie",
   "criado_em": "2026-12-03",
-  "po": "po-20261203-0944",
+  "po": "po-20261203-1228",
   "apelidos": {
     "vava": "Vavá"
   },
@@ -257,15 +257,5 @@
       "ultimo_lancamento": "2026-12-03T12:24"
     }
   },
-  "_nota": "JSON de dados do ciclo: `aulas` traz as 2 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO.",
-  "ajustes": [
-    "aula 02.barra.vava.battement_jete: — → Bom",
-    "aula 02.barra.vava.battement_tendu: — → Bom",
-    "aula 02.centro.vava.battement_jete: — → Precisa melhorar",
-    "aula 02.centro.vava.battement_tendu: — → Bom"
-  ],
-  "motivo": "teste 2",
-  "ajustado_por": "eu",
-  "ajustado_em": "2026-12-03T10:33",
-  "ajuste_de": "ciclo-01-breu-cortina-branca-bale-classico-dados-2026-12-03T1032.json"
+  "_nota": "JSON de dados do ciclo: `aulas` traz as 4 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO."
 }

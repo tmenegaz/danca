@@ -1,0 +1,80 @@
+---
+projeto: Formação em Balé Clássico
+frente: Captura
+ciclo: "01"
+aula: "01"
+escola: "Breu"
+title: "Captura em aula — Aula 01 — para impressão"
+subtitle: "Folha de marcação para uso durante a aula"
+---
+
+> **Durante a aula, marque; depois, escreva** — o que se anota é o NÍVEL da **régua
+> desta turma**: Bom · Precisa melhorar · Recomeçar.
+> O critério que ainda não foi alcançado fica em branco, e em branco também fica o que
+> não se observou: vazio = não observei, e não é o mesmo que o nível mais baixo.
+
+**Data:** `___/___/____` · **Presentes:** ☐ Vavá · **Início:** `__:__` · **Fim:** `__:__` · **Duração efetiva:** `___ min`
+
+**Origem metodológica (anamnese):** Vavá — não declarada
+
+## Condições de contorno
+
+**Plano seguido?** ☐ sim ☐ parcial ☐ não · **Ânimo** 1 2 3 4 5 · **Interesse** 1 2 3 4 5 · **Harmonia da turma** 1 2 3 4 5
+
+**O que mudou em relação ao plano:** `______________________________________________________`
+
+## Bloco 1 — Solo
+
+> **Objetivo desta aula neste bloco:** 1 — reconhecer o apoio e alinhar o eixo vertical · 3 — sustentar a transferência com musicalidade e controle do movimento
+
+| Critério | Vavá |
+|:--|:--:|
+| Battement jeté |   |
+| Battement tendu |   |
+| Plié |   |
+| Relevé |   |
+
+## Bloco 2 — Barra
+
+> **Objetivo desta aula neste bloco:** 1 — reconhecer o apoio e alinhar o eixo vertical · 2 — transferir o peso entre os pés sem perder o alinhamento
+
+| Critério | Vavá |
+|:--|:--:|
+| Battement jeté |   |
+| Battement tendu |   |
+| Plié |   |
+| Relevé |   |
+
+## Bloco 3 — Centro
+
+> **Objetivo desta aula neste bloco:** 2 — transferir o peso entre os pés sem perder o alinhamento · 3 — sustentar a transferência com musicalidade e controle do movimento
+
+| Critério | Vavá |
+|:--|:--:|
+| Battement jeté |   |
+| Battement tendu |   |
+| Plié |   |
+| Relevé |   |
+
+## Linha de base revisitada
+
+> O ponto de partida de cada aluna está na **linha de base do Corpo** (a leitura do
+> passo 3 e o recorte do passo 4). Não se reescreve aqui: aqui anota-se o que a aula
+> mostrou.
+
+### Vavá
+
+| O que a aula mostrou | Observado na aula |
+|:--|:--:|
+| | |
+
+**Notas soltas** — *o que surpreendeu? o que foi ajustado em tempo real? uma frase basta.*
+
+```
+______________________________________________________
+______________________________________________________
+```
+
+**Fecho da aula (preencher no fim):** **Estrutura** ☐ solo ☐ barra ☐ centro ☐ musicalidade ☐ expressão · **Duração executada** `_____` min
+
+**Abandonado?** `__________________` · **Materiais** ☐ fotos ☐ vídeo ☐ áudio ☐ comentário: `______________`

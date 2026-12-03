@@ -338,6 +338,8 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 |:----------:|:----------:|:----------------------|:---------------------------------------------------|
 | 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
 
+## Exercícios da Aula 05
+
 > **Sobre os símbolos:** os sinais deste código são digitáveis e legíveis numa folha
 > impressa. Nenhum deles substitui a escrita completa do sistema — eles **apontam** para a
 > frase, e a frase é que é a aula.
