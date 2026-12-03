@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-03T17:33:26-0300`
-Commit atual: `b740650f` — chore(estrutura): fechar os derivados — âncoras e índices
+Gerado em: `2026-12-03T17:54:00-0300`
+Commit atual: `ea974d05` — fix(ciclo-01): o exercicio e o exercicio, o lugar e uma coluna, e os eixos estao dentro dele
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,7 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+ea974d05 fix(ciclo-01): o exercicio e o exercicio, o lugar e uma coluna, e os eixos estao dentro dele
 b740650f chore(estrutura): fechar os derivados — âncoras e índices
 9ea0e619 fix(estrutura): a expressao entra na aula pelo exercicio que a declara
 b6b06f65 fix(tools): o que o regerar nao sabe reconstruir, ele nao apaga
@@ -104,7 +105,6 @@ f555b3d6 feat(acervo): envelope/plano-20261203-1637.json
 5a22e69e chore(estrutura): fechar os derivados — âncoras e índices
 ed485968 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
 9593d573 fix(estrutura): o formulario le o que o modal declarou, e a expressao entra pelo exercicio
-492b8b2a chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 ```
 
 ## Por professor
@@ -133,7 +133,7 @@ ed485968 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `acf570d77227` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `f9e282f386fe` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -214,84 +214,66 @@ ed485968 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca
 
 ## Última entrada do REGISTRO
 
-## 03/12/2026 — O exercício é o exercício, o lugar é uma coluna, e os eixos estão dentro dele
+## 03/12/2026 — O mesmo desenho na aula, e os textos de bastidor fora
 
-**O que ela viu, e as duas queixas eram a mesma tabela.** No documento da notação o mesmo Battement
-jeté aparecia três vezes — `Centro`, `Musicalidade` e `Expressão` —, com a mesma tabela nas três.
-Palavras dela: «a gente trabalha exercícios, né? Então não tem sentido [na parte de] exercício a
-gente colocar exercício que não é específico para a questão.» E, na mesma mensagem, o desenho que
-queria: «Qual é o exercício? […] Onde eles acontecem? no solo, no centro, na barra. São os lugares
-onde eles acontecem. Então a gente vai criar uma outra coluna. […] a gente vai chamar aqui compasso e
-contagem na linha acima você vai agrupar isso chamando de musicalidade. […] e a expressão você vai
-colocar essa união de duas linhas […] que é a parte que trata dos braços.»
+**A tabela do exercício chegou à aula — e chegou desfeita.** Ela: «O ajuste que você fez na tabela
+reverberou apenas quando eu tô na anotação. Eu tô aqui no plano para aula 5 […] Você não colocou o
+agrupador de musicalidade igual você fez na anotação. Então o Batmã GT tá sem esse agrupador de
+musicalidade pra compasso e contagem. Tá estranho isso. Lá na anotação tá melhor.»
 
-**A causa.** Musicalidade e Expressão estavam a ser tratadas como **lugares**. A notação compunha uma
-entrada por linha da sequência, e a sequência tem linhas de poiese — que não são lugares nem
-exercícios: são **eixos** de leitura, e o exercício é o mesmo.
+A causa era o `tools/gerar-aula-prosa.js`: ele recebia a tabela em HTML e a **desfazia** — expandia
+`rowspan`/`colspan` numa grade retangular e reemitia a tabela em barras de Markdown. A expansão
+estava certa e o resultado estava errado, porque a tabela de barras **não tem como dizer** que duas
+colunas são a mesma coisa. Agora ele lê a estrutura, **tira a coluna** da notação (o sinal é do
+documento de apoio, e a aula o lê pelo botão «Abrir notação») e mantém os `span`: a página da aula
+diz `Onde · Eixo · Musicalidade (sobre compasso e contagem) · Descrição`.
 
-**Com o quê.** `motor/nucleo/derivar-ciclo.js`:
+**E seis textos saíram.** Palavras dela: «tem uns textos pra tirar […] Tira esses textos. Não coloca
+mais esse tipo de coisa. E toma nota disso pra você não ficar inserindo texto onde não é pra botar.»
 
-- `entradasDaNotacao(composicoes, linhas)` agrupa por (lugar, exercício, objetivo) e **absorve a
-  linha de poiese no exercício** — o lugar de uma linha de poiese é o lugar onde aquele exercício
-  acontece nesta aula. O que não se perde na junção são os EIXOS: cada entrada passa a saber quais
-  observa (`Musicalidade` quando o professor a marcou, `Expressão` quando o exercício decompõe braço
-  ou cabeça).
-- a tabela do exercício passa a ser **HTML**, e é a única forma de dizer o que ela pediu: `<th
-  colspan="2">Musicalidade</th>` sobre `Compasso` e `Contagem`, e um `<td rowspan>` `Eixo` com
-  `Técnica` (peso, perna, pé) e `Expressão` (braço, cabeça) — a união de colunas e a união de linhas,
-  com as bordas a fazê-las. O eixo vem de `eixoDaCategoria(lerBloco(categoria).categoria)`, e não de
-  uma lista escrita aqui: um sinal novo no alfabeto entra sozinho no sítio certo.
-- a coluna `Onde` (o lugar) **entra**, e o título da entrada **perde** o bloco: `### 1. Battement
-  jeté`. As âncoras publicadas não mudam — o `id` continua a nascer com o lugar.
+| onde | o que dizia | porque sai |
+|:--|:--|:--|
+| §3.1 | «Este bloco não se preenche: é o retrato da Aula 04, lido do lançamento daquela aula.» | o bloco já o diz ao dizer o que aconteceu |
+| §4 | «Uma linha por exercício, e uma vez só: o mesmo exercício em Barra, Centro e Expressão tem a mesma música…» | a tabela diz-se pelas linhas |
+| §5 | «Este guia é o que se leva para a sala; o registo faz-se no formulário…» | ela: «aí vai ficar aqui só esse bloco quando eu expando […] e o botão» |
+| §5 | «Os itens vêm do **Itens de cada dimensão** no Plano de Observação…» | idem |
+| §6 | «A anamnese de cada aluna do elenco desta turma está na Área do Professor…» | ela: «deixa essa parte que a gente seleciona o aluno» |
+| Aulas 01 e 03 | «A régua desta tabela foi corrigida a 03/12/2026…» | ela: «tira isso daqui. Isso não faz sentido estar aqui» |
 
-**E a prosa da aula.** A tabela da aula é a da notação sem a coluna dos sinais, e o
-`tools/gerar-aula-prosa.js` passou a ler a tabela em HTML: expande `rowspan`/`colspan` numa grade,
-tira a coluna `Notação` e reemite em barras, com o valor repetido nas linhas em que vale.
+**O QUE FICOU, e ela mandou ficar:** o bloco «O que cada bloco do formulário pede» com o botão
+«Lançar os dados desta aula»; «Sem restrições físicas declaradas no Plano de Observação»; o selector
+da anamnese com as alunas; e a descrição do dicionário e o «8 tempos, 2/4» acima de cada tabela —
+«essas coisas ficam, na verdade. Não vale tirar não».
 
-**A tabela «Objetivos por bloco e por aula» voltou a nomear os exercícios** — e agora pelo eixo:
-`tools/tabela-objetivos.js` lê o `Onde` e os `eixos` de cada entrada, e a célula de uma linha de
-`Musicalidade` ou `Expressão` procura o exercício pelo eixo dele. Efeito colateral medido: a linha
-`Musicalidade · 03` deixou de dizer «—» e passou a dizer `Plié`, porque o Plié da aula 3 tem
-compasso e contagem — a mesma razão que ela deu quando estranhou «porque é que nos outros exercícios,
-mesmo sem eu ter marcado, eu não tenho poiese?».
+**AS AULAS 01 A 04 E A TRAVA.** `regerar-derivados` não reescreve aula dada — e o plano de uma aula
+dada é facto. Mas as cinco páginas traziam os textos, e a página da **notação** compõe o corpo da
+Aula 01: sem tocar nas quatro, a limpeza ficava a meio. A remoção foi feita **bloco a bloco**, com a
+marca de cada parágrafo e nada mais — o `git diff` mostra que é só remoção, e que data, duração,
+lançamentos e resultados continuam inteiros. É a leitura que a P-04 admite: as saídas geradas não se
+editam à mão para mudar o que elas **dizem**, e o que aqui se mudou é apresentação que o derivador já
+não emite.
 
-**E as sete linhas da Aula 01.** «Na notação ainda tem um erro na parte da poiese […] memória e
-retenção da sequência, discriminação da lateralidade […] nós já ajustamos isso.» A tabela da Aula 01
-era a única que ainda as tinha, porque as aulas dadas não se regeram. Corrigiu-se **no próprio
-documento**, com nota datada e o motivo — a régua é o instrumento de quem lança —, a mesma decisão que
-já se tinha tomado para a Aula 03.
+**A NOTA QUE FICA PARA MIM, e não para o documento.** O padrão que se repetiu nesta sessão: eu
+acrescentava uma frase a explicar o que o documento fazia. O documento não é um manual de si mesmo —
+ele é o que o professor lê na sala. Quando a explicação for precisa para quem **constrói** o
+documento, ela vive no comentário do código, não no papel.
 
-**E o glossário deixava de contar.** `tools/check-glossario.js` lia os sinais entre crases nas linhas
-de tabela; com a tabela em HTML passou a ler `<code>` nas linhas `<tr>`. Sem isso o par (registro ↔
-glossário) saía «0 símbolos no corpo, 8 verbetes no glossário» — um validador que não encontra o que
-devia contar não está a aprovar, está a não medir.
+**As provas.** `provar-a-notacao-que-se-le-por-eixos` (ampliada) **42/42**: as 32 de antes e dez
+novas — a página da aula com o `colspan` e os `rowspan` e **sem** a coluna da notação, um controlo
+negativo que tira o `colspan` e reprova, os seis textos ausentes nas três páginas, e o que devia
+ficar a ficar (o bloco do guia com o botão, a «Sem restrições», o selector). **Controlo negativo
+contra `HEAD`** — o commit anterior, que já tinha a notação: **6/42**. Vizinhas: `provar-notacao`
+92/92 · `provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 · `provar-derivador-da-aula` 35/35 ·
+`provar-aula-e-plano-legiveis` 13/13 · `provar-o-objetivo-que-ficava-por-decidir` 18/18 ·
+`check-pacote` **0 erro** · `check-glossario` **0 aviso** · `hash-ciclo --check` **íntegro**.
 
-**O QUE FICA DECLARADO, e é uma decisão por tomar.** A regra dos eixos só marca `Musicalidade` quando
-o professor a declarou para aquele objetivo. O exercício que tem música e não foi marcado continua
-sem a dimensão na tabela dos objetivos — ela perguntou se isso não seria esquisito, e não decidiu.
-Não se inventa: fica como está, e o dia em que ela disser, muda-se num sítio só.
+**Uma prova vermelha que não é desta frente.** `provar-o-que-cada-bloco-observa` está **19/20**, a
+falhar em «o bloco Musicalidade diz de que trata («Pulso e frase»)» na folha do formulário. Medida
+contra o `HEAD` antes de se lhe tocar: **já falhava**. É a frente do formulário — a justificativa que
+o plano escreve ao lado do título de cada bloco —, e fica declarada aqui em vez de varrida.
 
-**As provas.** `provar-a-notacao-que-se-le-por-eixos` (**nova**) **32/32**: quatro entradas na Aula
-05 e nenhuma âncora de poiese; o `Onde`, o `Eixo` e o `colspan` da musicalidade; a página publicada
-com os `rowspan`; a tabela dos objetivos a nomear o jeté na Expressão e na Musicalidade, com a âncora
-a existir na página; as duas linhas da poiese da Aula 01; e o glossário a contar 19 símbolos.
-**Três controlos negativos** — a prosa antiga, os `<code>` trocados por `<span>` (o contador volta a
-zero) e um exercício só de técnica (não ganha grupo de Expressão) — e a **prova inteira contra
-`HEAD`**: **11/32**. Vizinhas: `provar-notacao` **92/92** · `provar-o-marco-em-branco-nao-empurra-os-outros`
-19/19 · `provar-o-objetivo-que-ficava-por-decidir` 18/18 · `provar-a-expressao-que-a-aula-nao-mostrava`
-26/26 · `provar-derivador-da-aula` 35/35 · `provar-aula-e-plano-legiveis` 13/13 ·
-`check-pacote` **0 erro** · `check-identidade` **0 erro** · `check-glossario` **0 aviso** ·
-`hash-ciclo --check` **íntegro**.
-
-**Reancoragem.** Sim, e era inevitável: a notação é FONTE, e o documento dela mudou. A âncora do
-ciclo e as cinco das aulas foram refeitas (`hash: acf570d7…`), o pacote foi reconstruído e o
-`hash-ciclo --check` confirma a cadeia intacta. É o que se espera de um elo novo: a proveniência
-acrescenta, e a âncora diz que este documento passou a ser outro.
-
-**Uma dívida pequena, declarada.** Em telemóvel a tabela de seis colunas rola dentro de si (a regra
-da casa abaixo de 900px). As colunas de grupo são estreitas (65 e 89px num ecrã de 852), mas a de
-descrição paga o preço. Se ela quiser a leitura de telemóvel mais desafogada, a peça existe
-(`.rolagem-caixa`, com as setas) e é uma linha de marcação a mais.
+**Reancoragem.** Sim: as cinco fontes de aula e a notação mudaram. Âncoras do ciclo e das cinco aulas
+refeitas (`hash: f9e282f3…`), pacote reconstruído, cadeia intacta.
 
 ## O que está pendente
 

@@ -4,7 +4,17 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 03/12/2026 — **o exercício é o exercício, e os eixos estão dentro dele.**
+> **Última fotografia:** 03/12/2026 — **o mesmo desenho na aula, e os textos de bastidor fora.**
+> «O ajuste que você fez na tabela reverberou apenas quando eu tô na anotação […] Você não colocou o
+> agrupador de musicalidade igual você fez na anotação.» O gerador da prosa **desfazia** os grupos:
+> expandia `rowspan`/`colspan` numa grade e reemitia em barras, e uma tabela de barras não diz que
+> duas colunas são a mesma coisa. Agora a página da aula diz o mesmo que a notação — **Onde · Eixo ·
+> Musicalidade** (sobre compasso e contagem) —, sem a coluna dos sinais.
+> **E seis textos de bastidor saíram** das Aulas 01 a 05 e da notação: os que explicavam ao leitor
+> como usar o documento (§3.1, §4, a introdução do guia, «os itens vêm do…», a anamnese «está na
+> Área do Professor», e a nota datada da régua). Palavras dela: «Tira esses textos. Não coloca mais
+> esse tipo de coisa.» Ver §9.
+> Antes, no mesmo dia: **o exercício é o exercício, e os eixos estão dentro dele.**
 > «A gente trabalha exercícios, né? Então não tem sentido [na parte de] exercício a gente colocar
 > exercício que não é específico para a questão.» Musicalidade e Expressão deixaram de ser **entradas**
 > da notação: o mesmo Battement jeté aparecia três vezes — Centro, Musicalidade, Expressão — com a
@@ -6393,7 +6403,22 @@ desligado, oito asserções caem.
 
 ## 9. Validação
 
-### Executado nesta fotografia (03/12/2026 — o exercício é o exercício, e os eixos estão dentro dele)
+### Executado nesta fotografia (03/12/2026 — o mesmo desenho na aula, e os textos de bastidor fora)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «o ajuste que você fez na tabela reverberou apenas quando eu tô na anotação. Eu tô aqui, ó, no plano para aula 5 […] Você não colocou o agrupador de musicalidade igual você fez na anotação. Então o Batmã GT tá sem esse agrupador de musicalidade pra compasso e contagem.» E, na mesma mensagem, seis textos a tirar — e a ordem que fica: «Não coloca mais esse tipo de coisa. E toma nota disso pra você não ficar inserindo texto onde não é pra botar» |
+| **a causa do primeiro** | `tools/gerar-aula-prosa.js` recebia a tabela em HTML e a **desfazia**: expandia `rowspan`/`colspan` numa grade e reemitia em barras de Markdown — e uma tabela de barras não tem como dizer que duas colunas são a mesma coisa. A correcção foi ler a estrutura e **tirar a coluna**, não a estrutura: agora a página da aula diz `Onde · Eixo · Musicalidade (colspan 2) · Compasso · Contagem · Descrição`, e o `Notação` sai porque o sinal é do documento de apoio |
+| **os seis textos, e porque saíram** | (1) §3.1 «Este bloco não se preenche: é o retrato da Aula 04…»; (2) §4 «Uma linha por exercício, e uma vez só…»; (3) §5 a introdução «Este guia é o que se leva para a sala…»; (4) §5 «Os itens vêm do **Itens de cada dimensão**…»; (5) §6 «A anamnese de cada aluna do elenco desta turma está na **Área do Professor**…»; (6) a nota datada «A régua desta tabela foi corrigida a 03/12/2026» nas Aulas 01 e 03. Todos explicavam ao leitor **como usar** o documento, e o documento é o que se lê, não o que se explica |
+| **o que ela mandou ficar, e ficou** | o bloco «O que cada bloco do formulário pede» com o botão «Lançar os dados desta aula»; «Sem restrições físicas declaradas no Plano de Observação»; o selector da anamnese com as alunas; a descrição do dicionário e «8 tempos, 2/4» acima de cada tabela («essas coisas ficam, na verdade. Não vale tirar não») |
+| **a Aula 01 a 04, e a trava** | `regerar-derivados` não reescreve aula dada, e as cinco páginas traziam os textos. A remoção foi feita **bloco a bloco** nos quatro `.md`, com a marca de cada parágrafo, e nada mais foi tocado — está no `git diff` e é só remoção. Motivo: o que se tirou é apresentação; o facto (data, duração, lançamentos, resultados) continua inteiro. Sem esta passagem, a página da **notação** — que compõe o corpo da Aula 01 — continuaria a mostrá-los |
+| **a página da notação** | `notacao.html` é a Aula 01 + o corpo da notação, e por isso herdou a limpeza. **CONFIRMADO nas três páginas** (`aula-01`, `aula-05`, `notacao`): nenhum dos seis textos |
+| `provar-a-notacao-que-se-le-por-eixos` (ampliada) | **42/42** — as 32 de antes e dez novas: a página da aula com o `colspan` e os `rowspan` e **sem** a coluna da notação; um controlo negativo que tira o `colspan` e reprova; os seis textos ausentes nas três páginas; o bloco do guia e o botão a ficarem; a «Sem restrições» e o selector a ficarem. **Controlo negativo contra `HEAD`** (o commit anterior, que já tinha a notação): **6/42** |
+| as vizinhas | `provar-notacao` 92/92 · `provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 · `provar-derivador-da-aula` 35/35 · `provar-aula-e-plano-legiveis` 13/13 · `provar-o-objetivo-que-ficava-por-decidir` 18/18 · `check-pacote` **0 erro** · `check-glossario` **0 aviso** · `hash-ciclo --check` **íntegro** |
+| **uma prova vermelha que não é disto** | `provar-o-que-cada-bloco-observa` — **19/20**, a falhar em «o bloco Musicalidade diz de que trata («Pulso e frase»)» na folha. Medido contra o `HEAD` antes de se lhe tocar: **já falhava**. É a frente do formulário (a justificativa do plano ao lado do título de cada bloco), não esta; fica declarada, não varrida |
+| **reancoragem** | sim: as cinco fontes de aula e a notação mudaram, e as âncoras do ciclo e das cinco aulas foram refeitas (`hash: f9e282f3…`); pacote reconstruído, cadeia intacta |
+
+### Executado nesta fotografia anterior (03/12/2026 — o exercício é o exercício, e os eixos estão dentro dele)
 
 | Verificação | Resultado |
 |:--|:--|

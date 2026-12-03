@@ -40,8 +40,6 @@ referencias: "RAD (2015) e material de teste do Projeto Ciclo."
 
 ## 3.1 O que a aula anterior mostrou
 
-> Este bloco não se preenche: é o retrato da Aula 03, lido do lançamento daquela aula.
-
 - **Presença** — 100% (1 de 1 aluna do elenco)
 - **A turma no dia** — ânimo 5/5 · interesse 5/5 · harmonia 5/5
 - **Data e duração** — não OK: durou 60 min, e o plano previa 45.
@@ -58,14 +56,7 @@ referencias: "RAD (2015) e material de teste do Projeto Ciclo."
 |:--|:--|--:|:--|
 | 2/4 | Plié | 4 | 1–2 |
 
-Uma linha por exercício, e uma vez só: o mesmo exercício em Barra, Centro e Expressão tem a **mesma** música — ela é do exercício, não do bloco. Os tempos e o compasso vêm da sequência do plano e, quando ela não os declara, do verbete de cada exercício — que é onde a música se declara; a contagem, sempre do verbete.
-
 ## 5. Guia de observação do professor
-
-> **Este guia é o que se leva para a sala; o registo faz-se no formulário.** Depois da aula,
-> abra o formulário da aula e preencha-o bloco a bloco: é lá que cada linha desta secção vira
-> uma pergunta, e é do que você marcar lá que saem os resultados desta aula. O guia não se
-> preenche — ele diz o que olhar enquanto a aula acontece.
 
 ```{=html}
 <details class="bloco-lista" id="guia-do-formulario">
@@ -96,11 +87,6 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 </div>
 ```
 
-> Os itens vêm do **Itens de cada dimensão** no Plano de Observação, e o que se observa vem
-> do que a turma mostra nos aspectos que a linha de base escolheu. O ponto de partida de cada
-> aluna fica no Plano de Observação — é ele que o formulário pede, aluna a aluna —, e o que
-> se anota é o **nível da régua desta turma**: Bom · Precisa melhorar · Recomeçar.
-
 ### Corpo
 
 | Critério | O que se observa | Resultado na Aula 03 |
@@ -129,8 +115,6 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 - **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-1337?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.
 
 **Anamnese de cada aluna**
-
-A anamnese de cada aluna do elenco desta turma está na **Área do Professor** — **editar** abre o formulário (a senha é pedida lá, e é ela que autoriza a escrita) e **imprimir** abre a folha dela, para ler ou levar para a aula. Uma anamnese já vinculada a este ciclo diz **novo registo**: o retrato anterior fica como está, e o novo nasce com a data de hoje.
 
 ```{=html}
 <select id="prov-seletor" aria-label="Aluna cuja anamnese se quer abrir">

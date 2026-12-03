@@ -67357,3 +67357,64 @@ acrescenta, e a âncora diz que este documento passou a ser outro.
 da casa abaixo de 900px). As colunas de grupo são estreitas (65 e 89px num ecrã de 852), mas a de
 descrição paga o preço. Se ela quiser a leitura de telemóvel mais desafogada, a peça existe
 (`.rolagem-caixa`, com as setas) e é uma linha de marcação a mais.
+
+## 03/12/2026 — O mesmo desenho na aula, e os textos de bastidor fora
+
+**A tabela do exercício chegou à aula — e chegou desfeita.** Ela: «O ajuste que você fez na tabela
+reverberou apenas quando eu tô na anotação. Eu tô aqui no plano para aula 5 […] Você não colocou o
+agrupador de musicalidade igual você fez na anotação. Então o Batmã GT tá sem esse agrupador de
+musicalidade pra compasso e contagem. Tá estranho isso. Lá na anotação tá melhor.»
+
+A causa era o `tools/gerar-aula-prosa.js`: ele recebia a tabela em HTML e a **desfazia** — expandia
+`rowspan`/`colspan` numa grade retangular e reemitia a tabela em barras de Markdown. A expansão
+estava certa e o resultado estava errado, porque a tabela de barras **não tem como dizer** que duas
+colunas são a mesma coisa. Agora ele lê a estrutura, **tira a coluna** da notação (o sinal é do
+documento de apoio, e a aula o lê pelo botão «Abrir notação») e mantém os `span`: a página da aula
+diz `Onde · Eixo · Musicalidade (sobre compasso e contagem) · Descrição`.
+
+**E seis textos saíram.** Palavras dela: «tem uns textos pra tirar […] Tira esses textos. Não coloca
+mais esse tipo de coisa. E toma nota disso pra você não ficar inserindo texto onde não é pra botar.»
+
+| onde | o que dizia | porque sai |
+|:--|:--|:--|
+| §3.1 | «Este bloco não se preenche: é o retrato da Aula 04, lido do lançamento daquela aula.» | o bloco já o diz ao dizer o que aconteceu |
+| §4 | «Uma linha por exercício, e uma vez só: o mesmo exercício em Barra, Centro e Expressão tem a mesma música…» | a tabela diz-se pelas linhas |
+| §5 | «Este guia é o que se leva para a sala; o registo faz-se no formulário…» | ela: «aí vai ficar aqui só esse bloco quando eu expando […] e o botão» |
+| §5 | «Os itens vêm do **Itens de cada dimensão** no Plano de Observação…» | idem |
+| §6 | «A anamnese de cada aluna do elenco desta turma está na Área do Professor…» | ela: «deixa essa parte que a gente seleciona o aluno» |
+| Aulas 01 e 03 | «A régua desta tabela foi corrigida a 03/12/2026…» | ela: «tira isso daqui. Isso não faz sentido estar aqui» |
+
+**O QUE FICOU, e ela mandou ficar:** o bloco «O que cada bloco do formulário pede» com o botão
+«Lançar os dados desta aula»; «Sem restrições físicas declaradas no Plano de Observação»; o selector
+da anamnese com as alunas; e a descrição do dicionário e o «8 tempos, 2/4» acima de cada tabela —
+«essas coisas ficam, na verdade. Não vale tirar não».
+
+**AS AULAS 01 A 04 E A TRAVA.** `regerar-derivados` não reescreve aula dada — e o plano de uma aula
+dada é facto. Mas as cinco páginas traziam os textos, e a página da **notação** compõe o corpo da
+Aula 01: sem tocar nas quatro, a limpeza ficava a meio. A remoção foi feita **bloco a bloco**, com a
+marca de cada parágrafo e nada mais — o `git diff` mostra que é só remoção, e que data, duração,
+lançamentos e resultados continuam inteiros. É a leitura que a P-04 admite: as saídas geradas não se
+editam à mão para mudar o que elas **dizem**, e o que aqui se mudou é apresentação que o derivador já
+não emite.
+
+**A NOTA QUE FICA PARA MIM, e não para o documento.** O padrão que se repetiu nesta sessão: eu
+acrescentava uma frase a explicar o que o documento fazia. O documento não é um manual de si mesmo —
+ele é o que o professor lê na sala. Quando a explicação for precisa para quem **constrói** o
+documento, ela vive no comentário do código, não no papel.
+
+**As provas.** `provar-a-notacao-que-se-le-por-eixos` (ampliada) **42/42**: as 32 de antes e dez
+novas — a página da aula com o `colspan` e os `rowspan` e **sem** a coluna da notação, um controlo
+negativo que tira o `colspan` e reprova, os seis textos ausentes nas três páginas, e o que devia
+ficar a ficar (o bloco do guia com o botão, a «Sem restrições», o selector). **Controlo negativo
+contra `HEAD`** — o commit anterior, que já tinha a notação: **6/42**. Vizinhas: `provar-notacao`
+92/92 · `provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 · `provar-derivador-da-aula` 35/35 ·
+`provar-aula-e-plano-legiveis` 13/13 · `provar-o-objetivo-que-ficava-por-decidir` 18/18 ·
+`check-pacote` **0 erro** · `check-glossario` **0 aviso** · `hash-ciclo --check` **íntegro**.
+
+**Uma prova vermelha que não é desta frente.** `provar-o-que-cada-bloco-observa` está **19/20**, a
+falhar em «o bloco Musicalidade diz de que trata («Pulso e frase»)» na folha do formulário. Medida
+contra o `HEAD` antes de se lhe tocar: **já falhava**. É a frente do formulário — a justificativa que
+o plano escreve ao lado do título de cada bloco —, e fica declarada aqui em vez de varrida.
+
+**Reancoragem.** Sim: as cinco fontes de aula e a notação mudaram. Âncoras do ciclo e das cinco aulas
+refeitas (`hash: f9e282f3…`), pacote reconstruído, cadeia intacta.

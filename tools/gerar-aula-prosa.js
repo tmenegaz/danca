@@ -33,75 +33,106 @@ function linhaDeTabela(celulas) {
 }
 
 /**
- * A TABELA DA NOTAÇÃO EM PROSA — sem a coluna dos sinais (03/12/2026).
+ * A TABELA DO EXERCÍCIO SEM A COLUNA DOS SINAIS (03/12/2026) — e COM os grupos.
  *
- * A tabela do exercício deixou de ser a tabela de barras do Markdown: passou a ser HTML, porque só
- * o `colspan`/`rowspan` dizem o que ela agora diz — `Musicalidade` em cima do compasso e da
- * contagem, e o `Eixo` (`Técnica`, `Expressão`) sobre o grupo de linhas. A prosa da aula continua
- * a não mostrar os sinais, e por isso a coluna `Notação` sai.
+ * A tabela do exercício passou a ser HTML na notação, porque só o `colspan` e o `rowspan` dizem o
+ * que ela agora diz: `Musicalidade` em cima do compasso e da contagem, e o `Eixo` (`Técnica`,
+ * `Expressão`) sobre o grupo de linhas. A prosa da aula é a mesma tabela **sem a coluna da
+ * notação** — o sinal é do documento de apoio, e a aula o lê pelo botão «Abrir notação».
  *
- * A SAÍDA É UMA TABELA DE BARRAS SEM NENHUM `span`: as células que ocupavam duas colunas ou duas
- * linhas são repetidas nas linhas em que valem. É a leitura certa para prosa — cada linha diz tudo
- * o que precisa, sem ter de se procurar a célula de cima.
+ * A PRIMEIRA VERSÃO DESFEZ OS GRUPOS, e ela viu: «o ajuste que você fez na tabela reverberou apenas
+ * quando eu tô na anotação […] Você não colocou o agrupador de musicalidade igual você fez na
+ * anotação. Então o Batmã GT tá sem esse agrupador de musicalidade pra compasso e contagem.» A
+ * versão que aqui estava expandia `rowspan`/`colspan` numa grade e reemitia em barras — e uma
+ * tabela de barras não tem como dizer que duas colunas são a mesma coisa.
+ *
+ * O QUE SE FAZ AGORA: tira-se a COLUNA, e não a estrutura. Percorre-se o HTML, calcula-se em que
+ * coluna cada célula começa (com os `rowspan` das linhas de cima já ocupados), descarta-se a coluna
+ * da notação, e reemite-se com os `span` recalculados para as colunas que sobraram.
  */
-function tabelaHtmlEmProsa(bloco) {
+function tabelaSemNotacao(bloco) {
   const cabecalhoHtml = /<thead>([\s\S]*?)<\/thead>/i.exec(bloco);
   const corpoHtml = /<tbody>([\s\S]*?)<\/tbody>/i.exec(bloco);
   if (!cabecalhoHtml || !corpoHtml) return null;
-  const semTags = (t) => String(t || '')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
-    .replace(/\s+/g, ' ').trim();
-  const celulas = (html) => {
+
+  const analisar = (html) => {
+    const linhas = [];
+    for (const m of String(html).matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+      const celulas = [];
+      for (const c of m[1].matchAll(/<t([hd])([^>]*)>([\s\S]*?)<\/t\1>/g)) {
+        const atributos = c[2] || '';
+        const numero = (nome) => {
+          const a = new RegExp(nome + '="(\\d+)"').exec(atributos);
+          return a ? Math.max(1, Number(a[1])) : 1;
+        };
+        celulas.push({ tag: c[1], html: c[3], colspan: numero('colspan'), rowspan: numero('rowspan') });
+      }
+      linhas.push(celulas);
+    }
+    return linhas;
+  };
+
+  /** Em que coluna cada célula de cada linha começa — com os `rowspan` de cima já a ocupar lugar. */
+  const posicionar = (linhas) => {
+    const ocupado = [];
+    const postas = [];
+    linhas.forEach((celulas, r) => {
+      ocupado[r] = ocupado[r] || [];
+      let coluna = 0;
+      let linhaDeCelulas = [];
+      for (const celula of celulas) {
+        while (ocupado[r][coluna]) coluna += 1;
+        for (let dr = 0; dr < celula.rowspan; dr += 1) {
+          ocupado[r + dr] = ocupado[r + dr] || [];
+          for (let dc = 0; dc < celula.colspan; dc += 1) ocupado[r + dr][coluna + dc] = true;
+        }
+        linhaDeCelulas.push(Object.assign({}, celula, { coluna }));
+        coluna += celula.colspan;
+      }
+      postas.push(linhaDeCelulas);
+    });
+    return postas;
+  };
+
+  const cabecalho = posicionar(analisar(cabecalhoHtml[1]));
+  const corpo = posicionar(analisar(corpoHtml[1]));
+  if (!cabecalho.length) return null;
+
+  const campos = [];
+  for (const linha of cabecalho) for (const c of linha) campos[c.coluna] = c.html.replace(/<[^>]+>/g, '').trim();
+  const daNotacao = campos.findIndex((n) => /^nota[çc][ãa]o$/i.test(String(n || '').trim()));
+  if (daNotacao < 0) return null;
+
+  /* Quantas colunas a célula cobre DEPOIS de sair a da notação. Se ela cobria a notação, o
+   * `colspan` desce; se não, fica igual. */
+  const cobrir = (celula) => {
+    let n = 0;
+    for (let dc = 0; dc < celula.colspan; dc += 1) {
+      if (celula.coluna + dc !== daNotacao) n += 1;
+    }
+    return n;
+  };
+  const emitir = (linhas) => {
     const saida = [];
-    const re = /<t([hd])([^>]*)>([\s\S]*?)<\/t\1>/g;
-    let m;
-    while ((m = re.exec(html))) {
-      const atributos = m[2] || '';
-      const span = (nome) => {
-        const a = new RegExp(nome + '="(\\d+)"').exec(atributos);
-        return a ? Math.max(1, Number(a[1])) : 1;
-      };
-      saida.push({ texto: semTags(m[3]), colspan: span('colspan'), rowspan: span('rowspan') });
+    for (const linha of linhas) {
+      const celulas = [];
+      for (const c of linha) {
+        if (c.coluna === daNotacao) continue;
+        const n = cobrir(c);
+        if (!n) continue;
+        const atributos = (n > 1 ? ' colspan="' + n + '"' : '')
+          + (c.rowspan > 1 ? ' rowspan="' + c.rowspan + '"' : '');
+        /* O `tag` é a LETRA do que o regex capturou (`h` de `th`, `d` de `td`) — a marcação
+         * leva o `t` à frente, e a primeira versão esqueceu-se dele: saía `<h>` e `<d>`. */
+        celulas.push('<t' + c.tag + atributos + '>' + c.html.trim() + '</t' + c.tag + '>');
+      }
+      if (celulas.length) saida.push('<tr>' + celulas.join('') + '</tr>');
     }
     return saida;
   };
-  /** Expande `rowspan`/`colspan` numa grade retangular de texto. */
-  const grade = (html) => {
-    const linhas = [];
-    for (const m of String(html).matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) linhas.push(celulas(m[1]));
-    const matriz = [];
-    linhas.forEach((lista, r) => {
-      matriz[r] = matriz[r] || [];
-      let c = 0;
-      for (const celula of lista) {
-        while (matriz[r][c] !== undefined) c += 1;
-        for (let dr = 0; dr < celula.rowspan; dr += 1) {
-          matriz[r + dr] = matriz[r + dr] || [];
-          for (let dc = 0; dc < celula.colspan; dc += 1) matriz[r + dr][c + dc] = celula.texto;
-        }
-        c += celula.colspan;
-      }
-    });
-    const largura = matriz.reduce((n, linha) => Math.max(n, linha.length), 0);
-    for (const linha of matriz) for (let c = 0; c < largura; c += 1) if (linha[c] === undefined) linha[c] = '';
-    return matriz;
-  };
 
-  const cabecalho = grade(cabecalhoHtml[1]);
-  const corpo = grade(corpoHtml[1]);
-  if (!cabecalho.length || !corpo.length) return null;
-  const nomes = cabecalho[0].map((nome, c) => (cabecalho[1] && cabecalho[1][c] && cabecalho[1][c] !== nome
-    ? cabecalho[1][c] : nome));
-  const daNotacao = nomes.findIndex((n) => /^nota[çc][ãa]o$/i.test(n));
-  if (daNotacao < 0) return null;
-
-  const manter = nomes.map((_, c) => c).filter((c) => c !== daNotacao);
-  const saida = [];
-  saida.push('| ' + manter.map((c) => nomes[c]).join(' | ') + ' |');
-  saida.push('|' + manter.map((c) => (/^(compasso|contagem)$/i.test(nomes[c]) ? ':--:' : ':--')).join('|') + '|');
-  for (const linha of corpo) saida.push('| ' + manter.map((c) => linha[c]).join(' | ') + ' |');
-  return saida.join('\n');
+  return ['<table>', '<thead>', ...emitir(cabecalho), '</thead>',
+    '<tbody>', ...emitir(corpo), '</tbody>', '</table>'].join('\n');
 }
 
 function partesDoMarkdown(markdown, nome) {
@@ -131,12 +162,12 @@ function transformarExercicios(markdown) {
   let tabelasEncontradas = 0;
 
   for (let i = 0; i < secao.length; i++) {
-    /* A TABELA DO EXERCÍCIO É HTML DESDE 03/12/2026 — ver `tabelaHtmlEmProsa`. Ela vem antes da
+    /* A TABELA DO EXERCÍCIO É HTML DESDE 03/12/2026 — ver `tabelaSemNotacao`. Ela vem antes da
      * tabela de barras porque é de outro tipo: um bloco de várias linhas, e não uma linha. */
     if (/^<table[\s>]/i.test(secao[i].trim())) {
       let fimDaTabela = i;
       while (fimDaTabela < secao.length && !/<\/table>/i.test(secao[fimDaTabela])) fimDaTabela += 1;
-      const prosa = tabelaHtmlEmProsa(secao.slice(i, fimDaTabela + 1).join('\n'));
+      const prosa = tabelaSemNotacao(secao.slice(i, fimDaTabela + 1).join('\n'));
       if (prosa) {
         for (const linha of prosa.split('\n')) resultado.push(linha);
         tabelasEncontradas += 1;

@@ -1299,10 +1299,10 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
    * O QUE ELA LÊ: o `-dados.json` publicado, que o contexto traz (`contexto.lancamentos`). Não lê o
    * KV, não adivinha, e não inventa um zero quando o ficheiro não veio. */
   if (numeroInteiro > 1) {
+    /* A NOTA DE RODAPÉ DO BLOCO SAIU (03/12/2026) — «É o retrato da aula 4, livro de lançamento
+     * daquela aula. Pode tirar isso.» Ela explicava a quem lê que o bloco não se preenche; o bloco
+     * já o diz ao dizer o que aconteceu, e a frase só ocupava espaço no topo dele. */
     secao('3.1 O que a aula anterior mostrou', [
-      '> Este bloco não se preenche: é o retrato da Aula '
-        + String(numeroInteiro - 1).padStart(2, '0') + ', lido do lançamento daquela aula.',
-      '',
       ...linhasDaAulaAnterior({
         anterior: aulaAnteriorLancada,
         numeroAnterior: numeroInteiro - 1,
@@ -1440,11 +1440,10 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
               + (linha.conferir ? ' **conferir**' : '') + ' |');
           }
         }
-        corpo.push('');
-        corpo.push('Uma linha por exercício, e uma vez só: o mesmo exercício em Barra, Centro e '
-          + 'Expressão tem a **mesma** música — ela é do exercício, não do bloco. Os tempos e o '
-          + 'compasso vêm da sequência do plano e, quando ela não os declara, do verbete de cada '
-          + 'exercício — que é onde a música se declara; a contagem, sempre do verbete.');
+        /* A EXPLICAÇÃO DA TABELA SAIU (03/12/2026) — «uma linha por exercício e uma vez só. O
+         * mesmo exercício barra centro expressão tem a mesma música. Enfim, esse texto aqui também
+         * tem que tirar.» A tabela diz-se a si mesma pelas linhas; a frase que a explicava lia-se
+         * como uma instrução de leitura que ninguém pediu. */
         if ([...porCompasso.values()].some((m) => [...m.values()].some((l) => l.conferir))) {
           corpo.push('', 'Onde diz **conferir**, a grade de contagens do verbete não fecha nos '
             + 'tempos que a sequência declara para aquela música. O que se corrige é o verbete, e '
@@ -1509,7 +1508,9 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
      * (`niveisDaRubrica`, que traz o padrão do produto quando o plano não declara nenhum). Uma
      * régua, um leitor: a aula não abre uma segunda lista de níveis nem uma segunda regra para
      * quando eles faltam — a falta já está dita na secção «Régua da rubrica» do plano. */
-    const reguaDaTurma = niveisDaRubrica(resp(plano, 'rubrica'));
+    /* A RÉGUA DA TURMA DEIXOU DE SER CITADA AQUI (03/12/2026): a nota que a imprimia saiu a pedido
+     * dela. `niveisDaRubrica` continua a ser quem a lê, no plano de ensino e no formulário — o que
+     * deixou de existir foi uma frase no guia, não a régua. */
 
     /* O GUIA EXPLICA AO PROFESSOR QUE ELE VAI PREENCHER UM FORMULÁRIO, E O QUE É CADA BLOCO DELE
      * (22/11/2026).
@@ -1545,12 +1546,11 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
      * AS PEÇAS SÃO AS DA FOLHA: `.acoes-do-ato` é a fileira de acções, `.acao` é o botão,
      * `.bloco-lista`/`.bloco-cabeca`/`.bloco-titulo` é o bloco que abre e fecha (com o marcador
      * nativo escondido), e `.sub` é a nota miúda. Nenhuma classe nova. */
+    /* A INTRODUÇÃO DO GUIA SAIU (03/12/2026) — «Esse guia é o que se leva para a sala. O registro
+     * fácil no formulário. Pode tirar isso, esse texto todo daqui também. Aí vai ficar aqui só esse
+     * bloco quando eu expando que é o que cada bloco do formulário pede e o botão.» Fica o bloco
+     * que abre e fecha, e o botão. */
     const corpo = [
-      '> **Este guia é o que se leva para a sala; o registo faz-se no formulário.** Depois da aula,',
-      '> abra o formulário da aula e preencha-o bloco a bloco: é lá que cada linha desta secção vira',
-      '> uma pergunta, e é do que você marcar lá que saem os resultados desta aula. O guia não se',
-      '> preenche — ele diz o que olhar enquanto a aula acontece.',
-      '',
       '```{=html}',
       '<details class="bloco-lista" id="guia-do-formulario">',
       '<summary class="bloco-cabeca"><span class="bloco-titulo">O que cada bloco do formulário pede</span></summary>',
@@ -1579,11 +1579,6 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
       '<a class="acao" href="lancamento.html">Lançar os dados desta aula</a>',
       '</div>',
       '```',
-      '',
-      '> Os itens vêm do **Itens de cada dimensão** no Plano de Observação, e o que se observa vem',
-      '> do que a turma mostra nos aspectos que a linha de base escolheu. O ponto de partida de cada',
-      '> aluna fica no Plano de Observação — é ele que o formulário pede, aluna a aluna —, e o que',
-      '> se anota é o **nível da régua desta turma**: ' + reguaDaTurma.join(' · ') + '.',
       '',
     ];
     /* AS TRÊS FRENTES SÃO TRÊS TABELAS (04/11/2026).
@@ -1947,18 +1942,16 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
         ciclo ? 'ciclo=' + encodeURIComponent(ciclo) : ''].filter(Boolean).join('&');
       const endereco = (aluna, extra) => '/anamnese/?' + [daBarra, extra,
         'aluna=' + encodeURIComponent(aluna)].filter(Boolean).join('&');
-      const quantas = elenco.length;
       corpo6.push('');
       corpo6.push('**Anamnese de cada aluna**');
       corpo6.push('');
-      /* A FRASE FICA NOS DOIS LEITORES. Ela é a proveniência em papel: quem imprime o guia leva
-       * onde as anamneses estão, mesmo sem poder clicar. */
-      corpo6.push('A anamnese de ' + (quantas === 1 ? 'cada aluna do elenco' : 'cada uma das '
-        + quantas + ' alunas do elenco') + ' desta turma está na **Área do Professor** — '
-        + '**editar** abre o formulário (a senha é pedida lá, e é ela que autoriza a escrita) e '
-        + '**imprimir** abre a folha dela, para ler ou levar para a aula. Uma anamnese já vinculada '
-        + 'a este ciclo diz **novo registo**: o retrato anterior fica como está, e o novo nasce com '
-        + 'a data de hoje.');
+      /* A FRASE DO PARÁGRAFO SAIU (03/12/2026) — «A anamnese de cada aluna do elenco desta turma
+       * está na área do professor, editar [abre o formulário]. Pode tirar isso daqui. Aí deixa essa
+       * parte que a gente seleciona o aluno, né. Isso você deixa.»
+       *
+       * O QUE FICA: o título do bloco e o selector, que é o gesto. O que saiu foi a explicação de
+       * como se usa o formulário — quem abre a página vê os botões «editar», «novo registo» e
+       * «imprimir» ao lado do nome, e a frase só dizia o que eles fazem. */
       corpo6.push('');
       /* O SELECTOR E AS ACÇÕES — só no HTML. Cada linha do bloco é uma peça inteira, e o bloco
        * inteiro é descartado no LaTeX (ver o comentário acima). */

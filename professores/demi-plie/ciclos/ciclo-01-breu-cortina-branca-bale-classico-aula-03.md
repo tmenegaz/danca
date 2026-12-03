@@ -40,8 +40,6 @@ referencias: "RAD (2015) e material de teste do Projeto Ciclo."
 
 ## 3.1 O que a aula anterior mostrou
 
-> Este bloco não se preenche: é o retrato da Aula 02, lido do lançamento daquela aula.
-
 - **Presença** — 100% (1 de 1 aluna do elenco)
 - **A turma no dia** — ânimo 5/5 · interesse 5/5 · harmonia 1/5
 - **Data e duração** — OK: sexta-feira, 11/12/2026, 45 min.
@@ -58,14 +56,7 @@ referencias: "RAD (2015) e material de teste do Projeto Ciclo."
 |:--|:--|--:|:--|
 | 2/4 | Plié | 4 | 1–2 |
 
-Uma linha por exercício, e uma vez só: o mesmo exercício em Barra, Centro e Expressão tem a **mesma** música — ela é do exercício, não do bloco. Os tempos e o compasso vêm da sequência do plano e, quando ela não os declara, do verbete de cada exercício — que é onde a música se declara; a contagem, sempre do verbete.
-
 ## 5. Guia de observação do professor
-
-> **Este guia é o que se leva para a sala; o registo faz-se no formulário.** Depois da aula,
-> abra o formulário da aula e preencha-o bloco a bloco: é lá que cada linha desta secção vira
-> uma pergunta, e é do que você marcar lá que saem os resultados desta aula. O guia não se
-> preenche — ele diz o que olhar enquanto a aula acontece.
 
 ```{=html}
 <details class="bloco-lista" id="guia-do-formulario">
@@ -96,11 +87,6 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 </div>
 ```
 
-> Os itens vêm do **Itens de cada dimensão** no Plano de Observação, e o que se observa vem
-> do que a turma mostra nos aspectos que a linha de base escolheu. O ponto de partida de cada
-> aluna fica no Plano de Observação — é ele que o formulário pede, aluna a aluna —, e o que
-> se anota é o **nível da régua desta turma**: Bom · Precisa melhorar · Recomeçar.
-
 ### Corpo
 
 | Critério | O que se observa | Resultado na Aula 02 |
@@ -123,23 +109,12 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 | a musicalidade | 1 de 1 em «Domínio parcial» — ponto de atenção | não marcado na Aula 02 |
 | Musicalidade e pulsação rítmica | 1 de 1 em «Domina» | não marcado na Aula 02 |
 
-> **A régua desta tabela foi corrigida a 03/12/2026.** Ela: «Musicalidade é poiese. Coordenação
-> motora e dissociação não são poiese. Memória e retenção de sequência não são poiese. Discriminação
-> de lateralidade e orientação espacial básica não são poiese. Espiral e rotação de tronco também não
-> são poiese.» Saíram as cinco linhas que não o são, e ficam as duas. A correcção entra no próprio
-> documento desta aula — e não só na próxima — porque a régua é o **instrumento** de quem lança: com
-> sete linhas no papel e duas no formulário, a marca não se pode ler de volta. O resto do documento
-> — calendário, duração, lançamentos, proveniência — não se tocou: isso é facto, e facto não se
-> reescreve.
-
 ## 6. Proveniência consolidada
 
 - **[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-0944?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho?
 - **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-0944?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.
 
 **Anamnese de cada aluna**
-
-A anamnese de cada aluna do elenco desta turma está na **Área do Professor** — **editar** abre o formulário (a senha é pedida lá, e é ela que autoriza a escrita) e **imprimir** abre a folha dela, para ler ou levar para a aula. Uma anamnese já vinculada a este ciclo diz **novo registo**: o retrato anterior fica como está, e o novo nasce com a data de hoje.
 
 ```{=html}
 <select id="prov-seletor" aria-label="Aluna cuja anamnese se quer abrir">

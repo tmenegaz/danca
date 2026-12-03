@@ -146,6 +146,54 @@ async function principal() {
     !/Discriminação de lateralidade/.test(daAula01) && !/Espiral \/ rotação de tronco/.test(daAula01));
 
   /* ------------------------------------------------------------------------------------
+   * C2. A PÁGINA DA AULA — o mesmo desenho, sem a coluna dos sinais
+   * ---------------------------------------------------------------------------------- */
+  console.log('C2. A aula mostra a mesma tabela, e sem a coluna da notação');
+  const daAula = texto(path.join(PACOTE, 'aula-05.html'));
+  provar('a página da aula tem o `colspan` da musicalidade',
+    /<th colspan="2">\s*Musicalidade\s*<\/th>/.test(daAula), 'colspan="2" Musicalidade');
+  provar('…e os `rowspan` do lugar e do eixo',
+    /<td rowspan="\d+">\s*Centro\s*<\/td>/.test(daAula)
+    && /<td rowspan="2">\s*Expressão\s*<\/td>/.test(daAula));
+  provar('…e NÃO tem a coluna da notação (o sinal é do documento de apoio)',
+    !/<th rowspan="2">\s*Notação\s*<\/th>/.test(daAula));
+  /* A PRIMEIRA VERSÃO DESFEZ OS GRUPOS na aula, e ela viu: «o ajuste que você fez na tabela
+   * reverberou apenas quando eu tô na anotação […] Você não colocou o agrupador de musicalidade
+   * igual você fez na anotação.» A asserção do `colspan` é o que fecha essa porta. */
+  const semGrupo = daAula.replace(/<th colspan="2">\s*Musicalidade\s*<\/th>/g, '<th>Musicalidade</th>');
+  provar('CONTROLO: sem o `colspan`, a asserção acima reprovaria',
+    !/<th colspan="2">\s*Musicalidade\s*<\/th>/.test(semGrupo));
+
+  /* ------------------------------------------------------------------------------------
+   * C3. OS TEXTOS QUE SAÍRAM, E QUE NÃO VOLTAM
+   * ---------------------------------------------------------------------------------- */
+  console.log('C3. Os textos de bastidor saíram das duas páginas');
+  /* Palavras dela, 03/12/2026: «tem uns textos pra tirar […] Pode tirar isso. […] Tira esses textos.
+   * Não coloca mais esse tipo de coisa. E toma nota disso pra você não ficar inserindo texto onde
+   * não é pra botar.» Cada um destes explicava ao leitor como usar o documento — e o documento é o
+   * que se lê, não o que se explica. */
+  const doBastidor = [
+    'Este bloco não se preenche',
+    'Uma linha por exercício, e uma vez só',
+    'Este guia é o que se leva para a sala',
+    'Os itens vêm do',
+    'A anamnese de cada aluna do elenco desta turma está',
+    'A régua desta tabela foi corrigida',
+  ];
+  for (const chave of ['aula-01', 'aula-05', 'notacao']) {
+    const pagina = texto(path.join(PACOTE, chave + '.html'));
+    const ficaram = doBastidor.filter((t) => pagina.indexOf(t) !== -1);
+    provar('a página ' + chave + ' não tem nenhum deles', ficaram.length === 0, ficaram);
+  }
+  provar('…e o bloco do guia continua lá, com o botão',
+    /O que cada bloco do formulário pede/.test(daAula)
+    && /href="lancamento\.html"[^>]*>Lançar os dados desta aula</.test(daAula));
+  provar('…e a «Sem restrições físicas declaradas» fica (ela pediu: «pode deixar»)',
+    /Sem restrições físicas declaradas/.test(daAula));
+  provar('…e o selector da anamnese fica, com as alunas',
+    /id="prov-seletor"/.test(daAula) && /<option value="Vavá"/.test(daAula));
+
+  /* ------------------------------------------------------------------------------------
    * D. A TABELA DOS OBJETIVOS
    * ---------------------------------------------------------------------------------- */
   console.log('D. «Objetivos por bloco e por aula» nomeia os exercícios nos eixos');
@@ -191,8 +239,12 @@ async function principal() {
   provar('…e nenhuma das cinco que a régua manda sair',
     !/Memória e retenção|Discriminação de lateralidade|Orientação espacial|Espiral|Coordenação motora/
       .test(linhasDaPoiese.join('\n')), linhasDaPoiese);
-  provar('a correcção está datada no próprio documento, e diz porquê',
-    /A régua desta tabela foi corrigida a 03\/12\/2026/.test(aula01));
+  /* A NOTA DATADA SAIU A PEDIDO DELA (03/12/2026, mais tarde no mesmo dia): «a régua desta tabela
+   * foi corrigida a 3 do 12 de 2026 […] tira isso daqui. Isso não faz sentido estar aqui.» O que a
+   * prova passa a medir é que ela NÃO volta — a tabela certa diz-se pelas linhas, e a explicação de
+   * como chegou a estar errada não pertence ao documento que vai para a sala. */
+  provar('…e nenhuma nota de rodapé voltou a explicar a régua',
+    !/A régua desta tabela foi corrigida/.test(aula01));
 
   /* ------------------------------------------------------------------------------------
    * F. O GLOSSÁRIO CONTINUA A CONTAR
