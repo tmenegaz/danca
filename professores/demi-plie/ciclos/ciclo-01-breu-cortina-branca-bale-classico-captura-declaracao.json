@@ -130,6 +130,10 @@
         "Musicalidade e pulsação rítmica": {
           "chave": "musicalidade_e_pulsacao_ritmica",
           "tipo": "rubrica"
+        },
+        "Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta": {
+          "chave": "equilibrio_em_uma_perna_com_o_pe_no_chao_e_equilibrio_em_duas_pernas_na_meia_ponta",
+          "tipo": "rubrica"
         }
       }
     },

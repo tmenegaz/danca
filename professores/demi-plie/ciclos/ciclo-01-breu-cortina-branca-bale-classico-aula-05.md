@@ -145,7 +145,7 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 
 ## 6. Proveniência consolidada
 
-- **[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-1638?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho?
+- **[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-1641?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho?
 - **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-1637?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.
 
 **Anamnese de cada aluna**
