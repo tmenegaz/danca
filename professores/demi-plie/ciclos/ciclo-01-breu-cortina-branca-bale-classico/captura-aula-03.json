@@ -46,6 +46,53 @@
       ]
     },
     {
+      "titulo": "Bloco 4 — Musicalidade",
+      "tipo": "tabela",
+      "chave": "musicalidade",
+      "rotulo": "Musicalidade",
+      "grao": "aluna",
+      "colunas": [
+        {
+          "rotulo": "a musicalidade",
+          "chave": "a_musicalidade",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Memória e retenção de sequências",
+          "chave": "memoria_e_retencao_de_sequencias",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Discriminação de lateralidade",
+          "chave": "discriminacao_de_lateralidade",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Orientação espacial básica",
+          "chave": "orientacao_espacial_basica",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Espiral / rotação de tronco",
+          "chave": "espiral_rotacao_de_tronco",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Musicalidade e pulsação rítmica",
+          "chave": "musicalidade_e_pulsacao_ritmica",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Coordenação motora e dissociação",
+          "chave": "coordenacao_motora_e_dissociacao",
+          "tipo": "rubrica"
+        }
+      ],
+      "linhas": [
+        "Vavá"
+      ]
+    },
+    {
       "titulo": "Linha de base revisitada",
       "tipo": "tabela",
       "chave": "linha_de_base",

@@ -291,6 +291,71 @@ const { blocoDaDimensao, eixoDoBloco, rotuloDoEixo } = eixosDaDanca;
  * O que volta é a lista dos eixos com `{id, rotulo, dimensoes, itens, resumo}` — `resumo` é a
  * frase CURTA que a listagem mostra; o detalhe fica na tabela item a item, logo abaixo.
  */
+/**
+ * OS ASPECTOS DA POIESE QUE A TURMA JÁ MEDIU — a lista, num sítio só (03/12/2026).
+ *
+ * Eles vivem na LEITURA INTEIRA da linha de base (e não no recorte, que é do corpo): são os campos
+ * da anamnese cujo eixo é «Musicalidade». A linha é `[aspecto, o que se observa]`, e o texto traz o
+ * nível, a nota do professor e o ponto de atenção.
+ *
+ * PORQUE VIROU FUNÇÃO. Até aqui ela só servia o **documento** — a tabela do eixo Poiesis. Desde
+ * 03/12/2026 serve também o **formulário**, que passou a pedir estes mesmos aspectos como colunas
+ * (é o que a pesquisadora pediu: «esses campos aqui não estão lá no formulário»). Duas cópias da
+ * mesma leitura divergiriam, e o sintoma seria o pior: o documento a pedir um critério e o
+ * formulário a gravar outro.
+ */
+function linhasDaPoiese(linhaDeBase) {
+  const musicais = Array.isArray(linhaDeBase && linhaDeBase.mostraCompleta)
+    ? linhaDeBase.mostraCompleta.filter((m) => m && m.eixo === 'Musicalidade')
+    : [];
+  return musicais.map((m) => {
+    const notas = (Array.isArray(m.notas) ? m.notas : [])
+      .map((n) => String((n && n.texto) || '').trim()).filter(Boolean);
+    const partes = [];
+    if (m.texto) partes.push(String(m.texto));
+    if (notas.length) partes.push('nota do professor: ' + notas.map((t) => '«' + t + '»').join(' · '));
+    return [String(m.nome || '').trim(), partes.join(' — ')
+      + (m.atencao ? ' — ponto de atenção' : '')];
+  }).filter((l) => l[0] && l[1]);
+}
+
+/**
+ * OS BLOCOS DE POIESE QUE ESTA AULA TRABALHA — «Musicalidade» e «Expressão», e só quando o
+ * OBJETIVO desta aula os marca no plano (03/12/2026).
+ *
+ * A REGRA É DELA: «a poiese está relacionada à musicalidade e à expressão. Quando o professor
+ * habilita isso, tem poiese.» E o lugar onde se habilita é o bloco 3 do plano de ensino («Blocos
+ * de cada objetivo»), `estrutura-de-cada-aula` — não a sequência da aula, que é onde se decidem os
+ * EXERCÍCIOS da técnica.
+ *
+ * É essa distinção que faz a aula 3 ter musicalidade e as aulas 1 e 2 não: a estrutura marca o
+ * objetivo 3 em `Solo · Centro · Musicalidade`, e o objetivo 3 é o da aula 3. Lido da sequência,
+ * nenhuma aula teria poiese — e era esse o defeito.
+ */
+function blocosDePoieseDaAula(plano, nn) {
+  const numeros = marcosDaAula(plano, nn);
+  if (!numeros.length) return [];
+  const estrutura = resp(plano, 'estrutura-de-cada-aula');
+  const vistos = [];
+  for (const linha of (Array.isArray(estrutura) ? estrutura : [])) {
+    if (!linha || !Array.isArray(linha.marcados)) continue;
+    if (numeros.indexOf(Number(linha.marco)) === -1) continue;
+    for (const b of linha.marcados) {
+      const bruto = String(b || '').trim();
+      const espaco = blocoDaDimensao(bruto) || bruto;
+      if (!espaco || eixoDoBloco(espaco) !== 'poiesis') continue;
+      if (vistos.indexOf(espaco) === -1) vistos.push(espaco);
+    }
+  }
+  // A ORDEM É A CANÓNICA (Musicalidade antes de Expressão), e não a da marcação: o bloco da folha
+  // tem de ter o mesmo número nas duas aulas que o trabalham.
+  return vistos.sort((a, b) => {
+    const ia = BLOCOS_DA_AULA.indexOf(a);
+    const ib = BLOCOS_DA_AULA.indexOf(b);
+    return (ia === -1 ? BLOCOS_DA_AULA.length : ia) - (ib === -1 ? BLOCOS_DA_AULA.length : ib);
+  });
+}
+
 function eixosDaObservacao(dims, plano, po, linhaDeBase) {
   const dimensoes = Array.isArray(dims) ? dims : [];
   /* AS CHAVES SÃO OS IDs DOS EIXOS (`tecnica`, `poiesis`, `corpo`) — desde 04/11/2026, quando o
@@ -487,18 +552,7 @@ function eixosDaObservacao(dims, plano, po, linhaDeBase) {
    * passo 3. Um aspecto de musicalidade que esteja no recorte do corpo aparece nos DOIS eixos, e
    * isso é de propósito — o mesmo corpo, duas perguntas: «como está o corpo?» e «o que ele mostra
    * de musicalidade?». */
-  const musicais = Array.isArray(linhaDeBase && linhaDeBase.mostraCompleta)
-    ? linhaDeBase.mostraCompleta.filter((m) => m && m.eixo === 'Musicalidade')
-    : [];
-  const linhasDaPoiesis = musicais.map((m) => {
-    const notas = (Array.isArray(m.notas) ? m.notas : [])
-      .map((n) => String((n && n.texto) || '').trim()).filter(Boolean);
-    const partes = [];
-    if (m.texto) partes.push(String(m.texto));
-    if (notas.length) partes.push('nota do professor: ' + notas.map((t) => '«' + t + '»').join(' · '));
-    return [String(m.nome || '').trim(), partes.join(' — ')
-      + (m.atencao ? ' — ponto de atenção' : '')];
-  }).filter((l) => l[0] && l[1]);
+  const linhasDaPoiesis = linhasDaPoiese(linhaDeBase);
 
   const eixos = [
     eixo('corpo', 'Corpo', porEixo.corpo, resumoDoCorpo, linhasDoCorpo),
@@ -1426,7 +1480,7 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
   {
     /* O GUIA LEVA O NÚMERO DA AULA (03/12/2026) — pela mesma razão da folha: as colunas do §5
      * passam a ser os exercícios DESTA aula, e não os objetivos de todas as aulas do ciclo. */
-    const dims = dimensoesEItens(po, plano, nn);
+    const dims = dimensoesEItens(po, plano, nn, linhaDeBase);
     /* A LINHA DE BASE VAI AO EIXO DO CORPO (06/11/2026). O guia é o documento que o professor
      * leva para a sala, e o corpo é um dos três eixos: deixá-lo a depender de um campo que se
      * preenche à mão no plano era deixar o eixo a dizer «[Preencher]» sobre dados que o passo 3 e
@@ -1564,6 +1618,20 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
       : '| Critério | O que se observa |';
     const separadorDaTabela = temAnterior ? '|:--|:--|:--|' : '|:--|:--|';
     for (const e of eixos) {
+      /* A POIESE SÓ ENTRA NA AULA QUE A TRABALHA (03/12/2026).
+       *
+       * A regra é dela: «a poiese está relacionada à musicalidade e à expressão. Quando o professor
+       * habilita isso, tem poiese.» E `dimensoesEItens` já só põe o bloco nas aulas cujo objetivo
+       * o marca no plano — de modo que `e.dimensoes` vazio é exactamente «esta aula não trabalha
+       * poiese».
+       *
+       * SEM ESTA GUARDA O DOCUMENTO MENTIA. Ele imprimia a tabela da poiese em todas as aulas, com
+       * os aspectos da anamnese e a coluna «Resultado na Aula anterior» — e o formulário dessas
+       * aulas nunca teve onde marcar, porque a folha não declarava o bloco. Palavras dela: «Nada
+       * foi medido na aula 2, assim como também nada foi medido na aula 3, porque esses campos aqui
+       * não estão lá no formulário». Uma tabela que não tem formulário promete o que o sistema não
+       * faz; a lacuna honesta é não a imprimir. */
+      if (e.id === 'poiesis' && !e.dimensoes.length) continue;
       corpo.push('### ' + e.rotulo, '');
       /* `candidatosDe` diz ONDE procurar a marca daquela linha no lançamento: o par (bloco,
        * critério) do formulário. A ordem é a da declaração — ver `declaracaoDeCaptura`. */
@@ -1584,7 +1652,15 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
         corpo.push('');
       };
       if (e.linhas.length) {
-        tabelaDe(e.linhas);
+        /* ONDE A MARCA DESTA LINHA FOI GRAVADA (03/12/2026). A partir de hoje o formulário tem um
+         * bloco de poiese com a chave estável `poiesis`, e é lá que as marcas destes aspectos
+         * vivem. O `linha_de_base` continua a ser tentado — é onde as capturas anteriores as
+         * guardavam, e um registo antigo não se reescreve. */
+        tabelaDe(e.linhas, e.id === 'poiesis'
+          ? (criterio) => blocosDePoieseDaAula(plano, nn)
+            .map((b) => ({ bloco: slugDe(b), chave: criterio }))
+            .concat([{ bloco: 'linha_de_base', chave: criterio }])
+          : null);
         /* A NOTA É CITAÇÃO, e não parágrafo — por uma razão de CONTRATO, medida: o extrator lê
          * UMA tabela por bloco, e o texto que vem DEPOIS dela, num subcampo de lista, substitui o
          * array pelo parágrafo (o `guiaDeObservacao.Corpo` do `plano-aula-01.json` virava a frase
@@ -2712,7 +2788,43 @@ function sequenciaDaAula(plano, nn) {
  * `{ sujeito: <dimensão>, itens: "item\nitem" }` (repetirPor). O par é normalizado para
  * `[ { dimensao, itens: [...] } ]`, tolerando as duas formas.
  */
-function dimensoesEItens(po, plano, nn) {
+/**
+ * ACOLHE O BLOCO DE POIESE NA AULA QUE O TRABALHA (03/12/2026).
+ *
+ * `comPoieseDaAula` é o último passo da derivação de uma aula: o que já saiu da sequência (os
+ * exercícios da técnica) ganha, quando o objetivo desta aula habilita musicalidade ou expressão no
+ * plano, **um bloco de poiese** cujas colunas são os aspectos que a turma já mediu na anamnese.
+ *
+ * A CHAVE É A DO ESPAÇO (`musicalidade`, `expressao`), como a de todos os blocos. Foi tentado o
+ * contrário — uma chave fixa (`poiesis`) para a marca sobreviver a o professor trocar musicalidade
+ * por expressão —, e é pior: a declaração do schema casa blocos pela chave, e uma chave que não é
+ * o espaço faria o bloco nascer de novo em cada merge, herdando o título antigo com as colunas
+ * novas. Trocar o bloco é trocar o espaço onde se olha, e o registo antigo fica onde está.
+ *
+ * A ORDEM vem do espaço no ciclo (as mesmas 5 do plano), e o objetivo vai junto para a folha o
+ * dizer UMA vez, acima da tabela — a lente desta aula naquele bloco.
+ */
+function comPoieseDaAula(saida, plano, nn, linhaDeBase, espacoDe, ordem) {
+  const blocos = linhaDeBase ? blocosDePoieseDaAula(plano, nn) : [];
+  if (!blocos.length) return saida;
+  const itens = linhasDaPoiese(linhaDeBase).map((l) => l[0]).filter(Boolean);
+  /* SEM ASPECTOS MEDIDOS NÃO HÁ O QUE MARCAR: a lacuna diz-se no documento, e o formulário não
+   * abre uma tabela vazia. É a mesma regra de `eixosDaObservacao` — não se inventa critério. */
+  if (!itens.length) return saida;
+  const objetivo = objetivoDaAula(plano, nn) || '';
+  const achado = blocos.find((b) => !saida.some((d) => espacoDe(d.dimensao) === espacoDe(b)));
+  if (!achado) return saida;
+  const chave = espacoDe(achado);
+  if (!ordem.has(chave)) ordem.set(chave, ordem.size + 1);
+  return saida.concat([{
+    dimensao: achado,
+    itens: itens.slice(),
+    objetivo: objetivo,
+    ordem: ordem.get(chave),
+  }]);
+}
+
+function dimensoesEItens(po, plano, nn, linhaDeBase) {
   const dimensoes = emLista(resp(po, 'dimensoes-de-observacao')).filter((v) => !GABARITO_VAZADO.test(v));
   const cru = resp(po, 'itens-por-dimensao');
   const porDimensao = new Map();
@@ -2793,7 +2905,7 @@ function dimensoesEItens(po, plano, nn) {
       if (!ordem.has(chave)) ordem.set(chave, ordem.size + 1);
     }
     const proprios = dimensoesEItens(po, null);
-    return daSequencia.map((b) => {
+    const saida = daSequencia.map((b) => {
       const chave = espacoDe(b.dimensao);
       if (!ordem.has(chave)) ordem.set(chave, ordem.size + 1);
       const meus = proprios.find((d) => espacoDe(d.dimensao) === chave);
@@ -2803,6 +2915,7 @@ function dimensoesEItens(po, plano, nn) {
       }
       return { dimensao: b.dimensao, itens, objetivo: b.objetivo, ordem: ordem.get(chave) };
     });
+    return comPoieseDaAula(saida, plano, nn, linhaDeBase, espacoDe, ordem);
   }
 
   /* UM BLOCO POR ESPAÇO — A FOLHA DEIXA DE PERGUNTAR DUAS VEZES (20/11/2026).
@@ -2901,7 +3014,7 @@ function aulasComSequencia(plano) {
   return numeros.sort((a, b) => a - b);
 }
 
-function declaracaoDeCaptura({ po, plano, escola }) {
+function declaracaoDeCaptura({ po, plano, escola, linhaDeBase }) {
   /* AS COLUNAS DE TODAS AS AULAS, NUMA DECLARAÇÃO SÓ (03/12/2026). Desde que a folha passou a ser
    * a dos EXERCÍCIOS daquela aula, as colunas mudam de aula para aula — e a declaração é uma por
    * variante. A união resolve-o sem inventar nada: cada aula contribui com o que a sua folha
@@ -2910,8 +3023,8 @@ function declaracaoDeCaptura({ po, plano, escola }) {
    * A FORMA SEM SEQUÊNCIA ENTRA SEMPRE, e não é zelo: é ela que mantém declarados os blocos e os
    * objetivos das folhas que já estão publicadas (e das aulas que não declaram sequência). Sem
    * ela, a declaração encolhia e a folha antiga de um pacote já gerado deixaria de fechar. */
-  const listas = aulasComSequencia(plano).map((n) => dimensoesEItens(po, plano, n));
-  listas.push(dimensoesEItens(po, plano));
+  const listas = aulasComSequencia(plano).map((n) => dimensoesEItens(po, plano, n, linhaDeBase));
+  listas.push(dimensoesEItens(po, plano, null, linhaDeBase));
   const blocos = {};
   listas.forEach((dims) => {
     dims.forEach((d, i) => {
@@ -3054,7 +3167,7 @@ function derivarCaptura({ nn = '01', po, plano, contexto, linhaDeBase, anamneses
   /* O NÚMERO DA AULA VAI À DERIVAÇÃO (03/12/2026): é ele que faz a folha pedir os EXERCÍCIOS
    * desta aula em vez dos objetivos de todas elas. Sem sequência declarada, `dimensoesEItens`
    * devolve o que sempre devolveu, e nenhuma folha já publicada muda. */
-  const dims = dimensoesEItens(po, plano, numero);
+  const dims = dimensoesEItens(po, plano, numero, linhaDeBase);
   const ciclo = String((contexto && contexto.ciclo) || 'NN');
   const escola = nomeDaEscola(contexto);
 
@@ -3351,6 +3464,8 @@ module.exports = {
   notacaoEscolhida,
   dimensoesEItens,
   sequenciaDaAula,
+  blocosDePoieseDaAula,
+  linhasDaPoiese,
   aulasComSequencia,
   eixosDaObservacao,
   blocoDaDimensao,

@@ -1075,7 +1075,10 @@ function criarEscritorDeCiclo({ token, dono, repo, ref, senhaCripto, fetchImpl }
          * acrescenta o que é novo. Quando nada muda, não há commit: o «Guardar» do PO é um
          * clique que se repete.
          */
-        const derivada = declaracaoDeCaptura({ po, plano,
+        /* A LINHA DE BASE VAI JUNTO (03/12/2026): é dela que saem as colunas do bloco da poiese,
+         * e sem ela a declaração não teria o que declarar — a folha sairia com as colunas e o
+         * validador recusaria «coluna da folha não declarada no schema». */
+        const derivada = declaracaoDeCaptura({ po, plano, linhaDeBase,
           escola: ctx.escolaNome || escolaNome });
         /*
          * O ARQUIVO DA VARIANTE É A FONTE (07/11/2026), E O SCHEMA É LIMPO NO MESMO COMMIT.

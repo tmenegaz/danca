@@ -114,12 +114,7 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 
 | Bloco | O que se observa | Resultado na Aula 02 |
 |:--|:--|:--|
-| Solo | reconhecer o apoio e alinhar o eixo vertical | 1 de 1 em «Recomeçar» |
-| Solo | sustentar a transferência com musicalidade e controle do movimento | 1 de 1 em «Recomeçar» |
-| Barra | reconhecer o apoio e alinhar o eixo vertical | 1 de 1 em «Recomeçar» |
-| Barra | transferir o peso entre os pés sem perder o alinhamento | 1 de 1 em «Recomeçar» |
-| Centro | transferir o peso entre os pés sem perder o alinhamento | 1 de 1 em «Recomeçar» |
-| Centro | sustentar a transferência com musicalidade e controle do movimento | 1 de 1 em «Recomeçar» |
+| Barra | Plié | não marcado na Aula 02 |
 
 ### Poiesis
 
@@ -147,7 +142,7 @@ A anamnese de cada aluna do elenco desta turma está na **Área do Professor** �
 <option value="">— escolha a aluna —</option>
 <option value="Vavá">Vavá · por demi-plie em 02/12/2026</option>
 </select>
-<div class="acoes-da-aluna" data-prov-par="Vavá"><a class="acao secundario pequena" href="/anamnese/?professor=demi-plie&amp;ciclo=01&amp;novo=anamnese-20261202-0822&amp;aluna=Vav%C3%A1">novo registo</a> <a class="acao secundario pequena" href="/anamnese/api/ficha-preenchida.anamnese-20261202-0822?formato=html">imprimir</a><span class="origem-da-aluna">anamnese por demi-plie em 02/12/2026 · origem metodológica declarada: <strong>Francesa/Cecchetti</strong></span></div>
+<div class="acoes-da-aluna" data-prov-par="Vavá"><a class="acao secundario pequena" href="/anamnese/?professor=demi-plie&amp;ciclo=01&amp;novo=anamnese-20261202-0822&amp;aluna=Vav%C3%A1">novo registo</a> <a class="acao secundario pequena" href="/anamnese/api/ficha-preenchida.anamnese-20261202-0822?formato=html">imprimir</a><span class="origem-da-aluna">anamnese por demi-plie em 02/12/2026 · origem metodológica não declarada</span></div>
 <script>(function(){
 var s=document.getElementById("prov-seletor");if(!s)return;
 var p=document.querySelectorAll("[data-prov-par]");

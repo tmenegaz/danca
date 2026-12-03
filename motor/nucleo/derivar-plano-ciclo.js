@@ -624,6 +624,46 @@ function dialogoDaAula(envelope, contexto) {
     const lista = catalogoDeMusicas.get(nome);
     if (lista && lista.length) musicas[nome] = lista.slice();
   }
+  /* O QUE O PLANO JÁ DECIDIU PARA CADA OBJETIVO — a tabela de parâmetros (`aula-N-parametro`),
+   * mapa `marco → exercícios` (03/12/2026).
+   *
+   * Palavras dela: «Isso já está definido previamente […] mas deve vir já pré-selecionado de acordo
+   * com essa tabela aqui, quando o professor carrega o modal, entendeu? Já que ele já definiu aqui
+   * no plano de aula dele.»
+   *
+   * A TABELA DO PLANO MANDA, e as chaves por aula só preenchem o que ela não declara.
+   *
+   * `aula-1-parametro` é a tabela do bloco 9 do plano — a declaração do ciclo, com uma linha por
+   * objetivo. As `aula-N-parametro` são o que o próprio diálogo gravou ao criar cada aula; lê-las
+   * primeiro faria o modal repetir a última escolha em vez de mostrar o que o plano decidiu (e foi
+   * assim que a aula 3 ficou com um «Plié» que a tabela do objetivo 3 não marca).
+   *
+   * A ORDEM ALFABÉTICA resolve-o sem uma lista de excepções: `aula-1-…` vem antes de `aula-2-…`, e
+   * o primeiro que declara um marco fica. As outras aulas servem de reserva para um marco que a
+   * tabela do plano não tenha — um objetivo criado depois dela.
+   *
+   * E cada exercício marcado entra na LISTA mesmo que ainda não esteja no repertório: a tabela e o
+   * repertório são duas declarações, e a segunda nasce da primeira — um exercício que o plano manda
+   * observar não pode desaparecer da caixa por o repertório ainda não o ter. */
+  const parametros = {};
+  for (const id of Object.keys((envelope && envelope.respostas) || {}).sort()) {
+    if (!/^aula-0*\d+-parametro$/.test(id)) continue;
+    const valor = respostaDo(envelope, id);
+    for (const linha of (Array.isArray(valor) ? valor : [])) {
+      const n = Number(linha && linha.marco);
+      if (!Number.isFinite(n) || n < 1) continue;
+      const marcados = (Array.isArray(linha.marcados) ? linha.marcados : [])
+        .map((x) => String(x == null ? '' : x).trim()).filter(Boolean);
+      if (!marcados.length) continue;
+      if (!parametros[n]) parametros[n] = marcados;
+    }
+  }
+  const doPlano = [];
+  for (const lista of Object.values(parametros)) {
+    for (const nome of lista) if (doPlano.indexOf(nome) === -1) doPlano.push(nome);
+  }
+  const exerciciosOferecidos = repertorio.concat(doPlano.filter((x) => repertorio.indexOf(x) === -1));
+
   const dados = {
     id,
     ciclo: String(contexto.ciclo || ''),
@@ -631,9 +671,10 @@ function dialogoDaAula(envelope, contexto) {
     escola: String(contexto.escola || ''),
     turma: String(contexto.turma || turmaDoDocumento(envelope) || ''),
     marcos,
-    repertorio,
+    repertorio: exerciciosOferecidos,
+    parametros,
     blocos: blocosDaAula,
-    temRepertorio: repertorio.length > 0,
+    temRepertorio: exerciciosOferecidos.length > 0,
     musicas,
   };
 
@@ -769,7 +810,11 @@ function DIALOGO_DA_AULA_JS() {
     '    if (op && op.liberar) op.liberar();',
     '  }',
     '  function dizer(t) { if (aviso) aviso.textContent = t || ""; }',
-    '  function listar(conjunto, valores, legenda) {',
+    /* O QUARTO ARGUMENTO É O QUE JÁ ESTÁ DECIDIDO (03/12/2026) — ver `dados.parametros`. Um
+     * conjunto que nasce todo desmarcado obriga a professora a repetir, aula a aula, o que ela já
+     * declarou no plano de ensino; e é essa repetição que produziu a sequência da aula 3 com um
+     * exercício que a tabela de parâmetros não marca naquele objetivo. */
+    '  function listar(conjunto, valores, legenda, marcados) {',
     '    while (conjunto.firstChild) conjunto.removeChild(conjunto.firstChild);',
     '    var lg = document.createElement("legend");',
     '    lg.textContent = legenda;',
@@ -784,6 +829,7 @@ function DIALOGO_DA_AULA_JS() {
     '      lab.setAttribute("for", id);',
     '      var cx = document.createElement("input");',
     '      cx.type = "checkbox"; cx.id = id; cx.value = valores[i];',
+    '      if (marcados && marcados.indexOf(valores[i]) !== -1) cx.checked = true;',
     '      var vista = document.createElement("span");',
     '      vista.textContent = valores[i];',
     '      lab.appendChild(cx);',
@@ -1065,7 +1111,16 @@ function DIALOGO_DA_AULA_JS() {
      * vazio no código-fonte faz duvidar de que ele foi preenchido. */
     '    campoMarco.textContent = marco;',
     '    campoMarco.value = marco;',
-    '    listar(exercicios, dados.repertorio, "Exercícios que trabalham este objetivo");',
+    /* A PRÉ-SELEÇÃO VEM DA TABELA DE PARÂMETROS daquele objetivo. Sem ela a caixa nascia toda
+     * vazia, e a professora reescolhia — foi assim que a aula 3 ficou com um `Plié` que a tabela
+     * do objetivo 3 não marca. */
+    /* `dados.parametros` É OPCIONAL NA LEITURA, e não por zelo: a página de um ciclo cujo plano
+     * ainda não tem a tabela de parâmetros — e a bancada, que monta o script com os seus próprios
+     * `dados` — chegariam aqui sem a chave, e um acesso directo derrubava o clique inteiro: o
+     * diálogo não abria e nada dizia porquê. É a mesma família do `senhaOk` que testava a forma do
+     * objecto em vez do que ele sabia fazer. */
+    '    listar(exercicios, dados.repertorio, "Exercícios que trabalham este objetivo",',
+    '      (dados.parametros || {})[Number(nn)] || []);',
     '    listar(blocos, dados.blocos, "Blocos onde ele é trabalhado");',
     /* A CAIXA DA MÚSICA NASCE FECHADA, porque nasce sem exercício escolhido: ela abre-se no
      * primeiro que se marcar, e é o `change` do conjunto que a repinta. */

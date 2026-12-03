@@ -31,6 +31,20 @@ subtitle: "Folha de marcação para uso durante a aula"
 |:--|:--:|
 | Vavá |   |
 
+## Bloco 4 — Musicalidade
+
+> **Objetivo desta aula neste bloco:** sustentar a transferência com musicalidade e controle do movimento
+
+| Critério | Vavá |
+|:--|:--:|
+| a musicalidade |   |
+| Memória e retenção de sequências |   |
+| Discriminação de lateralidade |   |
+| Orientação espacial básica |   |
+| Espiral / rotação de tronco |   |
+| Musicalidade e pulsação rítmica |   |
+| Coordenação motora e dissociação |   |
+
 ## Linha de base revisitada
 
 > O ponto de partida de cada aluna está na **linha de base do Corpo** (a leitura do

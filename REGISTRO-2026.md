@@ -66573,3 +66573,105 @@ de medição») · `motor/nucleo/derivar-po.js` (`objetivosPorBlocoDoPlano`) ·
   sem perder o alinhamento»). É legível e é verdade — não se inventa o rótulo que não está guardado.
 - **As provas da página correm as funções copiadas do HTML**, e não a página num navegador: o gesto
   dela, na aula 2, é o que fecha o desenho.
+
+## 03/12/2026 — A poiese passa a ter onde se marcar, e o modal nasce com o que o plano decidiu
+
+**O relato.** «Nada foi medido na aula 2, assim como também nada foi medido na aula 3, porque esses
+campos aqui não estão lá no formulário que eu tenho que lançar os dados da aula dada. Então, a poiese
+está faltando.» E, sobre o modal: «Isso já está definido previamente […] mas deve vir já
+pré-selecionado de acordo com essa tabela aqui, quando o professor carrega o modal, entendeu? Já que
+ele já definiu aqui no plano de aula dele.»
+
+**De onde vinham, medido.** Os sete itens da poiese — «a musicalidade», «Memória e retenção de
+sequências», «Discriminação de lateralidade», «Orientação espacial básica», «Espiral / rotação de
+tronco», «Musicalidade e pulsação rítmica», «Coordenação motora e dissociação» — vêm da **anamnese**:
+os campos com `dimensao: musicalidade` (três no bloco 6, três no bloco 9 — que a declara **por
+campo**, e não pelo bloco — e um na observação inicial). A linha de base da turma mediu os sete, e o
+documento já os imprimia desde 21/11, quando ela pediu «são todos os campos da anamnese que o
+professor usou».
+
+**Porque nunca chegavam ao formulário.** O formulário não lê a anamnese: lê o `captura-aula-NN.json`,
+que sai de **PO × sequência da aula**. O PO **tem** a dimensão «Musicalidade», mas «Itens de cada
+dimensão» está **vazio** neste ciclo; e **nenhuma** das três sequências declara Musicalidade. Resultado
+medido: a declaração dava **zero** blocos de poiese, e o acordeão do formulário abria vazio.
+
+**O que existia antes, e o que o funil levou.** Até 03/12 havia um `Bloco 4 — Musicalidade` com **uma**
+coluna — o **objetivo** macro, exactamente o que o funil do dia anterior veio corrigir. O funil
+removeu-o, e nada ocupou o lugar: a poiese desapareceu em vez de ser corrigida. O funil não estava
+errado; estava incompleto.
+
+**A regra, decidida por ela.** «A poiese está relacionada à musicalidade e à expressão. Quando o
+professor habilita isso, tem poiese.» Habilita-se no **plano de ensino**, nos blocos de cada
+objetivo (`estrutura-de-cada-aula`) — e não na sequência da aula, que é onde se decidem os
+exercícios da técnica. E ela escolheu a resposta à pergunta do âmbito: **só as aulas que marcarem
+Musicalidade ou Expressão no plano**.
+
+**O que isso dá, medido nas três aulas do `breu`:** aula 1 (objetivo 1 → Solo · Barra) e aula 2
+(objetivo 2 → Barra · Centro) sem poiese; **aula 3** (objetivo 3 → Solo · Centro · Musicalidade) com
+o bloco `musicalidade` e as sete colunas. É o que ela esperava: «quando eu chegar lá nos dados, no
+formulário de lançar dados para a aula do objetivo 3, que é a aula 3, então eu vou verificar se tem
+musicalidade ali sendo medida, porque deve ter, ou deveria ter pelo menos».
+
+**O que entrou.**
+
+- `linhasDaPoiese(linhaDeBase)` — a leitura da anamnese que estava dentro de `eixosDaObservacao`,
+  extraída para função. Passa a servir o **documento** e o **formulário**: duas cópias divergiriam, e
+  o sintoma seria o documento a pedir um critério e o formulário a gravar outro.
+- `blocosDePoieseDaAula(plano, nn)` — que blocos de poiese o objetivo desta aula marca no plano,
+  na ordem canónica.
+- `comPoieseDaAula(...)` — o último passo da derivação de uma aula: acrescenta o bloco com os sete
+  aspectos, o objetivo como lente e o número do espaço no ciclo (`Bloco 4 — Musicalidade`). **Sem
+  linha de base não se inventa critério** — não há bloco.
+- `declaracaoDeCaptura` recebe `linhaDeBase` (a folha e a declaração têm de receber a mesma, senão o
+  validador recusa «coluna da folha não declarada no schema»).
+- `derivarAula`: o eixo Poiesis deixa de ser impresso nas aulas que o não trabalham — antes ia em
+  todas, com uma coluna «Resultado na Aula anterior» que formulário nenhum podia preencher. E o
+  «Resultado» passa a ler o bloco da poiese (`musicalidade`), e não `linha_de_base`.
+- `derivar-plano-ciclo.js` (o modal): os exercícios nascem **pré-selecionados** da tabela de
+  parâmetros. A tabela do plano (`aula-1-parametro`) manda; as `aula-N-parametro` — o que o próprio
+  diálogo gravou ao criar cada aula — só preenchem o que ela não declara. E a lista oferecida junta
+  o repertório ao que a tabela manda observar: o «Rond de jambe» do objetivo 3 e o «Port de bras» do
+  objetivo 2 não estavam no repertório, e sem eles a marcação do plano não se podia cumprir.
+
+**Motivo declarado para mexer em `tools/`.** Nada em `tools/` mudou nesta entrada — a folha de
+captura e o config saem do motor.
+
+**Com o quê.** `provar-a-poiese-no-formulario` (**nova**) **32/32**: a regra (que aulas), as colunas
+(as mesmas sete do documento, comparadas linha a linha), a folha, a declaração, o config publicado, o
+documento (imprime só na aula que trabalha, e o «Resultado» lê o bloco certo) e a página.
+**Controlo negativo:** sem a linha de base, 13 asserções caem. `provar-a-preselecao-do-modal`
+(**nova**) **12/12**: a tabela do plano vence a cópia do diálogo; a lista cresce com o que só a
+tabela tem; os blocos continuam desmarcados (pré-marcar blocos poria a sequência a dizer o que o
+plano não disse). **Controlo negativo:** 5 e 1 asserções caem, nas duas metades.
+Vizinhas: `check-pacote` **0 erro** (1 aviso de PDF) · `check-identidade` **23 ok, 0 erro** ·
+`hash-ciclo … --check` **íntegro** · `provar-o-funil-da-observacao` 41/41 · `provar-aula-dada` 47/47 ·
+`provar-observacao-do-professor` 20/20 · `provar-a-aula-que-nao-virava-abrir` **17/17** ·
+`correr-provas --mudou HEAD`: 59 provas, **0 regressões**.
+
+**Um defeito que a bateria apanhou, e é da família de sempre.** A primeira versão lia
+`dados.parametros[Number(nn)]` sem guarda; numa página cujo plano ainda não tem a tabela de
+parâmetros — e na bancada, que monta o script com os seus próprios `dados` — a chave não existe, e o
+acesso directo **derrubava o clique inteiro**: o diálogo não abria e nada dizia porquê. É a mesma
+família do `senhaOk` que testava a forma do objecto em vez do que ele sabia fazer. Passou a
+`(dados.parametros || {})[Number(nn)] || []`, e a prova da aula que não virava «Abrir» — que monta a
+página a sério — é o que a apanhou.
+
+**Referências.** `ESTADO-ATUAL.md` §9 · `motor/nucleo/eixos.js` (a taxonomia dos três eixos) ·
+`motor/nucleo/linha-de-base.js` (`mostraCompleta`, `ROTULO_DA_DIMENSAO`) ·
+`porta/po/conteudo/po.json` («Itens de cada dimensão») ·
+`porta/plano/conteudo/plano.json` («Blocos de cada objetivo», «Parâmetro de medição»).
+
+**O que ainda não está feito.**
+- **O ar.** O pacote novo vai no deploy; é o gesto dela na aula 3 que fecha o desenho.
+- **As aulas 1 e 2 já lançadas** continuam com o eixo Poiesis no documento — são facto, e a regra é
+  não as reescrever. O «não marcado» fica até o ciclo passar.
+- **O plano de ensino mostra campos que ela diz não terem correspondência no formulário** («é sobra,
+  coisa antiga»). Medido o que o derivador lê: **nenhum** id lido está ausente do conteúdo do
+  formulário; o que há são **repetições** («Objetivos específicos» já imprime os blocos, e «Marcos
+  parciais por aula» e «Objetivos por bloco e por aula» dizem o mesmo por outro recorte) e uma
+  **divergência de valor** («Turma observada: Cortina branca» contra «na turma Balé Nível 1 — Teste
+  3» no objetivo geral, que é texto herdado da recriação da escola). **PENDENTE** de ela apontar
+  qual viu.
+- **Os textos explicativos dos formulários** («essas são aquelas informações desnecessárias que eu
+  pedi para você remover») continuam nos `conteudo/*.json`. Ficam para uma passagem própria, com o
+  catálogo à frente.

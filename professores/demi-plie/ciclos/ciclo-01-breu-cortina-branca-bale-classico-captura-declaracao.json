@@ -99,6 +99,34 @@
       "rotulo": "Musicalidade",
       "grao": "aluna",
       "colunas": {
+        "a musicalidade": {
+          "chave": "a_musicalidade",
+          "tipo": "rubrica"
+        },
+        "Memória e retenção de sequências": {
+          "chave": "memoria_e_retencao_de_sequencias",
+          "tipo": "rubrica"
+        },
+        "Discriminação de lateralidade": {
+          "chave": "discriminacao_de_lateralidade",
+          "tipo": "rubrica"
+        },
+        "Orientação espacial básica": {
+          "chave": "orientacao_espacial_basica",
+          "tipo": "rubrica"
+        },
+        "Espiral / rotação de tronco": {
+          "chave": "espiral_rotacao_de_tronco",
+          "tipo": "rubrica"
+        },
+        "Musicalidade e pulsação rítmica": {
+          "chave": "musicalidade_e_pulsacao_ritmica",
+          "tipo": "rubrica"
+        },
+        "Coordenação motora e dissociação": {
+          "chave": "coordenacao_motora_e_dissociacao",
+          "tipo": "rubrica"
+        },
         "sustentar a transferência com musicalidade e controle do movimento": {
           "chave": "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento",
           "tipo": "rubrica"

@@ -2190,6 +2190,8 @@ experimentos/modelo-formulario/*
 # lança, não é a escola» — e do rótulo que mandava para a senha errada.
 !experimentos/provar-a-senha-do-professor-no-lancamento.js
 !experimentos/provar-o-funil-da-observacao.js
+!experimentos/provar-a-poiese-no-formulario.js
+!experimentos/provar-a-preselecao-do-modal.js
 
 # ============================================================================
 # A EVIDÊNCIA PORTÁTIL — o TEXTO viaja, as IMAGENS não (01/12/2026)

@@ -21,6 +21,13 @@
 > o binding cru, aceitava a mesma senha. Ver §9.
 > **CONFIRMADO no ar a 03/12/2026, depois do segundo deploy:** `123` → «senha não reconhecida»;
 > `2805` → `ok: true` e o texto do ciclo.
+> **A POIESE PASSOU A TER ONDE SE MARCAR, no mesmo dia.** Ela: «Nada foi medido na aula 2, assim
+> como também nada foi medido na aula 3, porque esses campos aqui não estão lá no formulário […]
+> Então, a poiese está faltando.» Os sete aspectos vinham da **anamnese** e só o documento os
+> imprimia; o formulário lê PO × sequência, e nenhum dos dois os trazia. Agora o bloco entra nas
+> aulas cujo **objetivo habilita Musicalidade ou Expressão no plano** (`estrutura-de-cada-aula`),
+> com os mesmos sete aspectos que o documento imprime — e o modal passa a nascer com os exercícios
+> **pré-selecionados** da tabela de parâmetros. Ver §9.
 > **IMPLEMENTADO no mesmo dia:** o funil da observação estava invertido — o formulário mostrava os
 > objetivos do ciclo como colunas em vez dos exercícios da aula. Agora as colunas são os
 > **exercícios** daquela aula e o objetivo é a **lente**, dita uma vez por bloco; o que já estava
@@ -6304,7 +6311,27 @@ desligado, oito asserções caem.
 
 ## 9. Validação
 
-### Executado nesta fotografia (03/12/2026 — o funil da observação: o exercício é a coluna)
+### Executado nesta fotografia (03/12/2026 — a poiese passa a ter onde se marcar)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «Nada foi medido na aula 2, assim como também nada foi medido na aula 3, porque esses campos aqui não estão lá no formulário que eu tenho que lançar os dados da aula dada. Então, a poiese está faltando.» |
+| **de onde vinham os sete itens** | **da anamnese**, e não do plano nem do PO: são os campos com `dimensao: musicalidade` (3 no bloco 6, 3 no bloco 9 — que a declara **por campo** — e «a musicalidade», da observação inicial). A linha de base da turma mediu os sete. **CONFIRMADO** no acto `escola/breu/linhas-de-base/tami--20261202-1652.json` |
+| **porque não chegavam ao formulário** | o formulário lê o `captura-aula-NN.json`, que sai de **PO × sequência da aula**. O PO tem a dimensão «Musicalidade» mas «Itens de cada dimensão» está **vazio**; e **nenhuma** sequência de aula marca Musicalidade. O formulário tinha **zero** blocos de poiese |
+| **o que existia antes de 03/12** | um `Bloco 4 — Musicalidade` com **uma** coluna — o **objetivo** macro. O funil do dia anterior removeu-o (corretamente), e nada ocupou o lugar: a poiese desapareceu em vez de ser corrigida |
+| **a regra que ela decidiu** | «a poiese está relacionada à musicalidade e à expressão. Quando o professor habilita isso, tem poiese» — e habilita-se no plano, nos **blocos de cada objetivo** (`estrutura-de-cada-aula`), não na sequência |
+| a correcção | `blocosDePoieseDaAula` + `comPoieseDaAula`: o bloco entra só nas aulas cujo objetivo marca Musicalidade/Expressão, com os sete aspectos da anamnese como colunas (a **mesma** função que o documento já usa, `linhasDaPoiese`) e o objetivo dito uma vez acima da tabela |
+| **o que isso dá** | aula 1 (objetivo 1 → Solo · Barra): sem poiese · aula 2 (objetivo 2 → Barra · Centro): sem poiese · **aula 3 (objetivo 3 → Solo · Centro · Musicalidade): bloco `musicalidade` com 7 colunas** |
+| **o documento** | passa a imprimir o eixo Poiesis **só** na aula que o trabalha (antes imprimia em todas, com uma coluna «Resultado» que nenhum formulário podia preencher); e o «Resultado na Aula anterior» passa a ler o bloco `musicalidade` — antes lia `linha_de_base`, onde a poiese nunca esteve |
+| **o modal** | os exercícios passam a vir **pré-selecionados** da tabela de parâmetros do plano (`aula-1-parametro`, que manda; as `aula-N-parametro` só preenchem o que ela não declara), e a lista oferecida junta o repertório ao que a tabela manda observar. Sem isto ela reescolhia a cada aula — e foi assim que a aula 3 ficou com um `Plié` que a tabela do objetivo 3 **não** marca |
+| `provar-a-poiese-no-formulario` (**nova**) | **32/32** — a regra, as colunas (as mesmas do documento), a folha, a declaração, o pacote, o documento e a página. **Controlo negativo**: sem a linha de base, 13 asserções caem |
+| `provar-a-preselecao-do-modal` (**nova**) | **12/12** — a tabela do plano vence a cópia que o diálogo gravou; a lista cresce com o que só a tabela tem; os blocos continuam desmarcados. **Controlo negativo**: 5 e 1 asserções caem, nas duas metades |
+| as vizinhas | `check-pacote` **0 erro** (1 aviso de PDF) · `check-identidade` **23 ok, 0 erro** · `hash-ciclo --check` **íntegro** · `provar-o-funil-da-observacao` 41/41 · `provar-aula-dada` 47/47 · `provar-observacao-do-professor` 20/20 · `provar-a-aula-que-nao-virava-abrir` 17/17 · `correr-provas --mudou HEAD`: 59 provas, **0 regressões** |
+| **um defeito apanhado pela bateria** | a primeira versão lia `dados.parametros[…][nn]` sem guarda: num plano sem a tabela — e na bancada — o clique do «Criar aula» morria sem dizer nada. Passou a `(dados.parametros \|\| {})[nn] \|\| []` |
+| **PENDENTE — o ar** | o pacote novo vai no deploy. Depois: abrir a aula 3 da `breu` e ver o bloco «Musicalidade» com os sete critérios, ao lado da tabela da Barra |
+| **PENDENTE — as aulas 1 e 2 já lançadas** | os documentos delas continuam com o eixo Poiesis (são facto, e a regra é não os reescrever). O aviso de «não marcado» fica até o ciclo passar |
+
+### Executado nesta fotografia anterior (03/12/2026 — o funil da observação: o exercício é a coluna)
 
 | Verificação | Resultado |
 |:--|:--|
