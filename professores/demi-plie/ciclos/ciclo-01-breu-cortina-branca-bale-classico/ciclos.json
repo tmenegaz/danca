@@ -50,7 +50,7 @@
           "inicio": "10:00",
           "fim": "10:45",
           "marco": null,
-          "lancada": false,
+          "lancada": true,
           "ancora": null,
           "prazo": "2026-12-17T10:00"
         },
