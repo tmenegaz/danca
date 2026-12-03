@@ -10,9 +10,9 @@ professor: demi-plie
 ciclo: 01
 variante: breu-cortina-branca-bale-classico
 aula: 05
-hash_conteudo: 0b3865271b1e8219ada6fcd89c673ff5d1b313e46a244615952369b31afd42ef
+hash_conteudo: e65e354f7895fd7afc28515ce277723a53449b201056be1e600327409e881619
 parentHash: 
-hash: 6b441422f79f736add04e6c510c666683bb085c0bef499a6f31fbc4c980a7828
+hash: 320b93241d0dbc6ae97ce651e417f757ac7003b42be9e0a092a5ab7cefc6ef22
 algoritmo: SHA-256
 ancorado_em: 2026-12-03
 cobertura:
