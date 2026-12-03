@@ -3,7 +3,8 @@
   "slug": "cupe-bom",
   "nome": "Cupe Bom",
   "modalidades": [
-    "bale-classico"
+    "bale-classico",
+    "jazz"
   ],
   "tradicoes": {
     "bale-classico": [
@@ -11,5 +12,5 @@
     ]
   },
   "criado": "2026-12-02",
-  "atualizado": "2026-12-02"
+  "atualizado": "2026-12-03"
 }
