@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-03T13:49:08-0300`
-Commit atual: `9bdd61db` — fix(estrutura): o objetivo criado no calendario passa a declarar os seus blocos
+Gerado em: `2026-12-03T14:04:22-0300`
+Commit atual: `4061b360` — fix(estrutura): o objetivo criado no calendario passa a declarar os seus blocos
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,7 +85,7 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
-9bdd61db fix(estrutura): o objetivo criado no calendario passa a declarar os seus blocos
+4061b360 fix(estrutura): o objetivo criado no calendario passa a declarar os seus blocos
 d059906d chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 baa31560 chore(estrutura): fechar os derivados — âncoras e índices
 e358a357 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
@@ -133,7 +133,7 @@ a65e4684 feat(acervo): envelope/po-20261203-1228.json
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `6895ebe108e4` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `01848fbcd29b` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -214,60 +214,44 @@ a65e4684 feat(acervo): envelope/po-20261203-1228.json
 
 ## Última entrada do REGISTRO
 
-## 03/12/2026 — O objetivo criado no calendário não declarava os seus blocos, e a lacuna voltava como dado
+## 03/12/2026 — O bloco da Musicalidade tinha uma tabela a responder por duas perguntas
 
 **O que aconteceu.**
-Ela leu, no plano do ciclo, que o objetivo da aula 05 estava «a decidir» — «aparece «a decidir» […]
-porque tem a musicalidade; na aula cinco também centro e musicalidade». A aula 05 tinha Centro e
-Musicalidade na sequência, marcados por ela no modal.
+Sobre o bloco da Musicalidade da aula 05, ela decidiu: «parecer separadas e com títulos diferentes,
+cada uma tenha [a sua especificidade]».
 
-**O que estava errado, e é uma causa com três sintomas.** O diálogo do calendário gravava
-`aula-N-parametro`, `aula-N-sequencia` e `aula-de-cada-objetivo` — e **não** gravava
-`estrutura-de-cada-aula`, que é o bloco 3 do plano («Blocos de cada objetivo») e a resposta à
-pergunta «este objetivo é trabalhado onde?». Os blocos que ela marcava na caixa serviam só para
-montar as linhas da sequência. Medido no objetivo 05 do ciclo da `breu`:
-
-1. a coluna «Blocos onde é trabalhado» saía `[a decidir]`;
-2. a tabela «Objetivos por bloco e por aula» ganhava uma linha com `[a decidir]` **como se fosse um
-   bloco da aula** — a lacuna que o derivador escreve para quem lê era lida de volta por ele próprio
-   como dado;
-3. e a aula 05 ficava **sem o bloco da poiese**, porque `blocosDePoieseDaAula` lê esta mesma
-   estrutura: a Musicalidade estava marcada, e não havia onde a medir.
+**O que estava errado.** Duas perguntas sobre o mesmo espaço disputavam uma tabela só:
+«que exercícios da aula acontecem na musicalidade» — a pergunta da **folha**, que o professor
+preenche na quinta-feira — e «o que o corpo mostrava antes do ciclo» — a **anamnese**, que é a linha
+de partida e não se preenche aula a aula. Medido na aula 05: a folha declarava o bloco com os
+**quatro exercícios**, e o documento imprimia os **dois aspectos da anamnese**. A segunda tabela
+engolia a primeira, e quem comparava as duas não sabia qual era qual.
 
 **O que foi decidido.**
-- **O diálogo grava a estrutura.** Um objetivo, uma linha; recriar a aula **substitui** em vez de
-  acrescentar, e as linhas dos objetivos anteriores ficam como estão.
-- **A reserva vale para o que ele já gravou:** `blocosDeCadaObjetivo` — a estrutura manda; quando
-  ela não declara aquele objetivo, lê-se a **sequência da aula que o trabalha**, que é a mesma
-  declaração no sítio onde ela ficou. **Não se preenche** objetivo cuja aula nunca nasceu, nem
-  sequência vazia: aí a lacuna é verdadeira, e o `[a decidir]` continua a ser a resposta honesta.
-- **A lacuna não é dado:** `ehLacuna` filtra `[...]` no leitor da tabela. A convenção do projeto
-  inteiro (`[Preencher: …]`, `[conferir]`, `[a decidir]`) é o que a distingue.
+- **Duas tabelas, dois títulos:** `#### Musicalidade` (os exercícios, com o «Resultado na Aula
+  anterior») e `#### Linha de base` (os dois aspectos da anamnese). Os títulos são os do projeto — o
+  nome do bloco vem do plano (`d.dimensao`), e «Linha de base» é a expressão de P-10 desde o início.
+- **Só se separa quando as duas dizem coisas diferentes.** A aula 03 tem Musicalidade na estrutura e
+  não tem exercício de musicalidade na sequência: o bloco dela é preenchido pelos próprios aspectos
+  da anamnese, e separar daria duas tabelas com as mesmas duas linhas. A guarda `mesmoConteudo`
+  compara os itens e mantém a tabela única nesse caso.
 
-**Com o quê.**
-`motor/nucleo/derivar-plano-ciclo.js` (`blocosDeCadaObjetivo`, exportada; `objetivosDoEnvelope` a
-usá-la; o `gravar` do diálogo) · `motor/nucleo/derivar-ciclo.js`
-(`blocosDePoieseDaAula` com a mesma resolução) · `tools/tabela-objetivos.js` (`ehLacuna`).
+**Com o quê.** `motor/nucleo/derivar-ciclo.js` (o ramo da poiese em `derivarAula`).
 
-**Com o quê — as provas.**
-`provar-o-objetivo-que-ficava-por-decidir` (**nova**) **16/16**: a reserva (estrutura manda,
-sequência responde), os três sintomas, e o diálogo a gravar a estrutura substituindo a linha.
-**Controlos negativos:** sem a sequência o objetivo fica sem blocos; declarado na estrutura, a
-reserva não manda; o diálogo continua a gravar sequência e parâmetro (a correcção não trocou uma
-coisa pela outra). Vizinhas: `provar-a-poiese-no-formulario` 35/35 ·
-`provar-a-tabela-que-nao-atualizava` 30/30 · `provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 ·
-`provar-o-plano-limpo-e-o-lancamento-com-sinal` 31/31 · `provar-a-preselecao-do-modal` 12/12 ·
-`check-pacote` **0 erro** · `check-identidade` **0 erro** · `check-indices` **16/16** ·
-`hash-ciclo … --check` **íntegro**.
+**Com o quê — as provas.** `provar-a-poiese-no-formulario` passou a **41/41**: as duas sub-tabelas,
+o título do bloco e o da linha de base, cada uma com o conteúdo da sua pergunta, e **o controlo** de
+que a aula 03 continua com uma tabela só. Vizinhas: `provar-a-tabela-que-nao-atualizava` 30/30 ·
+`provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 ·
+`provar-o-plano-limpo-e-o-lancamento-com-sinal` 30/30 ·
+`provar-o-objetivo-que-ficava-por-decidir` 16/16 · `provar-o-funil-da-observacao` 41/41 ·
+`provar-aula-dada` 47/47 · `provar-a-preselecao-do-modal` 12/12 · `check-pacote` **0 erro**.
 
-**Referências.** `ESTADO-ATUAL.md` §9 · `porta/plano/conteudo/plano.json` («Blocos de cada
-objetivo») · `motor/nucleo/aulas-do-ciclo.js` (`chaveDaAula`).
-
-**O que fica pendente, e é decisão dela.** A folha da aula 05 declara o bloco `musicalidade` com **os
-quatro exercícios** dela, e o documento imprime **os dois aspectos da anamnese**. São duas perguntas
-diferentes sobre o mesmo espaço — «que exercícios aconteceram naquele bloco» e «o que a musicalidade
-mostra naquele corpo» —, e hoje a página responde pelas duas sem dizer qual é qual. A §10 formula a
-escolha.
+**O que fica declarado, e não foi feito.** Ela falou também de a musicalidade ser medida **pelo
+exercício** («a musicalidade do GT que tá no bloco técnica, oito tempos […] com a régua […] se
+atendeu ou não»), e de o peso e a perna pertencerem à **técnica** enquanto a expressão pertence à
+poiese. Isso é a régua de cada tabela — o que se mede e em que unidade — e é uma passagem própria:
+a folha já pede o nível da régua em cada coluna, e o que falta decidir é **que critério** se lê no
+exercício de musicalidade. **PENDENTE.**
 
 ## O que está pendente
 

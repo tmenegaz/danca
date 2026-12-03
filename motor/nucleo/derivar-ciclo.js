@@ -1658,7 +1658,31 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
         }
         corpo.push('');
       };
-      if (e.linhas.length) {
+      /* DUAS PERGUNTAS, DUAS TABELAS (03/12/2026).
+       *
+       * Palavras dela, sobre o bloco da Musicalidade: «parecer separadas e com títulos diferentes,
+       * cada uma tenha [a sua especificidade]». São duas perguntas sobre o MESMO espaço, e estavam
+       * a disputar uma tabela só — a folha perguntava «que exercícios da aula acontecem na
+       * musicalidade», o documento respondia «o que a anamnese mediu da musicalidade», e quem
+       * comparava as duas não sabia qual era qual.
+       *
+       *   · OS EXERCÍCIOS são o que a AULA trabalha — a mesma tabela da folha, com o resultado da
+       *     aula anterior, e é ela que o professor preenche na quinta-feira;
+       *   · A ANAMNESE é a LINHA DE BASE — o que o corpo da aluna mostrava antes do ciclo. Não se
+       *     preenche aula a aula: ela é o ponto de partida, e o projecto já a chama assim em todo o
+       *     lado (P-10, `linha-de-base.js`, «Linha de base revisitada» na folha).
+       *
+       * OS TÍTULOS SÃO OS DO PROJECTO, e não inventados aqui: o nome do bloco vem do plano
+       * (`d.dimensao`), e «Linha de base» é a expressão que o sistema usa desde o início. */
+      /* SÓ SE SEPARA QUANDO AS DUAS DIZEM COISAS DIFERENTES. Medido: a aula 03 tem Musicalidade
+       * na estrutura e NÃO tem exercício de musicalidade na sequência — o bloco dela é preenchido
+       * pelos aspectos da anamnese, e separar daria duas tabelas com as mesmas duas linhas. Uma
+       * duplicação com dois títulos é pior do que uma tabela só: ensina a desconfiar das duas. */
+      const itensDoBloco = e.dimensoes.reduce((todos, d) => todos.concat(d.itens || []), []);
+      const mesmoConteudo = itensDoBloco.length > 0
+        && itensDoBloco.every((i) => e.linhas.some(([c]) => c === i));
+      const poieseComBlocos = e.id === 'poiesis' && e.dimensoes.length > 0 && !mesmoConteudo;
+      if (e.linhas.length && !poieseComBlocos) {
         /* ONDE A MARCA DESTA LINHA FOI GRAVADA (03/12/2026). A partir de hoje o formulário tem um
          * bloco de poiese com a chave estável `poiesis`, e é lá que as marcas destes aspectos
          * vivem. O `linha_de_base` continua a ser tentado — é onde as capturas anteriores as
@@ -1703,6 +1727,7 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
         corpo.push('Nenhuma dimensão do Plano de Observação cai neste eixo.', '');
         continue;
       }
+      if (poieseComBlocos) corpo.push('#### ' + e.dimensoes.map((d) => d.dimensao).join(' · '), '');
       corpo.push(cabecalhoDoBloco);
       corpo.push(separadorDoBloco);
       for (const d of e.dimensoes) {
@@ -1732,6 +1757,14 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
         }
       }
       corpo.push('');
+      /* A SEGUNDA TABELA — a linha de partida, e só quando há o que dizer dela. */
+      if (poieseComBlocos && e.linhas.length) {
+        corpo.push('#### Linha de base', '');
+        tabelaDe(e.linhas, (criterio) => blocosDePoieseDaAula(plano, nn)
+          .map((b) => ({ bloco: slugDe(b), chave: slugDe(rotuloDoItem(criterio)) }))
+          .concat(blocosDePoieseDaAula(plano, nn).map((b) => ({ bloco: slugDe(b), chave: criterio })))
+          .concat([{ bloco: 'linha_de_base', chave: criterio }]));
+      }
     }
     /* A DIMENSÃO QUE NÃO CASOU NENHUM EIXO NÃO DESAPARECE. Hoje `eixosDaObservacao` cobre todos
      * os blocos (Técnica por omissão), mas a conta abaixo é a que garante que uma dimensão nova

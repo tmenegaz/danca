@@ -208,6 +208,37 @@ console.log('F. A página desenha o bloco no eixo certo');
     /Eixos\.blocoDaDimensao\(b\.rotulo/.test(html) && /espacosDoEixo\(resto\)/.test(html));
 }
 
+console.log('G. Duas perguntas sobre o mesmo espaço, duas tabelas');
+{
+  /* Palavras dela: «parecer separadas e com títulos diferentes, cada uma tenha [a sua
+   * especificidade]». A folha pergunta «que exercícios da aula acontecem na musicalidade»; a
+   * anamnese diz «o que o corpo mostrava antes do ciclo». Eram a MESMA tabela, e a segunda
+   * engolia a primeira — quem comparava as duas não sabia qual era qual. */
+  const novo = JSON.parse(fs.readFileSync(path.join(RAIZ, 'escola/breu/envelopes/plano-20261203-1337.json'), 'utf8'));
+  const md = ciclo.derivarAula({ nn: '05', plano: novo, po, contexto, linhaDeBase: forma,
+    calibracao: null, anamneses: {}, aulas: {}, calendario: null, lancamentos: null, professorNome: null });
+  const secaoPoiese = (md.split('### Poiesis')[1] || '').split(/\n## /)[0];
+  conferir('a aula 05 tem DUAS sub-tabelas na poiese', (secaoPoiese.match(/^#### /gm) || []).length === 2,
+    (secaoPoiese.match(/^#### .*$/gm) || []).join(' · '));
+  conferir('…a primeira com o nome do BLOCO (Musicalidade)',
+    /^#### Musicalidade$/m.test(secaoPoiese));
+  conferir('…e a segunda é a linha de base', /^#### Linha de base$/m.test(secaoPoiese));
+  /* CADA UMA RESPONDE PELA SUA PERGUNTA: os exercícios na do bloco, os aspectos na da anamnese —
+   * e não trocados. */
+  const daBase = secaoPoiese.split('#### Linha de base')[1] || '';
+  const doBloco = (secaoPoiese.split('#### Linha de base')[0] || '');
+  conferir('…a do bloco lista os exercícios', /Battement jeté/.test(doBloco) && !/a musicalidade/.test(doBloco));
+  conferir('…e a da linha de base lista os aspectos da anamnese',
+    /^\| a musicalidade \|/m.test(daBase) && !/Battement jeté/.test(daBase));
+  /* CONTROLO: a aula 03 não tem exercícios de musicalidade na sequência, e continua com UMA tabela
+   * — a separação não inventa uma segunda onde não há o que dizer. */
+  const tres = ciclo.derivarAula({ nn: '03', plano, po, contexto, linhaDeBase: forma,
+    calibracao: null, anamneses: {}, aulas: {}, calendario: null, lancamentos: null, professorNome: null });
+  const secaoTres = (tres.split('### Poiesis')[1] || '').split(/\n## /)[0];
+  conferir('CONTROLO: a aula 03 continua com uma tabela só',
+    (secaoTres.match(/^#### /gm) || []).length === 0 && /^\| a musicalidade \|/m.test(secaoTres));
+}
+
 console.log('');
 console.log(falhas ? `FALHOU — ${ok} ok, ${falhas} falha(s).` : `TUDO CERTO — ${ok} asserções, 0 falha(s).`);
 process.exit(falhas ? 1 : 0);

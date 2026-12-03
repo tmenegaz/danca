@@ -66935,3 +66935,42 @@ quatro exercícios** dela, e o documento imprime **os dois aspectos da anamnese*
 diferentes sobre o mesmo espaço — «que exercícios aconteceram naquele bloco» e «o que a musicalidade
 mostra naquele corpo» —, e hoje a página responde pelas duas sem dizer qual é qual. A §10 formula a
 escolha.
+
+## 03/12/2026 — O bloco da Musicalidade tinha uma tabela a responder por duas perguntas
+
+**O que aconteceu.**
+Sobre o bloco da Musicalidade da aula 05, ela decidiu: «parecer separadas e com títulos diferentes,
+cada uma tenha [a sua especificidade]».
+
+**O que estava errado.** Duas perguntas sobre o mesmo espaço disputavam uma tabela só:
+«que exercícios da aula acontecem na musicalidade» — a pergunta da **folha**, que o professor
+preenche na quinta-feira — e «o que o corpo mostrava antes do ciclo» — a **anamnese**, que é a linha
+de partida e não se preenche aula a aula. Medido na aula 05: a folha declarava o bloco com os
+**quatro exercícios**, e o documento imprimia os **dois aspectos da anamnese**. A segunda tabela
+engolia a primeira, e quem comparava as duas não sabia qual era qual.
+
+**O que foi decidido.**
+- **Duas tabelas, dois títulos:** `#### Musicalidade` (os exercícios, com o «Resultado na Aula
+  anterior») e `#### Linha de base` (os dois aspectos da anamnese). Os títulos são os do projeto — o
+  nome do bloco vem do plano (`d.dimensao`), e «Linha de base» é a expressão de P-10 desde o início.
+- **Só se separa quando as duas dizem coisas diferentes.** A aula 03 tem Musicalidade na estrutura e
+  não tem exercício de musicalidade na sequência: o bloco dela é preenchido pelos próprios aspectos
+  da anamnese, e separar daria duas tabelas com as mesmas duas linhas. A guarda `mesmoConteudo`
+  compara os itens e mantém a tabela única nesse caso.
+
+**Com o quê.** `motor/nucleo/derivar-ciclo.js` (o ramo da poiese em `derivarAula`).
+
+**Com o quê — as provas.** `provar-a-poiese-no-formulario` passou a **41/41**: as duas sub-tabelas,
+o título do bloco e o da linha de base, cada uma com o conteúdo da sua pergunta, e **o controlo** de
+que a aula 03 continua com uma tabela só. Vizinhas: `provar-a-tabela-que-nao-atualizava` 30/30 ·
+`provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 ·
+`provar-o-plano-limpo-e-o-lancamento-com-sinal` 30/30 ·
+`provar-o-objetivo-que-ficava-por-decidir` 16/16 · `provar-o-funil-da-observacao` 41/41 ·
+`provar-aula-dada` 47/47 · `provar-a-preselecao-do-modal` 12/12 · `check-pacote` **0 erro**.
+
+**O que fica declarado, e não foi feito.** Ela falou também de a musicalidade ser medida **pelo
+exercício** («a musicalidade do GT que tá no bloco técnica, oito tempos […] com a régua […] se
+atendeu ou não»), e de o peso e a perna pertencerem à **técnica** enquanto a expressão pertence à
+poiese. Isso é a régua de cada tabela — o que se mede e em que unidade — e é uma passagem própria:
+a folha já pede o nível da régua em cada coluna, e o que falta decidir é **que critério** se lê no
+exercício de musicalidade. **PENDENTE.**

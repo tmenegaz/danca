@@ -124,6 +124,17 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 
 ### Poiesis
 
+#### Musicalidade
+
+| Bloco | O que se observa | Resultado na Aula 04 |
+|:--|:--|:--|
+| Musicalidade | Battement jeté | não marcado na Aula 04 |
+| Musicalidade | Battement tendu | não marcado na Aula 04 |
+| Musicalidade | Plié | não marcado na Aula 04 |
+| Musicalidade | Relevé | não marcado na Aula 04 |
+
+#### Linha de base
+
 | Critério | O que se observa | Resultado na Aula 04 |
 |:--|:--|:--|
 | a musicalidade | 1 de 1 em «Domínio parcial» — ponto de atenção | não marcado na Aula 04 |
