@@ -63,8 +63,8 @@
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf",
           "professores/demi-plie/ciclos/ciclo-01.conf"
         ],
-        "hash": "c1bf421d16087b11dff1e8234daef85cea16cf5935b1dbd824c42feb2621d0b4",
-        "hash_conteudo": "76b4c2cfab91a3d3c2f41ddb8c415f70fbf50c1b12a5ff3ced72fec31adc6503",
+        "hash": "38d874348a8260100142f17dc7f5755a92f3f4c2212744dfc089695226bc2e94",
+        "hash_conteudo": "7e29b3e286c3801b3c55ef37fb25e36c124b67892a7a0bd41b6c592f5ef4c99c",
         "id": "ciclo-01-breu-cortina-branca-bale-classico",
         "lida": true,
         "parent_hash": ""
@@ -317,10 +317,10 @@
       "aulas": 1,
       "ciclos": 1,
       "ciclos_com_ancora": 1,
-      "planos": 1,
-      "pos": 1,
+      "planos": 2,
+      "pos": 2,
       "recortes": 1,
-      "registros": 4
+      "registros": 6
     },
     "criada_em": "2026-11-27T10:03:38.469176+00:00",
     "expurgada": false,
@@ -339,19 +339,23 @@
       "anamnese:anamnese-20261123-1055",
       "anamnese:anamnese-20261202-0822",
       "plano:plano-20261202-1707",
-      "po:po-20261202-2312"
+      "plano:plano-20261202-2338",
+      "po:po-20261202-2312",
+      "po:po-20261202-2338"
     ],
     "slug": "breu"
   },
   "filtros": {
     "anos": [
       {
-        "contagem": 4,
+        "contagem": 6,
         "ids": [
           "anamnese:anamnese-20261123-1055",
           "anamnese:anamnese-20261202-0822",
           "plano:plano-20261202-1707",
-          "po:po-20261202-2312"
+          "plano:plano-20261202-2338",
+          "po:po-20261202-2312",
+          "po:po-20261202-2338"
         ],
         "rotulo": "2026",
         "valor": "2026"
@@ -387,13 +391,15 @@
     ],
     "professores": [
       {
-        "contagem": 5,
+        "contagem": 7,
         "ids": [
           "anamnese:anamnese-20261123-1055",
           "anamnese:anamnese-20261202-0822",
           "ciclo:demi-plie/01/breu",
           "plano:plano-20261202-1707",
-          "po:po-20261202-2312"
+          "plano:plano-20261202-2338",
+          "po:po-20261202-2312",
+          "po:po-20261202-2338"
         ],
         "rotulo": "demi-plie",
         "valor": "demi-plie"
@@ -418,17 +424,19 @@
         "valor": "ciclo"
       },
       {
-        "contagem": 1,
+        "contagem": 2,
         "ids": [
-          "plano:plano-20261202-1707"
+          "plano:plano-20261202-1707",
+          "plano:plano-20261202-2338"
         ],
         "rotulo": "Plano de ensino",
         "valor": "plano"
       },
       {
-        "contagem": 1,
+        "contagem": 2,
         "ids": [
-          "po:po-20261202-2312"
+          "po:po-20261202-2312",
+          "po:po-20261202-2338"
         ],
         "rotulo": "Plano de observação",
         "valor": "po"
@@ -437,9 +445,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "8ea7f7d"
+    "commit": "fdcd624"
   },
-  "gerado_em": "2026-12-03T02:20",
+  "gerado_em": "2026-12-03T02:39",
   "nao_indexado": [
     {
       "familia": "conteudo",
@@ -525,12 +533,34 @@
       "turma": "Cortina branca"
     },
     {
+      "ajuste_de": "plano-20261202-1707",
+      "ano": "2026",
+      "carimbo": "plano-20261202-2338",
+      "ciclo": "01",
+      "data": "2026-12-02T23:38",
+      "id": "plano:plano-20261202-2338",
+      "objetivo": "Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.",
+      "professor": "demi-plie",
+      "tipo": "plano",
+      "turma": "Cortina branca"
+    },
+    {
       "ajuste_de": null,
       "ano": "2026",
       "carimbo": "po-20261202-2312",
       "ciclo": "01",
       "data": "2026-12-02T23:12",
       "id": "po:po-20261202-2312",
+      "professor": "demi-plie",
+      "tipo": "po"
+    },
+    {
+      "ajuste_de": "po-20261202-2312",
+      "ano": "2026",
+      "carimbo": "po-20261202-2338",
+      "ciclo": "01",
+      "data": "2026-12-02T23:38",
+      "id": "po:po-20261202-2338",
       "professor": "demi-plie",
       "tipo": "po"
     }

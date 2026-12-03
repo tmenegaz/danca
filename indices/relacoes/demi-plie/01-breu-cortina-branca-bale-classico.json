@@ -122,6 +122,18 @@
     },
     {
       "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-02",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-02",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ancora_id",
       "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-01",
       "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
       "tipo": "ancorado_por"
@@ -129,6 +141,18 @@
     {
       "chave": "documento.ciclo_id",
       "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-01",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-02",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-02",
       "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
       "tipo": "pertence_a"
     },
@@ -225,16 +249,16 @@
   ],
   "ciclo": "demi-plie/01/breu-cortina-branca-bale-classico",
   "contagens": {
-    "arestas": 36,
+    "arestas": 40,
     "marcas": 0,
-    "nos": 31,
+    "nos": 33,
     "porTipo": {
       "ancora": 2,
       "aspecto": 5,
       "aula": 8,
       "captura": 1,
       "ciclo": 1,
-      "documento": 8,
+      "documento": 10,
       "escola": 1,
       "marco": 3,
       "professor": 1,
@@ -353,10 +377,22 @@
       "tipoDocumento": "aula-01"
     },
     {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-02",
+      "rotulo": "aula-02",
+      "tipo": "documento",
+      "tipoDocumento": "aula-02"
+    },
+    {
       "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-01",
       "rotulo": "captura-aula-01",
       "tipo": "documento",
       "tipoDocumento": "captura-aula-01"
+    },
+    {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-02",
+      "rotulo": "captura-aula-02",
+      "tipo": "documento",
+      "tipoDocumento": "captura-aula-02"
     },
     {
       "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/glossario-codigo_de_danca",

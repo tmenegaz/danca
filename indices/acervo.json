@@ -2,7 +2,7 @@
   "ciclos": [
     {
       "ancora": {
-        "hash": "c1bf421d16087b11dff1e8234daef85cea16cf5935b1dbd824c42feb2621d0b4",
+        "hash": "38d874348a8260100142f17dc7f5755a92f3f4c2212744dfc089695226bc2e94",
         "id": "ciclo-01-breu-cortina-branca-bale-classico",
         "lida": true,
         "parent_hash": ""
@@ -84,10 +84,10 @@
         "aulas": 1,
         "ciclos": 1,
         "ciclos_com_ancora": 1,
-        "planos": 1,
-        "pos": 1,
+        "planos": 2,
+        "pos": 2,
         "recortes": 1,
-        "registros": 4
+        "registros": 6
       },
       "criada_em": "2026-11-27T10:03:38.469176+00:00",
       "expurgada": false,
@@ -106,7 +106,9 @@
         "anamnese:anamnese-20261123-1055",
         "anamnese:anamnese-20261202-0822",
         "plano:plano-20261202-1707",
-        "po:po-20261202-2312"
+        "plano:plano-20261202-2338",
+        "po:po-20261202-2312",
+        "po:po-20261202-2338"
       ],
       "slug": "breu"
     },
@@ -204,7 +206,7 @@
   "filtros": {
     "anos": [
       {
-        "contagem": 4,
+        "contagem": 6,
         "rotulo": "2026",
         "valor": "2026"
       }
@@ -407,12 +409,12 @@
         "valor": "anamnese"
       },
       {
-        "contagem": 1,
+        "contagem": 2,
         "rotulo": "Plano de ensino",
         "valor": "plano"
       },
       {
-        "contagem": 1,
+        "contagem": 2,
         "rotulo": "Plano de observação",
         "valor": "po"
       }
@@ -420,9 +422,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "8ea7f7d"
+    "commit": "fdcd624"
   },
-  "gerado_em": "2026-12-03T02:20",
+  "gerado_em": "2026-12-03T02:39",
   "nao_indexado": [
     {
       "familia": "conteudo",
