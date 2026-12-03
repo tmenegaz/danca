@@ -2194,6 +2194,7 @@ experimentos/modelo-formulario/*
 !experimentos/provar-a-tabela-que-nao-atualizava.js
 !experimentos/provar-o-marco-em-branco-nao-empurra-os-outros.js
 !experimentos/provar-o-objetivo-que-ficava-por-decidir.js
+!experimentos/provar-o-que-cada-bloco-observa.js
 !experimentos/provar-o-plano-limpo-e-o-lancamento-com-sinal.js
 !experimentos/provar-a-preselecao-do-modal.js
 

@@ -83,6 +83,56 @@ const BLOCOS_DA_POIESIS = ['musicalidade', 'expressao'];
  */
 const CAMPOS_DA_POIESE = ['musicalidade', 'musicalidade-e-pulsacao-ritmica'];
 
+/**
+ * O QUE CADA BLOCO OBSERVA, EM CATEGORIAS DO CORPO — decidido por ela a 03/12/2026.
+ *
+ * Palavras dela: «pé também pertence a técnica e para expressão as categorias são braço e cabeça».
+ * E antes: «a parte braço e cabeça diz respeito [à expressão], e a contagem diz respeito à
+ * musicalidade».
+ *
+ * AS CINCO CATEGORIAS DO ALFABETO PARTEM-SE EM TRÊS E DOIS, sem resto — e não é coincidência: o
+ * alfabeto da notação (`biblioteca/modalidades/bale-classico/notacao.json`) já declarava
+ * **Pé · Peso · Perna · Braço · Cabeça**, e é essa a decomposição do corpo que os verbetes compõem.
+ *
+ *   · **Técnica** — Pé, Peso, Perna: o apoio, a distribuição do peso, a flexão e a extensão. É o
+ *     que os blocos Solo, Barra e Centro observam do exercício.
+ *   · **Expressão** — Braço, Cabeça: o caminho do braço e a cabeça com o olhar. É o que a poiese
+ *     observa do MESMO exercício.
+ *   · **Musicalidade** — não é uma parte do corpo: é a música. O critério dela vem do plano (o
+ *     professor escreve «pulso e frase» na justificativa do bloco), e por isso não há categorias
+ *     aqui: `[]` não é uma falta, é a resposta certa.
+ *
+ * PORQUE ISTO EXISTE. A folha da aula pede, por aluna, o nível da régua em cada exercício — nos
+ * blocos da técnica **e** no bloco da musicalidade. Medido na aula 05 do ciclo da `breu`: as duas
+ * tabelas tinham exactamente as mesmas quatro colunas («Battement jeté · Battement tendu · Plié ·
+ * Relevé»), o mesmo componente, e nada no ecrã dizia o que mudava de uma para a outra. A pergunta
+ * que a coluna faz é o que as distingue, e é isto que a diz.
+ */
+const CATEGORIAS_DO_BLOCO = {
+  tecnica: ['Pé', 'Peso', 'Perna'],
+  musicalidade: [],
+  expressao: ['Braço', 'Cabeça'],
+};
+
+/**
+ * AS CATEGORIAS DO CORPO QUE UM BLOCO OBSERVA — a lista, ou `[]` quando o bloco não observa o
+ * corpo (a musicalidade observa a música, e o critério dela é o que o plano escreve).
+ */
+function categoriasDoBloco(bloco) {
+  const chave = semAcento(bloco);
+  if (chave === 'musicalidade') return CATEGORIAS_DO_BLOCO.musicalidade.slice();
+  if (chave === 'expressao') return CATEGORIAS_DO_BLOCO.expressao.slice();
+  return CATEGORIAS_DO_BLOCO.tecnica.slice();
+}
+
+/** O EIXO de uma categoria do corpo — «Braço» → `expressao`, «Peso» → `tecnica`. */
+function eixoDaCategoria(categoria) {
+  const chave = semAcento(categoria);
+  if (CATEGORIAS_DO_BLOCO.expressao.some((c) => semAcento(c) === chave)) return 'expressao';
+  if (CATEGORIAS_DO_BLOCO.tecnica.some((c) => semAcento(c) === chave)) return 'tecnica';
+  return '';
+}
+
 /** O campo da anamnese (pelo id) mede poiese? */
 function ehCampoDaPoiese(id) {
   return CAMPOS_DA_POIESE.indexOf(String(id == null ? '' : id).trim().toLowerCase()) !== -1;
@@ -121,6 +171,7 @@ function rotuloDoEixo(id) {
 
   return {
     EIXOS, BLOCOS_DA_POIESIS, CAMPOS_DA_POIESE, ehCampoDaPoiese,
+    CATEGORIAS_DO_BLOCO, categoriasDoBloco, eixoDaCategoria,
     semAcento, blocoDaDimensao, eixoDoBloco, rotuloDoEixo,
   };
 }));

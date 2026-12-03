@@ -66974,3 +66974,52 @@ atendeu ou não»), e de o peso e a perna pertencerem à **técnica** enquanto a
 poiese. Isso é a régua de cada tabela — o que se mede e em que unidade — e é uma passagem própria:
 a folha já pede o nível da régua em cada coluna, e o que falta decidir é **que critério** se lê no
 exercício de musicalidade. **PENDENTE.**
+
+## 03/12/2026 — Duas tabelas com as mesmas colunas, e o que as distingue
+
+**O que aconteceu.**
+Ela respondeu a um parágrafo meu com «Não entendi» e, na mesma mensagem, deu a decisão: «pé também
+pertence a técnica e para expressão as categorias são braço e cabeça». Antes já tinha dito «a parte
+braço e cabeça diz respeito [à expressão], e a contagem diz respeito à musicalidade».
+
+**O que estava igual, e estava medido.** Na folha da aula 05 do ciclo da `breu`, o bloco **Centro** e
+o bloco **Musicalidade** tinham exactamente as mesmas quatro colunas — «Battement jeté · Battement
+tendu · Plié · Relevé» —, o mesmo componente e a mesma régua «Bom · Precisa melhorar · Recomeçar».
+Quem preenche marca o **mesmo exercício duas vezes**, e a coluna pede a régua sem dizer de quê.
+
+O critério em prosa já existia e continua: «Centro — Transferência e sequência.» e «Musicalidade —
+Pulso e frase.», lidos da justificativa que ela escreveu no bloco 8 do plano. **Confirmado na página
+renderizada**, não por leitura do código. O que faltava era a outra metade da resposta: **que partes
+do corpo** cada bloco observa do exercício.
+
+**O que foi decidido.** **Técnica** = Pé · Peso · Perna · **Expressão** = Braço · Cabeça. E a
+partição fecha, o que não é coincidência: as cinco categorias do alfabeto da notação
+(`biblioteca/modalidades/bale-classico/notacao.json`) partem-se em **três e dois, sem resto**. A
+**Musicalidade** não observa uma parte do corpo — observa a música, e o critério dela é o que o
+professor escreve.
+
+**Com o quê.** `motor/nucleo/eixos.js` (`CATEGORIAS_DO_BLOCO`, `categoriasDoBloco`,
+`eixoDaCategoria`, ao lado de `eixoDoBloco` e `CAMPOS_DA_POIESE`) · `tools/templates/lancamento.html`
+(o `Observa:` debaixo da justificativa de cada bloco).
+
+**Motivo declarado para mexer em `tools/`.** A frase que passa a aparecer na folha vive na folha, e
+nenhuma alteração ao motor a poria lá — a taxonomia é do motor, e a sua impressão é da página.
+
+**Com o quê — as provas.** `provar-o-que-cada-bloco-observa` (**nova**) **20/20**: a partição
+medida contra o alfabeto (as duas listas juntas são o alfabeto inteiro, sem resto nem repetição, e
+nenhuma categoria cai em dois eixos); a folha **renderizada em jsdom** com as libs do próprio pacote
+e o `fetch` apontado ao disco; as duas matrizes com as mesmas colunas; e **o fio** — com a taxonomia
+trocada por um stub na janela, o Centro passa a dizer «Braço · Cabeça» e «Pé · Peso · Perna»
+desaparece. É o que prova que a página **pergunta** pelo bloco, e não que tem a frase escrita ao
+lado. Vizinhas: `provar-a-poiese-no-formulario` 41/41 · `provar-o-objetivo-que-ficava-por-decidir`
+16/16 · `provar-eixos-do-po` 42/42 · `provar-a-tabela-que-nao-atualizava` 30/30 · `check-pacote`
+**0 erro** · `check-identidade` **0 erro** · `hash-ciclo … --check` **íntegro**.
+
+**O que fica pendente.** Ela confirmou que a musicalidade se mede **pelo exercício e pela régua** — é
+o que a folha já faz. Falta decidir **que critério** se lê nesse exercício de musicalidade: hoje o
+cabeçalho diz o critério em prosa («Pulso e frase»), mas a coluna em si não o nomeia, e uma segunda
+aula com outro critério não teria onde o dizer. **PENDENTE.**
+
+**Uma nota de método.** Este foi um caso em que a explicação e a correcção são a mesma coisa: o
+parágrafo que ela não entendeu dizia «falta decidir que pergunta a coluna faz», e a resposta não era
+um parágrafo melhor — era a folha a dizer, em cada bloco, o que ali se observa.

@@ -6353,7 +6353,20 @@ desligado, oito asserções caem.
 
 ## 9. Validação
 
-### Executado nesta fotografia (03/12/2026 — o objetivo criado no calendário não declarava os seus blocos)
+### Executado nesta fotografia (03/12/2026 — o que cada bloco observa, e porque duas tabelas iguais não são iguais)
+
+| Verificação | Resultado |
+|:--|:--|
+| a pergunta dela | «Não entendi» — sobre o parágrafo em que eu dizia que faltava decidir *que pergunta* a coluna faz. E, na mesma mensagem, a decisão: «pé também pertence a técnica e para expressão as categorias são braço e cabeça» |
+| **o que estava igual, medido** | na folha da aula 05, o bloco **Centro** e o bloco **Musicalidade** tinham exactamente as mesmas quatro colunas — «Battement jeté · Battement tendu · Plié · Relevé» —, o mesmo componente e a mesma régua. Quem preenche marca o mesmo exercício duas vezes, e a coluna pedia a régua sem dizer de quê |
+| **o que já existia** | o critério em prosa, lido do plano: «Centro — Transferência e sequência.» e «Musicalidade — Pulso e frase.» **CONFIRMADO na página renderizada**, não por leitura do código. O que faltava era a outra metade: **que partes do corpo** cada bloco observa do exercício |
+| **a decisão, e ela fecha uma partição** | **Técnica** = Pé · Peso · Perna · **Expressão** = Braço · Cabeça. As cinco categorias do alfabeto da notação (`biblioteca/modalidades/bale-classico/notacao.json`) partem-se em **três e dois, sem resto** — medido contra o alfabeto, não escrito aqui. A **Musicalidade** não observa uma parte do corpo: observa a música, e o critério dela é o que o professor escreve («pulso e frase») |
+| **a correcção** | `eixos.js` ganha `CATEGORIAS_DO_BLOCO`, `categoriasDoBloco` e `eixoDaCategoria` — a declaração única, ao lado de `eixoDoBloco` e `CAMPOS_DA_POIESE`. A folha passa a imprimir `Observa: Pé · Peso · Perna.` debaixo da justificativa de cada bloco da técnica; a musicalidade não leva lista, porque não tem uma |
+| `provar-o-que-cada-bloco-observa` (**nova**) | **20/20** — a partição contra o alfabeto (as duas listas juntas são o alfabeto inteiro, sem resto nem repetição, e nenhuma categoria cai em dois eixos), a folha **renderizada em jsdom** com as libs do próprio pacote, as duas matrizes com as mesmas colunas, e o **fio**: com a taxonomia trocada por um stub na janela, o Centro passa a dizer «Braço · Cabeça» e «Pé · Peso · Perna» desaparece. É o que prova que a página **pergunta** pelo bloco, e não que tem a frase escrita ao lado |
+| as vizinhas | `provar-a-poiese-no-formulario` 41/41 · `provar-o-objetivo-que-ficava-por-decidir` 16/16 · `provar-eixos-do-po` 42/42 · `provar-a-tabela-que-nao-atualizava` 30/30 · `check-pacote` **0 erro** · `check-identidade` **0 erro** · `hash-ciclo --check` **íntegro** |
+| **PENDENTE — a régua por exercício** | ela confirmou que a musicalidade se mede **pelo exercício e pela régua** — é o que a folha já faz. O que fica por decidir é **que critério** se lê nesse exercício de musicalidade: hoje a coluna pede o nível da régua e o cabeçalho diz o critério em prosa («Pulso e frase»), mas a coluna em si não o nomeia, e uma segunda aula com outro critério não teria onde o dizer |
+
+### Executado nesta fotografia anterior (03/12/2026 — o objetivo criado no calendário não declarava os seus blocos)
 
 | Verificação | Resultado |
 |:--|:--|

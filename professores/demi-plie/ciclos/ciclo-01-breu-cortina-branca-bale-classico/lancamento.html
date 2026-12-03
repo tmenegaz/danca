@@ -2122,15 +2122,38 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo) {
   })();
   const justificativaDoBloco = (nome) => justificativasDoPlano.get(semAcento(nome)) || '';
 
+  /* O QUE A TABELA OBSERVA — e é isto que distingue duas tabelas com as mesmas colunas.
+   *
+   * Medido na aula 05 do ciclo da `breu`: os blocos Centro e Musicalidade tinham exactamente as
+   * mesmas quatro colunas («Battement jeté · Battement tendu · Plié · Relevé»), o mesmo componente,
+   * e o mesmo «Bom · Precisa melhorar · Recomeçar». Quem preenche marca o MESMO exercício duas
+   * vezes e nada no ecrã diz o que muda — a coluna pede a régua, e não diz de quê.
+   *
+   * A DECISÃO É DELA (03/12/2026): «pé também pertence a técnica e para expressão as categorias são
+   * braço e cabeça». As cinco categorias do alfabeto — Pé · Peso · Perna · Braço · Cabeça — partem-
+   * se em três e dois, e é o que cada bloco observa do exercício. A musicalidade devolve `[]` de
+   * propósito: ela não observa uma parte do corpo, observa a música, e o critério dela é o que o
+   * professor escreveu na justificativa do plano («pulso e frase»).
+   *
+   * A FONTE É UMA (`eixos.js`), e a página não a reescreve: a taxonomia do corpo é a mesma que o
+   * Estilo compõe e que o documento imprime.
+   */
+  const observaDoBloco = (nome) => (Eixos.categoriasDoBloco
+    ? Eixos.categoriasDoBloco(nome) : []);
   const matrizDoEspaco = (esp, mostrarNome) => {
     const quantas = esp.colunas.length;
     const justificativa = justificativaDoBloco(esp.nome);
+    const categorias = observaDoBloco(esp.nome);
+    const observa = categorias.length
+      ? `<p class="fraco">Observa: <strong>${categorias.map(esc).join(' · ')}</strong>.</p>`
+      : '';
     const cabeca = (mostrarNome ? `<p class="matriz-objectivo">${esc(esp.nome)}</p>` : '')
       + (justificativa
         ? (mostrarNome
           ? `<p class="fraco">${esc(justificativa)}</p>`
           : `<p class="fraco"><strong>${esc(esp.nome)}</strong> — ${esc(justificativa)}</p>`)
-        : '');
+        : '')
+      + observa;
     return cabeca + comRolagem(`<table class="captura matriz" style="--colunas:${quantas}">
       <tr><th>Aluna</th>${esp.colunas.map(({ c }) => `<th>${esc(c.rotulo)}</th>`).join('')}</tr>
       ${presentes.map(([k, nome]) => `<tr><th class="aluna">${esc(nome)}</th>`

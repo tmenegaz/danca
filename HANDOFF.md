@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-03T14:04:22-0300`
-Commit atual: `4061b360` — fix(estrutura): o objetivo criado no calendario passa a declarar os seus blocos
+Gerado em: `2026-12-03T14:28:45-0300`
+Commit atual: `8937cd01` — chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,11 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+8937cd01 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+4919c9dc chore(estrutura): fechar os derivados — âncoras e índices
+7f8e2f14 feat(lancamento): a aula 01 e 02 e 03 e 04 de breu/demi-plie/breu-cortina-branca-bale-classico
+0e1623df feat(lancamento): a aula 01 e 02 e 03 e 04 de breu/demi-plie/breu-cortina-branca-bale-classico
+4fd3719c fix(ciclo-01): o bloco da Musicalidade passa a ter duas tabelas, uma por pergunta
 4061b360 fix(estrutura): o objetivo criado no calendario passa a declarar os seus blocos
 d059906d chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 baa31560 chore(estrutura): fechar os derivados — âncoras e índices
@@ -100,11 +105,6 @@ adfc79a8 feat(acervo): envelope/.indice.json
 89a8c775 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
 a65e4684 feat(acervo): envelope/po-20261203-1228.json
 0a938803 feat(acervo): envelope/.indice.json
-73a1c636 feat(ciclo): o manifesto da variante passa a derivar do cadastro da turma
-42a1a016 feat(plano): o plano elicitado vira a fonte do ciclo
-9108730c feat(acervo): envelope/plano-20261203-1228.json
-744adc59 feat(acervo): envelope/.indice.json
-3ebf206f chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 ```
 
 ## Por professor
@@ -133,7 +133,7 @@ a65e4684 feat(acervo): envelope/po-20261203-1228.json
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `01848fbcd29b` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `47231a04fdf1` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -214,44 +214,54 @@ a65e4684 feat(acervo): envelope/po-20261203-1228.json
 
 ## Última entrada do REGISTRO
 
-## 03/12/2026 — O bloco da Musicalidade tinha uma tabela a responder por duas perguntas
+## 03/12/2026 — Duas tabelas com as mesmas colunas, e o que as distingue
 
 **O que aconteceu.**
-Sobre o bloco da Musicalidade da aula 05, ela decidiu: «parecer separadas e com títulos diferentes,
-cada uma tenha [a sua especificidade]».
+Ela respondeu a um parágrafo meu com «Não entendi» e, na mesma mensagem, deu a decisão: «pé também
+pertence a técnica e para expressão as categorias são braço e cabeça». Antes já tinha dito «a parte
+braço e cabeça diz respeito [à expressão], e a contagem diz respeito à musicalidade».
 
-**O que estava errado.** Duas perguntas sobre o mesmo espaço disputavam uma tabela só:
-«que exercícios da aula acontecem na musicalidade» — a pergunta da **folha**, que o professor
-preenche na quinta-feira — e «o que o corpo mostrava antes do ciclo» — a **anamnese**, que é a linha
-de partida e não se preenche aula a aula. Medido na aula 05: a folha declarava o bloco com os
-**quatro exercícios**, e o documento imprimia os **dois aspectos da anamnese**. A segunda tabela
-engolia a primeira, e quem comparava as duas não sabia qual era qual.
+**O que estava igual, e estava medido.** Na folha da aula 05 do ciclo da `breu`, o bloco **Centro** e
+o bloco **Musicalidade** tinham exactamente as mesmas quatro colunas — «Battement jeté · Battement
+tendu · Plié · Relevé» —, o mesmo componente e a mesma régua «Bom · Precisa melhorar · Recomeçar».
+Quem preenche marca o **mesmo exercício duas vezes**, e a coluna pede a régua sem dizer de quê.
 
-**O que foi decidido.**
-- **Duas tabelas, dois títulos:** `#### Musicalidade` (os exercícios, com o «Resultado na Aula
-  anterior») e `#### Linha de base` (os dois aspectos da anamnese). Os títulos são os do projeto — o
-  nome do bloco vem do plano (`d.dimensao`), e «Linha de base» é a expressão de P-10 desde o início.
-- **Só se separa quando as duas dizem coisas diferentes.** A aula 03 tem Musicalidade na estrutura e
-  não tem exercício de musicalidade na sequência: o bloco dela é preenchido pelos próprios aspectos
-  da anamnese, e separar daria duas tabelas com as mesmas duas linhas. A guarda `mesmoConteudo`
-  compara os itens e mantém a tabela única nesse caso.
+O critério em prosa já existia e continua: «Centro — Transferência e sequência.» e «Musicalidade —
+Pulso e frase.», lidos da justificativa que ela escreveu no bloco 8 do plano. **Confirmado na página
+renderizada**, não por leitura do código. O que faltava era a outra metade da resposta: **que partes
+do corpo** cada bloco observa do exercício.
 
-**Com o quê.** `motor/nucleo/derivar-ciclo.js` (o ramo da poiese em `derivarAula`).
+**O que foi decidido.** **Técnica** = Pé · Peso · Perna · **Expressão** = Braço · Cabeça. E a
+partição fecha, o que não é coincidência: as cinco categorias do alfabeto da notação
+(`biblioteca/modalidades/bale-classico/notacao.json`) partem-se em **três e dois, sem resto**. A
+**Musicalidade** não observa uma parte do corpo — observa a música, e o critério dela é o que o
+professor escreve.
 
-**Com o quê — as provas.** `provar-a-poiese-no-formulario` passou a **41/41**: as duas sub-tabelas,
-o título do bloco e o da linha de base, cada uma com o conteúdo da sua pergunta, e **o controlo** de
-que a aula 03 continua com uma tabela só. Vizinhas: `provar-a-tabela-que-nao-atualizava` 30/30 ·
-`provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 ·
-`provar-o-plano-limpo-e-o-lancamento-com-sinal` 30/30 ·
-`provar-o-objetivo-que-ficava-por-decidir` 16/16 · `provar-o-funil-da-observacao` 41/41 ·
-`provar-aula-dada` 47/47 · `provar-a-preselecao-do-modal` 12/12 · `check-pacote` **0 erro**.
+**Com o quê.** `motor/nucleo/eixos.js` (`CATEGORIAS_DO_BLOCO`, `categoriasDoBloco`,
+`eixoDaCategoria`, ao lado de `eixoDoBloco` e `CAMPOS_DA_POIESE`) · `tools/templates/lancamento.html`
+(o `Observa:` debaixo da justificativa de cada bloco).
 
-**O que fica declarado, e não foi feito.** Ela falou também de a musicalidade ser medida **pelo
-exercício** («a musicalidade do GT que tá no bloco técnica, oito tempos […] com a régua […] se
-atendeu ou não»), e de o peso e a perna pertencerem à **técnica** enquanto a expressão pertence à
-poiese. Isso é a régua de cada tabela — o que se mede e em que unidade — e é uma passagem própria:
-a folha já pede o nível da régua em cada coluna, e o que falta decidir é **que critério** se lê no
-exercício de musicalidade. **PENDENTE.**
+**Motivo declarado para mexer em `tools/`.** A frase que passa a aparecer na folha vive na folha, e
+nenhuma alteração ao motor a poria lá — a taxonomia é do motor, e a sua impressão é da página.
+
+**Com o quê — as provas.** `provar-o-que-cada-bloco-observa` (**nova**) **20/20**: a partição
+medida contra o alfabeto (as duas listas juntas são o alfabeto inteiro, sem resto nem repetição, e
+nenhuma categoria cai em dois eixos); a folha **renderizada em jsdom** com as libs do próprio pacote
+e o `fetch` apontado ao disco; as duas matrizes com as mesmas colunas; e **o fio** — com a taxonomia
+trocada por um stub na janela, o Centro passa a dizer «Braço · Cabeça» e «Pé · Peso · Perna»
+desaparece. É o que prova que a página **pergunta** pelo bloco, e não que tem a frase escrita ao
+lado. Vizinhas: `provar-a-poiese-no-formulario` 41/41 · `provar-o-objetivo-que-ficava-por-decidir`
+16/16 · `provar-eixos-do-po` 42/42 · `provar-a-tabela-que-nao-atualizava` 30/30 · `check-pacote`
+**0 erro** · `check-identidade` **0 erro** · `hash-ciclo … --check` **íntegro**.
+
+**O que fica pendente.** Ela confirmou que a musicalidade se mede **pelo exercício e pela régua** — é
+o que a folha já faz. Falta decidir **que critério** se lê nesse exercício de musicalidade: hoje o
+cabeçalho diz o critério em prosa («Pulso e frase»), mas a coluna em si não o nomeia, e uma segunda
+aula com outro critério não teria onde o dizer. **PENDENTE.**
+
+**Uma nota de método.** Este foi um caso em que a explicação e a correcção são a mesma coisa: o
+parágrafo que ela não entendeu dizia «falta decidir que pergunta a coluna faz», e a resposta não era
+um parágrafo melhor — era a folha a dizer, em cada bloco, o que ali se observa.
 
 ## O que está pendente
 
