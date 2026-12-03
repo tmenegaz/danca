@@ -145,7 +145,7 @@ Plano derivado da metodologia RAD, adaptado ao âmbito da turma; Plano derivado 
 </div>
 </div>
 </div>
-<script type="application/json" id="dados-criar-aula">{"id":"plano-20261203-0944","ciclo":"01","professor":"demi-plie","escola":"breu","turma":"Cortina branca","marcos":["reconhecer o apoio e alinhar o eixo vertical","transferir o peso entre os pés sem perder o alinhamento","sustentar a transferência com musicalidade e controle do movimento"],"repertorio":["Battement jeté","Battement tendu","Plié","Relevé"],"blocos":["Solo","Barra","Centro","Musicalidade"],"temRepertorio":true,"musicas":{"Battement jeté":["8|2/4"],"Battement tendu":["8|2/4"],"Plié":["4|2/4"],"Relevé":["8|2/4"]}}</script>
+<script type="application/json" id="dados-criar-aula">{"id":"plano-20261203-0944","ciclo":"01","professor":"demi-plie","escola":"breu","turma":"Cortina branca","marcos":["reconhecer o apoio e alinhar o eixo vertical","transferir o peso entre os pés sem perder o alinhamento","sustentar a transferência com musicalidade e controle do movimento"],"repertorio":["Battement jeté","Battement tendu","Plié","Relevé","Port de bras","Rond de jambe"],"parametros":{"1":["Battement jeté","Battement tendu","Plié","Relevé"],"2":["Battement jeté","Battement tendu","Plié","Relevé","Port de bras"],"3":["Battement jeté","Battement tendu","Relevé","Rond de jambe"]},"blocos":["Solo","Barra","Centro","Musicalidade"],"temRepertorio":true,"musicas":{"Battement jeté":["8|2/4"],"Battement tendu":["8|2/4"],"Plié":["4|2/4"],"Relevé":["8|2/4"]}}</script>
 <script>
   var PORTA = "/plano-ensino/";
   function pedir(caminho, init) {
@@ -197,7 +197,7 @@ Plano derivado da metodologia RAD, adaptado ao âmbito da turma; Plano derivado 
     if (op && op.liberar) op.liberar();
   }
   function dizer(t) { if (aviso) aviso.textContent = t || ""; }
-  function listar(conjunto, valores, legenda) {
+  function listar(conjunto, valores, legenda, marcados) {
     while (conjunto.firstChild) conjunto.removeChild(conjunto.firstChild);
     var lg = document.createElement("legend");
     lg.textContent = legenda;
@@ -209,6 +209,7 @@ Plano derivado da metodologia RAD, adaptado ao âmbito da turma; Plano derivado 
       lab.setAttribute("for", id);
       var cx = document.createElement("input");
       cx.type = "checkbox"; cx.id = id; cx.value = valores[i];
+      if (marcados && marcados.indexOf(valores[i]) !== -1) cx.checked = true;
       var vista = document.createElement("span");
       vista.textContent = valores[i];
       lab.appendChild(cx);
@@ -395,7 +396,8 @@ NaN
     var marco = dados.marcos[Number(nn) - 1] || "";
     campoMarco.textContent = marco;
     campoMarco.value = marco;
-    listar(exercicios, dados.repertorio, "Exercícios que trabalham este objetivo");
+    listar(exercicios, dados.repertorio, "Exercícios que trabalham este objetivo",
+      (dados.parametros || {})[Number(nn)] || []);
     listar(blocos, dados.blocos, "Blocos onde ele é trabalhado");
     pintarMusica();
     dizer(dados.temRepertorio ? "" : "O repertório da turma está vazio: declare-o no plano antes de criar a aula.");
