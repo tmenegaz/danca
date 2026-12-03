@@ -47,12 +47,11 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 ## Bloco 5 — Expressão
 
-> **Objetivo desta aula neste bloco:** Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta
+> **Objetivo desta aula neste bloco:** 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta
 
 | Critério | Vavá |
 |:--|:--:|
-| a musicalidade |   |
-| Musicalidade e pulsação rítmica |   |
+| Battement jeté |   |
 
 ## Linha de base revisitada
 

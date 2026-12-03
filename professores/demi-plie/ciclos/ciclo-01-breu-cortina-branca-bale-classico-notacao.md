@@ -568,6 +568,19 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 | 1 | 1–2 | `[Perna: 5ª ↑ → + ED]` | Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. |
 | 3 | 1–2 | `[Perna: ED → ↓ 5ª]` | Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. |
 
+### 9. Expressão — Battement jeté {#expressao-battement-jete-ob5-a05}
+
+*8 tempos, 2/4 · pernas cruzadas · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
+
+> **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
+| 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
+| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
+
 > **Sobre os símbolos:** os sinais deste código são digitáveis e legíveis numa folha
 > impressa. Nenhum deles substitui a escrita completa do sistema — eles **apontam** para a
 > frase, e a frase é que é a aula.

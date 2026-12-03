@@ -29,7 +29,7 @@ const calendarioDasAulas = require('./calendario-das-aulas.js');
 // O MOTOR DO REGISTRO DE NOTAÇÃO — o alfabeto é dado, e é ele que compõe a grade (20/10/2026).
 const moduloNotacao = require('./notacao.js');
 const sequenciaDoPlano = require('./sequencia.js');
-const { marcosEmTexto, marcosPorAula, blocosDeCadaObjetivo, parametroEmLinhas, blocosDaEstrutura, objetivoDaAula1, objetivoDaAula, marcosDaAula, niveisDaRubrica, BLOCOS_DA_AULA, sequenciaEmLinhas, linhasDaTabela } = require('./derivar-plano-ciclo.js');
+const { marcosEmTexto, marcosPorAula, blocosDeCadaObjetivo, sequenciaEfetiva, parametroEmLinhas, blocosDaEstrutura, objetivoDaAula1, objetivoDaAula, marcosDaAula, niveisDaRubrica, BLOCOS_DA_AULA, sequenciaEmLinhas, linhasDaTabela } = require('./derivar-plano-ciclo.js');
 /* O NÚMERO DA AULA E AS CHAVES DELA (21/11/2026) — a mesma regra que tranca a aula dada. */
 const { numeroDaAula, aulaSeguinte, chaveDaAula } = require('./aulas-do-ciclo.js');
 
@@ -2284,7 +2284,13 @@ function sequenciaComoObjetos(plano, nn) {
    * gravados têm, e mudá-la renomearia a resposta de todos eles. Quando o envelope de uma aula
    * trouxer a sequência própria (`aula-2-sequencia`), ela é a lida — e, sem ela, NÃO se herda a
    * da Aula 01: a lacuna declara-se, e é o formulário que a preenche com a pessoa a confirmar. */
-  const valor = resp(plano, chaveDaAula(nn || '01', 'sequencia'));
+  /* A SEQUÊNCIA EFETIVA, E NÃO A RESPOSTA CRUA (03/12/2026). Palavras dela: «o exercício da
+   * expressão que tem que aparecer na coluna exercício é o batman GT […] assim como você fez no
+   * exercício da musicalidade». A Expressão foi marcada no objetivo 5 DEPOIS de a aula 5 existir,
+   * e a resposta `aula-5-sequencia` ficou sem ela — esta é a leitura que a acrescenta, e é a mesma
+   * que a aula usa (ver `sequenciaEfetiva` em `derivar-plano-ciclo.js`). Sem esta linha a notação
+   * não compõe o exercício, e a tabela dos objetivos diz «—». */
+  const valor = sequenciaEfetiva(plano, nn, { escola: escolaDoEnvelope(plano) });
   if (!Array.isArray(valor) || !valor.some((l) => l && typeof l === 'object' && !Array.isArray(l))) {
     return null;
   }
@@ -2832,8 +2838,10 @@ const semAcentoDeItem = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' '
 function sequenciaDaAula(plano, nn) {
   const numero = Number(numeroDaAula(nn) || 0) || 0;
   if (!plano || !numero) return null;
-  const cru = resp(plano, 'aula-' + numero + '-sequencia');
-  const linhas = (Array.isArray(cru) ? cru : [])
+  /* A MESMA LEITURA DA NOTAÇÃO (03/12/2026): a sequência efetiva, que acrescenta os blocos de
+   * poiese que o objetivo declara e a resposta não tem. É o que faz a aula 05 ganhar o bloco da
+   * Expressão — e o que impede que, no lugar dele, o documento imprima os aspectos da anamnese. */
+  const linhas = sequenciaEfetiva(plano, nn || numero, { escola: escolaDoEnvelope(plano) })
     .filter((l) => l && typeof l === 'object' && !Array.isArray(l));
   if (!linhas.length) return null;
   const campo = (l, ...nomes) => {
@@ -3318,15 +3326,20 @@ function derivarCaptura({ nn = '01', po, plano, contexto, linhaDeBase, anamneses
   saida.push('');
 
   // A tabela de um bloco de dimensão. DUAS orientações, decididas pela proporção:
-  //   · critérios ≤ alunas → critérios nas COLUNAS (uma linha por aluna), como o Diaghilev;
-  //   · critérios > alunas → TRANSPÕE: critérios nas LINHAS (quebram na página), alunas nas colunas.
+  //   · critérios < alunas → critérios nas COLUNAS (uma linha por aluna), como o Diaghilev;
+  //   · critérios ≥ alunas → TRANSPÕE: critérios nas LINHAS (quebram na página), alunas nas colunas.
+  // O EMPATE VIRA CRITÉRIO NA LINHA (03/12/2026). Um exercício só e uma aluna só davam as duas
+  // formas ao mesmo tempo, e a folha escolhia a que troca o cabeçalho de lugar: o bloco da
+  // Expressão imprimia «Aluna(o) | Battement jeté» com uma linha «Vavá», ao lado de um bloco da
+  // Musicalidade com «Critério | Vavá» e uma linha por exercício — duas gramáticas no mesmo papel,
+  // na mesma página. Com o empate a transpor, o bloco é o mesmo dos outros e da linha de base.
   // O cabeçalho usa o RÓTULO CURTO (o título do critério, sem a descrição) — a descrição inteira
   // como cabeçalho de coluna estoura a margem do PDF.
   const tabelaDeDimensao = (itens) => {
     const celulas = (itens.length ? itens : ['[Preencher: item]']).map(rotuloDoItem);
     const linhasDeAluna = sujeitos.length ? sujeitos : ['[Preencher: aluna]'];
     const linhas = [];
-    if (celulas.length > linhasDeAluna.length) {
+    if (celulas.length >= linhasDeAluna.length) {
       linhas.push('| Critério | ' + linhasDeAluna.join(' | ') + ' |');
       linhas.push('|:--|' + linhasDeAluna.map(() => ':--:|').join('') + '');
       for (const c of celulas) linhas.push('| ' + c + ' | ' + linhasDeAluna.map(() => ' ').join(' | ') + ' |');

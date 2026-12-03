@@ -4,7 +4,17 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 03/12/2026 — **o que o modal declarou, o formulário tem de mostrar.** «No
+> **Última fotografia:** 03/12/2026 — **a expressão entra na aula pelo exercício que a declara.**
+> «O batman GT é o exercício que tem o elemento da expressão, que são os braços. Mas ele não consta
+> aqui no exercício. […] eu tenho o bloco da musicalidade, mas eu não tenho o bloco da expressão.» **A
+> causa é uma:** a sequência da aula é a resposta do **diálogo do calendário**, escrita quando a aula
+> foi criada — e a Expressão foi marcada no objetivo 5 **depois**. Todos os leitores da sequência (a
+> notação, a tabela dos objetivos, a aula, a folha) continuavam a não ver expressão nenhuma na Aula
+> 05. Passa a ler-se a **sequência efetiva**: a resposta mais o bloco que o objetivo declara, com os
+> exercícios que **declaram a categoria** — e só os de poiese. E a linha de base deixa de se
+> disfarçar de observação: os aspectos da turma ficam na tabela deles, com o nome que têm. **É também
+> a resposta à dúvida dela:** as duas linhas que ela estranhou não eram o que a aula observa. Ver §9.
+> Antes, no mesmo dia: **o que o modal declarou, o formulário tem de mostrar.** «No
 > bloco 7, os blocos de cada objetivo. […] não apareceu marcado aqui quais foram os escolhidos à
 > época. […] o 4 e o 5 estão desmarcados. […] isso impacta na minha sequência de exercícios por
 > bloco.» **A causa é uma e os sintomas eram três:** as aulas 4 e 5 nasceram no diálogo do
@@ -6374,7 +6384,23 @@ desligado, oito asserções caem.
 
 ## 9. Validação
 
-### Executado nesta fotografia (03/12/2026 — o que o modal declarou, o formulário tem de mostrar)
+### Executado nesta fotografia (03/12/2026 — a expressão entra na aula pelo exercício que a declara)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «no objetivo específico 5 tem a expressão que eu marquei. […] o batman GT é o exercício que tem o elemento da expressão, que são os braços. Mas ele não consta aqui no exercício. […] assim como você fez no exercício da musicalidade.» E, na aula 5: «eu tenho o bloco da musicalidade, mas eu não tenho o bloco da expressão.» E a dúvida: «no lugar dele, o que se observa na expressão é a musicalidade / musicalidade e pulsação rítmica — não marcado na aula 4. […] eu tô na dúvida aqui se isso aqui é real.» |
+| **a causa, e as três queixas eram a mesma** | a sequência da aula vem da resposta `aula-N-sequencia`, escrita pelo **diálogo do calendário quando a aula foi criada**. A Expressão foi marcada no objetivo 5 **depois** — a 03/12, ao decompor o Battement jeté em braço no Estilo. A resposta não mudou, e todos os leitores da sequência (a notação, a tabela dos objetivos, o documento da aula, a folha) continuaram a não ver expressão nenhuma na aula 5: a coluna «Exercício» dizia «—», o documento não tinha o bloco, e a tabela da poiese preenchia os dois blocos com os **aspectos da anamnese** — que é o que a linha de base mediu, e não o que se observa na aula |
+| **a correcção — a sequência efetiva** | `sequenciaEfetiva(plano, nn)` devolve a resposta **mais** os blocos de poiese que o objetivo daquela aula declara (`blocosDeCadaObjetivo`) e a resposta não tem, preenchidos com os exercícios que **declaram a categoria** no alfabeto da escola (`blocosDePoiesePorExercicio`) — e só os de poiese: a técnica tem o bloco dela no plano, e não se deduz do exercício |
+| **a correcção — quem lê** | `sequenciaComoObjetos` (a notação, que alimenta a coluna «Exercício») e `sequenciaDaAula` (a aula e a folha) passam a ler essa sequência. `comPoieseDaAula` deixa de disfarçar a linha de base de observação: os aspectos da turma ficam na tabela **«Linha de base»**, com o nome que têm, e a poiese fica com os exercícios |
+| **a correcção — a gramática da folha** | com um exercício e uma aluna as duas orientações da tabela empatavam, e a folha escolhia a que troca o cabeçalho de lugar: «Aluna(o) \| Battement jeté», ao lado de «Critério \| Vavá» no bloco de cima. O empate passa a transpor |
+| **a correcção — a ferramenta** | `tools/regerar-derivados.js` deixa de trocar «Francesa/Cecchetti» por «não declarada» (a anamnese está cifrada e o comando não a lê). Motivo declarado e commit próprio — ver a entrada «O que a máquina de regerar não sabe, ela não apaga» no registo |
+| **o que se lê agora** | **CONFIRMADO nos ficheiros** (03/12/2026): na `-aula-05.md`, `\| Expressão \| Battement jeté \|` e os dois aspectos sob `#### Linha de base`; na `-notacao.md`, `### 9. Expressão — Battement jeté {#expressao-battement-jete-ob5-a05}`; na `captura-aula-05.md`, `\| Critério \| Vavá \|` com a linha do jeté; no `plano.html` publicado, a linha `Expressão · 05 · Battement jeté` |
+| **a resposta à dúvida dela** | as duas linhas **não eram reais** como «o que a aula observa»: «a musicalidade» e «Musicalidade e pulsação rítmica» são os dois aspectos **de poiese** que a linha de base da turma mediu (ela própria os confirmou a 03/12: musicalidade e pulsação rítmica são poiese; lateralidade, coordenação, memória e espiral não). Agora a poiese da aula lista **exercícios**, e os aspectos estão na tabela deles, com o nome certo — e continuam a dizer «não marcado na Aula 04», que é a verdade: a linha de base mede-se na anamnese, e não numa aula |
+| `provar-a-expressao-que-a-aula-nao-mostrava` (**nova**) | **26/26** — a sequência efetiva (a Expressão entra na 05 e em mais nenhuma, com o jeté, o objetivo e o compasso da linha que já existia); a guarda dos eixos (a Musicalidade não é deduzida, o Solo não vira poiese); o documento da aula; a folha; o `plano.html` do pacote; e o método preservado. **Controlo negativo contra `HEAD`** (a mesma prova, com `git stash`): **12/26** |
+| **as provas vizinhas, e duas que estavam vermelhas antes** | `provar-a-poiese-no-formulario` 41/41 · `provar-eixos-do-po` 42/42 · `provar-corpo-da-linha-de-base` 30/30 · `provar-derivados-do-po` 16/16 · `provar-coerencia-do-po-no-pacote` 6/6 · `provar-declaracao-da-captura` 12/12 · `check-pacote` **0 erro** · `hash-ciclo --check` **íntegro**. **Duas provas estavam a falhar em `HEAD`** por asserções que ficaram para trás (21/11 e 22/11) e foram corrigidas: `provar-derivador-da-aula` (35/35) e `provar-aula-e-plano-legiveis` (13/13) — o teste é que mudou, e foi medido contra `HEAD` antes de se lhes tocar |
+| **o que fica declarado** | a notação imprime o jeté **duas** vezes na aula 5 (no bloco Centro e no bloco Expressão): é o mesmo exercício, o mesmo compasso e a mesma contagem, e a segunda entrada diz onde ele também se olha. Se ela quiser a leitura só dos braços ali, é outra decisão — a notação compõe o exercício inteiro |
+
+### Executado nesta fotografia anterior (03/12/2026 — o que o modal declarou, o formulário tem de mostrar)
 
 | Verificação | Resultado |
 |:--|:--|

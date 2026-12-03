@@ -35,7 +35,11 @@ const sequenciaDoPlano = require('./sequencia.js');
  * ela já existia no núcleo. Sem isto, a aula criada nascia com `Tempos` e `Compasso` vazios e o §4
  * do documento saía a dizer «nenhum exercício desta aula tem tempos e compasso declarados na
  * sequência» — o defeito que ela viu na Aula 02 da `rosa`. */
-const { musicasDosExercicios } = require('./notacao.js');
+const { musicasDosExercicios, categoriasDosExercicios } = require('./notacao.js');
+/* A TAXONOMIA DO BLOCO (03/12/2026) — `categoriasDoBloco` diz quais categorias do corpo um bloco
+ * observa, e é ela que decide se um exercício PERTENCE ao bloco. A regra é uma só, a mesma que a
+ * folha do lançamento imprime («Observa: Pé · Peso · Perna»). */
+const { categoriasDoBloco, eixoDoBloco, semAcento } = require('./eixos.js');
 /* O NOME DAS CHAVES POR AULA (03/12/2026) — `aula-5-sequencia`, e não `aula-05-sequencia`. A regra
  * mora em `aulas-do-ciclo.js`, num sítio só, e é a MESMA que o diálogo usa para gravar. */
 const { chaveDaAula } = require('./aulas-do-ciclo.js');
@@ -333,6 +337,153 @@ function blocosDeCadaObjetivo(envelope) {
     if (blocos.length) mapa.set(n, blocos);
   }
   return mapa;
+}
+
+/**
+ * OS EXERCÍCIOS DA AULA, na ordem em que a sequência os traz — sem repetir.
+ *
+ * É a união do «Conteúdo do nível» das linhas da sequência: os exercícios que aquela aula
+ * trabalha, seja qual for o bloco. Serve de partida a quem precisa de perguntar «este exercício
+ * está nesta aula?» sem se importar com o bloco em que ele foi escrito.
+ */
+function exerciciosDaSequencia(linhas) {
+  const vistos = [];
+  for (const l of (Array.isArray(linhas) ? linhas : [])) {
+    if (!l || typeof l !== 'object' || Array.isArray(l)) continue;
+    for (const coluna of ['Conteúdo do nível', 'Conteúdo', 'Exercício']) {
+      const v = String(l[coluna] == null ? '' : l[coluna]).trim();
+      if (!v) continue;
+      if (!vistos.some((x) => semAcento(x) === semAcento(v))) vistos.push(v);
+      break;
+    }
+  }
+  return vistos;
+}
+
+/**
+ * OS BLOCOS DE POIESE QUE O EXERCÍCIO DECLARA — e os exercícios que os declaram (03/12/2026).
+ *
+ * Palavras dela: «o exercício da expressão que tem que aparecer na coluna exercício é o batman GT.
+ * Ou seja, é aquele exercício que possui elemento da expressão, assim como você fez no exercício da
+ * musicalidade. […] Então aqui qual é o exercício que vai estar relacionado à expressão? Não
+ * apareceu aqui.»
+ *
+ * A REGRA É A MESMA DA COLUNA «NO CORPO» do Plano de Observação, e vive num sítio só
+ * (`CATEGORIAS_DO_BLOCO`, em `eixos.js`): um bloco de poiese **com categorias** existe na aula
+ * porque algum exercício dela as declara. A Expressão observa **Braço e Cabeça**, e o Battement
+ * jeté da `breu` é o único exercício do ciclo que decompõe braço — logo é ele o exercício da
+ * Expressão, e é ele que a aula mostra.
+ *
+ * A MUSICALIDADE NÃO ENTRA POR AQUI, e não é esquecimento: ela não tem categorias do corpo (o que
+ * ela observa é a música, e o critério é a frase que o professor escreve na justificativa do
+ * bloco). As linhas dela na sequência são as da própria aula, e é nelas que os exercícios dela
+ * aparecem — todos os que a aula tem.
+ *
+ * O QUE ISTO **NÃO** FAZ: não acrescenta bloco de TÉCNICA. Solo, Barra e Centro são LUGARES da
+ * sala — uma aula que não passou por lá não tem exercício nenhum lá, e a tabela diz «—», que é a
+ * verdade. A poiese é outra coisa: não é um lugar, é uma LEITURA do mesmo exercício.
+ *
+ * `escola` é a do documento: o alfabeto guarda o registo de cada escola, e as categorias de um
+ * exercício são as da vista dela (a mesma regra de `musicasDosExercicios`).
+ */
+function blocosDePoiesePorExercicio(linhas, escola) {
+  const exercicios = exerciciosDaSequencia(linhas);
+  if (!exercicios.length) return { blocos: [], porBloco: new Map() };
+  const categorias = categoriasDosExercicios(escola);
+  const porNome = new Map([...categorias.keys()].map((n) => [semAcento(n), categorias.get(n)]));
+  const porBloco = new Map();
+  for (const bloco of BLOCOS_DA_AULA) {
+    /* SÓ A POIESE — e é a guarda que faz a regra ser a que ela pediu. Um bloco de TÉCNICA também
+     * tem categorias (Pé · Peso · Perna), e sem esta linha a aula 03 da `breu` — dada em Barra —
+     * ganharia linhas de Solo e de Centro que nunca aconteceram. Medido: foi o que aconteceu à
+     * primeira versão desta função, e o `Solo:Plié` que ela produziria seria um exercício
+     * inventado numa aula que já foi dada. */
+    if (eixoDoBloco(bloco) !== 'poiesis') continue;
+    const doBloco = categoriasDoBloco(bloco);
+    if (!doBloco.length) continue;
+    const donos = exercicios.filter((e) => {
+      const doExercicio = porNome.get(semAcento(e)) || [];
+      return doExercicio.some((c) => doBloco.some((d) => semAcento(d) === semAcento(c)));
+    });
+    if (donos.length) porBloco.set(bloco, donos);
+  }
+  return { blocos: [...porBloco.keys()], porBloco };
+}
+
+/**
+ * A SEQUÊNCIA EFETIVA DE UMA AULA — a resposta, mais o que a estrutura declara e ela não tem
+ * (03/12/2026).
+ *
+ * O DEFEITO, medido no ciclo da `breu`. Ela marcou **Expressão** no objetivo 5 (o bloco 3 do
+ * plano) DEPOIS de a aula 5 existir. A `aula-5-sequencia` foi escrita pelo diálogo do calendário e
+ * ficou com Centro e Musicalidade. A partir daí três coisas discordaram sobre a mesma aula:
+ *
+ *   · a tabela «Objetivos por bloco e por aula» mostrava `Expressão | 05 | —`, porque os exercícios
+ *     dela são lidos da NOTAÇÃO, e a notação compõe a partir da sequência;
+ *   · a aula 05 não tinha bloco de Expressão nenhum — o documento imprimia, no lugar dele, os dois
+ *     aspectos da anamnese, que não são o que se observa na expressão;
+ *   · a folha (a captura) não tinha matriz da Expressão, e a aula não se podia marcar nela.
+ *
+ * A REGRA É A MESMA que já vale para os blocos de cada objetivo (`blocosDeCadaObjetivo`): **a
+ * estrutura do plano é a autoridade sobre QUE BLOCOS a aula tem; a sequência é a autoridade sobre
+ * OS EXERCÍCIOS.** Um bloco de poiese que o objetivo declara e a sequência não tem entra com os
+ * exercícios que o DECLARAM — e a música deles vem da linha que já existe para o mesmo exercício
+ * noutro bloco, porque é o mesmo exercício na mesma aula.
+ *
+ * E NO CASO OPOSTO ELA NÃO INVENTA NADA: um bloco que a aula não tem (uma aula que passou só na
+ * Barra) continua a não o ter. É por isso que a regra é só da poiese — ver
+ * `blocosDePoiesePorExercicio`.
+ */
+function sequenciaEfetiva(plano, nn, opcoes) {
+  const bruto = respostaDo(plano, chaveDaAula(nn || '01', 'sequencia'));
+  const linhas = (Array.isArray(bruto) ? bruto : [])
+    .filter((l) => l && typeof l === 'object' && !Array.isArray(l));
+  const escola = String((opcoes && opcoes.escola) || '').trim()
+    || String(((plano && plano.contexto) || {}).escola || '').trim();
+  const { porBloco } = blocosDePoiesePorExercicio(linhas, escola);
+  if (!porBloco.size) return linhas;
+
+  const chave = (b) => semAcento(b);
+  const canonico = (b) => BLOCOS_DA_AULA.find((x) => chave(x) === chave(b)) || '';
+  const declarados = blocosDeCadaObjetivo(plano);
+  const objetivos = marcosDaAula(plano, nn);
+  const querem = [];
+  for (const n of objetivos) {
+    for (const b of (declarados.get(Number(n)) || [])) {
+      const nome = canonico(b);
+      if (nome && !querem.some((x) => chave(x) === chave(nome))) querem.push(nome);
+    }
+  }
+  const tem = (bloco) => linhas.some((l) => chave(String(l.Bloco || l.bloco || '')) === chave(bloco));
+  const faltando = querem.filter((b) => !tem(b) && porBloco.has(b));
+  if (!faltando.length) return linhas;
+
+  const textoDoObjetivo = (n) => {
+    for (const l of linhas) {
+      const t = String(l['Objetivo específico'] || l.Objetivo || l.Marco || '').trim();
+      if (t && Number(String(t).replace(/\D.*$/, '')) === Number(n)) return t;
+    }
+    return objetivoDaAula(plano, nn) || '';
+  };
+  const modelo = (exercicio) => linhas.find((l) => exerciciosDaSequencia([l])
+    .some((x) => semAcento(x) === semAcento(exercicio))) || {};
+
+  const acrescentadas = [];
+  for (const bloco of faltando) {
+    for (const exercicio of (porBloco.get(bloco) || [])) {
+      const base = modelo(exercicio);
+      const linha = {
+        Bloco: bloco,
+        'Objetivo específico': textoDoObjetivo(objetivos[0]),
+        'Conteúdo do nível': exercicio,
+      };
+      for (const coluna of ['Tempos', 'Compasso']) {
+        if (base[coluna] != null && String(base[coluna]).trim()) linha[coluna] = base[coluna];
+      }
+      acrescentadas.push(linha);
+    }
+  }
+  return linhas.concat(acrescentadas);
 }
 
 /** A TABELA dos objetivos: o número, o que se pretende e onde é trabalhado. */
@@ -1759,6 +1910,9 @@ module.exports = {
   marcosPorAula,
   objetivosDoEnvelope,
   blocosDeCadaObjetivo,
+  sequenciaEfetiva,
+  exerciciosDaSequencia,
+  blocosDePoiesePorExercicio,
   parametroEmLinhas,
   blocosDaEstrutura,
   linhasDaEstrutura,

@@ -137,7 +137,12 @@ console.log('D. O documento e o pacote');
   /* O ÍNDICE DA PÁGINA repete cada âncora com o prefixo `toc-`: contam-se as do documento, e não
    * as duas cópias. */
   const ancorasDaPagina = new Set([...html.matchAll(/<h3 id="([^"]*ob\d-a05)"/g)].map((m) => m[1]));
-  conferir('a página publicada traz os oito exercícios da aula 05', ancorasDaPagina.size === 8,
+  /* NOVE DESDE 03/12/2026, e o nono é o mesmo jeté noutro bloco: a Expressão passou a ser trabalhada
+   * no objetivo 5, e a notação dá-lhe a âncora dela (`expressao-battement-jete-ob5-a05`). O que a
+   * asserção mede — a página traz os exercícios da aula, um por âncora — não muda. */
+  conferir('a página publicada traz os exercícios da aula 05, um por âncora',
+    ancorasDaPagina.size === 9
+    && [...ancorasDaPagina].some((id) => id.indexOf('expressao-battement-jete') === 0),
     [...ancorasDaPagina].join(' · '));
   /* O §1 DA AULA 05 NOMEIA O OBJETIVO DELA — o desalinhamento tinha chegado até aqui. */
   conferir('…e o §1 dela diz o parâmetro do objetivo 5',

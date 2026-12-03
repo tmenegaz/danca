@@ -133,8 +133,7 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 | Musicalidade | Battement tendu | não marcado na Aula 04 |
 | Musicalidade | Plié | 1 de 1 em «Bom» |
 | Musicalidade | Relevé | não marcado na Aula 04 |
-| Expressão | a musicalidade | não marcado na Aula 04 |
-| Expressão | Musicalidade e pulsação rítmica | não marcado na Aula 04 |
+| Expressão | Battement jeté | não marcado na Aula 04 |
 
 #### Linha de base
 

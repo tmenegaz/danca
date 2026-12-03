@@ -197,8 +197,12 @@ console.log('\nD · A AULA SEM DADOS — declara a lacuna e nomeia a chave, sem 
   provar('o objetivo declara a lacuna E diz de quem ela é',
     /objetivo-especifico: "\[Preencher: marco da Aula 04\]"/.test(t),
     /^objetivo-especifico: .*/m.exec(t));
+  /* A FRASE GANHOU O MARCO A 21/11/2026 e a asserção ficou para trás — a falha era do TESTE, e foi
+   * medida contra o HEAD antes de se mexer em qualquer coisa: o derivador já dizia «… para o marco 4
+   * desta aula]» e o padrão exigia o «]» colado à chave. O que a prova mede não muda: a lacuna TEM
+   * de nomear a chave que falta, senão quem lê o documento não sabe onde responder. */
   provar('o parâmetro NOMEIA a chave que falta — `aula-4-parametro`',
-    /\[Preencher: parâmetro de medição da Aula 04 — o plano não respondeu «aula-4-parametro»\]/.test(t),
+    /\[Preencher: parâmetro de medição da Aula 04 — o plano não respondeu «aula-4-parametro»/.test(t),
     /Parâmetro de medição.*/.exec(t));
   provar('…e NÃO herda a matriz da Aula 01', !/\*\*1\*\*.*Battement tendu/.test(t),
     /Parâmetro de medição.*/.exec(t));

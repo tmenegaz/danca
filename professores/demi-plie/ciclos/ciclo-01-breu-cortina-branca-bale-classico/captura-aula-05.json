@@ -100,13 +100,8 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "a musicalidade",
-          "chave": "a_musicalidade",
-          "tipo": "rubrica"
-        },
-        {
-          "rotulo": "Musicalidade e pulsação rítmica",
-          "chave": "musicalidade_e_pulsacao_ritmica",
+          "rotulo": "Battement jeté",
+          "chave": "battement_jete",
           "tipo": "rubrica"
         }
       ],

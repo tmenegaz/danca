@@ -27,9 +27,9 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 > **Objetivo desta aula neste bloco:** 3 — sustentar a transferência com musicalidade e controle do movimento
 
-| Aluna(o) | Plié |
+| Critério | Vavá |
 |:--|:--:|
-| Vavá |   |
+| Plié |   |
 
 ## Bloco 4 — Musicalidade
 

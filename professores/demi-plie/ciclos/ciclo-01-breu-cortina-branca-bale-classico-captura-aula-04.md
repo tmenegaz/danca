@@ -27,17 +27,17 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 > **Objetivo desta aula neste bloco:** 4 — dobra e estica
 
-| Aluna(o) | Plié |
+| Critério | Vavá |
 |:--|:--:|
-| Vavá |   |
+| Plié |   |
 
 ## Bloco 4 — Musicalidade
 
 > **Objetivo desta aula neste bloco:** 4 — dobra e estica
 
-| Aluna(o) | Plié |
+| Critério | Vavá |
 |:--|:--:|
-| Vavá |   |
+| Plié |   |
 
 ## Linha de base revisitada
 

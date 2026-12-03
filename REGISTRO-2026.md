@@ -67213,3 +67213,68 @@ a forma do gerador, reposto só onde o gerador diz «não vi» — e não «não
 mede as duas coisas) **26/26**, com duas asserções sobre isto: o derivador imprime o método que lhe
 dão, e o ficheiro regerado **não perdeu** o que já lá estava. As cinco folhas e a Aula 05 ficaram com
 «Francesa/Cecchetti» no `git diff`, e a Expressão entrou sem essa perda.
+
+## 03/12/2026 — A expressão entra na aula pelo exercício que a declara
+
+**O que ela viu, e as três queixas eram a mesma.** «No objetivo específico 5 tem a expressão que eu
+marquei. […] o batman GT é o exercício que tem o elemento da expressão, que são os braços. Mas ele não
+consta aqui no exercício. […] assim como você fez no exercício da musicalidade.» E, na aula 5: «eu
+tenho o bloco da musicalidade, mas eu não tenho o bloco da expressão.» E a dúvida: «no lugar dele, o
+que se observa na expressão é a musicalidade / musicalidade e pulsação rítmica — não marcado na aula
+4. […] eu tô na dúvida aqui se isso aqui é real.»
+
+Era tudo o mesmo defeito. A sequência da aula vem da resposta `aula-N-sequencia`, escrita pelo
+**diálogo do calendário quando a aula foi criada** — e a Expressão foi marcada no objetivo 5 **depois**,
+a 03/12, ao decompor o Battement jeté em braço no Estilo. A resposta não mudou, e todos os leitores da
+sequência continuaram a não ver expressão nenhuma na Aula 05: a coluna «Exercício» da tabela dos
+objetivos dizia «—», o documento da aula não tinha o bloco, e a tabela da poiese preenchia os dois
+blocos com os **aspectos da anamnese** — que é o que a linha de base da turma mediu, e não o que se
+observa numa aula.
+
+**Com o quê.** `motor/nucleo/derivar-plano-ciclo.js` ganha `exerciciosDaSequencia`,
+`blocosDePoiesePorExercicio` (que só deixa participar os blocos de eixo `poiesis` — a primeira versão
+produzia `Solo: Plié` e `Centro: Plié` na aula 03, e a guarda foi escrita por causa disso) e
+`sequenciaEfetiva(plano, nn)`: a resposta **mais** os blocos que o objetivo daquela aula declara
+(`blocosDeCadaObjetivo`) e a resposta não tem, preenchidos com os exercícios que **declaram a
+categoria** no alfabeto da escola, e com os tempos e o compasso copiados da linha que já existia para
+o mesmo exercício. `motor/nucleo/derivar-ciclo.js` passa a ler essa sequência em `sequenciaComoObjetos`
+(a notação, que alimenta a coluna «Exercício») e em `sequenciaDaAula` (a aula e a folha).
+
+**A poiese deixa de se disfarçar.** `comPoieseDaAula` preenchia todo o bloco de poiese com
+`linhasDaPoiese(linhaDeBase)` — os dois aspectos da turma. É por isso que a Expressão aparecia com «a
+musicalidade» e «Musicalidade e pulsação rítmica»: eram os aspectos certos no sítio errado. Agora a
+poiese lista os **exercícios**, e os aspectos ficam na tabela **«Linha de base»**, com o nome que têm.
+**A dúvida dela estava certa:** aquelas duas linhas não eram «o que a aula observa».
+
+**E a gramática da folha.** Com um exercício e uma aluna, as duas orientações da tabela empatavam e a
+folha escolhia a que troca o cabeçalho de lugar — «Aluna(o) | Battement jeté», ao lado de «Critério |
+Vavá» no bloco de cima. O empate passa a transpor, e o bloco da Expressão fica igual aos outros e à
+linha de base.
+
+**A ferramenta, em commit próprio.** Regenerar os derivados trocava «Francesa/Cecchetti» por «não
+declarada» em cinco folhas e na Aula 05 — a anamnese está cifrada e o comando não a lê. O motivo
+declarado e a correção estão na entrada anterior, «O que a máquina de regerar não sabe, ela não apaga».
+
+**As provas.** `provar-a-expressao-que-a-aula-nao-mostrava` (**nova**) **26/26**: a sequência efetiva
+(a Expressão entra na 05 e em mais nenhuma, com o jeté, o objetivo e o compasso da linha que já
+existia); a guarda dos eixos (a Musicalidade não é deduzida, o Solo não vira poiese); o documento da
+aula; a folha; o `plano.html` do pacote; e o método preservado. **Três controlos negativos** — sem a
+estrutura que declara a Expressão ela não é inventada, uma resposta que já a tem não a recebe duas
+vezes, e numa escola sem alfabeto nada se acrescenta — e a **prova inteira contra `HEAD`**: **12/26**.
+
+**Duas provas estavam vermelhas em `HEAD`, e não por causa disto.** `provar-derivador-da-aula` falhava
+porque o padrão exigia o «]» colado à chave quando a frase ganhou «para o marco N desta aula» a
+21/11; `provar-aula-e-plano-legiveis` media «o parâmetro com os TRÊS marcos» quando o §1 passou a ter o
+escopo desta aula a 22/11. As duas falhas foram medidas contra `HEAD` antes de se lhes tocar, e o que
+mudou foi a **asserção** — o que elas medem continua a ser o que importa: a lacuna nomeia a chave, e o
+parâmetro não atravessa linhas nem imprime os marcos das outras aulas. Ficam **35/35** e **13/13**.
+
+**Reancoragem.** Sim: cinco fontes regeradas, a âncora do ciclo e as cinco das aulas refeitas, o
+pacote regenerado (`check-pacote` **0 erro**, `check-identidade` **0 erro**) e `hash-ciclo --check`
+**íntegro**.
+
+**O que fica declarado, e é uma decisão por tomar.** Na `-notacao.md` da Aula 05 o Battement jeté
+aparece **duas** vezes — no bloco Centro e no bloco Expressão —, com o mesmo compasso e a mesma
+contagem: é o mesmo exercício, e a segunda entrada diz onde ele **também** se olha. Se ela quiser ali
+a leitura só dos braços, é outra decisão; a notação compõe o exercício inteiro, e não se inventou um
+recorte que ninguém pediu.

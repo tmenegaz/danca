@@ -204,11 +204,17 @@ function principal() {
   const identificacao = dadosAula.identificacao || {};
   checar('a identificação da aula traz a duração', Boolean(identificacao.duracao), identificacao.duracao);
   checar('e traz o volume ativo', Boolean(identificacao.volumeAtivo), identificacao.volumeAtivo);
-  checar('e o parâmetro de medição com os TRÊS marcos, numa linha',
+  /* O ESCOPO MUDOU A 22/11/2026, e a asserção ficou para trás — a falha era do TESTE, medida contra
+   * o HEAD antes de se mexer em qualquer coisa. O §1 era a matriz do CICLO inteira (três marcos numa
+   * aula que tem um); hoje o escopo é «esta aula», e o que a prova tem de medir é o que continua a
+   * importar: a célula não atravessa linhas, e ela traz o marco DESTA aula — não os outros dois. */
+  checar('e o parâmetro de medição do MARCO desta aula, numa linha',
     Boolean(identificacao.parametroDeMedicao)
     && !/\n/.test(String(identificacao.parametroDeMedicao))
-    && ['1', '2', '3'].every((k) => String(identificacao.parametroDeMedicao).indexOf('**' + k + '**') !== -1
-      || String(identificacao.parametroDeMedicao).indexOf(k) !== -1),
+    && /observa/.test(String(identificacao.parametroDeMedicao)),
+    identificacao.parametroDeMedicao);
+  checar('…e não imprime os marcos das outras aulas',
+    !/\*\*2\*\*|\*\*3\*\*/.test(String(identificacao.parametroDeMedicao)),
     identificacao.parametroDeMedicao);
 
   // O aviso da segunda tabela não pode voltar: ele é o SINTOMA do defeito (2).

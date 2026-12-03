@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-03T15:33:47-0300`
-Commit atual: `492b8b2a` — chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+Gerado em: `2026-12-03T17:02:24-0300`
+Commit atual: `b6b06f65` — fix(tools): o que o regerar nao sabe reconstruir, ele nao apaga
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,26 +85,26 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+b6b06f65 fix(tools): o que o regerar nao sabe reconstruir, ele nao apaga
+2e3d0ecf chore(estrutura): fechar os derivados — âncoras e índices
+c685a7f6 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+7bc77d48 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
+3a9e1c3a feat(acervo): envelope/po-20261203-1641.json
+dbfa0d0f feat(acervo): envelope/.indice.json
+2840cd09 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+05ee90a3 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
+64e03ade feat(acervo): envelope/po-20261203-1638.json
+df217153 feat(acervo): envelope/.indice.json
+8aa6fd74 feat(plano): o plano elicitado vira a fonte do ciclo
+f555b3d6 feat(acervo): envelope/plano-20261203-1637.json
+0d48cc4a feat(acervo): envelope/.indice.json
+77a9ab04 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+5a22e69e chore(estrutura): fechar os derivados — âncoras e índices
+ed485968 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
+9593d573 fix(estrutura): o formulario le o que o modal declarou, e a expressao entra pelo exercicio
 492b8b2a chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 aab02eee chore(estrutura): fechar os derivados — âncoras e índices
 678be8fe feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
-5198e3c4 fix(estrutura): a conta das fontes segue o plano, e o fecho declarado chega a quem o pede
-28bc6ea9 chore(estrutura): fechar os derivados — âncoras e índices
-40415185 feat(acervo): envelope/po-20261203-1434.json
-27083be9 feat(acervo): envelope/.indice.json
-8f9ef9c9 feat(plano): o elo da cadeia automática
-702d71c9 feat(acervo): envelope/plano-20261203-1433.json
-6db56ad4 feat(acervo): envelope/.indice.json
-fe3194c2 docs(notacao): editar «Battement jeté» (8|2/4) no alfabeto bale-classico — ajuste: a versão anterior (até 2026-12-03) fica no histórico
-e3563333 feat(estrutura): a folha diz o que cada bloco observa, e a taxonomia fecha em tres e dois
-8937cd01 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
-4919c9dc chore(estrutura): fechar os derivados — âncoras e índices
-7f8e2f14 feat(lancamento): a aula 01 e 02 e 03 e 04 de breu/demi-plie/breu-cortina-branca-bale-classico
-0e1623df feat(lancamento): a aula 01 e 02 e 03 e 04 de breu/demi-plie/breu-cortina-branca-bale-classico
-4fd3719c fix(ciclo-01): o bloco da Musicalidade passa a ter duas tabelas, uma por pergunta
-4061b360 fix(estrutura): o objetivo criado no calendario passa a declarar os seus blocos
-d059906d chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
-baa31560 chore(estrutura): fechar os derivados — âncoras e índices
 ```
 
 ## Por professor
@@ -133,7 +133,7 @@ baa31560 chore(estrutura): fechar os derivados — âncoras e índices
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `a6e30788e6e9` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `de01b61ceb04` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -214,78 +214,70 @@ baa31560 chore(estrutura): fechar os derivados — âncoras e índices
 
 ## Última entrada do REGISTRO
 
-## 03/12/2026 — O que o modal declarou, o formulário tem de mostrar
+## 03/12/2026 — A expressão entra na aula pelo exercício que a declara
 
-**O que ela viu.** «aparece aqui no bloco 7, os blocos de cada objetivo. O objetivo da aula 4 e da
-aula 5. Isso está certo. Só que não apareceu marcado aqui quais foram os escolhidos à época. […] e o
-4 e o 5 estão desmarcados. […] isso impacta aqui na minha sequência de exercícios por bloco […] não
-tem nessa sequência […] as aulas 4 e 5.» E, no plano de observação: «faltou o da expressão. Porque
-agora eu tenho lá braços que eu coloquei dentro do GT.»
+**O que ela viu, e as três queixas eram a mesma.** «No objetivo específico 5 tem a expressão que eu
+marquei. […] o batman GT é o exercício que tem o elemento da expressão, que são os braços. Mas ele não
+consta aqui no exercício. […] assim como você fez no exercício da musicalidade.» E, na aula 5: «eu
+tenho o bloco da musicalidade, mas eu não tenho o bloco da expressão.» E a dúvida: «no lugar dele, o
+que se observa na expressão é a musicalidade / musicalidade e pulsação rítmica — não marcado na aula
+4. […] eu tô na dúvida aqui se isso aqui é real.»
 
-**A causa é uma, e os sintomas eram três.** Os objetivos 4 e 5 nasceram no **diálogo do calendário**,
-que grava `aula-N-parametro`, `aula-N-sequencia` e `aula-de-cada-objetivo`. A
-`estrutura-de-cada-aula` — o bloco «Blocos de cada objetivo» — só passou a ser escrita por ele a
-03/12, e essas duas aulas são anteriores. Medido no envelope `plano-20261203-1433`: a estrutura tinha
-os marcos 1, 2 e 3; o parâmetro 4 e 5 vivia em `aula-4-parametro`/`aula-5-parametro`; e as sequências
-das duas aulas declaravam Centro e Musicalidade. O formulário lia a estrutura em bruto:
+Era tudo o mesmo defeito. A sequência da aula vem da resposta `aula-N-sequencia`, escrita pelo
+**diálogo do calendário quando a aula foi criada** — e a Expressão foi marcada no objetivo 5 **depois**,
+a 03/12, ao decompor o Battement jeté em braço no Estilo. A resposta não mudou, e todos os leitores da
+sequência continuaram a não ver expressão nenhuma na Aula 05: a coluna «Exercício» da tabela dos
+objetivos dizia «—», o documento da aula não tinha o bloco, e a tabela da poiese preenchia os dois
+blocos com os **aspectos da anamnese** — que é o que a linha de base da turma mediu, e não o que se
+observa numa aula.
 
-| bloco | sintoma |
-|:--|:--|
-| «Blocos de cada objetivo» | os objetivos 4 e 5 sem marca nenhuma |
-| «Parâmetro de medição» | as colunas 4 e 5 desmarcadas |
-| «Sequência de exercícios por bloco» | nenhuma linha para as aulas 4 e 5 — as linhas nascem da estrutura |
+**Com o quê.** `motor/nucleo/derivar-plano-ciclo.js` ganha `exerciciosDaSequencia`,
+`blocosDePoiesePorExercicio` (que só deixa participar os blocos de eixo `poiesis` — a primeira versão
+produzia `Solo: Plié` e `Centro: Plié` na aula 03, e a guarda foi escrita por causa disso) e
+`sequenciaEfetiva(plano, nn)`: a resposta **mais** os blocos que o objetivo daquela aula declara
+(`blocosDeCadaObjetivo`) e a resposta não tem, preenchidos com os exercícios que **declaram a
+categoria** no alfabeto da escola, e com os tempos e o compasso copiados da linha que já existia para
+o mesmo exercício. `motor/nucleo/derivar-ciclo.js` passa a ler essa sequência em `sequenciaComoObjetos`
+(a notação, que alimenta a coluna «Exercício») e em `sequenciaDaAula` (a aula e a folha).
 
-**O que foi decidido.** O formulário passa a ler a **mesma resolução** que o motor já usava: a
-estrutura manda e, quando ela não declara um objetivo, a **sequência da aula que o trabalha**
-responde (`blocosDeCadaObjetivo`); e a matriz do parâmetro desce às matrizes de cada aula para os
-objetivos que a matriz do ciclo não declara. Não se inventa: lê-se a mesma declaração onde ela ficou.
-O que ele gravar consolida a declaração no sítio onde o resto do sistema a lê.
+**A poiese deixa de se disfarçar.** `comPoieseDaAula` preenchia todo o bloco de poiese com
+`linhasDaPoiese(linhaDeBase)` — os dois aspectos da turma. É por isso que a Expressão aparecia com «a
+musicalidade» e «Musicalidade e pulsação rítmica»: eram os aspectos certos no sítio errado. Agora a
+poiese lista os **exercícios**, e os aspectos ficam na tabela **«Linha de base»**, com o nome que têm.
+**A dúvida dela estava certa:** aquelas duas linhas não eram «o que a aula observa».
 
-E a expressão entra **pelo exercício**: ela decompôs o Battement jeté em braço no Estilo, e o
-alfabeto regista-o (`8|2/4@breu`, `categoria: "Braço"`). A regra é uma implicação — `CATEGORIAS_DO_BLOCO`
-ao contrário, em `blocosQueAsCategoriasDeclaram` —, servida pronta pela rota dos termos (`blocos` por
-exercício), para a página não reescrever a taxonomia. E cada dimensão passa a dizer **o que observa
-do corpo**: a coluna «No corpo», com as categorias que o ciclo **declara** (sem braço nos exercícios,
-não se imprime braço; «se tiver, por exemplo, cabeça também, aí tem que entrar»).
+**E a gramática da folha.** Com um exercício e uma aluna, as duas orientações da tabela empatavam e a
+folha escolhia a que troca o cabeçalho de lugar — «Aluna(o) | Battement jeté», ao lado de «Critério |
+Vavá» no bloco de cima. O empate passa a transpor, e o bloco da Expressão fica igual aos outros e à
+linha de base.
 
-**Com o quê.** `motor/nucleo/eixos.js` (`ROTULO_DO_BLOCO`, `blocosQueAsCategoriasDeclaram`) ·
-`motor/nucleo/notacao.js` (`categoriasDosExercicios`, na vista da escola) · `motor/nucleo/derivar-po.js`
-(`categoriasDoCorpoDoCiclo`, a expressão nas dimensões, a coluna «No corpo», e as linhas do corpo com
-três células) · `motor/servidor/bastidores.js` (a rota dos termos devolve `categorias` e `blocos`) ·
-`porta/index.html` (as duas reservas, `reservasDoPlano`, e a expressão na lista das dimensões).
+**A ferramenta, em commit próprio.** Regenerar os derivados trocava «Francesa/Cecchetti» por «não
+declarada» em cinco folhas e na Aula 05 — a anamnese está cifrada e o comando não a lê. O motivo
+declarado e a correção estão na entrada anterior, «O que a máquina de regerar não sabe, ela não apaga».
 
-**Motivo declarado para mexer em `porta/`.** É a página onde ela vê o que declarou; a correcção é
-dela. Não há ficheiro de `CONGELAMENTO.md` tocado.
+**As provas.** `provar-a-expressao-que-a-aula-nao-mostrava` (**nova**) **26/26**: a sequência efetiva
+(a Expressão entra na 05 e em mais nenhuma, com o jeté, o objetivo e o compasso da linha que já
+existia); a guarda dos eixos (a Musicalidade não é deduzida, o Solo não vira poiese); o documento da
+aula; a folha; o `plano.html` do pacote; e o método preservado. **Três controlos negativos** — sem a
+estrutura que declara a Expressão ela não é inventada, uma resposta que já a tem não a recebe duas
+vezes, e numa escola sem alfabeto nada se acrescenta — e a **prova inteira contra `HEAD`**: **12/26**.
 
-**Com o quê — as provas.** `provar-o-plano-que-o-formulario-esqueceu` (**nova**) **46/46**: a
-taxonomia ao contrário; o alfabeto na vista da `breu` (o Battement jeté declara Peso e Braço, outra
-escola não herda); o PO derivado dos **envelopes verdadeiros** (a expressão nas dimensões, «Braço» na
-coluna do corpo, e os objetivos 4 e 5 nas linhas de Centro e Musicalidade); a **página do plano em
-jsdom** (11 marcas no bloco 7 com as do modal, 16 no bloco 9 com as colunas 4 e 5, e as linhas
-`Centro4`/`Centro5` no bloco 10); e a **página do PO** (a expressão na lista, com `deOnde: plano` —
-a asserção que impede o falso positivo). **Quatro controlos negativos**: sem as sequências das aulas
-os objetivos 4 e 5 desaparecem; um repertório sem braço não tem expressão; sem as categorias dos
-exercícios a expressão não é inventada; e a **prova inteira contra o código de `HEAD`** — **13/46**.
-Vizinhas: `provar-eixos-do-po` 42/42 · `provar-o-que-cada-bloco-observa` 20/20 ·
-`provar-a-poiese-no-formulario` 41/41 · `provar-a-tabela-que-nao-atualizava` 30/30 ·
-`provar-notacao` 92/92 · `provar-as-telas` 42/42 · `check-pacote` **0 erro** ·
-`check-identidade` **0 erro** · `check-indices` **16/16** · `hash-ciclo --check` **íntegro**.
+**Duas provas estavam vermelhas em `HEAD`, e não por causa disto.** `provar-derivador-da-aula` falhava
+porque o padrão exigia o «]» colado à chave quando a frase ganhou «para o marco N desta aula» a
+21/11; `provar-aula-e-plano-legiveis` media «o parâmetro com os TRÊS marcos» quando o §1 passou a ter o
+escopo desta aula a 22/11. As duas falhas foram medidas contra `HEAD` antes de se lhes tocar, e o que
+mudou foi a **asserção** — o que elas medem continua a ser o que importa: a lacuna nomeia a chave, e o
+parâmetro não atravessa linhas nem imprime os marcos das outras aulas. Ficam **35/35** e **13/13**.
 
-**Reancoragem.** Sim: o `-po.md` foi regerado (a coluna nova e a expressão) e a âncora do ciclo e as
-cinco das aulas foram refeitas; `hash-ciclo --check` confirma a cadeia intacta.
+**Reancoragem.** Sim: cinco fontes regeradas, a âncora do ciclo e as cinco das aulas refeitas, o
+pacote regenerado (`check-pacote` **0 erro**, `check-identidade` **0 erro**) e `hash-ciclo --check`
+**íntegro**.
 
-**Um defeito apanhado a escrever a prova, e que valeu a pena.** A primeira versão chamava um
-`semAcento` que a página **não tem** no escopo global (o dela vive dentro de uma função), e o `try` do
-`carregarDimensoesDoPlano` engolia o `ReferenceError` inteiro: a lista caía nos blocos canónicos, que
-já incluem a expressão — e o pedido dela parecia atendido **sem um único exercício declarar braço**.
-A asserção `deOnde === 'plano'` é o que fecha essa porta: sem ela a prova passava por acidente.
-
-**O que ainda não está feito.** O envelope do PO (`po-20261203-1434`) continua sem «Expressão» na
-resposta `dimensoes-de-observacao` — o **documento** já a deriva, e a **aula** e a **folha** só a
-recebem quando o PO for gravado outra vez (o formulário passa a semeá-la). Não se reescreveu o
-envelope: as respostas são dela. E as seis fontes de aula/captura mudaram de **«Francesa/Cecchetti»**
-para **«origem metodológica não declarada»** — não é efeito desta correcção: a anamnese vigente
-(`anamnese-20261202-0822`) não declara `metodo`, e os ficheiros estavam por regerar desde então.
+**O que fica declarado, e é uma decisão por tomar.** Na `-notacao.md` da Aula 05 o Battement jeté
+aparece **duas** vezes — no bloco Centro e no bloco Expressão —, com o mesmo compasso e a mesma
+contagem: é o mesmo exercício, e a segunda entrada diz onde ele **também** se olha. Se ela quiser ali
+a leitura só dos braços, é outra decisão; a notação compõe o exercício inteiro, e não se inventou um
+recorte que ninguém pediu.
 
 ## O que está pendente
 
