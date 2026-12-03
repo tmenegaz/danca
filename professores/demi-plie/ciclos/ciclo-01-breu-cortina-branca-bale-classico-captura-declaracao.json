@@ -91,6 +91,14 @@
         "sustentar a transferência com musicalidade e controle do movimento": {
           "chave": "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento",
           "tipo": "rubrica"
+        },
+        "dobra e estica": {
+          "chave": "dobra_e_estica",
+          "tipo": "rubrica"
+        },
+        "Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta": {
+          "chave": "equilibrio_em_uma_perna_com_o_pe_no_chao_e_equilibrio_em_duas_pernas_na_meia_ponta",
+          "tipo": "rubrica"
         }
       }
     },
@@ -107,6 +115,10 @@
           "chave": "musicalidade_e_pulsacao_ritmica",
           "tipo": "rubrica"
         },
+        "Plié": {
+          "chave": "plie",
+          "tipo": "rubrica"
+        },
         "Battement jeté": {
           "chave": "battement_jete",
           "tipo": "rubrica"
@@ -115,16 +127,20 @@
           "chave": "battement_tendu",
           "tipo": "rubrica"
         },
-        "Plié": {
-          "chave": "plie",
-          "tipo": "rubrica"
-        },
         "Relevé": {
           "chave": "releve",
           "tipo": "rubrica"
         },
         "sustentar a transferência com musicalidade e controle do movimento": {
           "chave": "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento",
+          "tipo": "rubrica"
+        },
+        "dobra e estica": {
+          "chave": "dobra_e_estica",
+          "tipo": "rubrica"
+        },
+        "Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta": {
+          "chave": "equilibrio_em_uma_perna_com_o_pe_no_chao_e_equilibrio_em_duas_pernas_na_meia_ponta",
           "tipo": "rubrica"
         }
       }
