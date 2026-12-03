@@ -8,7 +8,7 @@
         "parent_hash": ""
       },
       "aulas": 1,
-      "documentos": 16,
+      "documentos": 19,
       "escola": "breu",
       "estado": "ancorado",
       "id": "ciclo:demi-plie/01/breu",
@@ -420,7 +420,7 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "24ed27f"
+    "commit": "520dbe5"
   },
   "gerado_em": "2026-12-03T02:13",
   "nao_indexado": [

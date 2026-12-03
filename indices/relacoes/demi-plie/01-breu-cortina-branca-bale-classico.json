@@ -1,0 +1,430 @@
+{
+  "_nota": "MAPA DE RELAÇÕES materializado (ARQUITETURA-GERAL.md §7.4). Derivado, nunca fonte. Cada aresta nomeia em `chave` o campo que a produziu. Guarda chave, tipo, data e vínculo — nunca conteúdo: os rótulos vêm do contexto, e nas anamneses as respostas vão cifradas.",
+  "_ponte": {
+    "_nota": "Os dois vocabulários do mesmo aspecto. `campo` é o id do universo da anamnese; `aspecto` é a chave calculada pelo lançamento (Vistas.helpers.chaveDoItem). Ligam-se PELO NOME — é a correspondência, não uma igualdade de identificadores, e é a costura mais frágil do encadeamento.",
+    "pares": [],
+    "semCorrespondencia": []
+  },
+  "arestas": [
+    {
+      "chave": "ancora.aula_id",
+      "de": "ancora:demi-plie/01/breu-cortina-branca-bale-classico/aula-01",
+      "para": "aula:demi-plie/01/breu-cortina-branca-bale-classico/01",
+      "tipo": "ancora"
+    },
+    {
+      "chave": "ancora.ciclo_id",
+      "de": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancora"
+    },
+    {
+      "chave": "aula.ancora_id",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/01",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico/aula-01",
+      "tipo": "ancorada_por"
+    },
+    {
+      "chave": "aula.marco",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/01",
+      "para": "marco:demi-plie/01/breu-cortina-branca-bale-classico/01",
+      "tipo": "persegue"
+    },
+    {
+      "chave": "aula.ciclo_id",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/01",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "aula.marco",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/02",
+      "para": "marco:demi-plie/01/breu-cortina-branca-bale-classico/02",
+      "tipo": "persegue"
+    },
+    {
+      "chave": "aula.ciclo_id",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/02",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "aula.marco",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/03",
+      "para": "marco:demi-plie/01/breu-cortina-branca-bale-classico/03",
+      "tipo": "persegue"
+    },
+    {
+      "chave": "aula.ciclo_id",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/03",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "aula.ciclo_id",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/04",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "aula.ciclo_id",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/05",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "aula.ciclo_id",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/06",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "aula.ciclo_id",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/07",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "aula.ciclo_id",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/08",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "indice.aulas[].config",
+      "de": "captura:demi-plie/01/breu-cortina-branca-bale-classico/01",
+      "para": "aula:demi-plie/01/breu-cortina-branca-bale-classico/01",
+      "tipo": "declara_o_que_se_observa"
+    },
+    {
+      "chave": "escola",
+      "de": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "para": "escola:breu",
+      "tipo": "acontece_em"
+    },
+    {
+      "chave": "ciclo.professor",
+      "de": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "para": "professor:demi-plie",
+      "tipo": "dado_por"
+    },
+    {
+      "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-01",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-01",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-01",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-01",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/glossario-codigo_de_danca",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/glossario-codigo_de_danca",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/harmonizacao",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/harmonizacao",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/notacao",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/notacao",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/plano",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/plano",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/po",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/referencias",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/referencias",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "plano.marcosPorAula[]",
+      "de": "marco:demi-plie/01/breu-cortina-branca-bale-classico/01",
+      "para": "documento:demi-plie/01/breu-cortina-branca-bale-classico/plano",
+      "tipo": "esta_em"
+    },
+    {
+      "chave": "plano.marcosPorAula[]",
+      "de": "marco:demi-plie/01/breu-cortina-branca-bale-classico/02",
+      "para": "documento:demi-plie/01/breu-cortina-branca-bale-classico/plano",
+      "tipo": "esta_em"
+    },
+    {
+      "chave": "plano.marcosPorAula[]",
+      "de": "marco:demi-plie/01/breu-cortina-branca-bale-classico/03",
+      "para": "documento:demi-plie/01/breu-cortina-branca-bale-classico/plano",
+      "tipo": "esta_em"
+    },
+    {
+      "chave": "plano.contexto-turma",
+      "de": "turma:breu/cortina-branca",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "cursa"
+    }
+  ],
+  "ciclo": "demi-plie/01/breu-cortina-branca-bale-classico",
+  "contagens": {
+    "arestas": 36,
+    "marcas": 0,
+    "nos": 31,
+    "porTipo": {
+      "ancora": 2,
+      "aspecto": 5,
+      "aula": 8,
+      "captura": 1,
+      "ciclo": 1,
+      "documento": 8,
+      "escola": 1,
+      "marco": 3,
+      "professor": 1,
+      "turma": 1
+    }
+  },
+  "escola": "breu",
+  "escopo": "ciclo",
+  "lacunas": [
+    "a linha de base da turma: não há acto gravado em `escola/breu/linhas-de-base/` para «Cortina branca» — sem ele, o recorte e as leituras das anamneses não têm origem"
+  ],
+  "nos": [
+    {
+      "id": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "rotulo": "ciclo-01-breu-cortina-branca-bale-classico.fipp",
+      "tipo": "ancora"
+    },
+    {
+      "id": "ancora:demi-plie/01/breu-cortina-branca-bale-classico/aula-01",
+      "rotulo": "ciclo-01-breu-cortina-branca-bale-classico-aula-01.fipp",
+      "tipo": "ancora"
+    },
+    {
+      "eixo": "Corpo",
+      "id": "aspecto:flexibilidade_dos_isquiotibiais",
+      "rotulo": "Flexibilidade dos isquiotibiais",
+      "tipo": "aspecto"
+    },
+    {
+      "eixo": "Corpo",
+      "id": "aspecto:o_tendu",
+      "rotulo": "o tendu",
+      "tipo": "aspecto"
+    },
+    {
+      "eixo": "Técnica",
+      "id": "aspecto:reconhecer_o_apoio_e_alinhar_o_eixo_vertical",
+      "rotulo": "reconhecer o apoio e alinhar o eixo vertical",
+      "tipo": "aspecto"
+    },
+    {
+      "eixo": "Técnica",
+      "id": "aspecto:sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento",
+      "rotulo": "sustentar a transferência com musicalidade e controle do movimento",
+      "tipo": "aspecto"
+    },
+    {
+      "eixo": "Técnica",
+      "id": "aspecto:transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento",
+      "rotulo": "transferir o peso entre os pés sem perder o alinhamento",
+      "tipo": "aspecto"
+    },
+    {
+      "data": "2026-12-09",
+      "id": "aula:demi-plie/01/breu-cortina-branca-bale-classico/01",
+      "rotulo": "Aula 01",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-11",
+      "id": "aula:demi-plie/01/breu-cortina-branca-bale-classico/02",
+      "rotulo": "Aula 02",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-14",
+      "id": "aula:demi-plie/01/breu-cortina-branca-bale-classico/03",
+      "rotulo": "Aula 03",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-16",
+      "id": "aula:demi-plie/01/breu-cortina-branca-bale-classico/04",
+      "rotulo": "Aula 04",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-18",
+      "id": "aula:demi-plie/01/breu-cortina-branca-bale-classico/05",
+      "rotulo": "Aula 05",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-21",
+      "id": "aula:demi-plie/01/breu-cortina-branca-bale-classico/06",
+      "rotulo": "Aula 06",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-23",
+      "id": "aula:demi-plie/01/breu-cortina-branca-bale-classico/07",
+      "rotulo": "Aula 07",
+      "tipo": "aula"
+    },
+    {
+      "data": "2026-12-25",
+      "id": "aula:demi-plie/01/breu-cortina-branca-bale-classico/08",
+      "rotulo": "Aula 08",
+      "tipo": "aula"
+    },
+    {
+      "id": "captura:demi-plie/01/breu-cortina-branca-bale-classico/01",
+      "rotulo": "captura-aula-01.json",
+      "tipo": "captura",
+      "tipoDocumento": "captura"
+    },
+    {
+      "id": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "rotulo": "Ciclo 01 — Breu · Cortina branca",
+      "tipo": "ciclo"
+    },
+    {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-01",
+      "rotulo": "aula-01",
+      "tipo": "documento",
+      "tipoDocumento": "aula-01"
+    },
+    {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-01",
+      "rotulo": "captura-aula-01",
+      "tipo": "documento",
+      "tipoDocumento": "captura-aula-01"
+    },
+    {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/glossario-codigo_de_danca",
+      "rotulo": "glossario-codigo_de_danca",
+      "tipo": "documento",
+      "tipoDocumento": "glossario-codigo_de_danca"
+    },
+    {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/harmonizacao",
+      "rotulo": "harmonizacao",
+      "tipo": "documento",
+      "tipoDocumento": "harmonizacao"
+    },
+    {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/notacao",
+      "rotulo": "notacao",
+      "tipo": "documento",
+      "tipoDocumento": "notacao"
+    },
+    {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/plano",
+      "rotulo": "plano",
+      "tipo": "documento",
+      "tipoDocumento": "plano"
+    },
+    {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/po",
+      "rotulo": "po",
+      "tipo": "documento",
+      "tipoDocumento": "po"
+    },
+    {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/referencias",
+      "rotulo": "referencias",
+      "tipo": "documento",
+      "tipoDocumento": "referencias"
+    },
+    {
+      "id": "escola:breu",
+      "rotulo": "Breu",
+      "tipo": "escola"
+    },
+    {
+      "id": "marco:demi-plie/01/breu-cortina-branca-bale-classico/01",
+      "rotulo": "reconhecer o apoio e alinhar o eixo vertical",
+      "tipo": "marco"
+    },
+    {
+      "id": "marco:demi-plie/01/breu-cortina-branca-bale-classico/02",
+      "rotulo": "transferir o peso entre os pés sem perder o alinhamento",
+      "tipo": "marco"
+    },
+    {
+      "id": "marco:demi-plie/01/breu-cortina-branca-bale-classico/03",
+      "rotulo": "sustentar a transferência com musicalidade e controle do movimento",
+      "tipo": "marco"
+    },
+    {
+      "id": "professor:demi-plie",
+      "rotulo": "demi-plie",
+      "tipo": "professor"
+    },
+    {
+      "id": "turma:breu/cortina-branca",
+      "rotulo": "Cortina branca",
+      "tipo": "turma"
+    }
+  ],
+  "turma": "Cortina branca",
+  "versao": 1
+}

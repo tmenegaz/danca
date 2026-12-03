@@ -1,0 +1,98 @@
+{
+  "_nota": "Indice gerado por tools/gerar-ciclo.sh (nao editar a mao). O formulario de lancamento de aula le este arquivo primeiro e, do ciclo escolhido, busca o arquivo de dados declarado em \"arquivo\". O `aulas[]` e o INDICE POR AULA: a data e a hora de cada aula sao DECLARADAS ali, nao derivadas de um passo fixo. `ancora` sai nulo enquanto nao tiver produtor; `prazo` (§3.1) e o instante-limite de lancamento da aula, calculado do calendario. `lancada` e o FATO (a aula esta ou nao no JSON de dados). `estado` NAO esta aqui: ele e o juizo de um instante, e quem o calcula e quem tem um agora — o formulario, em `estadoDaAula`. Este arquivo nao leva carimbo de tempo: gerar duas vezes sem mudar nada tem de dar o mesmo texto.",
+  "ciclos": [
+    {
+      "id": "01",
+      "professor": "demi-plie",
+      "escola": "Breu",
+      "inicio": "2026-12-09",
+      "fim": "2026-12-25",
+      "total_aulas": 8,
+      "duracao_min": 45,
+      "arquivo": "ciclo-01-breu-cortina-branca-bale-classico-dados.json",
+      "aulas": [
+        {
+          "n": "01",
+          "data": "2026-12-09",
+          "inicio": "10:00",
+          "fim": "10:45",
+          "marco": "reconhecer o apoio e alinhar o eixo vertical",
+          "lancada": false,
+          "ancora": null,
+          "prazo": "2026-12-10T10:00",
+          "config": "captura-aula-01.json"
+        },
+        {
+          "n": "02",
+          "data": "2026-12-11",
+          "inicio": "10:00",
+          "fim": "10:45",
+          "marco": "transferir o peso entre os pés sem perder o alinhamento",
+          "lancada": false,
+          "ancora": null,
+          "prazo": "2026-12-13T10:00"
+        },
+        {
+          "n": "03",
+          "data": "2026-12-14",
+          "inicio": "10:00",
+          "fim": "10:45",
+          "marco": "sustentar a transferência com musicalidade e controle do movimento",
+          "lancada": false,
+          "ancora": null,
+          "prazo": "2026-12-15T10:00"
+        },
+        {
+          "n": "04",
+          "data": "2026-12-16",
+          "inicio": "10:00",
+          "fim": "10:45",
+          "marco": null,
+          "lancada": false,
+          "ancora": null,
+          "prazo": "2026-12-17T10:00"
+        },
+        {
+          "n": "05",
+          "data": "2026-12-18",
+          "inicio": "10:00",
+          "fim": "10:45",
+          "marco": null,
+          "lancada": false,
+          "ancora": null,
+          "prazo": "2026-12-20T10:00"
+        },
+        {
+          "n": "06",
+          "data": "2026-12-21",
+          "inicio": "10:00",
+          "fim": "10:45",
+          "marco": null,
+          "lancada": false,
+          "ancora": null,
+          "prazo": "2026-12-22T10:00"
+        },
+        {
+          "n": "07",
+          "data": "2026-12-23",
+          "inicio": "10:00",
+          "fim": "10:45",
+          "marco": null,
+          "lancada": false,
+          "ancora": null,
+          "prazo": "2026-12-24T10:00"
+        },
+        {
+          "n": "08",
+          "data": "2026-12-25",
+          "inicio": "10:00",
+          "fim": "10:45",
+          "marco": null,
+          "lancada": false,
+          "ancora": null,
+          "prazo": "2026-12-27T10:00"
+        }
+      ]
+    }
+  ]
+}

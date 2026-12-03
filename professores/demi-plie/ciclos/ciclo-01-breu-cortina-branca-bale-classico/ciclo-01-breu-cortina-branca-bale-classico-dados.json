@@ -1,0 +1,12 @@
+{
+  "_cifrado": {
+    "algoritmo": "PBKDF2-SHA256+AES-GCM",
+    "iteracoes": 100000,
+    "endereco": "cMIOHUp7T2Mbp+IXneU/lB9Nah4H/feg2Ra23huiFDEH/K9i0Kh6zzxAiM0BEHLNg4HIHgNJbxpt0zMny2I9wST3qpetzFGTdgxylc19xAZyAjS1u0n3uNjmXApO8yeRoOyC9GqCdIGirQF4APHhjNQrRjetuz7Rcry8GhSPgn+IkdYI4s1lJnrzo+UixUZEUFlU+eke+P0gGBCSxFXio0tPzljnStphmcZ9qqEK2tLihKpy54jBmJuoVDS1/vZPAsgYeSUGUO2BZyTi3aKN/rEfC1anvG4tOcwhz7xt4glxHsB//qYjhOfFbHT6FA7bH/Wfd8bOGKHzeiTbtlDeQqkN4UIbsOcgvA3gqIRi1cVk3LPlpISuA/qmmawlbqRWZE21wU0SgedCxWRBxX2t/QDBnEpfrYn9BQt78TPa6HrxBSbEvstHwhGnL6uDzc0yRD2ajmdaPW9ZcRK4wsPT+2prMD6aJn/mJMa2tBqltc5bdEK5muRc6yyydUyyl3yItTPJi9QRqL0mJswRRob7QnO+58pXcWOpSsKnY7luB6vsH2v4Ckg2pyvLEaf1mo9EiChg4UvIDfSCdo2huRgL30IZ7pyodawu4gzDX5FDG44xZEPLwTvMTOFmKts8SYsn7us36Y8mN45k2/Q8Aj1Wsou/6HATNVfy8jQ/VBQwV8SJz4hs"
+  },
+  "lancamentos": 0,
+  "apelidos": {
+    "vava": "Vavá"
+  },
+  "_nota": "O JSON de dados do ciclo, CIFRADO com a senha da escola (a mesma dos acompanhamentos): o pacote e publico e ele traz o lancamento por aluna. Quem decifra e o formulario de lancamento, no navegador, com tools/lib-cifra.js. O campo \"lancamentos\" NAO e secreto: diz se ha o que mostrar, para o formulario nao pedir a senha a toa. O campo \"apelidos\" tambem sai em claro: sem ele um ciclo sem lancamento nenhum apareceria sem as alunas. Nao editar a mao."
+}

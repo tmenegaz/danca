@@ -34,14 +34,17 @@
     "documento:aula:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-01.md",
     "documento:dados:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-dados.cifrado.json",
     "documento:dados:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-dados.json",
+    "documento:dados:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico/ciclo-01-breu-cortina-branca-bale-classico-dados.json",
     "documento:declaracao:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-declaracao.json",
     "documento:harmonizacao:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-harmonizacao.md",
+    "documento:indice:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico/ciclos.json",
     "documento:manifesto:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf",
     "documento:manifesto:professores/demi-plie/ciclos/ciclo-01-breu.conf",
     "documento:notacao:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-notacao.md",
     "documento:plano:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-plano.md",
     "documento:po:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-po.md",
     "documento:referencias:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-referencias.md",
+    "documento:schema:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico/plano-observacao/envelope/elicitacao-schema.json",
     "documento:schema:professores/demi-plie/ciclos/ciclo-01-breu/plano-observacao/envelope/elicitacao-schema.json"
   ],
   "escola": "breu",
@@ -59,7 +62,7 @@
         "valor": "aula"
       },
       {
-        "contagem": 2,
+        "contagem": 3,
         "rotulo": "dados",
         "valor": "dados"
       },
@@ -72,6 +75,11 @@
         "contagem": 1,
         "rotulo": "harmonizacao",
         "valor": "harmonizacao"
+      },
+      {
+        "contagem": 1,
+        "rotulo": "indice",
+        "valor": "indice"
       },
       {
         "contagem": 2,
@@ -99,7 +107,7 @@
         "valor": "referencias"
       },
       {
-        "contagem": 1,
+        "contagem": 2,
         "rotulo": "schema",
         "valor": "schema"
       }
@@ -107,7 +115,7 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "24ed27f"
+    "commit": "520dbe5"
   },
   "gerado_em": "2026-12-03T02:13",
   "id": "ciclo:demi-plie/01/breu",
