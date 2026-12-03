@@ -66849,7 +66849,7 @@ próprio, e a entrada é esta.
 inalterada item por item, o objetivo da aula 05, os objetivos numerados pela posição, os oito
 exercícios na notação e na página. **Controlos negativos:** com a lista densa as oito linhas caem —
 era o defeito; com o buraco preenchido tudo dá o mesmo — a correcção é a regra, não o caso.
-`provar-o-plano-limpo-e-o-lancamento-com-sinal` (**nova**) **31/31**: as oito notas ausentes do
+`provar-o-plano-limpo-e-o-lancamento-com-sinal` (**nova**) **30/30**: as oito notas ausentes do
 `.md` **e** do `.html`, o conteúdo do plano intacto, `aulaCriada` corrida sobre o índice **real** do
 pacote (04 falsa, 05 verdadeira, e as três primeiras verdadeiras), o véu a subir antes do envio e a
 descer nos três caminhos, e o sinal da senha nas quatro posições (peça, aceite, recusa, escrita
@@ -66880,3 +66880,58 @@ origem) · `ARQUITETURA-AULA.md` §4.2 (`aulas[].config`).
   pedido à parte.
 - **O ar.** O pacote novo vai no deploy; é a abertura do plano e do lançamento da `breu` que fecha
   o desenho.
+
+## 03/12/2026 — O objetivo criado no calendário não declarava os seus blocos, e a lacuna voltava como dado
+
+**O que aconteceu.**
+Ela leu, no plano do ciclo, que o objetivo da aula 05 estava «a decidir» — «aparece «a decidir» […]
+porque tem a musicalidade; na aula cinco também centro e musicalidade». A aula 05 tinha Centro e
+Musicalidade na sequência, marcados por ela no modal.
+
+**O que estava errado, e é uma causa com três sintomas.** O diálogo do calendário gravava
+`aula-N-parametro`, `aula-N-sequencia` e `aula-de-cada-objetivo` — e **não** gravava
+`estrutura-de-cada-aula`, que é o bloco 3 do plano («Blocos de cada objetivo») e a resposta à
+pergunta «este objetivo é trabalhado onde?». Os blocos que ela marcava na caixa serviam só para
+montar as linhas da sequência. Medido no objetivo 05 do ciclo da `breu`:
+
+1. a coluna «Blocos onde é trabalhado» saía `[a decidir]`;
+2. a tabela «Objetivos por bloco e por aula» ganhava uma linha com `[a decidir]` **como se fosse um
+   bloco da aula** — a lacuna que o derivador escreve para quem lê era lida de volta por ele próprio
+   como dado;
+3. e a aula 05 ficava **sem o bloco da poiese**, porque `blocosDePoieseDaAula` lê esta mesma
+   estrutura: a Musicalidade estava marcada, e não havia onde a medir.
+
+**O que foi decidido.**
+- **O diálogo grava a estrutura.** Um objetivo, uma linha; recriar a aula **substitui** em vez de
+  acrescentar, e as linhas dos objetivos anteriores ficam como estão.
+- **A reserva vale para o que ele já gravou:** `blocosDeCadaObjetivo` — a estrutura manda; quando
+  ela não declara aquele objetivo, lê-se a **sequência da aula que o trabalha**, que é a mesma
+  declaração no sítio onde ela ficou. **Não se preenche** objetivo cuja aula nunca nasceu, nem
+  sequência vazia: aí a lacuna é verdadeira, e o `[a decidir]` continua a ser a resposta honesta.
+- **A lacuna não é dado:** `ehLacuna` filtra `[...]` no leitor da tabela. A convenção do projeto
+  inteiro (`[Preencher: …]`, `[conferir]`, `[a decidir]`) é o que a distingue.
+
+**Com o quê.**
+`motor/nucleo/derivar-plano-ciclo.js` (`blocosDeCadaObjetivo`, exportada; `objetivosDoEnvelope` a
+usá-la; o `gravar` do diálogo) · `motor/nucleo/derivar-ciclo.js`
+(`blocosDePoieseDaAula` com a mesma resolução) · `tools/tabela-objetivos.js` (`ehLacuna`).
+
+**Com o quê — as provas.**
+`provar-o-objetivo-que-ficava-por-decidir` (**nova**) **16/16**: a reserva (estrutura manda,
+sequência responde), os três sintomas, e o diálogo a gravar a estrutura substituindo a linha.
+**Controlos negativos:** sem a sequência o objetivo fica sem blocos; declarado na estrutura, a
+reserva não manda; o diálogo continua a gravar sequência e parâmetro (a correcção não trocou uma
+coisa pela outra). Vizinhas: `provar-a-poiese-no-formulario` 35/35 ·
+`provar-a-tabela-que-nao-atualizava` 30/30 · `provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 ·
+`provar-o-plano-limpo-e-o-lancamento-com-sinal` 31/31 · `provar-a-preselecao-do-modal` 12/12 ·
+`check-pacote` **0 erro** · `check-identidade` **0 erro** · `check-indices` **16/16** ·
+`hash-ciclo … --check` **íntegro**.
+
+**Referências.** `ESTADO-ATUAL.md` §9 · `porta/plano/conteudo/plano.json` («Blocos de cada
+objetivo») · `motor/nucleo/aulas-do-ciclo.js` (`chaveDaAula`).
+
+**O que fica pendente, e é decisão dela.** A folha da aula 05 declara o bloco `musicalidade` com **os
+quatro exercícios** dela, e o documento imprime **os dois aspectos da anamnese**. São duas perguntas
+diferentes sobre o mesmo espaço — «que exercícios aconteceram naquele bloco» e «o que a musicalidade
+mostra naquele corpo» —, e hoje a página responde pelas duas sem dizer qual é qual. A §10 formula a
+escolha.

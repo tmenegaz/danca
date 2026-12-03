@@ -2,7 +2,7 @@
   "ciclos": [
     {
       "ancora": {
-        "hash": "e45dbb4aa7ae5dbc1dd76759800979113e83bcfe1ff482b8e24fd55141248d4c",
+        "hash": "6895ebe108e4ec9d35ca83c2d53a508f5f2e437b707d5ae73dea130201b4c072",
         "id": "ciclo-01-breu-cortina-branca-bale-classico",
         "lida": true,
         "parent_hash": ""
@@ -428,9 +428,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "8123654"
+    "commit": "9bdd61db"
   },
-  "gerado_em": "2026-12-03T16:39",
+  "gerado_em": "2026-12-03T16:49",
   "nao_indexado": [
     {
       "familia": "conteudo",

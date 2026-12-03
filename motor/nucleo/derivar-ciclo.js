@@ -29,7 +29,7 @@ const calendarioDasAulas = require('./calendario-das-aulas.js');
 // O MOTOR DO REGISTRO DE NOTAÇÃO — o alfabeto é dado, e é ele que compõe a grade (20/10/2026).
 const moduloNotacao = require('./notacao.js');
 const sequenciaDoPlano = require('./sequencia.js');
-const { marcosEmTexto, marcosPorAula, parametroEmLinhas, blocosDaEstrutura, objetivoDaAula1, objetivoDaAula, marcosDaAula, niveisDaRubrica, BLOCOS_DA_AULA, sequenciaEmLinhas, linhasDaTabela } = require('./derivar-plano-ciclo.js');
+const { marcosEmTexto, marcosPorAula, blocosDeCadaObjetivo, parametroEmLinhas, blocosDaEstrutura, objetivoDaAula1, objetivoDaAula, marcosDaAula, niveisDaRubrica, BLOCOS_DA_AULA, sequenciaEmLinhas, linhasDaTabela } = require('./derivar-plano-ciclo.js');
 /* O NÚMERO DA AULA E AS CHAVES DELA (21/11/2026) — a mesma regra que tranca a aula dada. */
 const { numeroDaAula, aulaSeguinte, chaveDaAula } = require('./aulas-do-ciclo.js');
 
@@ -339,12 +339,15 @@ function linhasDaPoiese(linhaDeBase) {
 function blocosDePoieseDaAula(plano, nn) {
   const numeros = marcosDaAula(plano, nn);
   if (!numeros.length) return [];
-  const estrutura = resp(plano, 'estrutura-de-cada-aula');
+  /* OS BLOCOS DE UM OBJETIVO TÊM UMA RESOLUÇÃO SÓ (03/12/2026) — `blocosDeCadaObjetivo`, que lê
+   * `estrutura-de-cada-aula` e, quando ela não declara aquele objetivo, a sequência da aula que o
+   * trabalha. Aqui lia-se a estrutura em bruto, e por isso a aula 05 — criada pelo calendário, cujo
+   * diálogo não escrevia a estrutura — ficava sem o bloco da poiese mesmo com a Musicalidade
+   * marcada na sequência. Ver a nota grande em `derivar-plano-ciclo.js`. */
+  const porObjetivo = blocosDeCadaObjetivo(plano);
   const vistos = [];
-  for (const linha of (Array.isArray(estrutura) ? estrutura : [])) {
-    if (!linha || !Array.isArray(linha.marcados)) continue;
-    if (numeros.indexOf(Number(linha.marco)) === -1) continue;
-    for (const b of linha.marcados) {
+  for (const n of numeros) {
+    for (const b of (porObjetivo.get(Number(n)) || [])) {
       const bruto = String(b || '').trim();
       const espaco = blocoDaDimensao(bruto) || bruto;
       if (!espaco || eixoDoBloco(espaco) !== 'poiesis') continue;

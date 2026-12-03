@@ -2193,6 +2193,7 @@ experimentos/modelo-formulario/*
 !experimentos/provar-a-poiese-no-formulario.js
 !experimentos/provar-a-tabela-que-nao-atualizava.js
 !experimentos/provar-o-marco-em-branco-nao-empurra-os-outros.js
+!experimentos/provar-o-objetivo-que-ficava-por-decidir.js
 !experimentos/provar-o-plano-limpo-e-o-lancamento-com-sinal.js
 !experimentos/provar-a-preselecao-do-modal.js
 

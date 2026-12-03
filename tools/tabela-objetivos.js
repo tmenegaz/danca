@@ -63,9 +63,23 @@ const dois = (n) => (Number(n) < 10 ? '0' : '') + String(Number(n));
 const numeros = (celula) => String(celula == null ? '' : celula)
   .split(/[^0-9]+/).filter(Boolean).map(Number);
 
+/**
+ * A LACUNA NÃO É UM BLOCO (03/12/2026).
+ *
+ * A coluna «Blocos onde é trabalhado» do plano escreve `[a decidir]` quando um objetivo não tem
+ * blocos declarados — e este leitor acreditava nela. Medido no ciclo da `breu`: o objetivo 05 saía
+ * com uma linha `| [a decidir] | 05 — Equilíbrio… | — |` na tabela «Objetivos por bloco e por
+ * aula», como se `[a decidir]` fosse um bloco da aula.
+ *
+ * Uma lacuna declarada é informação para quem lê a página; para quem LÊ A PÁGINA DE VOLTA é texto,
+ * e texto vira dado se ninguém o separar. O filtro é o formato da lacuna — `[...]` —, que é a
+ * convenção do projeto inteiro (`[Preencher: …]`, `[conferir]`, `[a decidir]`).
+ */
+const ehLacuna = (texto) => /^\s*\[[^\]]*\]\s*$/.test(String(texto == null ? '' : texto));
+
 /** A lista de blocos de um objetivo: «Solo · Barra» → ['Solo', 'Barra']. */
 const blocos = (celula) => String(celula == null ? '' : celula)
-  .split(/[·;,]/).map((b) => b.trim()).filter(Boolean);
+  .split(/[·;,]/).map((b) => b.trim()).filter((b) => b && !ehLacuna(b));
 
 /** A leitura do documento ANTERIOR: a relação objetivo × bloco escrita como linhas de prosa. */
 function objetivosDaEstruturaLegada(plano) {

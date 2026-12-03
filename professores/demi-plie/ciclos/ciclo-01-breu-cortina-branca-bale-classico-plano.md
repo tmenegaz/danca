@@ -42,8 +42,8 @@ Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turm
 | **01** | reconhecer o apoio e alinhar o eixo vertical | Solo · Barra |
 | **02** | transferir o peso entre os pés sem perder o alinhamento | Barra · Centro |
 | **03** | sustentar a transferência com musicalidade e controle do movimento | Solo · Centro · Musicalidade |
-| **04** | dobra e estica | [a decidir] |
-| **05** | Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta | [a decidir] |
+| **04** | dobra e estica | Centro · Musicalidade |
+| **05** | Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta | Centro · Musicalidade |
 
 ## Marcos parciais por aula
 
@@ -429,6 +429,15 @@ NaN
     if (Array.isArray(mapa) && !mapa.some(function (m) { return Number(m.objetivo) === n; })) {
       mapa.push({ objetivo: n, aulas: [alvo] });
       r["aula-de-cada-objetivo"] = { valor: mapa, origem: "perguntado", respondente: "professor", nota: null };
+    }
+    var est = (r["estrutura-de-cada-aula"] && r["estrutura-de-cada-aula"].valor) || [];
+    if (Array.isArray(est)) {
+      var trocado = false;
+      for (var k = 0; k < est.length; k++) {
+        if (est[k] && Number(est[k].marco) === n) { est[k] = { marco: n, marcados: bl }; trocado = true; }
+      }
+      if (!trocado) est.push({ marco: n, marcados: bl });
+      r["estrutura-de-cada-aula"] = { valor: est, origem: "perguntado", respondente: "professor", nota: null };
     }
     r["aula-" + n + "-parametro"] = { valor: [{ marco: n, marcados: ex }], origem: "perguntado", respondente: "professor", nota: null };
     var alvoObj = n + " — " + marco;

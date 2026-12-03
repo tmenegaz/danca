@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-03T13:12:06-0300`
-Commit atual: `46af3011` — chore(estrutura): fechar os derivados — âncoras e índices
+Gerado em: `2026-12-03T13:49:08-0300`
+Commit atual: `9bdd61db` — fix(estrutura): o objetivo criado no calendario passa a declarar os seus blocos
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,17 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+9bdd61db fix(estrutura): o objetivo criado no calendario passa a declarar os seus blocos
+d059906d chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+baa31560 chore(estrutura): fechar os derivados — âncoras e índices
+e358a357 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
+c6b0124a feat(acervo): envelope/po-20261203-1338.json
+5f7971e3 feat(acervo): envelope/.indice.json
+d3f5694d feat(ciclo): o manifesto da variante passa a derivar do cadastro da turma
+a1629e97 feat(plano): o plano elicitado vira a fonte do ciclo
+b72e4933 feat(acervo): envelope/plano-20261203-1337.json
+adfc79a8 feat(acervo): envelope/.indice.json
+9bcd20d8 fix(estrutura): o objetivo em branco deixa de renumerar os outros, e o plano do ciclo perde as notas de apoio
 46af3011 chore(estrutura): fechar os derivados — âncoras e índices
 89a8c775 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
 a65e4684 feat(acervo): envelope/po-20261203-1228.json
@@ -94,17 +105,6 @@ a65e4684 feat(acervo): envelope/po-20261203-1228.json
 9108730c feat(acervo): envelope/plano-20261203-1228.json
 744adc59 feat(acervo): envelope/.indice.json
 3ebf206f chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
-161dc959 chore(estrutura): fechar os derivados — âncoras e índices
-382ba354 feat(lancamento): a aula 01 e 02 e 03 e 04 de breu/demi-plie/breu-cortina-branca-bale-classico
-57cf9c6b feat(lancamento): a aula 01 e 02 e 03 e 04 de breu/demi-plie/breu-cortina-branca-bale-classico
-803be67d chore(estrutura): fechar os derivados — âncoras e índices
-a3ee1d97 fix(ciclo-01): a régua da poiese da aula 3 já lançada passa a ter os dois critérios que são dela
-6b74c05d chore(estrutura): fechar os derivados — âncoras e índices
-c81f2c72 fix(estrutura): a tabela dos objetivos cita o exercício da aula, e a poiese são dois campos
-c758294e chore(estrutura): fechar os derivados — âncoras e índices
-858eeb3a fix(estrutura): o modal oferece o repertorio da turma, e nao o residuo da tabela
-c326a64d chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
-0af03a0b chore(estrutura): fechar os derivados — âncoras e índices
 ```
 
 ## Por professor
@@ -133,7 +133,7 @@ c326a64d chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `d7916f8daad2` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `6895ebe108e4` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -214,110 +214,60 @@ c326a64d chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale
 
 ## Última entrada do REGISTRO
 
-## 03/12/2026 — O objetivo em branco renumerava os outros, o plano perdeu as notas de apoio, e o lançamento ganhou o véu
+## 03/12/2026 — O objetivo criado no calendário não declarava os seus blocos, e a lacuna voltava como dado
 
 **O que aconteceu.**
-Ela reportou quatro coisas na mesma leitura de ecrã, e a primeira parecia um botão que não
-mudava: «na aula 4, o botão no Plano do Ciclo, da Escola Breu, ainda tá criar aula, e ela já foi
-criada e já lancei os dados, inclusive. […] ele deveria estar escrito abrir, que é pra eu ir até a
-aula 4.» Depois: o envio do lançamento sem véu, a senha do lançamento sem a borda verde da
-anamnese, e um conjunto de textos de apoio a mais no plano do ciclo.
+Ela leu, no plano do ciclo, que o objetivo da aula 05 estava «a decidir» — «aparece «a decidir» […]
+porque tem a musicalidade; na aula cinco também centro e musicalidade». A aula 05 tinha Centro e
+Musicalidade na sequência, marcados por ela no modal.
+
+**O que estava errado, e é uma causa com três sintomas.** O diálogo do calendário gravava
+`aula-N-parametro`, `aula-N-sequencia` e `aula-de-cada-objetivo` — e **não** gravava
+`estrutura-de-cada-aula`, que é o bloco 3 do plano («Blocos de cada objetivo») e a resposta à
+pergunta «este objetivo é trabalhado onde?». Os blocos que ela marcava na caixa serviam só para
+montar as linhas da sequência. Medido no objetivo 05 do ciclo da `breu`:
+
+1. a coluna «Blocos onde é trabalhado» saía `[a decidir]`;
+2. a tabela «Objetivos por bloco e por aula» ganhava uma linha com `[a decidir]` **como se fosse um
+   bloco da aula** — a lacuna que o derivador escreve para quem lê era lida de volta por ele próprio
+   como dado;
+3. e a aula 05 ficava **sem o bloco da poiese**, porque `blocosDePoieseDaAula` lê esta mesma
+   estrutura: a Musicalidade estava marcada, e não havia onde a medir.
 
 **O que foi decidido.**
-- **A aula 04 continua a ser uma aula a criar**, e o botão diz a verdade. O que estava errado era o
-  formulário oferecê-la para lançar. **DECLARADO:** o lançamento órfão que ela fez na aula 04
-  **não foi apagado** — é dado dela, e quando a aula existir ele estará lá. Criar a aula 4 exige o
-  4.º objetivo, que o plano não tem; é gesto dela.
-- **A posição é a chave, e um buraco não renumera.** `marcosPorAula` passa a devolver a lista de
-  marcos **com os vazios**, e é ela que quem depende da posição lê. `marcosEmTexto` (a lista sem
-  buracos, que é o que se mostra e se conta) continua a ser este menos os vazios — a mesma resposta
-  de antes, agora derivada.
-- **As notas de apoio saem do plano do ciclo.** Oito, nomeadas por ela uma a uma. O conteúdo fica.
-- **O lançamento usa as duas peças que já existiam**: o véu da operação (`window.LastroDaOperacao`,
-  do `nav.js`) e o campo `.campo-senha` da porta, com o aceite a `--ok`.
-
-**O que foi corrigido, e a causa medida.**
-1. **A aula 04 nunca foi criada.** Três sítios independentes o dizem: o pacote não tem
-   `aula-04.html` nem `captura-aula-04.json`; o plano não tem `aula-4-sequencia` em nenhum
-   envelope, nem em nenhum ponto do histórico; e o índice declara a linha dela sem `config`. O que
-   existia era `aulas["04"]` no `-dados.json` **fonte** — com data, presença e os blocos
-   `solo/barra/centro`, que são os da **aula 01**: o painel caía no `captura-01.json` do ciclo
-   porque não havia config daquela aula. O filtro oferecia as oito linhas do calendário.
-2. **O quarto objetivo estava em branco, e renumerava o resto.** `emLista` corta as linhas vazias, e
-   a posição é a chave (Regra 2): com o buraco cortado, o 5.º marco — a aula 05, já criada, com
-   exercícios e parâmetro — passou a 4.º para o derivador. Três sintomas medidos: `aula-05.md` com
-   `[Preencher: marco da Aula 05]`; a notação com a secção da aula 05 **sem tabela**; e o gerador a
-   parar com «Nenhuma tabela de exercícios reconhecida na seção da Aula 05» — `linhaOrfa` compara o
-   número do objetivo com o TAMANHO da lista (5 > 4) e dava os oito exercícios por órfãos.
-3. **As oito notas de apoio** saíram: as duas do calendário (o volume semanal e o portão do «Criar
-   aula»), as duas do volume (a unidade e a estrutura da aula), a do apanhado dos objetivos, a da
-   régua, a do horizonte e a da música de cada exercício.
-4. **O véu e o sinal da senha**, que eram duas peças que o produto já tinha e o lançamento não
-   usava.
-
-**Motivo declarado para mexer em `tools/`.** `tools/calendario.py` (as duas notas do calendário),
-`tools/tabela-objetivos.js` (a nota do apanhado) e `tools/templates/lancamento.html` +
-`tools/templates/ciclo.css` (o véu, a peça `.campo-senha`, e a recusa de oferecer a aula que não
-existe) mudam porque a correcção **é** deles: o texto e o comportamento estão lá, e nenhuma
-alteração ao motor os resolveria.
-
-**E `tools/correr-provas.js`, com um motivo que o commit não podia evitar.** O tecto por prova é uma
-guarda contra **pendurar**, e o `pre-commit` baixa-o a 20 s para não pendurar o commit — mas ele
-também corta o que apenas **demora**. `provar-as-telas` corre em **64 s** medidas: sobe um
-`http.createServer` e conduz o Puppeteer por três páginas. Ela cita `tools/templates/ciclo.css`, e
-por isso entra no recorte de **todo** commit que toca no desenho. Sem uma saída, este commit
-aparecia com duas «regressões» que eram um tecto curto sobre trabalho feito — que é a pior espécie
-de vermelho, porque ensina a saltar o hook. A saída é uma tabela, `TECTOS_DECLARADOS`, com uma
-entrada e o **porquê** de cada uma: quem acrescentar ali responde a «porque é que esta prova não
-pendura?», e não a «quanto tempo leva». O tecto da corrida continua a mandar quando é maior.
-
-`CONGELAMENTO.md` exige motivo declarado, entrada no registo e commit próprio; este é o commit
-próprio, e a entrada é esta.
+- **O diálogo grava a estrutura.** Um objetivo, uma linha; recriar a aula **substitui** em vez de
+  acrescentar, e as linhas dos objetivos anteriores ficam como estão.
+- **A reserva vale para o que ele já gravou:** `blocosDeCadaObjetivo` — a estrutura manda; quando
+  ela não declara aquele objetivo, lê-se a **sequência da aula que o trabalha**, que é a mesma
+  declaração no sítio onde ela ficou. **Não se preenche** objetivo cuja aula nunca nasceu, nem
+  sequência vazia: aí a lacuna é verdadeira, e o `[a decidir]` continua a ser a resposta honesta.
+- **A lacuna não é dado:** `ehLacuna` filtra `[...]` no leitor da tabela. A convenção do projeto
+  inteiro (`[Preencher: …]`, `[conferir]`, `[a decidir]`) é o que a distingue.
 
 **Com o quê.**
-`motor/nucleo/derivar-plano-ciclo.js` (`marcosPorAula`, e os cinco pontos que dependiam da posição:
-`objetivoDaAula`, `objetivosDoEnvelope`, `dialogoDaAula`, o «próximo passo» e o parâmetro) ·
-`motor/nucleo/derivar-ciclo.js` (`sequenciaComoObjetos`, o parâmetro da aula e o próximo marco) ·
-`tools/calendario.py` · `tools/tabela-objetivos.js` · `tools/templates/lancamento.html`
-(`aulaCriada`, `sinalDeSenha`, `comVeu`/`noVeu`/`liberarVeu`) · `tools/templates/ciclo.css`
-(`.campo-senha.ok`, e o par rótulo+campo que não se parte).
+`motor/nucleo/derivar-plano-ciclo.js` (`blocosDeCadaObjetivo`, exportada; `objetivosDoEnvelope` a
+usá-la; o `gravar` do diálogo) · `motor/nucleo/derivar-ciclo.js`
+(`blocosDePoieseDaAula` com a mesma resolução) · `tools/tabela-objetivos.js` (`ehLacuna`).
 
 **Com o quê — as provas.**
-`provar-o-marco-em-branco-nao-empurra-os-outros` (**nova**) **19/19**: a lista posicional, a densa
-inalterada item por item, o objetivo da aula 05, os objetivos numerados pela posição, os oito
-exercícios na notação e na página. **Controlos negativos:** com a lista densa as oito linhas caem —
-era o defeito; com o buraco preenchido tudo dá o mesmo — a correcção é a regra, não o caso.
-`provar-o-plano-limpo-e-o-lancamento-com-sinal` (**nova**) **31/31**: as oito notas ausentes do
-`.md` **e** do `.html`, o conteúdo do plano intacto, `aulaCriada` corrida sobre o índice **real** do
-pacote (04 falsa, 05 verdadeira, e as três primeiras verdadeiras), o véu a subir antes do envio e a
-descer nos três caminhos, e o sinal da senha nas quatro posições (peça, aceite, recusa, escrita
-nova). **Controlo negativo:** índice sem `aulas[]` não barra nada. Vizinhas:
-`provar-a-tabela-que-nao-atualizava` 30/30 · `provar-a-preselecao-do-modal` 12/12 ·
-`provar-a-poiese-no-formulario` 35/35 · `provar-o-funil-da-observacao` 41/41 ·
-`provar-a-aula-que-nao-virava-abrir` 17/17 · `provar-aula-dada` 47/47 ·
-`provar-a-senha-do-professor-no-lancamento` 31/31 · `check-pacote` **0 erro** ·
-`check-identidade` **0 erro** · `hash-ciclo … --check` **íntegro** · `correr-provas --mudou HEAD`:
-59 provas, **0 regressões**.
+`provar-o-objetivo-que-ficava-por-decidir` (**nova**) **16/16**: a reserva (estrutura manda,
+sequência responde), os três sintomas, e o diálogo a gravar a estrutura substituindo a linha.
+**Controlos negativos:** sem a sequência o objetivo fica sem blocos; declarado na estrutura, a
+reserva não manda; o diálogo continua a gravar sequência e parâmetro (a correcção não trocou uma
+coisa pela outra). Vizinhas: `provar-a-poiese-no-formulario` 35/35 ·
+`provar-a-tabela-que-nao-atualizava` 30/30 · `provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 ·
+`provar-o-plano-limpo-e-o-lancamento-com-sinal` 31/31 · `provar-a-preselecao-do-modal` 12/12 ·
+`check-pacote` **0 erro** · `check-identidade` **0 erro** · `check-indices` **16/16** ·
+`hash-ciclo … --check` **íntegro**.
 
-**Um dado que mudou sozinho, e fica declarado.** A folha da aula 01 passou de «Vavá —
-Francesa/Cecchetti» para «Vavá — não declarada». **Não é desta correcção** — com o código anterior
-a regeração dá o mesmo. A anamnese vigente do elenco já não declara a origem metodológica, porque
-foi refeita na recriação da escola; o derivador diz o que existe, e inventar a escola antiga seria
-pior.
+**Referências.** `ESTADO-ATUAL.md` §9 · `porta/plano/conteudo/plano.json` («Blocos de cada
+objetivo») · `motor/nucleo/aulas-do-ciclo.js` (`chaveDaAula`).
 
-**Referências.** `ESTADO-ATUAL.md` §9 · `motor/nucleo/aulas-do-ciclo.js` (`aulasDeclaradasPeloPlano`,
-`docsComAsAulas`) · `motor/nucleo/sequencia.js` (`linhaOrfa`, `linhasVivas`) ·
-`tools/templates/nav.js` (`LastroDaOperacao`) · `porta/index.html` (`sinalDeSenha`, a peça de
-origem) · `ARQUITETURA-AULA.md` §4.2 (`aulas[].config`).
-
-**O que ainda não está feito.**
-- **A aula 4.** Para o botão da linha 04 passar a «Abrir» falta criá-la; o 4.º objetivo do plano
-  está em branco, e é ele que o modal pede. É gesto dela, no calendário.
-- **O lançamento órfão da aula 04** fica no `-dados.json` dela, como dado. Quando a aula 4 nascer,
-  ele aparece — com os blocos da aula 01, que é o que ele guardou. Se ela quiser limpá-lo, é um
-  pedido à parte.
-- **O ar.** O pacote novo vai no deploy; é a abertura do plano e do lançamento da `breu` que fecha
-  o desenho.
+**O que fica pendente, e é decisão dela.** A folha da aula 05 declara o bloco `musicalidade` com **os
+quatro exercícios** dela, e o documento imprime **os dois aspectos da anamnese**. São duas perguntas
+diferentes sobre o mesmo espaço — «que exercícios aconteceram naquele bloco» e «o que a musicalidade
+mostra naquele corpo» —, e hoje a página responde pelas duas sem dizer qual é qual. A §10 formula a
+escolha.
 
 ## O que está pendente
 
@@ -902,7 +852,7 @@ origem) · `ARQUITETURA-AULA.md` §4.2 (`aulas[].config`).
 - **02/12/2026** — A lista de alunas entra por CSV, e os pedidos de anamnese… → `REGISTRO-2026.md` L66120
 - **03/12/2026** — A aula criada pelo calendário nunca existia: a segunda… → `REGISTRO-2026.md` L66243
 - **03/12/2026** — A carga de alunas passa a exigir que o professor ensine a… → `REGISTRO-2026.md` L66329
-- **demi-plie · ciclo 01:** aulas escritas em detalhe: 4 de 5 (as demais entram depois da aula anterior).
+- **demi-plie · ciclo 01:** aulas escritas em detalhe: 5 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 
 ## Documentos-chave (para leitura)

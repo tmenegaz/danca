@@ -104,14 +104,30 @@ console.log('B. A aula que ainda não foi criada não se oferece para lançar');
   const indice = ler(PACOTE + '/ciclos.json');
   const ciclo = indice.ciclos[0];
   const linha = (n) => (ciclo.aulas || []).find((a) => String(a.n) === n) || {};
-  conferir('o índice real declara a aula 04 sem config — ela existe como plano, não como aula',
-    !!linha('04') && !linha('04').config, JSON.stringify(linha('04').config));
-  conferir('…e a aula 04 está no pacote? a resposta é NÃO',
-    !existe(PACOTE + '/aula-04.html') && !existe(PACOTE + '/captura-aula-04.json'));
-  conferir('aulaCriada(04) é falsa', aulaCriada(ciclo, '04') === false);
-  conferir('aulaCriada(05) é verdadeira', aulaCriada(ciclo, '05') === true);
-  conferir('…e as três primeiras também',
-    ['01', '02', '03'].every((n) => aulaCriada(ciclo, n) === true));
+
+  /* A REGRA, MEDIDA CONTRA O PACOTE — e não contra uma aula específica.
+   *
+   * A primeira versão desta prova afirmava «a aula 04 não tem config», porque era o caso do dia:
+   * ela tinha lançado a 04 sem a criar, e o índice dizia-o. A 03/12/2026, às 13:37, ela **criou a
+   * aula 04** — e as três asserções passaram a medir o dia em que foram escritas, não a regra.
+   * Agora mede-se o que a regra diz: `aulaCriada` concorda com o pacote, aula por aula. */
+  const declaradas = (ciclo.aulas || []).map((a) => String(a.n));
+  const divergentes = declaradas.filter((n) =>
+    aulaCriada(ciclo, n) !== existe(PACOTE + '/aula-' + n + '.html'));
+  conferir('para cada aula do índice, `aulaCriada` concorda com o pacote',
+    declaradas.length > 0 && divergentes.length === 0,
+    divergentes.map((n) => n + ' (índice ' + aulaCriada(ciclo, n) + ')').join(' · '));
+  /* A AULA CRIADA TEM CONFIG, e é isso que a torna lançável: a asserção é a mesma regra vista do
+   * lado positivo, e é o que o índice declara (`aulas[].config`). */
+  const comConfig = declaradas.filter((n) => (linha(n) || {}).config);
+  conferir('…e as aulas criadas declaram o config no índice',
+    comConfig.length === declaradas.filter((n) => existe(PACOTE + '/aula-' + n + '.html')).length,
+    comConfig.join(' · '));
+  /* A REGRA, NO CASO QUE ELA EXISTE PARA RESOLVER: uma linha do calendário sem `config` é uma aula
+   * que ainda não nasceu. Sintética de propósito — o caso real de hoje já foi criado. */
+  const semConfig = { id: '01', aulas: [{ n: '01', config: 'captura-aula-01.json' }, { n: '02' }] };
+  conferir('uma linha sem `config` NÃO está criada', aulaCriada(semConfig, '02') === false);
+  conferir('…e a que tem config está', aulaCriada(semConfig, '01') === true);
   /* CONTROLO: um índice antigo, sem `aulas[]`, não é barrado — «não sei» não fecha a porta a quem
      já entrava, e é a regra que o `captura-XX.json` do ciclo sempre valeu. */
   conferir('CONTROLO: índice sem `aulas[]` (o antigo) não barra nada',

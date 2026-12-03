@@ -36,6 +36,9 @@ const sequenciaDoPlano = require('./sequencia.js');
  * do documento saía a dizer «nenhum exercício desta aula tem tempos e compasso declarados na
  * sequência» — o defeito que ela viu na Aula 02 da `rosa`. */
 const { musicasDosExercicios } = require('./notacao.js');
+/* O NOME DAS CHAVES POR AULA (03/12/2026) — `aula-5-sequencia`, e não `aula-05-sequencia`. A regra
+ * mora em `aulas-do-ciclo.js`, num sítio só, e é a MESMA que o diálogo usa para gravar. */
+const { chaveDaAula } = require('./aulas-do-ciclo.js');
 
 // OS BLOCOS DA AULA — a ordem canónica da Regra 3 (solo → barra → centro), a
 // musicalidade e a expressão. Os quatro primeiros são a estrutura espacial; a EXPRESSÃO
@@ -252,16 +255,7 @@ function objetivosDoEnvelope(envelope) {
       if (aulas.length) aulasPorObjetivo.set(n, aulas);
     }
   }
-  const blocosPorObjetivo = new Map();
-  const cru = respostaDo(envelope, 'estrutura-de-cada-aula');
-  if (Array.isArray(cru) && cru.some((l) => l && typeof l === 'object')) {
-    for (const linha of cru) {
-      if (!linha || !Array.isArray(linha.marcados)) continue;
-      const n = Number(linha.marco);
-      if (!n) continue;
-      blocosPorObjetivo.set(n, linha.marcados.map(String).map((b) => b.trim()).filter(Boolean));
-    }
-  }
+  const blocosPorObjetivo = blocosDeCadaObjetivo(envelope);
   return textos.map((texto, i) => {
     const padrao = String(i + 1).padStart(2, '0');
     return {
@@ -271,6 +265,74 @@ function objetivosDoEnvelope(envelope) {
       aulas: aulasPorObjetivo.get(i + 1) || [padrao],
     };
   }).filter((o) => o.objetivo);
+}
+
+/**
+ * OS BLOCOS DE CADA OBJETIVO — a resposta declarada, e, quando ela não existe, a que o próprio
+ * gesto de criar a aula produziu (03/12/2026).
+ *
+ * A AUTORIDADE É `estrutura-de-cada-aula` — o bloco 3 do plano («Blocos de cada objetivo»), e é lá
+ * que a pesquisadora habilita a musicalidade de um objetivo. Mas ele tem uma falta que só se viu
+ * quando a primeira aula criada pelo calendário chegou à quinta: **o diálogo do calendário nunca o
+ * escrevia.** Ele gravava `aula-N-parametro`, `aula-N-sequencia` e `aula-de-cada-objetivo`, e os
+ * blocos que a pessoa marcava na caixa serviam só para montar as linhas da sequência.
+ *
+ * O resultado, medido no ciclo da `breu` a 03/12/2026: o objetivo 05 saía `[a decidir]` na coluna
+ * «Blocos onde é trabalhado», a tabela «Objetivos por bloco e por aula» ganhava uma linha com
+ * `[a decidir]` como se fosse um bloco, e a aula 05 — que tem Centro e Musicalidade na sequência —
+ * ficava **sem o bloco da poiese**, porque `blocosDePoieseDaAula` lê esta mesma estrutura.
+ *
+ * O DIÁLOGO JÁ ESTÁ CORRIGIDO. Esta reserva é para o que ele já gravou: a sequência da aula carrega
+ * a coluna `Bloco`, e essas linhas foram produzidas exactamente pela marcação que a pessoa fez.
+ * Ler dali NÃO é adivinhar — é ler a mesma declaração no sítio onde ela ficou.
+ *
+ * O QUE NÃO SE FAZ: preencher um objetivo cuja aula nunca foi criada, ou cuja sequência está vazia.
+ * Aí a lacuna é verdadeira, e o `[a decidir]` do plano continua a ser a resposta honesta.
+ */
+function blocosDeCadaObjetivo(envelope) {
+  const mapa = new Map();
+  const cru = respostaDo(envelope, 'estrutura-de-cada-aula');
+  if (Array.isArray(cru)) {
+    for (const linha of cru) {
+      if (!linha || !Array.isArray(linha.marcados)) continue;
+      const n = Number(linha.marco);
+      if (!n) continue;
+      const blocos = linha.marcados.map(String).map((b) => b.trim()).filter(Boolean);
+      if (blocos.length) mapa.set(n, blocos);
+    }
+  }
+  /* A RESERVA: os blocos que a sequência daquela aula declara, na ordem em que aparecem lá — que é
+   * a ordem dos blocos da aula, e não uma escolha desta função. */
+  const daSequencia = (nn) => {
+    const seq = respostaDo(envelope, chaveDaAula(nn, 'sequencia'));
+    const vistos = [];
+    for (const linha of (Array.isArray(seq) ? seq : [])) {
+      if (!linha || typeof linha !== 'object' || Array.isArray(linha)) continue;
+      const b = String(linha.Bloco || linha.bloco || '').trim();
+      if (b && vistos.indexOf(b) === -1) vistos.push(b);
+    }
+    return vistos;
+  };
+  const daAula = new Map();
+  if (Array.isArray(respostaDo(envelope, 'aula-de-cada-objetivo'))) {
+    for (const linha of respostaDo(envelope, 'aula-de-cada-objetivo')) {
+      if (!linha || typeof linha !== 'object' || Array.isArray(linha)) continue;
+      const n = Number(linha.objetivo);
+      if (!Number.isFinite(n) || n < 1) continue;
+      daAula.set(n, (Array.isArray(linha.aulas) ? linha.aulas : []).map((a) => String(a).trim()).filter(Boolean));
+    }
+  }
+  const total = marcosPorAula(respostaDo(envelope, 'marcos-por-aula')).length;
+  for (let n = 1; n <= total; n += 1) {
+    if (mapa.has(n)) continue;
+    const aulas = daAula.get(n) || [String(n).padStart(2, '0')];
+    const blocos = [];
+    for (const aula of aulas) {
+      for (const b of daSequencia(aula)) if (blocos.indexOf(b) === -1) blocos.push(b);
+    }
+    if (blocos.length) mapa.set(n, blocos);
+  }
+  return mapa;
 }
 
 /** A TABELA dos objetivos: o número, o que se pretende e onde é trabalhado. */
@@ -1232,6 +1294,27 @@ function DIALOGO_DA_AULA_JS() {
     '      mapa.push({ objetivo: n, aulas: [alvo] });',
     '      r["aula-de-cada-objetivo"] = { valor: mapa, origem: "perguntado", respondente: "professor", nota: null };',
     '    }',
+    /* OS BLOCOS VÃO PARA A ESTRUTURA, E NÃO SÓ PARA A SEQUÊNCIA (03/12/2026).
+     *
+     * `bl` era usado para montar as linhas da sequência e não era gravado em sítio nenhum que
+     * dissesse «este objetivo é trabalhado nestes blocos». A estrutura — `estrutura-de-cada-aula`,
+     * o bloco 3 do plano — é a resposta dessa pergunta, e é dela que saem três coisas que ela
+     * viu erradas na aula 05: a coluna «Blocos onde é trabalhado» do plano (saía `[a decidir]`),
+     * a tabela «Objetivos por bloco e por aula», e o **bloco da poiese** da folha (a Musicalidade
+     * estava marcada, e a aula não tinha onde a medir).
+     *
+     * UM OBJETIVO, UMA LINHA: a chave é a POSIÇÃO do objetivo (`marco`), e recriar a aula
+     * SUBSTITUI a linha em vez de acrescentar uma segunda. As outras ficam como estão — o que já
+     * foi declarado para os objetivos anteriores não se reescreve por criar uma aula nova. */
+    '    var est = (r["estrutura-de-cada-aula"] && r["estrutura-de-cada-aula"].valor) || [];',
+    '    if (Array.isArray(est)) {',
+    '      var trocado = false;',
+    '      for (var k = 0; k < est.length; k++) {',
+    '        if (est[k] && Number(est[k].marco) === n) { est[k] = { marco: n, marcados: bl }; trocado = true; }',
+    '      }',
+    '      if (!trocado) est.push({ marco: n, marcados: bl });',
+    '      r["estrutura-de-cada-aula"] = { valor: est, origem: "perguntado", respondente: "professor", nota: null };',
+    '    }',
     '    r["aula-" + n + "-parametro"] = { valor: [{ marco: n, marcados: ex }], origem: "perguntado", respondente: "professor", nota: null };',
     '    var alvoObj = n + " — " + marco;',
     '    var seq = [];',
@@ -1675,6 +1758,7 @@ module.exports = {
   marcosEmTexto,
   marcosPorAula,
   objetivosDoEnvelope,
+  blocosDeCadaObjetivo,
   parametroEmLinhas,
   blocosDaEstrutura,
   linhasDaEstrutura,
