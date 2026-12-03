@@ -125,6 +125,38 @@
       ]
     },
     {
+      "titulo": "Bloco 5 — Expressão",
+      "tipo": "tabela",
+      "chave": "expressao",
+      "rotulo": "Expressão",
+      "grao": "aluna",
+      "colunas": [
+        {
+          "rotulo": "Battement jeté",
+          "chave": "battement_jete",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Battement tendu",
+          "chave": "battement_tendu",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Plié",
+          "chave": "plie",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Relevé",
+          "chave": "releve",
+          "tipo": "rubrica"
+        }
+      ],
+      "linhas": [
+        "Vavá"
+      ]
+    },
+    {
       "titulo": "Linha de base revisitada",
       "tipo": "tabela",
       "chave": "linha_de_base",

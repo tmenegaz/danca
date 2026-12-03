@@ -93,6 +93,28 @@
       ]
     },
     {
+      "titulo": "Bloco 5 — Expressão",
+      "tipo": "tabela",
+      "chave": "expressao",
+      "rotulo": "Expressão",
+      "grao": "aluna",
+      "colunas": [
+        {
+          "rotulo": "a musicalidade",
+          "chave": "a_musicalidade",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Musicalidade e pulsação rítmica",
+          "chave": "musicalidade_e_pulsacao_ritmica",
+          "tipo": "rubrica"
+        }
+      ],
+      "linhas": [
+        "Vavá"
+      ]
+    },
+    {
       "titulo": "Linha de base revisitada",
       "tipo": "tabela",
       "chave": "linha_de_base",

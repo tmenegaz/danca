@@ -36,7 +36,7 @@
     {
       "n": "05",
       "objetivo": "Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta",
-      "blocos": "Centro · Musicalidade"
+      "blocos": "Centro · Musicalidade · Expressão"
     }
   ],
   "marcosPorAula": [
@@ -79,13 +79,18 @@
     },
     {
       "bloco": "Centro",
-      "proporcaoAlvo": "30%",
+      "proporcaoAlvo": "20%",
       "justificativa": "Transferência e sequência."
     },
     {
       "bloco": "Musicalidade",
       "proporcaoAlvo": "10%",
       "justificativa": "Pulso e frase."
+    },
+    {
+      "bloco": "Expressão",
+      "proporcaoAlvo": "10",
+      "justificativa": "levesa e coordenação motora"
     }
   ],
   "condicoesPreliminares": [

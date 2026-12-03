@@ -8,7 +8,7 @@
     "volumeAtivo": "68 tempos (faixa 60–75 da duração de 45 min — Regra 9, etapa 1)"
   },
   "condicoesPreliminares": "Sala com barra, espelho e aparelho de som; piso adequado.",
-  "sequenciaDaAula": "Bloco · Tempos · Fatia Solo · 20,4 · 30% Barra · 20,4 · 30% Centro · 20,4 · 30% Musicalidade · 6,8 · 10% **Total** · **68** · **100%**",
+  "sequenciaDaAula": "Bloco · Tempos · Fatia Solo · 20,4 · 30% Barra · 20,4 · 30% Centro · 13,6 · 20% Musicalidade · 6,8 · 10% Expressão · 6,8 · 10% **Total** · **68** · **100%**",
   "aulaAnterior": "**Presença** — 100% (1 de 1 aluna do elenco) **A turma no dia** — ânimo 5/5 · interesse 5/5 · harmonia 5/5 **Data e duração** — OK: quarta-feira, 16/12/2026, 45 min. **Sala** — a programada era «Cortina branca»; o formulário não pergunta onde a aula aconteceu, e por isso esta linha não confirma nem desmente. **O plano foi seguido?** — sim **Algo surpreendeu?** — não **O que aconteceu de novo** — «teste»",
   "blocoDeMusicalidade": [
     "**Os compassos desta aula.** 2/4.",
@@ -73,9 +73,9 @@
         "resultadoNaAula04": "1 de 1 em «Recomeçar»"
       }
     ],
-    "Poiesis": "#### Musicalidade #### Linha de base"
+    "Poiesis": "#### Musicalidade · Expressão #### Linha de base"
   },
-  "proveniencia": "**[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-1434?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho? **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-1433?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento. **Anamnese de cada aluna** A anamnese de cada aluna do elenco desta turma está na **Área do Professor** — **editar** abre o formulário (a senha é pedida lá, e é ela que autoriza a escrita) e **imprimir** abre a folha dela, para ler ou levar para a aula. Uma anamnese já vinculada a este ciclo diz **novo registo**: o retrato anterior fica como está, e o novo nasce com a data de hoje.",
+  "proveniencia": "**[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-1638?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho? **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-1637?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento. **Anamnese de cada aluna** A anamnese de cada aluna do elenco desta turma está na **Área do Professor** — **editar** abre o formulário (a senha é pedida lá, e é ela que autoriza a escrita) e **imprimir** abre a folha dela, para ler ou levar para a aula. Uma anamnese já vinculada a este ciclo diz **novo registo**: o retrato anterior fica como está, e o novo nasce com a data de hoje.",
   "auditoria": [
     {
       "verificacao": "Objetivo específico declarado",
