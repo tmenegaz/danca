@@ -7,9 +7,20 @@
  * que é importar CSV. […] O que que tem que existir quando importa o aluno? Tem que ter o nome
  * desse aluno, o CPF desse aluno, aí tem que ter a modalidade que ele vai aprender […] Tem que ter
  * o nome do professor […] o nome do professor já precisa existir no nosso sistema. Se não existir,
- * tem que aparecer uma mensagem que diz que esse professor não existe. […] E aí, o motivo do
- * ajuste, que é opcional […] E a lista da modalidade de aula também […] Se não tiver essa
- * modalidade de aula, tem que indicar que […] não existe, então não vai dar pra criar.»
+ * tem que aparecer uma mensagem que diz que esse professor não existe. […] E a lista da modalidade
+ * de aula também […] Se não tiver essa modalidade de aula, tem que indicar que […] não existe,
+ * então não vai dar pra criar.»
+ *
+ * O `motivo` SAIU A 03/12/2026, e a razão é dela: «o motivo do ajuste que tá no CSV, vamos tirar,
+ * porque ele só existe como elemento da edição ou do ajuste da derivação […] ele não faz parte do
+ * criar […] aluna.» É a mesma distinção da arquitetura: o plano de uma aluna nasce sem justificação
+ * porque não há nada a justificar — o motivo pertence ao elo que CORRIGE ou DERIVA, e quem o
+ * escreve é quem corrige. A carga cria, e não corrige.
+ *
+ * O NOME DO PROFESSOR É O QUE A ESCOLA ESCREVE — «Cupê Bom», «cupe bom», «Cupe Bom» —, e NÃO o
+ * slug. Ela foi explícita: «o usuário não sabe o que é slug». A comparação é pela forma normalizada
+ * (sem acentos, sem maiúsculas), e o slug continua a ser aceite porque não custa nada e há quem o
+ * copie de outro sítio.
  *
  * O QUE ESTE MÓDULO É, e o que ele NÃO é. Ele é PURO: recebe o texto do CSV e as listas que a
  * escola já tem (as modalidades do catálogo, os professores, as alunas) e devolve o plano da
@@ -49,8 +60,6 @@ const COLUNAS = {
   professor: ['professor', 'professora', 'nome do professor', 'nome da professora',
     'professor que vai fazer a anamnese', 'professor da anamnese', 'professor responsável',
     'professor responsavel', 'professor(a)'],
-  motivo: ['motivo', 'motivo do ajuste', 'motivo do ajuste opcional', 'observação', 'observacoes',
-    'observações', 'nota'],
 };
 
 /** A forma de comparação: sem acentos, sem maiúsculas, sem espaços repetidos. */
@@ -67,10 +76,10 @@ function normalizar(v) {
  * O DICIONÁRIO NA MESMA FORMA DA ENTRADA (02/12/2026).
  *
  * A comparação do cabeçalho é entre a coluna NORMALIZADA (sem acentos, minúscula) e esta lista —
- * e a lista estava escrita à mão, com acentos. «Observação» chegava como `observacao` e não batia
- * com `observação`: a coluna do motivo era simplesmente invisível, e o ficheiro que a trazia era
- * lido como se não a trouxesse. Normalizar os dois lados é o que faz a promessa valer para
- * qualquer acento que a escola escreva — e é a razão de isto ser derivado, e não escrito.
+ * e a lista estava escrita à mão, com acentos. «Modalidade de aula» chegava como `modalidade de
+ * aula` e batia; «Observação» chegava como `observacao` e não batia com `observação`. Normalizar os
+ * dois lados é o que faz a promessa valer para qualquer acento que a escola escreva — e é a razão
+ * de isto ser derivado, e não escrito.
  */
 const COLUNAS_NORMALIZADAS = (() => {
   const saida = {};
@@ -167,7 +176,7 @@ function mapearCabecalho(celulas) {
 }
 
 /** A ordem canónica, quando o ficheiro não traz cabeçalho. */
-const ORDEM_CANONICA = { nome: 0, cpf: 1, modalidade: 2, professor: 3, motivo: 4 };
+const ORDEM_CANONICA = { nome: 0, cpf: 1, modalidade: 2, professor: 3 };
 
 /**
  * A CARGA, EM PLANO — o que entra, o que já estava e o que não pode entrar.
@@ -176,6 +185,9 @@ const ORDEM_CANONICA = { nome: 0, cpf: 1, modalidade: 2, professor: 3, motivo: 4
  * @param {string}  opcoes.csv             o texto do ficheiro
  * @param {Array}   opcoes.modalidades     o catálogo: `[{id, nome}]`
  * @param {Array}   opcoes.professores     `[{slug, nome}]` desta escola, mais o dono
+ * @param {object}  [opcoes.habilitacoes]  `{ slug: ['bale-classico', …] }` — o que cada professor
+ *                                         DECLARA ensinar. Ausente ou `null` num slug = «não sei»,
+ *                                         e «não sei» não recusa (ver a nota do `modalidadeCasa`).
  * @param {Array}   opcoes.alunas          os registos de aluna (activos e antigos)
  * @param {number}  [opcoes.capacidade]    quantas alunas NOVAS cabem (Infinity sem teto)
  * @param {number}  [opcoes.maximoDeLinhas]
@@ -211,7 +223,7 @@ function analisar(opcoes) {
     return {
       ok: false, separador, cabecalho: Boolean(cabecalho),
       erro: 'o ficheiro não tem a(s) coluna(s) ' + faltam.join(', ') + '. O cabeçalho tem de trazer: '
-        + 'nome; cpf; modalidade; professor; e, se quiser, motivo.',
+        + 'nome; cpf; modalidade; professor.',
     };
   }
 
@@ -230,6 +242,29 @@ function analisar(opcoes) {
     const nome = String(p.nome || '').trim();
     if (nome) professorPorNome.set(normalizar(nome), p);
   }
+  /* A HABILITAÇÃO, NAS DUAS FORMAS POSSÍVEIS (03/12/2026).
+   *
+   * Ela importou `Aluna A; Jazz; Cupe Bom` e a aluna entrou — com um vínculo de Jazz e um professor
+   * que só declara balé clássico. Depois, no formulário, o campo do professor dizia «nenhum
+   * professor desta modalidade»: a lista é a dos professores que DECLARAM aquela modalidade (a
+   * regra de 18/11), e ele não a declara. O importador criou um vínculo que a própria interface não
+   * consegue representar — o pior estado possível, porque o dado existe e ninguém o pode corrigir.
+   *
+   * A REGRA PASSA A SER A MESMA do formulário, e mora no mesmo sítio: um professor que DECLAROU
+   * modalidades e não inclui esta não pode ser o dela; um professor que não declarou nada («não
+   * sei») é aceite, e o relatório di-lo. É a distinção de sempre nesta casa: «não sei» ≠ «não pode».
+   *
+   * O que se compara são os ids E os nomes: o `perfil.json` grava ids (`bale-classico`), e uma
+   * escola antiga pode ter nomes. Aceitar os dois é o que torna a regra insensível à forma. */
+  const habilidade = new Map();
+  const habilitacoes = o.habilitacoes && typeof o.habilitacoes === 'object' ? o.habilitacoes : {};
+  const chaves = Array.isArray(habilitacoes) ? [] : Object.keys(habilitacoes);
+  for (const slug of chaves) {
+    const bruto = habilitacoes[slug];
+    const lista = Array.isArray(bruto) ? bruto.map((x) => normalizar(x)).filter(Boolean) : null;
+    habilidade.set(normalizar(slug), lista && lista.length ? lista : null);
+  }
+
   const activasPorCpf = new Map();
   const activasPorApelido = new Map();
   for (const r of registos) {
@@ -255,7 +290,6 @@ function analisar(opcoes) {
     const cpfBruto = valor('cpf');
     const modalidadeBruta = valor('modalidade');
     const professorBruto = valor('professor');
-    const motivo = valor('motivo').slice(0, 240);
 
     /* A ORDEM DAS PERGUNTAS É A DA LETRA DELA — nome, CPF, modalidade, professor —, e a
      * mensagem é a primeira que falha: quem corrige um CSV corrige uma coisa de cada vez, e
@@ -294,6 +328,32 @@ function analisar(opcoes) {
           + 'Professores, e importe de novo — a linha fica de fora até lá.',
       });
       continue;
+    }
+
+    /* E O PROFESSOR TEM DE ENSINAR ESTA MODALIDADE — a regra do formulário, aplicada aqui. */
+    const porSlug = habilidade.get(normalizar(professor.slug));
+    const porNome = habilidade.get(normalizar(professor.nome));
+    /* O SLUG MANDA, e o nome é a reserva: é por ele que o perfil é lido (`professores/<slug>/`),
+     * e uma escola antiga que só tenha o nome não fica sem a regra. */
+    const declaradas = porSlug !== undefined ? porSlug : porNome;
+    if (declaradas && declaradas.length) {
+      const casa = declaradas.some((d) => d === normalizar(modalidade.id)
+        || d === normalizar(modalidade.nome));
+      if (!casa) {
+        const nomes = modalidades
+          .filter((m) => declaradas.indexOf(normalizar(m.id)) !== -1
+            || declaradas.indexOf(normalizar(m.nome)) !== -1)
+          .map((m) => m.nome);
+        recusadas.push({
+          linha: numeroDaLinha,
+          motivo: 'o professor «' + (professor.nome || professor.slug) + '» não declara ensinar '
+            + modalidade.nome + ' — as modalidades dele são: '
+            + (nomes.length ? nomes.join(', ') : declaradas.join(', '))
+            + '. Declare ' + modalidade.nome + ' nas Habilitações dele (Bastidores → Professores), '
+            + 'ou escolha outro professor para esta linha — nada foi criado para ela.',
+        });
+        continue;
+      }
     }
 
     /* O MESMO CPF DUAS VEZES NA CARGA É UMA LINHA A MAIS, e não uma segunda aluna. Dizer o
@@ -361,7 +421,6 @@ function analisar(opcoes) {
       modalidadeId: String(modalidade.id || '').trim() || null,
       professor: String(professor.slug || '').trim() || String(professor.nome || '').trim(),
       professorNome: String(professor.nome || '').trim() || String(professor.slug || '').trim(),
-      ...(motivo ? { motivo } : {}),
     });
   }
 
@@ -385,7 +444,44 @@ function analisar(opcoes) {
 
 /** O MODELO do ficheiro — o cabeçalho que a carga lê, com o separador que o Excel usa em português. */
 function modeloDoCsv() {
-  return 'nome;cpf;modalidade;professor;motivo\n';
+  return 'nome;cpf;modalidade;professor\n';
 }
 
-module.exports = { analisar, lerCsv, mapearCabecalho, modeloDoCsv, COLUNAS, ORDEM_CANONICA };
+/**
+ * OS PROFESSORES QUE O FICHEIRO CITA — para não ler o perfil de quem não aparece.
+ *
+ * A habilitação vive no REPOSITÓRIO (`professores/<slug>/perfil.json`), e cada leitura é um
+ * subpedido do Worker. Ler os perfis da escola inteira para importar três linhas gastaria o
+ * orçamento que as escritas precisam — e a carga já é a operação mais pesada desta casa.
+ *
+ * Devolve os SLUGS das pessoas citadas na coluna do professor, casados pelo nome ou pelo slug
+ * (as duas formas que o `analisar` aceita). Um nome que não casa com ninguém não entra: quem o
+ * recusa é o `analisar`, com a frase dele.
+ */
+function professoresCitados({ csv, professores } = {}) {
+  const lista = Array.isArray(professores) ? professores.filter(Boolean) : [];
+  const porForma = new Map();
+  for (const p of lista) {
+    const slug = String(p.slug || '').trim();
+    if (!slug) continue;
+    porForma.set(normalizar(slug), slug);
+    const nome = String(p.nome || '').trim();
+    if (nome) porForma.set(normalizar(nome), slug);
+  }
+  const { linhas } = lerCsv(csv);
+  if (!linhas.length) return [];
+  const cabecalho = mapearCabecalho(linhas[0]);
+  const colunas = cabecalho || ORDEM_CANONICA;
+  if (colunas.professor === undefined) return [];
+  const vistos = new Set();
+  for (let i = cabecalho ? 1 : 0; i < linhas.length; i += 1) {
+    const celula = (linhas[i] || [])[colunas.professor];
+    const slug = porForma.get(normalizar(celula));
+    if (slug) vistos.add(slug);
+  }
+  return [...vistos];
+}
+
+module.exports = {
+  analisar, lerCsv, mapearCabecalho, modeloDoCsv, professoresCitados, COLUNAS, ORDEM_CANONICA,
+};

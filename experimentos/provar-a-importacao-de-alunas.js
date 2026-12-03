@@ -68,7 +68,7 @@ const PROFESSORES = [
   { nome: 'Ana Diag', slug: 'ana-diag' },
 ];
 
-const CABECALHO = 'nome;cpf;modalidade;professor;motivo\n';
+const CABECALHO = 'nome;cpf;modalidade;professor\n';
 
 /** Um KV de bolso — o mesmo duplo das outras bancadas. */
 function kvFalso(inicial) {
@@ -123,7 +123,9 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
     const lido = nucleo.lerCsv(CABECALHO + 'Vavá;' + CPF_A + ';Balé clássico;Brise Volet;\n');
     conferir('o separador `;` do Excel em português é reconhecido', lido.separador === ';',
       lido.separador);
-    conferir('…e a linha tem as cinco colunas, e não uma',
+    /* A QUINTA CÉLULA VAZIA é o `;` final de um ficheiro antigo — o que trazia o motivo. O leitor
+     * não julga: lê cinco células, e o que não é coluna é ignorado mais à frente. */
+    conferir('…e a linha tem as colunas certas, e não uma',
       lido.linhas.length === 2 && lido.linhas[1].length === 5, lido.linhas);
 
     const comVirgula = nucleo.lerCsv('nome,cpf,modalidade,professor\nVavá,' + CPF_A
@@ -144,17 +146,23 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
     conferir('…e `""` é uma aspa, não o fim do campo',
       duasAspas.linhas[1][0] === 'Vavá "a" pequena', duasAspas.linhas[1]);
 
-    const mapa = nucleo.mapearCabecalho(['Aluno', 'Documento', 'Curso', 'Professor(a)', 'Observação']);
+    const mapa = nucleo.mapearCabecalho(['Aluno', 'Documento', 'Curso', 'Professor(a)']);
     conferir('o cabeçalho da escola é traduzido: aluno → nome, documento → cpf, curso → modalidade',
       mapa.nome === 0 && mapa.cpf === 1 && mapa.modalidade === 2 && mapa.professor === 3
-      && mapa.motivo === 4, mapa);
+      && mapa.motivo === undefined, mapa);
+    /* O MOTIVO SAIU (03/12/2026) — «ele só existe como elemento da edição ou do ajuste da
+     * derivação […] não faz parte do criar aluna». E um ficheiro que ainda o traga não é recusado:
+     * a coluna é simplesmente ignorada, porque as colunas são lidas pelo nome. */
+    const comMotivoVelho = nucleo.mapearCabecalho(['Nome', 'CPF', 'Modalidade', 'Professor', 'Motivo']);
+    conferir('…e uma coluna «Motivo» a mais é IGNORADA, e não recusada (o ficheiro antigo ainda entra)',
+      comMotivoVelho.motivo === undefined && comMotivoVelho.nome === 0, comMotivoVelho);
     const semAcento = nucleo.mapearCabecalho(['Nome', 'CPF', 'Modalidade de aula', 'Professor']);
     conferir('…e «Modalidade de aula» também é a coluna da modalidade',
       semAcento.modalidade === 2, semAcento);
 
     const bom = nucleo.modeloDoCsv();
-    conferir('o modelo traz as cinco colunas, com o separador do Excel',
-      bom === 'nome;cpf;modalidade;professor;motivo\n', JSON.stringify(bom));
+    conferir('o modelo traz as QUATRO colunas, com o separador do Excel',
+      bom === 'nome;cpf;modalidade;professor\n', JSON.stringify(bom));
   }
 
   /* ==================================================================================
@@ -163,11 +171,11 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
   console.log('B. A decisão: o que entra, o que já estava, o que não pode entrar');
   {
     const csv = CABECALHO
-      + 'Vavá;' + CPF_A + ';Balé clássico;Brise Volet;\n'                       // 2 — entra
-      + 'Tami;' + CPF_B + ';Jazz;Ana Diag;entrou em Novembro\n'                 // 3 — entra, com motivo
-      + 'Zeca;' + CPF_C + ';Balé clássico;Brise Volet;\n'                       // 4 — entra
-      + 'SemModalidade;' + CPF_D + ';Forró;Brise Volet;\n'                      // 5 — modalidade não existe
-      + 'SemProfessor;11144477736;Balé clássico;Fulano de Tal;\n';              // 6 — professor não existe
+      + 'Vavá;' + CPF_A + ';Balé clássico;Brise Volet\n'                        // 2 — entra
+      + 'Tami;' + CPF_B + ';Jazz;Ana Diag\n'                                    // 3 — entra
+      + 'Zeca;' + CPF_C + ';Balé clássico;Brise Volet\n'                        // 4 — entra
+      + 'SemModalidade;' + CPF_D + ';Forró;Brise Volet\n'                       // 5 — modalidade não existe
+      + 'SemProfessor;11144477736;Balé clássico;Fulano de Tal\n';               // 6 — professor não existe
 
     const plano = nucleo.analisar({
       csv, modalidades: MODALIDADES.modalidades, professores: PROFESSORES,
@@ -181,11 +189,8 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
     conferir('…e diz que «Fulano de Tal» não é professor desta escola, nomeando-o',
       plano.recusadas.some((r) => r.linha === 6 && /Fulano de Tal/.test(r.motivo)
         && /professor/i.test(r.motivo)), plano.recusadas);
-    conferir('…e o motivo opcional da Tami é guardado como ela escreveu',
-      (plano.aceitas.find((a) => a.apelido === 'Tami') || {}).motivo === 'entrou em Novembro',
-      plano.aceitas);
-    conferir('…e quem não trouxe motivo não fica com um campo vazio inventado',
-      !('motivo' in (plano.aceitas.find((a) => a.apelido === 'Vavá') || {})), plano.aceitas);
+    conferir('…e NENHUMA aceita carrega motivo — o criar não justifica',
+      plano.aceitas.every((a) => !('motivo' in a)), plano.aceitas);
     conferir('…e a modalidade é guardada pelo NOME do catálogo, não pelo texto da escola',
       (plano.aceitas[0] || {}).modalidade === 'Balé clássico'
       && (plano.aceitas[0] || {}).modalidadeId === 'bale-classico', plano.aceitas[0]);
@@ -274,6 +279,54 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
     conferir('um ficheiro sem a coluna da modalidade é recusado INTEIRO, e a frase diz quais faltam',
       semColuna.ok === false && /modalidade/.test(semColuna.erro), semColuna.erro);
 
+    /* A HABILITAÇÃO — O CASO DELA, com os nomes e a modalidade da importação real de 03/12/2026:
+     * `Aluna A; 58513483052; Jazz; Cupe Bom`, e o Cupe Bom declara **só balé clássico**. O vínculo
+     * entrou, e depois o formulário dizia «nenhum professor desta modalidade» — porque a lista do
+     * campo é a dos professores que declaram a modalidade escolhida. Um vínculo que a interface não
+     * consegue representar é o pior estado possível: o dado existe e ninguém o pode corrigir. */
+    const CASO_DELA = {
+      csv: 'nome;cpf;modalidade;professor\nAluna A;58513483052;Jazz;Cupe Bom\n',
+      modalidades: MODALIDADES.modalidades,
+      professores: [{ slug: 'cupe-bom', nome: 'Cupe Bom' }],
+      alunas: [], capacidade: Infinity, maximoDeLinhas: 5000,
+    };
+    const semHabilitacao = nucleo.analisar(CASO_DELA);
+    conferir('CONTROLO: sem a habilitação lida, o caso dela PASSA (é o estado de antes — «não sei»)',
+      semHabilitacao.resumo.novas === 1, semHabilitacao.resumo);
+
+    const recusaPorHabilitacao = nucleo.analisar(Object.assign({}, CASO_DELA,
+      { habilitacoes: { 'cupe-bom': ['bale-classico'] } }));
+    conferir('com a habilitação lida, a linha é RECUSADA — o professor não declara a modalidade',
+      recusaPorHabilitacao.resumo.novas === 0 && recusaPorHabilitacao.resumo.recusadas === 1,
+      recusaPorHabilitacao.resumo);
+    const frase = (recusaPorHabilitacao.recusadas[0] || {}).motivo || '';
+    conferir('…e a frase nomeia o professor, a modalidade pedida e a que ele declara',
+      /Cupe Bom/.test(frase) && /Jazz/.test(frase) && /Balé clássico/.test(frase), frase);
+    conferir('…e diz ONDE se resolve (Habilitações), em vez de só recusar',
+      /Habilitações/.test(frase) && /Professores/.test(frase), frase);
+
+    /* O NOME COMO A ESCOLA ESCREVE — e não o slug. «o usuário não sabe o que é slug.» */
+    for (const escrito of ['Cupe Bom', 'cupe bom', 'CUPÊ BOM', 'cupê bom', 'cupe-bom']) {
+      const r = nucleo.analisar(Object.assign({}, CASO_DELA, {
+        csv: 'nome;cpf;modalidade;professor\nAluna A;58513483052;Balé clássico;' + escrito + '\n',
+      }));
+      conferir('o professor casa escrito como «' + escrito + '»', r.resumo.novas === 1, r.recusadas);
+    }
+
+    /* E «NÃO SEI» NÃO RECUSA: sem perfil lido, a linha entra — uma limitação do momento não pode
+     * virar proibição de importar. É a regra do `modalidadeCasa` do formulário. */
+    const semPerfil = nucleo.analisar(Object.assign({}, CASO_DELA,
+      { habilitacoes: { 'cupe-bom': null } }));
+    conferir('CONTROLO: um perfil que não se conseguiu ler («não sei») NÃO recusa',
+      semPerfil.resumo.novas === 1, semPerfil.resumo);
+    const outroProf = nucleo.analisar(Object.assign({}, CASO_DELA, {
+      csv: 'nome;cpf;modalidade;professor\nAluna A;58513483052;Jazz;Ana Diag\n',
+      professores: [{ slug: 'cupe-bom', nome: 'Cupe Bom' }, { slug: 'ana-diag', nome: 'Ana Diag' }],
+      habilitacoes: { 'cupe-bom': ['bale-classico'], 'ana-diag': ['jazz'] },
+    }));
+    conferir('quem declara a modalidade é aceite, e o de outra pessoa não contamina',
+      outroProf.resumo.novas === 1, outroProf.recusadas);
+
     const eclipse = nucleo.analisar({
       csv: '', modalidades: MODALIDADES.modalidades, professores: PROFESSORES, alunas: [],
       capacidade: Infinity, maximoDeLinhas: 5000,
@@ -300,8 +353,8 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
     conferir('o modelo desce como ficheiro, e não como página',
       modelo.status === 200 && /attachment/.test(modelo.cabecalhos.get('Content-Disposition') || ''),
       modelo.cabecalhos.get('Content-Disposition'));
-    conferir('…e o conteúdo é o cabeçalho que a carga lê',
-      String(modelo.dados).trim() === 'nome;cpf;modalidade;professor;motivo', modelo.dados);
+    conferir('…e o conteúdo é o cabeçalho que a carga lê, sem o motivo',
+      String(modelo.dados).trim() === 'nome;cpf;modalidade;professor', modelo.dados);
 
     const semSenha = await pedir(env, '/api/bastidores/alunas-importar', 'POST', { csv: CABECALHO });
     conferir('sem a senha da direção, nada é importado',
@@ -325,9 +378,9 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
       registos.length === 2 && registos.some((r) => r.apelido === 'Vavá' && r.cpf === CPF_A), registos);
     conferir('…e cada aluna tem um id próprio (o apelido não é a identidade)',
       registos.every((r) => r.id && r.id !== r.apelido), registos.map((r) => r.id));
-    conferir('…e os vínculos existem, com modalidade, professor e o motivo de quem o trouxe',
+    conferir('…e os vínculos existem, com modalidade e professor — e SEM `motivoDoAjuste`',
       vinculos.length === 2 && vinculos.some((v) => v.aluna === 'Tami' && v.modalidade === 'Jazz'
-        && v.professor === 'ana-diag' && v.motivoDoAjuste), vinculos);
+        && v.professor === 'ana-diag') && vinculos.every((v) => !v.motivoDoAjuste), vinculos);
     conferir('…e o vínculo aponta para o id da aluna, e não só para o nome',
       vinculos.every((v) => v.alunaId && registos.some((r) => r.id === v.alunaId)), vinculos);
 
@@ -365,6 +418,52 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
     conferir('…e não duplica a aluna no cadastro',
       JSON.parse(kv.bruto.get('bastidores/breu/alunas')).length === 2,
       JSON.parse(kv.bruto.get('bastidores/breu/alunas')).length);
+
+    /* A LIGAÇÃO DA HABILITAÇÃO NA ROTA — o caso dela, de ponta a ponta (03/12/2026).
+     *
+     * O defeito não estava só na regra: estava em NINGUÉM a ler. Por isso esta metade da prova não
+     * chama o núcleo — chama a ROTA, com o repositório de mentira a responder o `perfil.json` do
+     * `Cupe Bom` (só balé clássico). Se a rota deixar de passar a habilitação, esta asserção cai. */
+    {
+      const kvHab = kvFalso({
+        'bastidores/breu/professores': JSON.stringify([
+          { nome: 'Brise Volet', slug: 'brise-volet' },
+          { nome: 'Cupe Bom', slug: 'cupe-bom' },
+        ]),
+        'bastidores/breu/alunas': JSON.stringify([]),
+        'bastidores/breu/matriculas': JSON.stringify([]),
+      });
+      const envHab = Object.assign(envCom(kvHab), { GITHUB_TOKEN: 'gh-de-mentira' });
+      const perfilDoCupe = { modalidades: ['bale-classico'] };
+      const fetchVerdadeiro = globalThis.fetch;
+      globalThis.fetch = async (url) => {
+        const u = String(url);
+        if (u.indexOf('/contents/professores/cupe-bom/perfil.json') !== -1) {
+          return {
+            ok: true, status: 200,
+            json: async () => ({ content: Buffer.from(JSON.stringify(perfilDoCupe), 'utf8')
+              .toString('base64'), sha: 'sha-perfil' }),
+            text: async () => '',
+          };
+        }
+        return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
+      };
+      let comJazz;
+      try {
+        comJazz = await pedir(envHab, '/api/bastidores/alunas-importar', 'POST', comSenha({
+          csv: 'nome;cpf;modalidade;professor\nAluna A;58513483052;Jazz;Cupe Bom\n',
+        }));
+      } finally { globalThis.fetch = fetchVerdadeiro; }
+
+      conferir('A ROTA lê a habilitação: o caso dela é recusado com a frase que diz onde resolver',
+        comJazz.dados.ok === true && comJazz.dados.resumo.criadas === 0
+        && /não declara ensinar Jazz/.test((comJazz.dados.recusadas.itens[0] || {}).motivo || ''),
+        comJazz.dados.recusadas);
+      conferir('…e nada foi escrito — nem aluna, nem vínculo, nem fila de e-mail',
+        JSON.parse(kvHab.bruto.get('bastidores/breu/alunas') || '[]').length === 0
+        && JSON.parse(kvHab.bruto.get('bastidores/breu/matriculas') || '[]').length === 0
+        && !kvHab.bruto.has('bastidores/breu/importacao-emails'), null);
+    }
 
     /* O TETO DO PLANO CONSULTORIA — quatro activas num plano de cinco dão lugar a uma. */
     const LIMITE = Number((PLANOS.consultoria.limites || {}).alunas);

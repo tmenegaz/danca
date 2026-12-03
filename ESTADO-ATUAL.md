@@ -4,7 +4,20 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 03/12/2026 — **a aula criada pelo calendário passa a existir de facto, e o
+> **Última fotografia:** 03/12/2026 — **a carga de alunas passa a exigir que o professor ensine a
+> modalidade, e deixa de pedir um motivo.** Ela importou `Aluna A; Jazz; Cupe Bom`: a aluna entrou,
+> o e-mail saiu, e o formulário dizia «nenhum professor desta modalidade». **A aluna e o CPF
+> carregaram; o nome do professor também casou** — o que faltava era a **habilitação**: o `Cupe Bom`
+> declara **só balé clássico** (`professores/cupe-bom/perfil.json`), e a lista do campo é a dos
+> professores que declaram a modalidade escolhida (regra de 18/11). O importador criou um vínculo
+> que a própria interface não consegue representar. Agora a carga aplica **a mesma regra do
+> formulário** — quem DECLAROU modalidades e não inclui esta é recusado, com a frase que nomeia o
+> professor, a modalidade pedida, a que ele declara e **onde se resolve** (Habilitações); quem não
+> declarou nada é aceite, porque «não sei» ≠ «não pode». E **o `motivo` saiu do CSV** («ele só
+> existe como elemento da edição ou do ajuste da derivação […] não faz parte do criar aluna»): o
+> modelo tem quatro colunas, e um ficheiro antigo que ainda o traga não é recusado — a coluna é
+> ignorada. `provar-a-importacao-de-alunas` **80 asserções**, com o caso dela medido de ponta a ponta.
+> Antes disso, no mesmo dia: **a aula criada pelo calendário passa a existir de facto, e o
 > botão da linha deixa de se poder carregar duas vezes.** «Eu cliquei em criar e […] o botão criar
 > aula não mudou para abrir. E lá em aulas […] o plano para a aula 2 não tá habilitado.» A causa foi
 > medida no repositório e no Actions: o `POST /api/elicitar` de um plano gasta a invocação a gravar
@@ -5123,6 +5136,11 @@ Só o que **não se pode ignorar**. O motivo completo de cada uma está no `REGI
      pedido, e esvaziá-la a registar «não saiu» perderia o pedido de cada aluna. A decisão de
      desenho que isto fixa: **a carga e o correio são dois actos**, e o segundo pode ser retomado
      noutra sessão. Ver `REGISTRO-2026.md`, 02/12/2026.
+     **Emenda de 03/12/2026, com o caso dela à frente:** a carga passou a exigir que o professor
+     **ensine a modalidade** (a mesma regra do formulário: declarou e não inclui → recusa, com a
+     frase que diz onde resolver; não declarou → aceita, «não sei» ≠ «não pode»), e o **`motivo`
+     saiu** — «ele só existe como elemento da edição ou do ajuste da derivação […] não faz parte do
+     criar aluna». O modelo passa a `nome; cpf; modalidade; professor`.
 
 **A medida não é o repertório — e o objetivo 3 não tinha sujeito (03/11/2026).** Ela abriu um plano
 novo, com **dois** objetivos, e a sequência mostrou «*Port de Bras*» em três blocos e uma linha a
@@ -6111,6 +6129,12 @@ recorta» como «a rota está fechada».
   o primeiro pedido e o segundo, ninguém pede o fecho — o plano fica com a aula declarada e o
   `-aula-NN.md` por escrever. **HIPÓTESE** de que a solução seja o próprio Worker declarar o fecho
   numa fila (um `cron`) em vez de confiar na página; não avaliado, e é peça nova.
+- **O VÍNCULO QUE A CARGA JÁ CRIOU NÃO É DESFEITO POR ELA (03/12/2026).** A importação de
+  03/12 criou `Aluna A · Jazz · cupe-bom`, e o `Cupe Bom` declara só balé clássico: o vínculo existe
+  e o formulário não o consegue mostrar. A carga nova **recusaria** essa linha, mas não mexe no que
+  já está escrito — **a decisão é dela**, e há dois caminhos: declarar Jazz nas habilitações do
+  professor (o vínculo passa a ser legítimo e ele fica escolhível), ou excluir a aluna e importar de
+  novo com um professor que ensine a modalidade. **PENDENTE** de decisão.
 - **A CARGA DE ALUNAS POR CSV — o que ela NÃO faz, e está declarado (02/12/2026).**
   - **O e-mail é uma fila, não uma promessa.** A carga grava e enfileira; a página esvazia a fila em
     lotes de dez enquanto estiver aberta. Fechar o navegador a meio **não perde nada** (a fila vive
@@ -6190,7 +6214,22 @@ recorta» como «a rota está fechada».
 
 ## 9. Validação
 
-### Executado nesta fotografia (03/12/2026 — a aula que não virava «Abrir»)
+### Executado nesta fotografia (03/12/2026 — a carga exige que o professor ensine a modalidade)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «me parece que o nome do professor que o sistema está esperando é slug. O usuário não sabe o que é slug.» E: «Carregou a modalidade, mas não carregou o nome do professor. Aparece escrito nenhum professor desta modalidade.» |
+| **o que carregou, medido** | `GET /api/bastidores/matriculas` ao vivo: `{aluna:"Aluna A", modalidade:"Jazz", professor:"cupe-bom"}`. **O nome do professor casou** — a hipótese do slug estava errada, e a razão é outra |
+| **a causa** | `professores/cupe-bom/perfil.json` declara **`["bale-classico"]`**. O formulário só oferece quem declara a modalidade escolhida (regra de 18/11), e por isso o campo dizia «nenhum professor desta modalidade». **O importador não aplicava essa regra** — criou um vínculo que a interface não consegue representar |
+| a primeira metade da correcção | `analisar` recebe `habilitações` (`{slug: [ids]}`) e aplica a MESMA regra: declarou e não inclui → **recusa**, com o nome do professor, a modalidade pedida, as que ele declara e **onde resolver** (Bastidores → Professores). Não declarou (ou não se leu) → **aceita**, porque «não sei» ≠ «não pode» |
+| **a leitura, e o que ela custa** | o perfil vive no repositório e cada leitura é um subpedido: a rota lê só os professores **citados no ficheiro** (`professoresCitados`, no núcleo), e um perfil ilegível vira `null` — que aceita |
+| a segunda metade | **o `motivo` saiu do CSV.** Modelo `nome; cpf; modalidade; professor`; um ficheiro antigo que ainda traga «Motivo» **não é recusado** (a coluna é ignorada); e o vínculo criado pela carga **não leva `motivoDoAjuste`** — o motivo continua a existir na edição e na derivação, que é onde ele pertence |
+| **o nome como a escola escreve** | medido com `Cupe Bom`, `cupe bom`, `CUPÊ BOM`, `cupê bom` e `cupe-bom`: todos casam. O slug continua aceite porque há quem o copie, mas não é o que se pede |
+| `provar-a-importacao-de-alunas` | **80/80** (era 67). As novas: o caso dela recusado no núcleo **e na rota** (com o repositório de mentira a responder o perfil), as cinco formas do nome, o controlo do «não sei», o modelo de quatro colunas, e a coluna «Motivo» ignorada |
+| as conferências | `check-identidade` **0 erro** · `correr-provas --mudou` (3 caminhos, 130 provas): **0 regressões**, 40 já conhecidas |
+| **PENDENTE — o vínculo que já está gravado** | `Aluna A · Jazz · cupe-bom` continua no KV. A carga nova recusaria a linha, mas não desfaz o que está escrito: **a decisão é dela** — declarar Jazz nas habilitações do professor, ou excluir a aluna e importar de novo |
+
+### Executado na fotografia anterior (03/12/2026 — a aula que não virava «Abrir»)
 
 | Verificação | Resultado |
 |:--|:--|
@@ -8374,6 +8413,15 @@ Não se muda sem ela decidir.
 
 Alterações materiais desde a fotografia anterior (não existia; a referência é o `REGISTRO.md`):
 
+- **03/12/2026** — **A carga de alunas exige que o professor ensine a modalidade, e o motivo sai do
+  CSV.** Ela importou `Aluna A; Jazz; Cupe Bom` e o formulário dizia «nenhum professor desta
+  modalidade». O nome do professor **casou** (a hipótese do slug não era o defeito): o `Cupe Bom`
+  declara **só balé clássico**, e a lista do campo é a dos professores que declaram a modalidade
+  escolhida. O importador criou um vínculo que a interface não representa — agora aplica a mesma
+  regra do formulário, com a frase que diz onde resolver, e aceita quem não declarou nada («não sei»
+  ≠ «não pode»). O `motivo` saiu: «ele só existe como elemento da edição ou do ajuste da derivação
+  […] não faz parte do criar aluna» — o modelo tem quatro colunas, e um ficheiro antigo que ainda o
+  traga é lido sem ele. `provar-a-importacao-de-alunas` **80/80**.
 - **03/12/2026** — **A aula criada pelo calendário passa a existir de facto, e o botão da linha não
   se carrega duas vezes.** O que ela viu: «o botão criar aula não mudou para abrir» e «o plano para
   a aula 2 não tá habilitado». O que rolou foi o workflow `derivados`, não a geração: o `POST

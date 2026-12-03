@@ -10816,9 +10816,9 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * O `download` é o gesto: o ficheiro desce, não abre no browser. */
     '<div class="fim-da-lista">' +
     '<a class="acao secundario pequena" href="/api/bastidores/alunas-importar/modelo" ' +
-    'download="alunas.csv" title="descarregar o cabeçalho do ficheiro (nome; cpf; modalidade; professor; motivo)">modelo</a>' +
+    'download="alunas.csv" title="descarregar o cabeçalho do ficheiro (nome; cpf; modalidade; professor)">modelo</a>' +
     '<button type="button" class="acao secundario pequena" id="alunas-importar" ' +
-    'title="importar um CSV com as colunas: nome, cpf, modalidade, professor e, se quiser, motivo">Importar CSV</button>' +
+    'title="importar um CSV com as colunas: nome, cpf, modalidade e professor">Importar CSV</button>' +
     '</div>' +
     /* O CAMPO DO FICHEIRO NASCE ESCONDIDO, e é o botão que o abre: um `<input type="file">` à
      * vista é a barra do sistema dentro de uma lista de nomes. O `accept` só sugere — quem manda
@@ -26354,10 +26354,40 @@ async function fetch(request, env, extras) {
     } catch (erro) { capacidade = 0; motivoDoLimite = 'não consegui ler o plano desta escola para '
       + 'saber quantas alunas cabem, e sem essa conta nada é carregado. Tente daqui a pouco.'; }
 
+    /* A HABILITAÇÃO DE QUEM O FICHEIRO CITA (03/12/2026) — a leitura, e o que ela custa.
+     *
+     * Ela importou `Aluna A; Jazz; Cupe Bom`, a aluna entrou, e depois o formulário dizia «nenhum
+     * professor desta modalidade»: o `Cupe Bom` declara **só balé clássico**, e a lista do campo é
+     * a dos professores que declaram a modalidade escolhida. O importador tinha criado um vínculo
+     * que a própria interface não consegue representar.
+     *
+     * A regra passa a ser a mesma do formulário (ver `analisar`, no núcleo). Aqui lê-se o perfil de
+     * CADA professor citado — e não da escola inteira: cada `perfil.json` é um subpedido do Worker,
+     * e a carga já gasta os seus a escrever. Quem não é citado não é lido; e um perfil que não se
+     * conseguiu ler é `null` («não sei»), que ACEITA — recusar por falta de leitura seria
+     * transformar uma limitação do momento numa proibição de importar. */
+    const habilitacoes = {};
+    try {
+      const { lerPerfil } = require('./perfil-professor.js');
+      const citados = nucleoDaCarga.professoresCitados({ csv, professores: professoresParaCasar });
+      for (const slug of citados) {
+        try {
+          const lido = await lerPerfil({
+            f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
+            dono: 'tmenegaz', repo: 'danca', ref: 'main', slug,
+          });
+          habilitacoes[slug] = lido && lido.ok
+            ? (require('../nucleo/perfil-do-professor.js').modalidadesDoPerfil(lido.perfil) || [])
+            : null;
+        } catch (erro) { habilitacoes[slug] = null; }
+      }
+    } catch (erro) { /* sem leitor de perfis, a carga segue como antes: «não sei» não recusa */ }
+
     const plano = nucleoDaCarga.analisar({
       csv,
       modalidades: MODALIDADES.modalidades,
       professores: professoresParaCasar,
+      habilitacoes,
       alunas: registosDaCarga,
       capacidade,
       motivoDoLimite,
@@ -26400,7 +26430,8 @@ async function fetch(request, env, extras) {
         alunaId: registoDaAluna.id,
         pedidaEm: hojeDaCarga,
         por: porQuem,
-        ...(linha.motivo ? { motivoDoAjuste: motivoDoAjuste(linha.motivo) } : {}),
+        /* SEM `motivoDoAjuste` (03/12/2026) — «ele só existe como elemento da edição ou do ajuste da
+         * derivação […] não faz parte do criar aluna». A carga CRIA; quem justifica é quem corrige. */
       };
       vinculosNovos.push(vinculo);
       criadas.push({ aluna: linha.apelido, alunaId: registoDaAluna.id, modalidade: linha.modalidade,

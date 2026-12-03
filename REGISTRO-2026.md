@@ -66325,3 +66325,68 @@ segundo pedido sai (o caminho antigo intacto), a gravação que falha **destranc
   Worker resolveria — é peça nova, e **PENDENTE** de decisão dela.
 - **Nada disto foi visto ao vivo.** A prova corre o guionista em jsdom; o que falta medir é o clique
   dela, depois do deploy.
+
+## 03/12/2026 — A carga de alunas passa a exigir que o professor ensine a modalidade, e o motivo sai do CSV
+
+**O que motivou.** Ela testou o importador: `Aluna A; 58513483052; Jazz; Cupe Bom`. A aluna entrou, o
+e-mail saiu, e no formulário o campo do professor dizia **«nenhum professor desta modalidade»**. Ela
+leu o sintoma como um problema de slug — «o usuário não sabe o que é slug» —, e pediu também que o
+`motivo` saísse do ficheiro: «ele só existe como elemento da edição ou do ajuste da derivação […]
+então ele não faz parte do criar aluna.»
+
+**O que estava acontecendo — medido, e a hipótese era outra.** `GET /api/bastidores/matriculas`, ao
+vivo, devolve o vínculo criado: `{aluna: "Aluna A", modalidade: "Jazz", professor: "cupe-bom"}`. **O
+nome do professor casou** — a comparação já era pela forma normalizada (sem acentos, sem
+maiúsculas), e o slug é apenas uma segunda grafia aceite. A aluna e o CPF carregaram, como ela
+supôs; o vínculo existe. O que faltava era outra coisa: `professores/cupe-bom/perfil.json` declara
+**`["bale-classico"]`** e mais nada. O formulário só oferece os professores que **declaram** a
+modalidade escolhida (a regra de 18/11), e o `Cupe Bom` não declara Jazz — daí a frase.
+
+**O defeito, dito com precisão:** o importador criava um vínculo que **a própria interface não
+consegue representar**. É o pior estado possível de um dado — existe, e ninguém o pode corrigir pela
+tela, porque o campo que o corrigiria não o mostra.
+
+**O que foi decidido.**
+
+- **A carga aplica a mesma regra do formulário.** Um professor que declarou modalidades e não inclui
+  esta **não pode ser o dela**: a linha é recusada, e a frase nomeia o professor, a modalidade
+  pedida, as que ele declara e **onde se resolve** (Bastidores → Professores → Habilitações). Um
+  professor que **não declarou nada** é aceite — «não sei» ≠ «não pode», a mesma distinção do
+  `modalidadeCasa`. E um perfil que não se conseguiu ler também não recusa: uma limitação do momento
+  não pode virar proibição de importar.
+- **A leitura é só de quem o ficheiro cita.** O perfil vive no repositório, e cada leitura é um
+  subpedido do Worker — a carga já gasta os seus a escrever. `professoresCitados` (no núcleo)
+  resolve os slugs citados, e só esses são lidos.
+- **O `motivo` sai do CSV, inteiro.** O modelo passa a `nome; cpf; modalidade; professor`; um
+  ficheiro antigo que ainda traga «Motivo» **não é recusado** (a coluna é ignorada, porque as
+  colunas são lidas pelo nome); e o vínculo criado pela carga **não leva `motivoDoAjuste`**. O
+  motivo continua a existir onde nasceu: na correcção (`POST /api/bastidores/matricula` com
+  `editarDe`) e na derivação. É a distinção da arquitetura: **a carga cria, quem justifica é quem
+  corrige.**
+
+**Onde entrou.** `motor/nucleo/importacao-de-alunas.js` (`habilitacoes` no `analisar`, a recusa com
+a frase que resolve, `professoresCitados`, e a saída do motivo do `COLUNAS`/`ORDEM_CANONICA`/modelo)
+· `motor/servidor/bastidores.js` (a leitura dos perfis citados na rota da carga, e o vínculo sem
+`motivoDoAjuste`) · `experimentos/provar-a-importacao-de-alunas.js` (as asserções novas) ·
+`ESTADO-ATUAL.md` e `REGISTRO-2026.md`.
+
+**Com o quê.** `provar-a-importacao-de-alunas` **80/80** (era 67). As novas medem: o caso dela
+recusado **no núcleo** e **na rota** — esta última com o repositório de mentira a responder o
+`perfil.json` do `Cupe Bom`, que é a única forma de provar a LIGAÇÃO (o defeito não era só a regra
+faltar: era ninguém lê-la) —, as cinco grafias do nome (`Cupe Bom`, `cupe bom`, `CUPÊ BOM`, `cupê
+bom`, `cupe-bom`), o controlo do «não sei» (sem perfil, a linha entra), o modelo de quatro colunas e
+a coluna «Motivo» ignorada. `node tools/check-identidade.js` **0 erro** ·
+`correr-provas.js --mudou` (3 caminhos, 130 provas) **0 regressões**, 40 já conhecidas.
+
+**Referências.** `ESTADO-ATUAL.md` §6 (195, a emenda), §8, §9 e §11 · `motor/servidor/bastidores.js`
+(`professoresDaModalidade`, a regra do formulário) · `motor/nucleo/perfil-do-professor.js`
+(`modalidadesDoPerfil`) · `motor/servidor/perfil-professor.js` (`lerPerfil`).
+
+**O que ainda não está feito.**
+- **O vínculo gravado antes desta correcção continua lá** — `Aluna A · Jazz · cupe-bom`. A carga nova
+  recusaria a linha, mas não desfaz o que está escrito (a dúvida não destrói). Os dois caminhos são
+  dela: declarar Jazz nas habilitações do professor, e o vínculo passa a ser legítimo; ou excluir a
+  aluna e importar de novo com um professor que ensine a modalidade.
+- **A carga não verifica a modalidade da ANAMNESE já pedida.** O e-mail saiu para o professor da
+  linha — e, se a linha for recusada agora, nenhum e-mail sai. Mas o pedido que já saiu não é
+  retirado: isso não existe no sistema, e inventá-lo seria uma operação nova.

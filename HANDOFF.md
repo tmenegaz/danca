@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-03T00:21:22-0300`
-Commit atual: `e4c8316e` — feat(estrutura): a lista de alunas entra por CSV, e o correio sai depois, numa fila
+Gerado em: `2026-12-03T00:38:37-0300`
+Commit atual: `9ccbcb0d` — chore(estrutura): fechar os derivados — âncoras e índices
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,8 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+9ccbcb0d chore(estrutura): fechar os derivados — âncoras e índices
+73456afd fix(estrutura): a aula criada pelo calendario passa a existir, e o botao nao se carrega duas vezes
 e4c8316e feat(estrutura): a lista de alunas entra por CSV, e o correio sai depois, numa fila
 7bd4bd2b chore(estrutura): fechar os derivados — âncoras e índices
 fdcd6247 feat(acervo): envelope/po-20261202-2338.json
@@ -103,8 +105,6 @@ ef326d3f feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-
 ac052cbd feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-classico
 cd6484b3 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 c0a02e88 chore(estrutura): fechar os derivados — âncoras e índices
-24ed27fa feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
-4e3e1737 feat(acervo): envelope/po-20261202-2312.json
 ```
 
 ## Por professor
@@ -214,99 +214,72 @@ c0a02e88 chore(estrutura): fechar os derivados — âncoras e índices
 
 ## Última entrada do REGISTRO
 
-## 03/12/2026 — A aula criada pelo calendário nunca existia: a segunda invocação que ninguém pedia
+## 03/12/2026 — A carga de alunas passa a exigir que o professor ensine a modalidade, e o motivo sai do CSV
 
-**O que motivou.** Palavras dela: «Eu cliquei em criar e mostrou o véu por tempo, o processo rolou no
-workflow do GitHub, e aí o botão criar aula não mudou para abrir. E lá em aulas, na listagem, o plano
-para a aula 2 não tá habilitado pra eu abrir a aula 2.» E o pedido, que é uma regra: «O botão Criar
-aula não pode ficar disponível para o usuário clicar de novo, porque ele já fez essa ação. Então, até
-que de fato o botão possa mudar […] para abrir, […] ele deve ficar desabilitado.»
+**O que motivou.** Ela testou o importador: `Aluna A; 58513483052; Jazz; Cupe Bom`. A aluna entrou, o
+e-mail saiu, e no formulário o campo do professor dizia **«nenhum professor desta modalidade»**. Ela
+leu o sintoma como um problema de slug — «o usuário não sabe o que é slug» —, e pediu também que o
+`motivo` saísse do ficheiro: «ele só existe como elemento da edição ou do ajuste da derivação […]
+então ele não faz parte do criar aluna.»
 
-**O que estava acontecendo — medido no repositório e no Actions, não suposto.**
+**O que estava acontecendo — medido, e a hipótese era outra.** `GET /api/bastidores/matriculas`, ao
+vivo, devolve o vínculo criado: `{aluna: "Aluna A", modalidade: "Jazz", professor: "cupe-bom"}`. **O
+nome do professor casou** — a comparação já era pela forma normalizada (sem acentos, sem
+maiúsculas), e o slug é apenas uma segunda grafia aceite. A aluna e o CPF carregaram, como ela
+supôs; o vínculo existe. O que faltava era outra coisa: `professores/cupe-bom/perfil.json` declara
+**`["bale-classico"]`** e mais nada. O formulário só oferece os professores que **declaram** a
+modalidade escolhida (a regra de 18/11), e o `Cupe Bom` não declara Jazz — daí a frase.
 
-- **O workflow que rolou era outro.** O que corria era o `derivados` (reancoragem e índices, um por
-  commit do acervo). **Nenhuma execução «Gerar o ciclo» partiu depois do plano das 23:38** — a lista
-  de execuções do Actions mostra-o sem ambiguidade.
-- **O plano estava certo, o documento é que não existia.** O envelope `plano-20261202-2338` tem
-  `aula-2-sequencia` e `aula-2-parametro`; o `.conf` da variante declara `aula-02 captura-aula-02`
-  no `DOCS`; e o `-aula-02.md` **nunca foi escrito** — `node tools/regerar-derivados.js` dizia
-  «novo» para ele e para a captura.
-- **A causa é o teto de 50 subpedidos.** O `POST /api/elicitar` com `fonte:"plano"` gasta a
-  invocação a gravar o envelope, o índice, o `-plano.md`, o `.conf` (o `escreverPlano`, dois
-  commits) e o elo do PO. Chegado ao `concluirPO`, já não cabe `escreverCiclo` + disparo — e ele
-  **recusa**, em vez de gravar meio ciclo, que é a regra desde 08/11/2026.
-- **A saída já existia, e a página não a usava.** O servidor declara `cadeia.fecharPacote` (o
-  mecanismo de 10/11/2026, `concluir-po.js`), e a Porta pede-o em `geracao-cliente.js`. O diálogo do
-  calendário vive na página do **PACOTE**, que não recebe o `/scripts/geracao.js` (ele só entra em
-  `data-tela="porta"`): ninguém lia o campo.
+**O defeito, dito com precisão:** o importador criava um vínculo que **a própria interface não
+consegue representar**. É o pior estado possível de um dado — existe, e ninguém o pode corrigir pela
+tela, porque o campo que o corrigiria não o mostra.
 
 **O que foi decidido.**
 
-- **A página pede o que o servidor declara.** O guionista do diálogo lê `x.fecharPacote` e
-  `x.cadeia.fecharPacote`, e faz `POST /api/bastidores/cadeia-pacote` com a turma que o servidor
-  mandou. **Quem decide continua a ser o servidor**: sem o campo, nada é pedido, e o caminho de uma
-  invocação só fica exactamente como estava.
-- **O botão da LINHA tranca no mesmo gesto que o do diálogo.** `mandado(sim)` passou a desabilitar
-  também o botão da linha e a escrevê-lo «a criar…» — uma função só decide o estado, para os dois
-  botões não contarem histórias diferentes. É a regra que ela pediu, e a razão é de proveniência: um
-  segundo clique elicia um **segundo elo** do plano com o mesmo conteúdo, o mesmo acto gravado duas
-  vezes.
-- **O botão só destranca se a gravação falhar ANTES de o envelope existir.** Depois disso a aula está
-  no plano, e o que falta é a geração — que não se resolve criando a aula outra vez.
-- **A promessa escrita na tela passa a ser cumprida.** «Esta página fica em dia sozinha» não tinha
-  quem a cumprisse: a página perguntava a `/api/geracao` e recarregava quando a geração fecha — é a
-  recarga que repinta a linha como «Abrir», porque o `plano.html` é o do pacote.
-- **O «não sei» diz-se.** Sem conseguir acompanhar (sem registo, sem consulta, ou tecto de ~5
-  minutos), a página pára de perguntar e di-lo — em vez de girar para sempre, que é a mesma mentira
-  ao contrário.
+- **A carga aplica a mesma regra do formulário.** Um professor que declarou modalidades e não inclui
+  esta **não pode ser o dela**: a linha é recusada, e a frase nomeia o professor, a modalidade
+  pedida, as que ele declara e **onde se resolve** (Bastidores → Professores → Habilitações). Um
+  professor que **não declarou nada** é aceite — «não sei» ≠ «não pode», a mesma distinção do
+  `modalidadeCasa`. E um perfil que não se conseguiu ler também não recusa: uma limitação do momento
+  não pode virar proibição de importar.
+- **A leitura é só de quem o ficheiro cita.** O perfil vive no repositório, e cada leitura é um
+  subpedido do Worker — a carga já gasta os seus a escrever. `professoresCitados` (no núcleo)
+  resolve os slugs citados, e só esses são lidos.
+- **O `motivo` sai do CSV, inteiro.** O modelo passa a `nome; cpf; modalidade; professor`; um
+  ficheiro antigo que ainda traga «Motivo» **não é recusado** (a coluna é ignorada, porque as
+  colunas são lidas pelo nome); e o vínculo criado pela carga **não leva `motivoDoAjuste`**. O
+  motivo continua a existir onde nasceu: na correcção (`POST /api/bastidores/matricula` com
+  `editarDe`) e na derivação. É a distinção da arquitetura: **a carga cria, quem justifica é quem
+  corrige.**
 
-**A reparação do estado, no mesmo dia.** O `-aula-02.md` e o `-captura-aula-02.md` foram escritos por
-`tools/regerar-derivados.js … --escrever`, e o `-plano.md` foi reescrito com o guionista novo. A
-**aula 01 ficou travada** — já foi dada, e o comando recusa reescrever facto («aula 01 já
-lançada»). A âncora foi refeita (`tools/hash-ciclo.sh`), e o `--check` diz a cadeia íntegra.
+**Onde entrou.** `motor/nucleo/importacao-de-alunas.js` (`habilitacoes` no `analisar`, a recusa com
+a frase que resolve, `professoresCitados`, e a saída do motivo do `COLUNAS`/`ORDEM_CANONICA`/modelo)
+· `motor/servidor/bastidores.js` (a leitura dos perfis citados na rota da carga, e o vínculo sem
+`motivoDoAjuste`) · `experimentos/provar-a-importacao-de-alunas.js` (as asserções novas) ·
+`ESTADO-ATUAL.md` e `REGISTRO-2026.md`.
 
-**Onde entrou.** `motor/nucleo/derivar-plano-ciclo.js` (o guionista: `botaoDaLinha`, `mandado` com o
-botão da linha, `parar`/`seguir`/`acompanhar`, o segundo pedido ao `cadeia-pacote`, e o
-acompanhamento pela `/api/geracao`; e as exportações `DIALOGO_DA_AULA_JS`/`PEDIR_JS` para a bancada) ·
-`experimentos/provar-a-aula-que-nao-virava-abrir.js` (**nova**) · `.gitignore` (a prova sai do
-arquivo) · as fontes do ciclo, regeradas (`-aula-02.md`, `-captura-aula-02.md`, `-plano.md`, a
-âncora da aula 02) · `ESTADO-ATUAL.md` e `REGISTRO-2026.md`.
+**Com o quê.** `provar-a-importacao-de-alunas` **80/80** (era 67). As novas medem: o caso dela
+recusado **no núcleo** e **na rota** — esta última com o repositório de mentira a responder o
+`perfil.json` do `Cupe Bom`, que é a única forma de provar a LIGAÇÃO (o defeito não era só a regra
+faltar: era ninguém lê-la) —, as cinco grafias do nome (`Cupe Bom`, `cupe bom`, `CUPÊ BOM`, `cupê
+bom`, `cupe-bom`), o controlo do «não sei» (sem perfil, a linha entra), o modelo de quatro colunas e
+a coluna «Motivo» ignorada. `node tools/check-identidade.js` **0 erro** ·
+`correr-provas.js --mudou` (3 caminhos, 130 provas) **0 regressões**, 40 já conhecidas.
 
-**Com o quê.** `provar-a-aula-que-nao-virava-abrir` **17/17**, em três camadas: os **ids** que o
-guionista procura existem todos (14, medidos contra a marcação que ele próprio exige); o guionista **a
-correr** em jsdom, com `fetch` de mentira — o clique na linha abre o diálogo, o «Criar» tranca o botão
-da linha («a criar…», `disabled`), a resposta que declara `cadeia.fecharPacote` faz **o segundo
-pedido com a turma**, o acompanhamento pergunta a `/api/geracao` com professor, ciclo e turma, e a
-geração que fecha **pede a recarga**; e os **controlos negativos** — sem `fecharPacote` **nenhum**
-segundo pedido sai (o caminho antigo intacto), a gravação que falha **destranca** o botão e não diz
-«criada», e o `disparo.ok:false` da primeira invocação é dito com o motivo, sem prometer documento.
-`node tools/hash-ciclo.sh … --check` **íntegro** · `node tools/check-identidade.js` **23 ok, 0 erro**
-(nenhuma peça nova — é a peça do botão) · `correr-provas.js --mudou motor/nucleo/derivar-plano-ciclo.js`
-**6/12**, e as 6 vermelhas estão na linha de base desde antes.
-
-**Referências.** `ESTADO-ATUAL.md` §8 («a criação de uma aula pede duas invocações»), §9 e §11 ·
-`motor/servidor/concluir-po.js` (a declaração do `fecharPacote` e o orçamento) ·
-`motor/servidor/geracao-cliente.js` (o mesmo mecanismo, na Porta) · `motor/servidor/bastidores.js`
-(`POST /api/bastidores/cadeia-pacote`) · `motor/servidor/geracao.js` (`/api/geracao`).
+**Referências.** `ESTADO-ATUAL.md` §6 (195, a emenda), §8, §9 e §11 · `motor/servidor/bastidores.js`
+(`professoresDaModalidade`, a regra do formulário) · `motor/nucleo/perfil-do-professor.js`
+(`modalidadesDoPerfil`) · `motor/servidor/perfil-professor.js` (`lerPerfil`).
 
 **O que ainda não está feito.**
-- **O pacote e o deploy.** `tools/gerar-ciclo.sh` **não corre nesta máquina** (`pandoc: command not
-  found`), e a geração local parou a meio — o pacote foi restaurado ao commit e a âncora conferida
-  depois disso. Quem gera é o workflow «Gerar o ciclo» de sempre.
-- **A segunda invocação continua a ser da PÁGINA.** Se a aba fechar entre os dois pedidos, ninguém
-  pede o fecho e o `-aula-NN.md` fica por escrever. O caminho de reparação existe e está nomeado
-  (`POST /api/bastidores/cadeia-pacote`, e `tools/regerar-derivados.js` para as fontes). Um `cron` do
-  Worker resolveria — é peça nova, e **PENDENTE** de decisão dela.
-- **Nada disto foi visto ao vivo.** A prova corre o guionista em jsdom; o que falta medir é o clique
-  dela, depois do deploy.
+- **O vínculo gravado antes desta correcção continua lá** — `Aluna A · Jazz · cupe-bom`. A carga nova
+  recusaria a linha, mas não desfaz o que está escrito (a dúvida não destrói). Os dois caminhos são
+  dela: declarar Jazz nas habilitações do professor, e o vínculo passa a ser legítimo; ou excluir a
+  aluna e importar de novo com um professor que ensine a modalidade.
+- **A carga não verifica a modalidade da ANAMNESE já pedida.** O e-mail saiu para o professor da
+  linha — e, se a linha for recusada agora, nenhum e-mail sai. Mas o pedido que já saiu não é
+  retirado: isso não existe no sistema, e inventá-lo seria uma operação nova.
 
 ## O que está pendente
-
-## 02/12/2026 — A listagem do elenco, no padrão: Alunas, Recorte e a Turma
-
-`provar-proposta-da-linha-de-base` mede um HTML congelado da proposta
-do cartão (com os chips de antes), e não a página de hoje; fica como dívida declarada, e já estava na
-lista das conhecidas antes desta mudança.
 
 ## 02/12/2026 — O recorte do elenco vem da turma, e a linha do nome perde as pílulas
 
@@ -377,6 +350,16 @@ passa a mostrar a tabela no dia em que a turma tiver exercícios no «Associar»
   Worker resolveria — é peça nova, e **PENDENTE** de decisão dela.
 - **Nada disto foi visto ao vivo.** A prova corre o guionista em jsdom; o que falta medir é o clique
   dela, depois do deploy.
+
+## 03/12/2026 — A carga de alunas passa a exigir que o professor ensine a modalidade, e o motivo sai do CSV
+
+- **O vínculo gravado antes desta correcção continua lá** — `Aluna A · Jazz · cupe-bom`. A carga nova
+  recusaria a linha, mas não desfaz o que está escrito (a dúvida não destrói). Os dois caminhos são
+  dela: declarar Jazz nas habilitações do professor, e o vínculo passa a ser legítimo; ou excluir a
+  aluna e importar de novo com um professor que ensine a modalidade.
+- **A carga não verifica a modalidade da ANAMNESE já pedida.** O e-mail saiu para o professor da
+  linha — e, se a linha for recusada agora, nenhum e-mail sai. Mas o pedido que já saiu não é
+  retirado: isso não existe no sistema, e inventá-lo seria uma operação nova.
 
 ## Pendências anteriores (índice)
 
@@ -895,6 +878,7 @@ passa a mostrar a tabela no dia em que a turma tiver exercícios no «Associar»
 - **02/12/2026** — A mesma regra nos Professores e nas Alunas: os campos, e a… → `REGISTRO-2026.md` L65708
 - **02/12/2026** — A linha do cartão da sala diz só se ela tem turma — o… → `REGISTRO-2026.md` L65771
 - **02/12/2026** — As listagens das pessoas passam a ser o cartão da sala → `REGISTRO-2026.md` L65826
+- **02/12/2026** — A listagem do elenco, no padrão: Alunas, Recorte e a Turma → `REGISTRO-2026.md` L65893
 - **demi-plie · ciclo 01:** aulas escritas em detalhe: 2 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 
