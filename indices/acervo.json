@@ -2,13 +2,13 @@
   "ciclos": [
     {
       "ancora": {
-        "hash": "cf6c34d060b5750562297c3ddb5a6dbb5e6c68a338678bb0fb63f3e8f9c7c7da",
+        "hash": "725dd83503380e9baad45c0f7eba090b39aee79ae7d538e28ffec6115f2e5296",
         "id": "ciclo-01-breu-cortina-branca-bale-classico",
         "lida": true,
         "parent_hash": ""
       },
-      "aulas": 3,
-      "documentos": 25,
+      "aulas": 4,
+      "documentos": 28,
       "escola": "breu",
       "estado": "ancorado",
       "id": "ciclo:demi-plie/01/breu",
@@ -81,13 +81,13 @@
       ],
       "contagens": {
         "anamneses": 2,
-        "aulas": 3,
+        "aulas": 4,
         "ciclos": 1,
         "ciclos_com_ancora": 1,
-        "planos": 3,
-        "pos": 3,
+        "planos": 4,
+        "pos": 4,
         "recortes": 1,
-        "registros": 8
+        "registros": 10
       },
       "criada_em": "2026-11-27T10:03:38.469176+00:00",
       "expurgada": false,
@@ -108,9 +108,11 @@
         "plano:plano-20261202-1707",
         "plano:plano-20261202-2338",
         "plano:plano-20261203-0944",
+        "plano:plano-20261203-1228",
         "po:po-20261202-2312",
         "po:po-20261202-2338",
-        "po:po-20261203-0944"
+        "po:po-20261203-0944",
+        "po:po-20261203-1228"
       ],
       "slug": "breu"
     },
@@ -208,7 +210,7 @@
   "filtros": {
     "anos": [
       {
-        "contagem": 8,
+        "contagem": 10,
         "rotulo": "2026",
         "valor": "2026"
       }
@@ -411,12 +413,12 @@
         "valor": "anamnese"
       },
       {
-        "contagem": 3,
+        "contagem": 4,
         "rotulo": "Plano de ensino",
         "valor": "plano"
       },
       {
-        "contagem": 3,
+        "contagem": 4,
         "rotulo": "Plano de observação",
         "valor": "po"
       }
@@ -424,9 +426,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "382ba35"
+    "commit": "89a8c77"
   },
-  "gerado_em": "2026-12-03T15:24",
+  "gerado_em": "2026-12-03T15:28",
   "nao_indexado": [
     {
       "familia": "conteudo",

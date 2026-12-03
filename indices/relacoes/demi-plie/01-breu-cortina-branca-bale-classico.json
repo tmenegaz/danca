@@ -25,6 +25,12 @@
       "tipo": "ancora"
     },
     {
+      "chave": "ancora.aula_id",
+      "de": "ancora:demi-plie/01/breu-cortina-branca-bale-classico/aula-05",
+      "para": "aula:demi-plie/01/breu-cortina-branca-bale-classico/05",
+      "tipo": "ancora"
+    },
+    {
       "chave": "ancora.ciclo_id",
       "de": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
       "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
@@ -89,6 +95,12 @@
       "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/04",
       "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
       "tipo": "pertence_a"
+    },
+    {
+      "chave": "aula.ancora_id",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/05",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico/aula-05",
+      "tipo": "ancorada_por"
     },
     {
       "chave": "aula.ciclo_id",
@@ -182,6 +194,18 @@
     },
     {
       "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-05",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-05",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ancora_id",
       "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-01",
       "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
       "tipo": "ancorado_por"
@@ -213,6 +237,18 @@
     {
       "chave": "documento.ciclo_id",
       "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-03",
+      "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "pertence_a"
+    },
+    {
+      "chave": "documento.ancora_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-05",
+      "para": "ancora:demi-plie/01/breu-cortina-branca-bale-classico",
+      "tipo": "ancorado_por"
+    },
+    {
+      "chave": "documento.ciclo_id",
+      "de": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-05",
       "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
       "tipo": "pertence_a"
     },
@@ -309,16 +345,16 @@
   ],
   "ciclo": "demi-plie/01/breu-cortina-branca-bale-classico",
   "contagens": {
-    "arestas": 50,
+    "arestas": 56,
     "marcas": 0,
-    "nos": 39,
+    "nos": 42,
     "porTipo": {
-      "ancora": 4,
+      "ancora": 5,
       "aspecto": 5,
       "aula": 8,
       "captura": 3,
       "ciclo": 1,
-      "documento": 12,
+      "documento": 14,
       "escola": 1,
       "marco": 3,
       "professor": 1,
@@ -349,6 +385,11 @@
     {
       "id": "ancora:demi-plie/01/breu-cortina-branca-bale-classico/aula-03",
       "rotulo": "ciclo-01-breu-cortina-branca-bale-classico-aula-03.fipp",
+      "tipo": "ancora"
+    },
+    {
+      "id": "ancora:demi-plie/01/breu-cortina-branca-bale-classico/aula-05",
+      "rotulo": "ciclo-01-breu-cortina-branca-bale-classico-aula-05.fipp",
       "tipo": "ancora"
     },
     {
@@ -471,6 +512,12 @@
       "tipoDocumento": "aula-03"
     },
     {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/aula-05",
+      "rotulo": "aula-05",
+      "tipo": "documento",
+      "tipoDocumento": "aula-05"
+    },
+    {
       "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-01",
       "rotulo": "captura-aula-01",
       "tipo": "documento",
@@ -487,6 +534,12 @@
       "rotulo": "captura-aula-03",
       "tipo": "documento",
       "tipoDocumento": "captura-aula-03"
+    },
+    {
+      "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/captura-aula-05",
+      "rotulo": "captura-aula-05",
+      "tipo": "documento",
+      "tipoDocumento": "captura-aula-05"
     },
     {
       "id": "documento:demi-plie/01/breu-cortina-branca-bale-classico/glossario-codigo_de_danca",

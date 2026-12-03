@@ -7,9 +7,11 @@
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md",
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-02.md",
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.md",
+      "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-05.md",
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-01.md",
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-02.md",
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-03.md",
+      "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-05.md",
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-dados.json",
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-glossario-codigo_de_danca.md",
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-harmonizacao.md",
@@ -20,8 +22,8 @@
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf",
       "professores/demi-plie/ciclos/ciclo-01.conf"
     ],
-    "hash": "cf6c34d060b5750562297c3ddb5a6dbb5e6c68a338678bb0fb63f3e8f9c7c7da",
-    "hash_conteudo": "08b8b0d088b8424f64428c2658afa8bb59e2186a331a40d3753356d8c30b3cdb",
+    "hash": "725dd83503380e9baad45c0f7eba090b39aee79ae7d538e28ffec6115f2e5296",
+    "hash_conteudo": "c817dc232eee79d07334f5c49da670efe0d573220cfe533ec604aeb80dbad922",
     "id": "ciclo-01-breu-cortina-branca-bale-classico",
     "lida": true,
     "parent_hash": ""
@@ -29,21 +31,25 @@
   "aulas": [
     "ciclo:demi-plie/01/breu/cortina-branca-bale-classico/aula-01",
     "ciclo:demi-plie/01/breu/cortina-branca-bale-classico/aula-02",
-    "ciclo:demi-plie/01/breu/cortina-branca-bale-classico/aula-03"
+    "ciclo:demi-plie/01/breu/cortina-branca-bale-classico/aula-03",
+    "ciclo:demi-plie/01/breu/cortina-branca-bale-classico/aula-05"
   ],
   "ciclo": "01",
   "documentos": [
     "documento:ancora:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.fipp",
     "documento:ancora:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-02.fipp",
     "documento:ancora:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.fipp",
+    "documento:ancora:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-05.fipp",
     "documento:ancora:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.fipp",
     "documento:ancora:professores/demi-plie/ciclos/ciclo-01-breu.fipp",
     "documento:aula:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md",
     "documento:aula:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-02.md",
     "documento:aula:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.md",
+    "documento:aula:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-05.md",
     "documento:aula:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-01.md",
     "documento:aula:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-02.md",
     "documento:aula:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-03.md",
+    "documento:aula:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-05.md",
     "documento:dados:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-dados.cifrado.json",
     "documento:dados:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-dados.json",
     "documento:dados:professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico/ciclo-01-breu-cortina-branca-bale-classico-dados.json",
@@ -64,12 +70,12 @@
   "filtros": {
     "tipos": [
       {
-        "contagem": 5,
+        "contagem": 6,
         "rotulo": "ancora",
         "valor": "ancora"
       },
       {
-        "contagem": 6,
+        "contagem": 8,
         "rotulo": "aula",
         "valor": "aula"
       },
@@ -127,9 +133,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "382ba35"
+    "commit": "89a8c77"
   },
-  "gerado_em": "2026-12-03T15:24",
+  "gerado_em": "2026-12-03T15:28",
   "id": "ciclo:demi-plie/01/breu",
   "professor": "demi-plie",
   "versao": 7

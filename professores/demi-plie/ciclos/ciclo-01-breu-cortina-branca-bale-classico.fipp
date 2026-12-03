@@ -10,9 +10,9 @@ type: Ciclo
 professor: demi-plie
 ciclo: 01
 variante: breu-cortina-branca-bale-classico
-hash_conteudo: 08b8b0d088b8424f64428c2658afa8bb59e2186a331a40d3753356d8c30b3cdb
+hash_conteudo: c817dc232eee79d07334f5c49da670efe0d573220cfe533ec604aeb80dbad922
 parentHash: 
-hash: cf6c34d060b5750562297c3ddb5a6dbb5e6c68a338678bb0fb63f3e8f9c7c7da
+hash: 725dd83503380e9baad45c0f7eba090b39aee79ae7d538e28ffec6115f2e5296
 algoritmo: SHA-256
 po: professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-po.md
 po_state: Input_PO_Validado
@@ -27,9 +27,11 @@ cobertura:
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-02.md
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.md
+  - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-05.md
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-01.md
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-02.md
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-03.md
+  - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-05.md
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-dados.json
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-glossario-codigo_de_danca.md
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-harmonizacao.md
