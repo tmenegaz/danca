@@ -2,13 +2,13 @@
   "ciclos": [
     {
       "ancora": {
-        "hash": "38d874348a8260100142f17dc7f5755a92f3f4c2212744dfc089695226bc2e94",
+        "hash": "3f8463112b5965f32bc67d296218f54d0fb2676798ea9e8260687e9e98a78c9e",
         "id": "ciclo-01-breu-cortina-branca-bale-classico",
         "lida": true,
         "parent_hash": ""
       },
-      "aulas": 1,
-      "documentos": 19,
+      "aulas": 2,
+      "documentos": 22,
       "escola": "breu",
       "estado": "ancorado",
       "id": "ciclo:demi-plie/01/breu",
@@ -81,7 +81,7 @@
       ],
       "contagens": {
         "anamneses": 2,
-        "aulas": 1,
+        "aulas": 2,
         "ciclos": 1,
         "ciclos_com_ancora": 1,
         "planos": 2,
@@ -422,9 +422,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "fdcd624"
+    "commit": "73456af"
   },
-  "gerado_em": "2026-12-03T02:39",
+  "gerado_em": "2026-12-03T03:26",
   "nao_indexado": [
     {
       "familia": "conteudo",
