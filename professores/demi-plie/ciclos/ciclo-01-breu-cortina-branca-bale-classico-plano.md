@@ -28,7 +28,7 @@ referencias: "RAD (2015) e material de teste do Projeto Ciclo."
 | **Turma observada** | Cortina branca |
 | **Volume de trabalho** | 3–6 séries |
 | **Condição de registro** | Na sala: professor, alunas da turma · observa: o próprio professor. |
-| **Metodologia de referência** | RAD |
+| **Metodologia de referência** | Francesa |
 | **Notação de dança** | Código de dança |
 
 ## Objetivo geral
@@ -124,7 +124,7 @@ Plano derivado da metodologia RAD, adaptado ao âmbito da turma; Plano derivado 
 </div>
 </div>
 </div>
-<script type="application/json" id="dados-criar-aula">{"id":"plano-20261203-1337","ciclo":"01","professor":"demi-plie","escola":"breu","turma":"Cortina branca","marcos":["reconhecer o apoio e alinhar o eixo vertical","transferir o peso entre os pés sem perder o alinhamento","sustentar a transferência com musicalidade e controle do movimento","dobra e estica","Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta"],"repertorio":["Battement jeté","Battement tendu","Plié","Relevé"],"parametros":{"1":["Battement jeté","Battement tendu","Plié","Relevé"],"2":["Battement jeté","Battement tendu","Plié","Relevé"],"3":["Battement jeté","Battement tendu","Relevé"],"4":["Plié"],"5":["Battement jeté","Battement tendu","Plié","Relevé"]},"blocos":["Solo","Barra","Centro","Musicalidade"],"temRepertorio":true,"musicas":{"Battement jeté":["8|2/4"],"Battement tendu":["8|2/4"],"Plié":["4|2/4"],"Relevé":["8|2/4"]}}</script>
+<script type="application/json" id="dados-criar-aula">{"id":"plano-20261203-1433","ciclo":"01","professor":"demi-plie","escola":"breu","turma":"Cortina branca","marcos":["reconhecer o apoio e alinhar o eixo vertical","transferir o peso entre os pés sem perder o alinhamento","sustentar a transferência com musicalidade e controle do movimento","dobra e estica","Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta"],"repertorio":["Battement jeté","Battement tendu","Plié","Relevé"],"parametros":{"1":["Battement jeté","Battement tendu","Plié","Relevé"],"2":["Battement jeté","Battement tendu","Plié","Relevé"],"3":["Battement jeté","Battement tendu","Relevé"],"4":["Plié"],"5":["Battement jeté","Battement tendu","Plié","Relevé"]},"blocos":["Solo","Barra","Centro","Musicalidade"],"temRepertorio":true,"musicas":{"Battement jeté":["8|2/4"],"Battement tendu":["8|2/4"],"Plié":["4|2/4"],"Relevé":["8|2/4"]}}</script>
 <script>
   var PORTA = "/plano-ensino/";
   function pedir(caminho, init) {
