@@ -3,7 +3,7 @@
   "escola": "breu",
   "professor": "demi-plie",
   "criado_em": "2026-12-03",
-  "po": "po-20261203-1338",
+  "po": "po-20261203-1434",
   "apelidos": {
     "vava": "Vavá"
   },
@@ -262,12 +262,5 @@
       "ultimo_lancamento": "2026-12-03T14:18"
     }
   },
-  "_nota": "JSON de dados do ciclo: `aulas` traz as 4 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO.",
-  "ajustes": [
-    "aula 04.musicalidade: — → [object Object]"
-  ],
-  "motivo": "teste",
-  "ajustado_por": "eu",
-  "ajustado_em": "2026-12-03T14:18",
-  "ajuste_de": "ciclo-01-breu-cortina-branca-bale-classico-dados.json"
+  "_nota": "JSON de dados do ciclo: `aulas` traz as 4 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO."
 }

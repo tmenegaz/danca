@@ -13,7 +13,7 @@ title: "Glossário do código Código de dança do ciclo"
 > **Nota.** O glossário e o registro são um par: um símbolo só existe no registro
 > se tiver verbete aqui, e todo verbete aqui aponta para onde aparece.
 
-O alfabeto deste código é `ballet-classico` versão 65 — 5 categorias, 32 sinais e 5 verbetes de exercício. Um exercício novo entra no registro
+O alfabeto deste código é `ballet-classico` versão 66 — 5 categorias, 32 sinais e 5 verbetes de exercício. Um exercício novo entra no registro
 depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glossário.
 
 ## Índice de símbolos
@@ -25,6 +25,7 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 | `:` | dois-pontos | em todos os blocos de notação |
 | `Peso` | categoria peso | exercício 1, 5, 8, 12, 16 e 20 |
 | `Perna` | categoria perna | exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21 e 22 |
+| `Braço` | categoria braço | exercício 1, 5, 8, 12, 16 e 20 |
 | `→` | conduz a | exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20 e 22 |
 | `●` | fecha | exercício 1, 2, 5, 6, 8, 9, 12, 13, 16, 17, 20 e 21 |
 | `○` | abre | exercício 2, 6, 9, 13, 17 e 21 |
@@ -34,7 +35,9 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 | `↓` | cede | exercício 3, 4, 7, 10, 11, 14, 15, 18, 19 e 22 |
 | `↑` | sobe | exercício 3, 4, 7, 10, 11, 14, 15, 18, 19 e 22 |
 | `ED` | varredura para fora | exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21 e 22 |
-| `1ª` | primeira posição | exercício 2, 3, 6, 9, 10, 13, 14, 17, 18 e 21 |
+| `prep` | preparatória | exercício 1, 5, 8, 12, 16 e 20 |
+| `1ª` | primeira posição | exercício 1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20 e 21 |
+| `2ª` | segunda posição | exercício 1, 5, 8, 12, 16 e 20 |
 | `5ª` | quinta posição | exercício 1, 4, 5, 7, 8, 11, 12, 15, 16, 19, 20 e 22 |
 
 ## Convenções de escrita do ciclo
@@ -70,6 +73,12 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 - **Significado:** a flexão e a extensão do joelho — o eixo desce e sobe, e o apoio cede.
 - **Origem:** sistema.
 - **Onde aparece:** exercício 2, 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 21 e 22.
+
+### `Braço` — categoria braço {#categoria_braco}
+
+- **Significado:** o caminho do braço: a posição de partida, o arco e a condução.
+- **Origem:** sistema.
+- **Onde aparece:** exercício 1, 5, 8, 12, 16 e 20.
 
 ## Movimento
 
@@ -129,11 +138,23 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 
 ## Posições dos pés e braços
 
+### `prep` — preparatória {#preparatoria}
+
+- **Significado:** os braços baixos e arredondados à frente do corpo, abaixo da cintura (bras bas na RAD).
+- **Origem:** sistema.
+- **Onde aparece:** exercício 1, 5, 8, 12, 16 e 20.
+
 ### `1ª` — primeira posição {#primeira_posicao}
 
 - **Significado:** pés: as pernas em 1ª, os calcanhares juntos e os pés em linha. braços: arredondados à frente do corpo, à altura da cintura.
 - **Origem:** sistema.
-- **Onde aparece:** exercício 2, 3, 6, 9, 10, 13, 14, 17, 18 e 21.
+- **Onde aparece:** exercício 1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20 e 21.
+
+### `2ª` — segunda posição {#segunda_posicao}
+
+- **Significado:** pés: as pernas em 2ª, a uma distância de um pé uma da outra. braços: abertos ao lado, um pouco abaixo da linha do ombro.
+- **Origem:** sistema.
+- **Onde aparece:** exercício 1, 5, 8, 12, 16 e 20.
 
 ### `5ª` — quinta posição {#quinta_posicao}
 
@@ -145,29 +166,29 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 
 | N | Exercício | Blocos | Estado |
 |:--:|:--|:--:|:--|
-| 1 | Solo — Battement jeté | 2 | composto |
+| 1 | Solo — Battement jeté | 4 | composto |
 | 2 | Solo — Battement tendu | 2 | composto |
 | 3 | Solo — Plié | 1 | composto |
 | 4 | Solo — Relevé | 2 | composto |
-| 5 | Solo — Battement jeté | 2 | composto |
+| 5 | Solo — Battement jeté | 4 | composto |
 | 6 | Solo — Battement tendu | 2 | composto |
 | 7 | Solo — Relevé | 2 | composto |
-| 8 | Barra — Battement jeté | 2 | composto |
+| 8 | Barra — Battement jeté | 4 | composto |
 | 9 | Barra — Battement tendu | 2 | composto |
 | 10 | Barra — Plié | 1 | composto |
 | 11 | Barra — Relevé | 2 | composto |
-| 12 | Barra — Battement jeté | 2 | composto |
+| 12 | Barra — Battement jeté | 4 | composto |
 | 13 | Barra — Battement tendu | 2 | composto |
 | 14 | Barra — Plié | 1 | composto |
 | 15 | Barra — Relevé | 2 | composto |
-| 16 | Centro — Battement jeté | 2 | composto |
+| 16 | Centro — Battement jeté | 4 | composto |
 | 17 | Centro — Battement tendu | 2 | composto |
 | 18 | Centro — Plié | 1 | composto |
 | 19 | Centro — Relevé | 2 | composto |
-| 20 | Centro — Battement jeté | 2 | composto |
+| 20 | Centro — Battement jeté | 4 | composto |
 | 21 | Centro — Battement tendu | 2 | composto |
 | 22 | Centro — Relevé | 2 | composto |
 
-> **Declarados e não usados.** O alfabeto tem sinais que este registro não usa: `Pé` (categoria pé), `Braço` (categoria braço), `Cabeça` (categoria cabeça), `⌒` (arco), `↺` (rotação para fora), `↻` (rotação para dentro), `EI` (varredura para dentro), `prep` (preparatória), `2ª` (segunda posição), `3ª` (terceira · quinta (braços)), `4ª` (quarta posição), `cp` (coupé), `cdp` (sur le cou-de-pied), `D` (lado direito), `E` (lado esquerdo), `F` (lado da frente), `T` (lado de trás), `C` (lado de cima), `B` (lado de baixo). Eles só entram no glossário quando um exercício os usar — um
+> **Declarados e não usados.** O alfabeto tem sinais que este registro não usa: `Pé` (categoria pé), `Cabeça` (categoria cabeça), `⌒` (arco), `↺` (rotação para fora), `↻` (rotação para dentro), `EI` (varredura para dentro), `3ª` (terceira · quinta (braços)), `4ª` (quarta posição), `cp` (coupé), `cdp` (sur le cou-de-pied), `D` (lado direito), `E` (lado esquerdo), `F` (lado da frente), `T` (lado de trás), `C` (lado de cima), `B` (lado de baixo). Eles só entram no glossário quando um exercício os usar — um
 > glossário maior do que o registro é um glossário a mais.
 

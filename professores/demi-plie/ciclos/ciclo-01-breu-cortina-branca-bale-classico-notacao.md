@@ -22,7 +22,7 @@ exercícios deste ciclo podem ser lidos de volta sem depender da memória de que
 | Item | Valor |
 |:--|:--|
 | Código | `ballet-classico` — Código de dança (ballet clássico) |
-| Versão | 65 |
+| Versão | 66 |
 | Categorias | 5 |
 | Sinais | 32 |
 | Verbetes (exercícios) | 5 |
@@ -52,6 +52,8 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 |:----------:|:----------:|:----------------------|:---------------------------------------------------|
 | 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
 | 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
+| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
 
 ### 2. Solo — Battement tendu {#solo-battement-tendu-ob1}
 
@@ -95,6 +97,8 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 |:----------:|:----------:|:----------------------|:---------------------------------------------------|
 | 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
 | 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
+| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
 
 ### 6. Solo — Battement tendu {#solo-battement-tendu-ob3}
 
@@ -128,6 +132,8 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 |:----------:|:----------:|:----------------------|:---------------------------------------------------|
 | 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
 | 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
+| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
 
 ### 9. Barra — Battement tendu {#barra-battement-tendu-ob1}
 
@@ -171,6 +177,8 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 |:----------:|:----------:|:----------------------|:---------------------------------------------------|
 | 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
 | 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
+| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
 
 ### 13. Barra — Battement tendu {#barra-battement-tendu-ob2}
 
@@ -214,6 +222,8 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 |:----------:|:----------:|:----------------------|:---------------------------------------------------|
 | 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
 | 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
+| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
 
 ### 17. Centro — Battement tendu {#centro-battement-tendu-ob2}
 
@@ -257,6 +267,8 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 |:----------:|:----------:|:----------------------|:---------------------------------------------------|
 | 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
 | 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
+| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
 
 ### 21. Centro — Battement tendu {#centro-battement-tendu-ob3}
 
@@ -292,6 +304,8 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 |:----------:|:----------:|:----------------------|:---------------------------------------------------|
 | 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
 | 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
+| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
 
 ### 2. Barra — Battement tendu {#barra-battement-tendu-ob2-a02}
 
@@ -314,6 +328,8 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 |:----------:|:----------:|:----------------------|:---------------------------------------------------|
 | 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
 | 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
+| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
 
 ### 4. Centro — Battement tendu {#centro-battement-tendu-ob2-a02}
 
@@ -372,6 +388,8 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 |:----------:|:----------:|:----------------------|:---------------------------------------------------|
 | 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
 | 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
+| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
 
 ### 2. Centro — Battement tendu {#centro-battement-tendu-ob5-a05}
 
@@ -415,6 +433,8 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 |:----------:|:----------:|:----------------------|:---------------------------------------------------|
 | 1 | 1–2 | `[Peso: 5ª → - ● × 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. |
 | 3 | 1–2 | `[Peso: 5ª → - ● + 5ª]` | Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. |
+| 1 | 1–2 | `[Braço: prep → 1ª → 2ª]` | Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. |
+| 3 | 1–2 | `[Braço: → 1ª → 2ª]` | Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. |
 
 ### 6. Musicalidade — Battement tendu {#musicalidade-battement-tendu-ob5-a05}
 
