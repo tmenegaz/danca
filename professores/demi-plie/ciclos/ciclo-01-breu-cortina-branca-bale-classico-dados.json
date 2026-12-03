@@ -1,6 +1,6 @@
 {
   "ciclo": "01",
-  "escola": "breu",
+  "escola": "breu-cortina-branca-bale-classico",
   "professor": "demi-plie",
   "criado_em": "2026-12-03",
   "po": "po-20261202-2312",
@@ -13,6 +13,65 @@
   "origem": {
     "vava": "Francesa/Cecchetti"
   },
-  "aulas": {},
+  "aulas": {
+    "01": {
+      "data": "2026-12-09",
+      "presentes": [
+        "vava"
+      ],
+      "ausentes": [],
+      "duracao_min": 45,
+      "condicoes_contorno": {
+        "plano_seguido": "parcial",
+        "animo": 5,
+        "interesse": 5,
+        "harmonia": 5,
+        "mudou": "teste em partes"
+      },
+      "solo": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Bom",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Bom"
+        }
+      },
+      "barra": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Bom",
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Bom"
+        }
+      },
+      "centro": {
+        "vava": {
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Bom",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Bom"
+        }
+      },
+      "musicalidade": {
+        "vava": {
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Bom"
+        }
+      },
+      "linha_de_base": {
+        "vava": [
+          {
+            "chave": "o_tendu",
+            "item": "o tendu",
+            "marca": "Bom"
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": "Bom"
+          }
+        ]
+      },
+      "relatorio": {
+        "texto": "teste",
+        "surpresas": "sim",
+        "ajustes": "teste em partes"
+      },
+      "ultimo_lancamento": "2026-12-02T23:18"
+    }
+  },
   "_nota": "JSON de dados do ciclo «do zero»: `aulas` vazio DE PROPÓSITO — é o estado de um ciclo que ainda não teve aula lançada pelo formulário. Gerado pelo «Guardar» do PO."
 }
