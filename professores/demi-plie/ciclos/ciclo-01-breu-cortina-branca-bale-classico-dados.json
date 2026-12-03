@@ -211,28 +211,17 @@
         "harmonia": 5,
         "mudou": ""
       },
-      "solo": {
-        "vava": {
-          "battement_jete": "Recomeçar",
-          "battement_tendu": "Recomeçar",
-          "plie": "Recomeçar",
-          "releve": "Recomeçar"
-        }
-      },
-      "barra": {
-        "vava": {
-          "battement_jete": "Recomeçar",
-          "battement_tendu": "Recomeçar",
-          "plie": "Recomeçar",
-          "releve": "Recomeçar"
-        }
-      },
       "centro": {
         "vava": {
           "battement_jete": "Recomeçar",
           "battement_tendu": "Recomeçar",
-          "plie": "Recomeçar",
-          "releve": "Recomeçar"
+          "releve": "Recomeçar",
+          "plie": "Recomeçar"
+        }
+      },
+      "musicalidade": {
+        "vava": {
+          "plie": "Bom"
         }
       },
       "linha_de_base": {
@@ -249,13 +238,36 @@
           }
         ]
       },
+      "solo": {
+        "vava": {
+          "battement_jete": "Recomeçar",
+          "battement_tendu": "Recomeçar",
+          "plie": "Recomeçar",
+          "releve": "Recomeçar"
+        }
+      },
+      "barra": {
+        "vava": {
+          "battement_jete": "Recomeçar",
+          "battement_tendu": "Recomeçar",
+          "plie": "Recomeçar",
+          "releve": "Recomeçar"
+        }
+      },
       "relatorio": {
         "texto": "teste",
         "surpresas": "nao",
         "ajustes": ""
       },
-      "ultimo_lancamento": "2026-12-03T12:24"
+      "ultimo_lancamento": "2026-12-03T14:18"
     }
   },
-  "_nota": "JSON de dados do ciclo: `aulas` traz as 4 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO."
+  "_nota": "JSON de dados do ciclo: `aulas` traz as 4 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO.",
+  "ajustes": [
+    "aula 04.musicalidade: — → [object Object]"
+  ],
+  "motivo": "teste",
+  "ajustado_por": "eu",
+  "ajustado_em": "2026-12-03T14:18",
+  "ajuste_de": "ciclo-01-breu-cortina-branca-bale-classico-dados.json"
 }
