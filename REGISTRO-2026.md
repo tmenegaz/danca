@@ -67418,3 +67418,80 @@ o plano escreve ao lado do título de cada bloco —, e fica declarada aqui em v
 
 **Reancoragem.** Sim: as cinco fontes de aula e a notação mudaram. Âncoras do ciclo e das cinco aulas
 refeitas (`hash: f9e282f3…`), pacote reconstruído, cadeia intacta.
+
+## 03/12/2026 — Cada eixo mede a sua parte do exercício
+
+**O que ela viu, e a regra do professor.** «No aspecto técnica a gente mede o exercício inteiro, o
+batuma GT. Mas o batuma GT ele tem quatro dimensões definidas dentro dele […] duas partes que são pra
+peso […] e duas partes que são pra braço.» E o desenho: «a gente vai medir do aspecto técnico os dois
+pesos. E no aspecto [poiese], que é da expressão, a gente vai medir os dois braços.» Com a razão de
+ser dita antes de tudo: «tudo é batuma GT […] tem que ficar claro isso, o que a gente mede do batuma
+GT.»
+
+**E a homonímia que é a chave disto.** «Nós estamos usando como homônimos o nome do exercício e o
+nome do passo.» `Battement jeté` é **o passo no dicionário** (que o define em peso e perna) **e** o
+**exercício composto na aula** — o passo mais os port de bras que ela acrescentou pela Expressão. Por
+isso o critério de uma linha não pode ser o nome do exercício (é o mesmo nas duas dimensões): tem de
+ser **a parte**, e o nome da parte é a notação dela.
+
+**O que muda na folha e no formulário.** Medido no dicionário da `breu`, o verbete do Battement jeté
+tem quatro células — duas de `[Peso: …]` e duas de `[Braço: …]` —, e os outros três exercícios da
+aula 5 só têm perna:
+
+| exercício | partes | Técnica mede | Expressão mede |
+|:--|--:|:--|:--|
+| Battement jeté | 4 | as 2 de Peso | as 2 de Braço |
+| Battement tendu | 2 (Perna) | as 2 de Perna | — |
+| Plié | 1 (Perna) | a de Perna | — |
+| Relevé | 2 (Perna) | as 2 de Perna | — |
+
+A Técnica do Centro passa de 4 colunas a **7**, a Expressão de 1 a **2**, e a Musicalidade fica com
+as **4** — o exercício inteiro, porque a música não se decompõe em categorias: é o compasso e a
+contagem do exercício.
+
+**Com o quê.** `partesPorExercicioEEixo(plano, nn)` lê as partes da MESMA composição que a notação
+imprime (`comporTodas`), pela categoria do sinal (`eixoDaCategoria`) — uma categoria nova no
+dicionário entra sozinha no eixo certo. `itensDoEixo(bloco, itens, partes)` troca o exercício pelas
+suas partes no eixo do bloco. `partirItem`/`rotuloDoItem` passam a cortar o item no `:` que está
+**fora** dos colchetes (o primeiro `:` de `[Peso: …]` é da notação, e o corte antigo devolvia
+«Battement jeté · [Peso»). `chavesDoBloco` desempata a chave das colunas pela posição — o slug só
+guarda letras e dígitos, e as duas partes de peso davam **a mesma** chave. E `comPoieseDaAula`, a
+rede de segurança do bloco de poiese, deixa de o encher com os **aspectos da anamnese**: era a mesma
+mentira que ela apanhou no documento, guardada onde ninguém a via até disparar.
+
+**O que ela decidiu e fica registado.** «A gente tá em desenvolvimento […] daqui pra frente, tudo que
+for gerado, tudo que já existe tem que ser nessa nova dimensão.» E: «quando eu fizer o expurgo dessa
+escola […] essa possibilidade de criar de novo do jeito que está do um a quatro não pode mais
+existir.» Portanto: **as marcas das aulas 1 a 4 não são migradas** — a geração passa a produzir a
+parte em todas as aulas (provado nas cinco), e o que está gravado sob a chave do exercício fica como
+está até o expurgo, sem leitor novo a procurá-lo.
+
+**E o que ela pediu para eu explicar melhor.** O caso «exercício sem verbete no dicionário» não é um
+recurso a manter — é a lacuna que as **composições da escola** vêm resolver: «e se lá no dicionário a
+gente criar uma composição que é Batuma GT com port de bras? […] A gente precisa melhorar o dicionário
+pra ter o melhor verbete.» Até lá, um exercício que o dicionário não decompõe **continua com a linha
+dele** (o nome do exercício, sem parte inventada): a alternativa era a folha perder um exercício em
+silêncio, e isso é o único defeito pior do que uma linha menos precisa. A composição do dicionário é
+a frente seguinte, e não se decidiu aqui.
+
+**As provas.** `provar-a-parte-do-exercicio-que-se-mede` (**nova**) **33/33**: as partes saem do
+dicionário; cada eixo mede a sua; a folha e o config do formulário com as mesmas colunas e a mesma
+ordem; a chave única (com o controlo de que o slug sozinho colava as duas de peso); a aula 01, que
+declarava Expressão com quatro exercícios, fica com os dois braços; e o formato antigo a não se poder
+gerar em nenhuma das cinco aulas. **Quatro controlos negativos** — o slug colado, o exercício sem
+verbete (uma linha, sem parte inventada), o verbete tirado do alfabeto em processo, e a **prova
+inteira contra `HEAD`**: **17/33**. Vizinhas: `provar-a-poiese-no-formulario` **43/43** (seis
+asserções actualizadas — a coluna da poiese é o exercício da aula, e os aspectos da anamnese vivem na
+sub-tabela «Linha de base», que é leitura e não marca) · `provar-notacao` 92/92 ·
+`provar-a-notacao-que-se-le-por-eixos` 42/42 · `provar-declaracao-da-captura` 12/12 ·
+`provar-derivador-da-aula` 35/35 · `provar-aula-e-plano-legiveis` 13/13 ·
+`provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 · `provar-o-objetivo-que-ficava-por-decidir`
+18/18 · `provar-eixos-do-po` 42/42 · `check-pacote` **0 erro** · `check-identidade` **0 erro** ·
+`check-glossario` **0 aviso** · `check-indices` **16/16** · `hash-ciclo --check` **íntegro**.
+
+**Uma coisa que a folha ganhou e vale olhar.** A legenda «O que cada critério pede» passou a ter uma
+entrada por parte — sete na Técnica. É o que paga a leitura da notação ao lado do critério; se ela
+achar pesado no papel, o que sai é a leitura (a notação fica), e é uma linha.
+
+**Reancoragem.** Sim: cinco folhas, a aula 05 e a declaração de captura mudaram. Âncoras do ciclo e
+das cinco aulas refeitas (`hash: 10e2a867…`), pacote reconstruído, cadeia intacta.

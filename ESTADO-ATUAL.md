@@ -4,7 +4,16 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 03/12/2026 — **o mesmo desenho na aula, e os textos de bastidor fora.**
+> **Última fotografia:** 03/12/2026 — **cada eixo mede a sua PARTE do exercício.**
+> «A gente vai medir do aspecto técnico os dois pesos. E no aspecto [poiese], que é da expressão, a
+> gente vai medir os dois braços. […] tudo é batuma GT […] tem que ficar claro isso, o que a gente
+> mede do batuma GT.» A folha e o formulário pediam **uma marca por exercício** nas três dimensões;
+> passam a pedir **uma marca por parte**, dentro do eixo dela — a Técnica os pesos e as pernas, a
+> Expressão os braços, e a Musicalidade o exercício inteiro (a música não se decompõe: é o compasso e
+> a contagem). O nome de cada linha é a **notação da parte** com a leitura ao lado. E o formato
+> antigo deixa de se poder gerar — «é como se nunca tivesse existido quando eu fizer o expurgo».
+> Ver §9.
+> Antes, no mesmo dia: **o mesmo desenho na aula, e os textos de bastidor fora.**
 > «O ajuste que você fez na tabela reverberou apenas quando eu tô na anotação […] Você não colocou o
 > agrupador de musicalidade igual você fez na anotação.» O gerador da prosa **desfazia** os grupos:
 > expandia `rowspan`/`colspan` numa grade e reemitia em barras, e uma tabela de barras não diz que
@@ -6403,7 +6412,25 @@ desligado, oito asserções caem.
 
 ## 9. Validação
 
-### Executado nesta fotografia (03/12/2026 — o mesmo desenho na aula, e os textos de bastidor fora)
+### Executado nesta fotografia (03/12/2026 — cada eixo mede a sua PARTE do exercício)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «No aspecto técnica a gente mede o exercício inteiro, o batuma GT. Mas o batuma GT ele tem quatro dimensões definidas dentro dele […] duas partes que são pra peso […] e duas partes que são pra braço. […] Então a gente vai medir do aspecto técnico os dois pesos. E no aspecto [poiese], que é da expressão, a gente vai medir os dois braços.» E a razão: «tudo é batuma GT […] tem que ficar claro isso, o que a gente mede do batuma GT» |
+| **a regra** | cada eixo mede, DENTRO do exercício, a parte que lhe pertence. Técnica → as categorias técnicas (peso, perna, pé); Expressão → as de braço e cabeça; **Musicalidade → o exercício inteiro**, porque a música não se decompõe em categorias (é o compasso e a contagem do exercício) |
+| **de onde vêm as partes** | do alfabeto do ciclo, na mesma composição que a notação imprime (`comporTodas`): cada segmento traz a categoria do sinal, e `eixoDaCategoria` diz o eixo. **Nenhuma lista escrita no código** — uma categoria nova no dicionário entra sozinha no eixo certo |
+| **o nome de cada linha** | a notação da parte com a leitura ao lado — `Battement jeté · [Peso: 5ª → - ● × 5ª]`, com «Lê-se: Peso, quinta posição, …» na legenda da folha. Palavras dela: «é o único nome que distingue as quatro». O exercício vem à frente porque as partes de quatro exercícios vivem na mesma tabela |
+| **o que se lê agora, na aula 05** | **CONFIRMADO**: Técnica do Centro com **7** critérios (2 peso do jeté, 2 perna do tendu, 1 do plié, 2 do relevé); Expressão com **2** (os dois braços do jeté); Musicalidade com os **4** exercícios. O `captura-aula-05.json` que o formulário lê tem as mesmas 7/2/4 colunas, pela mesma ordem |
+| **a chave de cada coluna é única** | o slug só guarda letras e dígitos, e as duas partes de peso davam a MESMA chave (`battement_jete_peso_5_5`) — duas colunas a gravar a mesma marca. `chavesDoBloco` desempata pela posição (`_2`), e é a mesma função que a declaração e a leitura do «Resultado na aula anterior» usam |
+| **o formato antigo não volta** | «o formato antigo que está do um ao quatro vai ser completamente esquecido». A geração passa a produzir a parte em todas as aulas — provado nas cinco: nenhuma tem o exercício inteiro como critério da Técnica. O que NÃO desapareceu: um exercício que o dicionário não decompõe continua com a linha dele (senão a folha perdia um exercício em silêncio) — e é o caminho das **composições da escola** no dicionário que o resolve, como ela propôs |
+| **a aula 01, que declarava Expressão com quatro** | fica com **dois** — os braços do jeté. Era o mesmo defeito da aula 05, na origem: a sequência declarava quatro exercícios na Expressão e só um decompõe braço |
+| **a rede de segurança da poiese** | `comPoieseDaAula` enchia o bloco com os **aspectos da anamnese** — a mesma mentira que ela apanhou no documento, guardada onde ninguém a via até disparar. Passa a preencher com os exercícios da aula (e, na Expressão, as partes de braço) |
+| `provar-a-parte-do-exercicio-que-se-mede` (**nova**) | **33/33** — as partes saem do dicionário (quatro no jeté, duas de peso e duas de braço); cada eixo mede a sua; a folha e o config do formulário com as mesmas colunas e a mesma ordem; a chave única com o controlo de que o slug sozinho colava; a aula 01 com duas linhas na Expressão; e o formato antigo a não se poder gerar. **Quatro controlos negativos** — o slug colado, um exercício sem verbete (fica com uma linha, sem parte inventada), o verbete tirado do alfabeto em processo, e a **prova inteira contra `HEAD`**: **17/33** |
+| as vizinhas | `provar-a-poiese-no-formulario` **43/43** (seis asserções actualizadas: a coluna da poiese é o exercício da aula, e os aspectos vivem na sub-tabela da linha de base) · `provar-notacao` 92/92 · `provar-a-notacao-que-se-le-por-eixos` 42/42 · `provar-declaracao-da-captura` 12/12 · `provar-derivador-da-aula` 35/35 · `provar-aula-e-plano-legiveis` 13/13 · `provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 · `provar-o-objetivo-que-ficava-por-decidir` 18/18 · `provar-eixos-do-po` 42/42 · `check-pacote` **0 erro** · `check-identidade` **0 erro** · `check-glossario` **0 aviso** · `check-indices` **16/16** · `hash-ciclo --check` **íntegro** |
+| **o que fica declarado** | (1) as marcas das aulas 1 a 4 foram gravadas sob a chave do exercício e **não são migradas** — decisão dela: o formato antigo é esquecido, a escola vai ser expurgada. A coluna «Resultado na aula anterior» passa a ler as chaves novas. (2) o exercício que o dicionário não decompõe continua com linha própria: é o recurso até o dicionário ter **composições da escola** (ex.: «battement dégagé com plié»), que ela propôs e que fica para análise |
+| **reancoragem** | sim: as cinco folhas, a aula 05 e a declaração de captura mudaram; âncoras do ciclo e das cinco aulas refeitas (`hash: 10e2a867…`), pacote reconstruído, cadeia intacta |
+
+### Executado nesta fotografia anterior (03/12/2026 — o mesmo desenho na aula, e os textos de bastidor fora)
 
 | Verificação | Resultado |
 |:--|:--|

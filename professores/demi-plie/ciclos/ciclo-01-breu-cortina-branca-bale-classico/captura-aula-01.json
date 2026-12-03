@@ -36,23 +36,38 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "Battement jeté",
-          "chave": "battement_jete",
+          "rotulo": "Battement jeté · [Peso: 5ª → - ● × 5ª]",
+          "chave": "battement_jete_peso_5_5",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "Battement tendu",
-          "chave": "battement_tendu",
+          "rotulo": "Battement jeté · [Peso: 5ª → - ● + 5ª]",
+          "chave": "battement_jete_peso_5_5_2",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "Plié",
-          "chave": "plie",
+          "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ●]",
+          "chave": "battement_tendu_perna_ed_1",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "Relevé",
-          "chave": "releve",
+          "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]",
+          "chave": "battement_tendu_perna_ed_1_1",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
+          "chave": "plie_perna_ed_1_ed",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Relevé · [Perna: 5ª ↑ → + ED]",
+          "chave": "releve_perna_5_ed",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Relevé · [Perna: ED → ↓ 5ª]",
+          "chave": "releve_perna_ed_5",
           "tipo": "rubrica"
         }
       ],
@@ -68,23 +83,38 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "Battement jeté",
-          "chave": "battement_jete",
+          "rotulo": "Battement jeté · [Peso: 5ª → - ● × 5ª]",
+          "chave": "battement_jete_peso_5_5",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "Battement tendu",
-          "chave": "battement_tendu",
+          "rotulo": "Battement jeté · [Peso: 5ª → - ● + 5ª]",
+          "chave": "battement_jete_peso_5_5_2",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "Plié",
-          "chave": "plie",
+          "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ●]",
+          "chave": "battement_tendu_perna_ed_1",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "Relevé",
-          "chave": "releve",
+          "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]",
+          "chave": "battement_tendu_perna_ed_1_1",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
+          "chave": "plie_perna_ed_1_ed",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Relevé · [Perna: 5ª ↑ → + ED]",
+          "chave": "releve_perna_5_ed",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Relevé · [Perna: ED → ↓ 5ª]",
+          "chave": "releve_perna_ed_5",
           "tipo": "rubrica"
         }
       ],
@@ -100,23 +130,38 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "Battement jeté",
-          "chave": "battement_jete",
+          "rotulo": "Battement jeté · [Peso: 5ª → - ● × 5ª]",
+          "chave": "battement_jete_peso_5_5",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "Battement tendu",
-          "chave": "battement_tendu",
+          "rotulo": "Battement jeté · [Peso: 5ª → - ● + 5ª]",
+          "chave": "battement_jete_peso_5_5_2",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "Plié",
-          "chave": "plie",
+          "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ●]",
+          "chave": "battement_tendu_perna_ed_1",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "Relevé",
-          "chave": "releve",
+          "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]",
+          "chave": "battement_tendu_perna_ed_1_1",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
+          "chave": "plie_perna_ed_1_ed",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Relevé · [Perna: 5ª ↑ → + ED]",
+          "chave": "releve_perna_5_ed",
+          "tipo": "rubrica"
+        },
+        {
+          "rotulo": "Relevé · [Perna: ED → ↓ 5ª]",
+          "chave": "releve_perna_ed_5",
           "tipo": "rubrica"
         }
       ],
@@ -132,23 +177,13 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "Battement jeté",
-          "chave": "battement_jete",
+          "rotulo": "Battement jeté · [Braço: prep → 1ª → 2ª]",
+          "chave": "battement_jete_braco_prep_1_2",
           "tipo": "rubrica"
         },
         {
-          "rotulo": "Battement tendu",
-          "chave": "battement_tendu",
-          "tipo": "rubrica"
-        },
-        {
-          "rotulo": "Plié",
-          "chave": "plie",
-          "tipo": "rubrica"
-        },
-        {
-          "rotulo": "Relevé",
-          "chave": "releve",
+          "rotulo": "Battement jeté · [Braço: → 1ª → 2ª]",
+          "chave": "battement_jete_braco_1_2",
           "tipo": "rubrica"
         }
       ],

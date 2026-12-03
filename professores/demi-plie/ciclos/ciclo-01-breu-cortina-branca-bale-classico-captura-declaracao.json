@@ -6,20 +6,32 @@
       "rotulo": "Solo",
       "grao": "aluna",
       "colunas": {
-        "Battement jeté": {
-          "chave": "battement_jete",
+        "Battement jeté · [Peso: 5ª → - ● × 5ª]": {
+          "chave": "battement_jete_peso_5_5",
           "tipo": "rubrica"
         },
-        "Battement tendu": {
-          "chave": "battement_tendu",
+        "Battement jeté · [Peso: 5ª → - ● + 5ª]": {
+          "chave": "battement_jete_peso_5_5_2",
           "tipo": "rubrica"
         },
-        "Plié": {
-          "chave": "plie",
+        "Battement tendu · [Perna: ED 1ª ○ - ●]": {
+          "chave": "battement_tendu_perna_ed_1",
           "tipo": "rubrica"
         },
-        "Relevé": {
-          "chave": "releve",
+        "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]": {
+          "chave": "battement_tendu_perna_ed_1_1",
+          "tipo": "rubrica"
+        },
+        "Plié · [Perna: ED 1ª ↓ ↑ ED]": {
+          "chave": "plie_perna_ed_1_ed",
+          "tipo": "rubrica"
+        },
+        "Relevé · [Perna: 5ª ↑ → + ED]": {
+          "chave": "releve_perna_5_ed",
+          "tipo": "rubrica"
+        },
+        "Relevé · [Perna: ED → ↓ 5ª]": {
+          "chave": "releve_perna_ed_5",
           "tipo": "rubrica"
         },
         "reconhecer o apoio e alinhar o eixo vertical": {
@@ -37,20 +49,32 @@
       "rotulo": "Barra",
       "grao": "aluna",
       "colunas": {
-        "Battement jeté": {
-          "chave": "battement_jete",
+        "Battement jeté · [Peso: 5ª → - ● × 5ª]": {
+          "chave": "battement_jete_peso_5_5",
           "tipo": "rubrica"
         },
-        "Battement tendu": {
-          "chave": "battement_tendu",
+        "Battement jeté · [Peso: 5ª → - ● + 5ª]": {
+          "chave": "battement_jete_peso_5_5_2",
           "tipo": "rubrica"
         },
-        "Plié": {
-          "chave": "plie",
+        "Battement tendu · [Perna: ED 1ª ○ - ●]": {
+          "chave": "battement_tendu_perna_ed_1",
           "tipo": "rubrica"
         },
-        "Relevé": {
-          "chave": "releve",
+        "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]": {
+          "chave": "battement_tendu_perna_ed_1_1",
+          "tipo": "rubrica"
+        },
+        "Plié · [Perna: ED 1ª ↓ ↑ ED]": {
+          "chave": "plie_perna_ed_1_ed",
+          "tipo": "rubrica"
+        },
+        "Relevé · [Perna: 5ª ↑ → + ED]": {
+          "chave": "releve_perna_5_ed",
+          "tipo": "rubrica"
+        },
+        "Relevé · [Perna: ED → ↓ 5ª]": {
+          "chave": "releve_perna_ed_5",
           "tipo": "rubrica"
         },
         "reconhecer o apoio e alinhar o eixo vertical": {
@@ -68,20 +92,32 @@
       "rotulo": "Centro",
       "grao": "aluna",
       "colunas": {
-        "Battement jeté": {
-          "chave": "battement_jete",
+        "Battement jeté · [Peso: 5ª → - ● × 5ª]": {
+          "chave": "battement_jete_peso_5_5",
           "tipo": "rubrica"
         },
-        "Battement tendu": {
-          "chave": "battement_tendu",
+        "Battement jeté · [Peso: 5ª → - ● + 5ª]": {
+          "chave": "battement_jete_peso_5_5_2",
           "tipo": "rubrica"
         },
-        "Plié": {
-          "chave": "plie",
+        "Battement tendu · [Perna: ED 1ª ○ - ●]": {
+          "chave": "battement_tendu_perna_ed_1",
           "tipo": "rubrica"
         },
-        "Relevé": {
-          "chave": "releve",
+        "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]": {
+          "chave": "battement_tendu_perna_ed_1_1",
+          "tipo": "rubrica"
+        },
+        "Plié · [Perna: ED 1ª ↓ ↑ ED]": {
+          "chave": "plie_perna_ed_1_ed",
+          "tipo": "rubrica"
+        },
+        "Relevé · [Perna: 5ª ↑ → + ED]": {
+          "chave": "releve_perna_5_ed",
+          "tipo": "rubrica"
+        },
+        "Relevé · [Perna: ED → ↓ 5ª]": {
+          "chave": "releve_perna_ed_5",
           "tipo": "rubrica"
         },
         "transferir o peso entre os pés sem perder o alinhamento": {
@@ -107,28 +143,12 @@
       "rotulo": "Expressão",
       "grao": "aluna",
       "colunas": {
-        "Battement jeté": {
-          "chave": "battement_jete",
+        "Battement jeté · [Braço: prep → 1ª → 2ª]": {
+          "chave": "battement_jete_braco_prep_1_2",
           "tipo": "rubrica"
         },
-        "Battement tendu": {
-          "chave": "battement_tendu",
-          "tipo": "rubrica"
-        },
-        "Plié": {
-          "chave": "plie",
-          "tipo": "rubrica"
-        },
-        "Relevé": {
-          "chave": "releve",
-          "tipo": "rubrica"
-        },
-        "a musicalidade": {
-          "chave": "a_musicalidade",
-          "tipo": "rubrica"
-        },
-        "Musicalidade e pulsação rítmica": {
-          "chave": "musicalidade_e_pulsacao_ritmica",
+        "Battement jeté · [Braço: → 1ª → 2ª]": {
+          "chave": "battement_jete_braco_1_2",
           "tipo": "rubrica"
         },
         "Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta": {
@@ -142,14 +162,6 @@
       "rotulo": "Musicalidade",
       "grao": "aluna",
       "colunas": {
-        "a musicalidade": {
-          "chave": "a_musicalidade",
-          "tipo": "rubrica"
-        },
-        "Musicalidade e pulsação rítmica": {
-          "chave": "musicalidade_e_pulsacao_ritmica",
-          "tipo": "rubrica"
-        },
         "Plié": {
           "chave": "plie",
           "tipo": "rubrica"

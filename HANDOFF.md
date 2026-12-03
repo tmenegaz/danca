@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-03T17:54:00-0300`
-Commit atual: `ea974d05` — fix(ciclo-01): o exercicio e o exercicio, o lugar e uma coluna, e os eixos estao dentro dele
+Gerado em: `2026-12-03T18:35:59-0300`
+Commit atual: `2a05ee54` — chore(estrutura): fechar os indices depois da reancoragem das aulas
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,9 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+2a05ee54 chore(estrutura): fechar os indices depois da reancoragem das aulas
+c674d4c0 fix(ciclo-01): o agrupador de musicalidade chega a aula, e os textos de bastidor saem
+554ca068 chore(estrutura): fechar os derivados — âncoras e índices
 ea974d05 fix(ciclo-01): o exercicio e o exercicio, o lugar e uma coluna, e os eixos estao dentro dele
 b740650f chore(estrutura): fechar os derivados — âncoras e índices
 9ea0e619 fix(estrutura): a expressao entra na aula pelo exercicio que a declara
@@ -102,9 +105,6 @@ df217153 feat(acervo): envelope/.indice.json
 f555b3d6 feat(acervo): envelope/plano-20261203-1637.json
 0d48cc4a feat(acervo): envelope/.indice.json
 77a9ab04 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
-5a22e69e chore(estrutura): fechar os derivados — âncoras e índices
-ed485968 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
-9593d573 fix(estrutura): o formulario le o que o modal declarou, e a expressao entra pelo exercicio
 ```
 
 ## Por professor
@@ -133,7 +133,7 @@ ed485968 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `f9e282f386fe` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `10e2a8679c30` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -214,66 +214,82 @@ ed485968 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca
 
 ## Última entrada do REGISTRO
 
-## 03/12/2026 — O mesmo desenho na aula, e os textos de bastidor fora
+## 03/12/2026 — Cada eixo mede a sua parte do exercício
 
-**A tabela do exercício chegou à aula — e chegou desfeita.** Ela: «O ajuste que você fez na tabela
-reverberou apenas quando eu tô na anotação. Eu tô aqui no plano para aula 5 […] Você não colocou o
-agrupador de musicalidade igual você fez na anotação. Então o Batmã GT tá sem esse agrupador de
-musicalidade pra compasso e contagem. Tá estranho isso. Lá na anotação tá melhor.»
+**O que ela viu, e a regra do professor.** «No aspecto técnica a gente mede o exercício inteiro, o
+batuma GT. Mas o batuma GT ele tem quatro dimensões definidas dentro dele […] duas partes que são pra
+peso […] e duas partes que são pra braço.» E o desenho: «a gente vai medir do aspecto técnico os dois
+pesos. E no aspecto [poiese], que é da expressão, a gente vai medir os dois braços.» Com a razão de
+ser dita antes de tudo: «tudo é batuma GT […] tem que ficar claro isso, o que a gente mede do batuma
+GT.»
 
-A causa era o `tools/gerar-aula-prosa.js`: ele recebia a tabela em HTML e a **desfazia** — expandia
-`rowspan`/`colspan` numa grade retangular e reemitia a tabela em barras de Markdown. A expansão
-estava certa e o resultado estava errado, porque a tabela de barras **não tem como dizer** que duas
-colunas são a mesma coisa. Agora ele lê a estrutura, **tira a coluna** da notação (o sinal é do
-documento de apoio, e a aula o lê pelo botão «Abrir notação») e mantém os `span`: a página da aula
-diz `Onde · Eixo · Musicalidade (sobre compasso e contagem) · Descrição`.
+**E a homonímia que é a chave disto.** «Nós estamos usando como homônimos o nome do exercício e o
+nome do passo.» `Battement jeté` é **o passo no dicionário** (que o define em peso e perna) **e** o
+**exercício composto na aula** — o passo mais os port de bras que ela acrescentou pela Expressão. Por
+isso o critério de uma linha não pode ser o nome do exercício (é o mesmo nas duas dimensões): tem de
+ser **a parte**, e o nome da parte é a notação dela.
 
-**E seis textos saíram.** Palavras dela: «tem uns textos pra tirar […] Tira esses textos. Não coloca
-mais esse tipo de coisa. E toma nota disso pra você não ficar inserindo texto onde não é pra botar.»
+**O que muda na folha e no formulário.** Medido no dicionário da `breu`, o verbete do Battement jeté
+tem quatro células — duas de `[Peso: …]` e duas de `[Braço: …]` —, e os outros três exercícios da
+aula 5 só têm perna:
 
-| onde | o que dizia | porque sai |
-|:--|:--|:--|
-| §3.1 | «Este bloco não se preenche: é o retrato da Aula 04, lido do lançamento daquela aula.» | o bloco já o diz ao dizer o que aconteceu |
-| §4 | «Uma linha por exercício, e uma vez só: o mesmo exercício em Barra, Centro e Expressão tem a mesma música…» | a tabela diz-se pelas linhas |
-| §5 | «Este guia é o que se leva para a sala; o registo faz-se no formulário…» | ela: «aí vai ficar aqui só esse bloco quando eu expando […] e o botão» |
-| §5 | «Os itens vêm do **Itens de cada dimensão** no Plano de Observação…» | idem |
-| §6 | «A anamnese de cada aluna do elenco desta turma está na Área do Professor…» | ela: «deixa essa parte que a gente seleciona o aluno» |
-| Aulas 01 e 03 | «A régua desta tabela foi corrigida a 03/12/2026…» | ela: «tira isso daqui. Isso não faz sentido estar aqui» |
+| exercício | partes | Técnica mede | Expressão mede |
+|:--|--:|:--|:--|
+| Battement jeté | 4 | as 2 de Peso | as 2 de Braço |
+| Battement tendu | 2 (Perna) | as 2 de Perna | — |
+| Plié | 1 (Perna) | a de Perna | — |
+| Relevé | 2 (Perna) | as 2 de Perna | — |
 
-**O QUE FICOU, e ela mandou ficar:** o bloco «O que cada bloco do formulário pede» com o botão
-«Lançar os dados desta aula»; «Sem restrições físicas declaradas no Plano de Observação»; o selector
-da anamnese com as alunas; e a descrição do dicionário e o «8 tempos, 2/4» acima de cada tabela —
-«essas coisas ficam, na verdade. Não vale tirar não».
+A Técnica do Centro passa de 4 colunas a **7**, a Expressão de 1 a **2**, e a Musicalidade fica com
+as **4** — o exercício inteiro, porque a música não se decompõe em categorias: é o compasso e a
+contagem do exercício.
 
-**AS AULAS 01 A 04 E A TRAVA.** `regerar-derivados` não reescreve aula dada — e o plano de uma aula
-dada é facto. Mas as cinco páginas traziam os textos, e a página da **notação** compõe o corpo da
-Aula 01: sem tocar nas quatro, a limpeza ficava a meio. A remoção foi feita **bloco a bloco**, com a
-marca de cada parágrafo e nada mais — o `git diff` mostra que é só remoção, e que data, duração,
-lançamentos e resultados continuam inteiros. É a leitura que a P-04 admite: as saídas geradas não se
-editam à mão para mudar o que elas **dizem**, e o que aqui se mudou é apresentação que o derivador já
-não emite.
+**Com o quê.** `partesPorExercicioEEixo(plano, nn)` lê as partes da MESMA composição que a notação
+imprime (`comporTodas`), pela categoria do sinal (`eixoDaCategoria`) — uma categoria nova no
+dicionário entra sozinha no eixo certo. `itensDoEixo(bloco, itens, partes)` troca o exercício pelas
+suas partes no eixo do bloco. `partirItem`/`rotuloDoItem` passam a cortar o item no `:` que está
+**fora** dos colchetes (o primeiro `:` de `[Peso: …]` é da notação, e o corte antigo devolvia
+«Battement jeté · [Peso»). `chavesDoBloco` desempata a chave das colunas pela posição — o slug só
+guarda letras e dígitos, e as duas partes de peso davam **a mesma** chave. E `comPoieseDaAula`, a
+rede de segurança do bloco de poiese, deixa de o encher com os **aspectos da anamnese**: era a mesma
+mentira que ela apanhou no documento, guardada onde ninguém a via até disparar.
 
-**A NOTA QUE FICA PARA MIM, e não para o documento.** O padrão que se repetiu nesta sessão: eu
-acrescentava uma frase a explicar o que o documento fazia. O documento não é um manual de si mesmo —
-ele é o que o professor lê na sala. Quando a explicação for precisa para quem **constrói** o
-documento, ela vive no comentário do código, não no papel.
+**O que ela decidiu e fica registado.** «A gente tá em desenvolvimento […] daqui pra frente, tudo que
+for gerado, tudo que já existe tem que ser nessa nova dimensão.» E: «quando eu fizer o expurgo dessa
+escola […] essa possibilidade de criar de novo do jeito que está do um a quatro não pode mais
+existir.» Portanto: **as marcas das aulas 1 a 4 não são migradas** — a geração passa a produzir a
+parte em todas as aulas (provado nas cinco), e o que está gravado sob a chave do exercício fica como
+está até o expurgo, sem leitor novo a procurá-lo.
 
-**As provas.** `provar-a-notacao-que-se-le-por-eixos` (ampliada) **42/42**: as 32 de antes e dez
-novas — a página da aula com o `colspan` e os `rowspan` e **sem** a coluna da notação, um controlo
-negativo que tira o `colspan` e reprova, os seis textos ausentes nas três páginas, e o que devia
-ficar a ficar (o bloco do guia com o botão, a «Sem restrições», o selector). **Controlo negativo
-contra `HEAD`** — o commit anterior, que já tinha a notação: **6/42**. Vizinhas: `provar-notacao`
-92/92 · `provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 · `provar-derivador-da-aula` 35/35 ·
-`provar-aula-e-plano-legiveis` 13/13 · `provar-o-objetivo-que-ficava-por-decidir` 18/18 ·
-`check-pacote` **0 erro** · `check-glossario` **0 aviso** · `hash-ciclo --check` **íntegro**.
+**E o que ela pediu para eu explicar melhor.** O caso «exercício sem verbete no dicionário» não é um
+recurso a manter — é a lacuna que as **composições da escola** vêm resolver: «e se lá no dicionário a
+gente criar uma composição que é Batuma GT com port de bras? […] A gente precisa melhorar o dicionário
+pra ter o melhor verbete.» Até lá, um exercício que o dicionário não decompõe **continua com a linha
+dele** (o nome do exercício, sem parte inventada): a alternativa era a folha perder um exercício em
+silêncio, e isso é o único defeito pior do que uma linha menos precisa. A composição do dicionário é
+a frente seguinte, e não se decidiu aqui.
 
-**Uma prova vermelha que não é desta frente.** `provar-o-que-cada-bloco-observa` está **19/20**, a
-falhar em «o bloco Musicalidade diz de que trata («Pulso e frase»)» na folha do formulário. Medida
-contra o `HEAD` antes de se lhe tocar: **já falhava**. É a frente do formulário — a justificativa que
-o plano escreve ao lado do título de cada bloco —, e fica declarada aqui em vez de varrida.
+**As provas.** `provar-a-parte-do-exercicio-que-se-mede` (**nova**) **33/33**: as partes saem do
+dicionário; cada eixo mede a sua; a folha e o config do formulário com as mesmas colunas e a mesma
+ordem; a chave única (com o controlo de que o slug sozinho colava as duas de peso); a aula 01, que
+declarava Expressão com quatro exercícios, fica com os dois braços; e o formato antigo a não se poder
+gerar em nenhuma das cinco aulas. **Quatro controlos negativos** — o slug colado, o exercício sem
+verbete (uma linha, sem parte inventada), o verbete tirado do alfabeto em processo, e a **prova
+inteira contra `HEAD`**: **17/33**. Vizinhas: `provar-a-poiese-no-formulario` **43/43** (seis
+asserções actualizadas — a coluna da poiese é o exercício da aula, e os aspectos da anamnese vivem na
+sub-tabela «Linha de base», que é leitura e não marca) · `provar-notacao` 92/92 ·
+`provar-a-notacao-que-se-le-por-eixos` 42/42 · `provar-declaracao-da-captura` 12/12 ·
+`provar-derivador-da-aula` 35/35 · `provar-aula-e-plano-legiveis` 13/13 ·
+`provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 · `provar-o-objetivo-que-ficava-por-decidir`
+18/18 · `provar-eixos-do-po` 42/42 · `check-pacote` **0 erro** · `check-identidade` **0 erro** ·
+`check-glossario` **0 aviso** · `check-indices` **16/16** · `hash-ciclo --check` **íntegro**.
 
-**Reancoragem.** Sim: as cinco fontes de aula e a notação mudaram. Âncoras do ciclo e das cinco aulas
-refeitas (`hash: f9e282f3…`), pacote reconstruído, cadeia intacta.
+**Uma coisa que a folha ganhou e vale olhar.** A legenda «O que cada critério pede» passou a ter uma
+entrada por parte — sete na Técnica. É o que paga a leitura da notação ao lado do critério; se ela
+achar pesado no papel, o que sai é a leitura (a notação fica), e é uma linha.
+
+**Reancoragem.** Sim: cinco folhas, a aula 05 e a declaração de captura mudaram. Âncoras do ciclo e
+das cinco aulas refeitas (`hash: 10e2a867…`), pacote reconstruído, cadeia intacta.
 
 ## O que está pendente
 

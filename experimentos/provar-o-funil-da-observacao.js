@@ -72,9 +72,12 @@ console.log('B. O funil: as colunas são os exercícios, e só dos blocos desta 
   conferir('…Barra e Centro', dims.map((d) => d.dimensao).join(' · ') === 'Barra · Centro');
   conferir('…e o Solo e a Musicalidade — que a aula não trabalha — saíram',
     !dims.some((d) => /solo|musicalidade/i.test(d.dimensao)));
-  conferir('as colunas são exercícios, e não objetivos',
-    dims.every((d) => d.itens.join('·') === 'Battement jeté·Battement tendu'),
-    JSON.stringify(dims.map((d) => d.itens)));
+  /* AS COLUNAS SÃO AS PARTES DOS EXERCÍCIOS (03/12/2026) — cada eixo mede a sua parte, e a
+   * Técnica mede as de peso e de perna. O exercício continua a ser o que a aula trabalha, e o nome
+   * da coluna diz qual parte dele se está a olhar. */
+  const soJeteETendu = (d) => d.itens.every((i) => /^(Battement jeté|Battement tendu) · \[\w+/.test(i));
+  conferir('as colunas são as partes dos exercícios, e não objetivos',
+    dims.every(soJeteETendu), JSON.stringify(dims.map((d) => d.itens.map((i) => i.slice(0, 30)))));
   conferir('o OBJETIVO NÃO É COLUNA em bloco nenhum',
     !dims.some((d) => d.itens.some((i) => i === OBJETIVO_1 || i === OBJETIVO_2)));
   conferir('…e ele vem dito no bloco, para a folha o imprimir uma vez',
@@ -105,14 +108,16 @@ console.log('D. A folha e a declaração do schema');
   conferir('…e diz o objetivo UMA vez, acima da tabela',
     (md.match(/Objetivo desta aula neste bloco/g) || []).length === 2,
     String((md.match(/Objetivo desta aula neste bloco/g) || []).length));
-  conferir('…e as colunas da tabela são os exercícios',
-    /\| Critério \| [^|]+\|\n\|:--\|:--:\|\n\| Battement jeté \|/.test(md));
+  conferir('…e as colunas da tabela são as partes dos exercícios',
+    /\| Critério \| [^|]+\|\n\|:--\|:--:\|\n\| Battement jeté · \[Peso/.test(md));
 
   const decl = ciclo.declaracaoDeCaptura({ po, plano, escola: 'Breu' });
   const barra = decl.blocos['Bloco 2 — Barra'];
   conferir('a declaração do schema declara o bloco da Barra com o título da folha', !!barra);
-  conferir('…e declara os EXERCÍCIOS como colunas',
-    !!barra.colunas['Battement jeté'] && !!barra.colunas['Battement tendu']);
+  conferir('…e declara as PARTES dos exercícios como colunas',
+    Object.keys(barra.colunas).some((c) => /^Battement jeté · \[Peso/.test(c))
+    && Object.keys(barra.colunas).some((c) => /^Battement tendu · \[Perna/.test(c)),
+    Object.keys(barra.colunas).filter((c) => /·/.test(c)).slice(0, 3));
   conferir('…e conserva declarados os objetivos das folhas já publicadas (nada fecha a menos)',
     !!barra.colunas[OBJETIVO_1] && !!barra.colunas[OBJETIVO_2]);
   conferir('…e a declaração cobre a folha de TODAS as aulas com sequência',
@@ -121,8 +126,10 @@ console.log('D. A folha e a declaração do schema');
   /* O RÓTULO da coluna é o que a folha imprime, e ele sai da derivação inteira: a coluna da
    * declaração é o rótulo. Comparam-se os conjuntos pelo rótulo normalizado. */
   const norm = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  /* O RÓTULO SAI POR `partirItem`, e não por um `split(':')` — o `:` de `[Peso: …]` é da notação,
+   * e cortar por ele devolvia «battement jeté · [peso», que não casa com coluna nenhuma. */
   const todasAsColunas = (n) => ciclo.dimensoesEItens(po, plano, n)
-    .flatMap((d) => d.itens.map((i) => norm(String(i).split(':')[0])));
+    .flatMap((d) => d.itens.map((i) => norm(ciclo.partirItem(i).rotulo)));
   const faltando = [1, 2, 3].flatMap((n) => todasAsColunas(n))
     .filter((rotulo) => !Object.values(decl.blocos)
       .some((b) => Object.keys(b.colunas).some((c) => norm(c) === rotulo)));

@@ -36,8 +36,8 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "Plié",
-          "chave": "plie",
+          "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
+          "chave": "plie_perna_ed_1_ed",
           "tipo": "rubrica"
         }
       ],
@@ -53,13 +53,8 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "a musicalidade",
-          "chave": "a_musicalidade",
-          "tipo": "rubrica"
-        },
-        {
-          "rotulo": "Musicalidade e pulsação rítmica",
-          "chave": "musicalidade_e_pulsacao_ritmica",
+          "rotulo": "Plié",
+          "chave": "plie",
           "tipo": "rubrica"
         }
       ],

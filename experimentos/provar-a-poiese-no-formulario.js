@@ -86,8 +86,13 @@ console.log('B. As colunas: os sete aspectos que a anamnese mediu');
   const sete = ciclo.dimensoesEItens(po, plano, '03', forma).filter((d) => d.dimensao === 'Musicalidade');
   const b = sete[0] || { itens: [], objetivo: '', ordem: null, dimensao: '' };
   conferir('a aula 3 tem UM bloco de poiese', sete.length === 1, String(sete.length));
-  conferir('…com os dois aspectos que SÃO poiese', b.itens.length === 2, String(b.itens.length));
-  conferir('…e o primeiro é «a musicalidade»', b.itens[0] === 'a musicalidade', b.itens[0]);
+  /* A COLUNA É O EXERCÍCIO, E NÃO O ASPECTO DA ANAMNESE (03/12/2026) — a mesma correcção que o
+   * documento já tinha levado: «expressão e musicalidade são elementos que a gente vai ter atenção
+   * dentro do exercício». O aspecto da anamnese mede-se UMA vez, no passo 3/4, e não se remarca em
+   * cada aula; o que a aula pede é o nível do exercício que se deu. */
+  conferir('…com o exercício que a aula trabalha', b.itens.length === 1 && b.itens[0] === 'Plié', b.itens.join(' · '));
+  conferir('…e o aspecto da anamnese não volta a ser coluna',
+    b.itens.every((i) => !/a musicalidade|pulsação rítmica/i.test(i)), b.itens.join(' · '));
   /* O NEGATIVO, medido: os cinco aspectos que ela tirou da poiese não podem voltar a entrar. */
   conferir('…e os cinco que ela tirou da poiese não estão',
     b.itens.every((i) => !/mem[oó]ria e reten|coordena[cç][aã]o motora|discrimina[cç][aã]o de lateralidade|orienta[cç][aã]o espacial|espiral/i.test(i)),
@@ -102,10 +107,17 @@ console.log('B. As colunas: os sete aspectos que a anamnese mediu');
     eixos.eixoDoBloco(b.dimensao) === 'poiesis');
 
   /* A MESMA FONTE DO DOCUMENTO — e é isto que faz o «Resultado na Aula anterior» começar a
-   * preencher: o documento lista `linhasDaPoiese`, o formulário pede os mesmos sete. */
-  const doDocumento = ciclo.linhasDaPoiese(forma).map((l) => l[0]);
-  conferir('as colunas são exactamente as linhas que o documento imprime',
-    JSON.stringify(doDocumento) === JSON.stringify(b.itens), doDocumento.join(' · '));
+   * preencher. A tabela do bloco é a dos EXERCÍCIOS; os aspectos da anamnese vivem na sub-tabela
+   * «Linha de base», que é leitura e não marca (ver `provar-o-que-cada-bloco-observa`). */
+  const derivada = ciclo.derivarAula({ nn: '03', plano, po, contexto, linhaDeBase: forma,
+    calibracao: null, anamneses: {}, aulas: {}, calendario: null, lancamentos: null, professorNome: null });
+  const doBloco = ((derivada.split('### Poiesis')[1] || '').split('#### Linha de base')[0] || '');
+  const linhasDoBloco = (doBloco.match(/^\| Musicalidade \| (.+?) \|$/gm) || [])
+    .map((l) => l.replace(/^\| Musicalidade \| /, '').replace(/ \|$/, ''));
+  conferir('as colunas são exactamente as linhas da tabela do bloco',
+    JSON.stringify(linhasDoBloco) === JSON.stringify(b.itens), linhasDoBloco.join(' · '));
+  conferir('…e os aspectos da anamnese estão na sub-tabela da linha de base',
+    /^#### Linha de base$/m.test(derivada) && /^\| a musicalidade \|/m.test(derivada));
 
   /* SEM LINHA DE BASE NÃO SE INVENTA CRITÉRIO — a mesma cautela do resto do ficheiro. */
   conferir('sem linha de base, a aula 3 não ganha um bloco vazio',
@@ -119,7 +131,7 @@ console.log('C. A folha e a declaração do schema');
 {
   const md = ciclo.derivarCaptura({ nn: '03', po, plano, contexto, linhaDeBase: forma, anamneses: {} });
   conferir('a folha da aula 3 imprime «Bloco 4 — Musicalidade»', /^## Bloco 4 — Musicalidade$/m.test(md));
-  conferir('…com os dois critérios como linhas', (md.match(/^\| (?:a musicalidade|Musicalidade e pulsação)/gm) || []).length === 2);
+  conferir('…com o exercício como linha', (md.match(/^\| Plié \|/gm) || []).length === 1);
   const md2 = ciclo.derivarCaptura({ nn: '02', po, plano, contexto, linhaDeBase: forma, anamneses: {} });
   conferir('a folha da aula 2 NÃO imprime bloco de poiese', !/— Musicalidade$/m.test(md2));
 
@@ -127,14 +139,15 @@ console.log('C. A folha e a declaração do schema');
   const musical = decl.blocos['Bloco 4 — Musicalidade'] || { chave: null, colunas: {} };
   conferir('a declaração declara o bloco da Musicalidade', !!decl.blocos['Bloco 4 — Musicalidade']);
   conferir('…com a chave do espaço, e não uma chave nova', musical.chave === 'musicalidade', musical.chave);
-  conferir('…e com os dois aspectos declarados',
-    ['a musicalidade', 'Musicalidade e pulsação rítmica'].every((c) => !!musical.colunas[c]));
+  /* A CHAVE É O SLUG DO RÓTULO, e a do exercício é `plie` — a mesma que o formulário grava. */
+  conferir('…e com o exercício declarado, na chave que o formulário grava',
+    !!musical.colunas['Plié'] && musical.colunas['Plié'].chave === 'plie',
+    JSON.stringify(Object.keys(musical.colunas)));
   /* O CONTROLO: sem a linha de base a declaração fica sem estas colunas — e é por isso que a
    * folha e a declaração têm de receber a MESMA. */
   const semBase = ciclo.declaracaoDeCaptura({ po, plano, escola: 'Breu' });
   conferir('CONTROLO: sem a linha de base, a coluna não é declarada',
-    !(semBase.blocos['Bloco 4 — Musicalidade'] || { colunas: {} })
-      .colunas['Musicalidade e pulsação rítmica']);
+    !(semBase.blocos['Bloco 4 — Musicalidade'] || { colunas: {} }).colunas['Plié']);
 }
 
 console.log('D. O pacote publicado');
@@ -144,7 +157,12 @@ console.log('D. O pacote publicado');
   const dois = ler(rel + '02.json');
   const bloco = (c) => (c.blocos || []).find((b) => b.chave === 'musicalidade');
   conferir('o config da aula 3 traz o bloco da poiese', !!bloco(tres));
-  conferir('…com duas colunas', bloco(tres) && (bloco(tres).colunas || []).length === 2);
+  /* A COLUNA É O EXERCÍCIO DA AULA (03/12/2026) — «Plié» na aula 3, e não os dois aspectos da
+   * anamnese, que são leitura e não marca. */
+  conferir('…com o exercício da aula como coluna',
+    bloco(tres) && (bloco(tres).colunas || []).length === 1
+    && bloco(tres).colunas[0].rotulo === 'Plié' && bloco(tres).colunas[0].chave === 'plie',
+    bloco(tres) && bloco(tres).colunas);
   conferir('o config da aula 2 não o traz', !bloco(dois));
   /* O TIPO DAS COLUNAS: os aspectos medem-se pela RÉGUA DA TURMA, como todo o critério. */
   conferir('…e cada coluna é do tipo `rubrica` (a régua da turma)',
@@ -156,7 +174,7 @@ console.log('E. O documento: a poiese só na aula que a trabalha');
   const md = ciclo.derivarAula({ nn: '03', plano, po, contexto, linhaDeBase: forma,
     calibracao: null, anamneses: {}, aulas: {}, calendario: null, lancamentos: null, professorNome: null });
   conferir('a aula 3 imprime o eixo Poiesis', /^### Poiesis$/m.test(md));
-  conferir('…com as duas linhas', (md.match(/^\| (?:a musicalidade|Musicalidade e pulsação)/gm) || []).length === 2);
+  conferir('…com a linha do exercício', (md.match(/^\| Musicalidade \| Plié \|/gm) || []).length === 1);
   const md2 = ciclo.derivarAula({ nn: '02', plano, po, contexto, linhaDeBase: forma,
     calibracao: null, anamneses: {}, aulas: {}, calendario: null, lancamentos: null, professorNome: null });
   conferir('a aula 2 NÃO imprime o eixo Poiesis (não há formulário que o preencha)',
@@ -183,16 +201,16 @@ console.log('E. O documento: a poiese só na aula que a trabalha');
     },
   });
   const md3 = ciclo.derivarAula({ nn: '03', plano, po,
-    contexto: comMarca({ musicalidade_e_pulsacao_ritmica: 'Bom' }), linhaDeBase: forma,
+    contexto: comMarca({ plie: 'Bom' }), linhaDeBase: forma,
     calibracao: null, anamneses: {}, aulas: {}, calendario: null, professorNome: null });
   conferir('a marca do bloco `musicalidade` preenche o «Resultado na Aula 02»',
-    /^\| Musicalidade e pulsação rítmica \|.*\| 1 de 1 em «Bom» \|$/m.test(md3),
-    (md3.match(/^\| Musicalidade e pulsação.*$/m) || [''])[0]);
+    /^\| Musicalidade \| Plié \| 1 de 1 em «Bom» \|$/m.test(md3),
+    (md3.match(/^\| Musicalidade \| Plié.*$/m) || [''])[0]);
   const semMarca = ciclo.derivarAula({ nn: '03', plano, po,
     contexto: comMarca({}), linhaDeBase: forma,
     calibracao: null, anamneses: {}, aulas: {}, calendario: null, professorNome: null });
-  conferir('CONTROLO: sem a marca, a mesma coluna diz «não marcado na Aula 02»',
-    /^\| Musicalidade e pulsação rítmica \|.*\| não marcado na Aula 02 \|$/m.test(semMarca),
+  conferir('CONTROLO: sem a marca, a mesma linha diz «não marcado na Aula 02»',
+    /^\| Musicalidade \| Plié \| não marcado na Aula 02 \|$/m.test(semMarca),
     (semMarca.match(/^\| Musicalidade e pulsação.*$/m) || [''])[0]);
 }
 
@@ -230,13 +248,21 @@ console.log('G. Duas perguntas sobre o mesmo espaço, duas tabelas');
   conferir('…a do bloco lista os exercícios', /Battement jeté/.test(doBloco) && !/a musicalidade/.test(doBloco));
   conferir('…e a da linha de base lista os aspectos da anamnese',
     /^\| a musicalidade \|/m.test(daBase) && !/Battement jeté/.test(daBase));
-  /* CONTROLO: a aula 03 não tem exercícios de musicalidade na sequência, e continua com UMA tabela
-   * — a separação não inventa uma segunda onde não há o que dizer. */
+  /* CONTROLO: a aula 03 trabalha o Plié na musicalidade, e por isso tem as duas tabelas — o
+   * exercício numa, os aspectos da anamnese na outra. O controlo mudou de aula a 03/12/2026: antes
+   * a 03 só tinha os aspectos, e agora tem o exercício, que é o que a aula mede. O que continua a
+   * não se inventar é a sub-tabela onde não há o que dizer — e é a aula 02 que o mede, porque não
+   * tem bloco de poiese nenhum. */
   const tres = ciclo.derivarAula({ nn: '03', plano, po, contexto, linhaDeBase: forma,
     calibracao: null, anamneses: {}, aulas: {}, calendario: null, lancamentos: null, professorNome: null });
   const secaoTres = (tres.split('### Poiesis')[1] || '').split(/\n## /)[0];
-  conferir('CONTROLO: a aula 03 continua com uma tabela só',
-    (secaoTres.match(/^#### /gm) || []).length === 0 && /^\| a musicalidade \|/m.test(secaoTres));
+  conferir('a aula 03 tem as duas: o exercício e os aspectos da anamnese',
+    (secaoTres.match(/^#### /gm) || []).length === 2
+    && /^\| Musicalidade \| Plié \|/m.test(secaoTres) && /^\| a musicalidade \|/m.test(secaoTres));
+  const dois = ciclo.derivarAula({ nn: '02', plano, po, contexto, linhaDeBase: forma,
+    calibracao: null, anamneses: {}, aulas: {}, calendario: null, lancamentos: null, professorNome: null });
+  conferir('CONTROLO: a aula 02 não tem poiese nenhuma — a separação não inventa tabela',
+    !/### Poiesis/.test(dois));
 }
 
 console.log('');

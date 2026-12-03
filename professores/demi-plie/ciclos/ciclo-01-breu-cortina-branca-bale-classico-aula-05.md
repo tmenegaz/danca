@@ -104,10 +104,13 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 
 | Bloco | O que se observa | Resultado na Aula 04 |
 |:--|:--|:--|
-| Centro | Battement jeté | 1 de 1 em «Recomeçar» |
-| Centro | Battement tendu | 1 de 1 em «Recomeçar» |
-| Centro | Plié | 1 de 1 em «Recomeçar» |
-| Centro | Relevé | 1 de 1 em «Recomeçar» |
+| Centro | Battement jeté · [Peso: 5ª → - ● × 5ª]: Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. | não marcado na Aula 04 |
+| Centro | Battement jeté · [Peso: 5ª → - ● + 5ª]: Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. | não marcado na Aula 04 |
+| Centro | Battement tendu · [Perna: ED 1ª ○ - ●]: Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. | não marcado na Aula 04 |
+| Centro | Battement tendu · [Perna: ED 1ª ○ - ● 1ª]: Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. | não marcado na Aula 04 |
+| Centro | Plié · [Perna: ED 1ª ↓ ↑ ED]: Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. | não marcado na Aula 04 |
+| Centro | Relevé · [Perna: 5ª ↑ → + ED]: Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. | não marcado na Aula 04 |
+| Centro | Relevé · [Perna: ED → ↓ 5ª]: Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. | não marcado na Aula 04 |
 
 ### Poiesis
 
@@ -119,7 +122,8 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 | Musicalidade | Battement tendu | não marcado na Aula 04 |
 | Musicalidade | Plié | 1 de 1 em «Bom» |
 | Musicalidade | Relevé | não marcado na Aula 04 |
-| Expressão | Battement jeté | não marcado na Aula 04 |
+| Expressão | Battement jeté · [Braço: prep → 1ª → 2ª]: Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. | não marcado na Aula 04 |
+| Expressão | Battement jeté · [Braço: → 1ª → 2ª]: Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição. | não marcado na Aula 04 |
 
 #### Linha de base
 

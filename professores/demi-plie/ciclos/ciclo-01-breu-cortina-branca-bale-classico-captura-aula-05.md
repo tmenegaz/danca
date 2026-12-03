@@ -29,10 +29,15 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 | Critério | Vavá |
 |:--|:--:|
-| Battement jeté |   |
-| Battement tendu |   |
-| Plié |   |
-| Relevé |   |
+| Battement jeté · [Peso: 5ª → - ● × 5ª] |   |
+| Battement jeté · [Peso: 5ª → - ● + 5ª] |   |
+| Battement tendu · [Perna: ED 1ª ○ - ●] |   |
+| Battement tendu · [Perna: ED 1ª ○ - ● 1ª] |   |
+| Plié · [Perna: ED 1ª ↓ ↑ ED] |   |
+| Relevé · [Perna: 5ª ↑ → + ED] |   |
+| Relevé · [Perna: ED → ↓ 5ª] |   |
+
+*O que cada critério pede:* **Battement jeté · [Peso: 5ª → - ● × 5ª]** — Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. · **Battement jeté · [Peso: 5ª → - ● + 5ª]** — Lê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. · **Battement tendu · [Perna: ED 1ª ○ - ●]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. · **Battement tendu · [Perna: ED 1ª ○ - ● 1ª]** — Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. · **Plié · [Perna: ED 1ª ↓ ↑ ED]** — Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. · **Relevé · [Perna: 5ª ↑ → + ED]** — Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. · **Relevé · [Perna: ED → ↓ 5ª]** — Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição.
 
 ## Bloco 4 — Musicalidade
 
@@ -51,7 +56,10 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 | Critério | Vavá |
 |:--|:--:|
-| Battement jeté |   |
+| Battement jeté · [Braço: prep → 1ª → 2ª] |   |
+| Battement jeté · [Braço: → 1ª → 2ª] |   |
+
+*O que cada critério pede:* **Battement jeté · [Braço: prep → 1ª → 2ª]** — Lê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição. · **Battement jeté · [Braço: → 1ª → 2ª]** — Lê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.
 
 ## Linha de base revisitada
 

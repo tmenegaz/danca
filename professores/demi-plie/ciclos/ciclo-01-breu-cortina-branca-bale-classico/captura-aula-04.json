@@ -36,8 +36,8 @@
       "grao": "aluna",
       "colunas": [
         {
-          "rotulo": "Plié",
-          "chave": "plie",
+          "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
+          "chave": "plie_perna_ed_1_ed",
           "tipo": "rubrica"
         }
       ],

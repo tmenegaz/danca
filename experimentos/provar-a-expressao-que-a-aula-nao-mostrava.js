@@ -150,9 +150,13 @@ async function principal() {
   console.log('C. A Aula 05 mostra a expressão pelo exercício, e a linha de base no lugar dela');
   const aula = derivarAula({ nn: '05', plano: PLANO, po: PO, contexto: CTX,
     linhaDeBase: BASE, anamneses: { 'Vavá': { carimbo: 'anamnese-20261202-0822' } } });
-  provar('a aula tem a linha do exercício: «Expressão | Battement jeté»',
-    /^\| Expressão \| Battement jeté \|/m.test(aula),
-    (aula.split('\n').filter((l) => /^\| Expressão/.test(l))));
+  /* AS DUAS PARTES DE BRAÇO, E NÃO O EXERCÍCIO INTEIRO (03/12/2026) — cada eixo mede a sua parte:
+   * «no aspecto [poiese], que é da expressão, a gente vai medir os dois braços». Ver
+   * `provar-a-parte-do-exercicio-que-se-mede`. */
+  provar('a aula tem as duas linhas da expressão: os braços do Battement jeté',
+    /^\| Expressão \| Battement jeté · \[Braço: prep/m.test(aula)
+    && /^\| Expressão \| Battement jeté · \[Braço: →/m.test(aula),
+    (aula.split('\n').filter((l) => /^\| Expressão/.test(l)).map((l) => l.slice(0, 50))));
   provar('…e NÃO imprime o aspecto da anamnese como se fosse o que a expressão observa',
     !/^\| Expressão \| a musicalidade/m.test(aula),
     aula.split('\n').filter((l) => /^\| Expressão/.test(l)));

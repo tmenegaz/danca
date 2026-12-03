@@ -29,7 +29,9 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 | Critério | Vavá |
 |:--|:--:|
-| Plié |   |
+| Plié · [Perna: ED 1ª ↓ ↑ ED] |   |
+
+*O que cada critério pede:* **Plié · [Perna: ED 1ª ↓ ↑ ED]** — Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.
 
 ## Bloco 4 — Musicalidade
 
@@ -37,8 +39,7 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 | Critério | Vavá |
 |:--|:--:|
-| a musicalidade |   |
-| Musicalidade e pulsação rítmica |   |
+| Plié |   |
 
 ## Linha de base revisitada
 

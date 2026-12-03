@@ -62,10 +62,61 @@ function slugDe(texto) {
  * captura usa como cabeçalho de coluna — a DESCRIÇÃO não é título de coluna (ela já vive no PO
  * e na guia de observação). Um item sem `:` é o rótulo inteiro.
  */
+/** O item partido onde os dois pontos SEPARAM — os de fora dos colchetes (ver `rotuloDoItem`). */
+function partirItem(item) {
+  const s = String(item || '').trim();
+  let fundura = 0;
+  for (let i = 0; i < s.length; i += 1) {
+    if (s[i] === '[') fundura += 1;
+    else if (s[i] === ']') fundura = Math.max(0, fundura - 1);
+    else if (s[i] === ':' && fundura === 0) {
+      return { rotulo: s.slice(0, i).trim(), descricao: s.slice(i + 1).trim() };
+    }
+  }
+  return { rotulo: s, descricao: '' };
+}
+
 function rotuloDoItem(item) {
   const s = String(item || '').trim();
-  const i = s.indexOf(':');
-  return (i === -1 ? s : s.slice(0, i)).trim();
+  /* OS DOIS PONTOS QUE SEPARAM SÃO OS DE FORA DOS COLCHETES (03/12/2026). Desde que o critério de
+   * uma parte é a NOTAÇÃO dela (`[Peso: 5ª → - ● × 5ª]`), o primeiro `:` do item é o de dentro da
+   * notação — e cortar por ele devolvia «Battement jeté · [Peso», que não é rótulo de nada. A
+   * contagem de colchetes é o que distingue o `:` da categoria do `:` que separa rótulo e
+   * descrição; um item sem colchetes comporta-se como sempre. */
+  let fundura = 0;
+  for (let i = 0; i < s.length; i += 1) {
+    if (s[i] === '[') fundura += 1;
+    else if (s[i] === ']') fundura = Math.max(0, fundura - 1);
+    else if (s[i] === ':' && fundura === 0) return s.slice(0, i).trim();
+  }
+  return s;
+}
+
+/**
+ * A CHAVE DE CADA COLUNA DE UM BLOCO (03/12/2026) — e ela é única.
+ *
+ * A chave nasce do rótulo (`slugDe(rotuloDoItem(item))`), e desde que o rótulo de uma parte é a
+ * notação dela as DUAS partes de peso de um mesmo exercício passam pelo mesmo slug: `[Peso: 5ª →
+ * - ● × 5ª]` e `[Peso: 5ª → - ● + 5ª]` dão as duas `battement_jete_peso_5_5`, porque o slug só
+ * guarda letras e dígitos. Duas colunas com a mesma chave gravam a mesma marca, e o professor
+ * perderia uma delas sem ver nada falhar.
+ *
+ * O DESEMPATE É POSICIONAL E DETERMINÍSTICO (`_2`, `_3`…), na ordem em que as colunas aparecem —
+ * a mesma ordem com que a folha as imprime. Quem lê a chave de volta (`resultadoDaAulaAnterior`)
+ * usa esta função, e não o slug solto: uma segunda cópia da regra divergiria à primeira colisão.
+ */
+function chavesDoBloco(itens) {
+  const mapa = new Map();
+  const usadas = new Set();
+  for (const item of (Array.isArray(itens) ? itens : [])) {
+    const base = slugDe(rotuloDoItem(item)) || 'criterio';
+    let chave = base;
+    let n = 2;
+    while (usadas.has(chave)) { chave = base + '_' + n; n += 1; }
+    usadas.add(chave);
+    mapa.set(item, chave);
+  }
+  return mapa;
 }
 
 /**
@@ -1741,8 +1792,11 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
            * nome da dimensão do PO coincidem hoje mas não são a mesma coisa — e é barato tentar os
            * dois em vez de apostar num. */
           const candidatos = [];
+          /* A CHAVE E O RÓTULO, e a chave é a do bloco inteiro (03/12/2026): uma parte de peso e a
+           * outra dão o mesmo slug, e só a posição as distingue — ver `chavesDoBloco`. */
+          const chaves = chavesDoBloco(d.itens);
           for (const b of [d.dimensao, d.bloco]) {
-            for (const chave of [rotuloDoItem(item), item]) {
+            for (const chave of [chaves.get(item), rotuloDoItem(item), item]) {
               candidatos.push({ bloco: slugDe(b), chave });
             }
           }
@@ -3075,23 +3129,110 @@ function sequenciaDaAula(plano, nn) {
  * dizer UMA vez, acima da tabela — a lente desta aula naquele bloco.
  */
 function comPoieseDaAula(saida, plano, nn, linhaDeBase, espacoDe, ordem) {
+  /* A REDE DE SEGURANÇA DO BLOCO DE POIESE — e o que ela NÃO faz (03/12/2026).
+   *
+   * `sequenciaEfetiva` já acrescenta ao plano da aula os blocos de poiese que o objetivo declara, e
+   * é por lá que a Expressão entra na Aula 05. Esta função cobre o resto: um bloco de poiese
+   * declarado que a sequência não tem — e cujos exercícios, por isso, não têm onde ser lidos.
+   *
+   * O QUE ELA FAZIA, E ESTAVA ERRADO: enchia o bloco com os **aspectos da anamnese** da turma
+   * (`linhasDaPoiese`). Era a mesma mentira que ela apanhou no documento — «o que se observa na
+   * expressão é a musicalidade / musicalidade e pulsação rítmica» —, e a rede de segurança é o
+   * pior sítio para a guardar: ninguém a vê até ela disparar. Agora o bloco recebe os EXERCÍCIOS
+   * da aula (a musicalidade é do exercício, e mede-se nele) e, na Expressão, as partes de braço
+   * que o dicionário declara — as mesmas que a tabela do exercício mostra. Sem exercício nenhum
+   * não há bloco: não se inventa critério. */
   const blocos = linhaDeBase ? blocosDePoieseDaAula(plano, nn) : [];
   if (!blocos.length) return saida;
-  const itens = linhasDaPoiese(linhaDeBase).map((l) => l[0]).filter(Boolean);
-  /* SEM ASPECTOS MEDIDOS NÃO HÁ O QUE MARCAR: a lacuna diz-se no documento, e o formulário não
-   * abre uma tabela vazia. É a mesma regra de `eixosDaObservacao` — não se inventa critério. */
-  if (!itens.length) return saida;
+  const faltando = blocos.filter((b) => !saida.some((d) => espacoDe(d.dimensao) === espacoDe(b)));
+  if (!faltando.length) return saida;
+  const daAula = sequenciaDaAula(plano, nn) || [];
+  const exercicios = [];
+  for (const b of daAula) {
+    if (eixoDoBloco(b.dimensao) !== 'tecnica') continue;
+    for (const nome of (b.itens || [])) {
+      if (exercicios.indexOf(nome) === -1) exercicios.push(nome);
+    }
+  }
+  if (!exercicios.length) return saida;
+  const partes = partesPorExercicioEEixo(plano, nn);
   const objetivo = objetivoDaAula(plano, nn) || '';
-  const achado = blocos.find((b) => !saida.some((d) => espacoDe(d.dimensao) === espacoDe(b)));
-  if (!achado) return saida;
-  const chave = espacoDe(achado);
-  if (!ordem.has(chave)) ordem.set(chave, ordem.size + 1);
-  return saida.concat([{
-    dimensao: achado,
-    itens: itens.slice(),
-    objetivo: objetivo,
-    ordem: ordem.get(chave),
-  }]);
+  let dito = saida;
+  for (const achado of faltando) {
+    const itens = itensDoEixo(achado, exercicios, partes);
+    if (!itens.length) continue;
+    const chave = espacoDe(achado);
+    if (!ordem.has(chave)) ordem.set(chave, ordem.size + 1);
+    dito = dito.concat([{ dimensao: achado, itens: itens.slice(), objetivo, ordem: ordem.get(chave) }]);
+  }
+  return dito;
+}
+
+/**
+ * AS PARTES DE CADA EXERCÍCIO, POR EIXO (03/12/2026) — o que cada eixo mede DENTRO do exercício.
+ *
+ * PALAVRAS DELA. «No aspecto técnica a gente mede o exercício inteiro, o batuma GT. Mas o batuma GT
+ * ele tem quatro dimensões definidas dentro dele […] duas partes que são pra peso […] e duas partes
+ * que são pra braço. […] Então a gente vai medir do aspecto técnico os dois pesos. E no aspecto
+ * [poiese], que é da expressão, a gente vai medir os dois braços.» E a razão de ser: «tudo é batuma
+ * GT, entendeu? Então tem que ficar claro isso, o que a gente mede do batuma GT.»
+ *
+ * DE ONDE VÊM AS PARTES: do alfabeto do ciclo, que é o dicionário na vista desta escola
+ * (`comporTodas` — a mesma composição que a notação imprime). Cada segmento traz a categoria do
+ * sinal (`[Peso: …]`, `[Braço: …]`), e é a categoria que diz o eixo (`eixoDaCategoria`): uma
+ * categoria nova no dicionário entra sozinha no eixo certo, sem lista escrita aqui.
+ *
+ * O NOME DE CADA PARTE É A NOTAÇÃO DELA MAIS A LEITURA — «é o único nome que distingue as
+ * quatro», palavras dela. O exercício vem à frente porque as partes de quatro exercícios diferentes
+ * vivem na mesma tabela, e sem ele o professor não sabe a que exercício está a dar o nível.
+ *
+ * O QUE NÃO SE INVENTA: exercício que o dicionário não decompõe (`estado: 'lacuna'`, ou escola sem
+ * alfabeto) não ganha parte nenhuma. Quem o marca fica com a linha do exercício inteiro, como
+ * sempre foi — a composição do verbete é o caminho para o dicionário o saber decompor, e não uma
+ * parte imaginada aqui.
+ */
+function partesPorExercicioEEixo(plano, nn) {
+  const saida = new Map();
+  if (!nn) return saida;
+  const alfabeto = moduloNotacao.paraNotacao(notacaoEscolhida(plano));
+  const linhas = sequenciaComoObjetos(plano, nn);
+  if (!alfabeto || !linhas) return saida;
+  const composicoes = moduloNotacao.comporTodas(linhas, alfabeto,
+    dataDoEnvelope(plano), escolaDoEnvelope(plano));
+  for (const c of (Array.isArray(composicoes) ? composicoes : [])) {
+    if (!c || c.estado === 'lacuna' || !c.exercicio) continue;
+    for (const sg of (c.segmentos || [])) {
+      const eixo = eixosDaDanca.eixoDaCategoria(moduloNotacao.lerBloco(sg.bloco).categoria);
+      if (!eixo) continue;
+      const { fixa, lida } = partirDescricao(sg.descricao);
+      const rotulo = String(c.exercicio).trim() + ' · ' + String(sg.bloco).trim();
+      const item = rotulo + ': ' + (lida ? 'Lê-se: ' + lida : fixa) || rotulo;
+      const chave = semAcentoDeItem(c.exercicio) + '|' + eixo;
+      const lista = saida.get(chave) || [];
+      if (!lista.some((x) => semAcentoDeItem(rotuloDoItem(x)) === semAcentoDeItem(rotulo))) lista.push(item);
+      saida.set(chave, lista);
+    }
+  }
+  return saida;
+}
+
+/** Os itens de UM bloco, com as partes do eixo no lugar do exercício inteiro. */
+function itensDoEixo(bloco, itens, partes) {
+  const eixo = eixoDoBloco(bloco);
+  const nome = eixosDaDanca.semAcento(bloco);
+  if (!partes || (eixo !== 'tecnica' && nome !== 'expressao')) return itens;
+  const de = eixo === 'tecnica' ? 'tecnica' : 'expressao';
+  const saida = [];
+  for (const exercicio of itens) {
+    const achadas = partes.get(semAcentoDeItem(exercicio) + '|' + de) || [];
+    /* SEM PARTES DECLARADAS: a linha do exercício inteiro. Não é o formato antigo a sobreviver —
+     * é o que ainda se pode marcar quando o dicionário não decompõe o exercício. A lista de
+     * exercícios de um bloco não pode encolher em silêncio: quem não tem parte continua a ter
+     * linha. Na Expressão é o contrário: um exercício sem braço NÃO pertence ali, e sai. */
+    if (achadas.length) { for (const i of achadas) if (saida.indexOf(i) === -1) saida.push(i); }
+    else if (de === 'tecnica') saida.push(exercicio);
+  }
+  return saida;
 }
 
 function dimensoesEItens(po, plano, nn, linhaDeBase) {
@@ -3175,6 +3316,7 @@ function dimensoesEItens(po, plano, nn, linhaDeBase) {
       if (!ordem.has(chave)) ordem.set(chave, ordem.size + 1);
     }
     const proprios = dimensoesEItens(po, null);
+    const partes = partesPorExercicioEEixo(plano, nn);
     const saida = daSequencia.map((b) => {
       const chave = espacoDe(b.dimensao);
       if (!ordem.has(chave)) ordem.set(chave, ordem.size + 1);
@@ -3183,7 +3325,16 @@ function dimensoesEItens(po, plano, nn, linhaDeBase) {
       for (const item of ((meus && meus.itens) || [])) {
         if (!itens.some((x) => semAcentoDeItem(x) === semAcentoDeItem(item))) itens.push(item);
       }
-      return { dimensao: b.dimensao, itens, objetivo: b.objetivo, ordem: ordem.get(chave) };
+      /* OS CRITÉRIOS DO EIXO, E NÃO O EXERCÍCIO INTEIRO (03/12/2026) — ver `partesPorExercicioEEixo`.
+       * Aplicado depois da união: um critério que o professor escreveu no PO não é um exercício, e
+       * não tem partes. */
+      const doExercicio = new Set(b.itens.map(semAcentoDeItem));
+      const comPartes = itensDoEixo(b.dimensao, itens.filter((x) => doExercicio.has(semAcentoDeItem(x))
+        || x === b.dimensao), partes);
+      const restantes = itens.filter((x) => comPartes.indexOf(x) === -1
+        && !doExercicio.has(semAcentoDeItem(x)));
+      return { dimensao: b.dimensao, itens: comPartes.concat(restantes), objetivo: b.objetivo,
+        ordem: ordem.get(chave) };
     });
     return comPoieseDaAula(saida, plano, nn, linhaDeBase, espacoDe, ordem);
   }
@@ -3305,9 +3456,13 @@ function declaracaoDeCaptura({ po, plano, escola, linhaDeBase }) {
       const titulo = 'Bloco ' + (d.ordem || (i + 1)) + ' — ' + d.dimensao;
       const anterior = blocos[titulo];
       const colunas = (anterior && anterior.colunas) || {};
+      /* A CHAVE VEM DO MESMO SÍTIO QUE A LÊ (03/12/2026) — ver `chavesDoBloco`. Aqui era
+       * `slugDe(rotulo)` solto, e as duas partes de peso de um exercício davam a mesma chave. */
+      const chaves = chavesDoBloco(d.itens);
       for (const item of d.itens) {
         const rotulo = rotuloDoItem(item);
-        colunas[rotulo] = { chave: slugDe(rotulo), tipo: TIPO_DO_CRITERIO };
+        colunas[rotulo] = { chave: (anterior && anterior.colunas && anterior.colunas[rotulo]
+          && anterior.colunas[rotulo].chave) || chaves.get(item), tipo: TIPO_DO_CRITERIO };
       }
       blocos[titulo] = { chave: slugDe(d.dimensao), rotulo: d.dimensao, grao: 'aluna', colunas };
     });
@@ -3548,13 +3703,10 @@ function derivarCaptura({ nn = '01', po, plano, contexto, linhaDeBase, anamneses
      *
      * Ela é PROSA, não tabela — o `validar-captura-ciclo.js` lê as linhas `|` e os `###`, e uma
      * frase entre eles não entra em nenhum dos dois. */
-    const comDescricao = (d.itens || []).filter((item) => String(item).indexOf(':') !== -1);
+    const comDescricao = (d.itens || []).map(partirItem).filter((p) => p.descricao);
     if (comDescricao.length) {
-      saida.push('*O que cada critério pede:* ' + comDescricao.map((item) => {
-        const texto = String(item);
-        const i2 = texto.indexOf(':');
-        return '**' + rotuloDoItem(texto) + '** — ' + texto.slice(i2 + 1).trim();
-      }).join(' · '));
+      saida.push('*O que cada critério pede:* ' + comDescricao
+        .map((p) => '**' + p.rotulo + '** — ' + p.descricao).join(' · '));
       saida.push('');
     }
   });
@@ -3724,6 +3876,13 @@ function derivarHarmonizacao({ plano, po, contexto }) {
 
 module.exports = {
   slugDe,
+  /* As peças da PARTE do exercício (03/12/2026): quem lê a folha e o formulário precisa de as
+   * poder medir sem reconstruir a regra — a prova da parte, e o `tabela-objetivos` que lê a prosa. */
+  partirItem,
+  rotuloDoItem,
+  chavesDoBloco,
+  partesPorExercicioEEixo,
+  itensDoEixo,
   nomeDaEscola,
   derivarAula,
   derivarAula01,
