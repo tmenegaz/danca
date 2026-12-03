@@ -66484,9 +66484,10 @@ A correcção é `caixaDeLeitura(kv)` em `bastidores.js` — aceita as duas form
 os vizinhos (`lerCuradorias`, `lerAlunas`, `lerTurmas`). `provar-a-senha-do-professor-no-lancamento`
 ganhou o bloco **A2** (**31/31**) e o controlo negativo foi corrido: retirada a tolerância, o bloco
 **falha** em 2 asserções. `provar-senha-do-lancamento` **19/19** ·
-`correr-provas.js --mudou HEAD`: 59 provas, **0 regressões**, 19 já conhecidas. **PENDENTE:** a conferência
-ao vivo depois do segundo deploy — `123` deve continuar a ser recusada e `2805` deve abrir; é o
-gesto dela que fecha isto.
+`correr-provas.js --mudou HEAD`: 59 provas, **0 regressões**, 19 já conhecidas. **CONFIRMADO ao vivo**
+depois do segundo deploy, a 03/12/2026: `POST /api/dados` com `123` responde `senha não
+reconhecida`; com `2805` responde `ok: true` e o texto do ciclo. O campo da página lê «Senha do
+professor».
 
 A lição, e é a mesma de sempre: **um `if` que testa a forma do objecto não é uma conferência de
 acesso** — e a prova media a função, não a ponte que a alimentava.
