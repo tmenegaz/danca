@@ -2358,20 +2358,22 @@ projeto, embutido. Nada aqui muda o que está publicado na escola; a escolha é 
   </a>
 
   <a class="cartao" href="proposta-lancamento.html">
-    <p class="sobre">Proposta · a Área do Professor</p>
+    <p class="sobre">Proposta · a Área do Professor · <strong>escolhida</strong></p>
     <h2>O lançamento da aula, em blocos</h2>
     <p>O formulário onde a aula dada se lança. Hoje é uma matriz de aluna × coluna — onze colunas
-    que se leem como uma planilha. Passa a ser uma lista de blocos que abrem e fecham, como as
-    listagens da casa. <strong>Três opções</strong>, e o que muda entre elas é a unidade de
-    navegação.</p>
+    que se leem como uma planilha. Passa a ser uma <strong>ficha por aluna</strong>, com blocos que
+    abrem e fecham, como as listagens da casa.</p>
     <table>
-      <tr><th>Opção</th><th>O que manda</th><th>Blocos</th></tr>
-      <tr><td>A</td><td>o eixo — Corpo, Técnica, Poiesis</td><td>três, com o exercício dentro</td></tr>
-      <tr><td>B</td><td>o exercício</td><td>sete, todos irmãos</td></tr>
-      <tr><td>C</td><td>a aluna</td><td>uma ficha por aluna</td></tr>
+      <tr><th>Bloco</th><th>Como se organiza</th></tr>
+      <tr><td>Corpo</td><td>vem <strong>medido da anamnese</strong></td></tr>
+      <tr><td>Centro</td><td>por <strong>categoria</strong> — Pé · Peso · Perna — e um exercício por linha</td></tr>
+      <tr><td>Musicalidade</td><td>por <strong>tempo</strong> — 8 tempos, 4 tempos</td></tr>
+      <tr><td>Expressão</td><td>por <strong>braço</strong> e cabeça</td></tr>
+      <tr><td>Depois da aula</td><td>da <strong>aula</strong>; o ânimo, o interesse e a harmonia são da aluna</td></tr>
     </table>
-    <p class="fina">Os campos são os da aula 05 do ciclo da Breu — sete partes de técnica, quatro
-    de musicalidade, duas de expressão e duas do corpo —, com a régua da turma e os ids de hoje.</p>
+    <p class="fina">A notação deixou de aparecer como código: cada parte escreve-se
+    <strong>como se lê</strong> — «quinta posição, conduz a, ao lado, fecha, atrás». Os campos são os
+    da aula 05 do ciclo da Breu, com a régua da turma e os ids de hoje.</p>
     <span class="abrir">Abrir a proposta →</span>
   </a>
 
@@ -4474,6 +4476,60 @@ function proporPainelDoEstudio() {
 
 const CICLO_DO_LANCAMENTO = 'professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico';
 
+/* A LEITURA DA NOTAÇÃO — a proposta passa a escrever o exercício como se lê (03/12/2026).
+ *
+ * «Ao invés de você colocar a descrição em forma de código, né, da notação, você vai colocar ela da
+ *  maneira como ela é lida, como se lê. Vai ficar bem mais claro para os professores fazerem isso.»
+ *
+ * O QUE ELA É, E ONDE ESTAVA. O código `[Peso: 5ª → - ● × 5ª]` é a CHAVE da coluna; a leitura
+ * («Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.») já existia — é o
+ * `Lê-se:` escrito na descrição da célula do verbete, e é o que a folha impressa imprime ao lado de
+ * cada critério desde sempre. O que faltava era o formulário usá-la.
+ *
+ * A CONSTRUÇÃO É DERIVADA: o código diz a categoria e os sinais, o verbete diz como se lê. Nenhuma
+ * frase é escrita à mão aqui, e um exercício novo no dicionário entra sozinho. As 9 colunas da aula
+ * 05 resolvem todas (medido: 9 de 9).
+ */
+const LEITURAS_DA_NOTACAO = (() => {
+  const alfabeto = JSON.parse(fs.readFileSync(path.join(
+    RAIZ, 'biblioteca', 'modalidades', 'bale-classico', 'notacao.json'), 'utf8'));
+  const porExercicio = new Map();
+  const porCategoria = new Map();
+  for (const [nome, variantes] of Object.entries(alfabeto.verbetes || {})) {
+    if (nome === '_comentario' || !variantes || typeof variantes !== 'object') continue;
+    for (const chave of Object.keys(variantes)) {
+      if (!/\d\|/.test(chave)) continue;                 // só as variantes (música|compasso[@escola])
+      const registo = variantes[chave] || {};
+      for (const direcao of Object.keys(registo.celulas || {})) {
+        for (const celula of registo.celulas[direcao] || []) {
+          const lido = /(?:^|\n)\s*Lê-se:\s*([\s\S]*)$/.exec(String(celula.descricao || ''));
+          if (!lido) continue;
+          const texto = lido[1].replace(/\s*\n\s*/g, ' ').trim();
+          const chaveCelula = String(celula.categoria) + '|' + (celula.sinais || []).join(' ');
+          if (!porCategoria.has(chaveCelula)) porCategoria.set(chaveCelula, texto);
+          const chaveDoExercicio = nome + '|' + chaveCelula;
+          if (!porExercicio.has(chaveDoExercicio)) porExercicio.set(chaveDoExercicio, texto);
+        }
+      }
+    }
+  }
+  return { porExercicio, porCategoria };
+})();
+
+/** O código da coluna → `{categoria, leitura}`. Sem código, ou sem verbete, devolve o vazio. */
+function decifrarNotacao(rotulo, exercicio) {
+  const m = /\[([^\]:]+):\s*([^\]]+)\]/.exec(String(rotulo || ''));
+  if (!m) return { categoria: '', leitura: '' };
+  const categoria = m[1].trim();
+  const sinais = m[2].trim();
+  const chave = categoria + '|' + sinais;
+  return {
+    categoria,
+    leitura: LEITURAS_DA_NOTACAO.porExercicio.get(exercicio + '|' + chave)
+      || LEITURAS_DA_NOTACAO.porCategoria.get(chave) || '',
+  };
+}
+
 const DADOS_DO_LANCAMENTO = (() => {
   const ler = (rel) => JSON.parse(fs.readFileSync(path.join(RAIZ, rel), 'utf8'));
   const captura = ler(CICLO_DO_LANCAMENTO + '/captura-aula-05.json');
@@ -4498,6 +4554,44 @@ const DADOS_DO_LANCAMENTO = (() => {
     return achada ? { tempos: String(achada.Tempos || ''), compasso: String(achada.Compasso || '') } : null;
   };
 
+  /* O CORPO JÁ VEM MEDIDO — da linha de base, que é a leitura da anamnese (03/12/2026).
+   *
+   * «o aspecto do corpo eu já medi na anamnese. Então já vem o que eu selecionar medido. Já vai
+   *  estar preenchido com os valores.»
+   *
+   * A FONTE É A LINHA DE BASE DA ESCOLA (`escola/<escola>/linhas-de-base/`), e não uma cópia: ela
+   * declara os `campos` (o id e o nome de cada um) e, na `leitura`, o `nivelUnico` que a anamnese
+   * mediu. O nome do campo é o que casa com o item do PO — é o nome que os dois já partilham.
+   *
+   * O NÍVEL DA ANAMNESE NÃO É O DA RÉGUA DESTA TURMA — «razoável» e «Baixa («dura»)» contra «Bom ·
+   * Precisa melhorar · Recomeçar». Não se inventa a correspondência: o valor entra como está, e o
+   * campo da régua já sabe mostrar um nível que ela não declara (é o `.nivel-fora`, que existe desde
+   * 14/10/2026). Um valor traduzido à força seria informação inventada, e a evidência é o produto.
+   */
+  const linhaDeBase = (() => {
+    const pasta = path.join(RAIZ, 'escola', 'breu', 'linhas-de-base');
+    let arquivos = [];
+    try { arquivos = fs.readdirSync(pasta).filter((n) => n.endsWith('.json') && n[0] !== '.'); } catch (e) { return null; }
+    if (!arquivos.length) return null;
+    arquivos.sort();
+    const lida = ler(path.relative(RAIZ, path.join(pasta, arquivos[arquivos.length - 1])));
+    const niveis = new Map();
+    const classificacao = (lida.leitura && lida.leitura.classificacao) || {};
+    for (const grupo of Object.keys(classificacao)) {
+      const lista = classificacao[grupo];
+      if (!Array.isArray(lista)) continue;
+      for (const entrada of lista) {
+        if (entrada && entrada.id && !niveis.has(entrada.id)) niveis.set(entrada.id, entrada.nivelUnico || '');
+      }
+    }
+    const porNome = new Map();
+    for (const campo of (lida.campos || [])) {
+      const nivel = niveis.get(campo.id);
+      if (nivel) porNome.set(String(campo.nome || '').toLowerCase(), nivel);
+    }
+    return { nome: String(lida.nome || ''), porNome };
+  })();
+
   /* OS ITENS DO CORPO, pela regra da própria página (`eixosDoPo`): o PO põe «sem restrições
      declaradas» na dimensão Restrições, e isso é uma DECLARAÇÃO DE AUSÊNCIA — não uma coisa que se
      olhe e se marque. Copiar a regra, e não o resultado dela, é o que faz esta bancada continuar
@@ -4509,7 +4603,11 @@ const DADOS_DO_LANCAMENTO = (() => {
       const item = bruto.trim();
       if (!item || /^sem\s+(restri|nenhum|altera)/i.test(item)) continue;
       if (!corpo.some((x) => x.item.toLowerCase() === item.toLowerCase())) {
-        corpo.push({ item, dimensao: String(d.dimensao || '') });
+        corpo.push({
+          item,
+          dimensao: String(d.dimensao || ''),
+          medido: (linhaDeBase && linhaDeBase.porNome.get(item.toLowerCase())) || '',
+        });
       }
     }
   }
@@ -4530,31 +4628,40 @@ const DADOS_DO_LANCAMENTO = (() => {
     nome: String(b.rotulo || '').trim(),
     chave: String(b.chave || '').trim(),
     eixo: eixoDe(b.rotulo),
-    colunas: (b.colunas || []).map((c) => Object.assign(
-      { chave: String(c.chave || ''), tipo: c.tipo }, partir(c.rotulo))),
+    ehMusica: String(b.rotulo || '').trim().toLowerCase() === 'musicalidade',
+    colunas: (b.colunas || []).map((c) => {
+      const pedacos = partir(c.rotulo);
+      const notacao = decifrarNotacao(c.rotulo, pedacos.exercicio);
+      return Object.assign({
+        chave: String(c.chave || ''), tipo: c.tipo,
+        categoria: notacao.categoria, leitura: notacao.leitura,
+        tempos: (musica(pedacos.exercicio) || {}).tempos || '',
+      }, pedacos);
+    }),
   }));
 
   return {
     elenco, regua, marcos, corpo, dimensoes,
     base: blocos.filter((b) => b.secoes),
-    justificativa, musica,
+    justificativa, musica, linhaDeBase,
     aula: String(captura.aula || '05'),
     marco: String(marcos[4] || ''),
+    categoriasDoAlfabeto: ['Pé', 'Peso', 'Perna', 'Braço', 'Cabeça'],
   };
 })();
 
 const OPCOES_LANCAMENTO = [
-  { id: 'A', n: 'A', t: 'O eixo manda', m: 'três caixas',
-    d: 'Corpo, Técnica e Poiesis — e dentro de cada uma o exercício também abre e fecha' },
-  { id: 'B', n: 'B', t: 'O exercício manda', m: 'sete caixas',
-    d: 'uma lista de blocos irmãos, um por exercício; o eixo e o espaço vão escritos no resumo' },
-  { id: 'C', n: 'C', t: 'A aluna manda', m: 'uma ficha',
-    d: 'a aluna escolhe-se uma vez e a ficha é dela: com 20 alunas são 20 fichas, não 300 campos' },
+  { id: 'C', n: '1', t: 'A aluna manda — a escolhida', m: 'uma ficha',
+    d: 'a aluna escolhe-se uma vez e a ficha é dela: o corpo vem medido, a técnica agrupa por categoria, a poiese por tempo e por braço' },
+  { id: 'A', n: '2', t: 'O eixo manda', m: 'três caixas',
+    d: 'Corpo, Técnica e Poiesis — a comparação que levou à escolha, sem a leitura da notação' },
+  { id: 'B', n: '3', t: 'O exercício manda', m: 'sete caixas',
+    d: 'uma lista de blocos irmãos, um por exercício — a comparação que levou à escolha' },
 ];
 
 const CSS_LANCAMENTO = `
 /* ============================================================================
-   O LANÇAMENTO DA AULA — as três unidades de navegação
+   O LANÇAMENTO DA AULA — a ficha da aluna, e as duas comparações
 
    Nenhuma classe nasce aqui: as peças são as da folha. As excepções estão
    marcadas uma a uma, com o motivo ao lado — e a primeira é a única que muda
@@ -4567,9 +4674,9 @@ const CSS_LANCAMENTO = `
 /* A TROCA DE OPÇÃO É CSS: as três variantes são marcação estática, e os contadores funcionam em
    qualquer delas sem uma re-renderização. */
 .variante { display: none; }
+[data-opcao="C"] .variante-c,
 [data-opcao="A"] .variante-a,
-[data-opcao="B"] .variante-b,
-[data-opcao="C"] .variante-c { display: block; }
+[data-opcao="B"] .variante-b { display: block; }
 
 /* EXCEPÇÃO 1 — O RESUMO LÊ-SE FECHADO. Na folha ele só aparece com o bloco aberto, porque lá o
    nome da barra é uma ACÇÃO e um resumo ao lado competiria com ela. Aqui o resumo é o CONTADOR —
@@ -4585,16 +4692,37 @@ const CSS_LANCAMENTO = `
 .bloco-corpo .bloco-lista { box-shadow: none; background: var(--fundo-suave); }
 .bloco-corpo .bloco-corpo { padding-bottom: var(--esp-3); }
 
-/* EXCEPÇÃO 3 — O RÓTULO DA NOTAÇÃO. O rótulo é a própria notação — «[Peso: 5ª → - ● × 5ª]» —, e
-   em versalete o «5ª» e o «ED» perdem a caixa: a notação é um código, e um código não se
-   maiusculariza. A regra é a do rótulo que já existe, com duas propriedades desfeitas. */
-.campos-do-ato > .campo.campo-notacao > .campo-rotulo {
-  text-transform: none; letter-spacing: 0; font-size: .8rem;
+/* EXCEPÇÃO 3 — O RÓTULO QUE É UMA FRASE. O rótulo do campo é uma palavra curta em versalete; aqui
+   ele é a LEITURA do exercício — «quinta posição, conduz a, ao lado, fecha, atrás, quinta posição» —
+   e em versalete uma frase não se lê. A regra é a do rótulo que já existe, com duas propriedades
+   desfeitas. Serve à leitura e ao código da notação, que têm o mesmo problema pela mesma razão. */
+.campos-do-ato > .campo.campo-literal > .campo-rotulo {
+  text-transform: none; letter-spacing: 0; font-size: .78rem; font-weight: 600; line-height: 1.25;
 }
+/* E A LARGURA É LIMITADA, senão a frase manda no campo. Sem tecto, o rótulo pede a largura inteira
+   que o texto tem numa linha — 400px para cada parte — e as duas partes de um exercício deixam de
+   caber lado a lado: a linha do exercício parte-se em duas, que é exactamente o que ela não quer.
+   Com o tecto, a leitura quebra em duas ou três linhas e as partes voltam a ficar na mesma linha. */
+.campos-do-ato > .campo.campo-literal { flex: 1 1 14rem; }
+.campos-do-ato > .campo.campo-literal > select { width: 100%; }
 
 /* EXCEPÇÃO 4 — o campo de texto ocupa a linha. «campos-do-ato» é uma fileira, e um <textarea>
    numa fileira fica com a largura de uma palavra. */
 .campos-do-ato > .campo.estende { flex: 1 1 22rem; }
+
+/* A LINHA DE UM EXERCÍCIO (a escolhida, opção C). Cada exercício é UMA linha: o nome à esquerda e
+   as suas partes ao lado, uma por coluna. A fileira é a «campos-do-ato» — a peça que já alinha
+   rótulo e controle pela base —, e o que esta regra acrescenta é só o ar entre linhas: sem ele as
+   linhas encostam umas às outras e a lista deixa de se ler como uma lista. */
+.bloco-corpo > .campos-do-ato { margin: 0 0 var(--esp-3); }
+.bloco-corpo > .campo-rotulo { margin-top: var(--esp-3); }
+/* O NOME DO EXERCÍCIO na linha é o primeiro campo, e não tem controle: é o rótulo da linha. Fica
+   com a largura do próprio nome — o valor de flex do resto é que cresce. */
+/* O NOME ALINHA PELO TOPO, e não pela base. Pela base, quando a fileira parte (o telemóvel), o nome
+   cai para o fundo da primeira linha e lê-se DEPOIS das partes que ele nomeia. Pelo topo fica
+   sempre antes delas, que é a ordem em que se lê. */
+.campos-do-ato > .campo.nome-da-linha { flex: 0 0 auto; align-self: flex-start; }
+.campos-do-ato > .campo.nome-da-linha > .campo-rotulo { margin: 0 0 3px; }
 
 /* A PRESENÇA — a peça que a página do lançamento já usa («label.presenca»), com as mesmas duas
    linhas do <style> dela. Está aqui porque ainda não vive na folha; se a proposta for aceite, é
@@ -4616,10 +4744,14 @@ const SCRIPT_LANCAMENTO = `(function () {
      sem aninhamento. Um contador escrito à mão divergiria do que está na tela no primeiro campo
      que mudasse de sítio. */
   function contar(caixa) {
-    var selects = caixa.querySelectorAll('select');
+    /* CONTA O QUE SE PREENCHE, e não só os campos de escolha: o bloco «Depois da aula» é de texto,
+       e um contador que dissesse «0 de 1» para quatro perguntas seria um número errado sobre o
+       próprio bloco. Os campos de data, número e senha ficam de fora: eles vêm preenchidos do
+       plano, e contá-los faria todo bloco nascer «medido». */
+    var campos = caixa.querySelectorAll('select, input[type=text], textarea');
     var medidos = 0;
-    for (var i = 0; i < selects.length; i++) if (selects[i].value) medidos++;
-    return { medidos: medidos, total: selects.length };
+    for (var i = 0; i < campos.length; i++) if (String(campos[i].value || '').trim()) medidos++;
+    return { medidos: medidos, total: campos.length };
   }
   function atualizar() {
     var blocos = document.querySelectorAll('.bloco-lista');
@@ -4628,8 +4760,8 @@ const SCRIPT_LANCAMENTO = `(function () {
       if (!alvo) continue;
       var c = contar(blocos[i]);
       var texto = c.medidos + ' de ' + c.total + ' medido' + (c.total === 1 ? '' : 's');
-      /* O SUFIXO É DO BLOCO: o da Musicalidade diz o compasso, o da Expressão diz o foco do eixo.
-         Guardá-lo num atributo é o que permite reescrever só o número. */
+      /* O SUFIXO É DO BLOCO: o da Musicalidade diz o compasso, o do Corpo diz de onde os valores
+         vêm. Guardá-lo num atributo é o que permite reescrever só o número. */
       var sufixo = alvo.getAttribute('data-sufixo') || '';
       alvo.textContent = texto + (sufixo ? ' · ' + sufixo : '');
       /* O AVISO É DE PREENCHIMENTO INTERROMPIDO — é a regra da folha desde 26/10/2026. Um bloco
@@ -4648,9 +4780,11 @@ const SCRIPT_LANCAMENTO = `(function () {
     }
     atualizar();
   });
-  document.addEventListener('change', function (e) {
-    if (e.target && e.target.tagName === 'SELECT') atualizar();
-  });
+  /* TODA A MUDANÇA CONTA, e não só a de uma escolha: o bloco «Depois da aula» é de texto, e um
+     contador que só ouvisse os campos de escolha ficaria a dizer «0 de 4» com a caixa escrita. O
+     evento de entrada cobre o que se escreve, tecla a tecla; o de mudança cobre o resto. */
+  document.addEventListener('change', function () { atualizar(); });
+  document.addEventListener('input', function () { atualizar(); });
   atualizar();
 })();`;
 
@@ -4674,78 +4808,201 @@ function proporLancamento() {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const temAluno = D.elenco.length > 1;
 
-  const opcoesDaRegua = () => '<option value="">não medido</option>'
-    + D.regua.map((x) => `<option>${escL(x)}</option>`).join('');
+  /* A RÉGUA DA TURMA, com o valor que veio de fora. Quando o valor não é um nível desta régua — o
+     caso do corpo, que vem da anamnese —, ele ENTRA na lista e fica visível: escondê-lo faria o
+     campo parecer vazio, e trocá-lo por um nível da régua seria inventar a correspondência. É a
+     regra que a página a sério já declara (`opcoesDaRegua`, 14/10/2026). */
+  const opcoesDaRegua = (valor) => {
+    const niveis = D.regua.slice();
+    if (valor && niveis.indexOf(valor) === -1) niveis.push(valor);
+    return '<option value="">não medido</option>'
+      + niveis.map((n) => `<option${n === (valor || '') ? ' selected' : ''}>${escL(n)}</option>`).join('');
+  };
   const conta = (k) => k + ' medido' + (k === 1 ? '' : 's');
   const zero = (k) => '0 de ' + conta(k);
+  const comValor = (lista) => {
+    const medidos = lista.filter((x) => x.valor).length;
+    return medidos + ' de ' + conta(lista.length);
+  };
 
   /** Um campo: o rótulo e a régua. O `id` é o MESMO da folha, para a gravação não mudar. */
-  const campo = (id, rotulo, notacao) => `
-      <div class="campo${notacao ? ' campo-notacao' : ''}">
+  const campo = (id, rotulo, valor, literal) => `
+      <div class="campo${literal ? ' campo-literal' : ''}">
         <label class="campo-rotulo" for="${escL(id)}">${escL(rotulo)}</label>
-        <select id="${escL(id)}">${opcoesDaRegua()}</select>
+        <select id="${escL(id)}">${opcoesDaRegua(valor)}</select>
       </div>`;
 
-  /* O NOME DA ALUNA NO RÓTULO — só quando há mais do que uma. Com uma aluna, «Vavá · [Peso: …]»
-     em quinze campos é o nome dela quinze vezes para dizer o que ninguém perguntou. */
+  /* O NOME DA ALUNA NO RÓTULO — só quando há mais do que uma. Com uma aluna, «Vavá · quinta
+     posição, conduz a…» em quinze campos é o nome dela quinze vezes para dizer o que ninguém
+     perguntou. */
   const comAluno = (aluna, rotulo) => (temAluno ? aluna.nome + ' · ' + rotulo : rotulo);
 
-  const camposDaBase = (aluna) => `<div class="campos-do-ato">${
-    D.corpo.map((x, j) => campo(`lb-${aluna.k}-${j}`, comAluno(aluna, x.item), false)).join('')}</div>`;
+  /** O CORPO — vem medido da anamnese, e o resumo diz de onde veio. */
+  const blocoDoCorpo = (aluna, aberto, pref) => {
+    const prefixo = pref ? pref + '-' : '';
+    const campos = D.corpo.map((x, j) => campo(
+      `${prefixo}lb-${aluna.k}-${j}`, comAluno(aluna, x.item), x.medido, false));
+    return blocoDaLancamento(escL, {
+      titulo: 'Corpo',
+      resumo: comValor(D.corpo.map((x) => ({ valor: x.medido }))),
+      sufixo: D.linhaDeBase && D.linhaDeBase.nome ? 'da anamnese · ' + D.linhaDeBase.nome : 'da anamnese',
+      corpo: `<div class="campos-do-ato">${campos.join('')}</div>`,
+      aberto,
+    });
+  };
 
-  /** Os exercícios de uma dimensão, na ordem em que a folha os declara. */
-  const porExercicio = (dim) => {
+  /* AGRUPAR — a função única dos três agrupamentos (categoria, tempo, categoria do braço). Guarda a
+     ORDEM em que o primeiro de cada grupo aparece, e é essa a ordem dos grupos: a do plano, e não
+     uma ordem inventada aqui. */
+  const agrupar = (colunas, chaveDe, ordemDe) => {
     const ordem = [];
     const mapa = new Map();
-    for (const c of dim.colunas) {
-      if (!mapa.has(c.exercicio)) { mapa.set(c.exercicio, []); ordem.push(c.exercicio); }
-      mapa.get(c.exercicio).push(c);
+    for (const c of colunas) {
+      const chave = chaveDe(c);
+      if (!mapa.has(chave)) { mapa.set(chave, []); ordem.push(chave); }
+      mapa.get(chave).push(c);
     }
-    return ordem.map((nome) => ({ nome, colunas: mapa.get(nome) }));
+    const lista = ordem.map((nome) => ({ nome, colunas: mapa.get(nome) }));
+    if (!ordemDe) return lista;
+    return lista.sort((a, b) => {
+      const ia = ordemDe.indexOf(a.nome);
+      const ib = ordemDe.indexOf(b.nome);
+      if (ia === -1 && ib === -1) return 0;
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
   };
 
-  /** O rótulo de um campo de poiesis: na musicalidade é o exercício (e os tempos); nas outras, a
-     parte — porque é ela que se mede. */
-  const rotuloDaPoiesis = (dim, c) => {
-    const m = dim.nome.toLowerCase() === 'musicalidade' ? D.musica(c.exercicio) : null;
-    if (m) return c.exercicio + ' · ' + m.tempos + ' tempos';
-    return c.parte || c.exercicio;
-  };
-  const sufixoDaPoiesis = (dim) => {
-    const musicas = dim.colunas.map((c) => D.musica(c.exercicio)).filter(Boolean);
-    const compasso = dim.nome.toLowerCase() === 'musicalidade' && musicas.length
-      ? musicas[0].compasso : '';
-    return [compasso, D.justificativa(dim.nome)].filter(Boolean).join(' · ');
+  /* A LINHA DE UM EXERCÍCIO: o nome à esquerda, as partes ao lado — a leitura de cada uma no
+     rótulo do campo. É o que ela descreveu: «eu posso ter [um] batman GT que vai pra frente, batman
+     GT que é pro lado, […] então você vai agrupando tudo isso». */
+  const linhaDoExercicio = (dim, aluna, exercicio, colunas) => {
+    const nome = `<div class="campo nome-da-linha"><span class="campo-rotulo">${escL(exercicio)}</span></div>`;
+    const partes = colunas.map((c) => campo(
+      `t-${dim.chave}-${aluna.k}-${c.chave}`,
+      comAluno(aluna, c.leitura || c.parte || c.exercicio), '', true));
+    return `<div class="campos-do-ato">${nome}${partes.join('')}</div>`;
   };
 
-  const camposDaDimensao = (dim, aluna, comExercicio) => `<div class="campos-do-ato">${
-    dim.colunas.map((c) => {
-      const ehMusica = dim.nome.toLowerCase() === 'musicalidade';
-      const rotulo = ehMusica || !comExercicio
-        ? rotuloDaPoiesis(dim, c)
-        : c.exercicio + ' · ' + c.parte;
-      return campo(`t-${dim.chave}-${aluna.k}-${c.chave}`, comAluno(aluna, rotulo),
-        !ehMusica && Boolean(c.parte));
-    }).join('')}</div>`;
+  /** As linhas de um grupo, agrupadas por exercício — cada exercício, uma linha. */
+  const linhasPorExercicio = (dim, aluna, colunas) => agrupar(colunas, (c) => c.exercicio)
+    .map((g) => linhaDoExercicio(dim, aluna, g.nome, g.colunas)).join('\n');
 
-  // ------------------------------------------------------------------ A · O EIXO MANDA
+  // ------------------------------------------------------- C · A ALUNA MANDA (a escolhida)
+
+  const varianteC = () => {
+    const escolhe = `<div class="escolhe-a-aluna"><div class="campos-do-ato">
+      <div class="campo">
+        <label class="campo-rotulo" for="lanc-aluna">Aluna</label>
+        <select id="lanc-aluna">${D.elenco.map((a) =>
+          `<option value="${escL(a.k)}">${escL(a.nome)}</option>`).join('')}</select>
+      </div>
+    </div></div>`;
+
+    const fichas = D.elenco.map((aluna) => {
+      const blocos = [blocoDoCorpo(aluna, true)];
+
+      for (const dim of D.dimensoes) {
+        if (dim.eixo === 'Técnica') {
+          /* A TÉCNICA POR CATEGORIA — Pé · Peso · Perna, na ordem do alfabeto. Cada categoria é um
+             rótulo de grupo; dentro dela, um exercício por linha. */
+          const grupos = agrupar(dim.colunas, (c) => c.categoria, D.categoriasDoAlfabeto);
+          const corpo = grupos.map((g) => `<p class="campo-rotulo">${escL(g.nome)}</p>\n`
+            + linhasPorExercicio(dim, aluna, g.colunas)).join('\n');
+          blocos.push(blocoDaLancamento(escL, {
+            titulo: dim.nome,                       // «Centro» — o espaço, como na folha
+            resumo: zero(dim.colunas.length),
+            sufixo: 'Técnica · ' + grupos.map((g) => g.nome).join(' · '),
+            corpo,
+            aberto: true,
+          }));
+          continue;
+        }
+        if (dim.ehMusica) {
+          /* A MUSICALIDADE POR TEMPO — «agrupar por tempos […] cada um desses exercícios em uma
+             linha». O tempo vem da sequência do plano, não de uma lista escrita aqui. */
+          const grupos = agrupar(dim.colunas, (c) => c.tempos || 'sem tempo declarado')
+            .sort((a, b) => (Number(b.nome) || 0) - (Number(a.nome) || 0));
+          const corpo = grupos.map((g) => `<p class="campo-rotulo">${escL(
+            /^\d+$/.test(g.nome) ? g.nome + ' tempos' : g.nome)}</p>\n`
+            + g.colunas.map((c) => `<div class="campos-do-ato">${campo(
+              `t-${dim.chave}-${aluna.k}-${c.chave}`, comAluno(aluna, c.exercicio), '', false,
+            )}</div>`).join('\n')).join('\n');
+          blocos.push(blocoDaLancamento(escL, {
+            titulo: dim.nome,
+            resumo: zero(dim.colunas.length),
+            sufixo: [D.justificativa(dim.nome)].filter(Boolean).join(' · '),
+            corpo,
+            aberto: true,
+          }));
+          continue;
+        }
+        /* AS OUTRAS DA POIESE — a Expressão, por Braço e Cabeça. */
+        const grupos = agrupar(dim.colunas, (c) => c.categoria, D.categoriasDoAlfabeto);
+        const corpo = grupos.map((g) => `<p class="campo-rotulo">${escL(g.nome)}</p>\n`
+          + linhasPorExercicio(dim, aluna, g.colunas)).join('\n');
+        blocos.push(blocoDaLancamento(escL, {
+          titulo: dim.nome,
+          resumo: zero(dim.colunas.length),
+          sufixo: [D.justificativa(dim.nome)].filter(Boolean).join(' · '),
+          corpo,
+          aberto: true,
+        }));
+      }
+
+      const numeros = [1, 2, 3, 4, 5].map((x) => `<option>${x}</option>`).join('');
+      const daAluna = `<div class="campos-do-ato">
+        <div class="campo">
+          <label class="campo-rotulo" for="cc-${escL(aluna.k)}-animo">Ânimo (1–5)</label>
+          <select id="cc-${escL(aluna.k)}-animo"><option value="">—</option>${numeros}</select>
+        </div>
+        <div class="campo">
+          <label class="campo-rotulo" for="cc-${escL(aluna.k)}-interesse">Interesse (1–5)</label>
+          <select id="cc-${escL(aluna.k)}-interesse"><option value="">—</option>${numeros}</select>
+        </div>
+        <div class="campo">
+          <label class="campo-rotulo" for="cc-${escL(aluna.k)}-harmonia">Harmonia (1–5)</label>
+          <select id="cc-${escL(aluna.k)}-harmonia"><option value="">—</option>${numeros}</select>
+        </div>
+        <div class="campo">
+          <label class="campo-rotulo" for="cc-${escL(aluna.k)}-surpreendeu">Surpreendeu?</label>
+          <select id="cc-${escL(aluna.k)}-surpreendeu"><option value="">—</option><option>sim</option><option>não</option></select>
+        </div>
+      </div>`;
+      blocos.push(blocoDaLancamento(escL, {
+        titulo: 'O que ela mostrou', resumo: zero(4), corpo: daAluna, aberto: true,
+      }));
+
+      return `<div class="ficha-da-aluna" data-aluna="${escL(aluna.k)}">${blocos.join('\n')}</div>`;
+    }).join('\n');
+    return escolhe + fichas;
+  };
+
+  // ------------------------------------------------------------- A · O EIXO (comparação)
 
   const tecnica = D.dimensoes.filter((d) => d.eixo === 'Técnica');
   const poiesis = D.dimensoes.filter((d) => d.eixo === 'Poiesis');
   const total = (lista) => lista.reduce((s, d) => s + d.colunas.length, 0);
+  const porExercicio = (dim) => agrupar(dim.colunas, (c) => c.exercicio);
+  const sufixoDaPoiesis = (dim) => {
+    const compasso = dim.ehMusica
+      ? (dim.colunas.map((c) => c.tempos && D.musica(c.exercicio)).filter(Boolean)[0] || {}).compasso : '';
+    return [compasso || '', D.justificativa(dim.nome)].filter(Boolean).join(' · ');
+  };
+  const camposDaDimensao = (dim, aluna, pref) => `<div class="campos-do-ato">${
+    dim.colunas.map((c) => campo(
+      `${pref ? pref + '-' : ''}t-${dim.chave}-${aluna.k}-${c.chave}`,
+      comAluno(aluna, dim.ehMusica ? c.exercicio : (c.parte || c.exercicio)), '', true)).join('')}</div>`;
 
   const varianteA = (aluna) => {
-    /* O JOIN É DE DOIS NÍVEIS, e por isso são dois `map`: um por dimensão, outro por exercício.
-       Juntar o resultado do `map` interno com `join` no de fora transformava cada lista de blocos
-       num texto separado por vírgulas — os blocos desenhavam-se, e ficavam vírgulas soltas entre
-       eles. */
     const exerciciosDaTecnica = tecnica
       .map((dim) => porExercicio(dim).map((g) => blocoDaLancamento(escL, {
         titulo: g.nome,
         resumo: zero(g.colunas.length),
         corpo: `<div class="campos-do-ato">${g.colunas.map((c) => campo(
-          `t-${dim.chave}-${aluna.k}-${c.chave}`, comAluno(aluna, c.parte), true)).join('')}</div>`,
-        aberto: false,
+          `a-t-${dim.chave}-${aluna.k}-${c.chave}`, comAluno(aluna, c.parte), '', true)).join('')}</div>`,
+        aberto: true,
       })).join('\n'))
       .join('\n');
 
@@ -4757,16 +5014,14 @@ function proporLancamento() {
           titulo: g.nome,
           resumo: zero(g.colunas.length),
           corpo: `<div class="campos-do-ato">${g.colunas.map((c) => campo(
-            `t-${dim.chave}-${aluna.k}-${c.chave}`, comAluno(aluna, c.parte), true)).join('')}</div>`,
+            `a-t-${dim.chave}-${aluna.k}-${c.chave}`, comAluno(aluna, c.parte), '', true)).join('')}</div>`,
           aberto: true,
         })).join('\n'),
         aberto: i === 0,
       })).join('\n')
       : exerciciosDaTecnica;
 
-    return blocoDaLancamento(escL, {
-      titulo: 'Corpo', resumo: zero(D.corpo.length), corpo: camposDaBase(aluna), aberto: true,
-    }) + '\n' + blocoDaLancamento(escL, {
+    return blocoDoCorpo(aluna, true, 'a') + '\n' + blocoDaLancamento(escL, {
       titulo: 'Técnica', resumo: zero(total(tecnica)), corpo: dentroDaTecnica, aberto: true,
     }) + '\n' + blocoDaLancamento(escL, {
       titulo: 'Poiesis',
@@ -4775,19 +5030,17 @@ function proporLancamento() {
         titulo: dim.nome,
         resumo: zero(dim.colunas.length),
         sufixo: sufixoDaPoiesis(dim),
-        corpo: camposDaDimensao(dim, aluna, false),
+        corpo: camposDaDimensao(dim, aluna, 'a'),
         aberto: true,
       })).join('\n'),
       aberto: false,
     });
   };
 
-  // -------------------------------------------------------------- B · O EXERCÍCIO MANDA
+  // -------------------------------------------------------- B · O EXERCÍCIO (comparação)
 
   const varianteB = (aluna) => {
-    const blocos = [blocoDaLancamento(escL, {
-      titulo: 'Corpo', resumo: zero(D.corpo.length), corpo: camposDaBase(aluna), aberto: true,
-    })];
+    const blocos = [blocoDoCorpo(aluna, true, 'b')];
     for (const dim of tecnica) {
       for (const g of porExercicio(dim)) {
         blocos.push(blocoDaLancamento(escL, {
@@ -4795,7 +5048,7 @@ function proporLancamento() {
           resumo: zero(g.colunas.length),
           sufixo: 'Técnica · ' + dim.nome,
           corpo: `<div class="campos-do-ato">${g.colunas.map((c) => campo(
-            `t-${dim.chave}-${aluna.k}-${c.chave}`, comAluno(aluna, c.parte), true)).join('')}</div>`,
+            `b-t-${dim.chave}-${aluna.k}-${c.chave}`, comAluno(aluna, c.parte), '', true)).join('')}</div>`,
           aberto: true,
         }));
       }
@@ -4805,39 +5058,11 @@ function proporLancamento() {
         titulo: dim.nome,
         resumo: zero(dim.colunas.length),
         sufixo: sufixoDaPoiesis(dim),
-        corpo: camposDaDimensao(dim, aluna, false),
+        corpo: camposDaDimensao(dim, aluna, 'b'),
         aberto: true,
       }));
     }
     return blocos.join('\n');
-  };
-
-  // ------------------------------------------------------------------ C · A ALUNA MANDA
-
-  const varianteC = () => {
-    const escolhe = `<div class="escolhe-a-aluna"><div class="campos-do-ato">
-      <div class="campo">
-        <label class="campo-rotulo" for="lanc-aluna">Aluna</label>
-        <select id="lanc-aluna">${D.elenco.map((a) =>
-          `<option value="${escL(a.k)}">${escL(a.nome)}</option>`).join('')}</select>
-      </div>
-    </div></div>`;
-    const fichas = D.elenco.map((aluna) => {
-      const blocos = [blocoDaLancamento(escL, {
-        titulo: 'Corpo', resumo: zero(D.corpo.length), corpo: camposDaBase(aluna), aberto: true,
-      })];
-      for (const dim of D.dimensoes) {
-        blocos.push(blocoDaLancamento(escL, {
-          titulo: dim.nome,
-          resumo: zero(dim.colunas.length),
-          sufixo: dim.eixo === 'Poiesis' ? sufixoDaPoiesis(dim) : 'Técnica',
-          corpo: camposDaDimensao(dim, aluna, true),
-          aberto: dim.eixo === 'Técnica',
-        }));
-      }
-      return `<div class="ficha-da-aluna" data-aluna="${escL(aluna.k)}">${blocos.join('\n')}</div>`;
-    }).join('\n');
-    return escolhe + fichas;
   };
 
   // -------------------------------------------------------------------------- O CHROME
@@ -4887,11 +5112,21 @@ function proporLancamento() {
   </div>
 </details>`;
 
-  const numeros = [1, 2, 3, 4, 5].map((x) => `<option>${x}</option>`).join('');
+  /* DEPOIS DA AULA É DA AULA, E NÃO DE UMA ALUNA (03/12/2026).
+   *
+   * «o depois da aula ele é geral, tá? Para todos os alunos, não é só para um aluno. […] E o plano
+   *  foi seguido da aula, o que surpreendeu é uma observação que eu vou fazer da aula e o que mudou
+   *  em relação ao plano é algo que eu vou fazer da aula e o que aconteceu de novo também é algo que
+   *  eu vou fazer da aula. […] Se eu quiser destacar algum aluno nisso e tal, aí eu escrevo.»
+   *
+   * O QUE SAIU DAQUI: o ânimo, o interesse, a harmonia e o «surpreendeu?» — as quatro perguntas que
+   * são de UMA aluna. Elas passaram para a ficha dela (o bloco «O que ela mostrou»), onde a pergunta
+   * tem a quem responder. Este bloco é um só para a aula, e é o mesmo em qualquer aluna que se abra.
+   */
   const blocoDoDepois = `<details class="bloco-lista">
   <summary class="bloco-cabeca">
     <span class="bloco-titulo">Depois da aula</span>
-    <span class="bloco-resumo" data-contador data-sufixo=""></span>
+    <span class="bloco-resumo" data-contador data-sufixo="da aula"></span>
     <span class="seta-do-ato" aria-hidden="true">\u25be</span>
   </summary>
   <div class="bloco-corpo">
@@ -4900,21 +5135,11 @@ function proporLancamento() {
         <label class="campo-rotulo" for="lanc-plano">Plano seguido</label>
         <select id="lanc-plano"><option value="">—</option><option>sim</option><option>parcial</option><option>não</option></select>
       </div>
-      <div class="campo">
-        <label class="campo-rotulo" for="lanc-animo">Ânimo (1–5)</label>
-        <select id="lanc-animo"><option value="">—</option>${numeros}</select>
-      </div>
-      <div class="campo">
-        <label class="campo-rotulo" for="lanc-interesse">Interesse (1–5)</label>
-        <select id="lanc-interesse"><option value="">—</option>${numeros}</select>
-      </div>
-      <div class="campo">
-        <label class="campo-rotulo" for="lanc-harmonia">Harmonia (1–5)</label>
-        <select id="lanc-harmonia"><option value="">—</option>${numeros}</select>
-      </div>
-      <div class="campo">
-        <label class="campo-rotulo" for="lanc-surpreendeu">Surpreendeu?</label>
-        <select id="lanc-surpreendeu"><option value="">—</option><option>sim</option><option>não</option></select>
+    </div>
+    <div class="campos-do-ato">
+      <div class="campo estende">
+        <label class="campo-rotulo" for="lanc-surpreendeu">O que surpreendeu</label>
+        <input id="lanc-surpreendeu" type="text">
       </div>
     </div>
     <div class="campos-do-ato">
@@ -4939,14 +5164,14 @@ function proporLancamento() {
 <main class="corpo-da-bancada">
 <div class="conteudo">
 ${blocoDaAula}
+<div class="variante variante-c">
+${varianteC()}
+</div>
 <div class="variante variante-a">
 ${varianteA(D.elenco[0])}
 </div>
 <div class="variante variante-b">
 ${varianteB(D.elenco[0])}
-</div>
-<div class="variante variante-c">
-${varianteC()}
 </div>
 ${blocoDoDepois}
 <div class="acoes-fim">
@@ -4957,7 +5182,7 @@ ${blocoDoDepois}
 
   return pagina({
     titulo: 'Proposta — o lançamento da aula em blocos',
-    opcaoInicial: 'A',
+    opcaoInicial: 'C',
     corpo: corpoPagina,
     cssExtra: CSS_LANCAMENTO,
     scriptExtra: SCRIPT_LANCAMENTO,
@@ -4965,13 +5190,15 @@ ${blocoDoDepois}
     bancada: marcacaoDaBancada({
       sobre: 'Proposta · o lançamento da aula',
       titulo: 'A aula dada, em blocos',
-      intro: 'As três opções lançam os <strong>mesmos campos</strong> — os da aula 05 do ciclo da '
-        + 'Breu, com a régua da turma e os ids de hoje. O que muda é <strong>a unidade de '
-        + 'navegação</strong>: o eixo, o exercício, ou a aluna. Nada aqui está escrito à mão: os '
-        + 'nomes, os tempos, o compasso e as justificativas saem do plano do ciclo — inclusive a '
-        + 'grafia deles.',
+      intro: 'A <strong>escolhida é a C</strong> — a ficha da aluna. O corpo vem <strong>medido da '
+        + 'anamnese</strong>, a técnica agrupa por <strong>categoria</strong> (Pé · Peso · Perna) e a '
+        + 'poiese por <strong>tempo</strong> e por <strong>braço</strong>, e cada exercício é uma '
+        + 'linha com as suas partes ao lado. A notação deixou de aparecer como código e passou a '
+        + 'escrever-se <strong>como se lê</strong>. A e B ficam como a comparação que levou à C. '
+        + '<strong>Uma pergunta:</strong> o «surpreendeu?» ficou na ficha da aluna e o «o que '
+        + 'surpreendeu» na aula — se for para ter um só, diga qual.',
       opcoes: OPCOES_LANCAMENTO,
-      inicio: 'A',
+      inicio: 'C',
     }),
   });
 }
