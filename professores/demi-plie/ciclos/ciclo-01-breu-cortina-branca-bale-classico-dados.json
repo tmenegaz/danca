@@ -71,6 +71,64 @@
         "ajustes": "teste em partes teste"
       },
       "ultimo_lancamento": "2026-12-02T23:20"
+    },
+    "02": {
+      "data": "2026-12-11",
+      "presentes": [
+        "vava"
+      ],
+      "ausentes": [],
+      "duracao_min": 45,
+      "condicoes_contorno": {
+        "plano_seguido": "sim",
+        "animo": 5,
+        "interesse": 5,
+        "harmonia": 1,
+        "mudou": ""
+      },
+      "solo": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Recomeçar",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
+        }
+      },
+      "barra": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Recomeçar",
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Recomeçar"
+        }
+      },
+      "centro": {
+        "vava": {
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Recomeçar",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
+        }
+      },
+      "musicalidade": {
+        "vava": {
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
+        }
+      },
+      "linha_de_base": {
+        "vava": [
+          {
+            "chave": "o_tendu",
+            "item": "o tendu",
+            "marca": "Recomeçar"
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": "Recomeçar"
+          }
+        ]
+      },
+      "relatorio": {
+        "texto": "teste",
+        "surpresas": "sim",
+        "ajustes": ""
+      },
+      "ultimo_lancamento": "2026-12-03T09:25"
     }
   },
   "_nota": "JSON de dados do ciclo «do zero»: `aulas` vazio DE PROPÓSITO — é o estado de um ciclo que ainda não teve aula lançada pelo formulário. Gerado pelo «Guardar» do PO.",
