@@ -145,6 +145,57 @@
         "ajustes": ""
       },
       "ultimo_lancamento": "2026-12-03T10:33"
+    },
+    "03": {
+      "data": "2026-12-14",
+      "presentes": [
+        "vava"
+      ],
+      "ausentes": [],
+      "duracao_min": 60,
+      "condicoes_contorno": {
+        "plano_seguido": "nao",
+        "animo": 5,
+        "interesse": 5,
+        "harmonia": 5,
+        "mudou": "teste"
+      },
+      "barra": {
+        "vava": {
+          "plie": "Bom"
+        }
+      },
+      "musicalidade": {
+        "vava": {
+          "a_musicalidade": "Bom",
+          "memoria_e_retencao_de_sequencias": "Bom",
+          "discriminacao_de_lateralidade": "Bom",
+          "orientacao_espacial_basica": "Bom",
+          "espiral_rotacao_de_tronco": "Bom",
+          "musicalidade_e_pulsacao_ritmica": "Bom",
+          "coordenacao_motora_e_dissociacao": "Bom"
+        }
+      },
+      "linha_de_base": {
+        "vava": [
+          {
+            "chave": "o_tendu",
+            "item": "o tendu",
+            "marca": "Bom"
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": "Bom"
+          }
+        ]
+      },
+      "relatorio": {
+        "texto": "teste",
+        "surpresas": "nao",
+        "ajustes": "teste"
+      },
+      "ultimo_lancamento": "2026-12-03T11:17"
     }
   },
   "_nota": "JSON de dados do ciclo: `aulas` traz as 2 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO.",
