@@ -1216,6 +1216,40 @@ async function fetch(request, env) {
     }
   }
 
+  /* 0.17 A LINHA DE BASE DAS ALUNAS — `GET /api/linhas-de-base` (03/12/2026).
+   *
+   * PORQUE ESTA ROTA VEM PARA AQUI. Ela nasceu no roteador da porta (`rotas.js`), que é o dos
+   * Workers por escola; o shard serve as escolas de teste por `producao.js`, e ali ela não
+   * existia — medido a 03/12/2026: `GET /api/linhas-de-base` respondia **404** em
+   * `breu.padd.com.br` e 200 num Worker de escola. O efeito não era uma página em branco: o
+   * formulário de lançamento cai no recorte do PO (o da turma) e o RECORTE DE CADA ALUNA — que é
+   * o que a anamnese gravou para ela — não chegava a quem ia medir.
+   *
+   * A leitura é a MESMA da página da anamnese e da Produção (`linhasDeBaseDaEscola`: repositório
+   * primeiro, KV por cima), e não uma segunda. A resposta é a da outra rota — `ok`, `escola` e
+   * `linhas` inteiras, com os `campos` de cada uma —, para o cliente ter um formato só.
+   *
+   * O QUE FALHA DIZ QUE FALHOU: `ok:false` e a lista vazia. Não se responde 404 a uma escola que
+   * ainda não tem linha de base (isso é um estado, não um erro) nem se inventa recorte nenhum —
+   * quem lê trata a lista vazia como «vale o PO», que é o comportamento de antes. */
+  if (path === '/api/linhas-de-base') {
+    const escolaDaLeitura = env.ESCOLA_SLUG;
+    try {
+      const linhas = await bastidores.linhasDeBaseDaEscola(env, escolaDaLeitura);
+      return new Response(JSON.stringify({
+        ok: true, escola: escolaDaLeitura, linhas: Array.isArray(linhas) ? linhas : [],
+      }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' },
+      });
+    } catch (erro) {
+      return new Response(JSON.stringify({
+        ok: false, escola: escolaDaLeitura, linhas: [],
+        erro: (erro && erro.message) || String(erro),
+      }), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
+    }
+  }
+
   /* 0.2 AS TRÊS LISTAS DO ACERVO (24/10/2026) — servidas, não montadas.
    *
    * A anamnese, o plano de ensino e o Plano de Observação vivem no KV, e mudam a cada ato

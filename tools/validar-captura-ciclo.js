@@ -139,7 +139,34 @@ function lerBlocos(linhas) {
  * passa a ser o declarado. Coluna ou bloco que o schema não declara NÃO é inventado: sai
  * `chave: null` e um ERRO (o gerador para — é a regra da peça: reportar, não inventar).
  */
-function enriquecer(blocos, declaracao) {
+/**
+ * AS LEITURAS DA FOLHA — o «Lê-se:» de cada critério (03/12/2026).
+ *
+ * A folha imprime, depois de cada tabela, a linha
+ *
+ *   *O que cada critério pede:* **Battement jeté · [Peso: 5ª → - ● × 5ª]** — Lê-se: Peso, quinta
+ *   posição, conduz a, ao lado, fecha, atrás, quinta posição. · **…**
+ *
+ * e é ela que diz o que a notação quer dizer — «Lê-se:» é a única forma de o professor ler
+ * `5ª → - ● × 5ª` em palavras. O config levava o RÓTULO (`Exercício · [notação]`) e perdia a
+ * leitura; a tela ficava a mostrar código a quem tem de marcar. Passa a levá-la em `leitura`, e a
+ * tela escreve-a ao lado do campo.
+ *
+ * O QUE NÃO ESTÁ NA FOLHA NÃO SE INVENTA: um critério sem «Lê-se» sai sem `leitura`, e a tela cai
+ * na notação.
+ */
+function lerLeituras(texto) {
+  const mapa = new Map();
+  for (const m of String(texto || '').matchAll(/\*\*([^*]+)\*\*\s*—\s*Lê-se:\s*([^·\n]+)/g)) {
+    const rotulo = m[1].trim();
+    const leitura = m[2].replace(/\s+/g, ' ').trim().replace(/\.$/, '');
+    if (rotulo && leitura && !mapa.has(rotulo)) mapa.set(rotulo, leitura);
+  }
+  return mapa;
+}
+
+function enriquecer(blocos, declaracao, leituras) {
+  const lidas = leituras instanceof Map ? leituras : new Map();
   const erros = [];
   const avisos = [];
   const declarados = (declaracao && declaracao.blocos) || {};
@@ -164,7 +191,10 @@ function enriquecer(blocos, declaracao) {
         erros.push(`coluna da folha não declarada no schema: '${b.titulo}' → '${rotulo}'`);
         return { rotulo, chave: null, tipo: null };
       }
-      return { rotulo, chave: c.chave, tipo: c.tipo };
+      const coluna = { rotulo, chave: c.chave, tipo: c.tipo };
+      const leitura = lidas.get(rotulo) || lidas.get(rotulo.trim());
+      if (leitura) coluna.leitura = leitura;
+      return coluna;
     });
 
     if (d && d.grao && !b.transposta && b.graoDaFolha !== d.grao) {
@@ -236,8 +266,10 @@ function main() {
   }
 
   let linhas;
+  let textoCaptura = '';
   try {
-    linhas = fs.readFileSync(caminhoCaptura, 'utf8').split('\n');
+    textoCaptura = fs.readFileSync(caminhoCaptura, 'utf8');
+    linhas = textoCaptura.split('\n');
   } catch (e) {
     console.error(`erro: não consegui ler ${caminhoCaptura} (${e.message})`);
     return 1;
@@ -283,7 +315,7 @@ function main() {
   if (!declaracao) avisos.push('o schema não declara _declaracao: as colunas saem sem chave e sem tipo');
 
   const { blocos, erros: errosDaDeclaracao, avisos: avisosDaDeclaracao } =
-    enriquecer(lerBlocos(linhas), decl);
+    enriquecer(lerBlocos(linhas), decl, lerLeituras(textoCaptura));
   const campos = {
     escola: meta.escola || '',
     ciclo: meta.ciclo || '',

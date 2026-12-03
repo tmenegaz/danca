@@ -187,7 +187,17 @@ console.log('E. A página: o que já está lançado não se perde');
   conferir('os campos da aula não são confundidos com blocos (a data não volta atrás)',
     pagina.ehBlocoDaCaptura(anterior.condicoes_contorno) === false
     && fundido.data === undefined);
-  conferir('a página desenha a faixa', /mantidoDoLancamento\(a, blocos\)/.test(html));
+  /* A FAIXA EM LEITURA SAIU A 03/12/2026 — e o que ela guardava continua guardado.
+   *
+   * Ela era uma tabela «O que já está registado nesta aula» com as marcas das colunas que a folha
+   * já não pede. Num formulário de nichos e fichas, uma tabela em leitura é a planilha que a
+   * pesquisadora mandou sair; e o que ela garantia — não perder a marca antiga — é o
+   * `fundirComOJaLancado`, que reenvia o que ficou para trás. A prova passa a medir a GARANTIA, e
+   * não a sua testemunha na tela. */
+  conferir('…e a página não desenha a faixa (o que ela mostrava já não é coluna)',
+    !/mantidoDoLancamento\(a, blocos\)/.test(html));
+  conferir('…mas o que já estava lançado é reenviado ao guardar (`fundirComOJaLancado`)',
+    /fundirComOJaLancado\(aulaAnterior, blocosGravados/.test(html));
 }
 
 console.log('E2. O dado já lançado continua a validar contra a folha nova');

@@ -228,12 +228,21 @@ console.log('F. A justificativa do bloco vem do plano, e é a que ele escreveu')
     titulos.length > 0 && titulos.every((t) => justificativa.has(
       String(eixos.blocoDaDimensao(t) || '').trim().toLowerCase())),
     titulos.map((t) => t + ' → ' + eixos.blocoDaDimensao(t)).join(' · '));
-  /* E A PÁGINA LÊ-A DE LÁ — a asserção é sobre a fonte, porque é ela que pode divergir. */
+  /* A JUSTIFICATIVA SAIU DA TELA A 03/12/2026 — e o que a prova guarda continua a ser a regra:
+   * **o que a página diz de um bloco vem do PLANO, nunca de uma frase escrita no código.**
+   *
+   * Ela era impressa acima da tabela do espaço («Centro — Transferência e sequência.»). Com o
+   * formulário em nichos, o que diz de que trata o bloco são os próprios nichos (Peso, Perna,
+   * Braço), e a linha de prosa saiu com as outras — «o formulário tem campos e rótulos, e mais
+   * nada» (02/12/2026). O que a página passou a ler do plano é a MÚSICA: o tempo e o compasso de
+   * cada exercício (`blocoDeMusicalidade`), que agrupam a musicalidade em nichos. */
   const html = texto('tools/templates/lancamento.html');
-  conferir('a página procura a justificativa em `planoDoCiclo.distribuicaoDeVolume`',
-    /planoDoCiclo\.distribuicaoDeVolume/.test(html));
-  conferir('…e usa-a no título do bloco, e não uma frase escrita no código',
-    /justificativaDoBloco\(esp\.nome\)/.test(html));
+  conferir('a página lê a música do PLANO da aula (`blocoDeMusicalidade`), e não de uma lista sua',
+    /planoDaAula\.blocoDeMusicalidade/.test(html));
+  conferir('…e o tempo de cada exercício vem dessa leitura',
+    /musicalidadeDe\(p\.exercicio\)/.test(html));
+  conferir('…e nenhuma justificativa está escrita no código',
+    !/Pulso e frase/.test(html) && !/levesa e coordenação motora/.test(html));
   /* CONTROLO: um bloco que o plano não declara não ganha justificativa nenhuma. */
   conferir('CONTROLO: um bloco fora do plano não tem justificativa',
     !justificativa.has(String(eixos.blocoDaDimensao('Bloco 9 — Expressão') || '').toLowerCase()));

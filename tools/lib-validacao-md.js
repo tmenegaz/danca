@@ -49,11 +49,18 @@ function validar(campos, schema, opcoes = {}) {
     }
     if (prop.type === 'object') {
       for (const sub of prop.required || []) {
-        const esperadoSub = ((prop.properties || {})[sub] || {}).type;
+        /* `type` EM LISTA TAMBÉM VALE AQUI (03/12/2026). No nível de cima ele já era aceite
+         * (`Array.isArray(prop.type) ? prop.type : [prop.type]`), e nos subcampos a comparação era
+         * directa — de modo que um campo que declara `['number', 'null']` nunca fechava, mesmo com
+         * o valor certo. O `condicoes_contorno.animo` precisa das duas formas: `null` é a resposta
+         * «esta nota não é da turma» (ela passou a ser da aluna). */
+        const declaradosSub = ((prop.properties || {})[sub] || {}).type;
+        const esperadosSub = Array.isArray(declaradosSub) ? declaradosSub : [declaradosSub];
         if (valor[sub] === undefined) {
           erros.push(`campo ausente: ${nome}.${sub}`);
-        } else if (esperadoSub && tipoDe(valor[sub]) !== esperadoSub) {
-          erros.push(`campo ${nome}.${sub}: esperado ${esperadoSub}, encontrado ${tipoDe(valor[sub])}`);
+        } else if (declaradosSub && !esperadosSub.includes(tipoDe(valor[sub]))) {
+          erros.push(`campo ${nome}.${sub}: esperado ${esperadosSub.join(' ou ')},`
+            + ` encontrado ${tipoDe(valor[sub])}`);
         }
       }
     }

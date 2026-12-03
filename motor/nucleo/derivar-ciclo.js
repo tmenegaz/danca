@@ -876,7 +876,8 @@ function fraseDosNiveis(valores, niveisDaRegua) {
  * A HORA: o formulário pergunta a data e a duração, não a hora de início. Quando o dia não bate
  * certo, a linha diz o dia certo e diz que a hora não é registada — não inventa uma hora.
  */
-function linhasDaAulaAnterior({ anterior, numeroAnterior, duracaoPrevista, dataPrevista, sala } = {}) {
+function linhasDaAulaAnterior({ anterior, apelidos: mapaDeApelidos, numeroAnterior, duracaoPrevista,
+  dataPrevista, sala } = {}) {
   const nn = String(numeroAnterior == null ? '' : numeroAnterior).padStart(2, '0');
   if (!anterior) {
     return ['- **A Aula ' + nn + ' ainda não foi lançada.** O que esta secção mostra sai do '
@@ -900,10 +901,28 @@ function linhasDaAulaAnterior({ anterior, numeroAnterior, duracaoPrevista, dataP
    * estava a turma naquele dia. */
   const cc = anterior.condicoes_contorno || {};
   const escala = (n) => (Number(n) >= 1 && Number(n) <= 5 ? Number(n) + '/5' : '');
-  const clima = [['ânimo', cc.animo], ['interesse', cc.interesse], ['harmonia', cc.harmonia]]
-    .filter(([, v]) => escala(v))
-    .map(([nome, v]) => nome + ' ' + escala(v));
-  linhas.push('- **A turma no dia** — ' + (clima.length ? clima.join(' · ')
+  /* O ÂNIMO, O INTERESSE E A HARMONIA SÃO DE CADA ALUNA (03/12/2026).
+   *
+   * «Exceto os aspectos do ânimo, do interesse e da harmonia e do surpreendeu. E aí isso é por
+   * aluno.» O lançamento novo grava-os em `aula.por_aluna`; o `condicoes_contorno` guarda `null`
+   * (as chaves ficam, porque um ciclo antigo tem lá o número da turma). A linha lê o que existe:
+   * por aluna quando há, e a da turma quando é um ciclo anterior a esta data. */
+  const porAluna = (anterior.por_aluna && typeof anterior.por_aluna === 'object')
+    ? anterior.por_aluna : {};
+  const apelidos = (mapaDeApelidos && typeof mapaDeApelidos === 'object') ? mapaDeApelidos : {};
+  const clima = [];
+  for (const [k, r] of Object.entries(porAluna)) {
+    if (!r || typeof r !== 'object') continue;
+    const tres = [['ânimo', r.animo], ['interesse', r.interesse], ['harmonia', r.harmonia]]
+      .filter(([, v]) => escala(v)).map(([nome, v]) => nome + ' ' + escala(v));
+    if (tres.length) clima.push((apelidos[k] || k) + ' — ' + tres.join(' · '));
+  }
+  if (!clima.length) {
+    const daTurma = [['ânimo', cc.animo], ['interesse', cc.interesse], ['harmonia', cc.harmonia]]
+      .filter(([, v]) => escala(v)).map(([nome, v]) => nome + ' ' + escala(v));
+    if (daTurma.length) clima.push(daTurma.join(' · '));
+  }
+  linhas.push('- **A turma no dia** — ' + (clima.length ? clima.join('; ')
     : 'não registados: o lançamento da Aula ' + nn + ' não trouxe ânimo, interesse nem harmonia.'));
 
   /* ACONTECEU NO DIA E COM A DURAÇÃO PROGRAMADOS? «uma verificação de OK ou não OK. Se for não OK,
@@ -1356,6 +1375,7 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
     secao('3.1 O que a aula anterior mostrou', [
       ...linhasDaAulaAnterior({
         anterior: aulaAnteriorLancada,
+        apelidos: (lancamentos && lancamentos.apelidos) || {},
         numeroAnterior: numeroInteiro - 1,
         duracaoPrevista: duracaoMin,
         dataPrevista: dataDaAulaAnterior,

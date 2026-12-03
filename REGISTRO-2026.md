@@ -67495,3 +67495,60 @@ achar pesado no papel, o que sai é a leitura (a notação fica), e é uma linha
 
 **Reancoragem.** Sim: cinco folhas, a aula 05 e a declaração de captura mudaram. Âncoras do ciclo e
 das cinco aulas refeitas (`hash: 10e2a867…`), pacote reconstruído, cadeia intacta.
+
+## 03/12/2026 — O lançamento da aula deixa de ser uma planilha
+
+**O que ela viu.** «Tá muito difícil para um professor entender, tá aparecendo uma planilha de Excel,
+não tá de acordo com a nossa identidade visual, tá completamente bagunçado.» A matriz aluna × coluna
+do formulário de lançamento sai. Entra a **ficha da aluna**, que é a opção C das três que ela avaliou
+no experimento: cada aluna é uma página, os blocos são `.caixa` com a **seta redonda**, e os
+agrupamentos são os **nichos** das listagens.
+
+**Quatro correções dela, no mesmo dia.**
+1. **Os contadores saem.** «Esse contador que você colocou aqui, ó, no corpo, zero de dois […] tira.»
+   Nenhum título de bloco diz «N de M».
+2. **Um surpreendeu só, e é da aluna.** «É apenas um surpreendeu. E esse surpreendeu é da aluna. E aí
+   ele que abre o texto — o que surpreendeu na aluna. Ele não tá depois da aula, ele tá no que ela
+   mostrou.» O `Surpreendeu?` sim/não sai da aula e passa a cada ficha; o «plano seguido» (sim ·
+   parcial · não) fica na aula, com o texto do que mudou a abrir fora do «sim».
+3. **O corpo é o recorte daquela aluna**, e não o do PO: «o aspecto do corpo também tem que trazer
+   aquilo que foi selecionado pro corpo daquela outra aluna». A fonte é a linha de base dela
+   (`/api/linhas-de-base`), e a régua **nasce vazia** — «o professor é que escolhe aqui o que ele vai
+   olhar». Nenhum nível da anamnese vem preenchido.
+4. **A musicalidade tem o que medir.** Cada exercício tem o seu campo, e os nichos são os **tempos**
+   do plano da aula («8 tempos», «4 tempos»), com o compasso como valor.
+
+**Porque o commit toca em ficheiros congelados.** `tools/templates/lancamento.html` (o formulário),
+`tools/validar-captura-ciclo.js`, `tools/validar-dados-ciclo.js`, `tools/lib-vistas.js` e
+`tools/lib-validacao-md.js`. O motivo está escrito no corpo do commit e é um só: **a decisão é dela,
+e ela é sobre o que a tela mostra** — e a tela não se muda sem o config que a alimenta (a `leitura`
+da notação), sem o validador que a recebe (`por_aluna`, e o `null` das três notas) e sem o leitor que
+imprime o caderno (a surpresa por aluna). Alterar só a página deixaria o registo a recusar o que a
+página grava.
+
+**Duas coisas que o desenho ganhou, e não foram pedidas.**
+- **A paginação é a da casa** (`.paginas`: « ‹ 1 / 3 › »), e o «Blocos por página» saiu — «a gente não
+  vai mais ter isso de quantos itens por página, igual a gente adotou ali no dicionário». As fichas
+  folheiam-se uma por página, com o mesmo acordo do `motor/nucleo/paginacao.js`.
+- **A senha do professor no telemóvel transbordava 127px** para fora da página (medido a 390px: o
+  `width:100%` da folha dentro da fileira). Nunca se viu porque nunca houve asserção de transbordo a
+  390 neste formulário. Agora há.
+
+**Uma rota que faltava no shard.** `GET /api/linhas-de-base` existia no roteador da porta e **não**
+no `producao.js`, que é o que serve as escolas de teste: respondia **404** em `breu.padd.com.br`.
+Sem ela o formulário caía no recorte do PO e o recorte de cada aluna não chegava a quem ia medir. A
+rota passa a existir nos dois, com a mesma leitura (`linhasDeBaseDaEscola`) e o mesmo formato.
+
+**As provas.** `provar-formulario-da-aula` reescrita: **57/57** (era 5 de 53 vermelhas no `HEAD`,
+por asserções da matriz que já não existe). O que ela continua a medir, e agora sobre `id` de campo:
+cada coluna que a folha declara tem o seu campo **uma vez, para cada aluna presente**; nenhum campo
+existe sem a folha (ou o PO) a declarar; o corpo é um campo por aspecto do PO, na ordem do PO; os
+agrupamentos são nichos com painel, um aberto de cada vez; os blocos são caixas com a seta redonda e
+**sem contador**; «surpreendeu» é uma só e é da aluna; o payload passa no validador **e recusa** uma
+chave que não é slug e uma resposta de quem faltou. Controlos: `check-identidade` **0 erro** ·
+`check-pacote` **0 erro** · `check-glossario` **0 aviso** · `check-indices` **16/16** ·
+`check-sem-destruicao` ok · `hash-ciclo --check` **íntegro**.
+
+**Reancoragem.** Não foi precisa: o `hash-ciclo` cobre as fontes (`.md`/`.conf`), e esta mudança é de
+tela e de motor. O pacote foi reconstruído (os `captura-aula-NN.json` passaram a levar `leitura`), as
+âncoras continuam a bater, e o shard de teste foi deployado com a página nova.

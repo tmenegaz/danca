@@ -76,8 +76,8 @@ const { validar } = require('./lib-validacao-md.js');
 // cai para a raiz) e a nota é de quem transcreveu.
 const ORDEM_RAIZ = ['ciclo', 'escola', 'professor', 'criado_em', 'ultimo_lancamento', 'apelidos',
   'aulas', '_nota'];
-const ORDEM_AULA = ['data', 'presentes', 'ausentes', 'duracao_min', 'condicoes_contorno', 'tecnica',
-  'funcional', 'relatorio', 'observado', '_nota'];
+const ORDEM_AULA = ['data', 'presentes', 'ausentes', 'duracao_min', 'condicoes_contorno',
+  'por_aluna', 'tecnica', 'funcional', 'relatorio', 'observado', '_nota'];
 
 // As cinco condições de contorno, na ordem do formulário, e o vocabulário fechado dos três
 // campos de escolha. `plano_seguido` sai de um `<select>` e as marcas de uma lista fixa.
@@ -94,8 +94,13 @@ const EIXOS_DA_AULA = ['corpo', 'tecnica', 'poiesis'];
 // O que NÃO é pessoa nem bloco: as chaves escalares da aula. O que sobra, e é objeto de
 // objetos, é um BLOCO POR PESSOA (`tecnica`, `funcional`, `musicalidade`, `par`, `linha_de_base`
 // — e os da Diaghilev, que não têm as mesmas chaves). A lista é de FORMA, não de conteúdo.
+/* `por_aluna` ENTRA AQUI, E É O LUGAR CERTO (03/12/2026). Ele tem forma de bloco por pessoa
+ * (`{aluna: {...}}`) e NÃO é um bloco de marcas: o que ele guarda são as quatro respostas da
+ * aluna — ânimo, interesse, harmonia e a surpresa —, com o vocabulário dele. Sem esta linha o
+ * validador leria `animo: 4` como uma marca («4 não é marca do formulário») e recusaria um
+ * lançamento certo. Quem o confere é `conferirPorAluna`, abaixo. */
 const CHAVES_ESCALARES = ['data', 'presentes', 'ausentes', 'duracao_min', 'condicoes_contorno',
-  'relatorio'];
+  'relatorio', 'por_aluna'];
 
 // As duas chaves cujo grão é a ALUNA PRESENTE (a declaração da captura diz `grao: aluna` para
 // ambas). É só nelas que as chaves têm de ser exatamente o `presentes`; nos outros blocos o grão
@@ -147,15 +152,20 @@ const SCHEMA_AULA = {
       required: CHAVES_CONTORNO,
       properties: {
         plano_seguido: { type: 'string', description: "sim|parcial|nao — o <select> do formulário." },
-        animo: { type: 'number' },
-        interesse: { type: 'number' },
-        harmonia: { type: 'number' },
+        /* `null` É RESPOSTA (03/12/2026): as três passaram a ser da aluna (`por_aluna`), e a
+         * chave da aula fica em `null` — não se apaga o que um ciclo anterior gravou aqui. */
+        animo: { type: ['number', 'null'] },
+        interesse: { type: ['number', 'null'] },
+        harmonia: { type: ['number', 'null'] },
         mudou: { type: 'string', description: 'O que mudou em relação ao PLANO. Vazio se e só se'
           + ' o plano foi seguido — é o PAR da §4.1.' },
       },
     },
     // Os blocos por pessoa: a forma é conferida (objeto de objetos), as CHAVES não — quem manda
     // nas chaves é o PO (§7.1), e elas variam por variante.
+    por_aluna: { type: 'object', description: 'As quatro respostas de cada aluna: animo,'
+      + ' interesse, harmonia (1–5, ou null), surpreendeu (sim|nao|\'\') e o texto do que'
+      + ' surpreendeu. Ver conferirPorAluna.' },
     tecnica: { type: 'object' },
     funcional: { type: 'object' },
     // O QUE SE MARCOU AO FIM DA AULA, POR EIXO (`corpo`, `tecnica`, `poiesis`): uma lista de
@@ -261,8 +271,13 @@ function conferirContorno(cc, onde, erros, avisos) {
         + ' o que mudou em relação ao plano tem de estar escrito');
     }
   }
+  /* `NULL` É RESPOSTA DESDE 03/12/2026 — e não um valor em falta.
+   *
+   * Os três passaram a ser da ALUNA (`aula.por_aluna`), e não da turma: «o ânimo, o interesse e a
+   * harmonia […] isso é por aluno». As chaves ficam aqui em `null` — não se apagam, porque um
+   * ciclo lançado antes desta data tem lá o número da turma, e o registo não se reescreve. */
   [['animo', cc.animo], ['interesse', cc.interesse], ['harmonia', cc.harmonia]].forEach(([k, v]) => {
-    if (v === undefined) return; // ausente já é erro da lib
+    if (v === undefined || v === null) return;
     if (!ehInteiro(v) || v < 1 || v > 5) {
       erros.push(`${onde}: condicoes_contorno.${k} ${JSON.stringify(v)} não é inteiro de 1 a 5`);
     }
@@ -274,6 +289,49 @@ function conferirContorno(cc, onde, erros, avisos) {
     erros.push(`${onde}: condicoes_contorno.plano_seguido não é texto`);
   }
   if (!ehString(cc.mudou) && avisos) avisos.push(`${onde}: mudou não é texto — o par não pode ser conferido`);
+}
+
+/**
+ * AS QUATRO RESPOSTAS DE CADA ALUNA — `aula.por_aluna` (03/12/2026).
+ *
+ * A forma é fechada de propósito, e não como a dos blocos: aqui as chaves NÃO vêm do PO, vêm da
+ * pergunta. «O ânimo, o interesse e a harmonia e o surpreendeu […] isso é por aluno.»
+ *
+ *   animo, interesse, harmonia  → inteiro de 1 a 5, ou `null` (não respondi)
+ *   surpreendeu                 → 'sim' | 'nao' | '' (não respondi)
+ *   surpreendeu_texto           → texto, e só faz sentido com 'sim'
+ *
+ * Quem está na lista tem de ser quem esteve: uma chave de quem faltou seria uma resposta de uma
+ * aula em que ela não estava.
+ */
+const CHAVES_DA_ALUNA = ['animo', 'interesse', 'harmonia', 'surpreendeu', 'surpreendeu_texto'];
+
+function conferirPorAluna(aula, onde, presentes, erros) {
+  const pa = aula.por_aluna;
+  if (pa === undefined) return;
+  if (!ehObjeto(pa)) { erros.push(`${onde}: por_aluna não é objeto`); return; }
+  for (const [k, v] of Object.entries(pa)) {
+    const quem = `${onde}: por_aluna.${k}`;
+    if (!presentes.includes(k)) erros.push(`${quem} é de quem não está nos presentes`);
+    if (!ehObjeto(v)) { erros.push(`${quem} não é objeto`); continue; }
+    const fora = Object.keys(v).filter((c) => !CHAVES_DA_ALUNA.includes(c));
+    if (fora.length) erros.push(`${quem}: chave fora do canônico: ${fora.join(', ')}`);
+    ['animo', 'interesse', 'harmonia'].forEach((c) => {
+      if (v[c] === undefined || v[c] === null) return;
+      if (!ehInteiro(v[c]) || v[c] < 1 || v[c] > 5) {
+        erros.push(`${quem}.${c} ${JSON.stringify(v[c])} não é inteiro de 1 a 5`);
+      }
+    });
+    if (v.surpreendeu !== undefined && !['', 'sim', 'nao'].includes(String(v.surpreendeu))) {
+      erros.push(`${quem}.surpreendeu '${v.surpreendeu}' não é sim|nao|vazio`);
+    }
+    if (v.surpreendeu_texto !== undefined && !ehString(v.surpreendeu_texto)) {
+      erros.push(`${quem}.surpreendeu_texto não é texto`);
+    }
+    if (v.surpreendeu === 'sim' && !String(v.surpreendeu_texto || '').trim()) {
+      erros.push(`${quem}: surpreendeu 'sim' sem o texto do que surpreendeu`);
+    }
+  }
 }
 
 /** Um bloco por pessoa: objeto cujos VALORES são todos objetos (as marcas de cada pessoa). */
@@ -600,6 +658,7 @@ function conferirAula(aula, id, apelidos, erros, avisos, provisorios, tipos) {
   if (ehObjeto(apelidos)) presentes = conferirParticao(aula, apelidos, onde, erros).presentes;
 
   conferirBlocos(aula, onde, presentes, erros, avisos, tipos);
+  conferirPorAluna(aula, onde, presentes, erros);
   conferirItens(aula, onde, apelidos, erros, avisos, tipos);
   conferirObservado(aula, onde, erros, avisos);
 

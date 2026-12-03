@@ -222,8 +222,15 @@ console.log('F. A página desenha o bloco no eixo certo');
   conferir('«Musicalidade» é poiesis pela regra servida à página',
     eixos.eixoDoBloco('Musicalidade') === 'poiesis');
   const html = fs.readFileSync(path.join(RAIZ, 'tools/templates/lancamento.html'), 'utf8');
-  conferir('a página agrupa os blocos da folha por `Eixos.eixoDoBloco`',
-    /Eixos\.blocoDaDimensao\(b\.rotulo/.test(html) && /espacosDoEixo\(resto\)/.test(html));
+  /* O AGRUPAMENTO MUDOU DE FORMA A 03/12/2026: o formulário deixou de desenhar uma tabela por
+   * ESPAÇO e passou a desenhar NICHOS por CATEGORIA (a parte que a coluna declara). A pergunta da
+   * prova é a mesma — «a página agrupa os blocos pela regra canónica, e não por uma cópia?» —, e
+   * as duas peças que a respondem são `parteDaColuna` (a categoria sai do rótulo da folha) e
+   * `gruposDoBloco` (o agrupamento). */
+  conferir('a página agrupa as colunas da folha pela categoria que elas declaram',
+    /parteDaColuna\(c\.rotulo\)/.test(html) && /gruposDoBloco\(b\)/.test(html));
+  conferir('…e o bloco cai no eixo pela regra servida à página (`Eixos.eixoDoBloco`)',
+    /eixoDoBloco/.test(html) || /blocoDaDimensao/.test(html));
 }
 
 console.log('G. Duas perguntas sobre o mesmo espaço, duas tabelas');

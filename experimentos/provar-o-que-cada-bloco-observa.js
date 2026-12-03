@@ -148,62 +148,110 @@ async function oQueAFolhaDiz(w, aula) {
 }
 
 (async () => {
-  console.log('B. A folha da aula 05, renderizada');
+  /* O QUE MUDOU A 03/12/2026, E PORQUE A PROVA MUDA COM ISSO.
+   *
+   * Ela media duas linhas de PROSA que a página imprimia acima de cada matriz — «Centro —
+   * Transferência e sequência.» (do plano) e «Observa: Pé · Peso · Perna.» (da taxonomia). Com o
+   * formulário em nichos, essa resposta passou a ser ESTRUTURA: os nichos de um bloco são as
+   * categorias que ele observa. O Centro abre em Peso e Perna; a Expressão, em Braço; a
+   * Musicalidade, nos TEMPOS (ela observa a música, não uma parte do corpo).
+   *
+   * A pergunta da prova é a mesma — «o que distingue dois blocos com as mesmas colunas?» —, e
+   * agora mede-se no que se vê e no que se clica. */
+  const config = JSON.parse(fs.readFileSync(path.join(pasta, 'captura-aula-05.json'), 'utf8'));
+
+  /** Os rótulos dos nichos de cada bloco da ficha de uma aluna. */
+  async function nichosDaFicha(w, aula, aluna) {
+    const d = w.document;
+    const sel = d.getElementById('aula');
+    if (!sel) return null;
+    sel.value = aula;
+    sel.dispatchEvent(new w.Event('change'));
+    await esperar(1200);
+    const ficha = d.querySelector(`#captura-campos [data-aluna="${aluna}"]`);
+    if (!ficha) return null;
+    const porBloco = {};
+    ficha.querySelectorAll('section.caixa').forEach((sec) => {
+      const titulo = (sec.querySelector('h2') || {}).textContent || '';
+      const nome = titulo.replace(/\s*[\u25BE\u25B8]\s*$/, '').replace(/\s+/g, ' ').trim();
+      porBloco[nome] = [...sec.querySelectorAll('.trio-item .trio-k')].map((k) => k.textContent.trim());
+    });
+    return porBloco;
+  }
+
+  /** As categorias que a FOLHA declara, bloco a bloco — lidas das colunas, como a página as lê. */
+  function categoriasDaFolha() {
+    const porBloco = {};
+    for (const b of config.blocos || []) {
+      if (b.tipo !== 'tabela' || !Array.isArray(b.colunas) || b.secoes) continue;
+      const nome = String(b.rotulo || b.titulo || b.chave);
+      const cats = [];
+      for (const c of b.colunas) {
+        const m = /·\s*\[([^\]:]+)\s*:/.exec(String(c.rotulo || ''));
+        const cat = m ? m[1].trim() : '';
+        if (cat && cats.indexOf(cat) === -1) cats.push(cat);
+      }
+      porBloco[nome] = cats;
+    }
+    return porBloco;
+  }
+
+  console.log('B. A ficha da aula 05, renderizada — o que cada bloco observa está nos nichos');
   {
     const w = abrirFolha();
     await esperar(3500);
-    const saida = await oQueAFolhaDiz(w, '05');
-    conferir('a folha abriu a aula 05', !!saida, saida ? '' : 'o painel não desenhou');
-    if (saida) {
-      /* O CRITÉRIO EM PROSA já existia, e continua — o que muda é que agora vem acompanhado. */
-      conferir('o bloco Centro diz de que trata («Transferência e sequência»)',
-        /Centro — Transferência e sequência/.test(saida.texto), saida.texto);
-      conferir('…e diz o que observa («Observa: Pé · Peso · Perna»)',
-        /Observa: Pé · Peso · Perna\./.test(saida.texto), saida.texto);
-      /* A MUSICALIDADE NÃO TEM «Observa»: ela observa a música, e o critério dela é a frase do
-       * plano. A asserção é sobre o par — a frase está lá, a lista não. */
-      conferir('o bloco Musicalidade diz de que trata («Pulso e frase»)',
-        /Musicalidade — Pulso e frase/.test(saida.texto), saida.texto);
-      conferir('…e NÃO leva uma lista de partes do corpo', !/Musicalidade — Pulso e frase\. ?Observa:/.test(saida.texto));
-      /* E A PERGUNTA QUE ORIGINOU TUDO: as duas tabelas continuam com as mesmas colunas. Não é
-       * defeito — é por isso que o cabeçalho tem de dizer o que muda. */
-      /* As duas ÚLTIMAS matrizes são a do Centro e a da Musicalidade — a primeira é a da linha de
-       * base, que tem outras colunas. Lê-se o fim da lista, e não o princípio. */
-      const colunas = [...w.document.querySelectorAll('#captura-campos table.matriz th')]
-        .map((x) => x.textContent.trim()).filter((t) => t && t !== 'Aluna' && !/^Vavá$/.test(t))
-        .slice(-8);
-      conferir('as duas tabelas têm as MESMAS colunas — e é por isso que o cabeçalho decide',
-        colunas.length === 8 && colunas.slice(0, 4).join('·') === colunas.slice(4, 8).join('·'),
-        colunas.join(' · '));
+    const primeira = w.document.querySelector('#captura-campos [data-aluna]');
+    const chave = primeira && primeira.getAttribute('data-aluna');
+    const nichos = await nichosDaFicha(w, '05', chave);
+    conferir('a ficha da aula 05 abriu', !!nichos, nichos ? '' : 'o painel não desenhou');
+    if (nichos) {
+      const daFolha = categoriasDaFolha();
+      const centro = (nichos.Centro || []).slice().sort();
+      conferir('o bloco Centro abre nos nichos das categorias que ele observa',
+        centro.length > 0
+          && JSON.stringify(centro) === JSON.stringify((daFolha.Centro || []).slice().sort()),
+        { naTela: nichos.Centro, naFolha: daFolha.Centro });
+      const mus = nichos.Musicalidade || [];
+      conferir('a Musicalidade abre em TEMPOS, e não numa parte do corpo',
+        mus.length > 0 && mus.every((n) => /^\d+ tempos?$/.test(n)), mus);
+      const exp = nichos.Expressao || nichos['Expressão'] || [];
+      conferir('a Expressão abre nos nichos dos braços (e da cabeça, quando existe)',
+        exp.length > 0 && exp.every((n) => /^(Bra[çc]o|Cabe[çc]a)$/.test(n)), exp);
+      const corpo = nichos.Corpo || [];
+      conferir('o Corpo abre nos grupos do recorte da aluna',
+        corpo.length > 0 && corpo.every((n) => !/^(Peso|Perna|Bra[çc]o|Cabe[çc]a)$/.test(n)), corpo);
     }
   }
 
-  console.log('C. O fio: a página pergunta à taxonomia, e não tem a frase ao lado');
+  console.log('C. Centro e Expressão observam coisas diferentes — e é o que os nichos dizem');
   {
-    const w = abrirFolha();
-    await esperar(3500);
-    /* O STUB troca a resposta da taxonomia antes de pintar: se a página imprimir «Braço · Cabeça»
-     * debaixo do Centro, é porque perguntou — e não porque trazia a frase escrita. */
-    w.eval('Eixos.categoriasDoBloco = function (b) { return ["Braço", "Cabeça"]; };');
-    const saida = await oQueAFolhaDiz(w, '05');
-    conferir('com a taxonomia trocada, o Centro passa a dizer «Braço · Cabeça»',
-      saida && /Observa: Braço · Cabeça\./.test(saida.texto), saida && saida.texto);
-    conferir('…e «Pé · Peso · Perna» já não aparece em lado nenhum',
-      saida && !/Pé · Peso · Perna/.test(saida.texto), saida && saida.texto);
+    const daFolha = categoriasDaFolha();
+    const centro = (daFolha.Centro || []).slice().sort();
+    const expressao = (daFolha.Expressão || daFolha.Expressao || []).slice().sort();
+    conferir('Centro e Expressão observam categorias DIFERENTES',
+      centro.length > 0 && expressao.length > 0 && JSON.stringify(centro) !== JSON.stringify(expressao),
+      { Centro: centro, Expressão: expressao });
+    conferir('…e a Musicalidade não declara categoria nenhuma nas colunas dela',
+      (daFolha.Musicalidade || []).length === 0, daFolha.Musicalidade);
   }
 
-  console.log('D. A fonte da taxonomia é uma só');
+  console.log('D. A fonte das categorias é uma só: a folha da aula');
   {
     const fonte = fs.readFileSync(path.join(RAIZ, 'tools/templates/lancamento.html'), 'utf8');
-    conferir('a página lê `Eixos.categoriasDoBloco`', /Eixos\.categoriasDoBloco/.test(fonte));
-    conferir('…e não tem a lista escrita à mão',
+    /* A categoria de uma coluna sai do PRÓPRIO rótulo que a folha imprime (`[Peso: …]`), e não de
+     * uma lista de categorias escrita na página. */
+    conferir('a página lê a categoria do rótulo da coluna (`parteDaColuna`)',
+      /parteDaColuna\(c\.rotulo\)/.test(fonte));
+    conferir('…e não tem a lista das categorias escrita à mão',
       !/'Pé', 'Peso', 'Perna'/.test(fonte) && !/"Pé", "Peso", "Perna"/.test(fonte));
-    /* O `eixos.js` servido no pacote é o MESMO que o gerador lê — a cópia é o que o browser corre. */
     conferir('o pacote publica o `eixos.js` com a taxonomia',
       fs.readFileSync(path.join(pasta, 'assets/eixos.js'), 'utf8').includes('CATEGORIAS_DO_BLOCO'));
+    conferir('a taxonomia continua a dizer o que cada bloco observa',
+      JSON.stringify(eixos.categoriasDoBloco('Centro')) === JSON.stringify(['Pé', 'Peso', 'Perna']),
+      eixos.categoriasDoBloco('Centro'));
   }
 
-  console.log('');
+console.log('');
   console.log(falhas ? `FALHOU — ${ok} ok, ${falhas} falha(s).` : `TUDO CERTO — ${ok} asserções, 0 falha(s).`);
   process.exit(falhas ? 1 : 0);
 })();

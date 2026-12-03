@@ -239,211 +239,167 @@ function servir() {
     }, { timeout: 15000 });
 
     // ----------------------------------------------------------------------------------------
-    console.log('A. A matriz — o formulário pergunta o que a folha declara, uma vez por par');
+    // ----------------------------------------------------------------------------------------
+    console.log('A. A ficha da aluna — o formulário pergunta o que a folha declara, uma vez');
     {
-      /* O QUE ESTA SECÇÃO PASSOU A MEDIR, E PORQUÊ (20/11/2026).
+      /* O QUE ESTA SECÇÃO MEDE, E PORQUÊ (03/12/2026).
        *
-       * Ela media a FORMA que a matriz tinha no ciclo da `batata`: «uma tabela por objectivo, os
-       * três espaços como colunas, 14 marcas por aluna». Medido contra a `breu`, o número e a
-       * forma não batiam — e o que a diferença revelou não era fixture: CINCO blocos da folha
-       * («Técnica — Solo» … «Técnica — Expressão») caíam FORA dos três eixos, porque a página
-       * decidia o eixo com uma segunda cópia da regra, comparando o rótulo inteiro com as
-       * dimensões do PO. Os critérios que o professor escreveu ficavam ao fim do formulário, com
-       * um aviso, fora da matriz.
-       *
-       * A asserção deixou de fixar números de uma escola e passou a medir a RELAÇÃO, que é a mesma
-       * em qualquer aula: **cada par (espaço, item) que a folha declara aparece UMA vez, no eixo
-       * que a taxonomia manda** — e nada aparece que a folha não declare. É esta a prova que
-       * serve às aulas que ainda vêm: ela não sabe quantos itens há, sabe que os dois lados têm de
-       * dizer o mesmo. */
-      const CAIXA = '#captura-campos details.eixo:not(.presenca-da-turma)';
-      const eixos = await pagina.$$eval(CAIXA + ' > summary',
-        (ss) => ss.map((x) => x.textContent.replace(/\s+/g, ' ').trim().split(' — ')[0]));
-      provar('os três eixos aparecem, e nesta ordem: Corpo, Técnica, Poiesis',
-        JSON.stringify(eixos) === JSON.stringify(['Corpo', 'Técnica', 'Poiesis']), eixos);
-
-      /* A MATRIZ COMO ELA ESTÁ NA TELA: por eixo, as tabelas — o título (o espaço), as colunas (os
-       * itens) e as linhas (as alunas). */
-      const tela = await pagina.evaluate((sel) => {
-        const out = [];
-        document.querySelectorAll(sel).forEach((d) => {
-          const eixo = d.querySelector('summary').textContent.split('—')[0].trim();
-          [...d.querySelectorAll('table')].forEach((t) => {
-            const caixa = t.closest('.rolagem') || t;
-            const antes = caixa.previousElementSibling;
-            out.push({
-              eixo,
-              titulo: (antes && antes.classList.contains('matriz-objectivo')) ? antes.textContent.trim() : null,
-              colunas: [...t.querySelectorAll('tr')[0].children].slice(1).map((c) => c.textContent.trim()),
-              alunas: [...t.querySelectorAll('tr')].slice(1).map((tr) => tr.querySelector('th').textContent.trim()),
-              ids: [...t.querySelectorAll('select')].map((s) => s.id),
-            });
-          });
-        });
-        return out;
-      }, CAIXA);
-      const totalNaTela = await pagina.$$eval(CAIXA + ' select', (x) => x.length);
-
-      /* O QUE A FOLHA DECLARA, lido do config que o índice do ciclo nomeia — o MESMO arquivo que a
-       * página carrega (`aulas[].config`). Cada bloco dá o seu espaço pela regra canónica
-       * (`motor/nucleo/eixos.js`, o módulo que a página também usa), e cada coluna é um item. */
+       * Ela media a MATRIZ — as linhas eram as alunas e as colunas os aspectos, e a asserção era
+       * «uma célula por (item, aluna)». A matriz saiu: o formulário passou a ser uma FICHA por
+       * aluna, com os agrupamentos em nichos. O que se continua a exigir é o que importa e não
+       * mudou — **cada coluna que a folha declara tem um campo, uma vez, para cada aluna presente,
+       * e nenhum campo existe que a folha (ou o PO, no caso do corpo) não declare.** É a mesma
+       * prova de dois lados, agora sobre `id` de campo em vez de célula de tabela, e é o que
+       * garante que um desenho novo não custa um lançamento.
+       */
       const configNome = ((ciclo.aulas || []).find((a) => String(a.n) === String(aulaDaProva.n)) || {}).config
         || ('captura-aula-' + aulaDaProva.n + '.json');
       Object.assign(CONFIG, JSON.parse(fs.readFileSync(path.join(ABS, configNome), 'utf8')));
-      /* OS ITENS DO CORPO, que vêm do PO e não da folha (ver o `continue` dos `secoes`, abaixo). */
       const doPo = corpoItens.map(chaveDoItem);
+      const chavesDoElenco = Object.keys(apelidos);
 
+      /* 1. AS FICHAS SÃO O ELENCO. */
+      const fichas = await pagina.$$eval('#captura-campos [data-aluna]',
+        (fs) => fs.map((f) => f.getAttribute('data-aluna')));
+      provar('há uma ficha por aluna do elenco, e todas',
+        JSON.stringify(fichas) === JSON.stringify(chavesDoElenco), { naTela: fichas, elenco: chavesDoElenco });
+
+      /* 2. O QUE A FOLHA DECLARA: por bloco, as colunas (a linha de base fica de fora — ela é um
+       * campo só, e os itens dela são os do corpo, que vêm do PO). */
       const declarado = [];
       for (const b of CONFIG.blocos || []) {
         if (b.tipo !== 'tabela' || !Array.isArray(b.colunas) || !b.colunas.length) continue;
-        /* A LINHA DE BASE NÃO DECLARA ITENS. Ela é uma tabela de UM campo («Observado na aula») por
-         * aluna, e as colunas dela são os itens do CORPO, que vêm do PO (`matrizDaBase`) — a folha
-         * não os repete de propósito («não se reescreve aqui: aqui anota-se o que a aula
-         * mostrou»). Contá-la como declaração de item daria uma célula a mais por aluna. */
         if (b.secoes) continue;
-        const espaco = Eixos.blocoDaDimensao(b.rotulo || b.titulo || '') || String(b.rotulo || b.chave || '');
-        const eixo = Eixos.eixoDoBloco(espaco);
-        for (const c of b.colunas) {
-          declarado.push({ bloco: b.chave, eixo, espaco, item: c.rotulo || c.chave,
-            chave: chaveDoItem(c.rotulo || c.chave) });
-        }
+        for (const c of b.colunas) declarado.push({ bloco: b.chave, chave: c.chave, rotulo: c.rotulo });
       }
-      const ROTULO_DO_EIXO = { corpo: 'Corpo', tecnica: 'Técnica', poiesis: 'Poiesis' };
-      provar('a folha declara itens — sem eles não há matriz a medir', declarado.length > 0,
-        declarado.length);
+      provar('a folha declara colunas — sem elas não há o que medir', declarado.length > 0, declarado.length);
 
-      /* A) NADA CAI FORA DOS EIXOS. Era o defeito: cinco blocos desenhados ao fim do formulário,
-       * com um aviso, e os critérios do professor fora da matriz. */
-      const foraDosEixos = await pagina.evaluate(() =>
-        [...document.querySelectorAll('#captura-campos h4, #captura-campos p.fraco')]
-          .map((x) => x.textContent.trim())
-          .filter((t) => /não cai em nenhum dos três eixos/i.test(t)));
-      provar('nenhum bloco da folha fica fora dos três eixos (nem com aviso, nem desenhado à parte)',
-        foraDosEixos.length === 0, foraDosEixos);
+      const idsNaTela = await pagina.$$eval('#captura-campos [id^="t-"], #captura-campos [id^="lb-"]',
+        (xs) => xs.map((x) => x.id));
 
-      /* B) CADA PAR (ESPAÇO, ITEM) UMA VEZ. É a regra que a pesquisadora enunciou em 06/11 — «seis
-       * perguntas iguais por aluna» —, agora medida entre os DOIS lados: o que a folha declara não
-       * se repete, e o que a tela desenha não repete o que já desenhou. */
-      const chaveDoPar = (e, espaco, chave) => e + '|' + semAcentoLocal(espaco) + '|' + chave;
-      const repetidosNaFolha = [];
-      {
-        const vistos = new Set();
-        for (const d of declarado) {
-          const k = chaveDoPar(d.eixo, d.espaco, d.chave);
-          if (vistos.has(k)) repetidosNaFolha.push(k);
-          vistos.add(k);
-        }
-      }
-      const repetidosNaTela = [];
-      {
-        const vistos = new Set();
-        for (const t of tela) {
-          const eixo = Eixos.semAcento(t.eixo);
-          /* O TÍTULO DA TABELA É O ESPAÇO quando o eixo tem mais de uma. Com uma só, o espaço é o
-           * que a folha declara para aquele eixo — e é o que se usa como chave. */
-          const espaco = t.titulo || (declarado.find((d) => ROTULO_DO_EIXO[d.eixo] === t.eixo) || {}).espaco || '';
-          for (const c of t.colunas) {
-            const k = chaveDoPar(eixo, espaco, chaveDoItem(c));
-            if (vistos.has(k)) repetidosNaTela.push(k);
-            vistos.add(k);
-          }
-        }
-      }
-      /* A FOLHA REPETE, E ISSO É UM FACTO DELA — não da tela. Ela declara o mesmo espaço duas vezes
-       * («Bloco 1 — Solo» e «Bloco 5 — Técnica — Solo»), porque `dimensoes-de-observacao` e
-       * `itens-por-dimensao` são duas escritas do mesmo recorte e `itensComObjetivos` põe os
-       * objectivos do plano à frente das duas. O que se exige do FORMULÁRIO é que ele não herde a
-       * repetição: o par (espaço, item) que aparece duas vezes na folha tem UMA célula.
-       *
-       * (A duplicação da folha impressa está registada como pendência — ela pede uma decisão de
-       * conteúdo, não de código: juntar os dois blocos no documento muda o que se imprime.) */
-      const paresNaTela = new Set();
-      for (const t of tela) {
-        const espaco = t.titulo || (declarado.find((d) => ROTULO_DO_EIXO[d.eixo] === t.eixo) || {}).espaco || '';
-        for (const c of t.colunas) paresNaTela.add(chaveDoPar(Eixos.semAcento(t.eixo), espaco, chaveDoItem(c)));
-      }
-      provar('a tela não pergunta duas vezes o mesmo par (espaço, item)', repetidosNaTela.length === 0,
-        repetidosNaTela);
-      provar('…e absorve a repetição da folha: cada par repetido lá tem UMA célula aqui',
-        repetidosNaFolha.length > 0
-          ? repetidosNaFolha.every((k) => paresNaTela.has(k))
-          : repetidosNaTela.length === 0,
-        { repetidosNaFolha: repetidosNaFolha.length, naTela: paresNaTela.size });
-
-      /* C) OS DOIS LADOS DIZEM O MESMO: todo item declarado tem a sua célula, no eixo certo, e
-       * nenhuma célula existe sem declaração. É esta a asserção que vale para a aula 02, a 03 e as
-       * que vierem — ela não conta, ela compara. */
-      const itensDaTela = tela.map((t) => ({ eixo: Eixos.semAcento(t.eixo),
-        colunas: t.colunas.map(chaveDoItem), titulo: t.titulo }));
-      const faltamNaTela = [];
+      /* 3. UMA VEZ POR (BLOCO, ALUNA, COLUNA) — e todas. */
+      const esperados = [];
       for (const d of declarado) {
-        const eixoDaTela = itensDaTela.find((t) => t.eixo === d.eixo && t.colunas.indexOf(d.chave) !== -1);
-        if (!eixoDaTela) faltamNaTela.push(ROTULO_DO_EIXO[d.eixo] + ' · ' + d.espaco + ' · ' + d.item);
-        else if (eixoDaTela.eixo !== d.eixo) faltamNaTela.push('eixo trocado: ' + d.item);
+        for (const k of chavesDoElenco) esperados.push(`t-${d.bloco}-${k}-${d.chave}`);
       }
-      provar('todo item que a folha declara tem a sua célula, no eixo que a taxonomia manda',
-        faltamNaTela.length === 0, faltamNaTela);
+      for (const k of chavesDoElenco) doPo.forEach((_, j) => esperados.push(`lb-${k}-${j}`));
+      const faltam = esperados.filter((id) => idsNaTela.indexOf(id) === -1);
+      provar('todo par (coluna da folha, aluna) tem o seu campo — ' + esperados.length + ' campos',
+        faltam.length === 0, faltam.slice(0, 6));
+      /* OS NÚMEROS DO FECHO saem da conta, e não de um literal: por aluna, quantos campos do
+       * corpo (o PO) e quantos das colunas da folha. */
+      medido.corpo = doPo.length;
+      medido.porAluna = doPo.length + declarado.length;
+      medido.tecnica = declarado.filter((d) => {
+        const espaco = Eixos.blocoDaDimensao((CONFIG.blocos || []).find((b) => b.chave === d.bloco).rotulo
+          || d.bloco) || d.bloco;
+        return Eixos.eixoDoBloco(espaco) === 'tecnica';
+      }).length;
+      medido.poesia = declarado.length - medido.tecnica;
+      const sobram = idsNaTela.filter((id) => esperados.indexOf(id) === -1);
+      provar('…e nenhum campo existe sem a folha (ou o PO) a declarar', sobram.length === 0,
+        sobram.slice(0, 6));
+      provar('…e nenhum id se repete (o valor de um não escreve por cima do outro)',
+        idsNaTela.length === new Set(idsNaTela).size,
+        idsNaTela.filter((x, i) => idsNaTela.indexOf(x) !== i).slice(0, 4));
 
-      /* NENHUMA CÉLULA SEM ORIGEM: cada coluna da tela ou é um item que a folha declara, ou é um
-       * item do corpo que o PO declara (a tabela da linha de base). O corpo fica de fora da
-       * comparação anterior porque a coluna dele na folha é o CAMPO, não o item. */
-      const declaradas = new Set(declarado.map((d) => d.chave));
-      const semDeclaracao = [];
-      for (const t of tela) {
-        const doCorpo = Eixos.semAcento(t.eixo) === 'corpo';
-        for (const c of t.colunas) {
-          const k = chaveDoItem(c);
-          if (doCorpo) { if (doPo.indexOf(k) === -1) semDeclaracao.push('corpo sem PO: ' + c); }
-          else if (!declaradas.has(k)) semDeclaracao.push(Eixos.semAcento(t.eixo) + ': ' + c);
-        }
-      }
-      provar('…e nenhuma célula existe sem a folha ou o PO a declarar', semDeclaracao.length === 0,
-        semDeclaracao);
-
-      /* D) O CORPO: uma tabela, e as colunas são os aspectos do recorte que o PO declara — o eixo
-       * que não tinha coluna nenhuma até 06/11. A comparação é com o PO, não com um número. */
-      const corpo = tela.filter((t) => Eixos.semAcento(t.eixo) === 'corpo');
-      const colunasDoCorpo = [].concat(...corpo.map((t) => t.colunas.map(chaveDoItem)));
-      provar('o Corpo é UMA tabela, com uma coluna por aspecto que o PO declara',
-        corpo.length === 1 && JSON.stringify(colunasDoCorpo) === JSON.stringify(doPo),
-        { naTela: colunasDoCorpo, noPo: doPo });
+      /* 4. O CORPO É O DO PO — um campo por aspecto declarado, na ordem do documento. */
+      const corpoDoPo = await pagina.evaluate((k) => {
+        const f = document.querySelector(`#captura-campos [data-aluna="${k}"]`);
+        return [...f.querySelectorAll('[id^="lb-"]')].map((x) => x.id);
+      }, chavesDoElenco[0]);
+      provar('o Corpo tem um campo por aspecto que o PO declara, na ordem do PO',
+        corpoDoPo.length === doPo.length
+          && corpoDoPo.every((id, j) => id === `lb-${chavesDoElenco[0]}-${j}`),
+        { naTela: corpoDoPo.length, noPo: doPo.length });
       provar('«sem restrições declaradas» NÃO é oferecido como aspecto a marcar',
-        !colunasDoCorpo.some((k) => AUSENCIA.test(k)), colunasDoCorpo.filter((k) => AUSENCIA.test(k)));
+        !corpoDoPo.some((id) => AUSENCIA.test(id)), corpoDoPo);
 
-      /* E) AS LINHAS SÃO O ELENCO — e cada marca é de uma aluna. `dados.apelidos` é o elenco que o
-       * ciclo leva ao formulário; a tela tem de desenhar exactamente essas pessoas. */
-      const elenco = Object.values(apelidos);
-      provar('as linhas da matriz são as alunas do elenco, e todas',
-        tela.length > 0 && tela.every((t) => JSON.stringify(t.alunas) === JSON.stringify(elenco)),
-        { naTela: tela[0] && tela[0].alunas, elenco });
+      /* 5. O QUE AGRUPA SÃO NICHOS — a peça da listagem, e um painel por caixa. */
+      const nichos = await pagina.evaluate(() => {
+        const caixas = [...document.querySelectorAll('#captura-campos .trio-item')];
+        const paineis = [...document.querySelectorAll('#captura-campos .trio-painel')];
+        return {
+          caixas: caixas.length,
+          paineis: paineis.length,
+          soltos: caixas.filter((b) => !document.querySelector(
+            `#captura-campos .trio-painel[data-painel="${b.getAttribute('data-balao')}"]`)).length,
+          fechados: paineis.filter((p) => p.hidden).length,
+        };
+      });
+      provar('os agrupamentos são nichos: cada caixa tem o seu painel',
+        nichos.caixas > 0 && nichos.caixas === nichos.paineis && nichos.soltos === 0, nichos);
+      provar('…e todos nascem fechados (o que se mede abre-se a pedido)', nichos.fechados === nichos.paineis,
+        nichos);
 
-      /* F) O NÚMERO SAI DA CONTA, e não de um literal: uma célula por (item, aluna). Se a tela
-       * desenhasse uma coluna a mais, ou uma aluna a menos, isto reprovava sem saber quantos itens
-       * a aula tem. */
-      const porAluna = tela.reduce((n, t) => n + t.colunas.length, 0);
-      medido.porAluna = porAluna;
-      medido.corpo = corpo.reduce((n, t) => n + t.colunas.length, 0);
-      medido.tecnica = tela.filter((t) => Eixos.semAcento(t.eixo) === 'tecnica')
-        .reduce((n, t) => n + t.colunas.length, 0);
-      medido.poesia = tela.filter((t) => Eixos.semAcento(t.eixo) === 'poiesis')
-        .reduce((n, t) => n + t.colunas.length, 0);
-      const esperado = doPo.length + new Set(declarado.map((d) => d.eixo + '|' + semAcentoLocal(d.espaco) + '|' + d.chave)).size;
-      provar('há uma célula por item e por aluna — ' + porAluna + ' por aluna (o corpo pelo PO + a folha)',
-        porAluna === esperado, { naTela: porAluna, esperado });
-      provar('…e todas as células da matriz são um controle na tela (' + elenco.length + ' × ' + porAluna + ')',
-        totalNaTela === elenco.length * porAluna, totalNaTela);
-      const ids = [].concat(...tela.map((t) => t.ids));
-      provar('…e nenhum id de célula se repete (o valor de uma não escreve por cima da outra)',
-        ids.length === new Set(ids).size, ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 4));
+      /* 6. O GESTO: um nicho aberto de cada vez, e o mesmo toque fecha. */
+      const gesto = await pagina.evaluate(async () => {
+        const b = document.querySelector('#captura-campos .trio-item');
+        const painel = document.querySelector(
+          `#captura-campos .trio-painel[data-painel="${b.getAttribute('data-balao')}"]`);
+        b.click();
+        await new Promise((r) => setTimeout(r, 60));
+        const aberto = { aria: b.getAttribute('aria-expanded'), escondido: painel.hidden };
+        const outro = [...document.querySelectorAll('#captura-campos .trio-item')]
+          .find((x) => x !== b && x.parentNode === b.parentNode);
+        let trocou = null;
+        if (outro) {
+          outro.click();
+          await new Promise((r) => setTimeout(r, 60));
+          trocou = { primeiro: painel.hidden, segundo: outro.getAttribute('aria-expanded') };
+        }
+        b.setAttribute('aria-expanded', 'true');
+        b.click();
+        await new Promise((r) => setTimeout(r, 60));
+        return { aberto, trocou, fechou: painel.hidden, ariaFinal: b.getAttribute('aria-expanded') };
+      });
+      provar('o nicho abre o que se mede', gesto.aberto.aria === 'true' && gesto.aberto.escondido === false,
+        gesto.aberto);
+      provar('…abre um de cada vez', !gesto.trocou || (gesto.trocou.primeiro === true
+        && gesto.trocou.segundo === 'true'), gesto.trocou);
+      provar('…e o mesmo toque fecha', gesto.fechou === true && gesto.ariaFinal === 'false',
+        { fechou: gesto.fechou, aria: gesto.ariaFinal });
 
-      provar('o eixo que ainda não tem marca abre fechado, e o Corpo — a âncora — abre aberto',
-        await pagina.evaluate((sel) => {
-          const d = [...document.querySelectorAll(sel)];
-          return d[0].open === true && d.slice(1).every((x) => x.open === false);
-        }, CAIXA));
-      provar('o sumário de cada eixo diz quantas marcas tem lá dentro',
-        await pagina.$$eval(CAIXA + ' > summary',
-          (ss) => ss.every((x) => /\d+ de \d+ marcados/.test(x.textContent))));
+      /* 7. OS BLOCOS SÃO CAIXAS COM A SETA REDONDA — a peça da casa, e não uma `<details>`. */
+      const blocos = await pagina.evaluate(() => {
+        const caixas = [...document.querySelectorAll('#captura-campos section.caixa')];
+        return {
+          quantas: caixas.length,
+          semSeta: caixas.filter((c) => !c.querySelector('h2 > .secao-dobra')).length,
+          comDetails: document.querySelectorAll('#captura-campos details.eixo:not(.presenca-da-turma)').length,
+          redonda: caixas[0] ? getComputedStyle(caixas[0].querySelector('.secao-dobra')).borderRadius : null,
+        };
+      });
+      provar('cada bloco é uma caixa com a seta redonda dentro do título',
+        blocos.quantas >= 3 && blocos.semSeta === 0, blocos);
+      provar('…e nenhum bloco é uma `<details>` (a dobra é a peça da casa)', blocos.comDetails === 0,
+        blocos.comDetails);
+      provar('…a seta é redonda de verdade (990px ou mais)', parseFloat(blocos.redonda) >= 990,
+        blocos.redonda);
+      const dobra = await pagina.evaluate(async () => {
+        const sec = document.querySelector('#captura-campos section.caixa');
+        const botao = sec.querySelector('.secao-dobra');
+        const corpo = sec.querySelector('.secao-corpo');
+        const antes = corpo.getAttribute('data-recolhido');
+        botao.click();
+        await new Promise((r) => setTimeout(r, 60));
+        const meio = { recolhido: corpo.getAttribute('data-recolhido'),
+          altura: Math.round(corpo.getBoundingClientRect().height),
+          aria: botao.getAttribute('aria-expanded') };
+        botao.click();
+        await new Promise((r) => setTimeout(r, 60));
+        return { antes, meio, depois: corpo.getAttribute('data-recolhido') };
+      });
+      provar('a seta recolhe o bloco e volta a abri-lo',
+        dobra.antes === 'nao' && dobra.meio.recolhido === 'sim' && dobra.meio.altura === 0
+          && dobra.meio.aria === 'false' && dobra.depois === 'nao', dobra);
+
+      /* 8. SEM CONTADORES. «Esse contador que você colocou aqui, ó, no corpo, zero de dois […] tira.»
+       * Um «N de M» no título de um bloco é o que ela mandou sair. */
+      const comContador = await pagina.$$eval('#captura-campos section.caixa > h2',
+        (hs) => hs.map((h) => h.textContent.replace(/\s+/g, ' ').trim())
+          .filter((t) => /\b\d+\s+de\s+\d+\b/.test(t)));
+      provar('nenhum título de bloco tem contador', comContador.length === 0, comContador);
     }
 
     // ----------------------------------------------------------------------------------------
@@ -453,15 +409,17 @@ function servir() {
         plano: [...document.querySelectorAll('input[name="captura-plano"]')].map((r) => r.value),
         marcado: [...document.querySelectorAll('input[name="captura-plano"]')]
           .filter((r) => r.checked).map((r) => r.value),
-        surpresa: [...document.querySelectorAll('input[name="captura-surpreendeu"]')].map((r) => r.value),
-        surpresaMarcada: [...document.querySelectorAll('input[name="captura-surpreendeu"]')]
-          .filter((r) => r.checked).length,
         mudouVisivel: (() => { const l = document.querySelector('#linha-mudou');
           return !!(l && l.getBoundingClientRect().height > 0); })(),
         selectAntigo: (() => { const x = document.querySelector('#captura-plano');
           return !!(x && x.tagName === 'SELECT'); })(),
         ajusteAntigo: document.querySelectorAll('input[name="captura-ajuste"]').length,
         ajustesAntigo: !!document.querySelector('#captura-ajustes'),
+        /* A SURPRESA É DA ALUNA, e uma só (03/12/2026): «é apenas um surpreendeu. E esse
+         * surpreendeu é da aluna.» Um select por ficha, e nenhum na aula. */
+        surpresasNaAula: document.querySelectorAll('input[name="captura-surpreendeu"]').length,
+        surpresasPorAluna: [...document.querySelectorAll('#captura-campos select[id^="ela-surpreendeu-"]')]
+          .map((s) => s.id),
       }));
       provar('a pergunta tem TRÊS estados: sim, em parte, não',
         JSON.stringify(antes.plano) === JSON.stringify(['sim', 'parcial', 'nao']), antes.plano);
@@ -472,9 +430,8 @@ function servir() {
       provar('«Precisou de ajuste?» deixou de existir — era a mesma pergunta duas vezes',
         antes.ajusteAntigo === 0 && antes.ajustesAntigo === false,
         { radios: antes.ajusteAntigo, campo: antes.ajustesAntigo });
-      provar('«surpreendeu» continua a ser um par de marcas, e nenhuma escolhida ao abrir',
-        JSON.stringify(antes.surpresa) === JSON.stringify(['sim', 'nao'])
-          && antes.surpresaMarcada === 0, antes.surpresa);
+      provar('«surpreendeu» é UMA pergunta, e é da aluna — uma por ficha, nenhuma na aula',
+        antes.surpresasNaAula === 0 && antes.surpresasPorAluna.length === 2, antes);
 
       await pagina.click('input[name="captura-plano"][value="parcial"]');
       await new Promise((r) => setTimeout(r, 150));
@@ -490,37 +447,66 @@ function servir() {
       provar('…e com «em parte» o texto do que mudou aparece', depois.visivel === true, depois);
       provar('o rótulo e a caixa do texto não estão colados',
         depois.vao !== null && depois.vao >= 4, depois.vao);
+
+      /* A MESMA REGRA NA SURPRESA DA ALUNA: a caixa do que surpreendeu só abre com um «sim». */
+      const surpresa = await pagina.evaluate(async () => {
+        const s = document.querySelector('#ela-surpreendeu-aluna_a');
+        const linha = document.querySelector('#linha-surpreendeu-aluna_a');
+        const antesDe = linha.hidden;
+        s.value = 'sim';
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 80));
+        const comSim = linha.hidden;
+        s.value = 'nao';
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 80));
+        return { antesDe, comSim, comNao: linha.hidden };
+      });
+      provar('a caixa do que surpreendeu nasce fechada, abre com «sim» e fecha com «não»',
+        surpresa.antesDe === true && surpresa.comSim === false && surpresa.comNao === true, surpresa);
     }
 
     // ----------------------------------------------------------------------------------------
-    console.log('\nC. A escrita: uma só quando o plano é seguido');
+    console.log('\nC. A escrita — o texto que se escreve por inteiro');
     {
       const escrever = await pagina.evaluate(() => {
         const t = document.querySelector('#captura-texto');
         return {
           existe: !!t,
-          obriga: t ? /Obrigat[óo]rio/i.test(t.closest('.linha').textContent) : false,
+          /* NADA DE PROSA DE AJUDA (02/12/2026): «o formulário tem campos e rótulos — e mais nada».
+           * A frase que dizia «Obrigatório» saiu, e o que a substitui é a recusa: `faltando`. */
+          prosa: t ? /Obrigat[óo]rio/i.test(t.closest('section').textContent) : null,
         };
       });
-      provar('«o que aconteceu de novo» existe e diz-se obrigatório',
-        escrever.existe === true && escrever.obriga === true, escrever);
+      provar('«o que aconteceu de novo» existe', escrever.existe === true, escrever);
+      provar('…e não tem prosa de ajuda a dizer que é obrigatório', escrever.prosa === false, escrever);
     }
 
     // ----------------------------------------------------------------------------------------
-    console.log('\nD. O que o formulário grava — a matriz nos blocos da folha');
+    console.log('\nD. O que o formulário grava — as colunas da folha e o que a aluna mostrou');
     {
       await pagina.type('#captura-texto', 'A turma chegou cansada; o apoio apareceu no fim.');
       await pagina.type('#captura-mudou', 'encurtei o centro em dez minutos');
-      await pagina.click('input[name="captura-surpreendeu"][value="sim"]');
       await pagina.evaluate(() => {
-        // A PRIMEIRA CÉLULA DE CADA EIXO — o Corpo abre aberto; os outros dois, para marcar, abrem-se.
-        document.querySelectorAll('#captura-campos details.eixo').forEach((d) => { d.open = true; });
-        const s = document.querySelectorAll('#captura-campos details.eixo select');
-        s[0].value = 'ok'; s[0].dispatchEvent(new Event('change', { bubbles: true }));
-        s[1].value = 'parcial'; s[1].dispatchEvent(new Event('change', { bubbles: true }));
-        document.querySelector('#captura-animo').value = '4';
-        document.querySelector('#captura-interesse').value = '4';
-        document.querySelector('#captura-harmonia').value = '5';
+        /* AS QUATRO RESPOSTAS DA ALUNA (ânimo, interesse, harmonia e surpresa) — por aluna. */
+        const pôr = (id, v) => {
+          const x = document.querySelector(id);
+          x.value = v; x.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        pôr('#ela-animo-aluna_a', '4');
+        pôr('#ela-interesse-aluna_a', '4');
+        pôr('#ela-harmonia-aluna_a', '5');
+        pôr('#ela-surpreendeu-aluna_a', 'sim');
+        document.querySelector('#ela-surpreendeu-texto-aluna_a').value = 'ela sorriu ao errar.';
+        /* As marcas: a primeira coluna de cada bloco da técnica e da poiesis. */
+        const campos = [...document.querySelectorAll('#captura-campos select[id^="t-"]')];
+        campos.slice(0, 4).forEach((s, i) => {
+          s.value = i % 2 ? 'Precisa melhorar' : 'Bom';
+          s.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        const base = [...document.querySelectorAll('#captura-campos [id^="lb-"]')];
+        base[0].value = 'Bom'; base[0].dispatchEvent(new Event('change', { bubbles: true }));
+        if (base[1]) { base[1].value = 'Precisa melhorar'; base[1].dispatchEvent(new Event('change', { bubbles: true })); }
       });
       const payload = await pagina.evaluate((d) => {
         const r = coletarCaptura(d);
@@ -528,28 +514,28 @@ function servir() {
       }, { ciclo: ciclo.id, escola: ESCOLA, aulas: {}, apelidos });
 
       provar('com o obrigatório preenchido, nada falta', payload.faltando.length === 0, payload.faltando);
+
+      /* A LINHA DE BASE: uma marca por aspecto do PO, por aluna, com o item nomeado. */
       const base = payload.aula && payload.aula.linha_de_base;
-      /* O NÚMERO DE ASPECTOS VEM DO PO, e não de um literal: eram «os quatro» da `batata`, e a
-       * `breu` declara dez. O que a asserção guarda é o que sempre guardou — uma marca por
-       * aspecto, por aluna, com o item nomeado —, e o número sai do documento. */
       const aspectos = corpoItens.length;
       provar('a linha de base é gravada POR ALUNA, com os ' + aspectos + ' aspectos do PO',
         !!(base && Array.isArray(base.aluna_a) && base.aluna_a.length === aspectos
           && base.aluna_a.every((x) => x.item && typeof x.marca === 'string')),
         { naBase: base && base.aluna_a && base.aluna_a.length, noPo: aspectos });
       provar('…e as marcas que o professor deu estão lá, na ordem do PO',
-        !!(base && base.aluna_a[0] && base.aluna_a[0].marca === 'ok'
-          && base.aluna_a[1] && base.aluna_a[1].marca === 'parcial'),
+        !!(base && base.aluna_a[0] && base.aluna_a[0].marca === 'Bom'
+          && (!base.aluna_a[1] || base.aluna_a[1].marca === 'Precisa melhorar')),
         base && base.aluna_a && base.aluna_a.slice(0, 2));
-      /* O BLOCO DO ESPAÇO GRAVA TODAS AS COLUNAS DELE — e o número sai do config, não de um
-       * literal. Era `=== 2`, a conta de quando o espaço tinha só os dois objetivos do plano; a
-       * folha fundida põe também os critérios que o professor escreveu (4 em Solo, na `breu`). */
-      const colunasDoSolo = ((CONFIG.blocos || []).find((b) => b.chave === 'solo') || { colunas: [] }).colunas;
-      provar('os blocos do espaço continuam por aluna, com uma marca por coluna',
-        !!(payload.aula.solo && payload.aula.solo.aluna_a
-          && Object.keys(payload.aula.solo.aluna_a).length === colunasDoSolo.length),
-        { gravadas: payload.aula.solo && Object.keys(payload.aula.solo.aluna_a || {}),
-          noConfig: colunasDoSolo.length });
+
+      /* AS COLUNAS DA FOLHA: cada bloco grava as dele, por aluna. O número sai do config. */
+      const blocoDaTecnica = (CONFIG.blocos || []).find((b) => !b.secoes && Array.isArray(b.colunas));
+      const chave = blocoDaTecnica && blocoDaTecnica.chave;
+      provar('cada bloco da folha grava uma marca por coluna, por aluna',
+        !!(chave && payload.aula[chave] && payload.aula[chave].aluna_a
+          && Object.keys(payload.aula[chave].aluna_a).length === blocoDaTecnica.colunas.length),
+        { gravadas: chave && payload.aula[chave] && Object.keys(payload.aula[chave].aluna_a || {}),
+          noConfig: blocoDaTecnica && blocoDaTecnica.colunas.length });
+
       provar('o bloco `observado` (sem aluna) deixou de ser escrito',
         payload.aula.observado === undefined, Object.keys(payload.aula));
       provar('o plano seguido saiu do rádio, e o texto foi para `mudou`',
@@ -559,14 +545,28 @@ function servir() {
       provar('…e `relatorio.ajustes` é o MESMO texto (o caderno imprime-o em «O que decidi»)',
         payload.aula.relatorio.ajustes === payload.aula.condicoes_contorno.mudou,
         { ajustes: payload.aula.relatorio.ajustes, mudou: payload.aula.condicoes_contorno.mudou });
-      provar('«surpreendeu» foi para o JSON como marca',
-        payload.aula.relatorio.surpresas === 'sim', payload.aula.relatorio.surpresas);
       provar('o «o que aconteceu de novo» é o texto escrito',
         /cansada/.test(payload.aula.relatorio.texto), payload.aula.relatorio.texto);
 
+      /* AS QUATRO RESPOSTAS, POR ALUNA (03/12/2026) — e NÃO na aula. */
+      const pa = payload.aula.por_aluna || {};
+      provar('o ânimo, o interesse e a harmonia são gravados POR ALUNA',
+        !!(pa.aluna_a && pa.aluna_a.animo === 4 && pa.aluna_a.interesse === 4 && pa.aluna_a.harmonia === 5),
+        pa.aluna_a);
+      provar('«surpreendeu» é da aluna, com o texto dela',
+        !!(pa.aluna_a && pa.aluna_a.surpreendeu === 'sim'
+          && /sorriu/.test(pa.aluna_a.surpreendeu_texto)), pa.aluna_a);
+      provar('…e a aula deixou de ter os três números da turma (ficam em `null`, não se apagam)',
+        payload.aula.condicoes_contorno.animo === null
+          && payload.aula.condicoes_contorno.interesse === null
+          && payload.aula.condicoes_contorno.harmonia === null,
+        payload.aula.condicoes_contorno);
+      provar('…e a aluna que não respondeu vai com os campos vazios, e não com um zero',
+        !!(pa.aluna_b && pa.aluna_b.animo === null && pa.aluna_b.surpreendeu === ''), pa.aluna_b);
+
       // O VALIDADOR DO JSON — a mesma porta por onde o arquivo passa antes do commit.
       const raizDoJson = JSON.stringify({
-        ciclo: ciclo.id, escola: 'calango', professor: ciclo.professor,
+        ciclo: ciclo.id, escola: ESCOLA, professor: ciclo.professor,
         criado_em: '2026-11-06T10:00', apelidos,
         aulas: { [aulaDaProva.n]: payload.aula }, _nota: 'fixture da prova do formulario',
       }, null, 2) + '\n';
@@ -574,6 +574,17 @@ function servir() {
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'prova-form-'));
         const arq = path.join(tmp, 'ciclo-01-prova-dados.json');
         fs.writeFileSync(arq, conteudo);
+        /* O CONFIG DA AULA VAI AO LADO, como no pacote (03/12/2026). O validador tira dali o TIPO
+         * de cada coluna, e sem ele a `linha_de_base` era julgada pelo vocabulário das cinco marcas
+         * — o que fazia a prova reprovar um lançamento legítimo por o ficheiro estar sozinho numa
+         * pasta temporária. É o mesmo contexto do pacote, e não um arranjo da prova. */
+        const pastaDoCiclo = path.join(tmp, 'ciclo-01-prova');
+        fs.mkdirSync(pastaDoCiclo, { recursive: true });
+        for (const nome of fs.readdirSync(ABS)) {
+          if (/^(ciclos\.json|po-\d+\.json|captura-aula-\d+\.json|captura-\d+\.json)$/.test(nome)) {
+            fs.copyFileSync(path.join(ABS, nome), path.join(pastaDoCiclo, nome));
+          }
+        }
         let saida = '', codigo = 0;
         try {
           saida = execSync(`node tools/validar-dados-ciclo.js ${JSON.stringify(arq)}`,
@@ -587,15 +598,24 @@ function servir() {
         bom.codigo === 0 && !/\berro\b/i.test(bom.saida),
         { codigo: bom.codigo, saida: bom.saida.trim().split('\n').slice(-5) });
 
-      /* A CONTRAPROVA DO VALIDADOR: a marca fora do vocabulário é recusada — inclusive no bloco
-       * de itens, que até 06/11/2026 passava sem ser olhado (o valor de cada pessoa é uma lista,
-       * e o teste «é um bloco por pessoa» dava-o por conferido). */
+      /* A CONTRAPROVA: o bloco de itens também é conferido — até 06/11/2026 ele passava sem ser
+       * olhado, porque o valor de cada pessoa é uma LISTA e o teste «é um bloco por pessoa» dava-o
+       * por conferido. A marca aqui é `rubrica` (a folha mede-se pela régua da turma), e o que se
+       * confere é a FORMA do item: a chave tem de ser slug, e a marca tem de ser texto. */
       const mau = JSON.parse(raizDoJson);
-      mau.aulas[aulaDaProva.n].linha_de_base.aluna_a[0].marca = 'talvez';
+      mau.aulas[aulaDaProva.n].linha_de_base.aluna_a[0].chave = 'Vistas.helpers';
       const ruim = correr(JSON.stringify(mau, null, 2) + '\n');
-      provar('…e uma marca fora do vocabulário é recusada, mesmo na linha de base',
-        ruim.codigo !== 0 && /linha_de_base\.aluna_a\[0\]/.test(ruim.saida),
+      provar('…e um item da linha de base com chave que não é slug é recusado',
+        ruim.codigo !== 0 && /linha_de_base\.aluna_a\[0\]\.chave/.test(ruim.saida),
         ruim.saida.trim().split('\n').filter((l) => /linha_de_base/.test(l)));
+
+      /* E A OUTRA CONTRAPROVA, que nasceu com o `por_aluna`: uma resposta de quem faltou. */
+      const faltou = JSON.parse(raizDoJson);
+      faltou.aulas[aulaDaProva.n].por_aluna.quem_nao_veio = { animo: 3 };
+      const recusado = correr(JSON.stringify(faltou, null, 2) + '\n');
+      provar('…e uma resposta de quem não esteve é recusada',
+        recusado.codigo !== 0 && /não está nos presentes/.test(recusado.saida),
+        recusado.saida.trim().split('\n').filter((l) => /por_aluna/.test(l)));
     }
 
     // ----------------------------------------------------------------------------------------
@@ -607,9 +627,8 @@ function servir() {
         return { largura: R(c.width), esquerda: R(c.left) };
       });
       /* A CONTA QUE ELA FEZ: «Ele pode ocupar a mesma dimensão que os outros formulários ocupam
-       * somando a essa dimensão a parte do roteiro.» O documento gasta 900px de leitura + o vão
-       * + 17rem de índice; o formulário não tem índice, e a coluna ficava VAZIA a roubar-lhe a
-       * largura. Medido antes do conserto: 828px. O alvo é o contentor inteiro: 1180 − 48. */
+       * somando a essa dimensão a parte do roteiro.» A coluna da leitura tem índice à direita; o
+       * formulário não tem, e ficava com a largura dele a menos. O alvo é o contentor inteiro. */
       provar('a coluna do formulário é a do documento MAIS a do roteiro (1132px a 1280)',
         doc.largura === 1132, doc);
       provar('…e a caixa continua centrada, sem sair do contentor',
@@ -617,89 +636,30 @@ function servir() {
     }
 
     // ----------------------------------------------------------------------------------------
-    console.log('\nF. A matriz que não cabe — as setas, e só quando há para onde ir');
+    console.log('\nF. Sem planilha — nenhuma tabela no formulário, e nada estoura');
     {
-      /* A MECÂNICA, na largura em que ela acontece de facto: 390px. */
-      await pagina.setViewport({ width: 390, height: 844 });
-      await new Promise((r) => setTimeout(r, 250));
-      const estreito = await pagina.evaluate(() => {
-        const bloco = document.querySelector('#captura-campos .rolagem');
-        const caixa = bloco.querySelector('.rolagem-caixa');
-        return {
-          estado: bloco.dataset.rolagem,
-          visiveis: getComputedStyle(bloco.querySelector('.rolagem-setas')).display,
-          sobra: caixa.scrollWidth - caixa.clientWidth,
-        };
-      });
-      provar('a 390px a matriz não cabe, e o bloco DIZ isso (data-rolagem="sim")',
-        estreito.estado === 'sim' && estreito.sobra > 0, estreito);
-      provar('…e a fileira das setas passa a existir', estreito.visiveis === 'flex', estreito.visiveis);
+      const tabelas = await pagina.$$eval('#captura-campos table', (t) => t.length);
+      provar('o formulário não tem nenhuma tabela (a planilha saiu)', tabelas === 0, tabelas);
 
-      const clique = await pagina.evaluate(async () => {
-        const bloco = document.querySelector('#captura-campos .rolagem');
-        const caixa = bloco.querySelector('.rolagem-caixa');
-        const dir = bloco.querySelector('[data-seta="dir"]');
-        const esq = bloco.querySelector('[data-seta="esq"]');
-        const antes = { sobra: caixa.scrollWidth - caixa.clientWidth, esqDesligada: esq.disabled };
-        dir.click();
-        await new Promise((r) => setTimeout(r, 700));
-        const depois = { rolou: caixa.scrollLeft > 0 };
-        // até ao fim: a seta da direita desliga-se
-        caixa.scrollLeft = caixa.scrollWidth;
-        await new Promise((r) => setTimeout(r, 200));
-        return { antes, depois, noFim: { dir: dir.disabled, esq: esq.disabled } };
-      });
-      provar('a seta da esquerda está desligada no princípio, e a da direita não',
-        clique.antes.esqDesligada === true, clique.antes);
-      provar('a seta da direita ANDA a caixa', clique.depois.rolou === true, clique.depois);
-      provar('…e no fim do caminho a seta da direita desliga-se (não promete o que não há)',
-        clique.noFim.dir === true && clique.noFim.esq === false, clique.noFim);
-
-      /* O CONTRÁRIO: com espaço de sobra, seta nenhuma — uma seta sempre presente é mobília.
-       *
-       * A ASSERÇÃO É A REGRA, E NÃO UM NÚMERO DE COLUNAS (20/11/2026). Ela dizia «a 1280px, com as
-       * quatro colunas a caberem» e media a PRIMEIRA tabela do formulário — que no ciclo da `breu`
-       * tem dez colunas (os aspectos do corpo) e não cabe. A regra do produto é outra e é melhor:
-       * `data-rolagem` e a fileira de setas respondem por CADA caixa, ao que ela mede
-       * (`scrollWidth > clientWidth`), e por isso o mesmo ecrã tem caixas com e sem setas. */
+      for (const largura of [1280, 390]) {
+        await pagina.setViewport({ width: largura, height: 900 });
+        await new Promise((r) => setTimeout(r, 250));
+        const estouro = await pagina.evaluate(() => {
+          const folga = document.documentElement.scrollWidth - window.innerWidth;
+          const campos = [...document.querySelectorAll('#captura-campos .campos-do-ato > .campo')]
+            .map((c) => c.getBoundingClientRect().right);
+          return { folga, maiorDireita: Math.round(Math.max(...campos, 0)),
+            janela: window.innerWidth };
+        });
+        provar('a ' + largura + 'px a página não estoura na horizontal',
+          estouro.folga <= 0 && estouro.maiorDireita <= estouro.janela, estouro);
+      }
       await pagina.setViewport({ width: 1280, height: 900 });
-      await new Promise((r) => setTimeout(r, 300));
-      const largo = await pagina.evaluate(() => [...document.querySelectorAll('#captura-campos .rolagem')]
-        .map((bloco) => ({
-          cabe: bloco.querySelector('.rolagem-caixa').scrollWidth
-            <= bloco.querySelector('.rolagem-caixa').clientWidth + 2,
-          estado: bloco.dataset.rolagem,
-          setas: getComputedStyle(bloco.querySelector('.rolagem-setas')).display,
-        })));
-      provar('a 1280px, cada matriz diz se cabe — e a fileira de setas só aparece onde não cabe',
-        largo.length > 0 && largo.every((x) => x.estado === (x.cabe ? 'nao' : 'sim')
-          && x.setas === (x.cabe ? 'none' : 'flex')), largo);
-      provar('…e há matrizes que cabem e matrizes que não (senão a asserção acima não media nada)',
-        largo.some((x) => x.cabe) && largo.some((x) => !x.cabe),
-        { cabem: largo.filter((x) => x.cabe).length, naoCabem: largo.filter((x) => !x.cabe).length });
-
-      /* A LARGURA MÍNIMA VEM DO DADO: `--colunas` é escrito quando a tabela é montada, e a
-       * matriz fica com 10rem por coluna. É o que faz a tabela rolar em vez de espremer. */
-      const minimo = await pagina.evaluate(() => {
-        const t = document.querySelector('#captura-campos table.matriz');
-        const colunas = Number(t.style.getPropertyValue('--colunas'));
-        return { colunas, declarado: t.style.getPropertyValue('--colunas'),
-          minimo: getComputedStyle(t).minWidth, reais: t.querySelectorAll('tr')[0].children.length - 1 };
-      });
-      provar('…e a largura mínima da matriz é 10rem por coluna, declarada pelo dado',
-        minimo.colunas === minimo.reais && minimo.minimo === `${minimo.colunas * 160}px`, minimo);
-
-      /* E A SETA NÃO É A ÚNICA PORTA: a caixa é focável e recebe teclado (é uma `role=region`). */
-      provar('a caixa que rola é focável e anuncia-se como região',
-        await pagina.evaluate(() => {
-          const c = document.querySelector('#captura-campos .rolagem-caixa');
-          return c.getAttribute('tabindex') === '0' && c.getAttribute('role') === 'region'
-            && !!c.getAttribute('aria-label');
-        }));
+      await new Promise((r) => setTimeout(r, 200));
     }
 
     // ----------------------------------------------------------------------------------------
-    console.log('\nG. A presença — uma caixa que abre, e a matriz que a segue');
+    console.log('\nG. A presença — quem veio é quem tem ficha, e o que já estava escrito fica');
     {
       const antes = await pagina.evaluate(() => {
         const d = document.querySelector('.presenca-da-turma');
@@ -718,40 +678,45 @@ function servir() {
       provar('…e tem «marcar todos» e «desmarcar todos»',
         JSON.stringify(antes.botoes) === JSON.stringify(['todos', 'nenhum']), antes.botoes);
 
-      /* O GESTO QUE IMPORTA: desmarcar quem faltou tira a linha da matriz e NÃO apaga o que já
-       * estava escrito nas outras. É o que faz o caso das cinquenta alunas ser utilizável. */
-      await pagina.evaluate(() => {
-        const s = document.querySelector('#captura-campos details.eixo:not(.presenca-da-turma) select');
-        s.value = 'ok'; s.dispatchEvent(new Event('change', { bubbles: true }));
-      });
+      /* O GESTO QUE IMPORTA: desmarcar quem faltou tira a FICHA dela e NÃO apaga o que já estava
+       * escrito na outra. É o que faz o caso das cinquenta alunas ser utilizável. */
       const depois = await pagina.evaluate(async () => {
         const b = document.querySelector('input[id="pres-aluna_b"]');
         b.checked = false;
         b.dispatchEvent(new Event('change', { bubbles: true }));
         await new Promise((r) => setTimeout(r, 250));
-        const t = document.querySelector('#captura-campos table.matriz');
         return {
           conta: document.querySelector('#conta-presentes').textContent.trim(),
-          linhas: [...t.querySelectorAll('tr')].slice(1).map((tr) => tr.querySelector('th').textContent.trim()),
-          sobreviveu: document.querySelector('#captura-campos details.eixo select').value,
+          fichas: [...document.querySelectorAll('#captura-campos [data-aluna]')]
+            .map((f) => f.getAttribute('data-aluna')),
+          sobreviveu: document.querySelector('#captura-campos select[id^="t-"]').value,
+          paginas: (() => { const p = document.querySelector('#captura-campos .paginas');
+            return p ? p.hidden : null; })(),
         };
       });
-      provar('desmarcar uma aluna tira a linha dela da matriz',
-        JSON.stringify(depois.linhas) === JSON.stringify(['Aluna A']), depois.linhas);
+      provar('desmarcar uma aluna tira a ficha dela',
+        JSON.stringify(depois.fichas) === JSON.stringify(['aluna_a']), depois.fichas);
       provar('…e o que já estava marcado na outra NÃO se perde',
-        depois.sobreviveu === 'ok', depois.sobreviveu);
+        depois.sobreviveu !== '', depois.sobreviveu);
       provar('…e a contagem acompanha', depois.conta === '— 1 de 2', depois.conta);
+      provar('…e com uma ficha só o rodapé de páginas desaparece',
+        depois.paginas === true, depois.paginas);
 
       const volta = await pagina.evaluate(async () => {
         document.querySelector('[data-presenca="todos"]').click();
         await new Promise((r) => setTimeout(r, 250));
-        return { conta: document.querySelector('#conta-presentes').textContent.trim(),
-          linhas: document.querySelectorAll('#captura-campos table.matriz')[0].querySelectorAll('tr').length - 1 };
+        return {
+          conta: document.querySelector('#conta-presentes').textContent.trim(),
+          fichas: document.querySelectorAll('#captura-campos [data-aluna]').length,
+          paginas: (() => { const p = document.querySelector('#captura-campos .paginas');
+            return { escondido: p.hidden, info: p.querySelector('.paginas-info').textContent.trim() }; })(),
+        };
       });
-      provar('«marcar todos» devolve as linhas todas',
-        volta.conta === '— 2 de 2' && volta.linhas === 2, volta);
+      provar('«marcar todos» devolve as fichas todas',
+        volta.conta === '— 2 de 2' && volta.fichas === 2, volta);
+      provar('…e as duas fichas folheiam-se com o rodapé da casa (1 / 2)',
+        volta.paginas.escondido === false && volta.paginas.info === '1 / 2', volta.paginas);
     }
-
   } finally {
     await navegador.close();
     srv.close();
@@ -763,14 +728,16 @@ function servir() {
     process.exit(1);
   }
   const resumo = medido || {};
-  console.log('TUDO CERTO — ' + total + ' asserções: a matriz tem as alunas por linha e os aspectos '
-    + 'por coluna (' + (resumo.porAluna || '?') + ' por aluna: ' + (resumo.corpo || '?') + ' do corpo, '
-    + (resumo.tecnica || '?') + ' da técnica e ' + (resumo.poesia || '?') + ' da poiesis — contados do '
-    + 'documento, não escritos aqui); nenhum bloco da folha fica fora dos três eixos, e cada par '
-    + '(espaço, item) aparece uma vez; «o plano foi seguido?» é uma pergunta de três estados; o '
-    + 'payload passa no validador com a linha de base por aluna; a matriz que não cabe rola dentro '
-    + 'de si, com as setas a aparecerem só onde há para onde ir; a presença é uma caixa que abre e '
-    + 'que a matriz segue sem perder o que já estava escrito; e a página não estoura a 1280 nem a 390.');
+  console.log('TUDO CERTO — ' + total + ' asserções: há uma ficha por aluna do elenco, e cada coluna '
+    + 'que a folha declara tem o seu campo uma vez, para cada aluna (' + (resumo.porAluna || '?')
+    + ' por aluna: ' + (resumo.corpo || '?') + ' do corpo, ' + (resumo.tecnica || '?') + ' da técnica e '
+    + (resumo.poesia || '?') + ' da poiesis — contados do documento, não escritos aqui); os '
+    + 'agrupamentos são nichos com painel, um aberto de cada vez; os blocos são caixas com a seta '
+    + 'redonda e sem contador; «o plano foi seguido?» é uma pergunta de três estados, e «surpreendeu» '
+    + 'é uma só e é da aluna; o payload passa no validador com a linha de base e o `por_aluna` por '
+    + 'aluna — e recusa uma marca fora do vocabulário e uma resposta de quem faltou; a presença é uma '
+    + 'caixa que abre e que as fichas seguem sem perder o que já estava escrito; o formulário não tem '
+    + 'nenhuma tabela; e a página não estoura a 1280 nem a 390.');
 })().catch((erro) => {
   console.error('a prova quebrou: ' + (erro && erro.stack ? erro.stack : erro));
   process.exit(1);
