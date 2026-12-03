@@ -3,7 +3,7 @@
     "professorResponsavel": "Demi Plié",
     "sala": "Cortina branca",
     "dataEDia": "sexta-feira, 18/12/2026",
-    "parametroDeMedicao": "5 — observa: Battement jeté · Battement tendu · Plié · Relevé",
+    "parametroDeMedicao": "5 Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta — observa: Battement jeté · Battement tendu · Plié · Relevé",
     "duracao": "45 minutos (Pré-requisito 4)",
     "volumeAtivo": "68 tempos (faixa 60–75 da duração de 45 min — Regra 9, etapa 1)"
   },
@@ -11,7 +11,32 @@
   "sequenciaDaAula": "Bloco · Tempos · Fatia Solo · 20,4 · 30% Barra · 20,4 · 30% Centro · 20,4 · 30% Musicalidade · 6,8 · 10% **Total** · **68** · **100%**",
   "aulaAnterior": "**Presença** — 100% (1 de 1 aluna do elenco) **A turma no dia** — ânimo 5/5 · interesse 5/5 · harmonia 5/5 **Data e duração** — OK: quarta-feira, 16/12/2026, 45 min. **Sala** — a programada era «Cortina branca»; o formulário não pergunta onde a aula aconteceu, e por isso esta linha não confirma nem desmente. **O plano foi seguido?** — sim **Algo surpreendeu?** — não **O que aconteceu de novo** — «teste»",
   "blocoDeMusicalidade": [
-    "Nenhum exercício desta aula tem tempos e compasso declarados na sequência — sem eles não há música a consolidar."
+    "**Os compassos desta aula.** 2/4.",
+    {
+      "compasso": "2/4",
+      "exercicio": "Battement jeté",
+      "tempos": "8",
+      "contagem": "1–2"
+    },
+    {
+      "compasso": "2/4",
+      "exercicio": "Battement tendu",
+      "tempos": "8",
+      "contagem": "1–2"
+    },
+    {
+      "compasso": "2/4",
+      "exercicio": "Plié",
+      "tempos": "4",
+      "contagem": "1–2"
+    },
+    {
+      "compasso": "2/4",
+      "exercicio": "Relevé",
+      "tempos": "8",
+      "contagem": "1–2"
+    },
+    "Uma linha por exercício, e uma vez só: o mesmo exercício em Barra, Centro e Expressão tem a **mesma** música — ela é do exercício, não do bloco. Os tempos e o compasso vêm da sequência do plano e, quando ela não os declara, do verbete de cada exercício — que é onde a música se declara; a contagem, sempre do verbete."
   ],
   "guiaDeObservacao": {
     "Corpo": [
@@ -65,7 +90,7 @@
   "auditoria": [
     {
       "verificacao": "Objetivo específico declarado",
-      "resultado": "não"
+      "resultado": "ok"
     },
     {
       "verificacao": "Duração declarada (Pré-requisito 4)",

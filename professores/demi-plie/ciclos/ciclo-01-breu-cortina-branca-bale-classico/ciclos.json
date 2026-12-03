@@ -49,10 +49,11 @@
           "data": "2026-12-16",
           "inicio": "10:00",
           "fim": "10:45",
-          "marco": null,
+          "marco": "dobra e estica",
           "lancada": true,
           "ancora": null,
-          "prazo": "2026-12-17T10:00"
+          "prazo": "2026-12-17T10:00",
+          "config": "captura-aula-04.json"
         },
         {
           "n": "05",
