@@ -2,7 +2,7 @@
   "ciclos": [
     {
       "ancora": {
-        "hash": "76fbd04443d586c59d55fd7a506dccae271092b0bbb9a09efc4c34c19a0ff723",
+        "hash": "d1831eaa0e6ae759a4e1dd14bc7b7ac09ae9bda6c033e245228142cc887964b6",
         "id": "ciclo-01-breu-cortina-branca-bale-classico",
         "lida": true,
         "parent_hash": ""
@@ -85,9 +85,9 @@
         "ciclos": 1,
         "ciclos_com_ancora": 1,
         "planos": 7,
-        "pos": 7,
+        "pos": 8,
         "recortes": 1,
-        "registros": 16
+        "registros": 17
       },
       "criada_em": "2026-11-27T10:03:38.469176+00:00",
       "expurgada": false,
@@ -118,7 +118,8 @@
         "po:po-20261203-1228",
         "po:po-20261203-1338",
         "po:po-20261203-1434",
-        "po:po-20261203-1638"
+        "po:po-20261203-1638",
+        "po:po-20261203-1641"
       ],
       "slug": "breu"
     },
@@ -216,7 +217,7 @@
   "filtros": {
     "anos": [
       {
-        "contagem": 16,
+        "contagem": 17,
         "rotulo": "2026",
         "valor": "2026"
       }
@@ -424,7 +425,7 @@
         "valor": "plano"
       },
       {
-        "contagem": 7,
+        "contagem": 8,
         "rotulo": "Plano de observação",
         "valor": "po"
       }
@@ -432,9 +433,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "05ee90a"
+    "commit": "7bc77d4"
   },
-  "gerado_em": "2026-12-03T19:38",
+  "gerado_em": "2026-12-03T19:42",
   "nao_indexado": [
     {
       "familia": "conteudo",

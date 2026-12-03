@@ -10,9 +10,9 @@ type: Ciclo
 professor: demi-plie
 ciclo: 01
 variante: breu-cortina-branca-bale-classico
-hash_conteudo: 9538bac3cae5c5f256e2659a33d4fc618fa26b13f08bcb963566459f1b740624
+hash_conteudo: dca506711d8d124e7f462f6b088003a502991498c92c9a918c9c69915c4918f5
 parentHash: 
-hash: 76fbd04443d586c59d55fd7a506dccae271092b0bbb9a09efc4c34c19a0ff723
+hash: d1831eaa0e6ae759a4e1dd14bc7b7ac09ae9bda6c033e245228142cc887964b6
 algoritmo: SHA-256
 po: professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-po.md
 po_state: Input_PO_Validado
