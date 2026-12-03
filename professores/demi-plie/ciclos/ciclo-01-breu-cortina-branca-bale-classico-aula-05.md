@@ -131,8 +131,8 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 
 ## 6. Proveniência consolidada
 
-- **[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-1228?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho?
-- **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-1228?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.
+- **[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-1338?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho?
+- **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-1337?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.
 
 **Anamnese de cada aluna**
 
@@ -143,7 +143,7 @@ A anamnese de cada aluna do elenco desta turma está na **Área do Professor** �
 <option value="">— escolha a aluna —</option>
 <option value="Vavá">Vavá · por demi-plie em 02/12/2026</option>
 </select>
-<div class="acoes-da-aluna" data-prov-par="Vavá"><a class="acao secundario pequena" href="/anamnese/?professor=demi-plie&amp;ciclo=01&amp;novo=anamnese-20261202-0822&amp;aluna=Vav%C3%A1">novo registo</a> <a class="acao secundario pequena" href="/anamnese/api/ficha-preenchida.anamnese-20261202-0822?formato=html">imprimir</a><span class="origem-da-aluna">anamnese por demi-plie em 02/12/2026 · origem metodológica não declarada</span></div>
+<div class="acoes-da-aluna" data-prov-par="Vavá"><a class="acao secundario pequena" href="/anamnese/?professor=demi-plie&amp;ciclo=01&amp;novo=anamnese-20261202-0822&amp;aluna=Vav%C3%A1">novo registo</a> <a class="acao secundario pequena" href="/anamnese/api/ficha-preenchida.anamnese-20261202-0822?formato=html">imprimir</a><span class="origem-da-aluna">anamnese por demi-plie em 02/12/2026 · origem metodológica declarada: <strong>Francesa/Cecchetti</strong></span></div>
 <script>(function(){
 var s=document.getElementById("prov-seletor");if(!s)return;
 var p=document.querySelectorAll("[data-prov-par]");
@@ -164,4 +164,4 @@ s.addEventListener("change",pintar);pintar();})();</script>
 
 | Item | Proposta |
 |:--|:--|
-| **Marco da Aula 06** | — o plano declarou apenas 4 marcos; aguarda-se o desenvolvimento do próximo marco para a elaboração da Aula 06 |
+| **Marco da Aula 06** | — o plano declarou apenas 5 marcos; aguarda-se o desenvolvimento do próximo marco para a elaboração da Aula 06 |

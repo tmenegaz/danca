@@ -338,6 +338,28 @@ inteiro lê-se da esquerda para a direita, no tempo da música.
 |:----------:|:----------:|:----------------------|:---------------------------------------------------|
 | 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
 
+## Exercícios da Aula 04
+
+### 1. Centro — Plié {#centro-plie-ob4-a04}
+
+*4 tempos, 2/4 · objetivo 4 — dobra e estica*
+
+> **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+
+### 2. Musicalidade — Plié {#musicalidade-plie-ob4-a04}
+
+*4 tempos, 2/4 · objetivo 4 — dobra e estica*
+
+> **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
+
+| Compasso | Contagem | Notação | Descrição |
+|:----------:|:----------:|:----------------------|:---------------------------------------------------|
+| 1 | 1–2 | `[Perna: ED 1ª ↓ ↑ ED]` | Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. |
+
 ## Exercícios da Aula 05
 
 ### 1. Centro — Battement jeté {#centro-battement-jete-ob5-a05}
