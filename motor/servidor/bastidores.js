@@ -5406,6 +5406,60 @@ async function senhaDaEscolaOk(env, kv, escola, senha) {
 }
 
 /**
+ * A SENHA DO **PROFESSOR**, E SÓ DELE — é ele que lança a aula (03/12/2026).
+ *
+ * O QUE ELA DISSE, e é uma regra de autoria, não de conveniência: «a senha da escola, nesse caso,
+ * tá sendo a 123. Eu coloco a senha da escola, clico em enviar, abre o ciclo. Mas a senha tá
+ * errada. Tem que ser a senha do professor. […] Tem que ser sempre a senha do professor em todos os
+ * formulários, porque é ele que lança, não é a escola. É o professor que vê a sua aula e faz esse
+ * lançamento.»
+ *
+ * O `senhaDaEscolaOk` aceitava as duas — a da direção e a de qualquer professor —, e essa largueza
+ * fazia sentido enquanto o dado era «o da escola». O lançamento não é: ele é o registo de quem deu
+ * a aula, e o professor é o autor. Aceitar a senha da direção apagava a autoria no único sítio onde
+ * ela é exercida. A palavra escrita no campo («senha da escola») dizia o mesmo, e era o que ela leu.
+ *
+ * O QUE CONTA COMO «PROFESSOR DESTA ESCOLA»:
+ *   · o DONO, pela senha que a criação gravou no registo da escola (`professor_hash`/`professor_sal`)
+ *     — no shard é a única forma de o saber, porque o `env` é um só para N escolas;
+ *   · os professores CADASTRADOS (`professores/<escola>`, hash + sal);
+ *   · e, numa escola sem registo (anterior a 24/11), o `SENHA_PROFESSOR` do Worker.
+ *
+ * DEVOLVE `null` QUANDO NÃO HÁ COMO SABER — escola sem registo de professor e sem o secret. Quem
+ * chama cai então na conferência antiga (`senhaDaEscolaOk`): uma limitação de leitura não pode
+ * fechar a porta a quem já entrava. É a mesma cautela do `sem vigenteDe` — «não sei» não é «não».
+ */
+async function senhaDoProfessorDaEscolaOk(env, kv, escola, senha) {
+  if (!senha) return false;
+
+  /* O DONO, PELO REGISTO DA ESCOLA — e ele decide primeiro, porque é ele que lança a aula do
+   * ciclo desta escola. `senhaDoRegistoDaEscola` devolve `null` quando o registo não declara
+   * `professor_hash` (escolas de antes de 24/11). */
+  const doRegisto = await senhaDoRegistoDaEscola(env, kv, escola, senha);
+  if (doRegisto === true) return true;
+
+  /* OS PROFESSORES CADASTRADOS — a escola com mais do que um professor: qualquer um deles lança a
+   * aula que deu. A do dono, quando há `professor_hash`, já foi decidida acima; uma senha que não
+   * é a dele segue para cá, para o caso de ser a de outro. */
+  const lista = await professores(kv, escola);
+  for (const p of lista) {
+    if (!p) continue;
+    const confere = p.hash
+      ? ((await hashSenha(senha, p.sal)) === p.hash)
+      : (p.senha === senha); // legado (pré-hash), como no `validar-senha`.
+    if (confere) return true;
+  }
+
+  /* SEM SENHA DE DONO IDENTIFICÁVEL, NÃO SE ESTREITA NADA — devolve-se `null` e quem chama cai na
+   * conferência antiga. É a diferença entre «a senha dele não é esta» e «não sei qual é a dele»:
+   * com um segundo professor cadastrado mas sem o par do dono, fechar aqui poria o dono — que dá a
+   * aula do ciclo — fora do próprio lançamento. «Não sei» não fecha portas. */
+  if (env && env.SENHA_PROFESSOR) return senha === env.SENHA_PROFESSOR;
+  /* Com o par do dono no registo, a resposta é definitiva; sem ele e sem o `env`, não se sabe. */
+  return doRegisto === null ? null : false;
+}
+
+/**
  * O CONTEXTO DA PORTA que os Bastidores conhecem.
  *
  * O que a escola SABE: o slug (var `ESCOLA_SLUG`) e o nome do dono (secret `PROFESSOR_NOME`).
@@ -32176,6 +32230,9 @@ module.exports = {
   fetchSemRede: fetch,
   temProfessor,
   senhaDaEscolaOk,
+  /* A SENHA DO PROFESSOR, E SÓ DELE (03/12/2026) — a conferência que o lançamento passou a usar.
+   * Exportada para a prova poder afirmar as duas metades: a do professor abre, e a da escola não. */
+  senhaDoProfessorDaEscolaOk,
   /* A SENHA DA DIREÇÃO, exportada para a prova (15/11/2026): ela deixou de ser uma comparação com
    * o `env` e passou a ser um hash por escola, lido do KV. O que se quer afirmar — «a senha da
    * ESCOLA abre, e a do Worker deixa de abrir» — é uma pergunta sobre valores, e a bancada tem de

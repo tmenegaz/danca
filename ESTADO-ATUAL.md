@@ -4,7 +4,21 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Última fotografia:** 03/12/2026 — **a carga de alunas passa a exigir que o professor ensine a
+> **Última fotografia:** 03/12/2026 — **o lançamento da aula pede a senha do PROFESSOR, e a da escola
+> deixou de abrir a aula.** «Não é a senha da escola, é a senha do professor. […] Tem que ser sempre
+> a senha do professor em todos os formulários, porque é ele que lança, não é a escola.» O campo
+> dizia «Sua senha» e as frases diziam «senha da escola» — e a rota aceitava as duas. O lançamento
+> é o registo de quem deu a aula, e a senha da direção apagava a autoria no único sítio onde ela é
+> exercida. Passa a haver `senhaDoProfessorDaEscolaOk` (o dono pelo registo da escola, os
+> professores cadastrados, e o `SENHA_PROFESSOR` do Worker como reserva das escolas antigas), usada
+> pelas **duas** rotas do lançamento. **DECLARADO:** quando a escola não tem senha de professor
+> identificável, a função devolve `null` e vale a conferência antiga — «não sei» não fecha a porta a
+> quem já entrava. `provar-a-senha-do-professor-no-lancamento` **25 asserções**.
+> **INVESTIGADO no mesmo dia, e NÃO alterado:** o formulário da aula 2 mostra os objetivos de
+> outras aulas como colunas (o objetivo 1, num bloco que a aula 2 não trabalha), e a documentação
+> diz que o **exercício** é «o que você observa para saber se cada objetivo foi alcançado» — o
+> funil está invertido. Ver §8, «o funil da observação».
+> Antes disso, no mesmo dia: **a carga de alunas passa a exigir que o professor ensine a
 > modalidade, e deixa de pedir um motivo.** Ela importou `Aluna A; Jazz; Cupe Bom`: a aluna entrou,
 > o e-mail saiu, e o formulário dizia «nenhum professor desta modalidade». **A aluna e o CPF
 > carregaram; o nome do professor também casou** — o que faltava era a **habilitação**: o `Cupe Bom`
@@ -6119,6 +6133,54 @@ nas anamneses, mas planos e POs vão em claro. **PENDENTE**, sem data e sem fren
 `ARQUITETURA-AGENTE.md` §4.1 e §14 registam-na como dívida do projeto, para não se ler «o agente
 recorta» como «a rota está fechada».
 
+### O funil da observação — INVESTIGADO a 03/12/2026, **não alterado à espera de decisão**
+
+**O que ela viu.** Na aula 2 do `breu` (objetivo 2, `Battement jeté` e `Battement tendu`), o
+formulário de lançamento mostrava **o objetivo 1** — «reconhecer o apoio e alinhar o eixo
+vertical» — e blocos que a aula 2 não trabalha. Palavras dela: «no formulário está lá o objetivo 1
+[…] Aqui eu estou tratando apenas do objetivo 2». E, sobre o modelo: «a gente está construindo o
+inverso, colocando repetidamente o aspecto macro, que é o nosso objetivo específico, e não tá
+afunilando para os exercícios que o professor determinou para atingir o objetivo específico, e são
+esses exercícios que ele avalia».
+
+**Medido, no dado.** `captura-aula-02.json` (o config do formulário da aula 2) declara **quatro**
+blocos e, por coluna, os objetivos de **todas** as aulas:
+
+| bloco | colunas do formulário |
+|:--|:--|
+| Bloco 2 — Solo | objetivo 1 · objetivo 3 |
+| Bloco 3 — Barra | objetivo 1 · objetivo 2 |
+| Bloco 4 — Centro | objetivo 2 · objetivo 3 |
+| Bloco 5 — Musicalidade | objetivo 3 |
+
+E a sequência da aula 2 (`aula-2-sequencia`) diz outra coisa: **Barra** e **Centro**, com
+`Battement jeté` e `Battement tendu`, todos sob o objetivo 2. **Dois dos quatro blocos não
+existem nesta aula**, e o objetivo 1 não é dela. O guia de observação (§5 do `-aula-02.md`) tem a
+mesma inversão: seis linhas de objetivo, incluindo o 1 em Solo.
+
+**A causa.** `dimensoesEItens` → `itensComObjetivos` → `objetivosPorBlocoDoPlano`
+(`motor/nucleo/derivar-po.js`) lê `estrutura-de-cada-aula` — que diz **todos** os objetivos que
+cada bloco persegue no ciclo — e põe-nos como colunas, por bloco. É a decisão de **06/11/2026**
+(«os objetivos do plano entram como critérios»), e ela nunca soube qual aula estava a desenhar.
+
+**O que a documentação diz — e é dela.** O campo «Parâmetro de medição» do plano
+(`porta/plano/conteudo/plano.json`) define o exercício como **«o que você observa para saber se cada
+objetivo foi alcançado — escolhido do conteúdo do nível da turma»**. E a «Sequência de exercícios
+por bloco» diz que é ali que o bloco, o objetivo e o exercício «aparecem juntos». Ou seja: **o
+exercício é a unidade de observação; o objetivo é a lente, declarada uma vez.** O PO diz o
+complemento (`itens-por-dimensao` é «o critério que o objetivo não nomeia»), e o código implementou
+o lado do PO — que é o que produz as colunas macro.
+
+**A correcção proposta, e a única coisa que a trava.** Para cada aula, as colunas de cada bloco
+passam a ser **os exercícios daquela aula** (`aula-N-sequencia`), e o objetivo dela é dito **uma
+vez**, acima da tabela; os blocos que a aula não trabalha saem. **O que isto mexe é a CHAVE do
+dado**: as marcas já lançadas estão debaixo do slug do objetivo (`reconhecer_o_apoio_…`), e as
+colunas novas teriam o slug do exercício. Na `breu`, as aulas **1 e 2 já foram lançadas** por ela.
+Por isso a alteração não foi feita: ou se preserva o que está gravado (o formulário passa a mostrar
+em só-leitura o que já não é coluna, e volta a enviá-lo na gravação), ou se aceita que o registo
+antigo só se leia no JSON. **PENDENTE** de decisão dela — e é uma decisão de desenho, não um
+defeito: o princípio da casa é «a dúvida não destrói».
+
 ### Pendências de infraestrutura — de datas anteriores
 
 - **A CRIAÇÃO DE UMA AULA PEDE DUAS INVOCAÇÕES, E A SEGUNDA É DA PÁGINA (03/12/2026).**
@@ -6214,7 +6276,23 @@ recorta» como «a rota está fechada».
 
 ## 9. Validação
 
-### Executado nesta fotografia (03/12/2026 — a carga exige que o professor ensine a modalidade)
+### Executado nesta fotografia (03/12/2026 — a senha do lançamento é a do professor)
+
+| Verificação | Resultado |
+|:--|:--|
+| o relato | «abre assim: lançar uma aula, ciclo 1, breu, ainda não está aberto, escreva a senha da escola. […] isso também tá errado, não é a senha da escola, é a senha do professor. […] Tem que ser sempre a senha do professor em todos os formulários, porque é ele que lança» |
+| **o que estava errado, e eram duas coisas** | (a) a **palavra** — o rótulo era «Sua senha» e as frases diziam «senha da escola», o que manda quem lê para a senha errada; (b) a **regra** — a rota aceitava a senha da direção e a de qualquer professor (`senhaDaEscolaOk`) |
+| **o defeito escondido na regra** | a conferência antiga **não conhece o professor dono**: ele vive no registo da escola (`professor_hash`), e não na lista `professores/<escola>`. Na `breu`, a senha do professor **não abria** o lançamento — só a da direção abria. É por isso que ela viu 123 funcionar |
+| a correcção | `senhaDoProfessorDaEscolaOk` (o dono pelo registo, os professores cadastrados, o `SENHA_PROFESSOR` do Worker como reserva); usada pelas **duas** rotas do lançamento (`/api/dados` e `/api/receber`) e pela consolidação |
+| **o que ela não estreita** | quando a escola não tem senha de professor identificável (sem par no registo e sem o secret), devolve **`null`** e vale a conferência antiga — «não sei» não fecha a porta a quem já entrava, e um dono sem par no registo não fica fora do próprio lançamento |
+| a página | o campo passa a «Senha do professor», com o exemplo «a senha do professor — abre o ciclo e autoriza a gravar»; as quatro frases que citavam «senha da escola» foram corrigidas; e as duas descrições da lista de Aulas dadas também |
+| `provar-a-senha-do-professor-no-lancamento` (**nova**) | **25/25**: a conferência (professor abre, direção não, outro professor abre, errada e vazia não), o contraste com a antiga, os dois `null` (escola sem par no registo; dono sem par com lista), a **ligação nas rotas** (lida do código, não repetida) e a página (rótulo, exemplo, e nenhuma «senha da escola» em texto visível) |
+| **a prova vizinha que fixava o rótulo antigo** | `provar-senha-do-lancamento` afirmava «a mensagem nomeia o campo «Sua senha»». A pergunta dela é a certa — «a mensagem nomeia o campo pelo nome dele?» —, e o rótulo é que mudou: passou a afirmar «Senha do professor». **19/19** |
+| as vizinhas | `provar-senha-do-lancamento` 19/19 · `check-identidade` **0 erro** · `check-sem-destruicao` **0 violações** · `correr-provas --mudou` (5 caminhos, 137 provas): **0 regressões**, 42 já conhecidas |
+| **a investigação do funil** | feita, medida e **não alterada** — ver §8, «o funil da observação»: o formulário da aula 2 mostra objetivos de outras aulas, e a documentação diz que o exercício é a unidade de observação. A alteração muda a **chave** do dado já lançado, e a decisão é dela |
+| **PENDENTE — o ar** | o que está no ar é o deploy anterior. Depois dele, 123 é recusada e 2805 abre |
+
+### Executado na fotografia anterior (03/12/2026 — a carga exige que o professor ensine a modalidade)
 
 | Verificação | Resultado |
 |:--|:--|
@@ -8413,6 +8491,17 @@ Não se muda sem ela decidir.
 
 Alterações materiais desde a fotografia anterior (não existia; a referência é o `REGISTRO.md`):
 
+- **03/12/2026** — **O lançamento da aula pede a senha do professor, e a da escola deixa de abrir.**
+  «Não é a senha da escola, é a senha do professor […] Tem que ser sempre a senha do professor em
+  todos os formulários, porque é ele que lança, não é a escola.» O campo dizia «Sua senha» e as
+  frases diziam «senha da escola», e a rota aceitava as duas. Passa a haver
+  `senhaDoProfessorDaEscolaOk` — o dono pelo registo da escola, os professores cadastrados, e o
+  `SENHA_PROFESSOR` do Worker como reserva —, usada pelas duas rotas do lançamento. **Um defeito
+  escondido na regra:** a conferência antiga não conhecia o professor dono (ele não está na lista
+  `professores/<escola>`), e por isso na `breu` só a senha da direção abria. Quando a escola não
+  tem senha de professor identificável, a função devolve `null` e vale a antiga — «não sei» não
+  fecha portas. `provar-a-senha-do-professor-no-lancamento` **25/25**; `provar-senha-do-lancamento`
+  passou a afirmar o rótulo novo.
 - **03/12/2026** — **A carga de alunas exige que o professor ensine a modalidade, e o motivo sai do
   CSV.** Ela importou `Aluna A; Jazz; Cupe Bom` e o formulário dizia «nenhum professor desta
   modalidade». O nome do professor **casou** (a hipótese do slug não era o defeito): o `Cupe Bom`

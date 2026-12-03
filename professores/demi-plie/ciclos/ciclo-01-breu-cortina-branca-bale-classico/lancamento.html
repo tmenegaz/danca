@@ -336,8 +336,8 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
     <select id="entregavel"></select></span>
   <span data-so-leitura><label class="campo-rotulo em-linha" for="autor">Gerado por:</label>
     <input id="autor" type="text" size="16" placeholder="quem gerou (obrigatório)"></span>
-  <span><label class="campo-rotulo em-linha" for="senha">Sua senha:</label>
-    <input id="senha" type="password" size="14" placeholder="a mesma dos Bastidores — abre o ciclo e autoriza a gravar"></span>
+  <span><label class="campo-rotulo em-linha" for="senha">Senha do professor:</label>
+    <input id="senha" type="password" size="14" placeholder="a senha do professor — abre o ciclo e autoriza a gravar"></span>
   <span class="fraco" id="ajuda-md" data-so-leitura>gera o <strong>filtro inteiro</strong> em arquivo, não só a página aberta</span>
   <span id="aviso-gerado" data-so-leitura></span>
 </div>
@@ -463,7 +463,7 @@ async function perguntarOQueFoiLancado(c) {
     }
   } catch (e) { /* sem a resposta, vale o pacote — o comportamento de antes */ }
 }
-function senhaDaEscola() {
+function senhaDoProfessor() {
   const campo = el('senha');
   if (campo && campo.value) return campo.value;
   try { return sessionStorage.getItem(CHAVE_SENHA) || ''; } catch (e) { return ''; }
@@ -505,7 +505,7 @@ async function lerDadosDoCiclo(texto, arquivo, c) {
       aulas: {}, apelidos: bruto.apelidos || {},
     }, null, 2) + '\n';
   }
-  const senha = senhaDaEscola();
+  const senha = senhaDoProfessor();
   if (!senha) throw new Error(`sem senha para ${arquivo}`);
   // QUEM DECIFRA É O WORKER (15/10/2026), não este navegador. A chave de cifra é um segredo do
   // Worker — não é digitada por ninguém e não existe do lado de cá. O que a pessoa digita é a SUA
@@ -1048,12 +1048,17 @@ function nomeDoArquivo(tipo) {
 // no `workers.dev` e num domínio próprio, sem CORS e sem endereço absoluto no código.
 const RECEBER = '/api/receber';
 async function enviar(arquivos) {
-  // A SENHA É OBRIGATÓRIA PARA GRAVAR (15/10/2026). O Worker confere antes de aceitar — a mesma
-  // senha da escola que abre o ciclo — e o lançamento vai CIFRADO para o cofre. Antes disto,
-  // gravar não pedia senha nenhuma: quem soubesse o endereço da escola podia gravar nela.
-  const senha = senhaDaEscola();
+  // A SENHA É OBRIGATÓRIA PARA GRAVAR (15/10/2026). O Worker confere antes de aceitar, e o
+  // lançamento vai CIFRADO para o cofre. Antes disto, gravar não pedia senha nenhuma: quem soubesse
+  // o endereço da escola podia gravar nela.
+  //
+  // É A SENHA DO PROFESSOR, E NÃO A DA ESCOLA (03/12/2026). «Tem que ser sempre a senha do
+  // professor em todos os formulários, porque é ele que lança, não é a escola.» O lançamento é o
+  // registo de quem deu a aula; a senha da direção deixou de o abrir, e a frase do campo passou a
+  // dizer qual é — antes dizia «senha da escola», e ela digitou a da escola.
+  const senha = senhaDoProfessor();
   if (!senha) {
-    throw new Error('informe a sua senha no campo “Sua senha”, no alto da página — ela abre o ciclo e autoriza a gravação');
+    throw new Error('informe a senha do professor no campo “Senha do professor”, no alto da página — ela abre o ciclo e autoriza a gravação');
   }
   const r = await fetch(RECEBER, {
     method: 'POST',
@@ -1105,7 +1110,7 @@ async function gerarMd() {
     const cifrado = /sem senha|não abri|arquivo de dados inválido/i.test(String(e.message));
     dizer(`<span class="erro">não gerei o arquivo: ${esc(e.message)}.</span>` +
       (cifrado
-        ? ' <span class="fraco">Digite a <strong>senha da escola</strong> no alto da página e ' +
+        ? ' <span class="fraco">Digite a <strong>senha do professor</strong> no alto da página e ' +
           'clique em <strong>Abrir</strong> — o entregável sai dos dados já lançados.</span>'
         : ''));
     return;
@@ -2121,7 +2126,7 @@ function renderCaptura(opcoes) {
      * escrever a senha e carregar em **Enviar**, que abre o ciclo e segue. A frase nomeia os dois,
      * porque uma frase que esconde o botão que está ao lado manda a pessoa procurar longe. */
     alvo.innerHTML = '<p class="vazio">O <strong>Ciclo ' + esc(meta.id) + ' · ' + esc(meta.escola || '') +
-      '</strong> ainda não está aberto. Escreva a <strong>senha da escola</strong> no alto da ' +
+      '</strong> ainda não está aberto. Escreva a <strong>senha do professor</strong> no alto da ' +
       'página e carregue em <strong>Enviar</strong> — a senha abre o ciclo e autoriza a gravação. ' +
       'O <strong>Abrir</strong>, ao lado dos resultados, faz o mesmo sem lançar nada.</p>';
     /* O ACORDEÃO ABRE NESTE ESTADO, e o comentário de 06/11 dizia o contrário — a razão daquela
@@ -2550,7 +2555,8 @@ async function gerarJson() {
      *
      * A MENSAGEM ESTAVA CERTA e era inútil: o campo já tinha o que ela pede. Quem lê «digite a
      * senha» com a senha digitada à frente conclui que o sistema não a aceita — e vai procurar
-     * outra senha, que é exactamente o que ela fez (2805, depois 123, que é a certa).
+     * outra senha — e, a 03/12/2026, a frase do campo («senha da escola») mandava-a para a senha
+     * errada: a que abre o lançamento é a do PROFESSOR.
      *
      * A CORRECÇÃO É O GESTO, e não a frase: se há senha no campo, o Enviar abre o ciclo com ela e
      * continua. É o mesmo acto (a senha autoriza a gravação), e é o mesmo botão que a pessoa já
@@ -2561,9 +2567,9 @@ async function gerarJson() {
       dizer('<span class="erro">O ciclo escolhido não está no índice — recarregue a página.</span>');
       return;
     }
-    if (!senhaDaEscola()) {
-      dizer('<span class="erro">O ciclo escolhido ainda não está aberto — escreva a senha da '
-        + 'escola no campo <strong>“Sua senha”</strong> e carregue em Enviar outra vez.</span>');
+    if (!senhaDoProfessor()) {
+      dizer('<span class="erro">O ciclo escolhido ainda não está aberto — escreva a senha do '
+        + 'professor no campo <strong>“Senha do professor”</strong> e carregue em Enviar outra vez.</span>');
       return;
     }
     dizer('<span class="fraco">a abrir o ciclo — a senha do campo abre-o e autoriza a gravação…</span>');
@@ -2920,7 +2926,7 @@ function pedirSenha(c, e) {
   el('saida').innerHTML = '<div class="aviso"><strong>' + nome +
     ' tem lançamento — e o lançamento vai cifrado no pacote.</strong> ' +
     (semSenha
-      ? 'Digite a <strong>senha da escola</strong> no campo <strong>“Sua senha”</strong>, no alto ' +
+      ? 'Digite a <strong>senha do professor</strong> no campo <strong>“Senha do professor”</strong>, no alto ' +
         'da página, e clique em <strong>Abrir</strong>.'
       : recusada
         ? 'A senha digitada foi <strong>recusada</strong> — confira e clique em <strong>Abrir</strong>.'

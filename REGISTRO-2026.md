@@ -66390,3 +66390,78 @@ a coluna «Motivo» ignorada. `node tools/check-identidade.js` **0 erro** ·
 - **A carga não verifica a modalidade da ANAMNESE já pedida.** O e-mail saiu para o professor da
   linha — e, se a linha for recusada agora, nenhum e-mail sai. Mas o pedido que já saiu não é
   retirado: isso não existe no sistema, e inventá-lo seria uma operação nova.
+
+## 03/12/2026 — O lançamento da aula pede a senha do PROFESSOR, e a da escola deixa de abrir a aula
+
+**O que motivou.** Palavras dela, a testar o lançamento da aula 1: «abre assim, ó, é lançar uma aula,
+ciclo 1, breu, ainda não está aberto, escreva a senha da escola. Aí eu coloco a senha da escola, isso
+aqui também tá errado, não é a senha da escola, é a senha do professor. […] Eu coloco a senha da
+escola, clico em enviar, abre o ciclo. […] Mas a senha tá errada. […] Tem que ser sempre a senha do
+professor em todos os formulários, porque é ele que lança, não é a escola. É o professor que vê a sua
+aula e faz esse lançamento.»
+
+**O que estava errado, e eram duas coisas.**
+
+- **A palavra.** O campo chamava-se «Sua senha», e as quatro frases que o citavam diziam «senha da
+  escola». Quem lê «senha da escola» digita a da escola — e ela digitou.
+- **A regra.** As duas rotas do lançamento usavam `senhaDaEscolaOk`, que aceita a senha da
+  **direção** e a de **qualquer** professor. O lançamento é o registo de quem deu a aula, e aceitar
+  a senha da direção apagava a autoria no único sítio onde ela é exercida.
+
+**E um defeito escondido na regra, medido.** A conferência antiga **não conhece o professor dono**:
+ele vive no registo da escola (`professor_hash`/`professor_sal`, escrito pela criação) e **não** na
+lista `professores/<escola>`. Na `breu`, a senha do professor (2805) abria a Área do Professor e
+**não** abria o lançamento; só a da direção (123) abria. É exactamente o que ela viu, e não era
+descuido dela.
+
+**O que foi decidido.**
+
+- **Uma conferência nova, mais estreita de propósito:** `senhaDoProfessorDaEscolaOk` aceita o dono
+  (pelo registo), os professores cadastrados (hash + sal) e o `SENHA_PROFESSOR` do Worker (reserva
+  das escolas antigas) — e **recusa** a senha da direção.
+- **As duas rotas do lançamento usam a mesma:** `/api/dados` (a leitura que abre o ciclo) e
+  `/api/receber` (a gravação), mais a consolidação. O campo da senha é um só, e duas conferências
+  diferentes para o mesmo campo seriam uma página a pedir uma senha que uma das rotas recusa.
+- **«Não sei» não fecha portas.** Uma escola sem par de professor no registo e sem `SENHA_PROFESSOR`
+  no Worker devolve `null`, e o chamador cai na conferência antiga. O caso que isso protege é real:
+  com um segundo professor cadastrado e o dono sem par no registo, fechar por causa da lista poria o
+  dono — que dá a aula do ciclo — fora do próprio lançamento.
+- **A página diz de quem é a senha.** O campo passa a «Senha do professor», com o exemplo «a senha
+  do professor — abre o ciclo e autoriza a gravar», e as frases do ciclo fechado, da leitura
+  recusada e do entregável passam a nomeá-la.
+
+**Onde entrou.** `motor/servidor/bastidores.js` (`senhaDoProfessorDaEscolaOk`, exportada) ·
+`motor/servidor/cloudflare.js` (`senhaDoProfessor`, ligada às duas rotas) ·
+`tools/templates/lancamento.html` (o rótulo, o exemplo e as quatro frases) ·
+`motor/servidor/aulas-dadas.js` (as duas descrições da lista que citavam a senha da escola) ·
+`experimentos/provar-a-senha-do-professor-no-lancamento.js` (**nova**) ·
+`experimentos/provar-senha-do-lancamento.js` (a asserção do rótulo) · o pacote da `breu`,
+regerado · `ESTADO-ATUAL.md` e `REGISTRO-2026.md`.
+
+**Com o quê.** `provar-a-senha-do-professor-no-lancamento` **25/25**, em três camadas: a
+conferência (o professor abre, a direção não, outro professor abre, a errada e a vazia não), os dois
+`null` (escola sem par no registo; dono sem par com lista, que é o caso que não pode fechar a porta),
+a **ligação nas rotas** — lida do código, não repetida, porque este defeito de ligação já apareceu
+nesta casa — e a página (rótulo, exemplo, e nenhuma «senha da escola» em texto visível).
+`provar-senha-do-lancamento` **19/19** (passou a afirmar o rótulo novo: a pergunta dela — «a mensagem
+nomeia o campo pelo nome dele?» — continua a ser a mesma) · `check-identidade` **0 erro** ·
+`check-sem-destruicao` **0 violações** · `correr-provas.js --mudou` (5 caminhos, 137 provas)
+**0 regressões**, 42 já conhecidas.
+
+**Motivo declarado para mexer em `tools/` (congelado).** `tools/templates/lancamento.html` mudou
+porque o formulário que o professor usa dizia a senha errada — e uma frase que manda para a senha
+errada custou uma sessão de tentativa e erro a quem estava a lançar a primeira aula. Não é desenho
+novo nem peça nova: é o nome do campo e as frases que o citam.
+
+**Referências.** `ESTADO-ATUAL.md` §8 («o funil da observação»), §9 e §11 · `motor/servidor/lancamento.js`
+(a autorização é do acto) · `motor/servidor/ler-dados.js` (`senhaOk`) ·
+`motor/servidor/provisionar-escola.js` (`professor_hash`/`professor_sal`).
+
+**O que ainda não está feito.**
+- **O ar.** O que está publicado é o deploy anterior; depois dele, 123 é recusada e 2805 abre.
+- **A prova não corre o Worker a sério:** ela lê a ligação no código e exercita as funções. O gesto
+  dela, ao vivo, é o que fecha.
+- **A investigação do funil foi feita e NÃO alterada.** O formulário da aula 2 mostra os objetivos
+  de outras aulas como colunas, e a documentação do plano diz que o **exercício** é «o que você
+  observa para saber se cada objetivo foi alcançado». A correcção muda a **chave** das marcas já
+  lançadas (aulas 1 e 2), e por isso espera decisão dela. O detalhe está no `ESTADO-ATUAL.md` §8.

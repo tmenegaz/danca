@@ -22,7 +22,7 @@
  *      BLOCO que decide a visibilidade e executa-se, sobre um DOM construído com a marcação REAL
  *      do mesmo template. É o código de produção a correr — sobre um `<div>` de mentira.
  *   C. AS MENSAGENS NOMEIAM O CAMPO. As duas frases que mandam digitar a senha apontam para o
- *      campo «Sua senha» pelo nome. Apontar para «o campo acima» foi o que fez o defeito parecer
+ *      campo («Sua senha», hoje «Senha do professor») pelo nome. Apontar para «o campo acima» foi o que fez o defeito parecer
  *      um problema de layout quando era de estrutura.
  *   D. O CONTROL NEGATIVO. A versão anterior do template, aplicada ao mesmo DOM pela mesma via,
  *      REPROVA — o campo fica escondido. Sem isto, a prova passaria a aprovar qualquer coisa.
@@ -183,8 +183,12 @@ function principal() {
 
   // ── C. AS MENSAGENS ──────────────────────────────────────────────────────────────
   console.log('\nC. As mensagens apontam para o campo pelo nome');
-  checar('a mensagem do envio nomeia o campo «Sua senha»',
-    /informe a sua senha no campo “Sua senha”/.test(fonte));
+  /* O RÓTULO DO CAMPO MUDOU A 03/12/2026 — «Sua senha» passou a «Senha do professor», porque é
+   * ele que lança e a senha da escola mandava quem lê para a senha errada. A asserção continua a
+   * ser a mesma pergunta («a mensagem nomeia o campo pelo nome dele?»), agora contra o rótulo que
+   * a página mostra. Uma prova que fixasse o rótulo antigo reprovaria a página certa. */
+  checar('a mensagem do envio nomeia o campo «Senha do professor»',
+    /informe a senha do professor no campo “Senha do professor”/.test(fonte));
   // A FRASE QUE SE LANÇA, e não a que se cita: o comentário da correção cita o texto antigo de
   // propósito (é a memória do defeito), e uma asserção que olhasse o arquivo inteiro reprovava a
   // própria documentação da correção.
@@ -192,7 +196,7 @@ function principal() {
     !/throw new Error\('informe a sua senha no campo acima/.test(fonte),
     (fonte.match(/throw new Error\('[^\n]*senha[^\n]*/) || [])[0]);
   checar('a mensagem do ciclo cifrado também nomeia o campo',
-    /no campo <strong>“Sua senha”<\/strong>/.test(fonte));
+    /no campo <strong>“Senha do professor”<\/strong>/.test(fonte));
   checar('e o campo ganha o foco quando a falta é a senha',
     /if \(\/senha\/i\.test\(String\(e\.message\)\)\)/.test(fonte));
 

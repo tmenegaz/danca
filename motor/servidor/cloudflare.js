@@ -40,7 +40,7 @@ const { criarGeracao } = require('./geracao.js');
 const { criarLeitorDeDados } = require('./ler-dados.js');
 const { prefixoDaRaizDoPacote } = require('../nucleo/arvore-de-assets.js');
 
-const { senhaDaEscolaOk } = require('./bastidores.js');
+const { senhaDaEscolaOk, senhaDoProfessorDaEscolaOk } = require('./bastidores.js');
 const { derivarPO } = require('../nucleo/derivar-po.js');
 const fichaHtml = require('../nucleo/ficha-html.js');
 const { respostaEstado } = require('./estado-html.js');
@@ -200,6 +200,33 @@ function senhaDaEscola(env) {
 }
 
 /**
+ * A SENHA DO LANÇAMENTO É A DO **PROFESSOR** (03/12/2026) — e a da direção deixa de abrir a aula.
+ *
+ * Palavras dela: «Tem que ser sempre a senha do professor em todos os formulários, porque é ele que
+ * lança, não é a escola.» O lançamento é o registo de quem deu a aula; aceitar a senha da direção
+ * apagava a autoria no único sítio onde ela é exercida.
+ *
+ * A CONFERÊNCIA NOVA É MAIS ESTREITA, E ELA PODE NÃO SABER (`null`): uma escola sem registo de
+ * professor e sem `SENHA_PROFESSOR` no Worker não tem como responder a esta pergunta, e aí vale a
+ * conferência antiga — «não sei» não fecha a porta a quem já entrava. É a mesma cautela que o
+ * `sem vigenteDe` usa no núcleo.
+ *
+ * AS DUAS ROTAS DO LANÇAMENTO USAM ESTA (a leitura de `/api/dados` e a escrita de `/api/receber`),
+ * e é de propósito: o campo da senha é um só na página, e ele abre o ciclo e autoriza a gravar. Duas
+ * conferências diferentes para o mesmo campo seriam uma página a pedir uma senha que uma das rotas
+ * recusa.
+ */
+function senhaDoProfessor(env) {
+  return async (senha) => {
+    const kv = criarCloudflare(env);
+    const escola = (env && env.ESCOLA_SLUG) || '';
+    const veredicto = await senhaDoProfessorDaEscolaOk(env, kv, escola, senha);
+    if (veredicto === null) return senhaDaEscolaOk(env, kv, escola, senha);
+    return veredicto;
+  };
+}
+
+/**
  * O ARMAZENAMENTO DA ESCOLA — e a fronteira da fase 3 (20/10/2026).
  *
  * A família `envelope/` (as anamneses, os planos de ensino, os PO) vai para o ACERVO, no
@@ -237,7 +264,7 @@ function criarLeitor(env, prefixo) {
   return criarLeitorDeDados({
     senhaCripto: (env && env.SENHA_CRIPTO) || null,
     lerAsset: (caminho) => servirEstatico(env, caminho, prefixo),
-    senhaOk: senhaDaEscola(env),
+    senhaOk: senhaDoProfessor(env),
   });
 }
 
@@ -336,7 +363,7 @@ function criarLancamento(env) {
     }
   };
 
-  return { autorizar: senhaDaEscola(env), cota, registar };
+  return { autorizar: senhaDoProfessor(env), cota, registar };
 }
 
 /** Os passos de geração, a partir do token (null = não existe). */

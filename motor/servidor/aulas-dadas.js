@@ -24,7 +24,7 @@
  *
  * O QUE ESTA PÁGINA **NÃO** FAZ. Não decifra nada, e por isso não mostra o CONTEÚDO de nenhuma
  * aula: o que se lista é o REGISTRO (qual aula, que dia, quando foi lançada, até quando se ajusta).
- * O que foi preenchido abre-se no formulário, que pede a senha da escola — é lá que a leitura
+ * O que foi preenchido abre-se no formulário, que pede a **senha do professor** — é lá que a leitura
  * acontece, com a mesma chave de sempre. Uma listagem pública de números e datas não revela o que
  * se observou em nenhuma aula, e o que ela mostra já está declarado no `ciclos.json` do pacote.
  *
@@ -269,7 +269,7 @@ function itemDaAulaDada(a, agora) {
   ], 'O registro não se reescreve: um ajuste é um elo novo, com data e autor. '
     + 'Fora do prazo da aula, o registro é definitivo. O lançamento de uma aula não se apaga '
     + '— apaga-se o ciclo inteiro, nos Bastidores → Produção. '
-    + 'Para ler o que foi preenchido, abra o lançamento: o conteúdo pede a senha da escola. '
+    + 'Para ler o que foi preenchido, abra o lançamento: o conteúdo pede a senha do professor. '
     + 'Quem manda gerar um entregável assina-o no campo «Gerado por» — o documento sai com o '
     + 'nome e a hora de quem o mandou gerar.');
 
@@ -294,7 +294,7 @@ function itemDaAulaDada(a, agora) {
     ],
     acoes: [
       ['Abrir o lançamento', alvo, 'secundario',
-        'lê o que foi preenchido e gera os entregáveis — o conteúdo pede a senha da escola'],
+        'lê o que foi preenchido e gera os entregáveis — o conteúdo pede a senha do professor'],
     ],
   };
 }
@@ -308,7 +308,7 @@ async function pagina({ escola, menu, pedido, indice, agora }) {
    * seria uma explicação de uma coisa que não está lá, ao lado da frase que diz que não está. */
   const aviso = aulas.length
     ? 'Cada linha é uma aula que já aconteceu. O que foi preenchido abre no lançamento, com a '
-      + 'senha da escola; gerar um entregável pede, além da senha, o nome de quem o manda gerar.'
+      + 'senha do professor; gerar um entregável pede, além da senha, o nome de quem o manda gerar.'
     : '';
   return {
     titulo,

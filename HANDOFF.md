@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-03T00:38:37-0300`
-Commit atual: `9ccbcb0d` — chore(estrutura): fechar os derivados — âncoras e índices
+Gerado em: `2026-12-03T09:38:38-0300`
+Commit atual: `95cfe73a` — feat(estrutura): habilitar cupe-bom em bale-classico, jazz
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,8 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+95cfe73a feat(estrutura): habilitar cupe-bom em bale-classico, jazz
+528d0baa fix(estrutura): a carga de alunas exige que o professor ensine a modalidade, e o motivo sai do CSV
 9ccbcb0d chore(estrutura): fechar os derivados — âncoras e índices
 73456afd fix(estrutura): a aula criada pelo calendario passa a existir, e o botao nao se carrega duas vezes
 e4c8316e feat(estrutura): a lista de alunas entra por CSV, e o correio sai depois, numa fila
@@ -103,8 +105,6 @@ ae824bab chore(estrutura): fechar os derivados — âncoras e índices
 4e5f71f3 chore(estrutura): fechar os derivados — âncoras e índices
 ef326d3f feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-classico
 ac052cbd feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-classico
-cd6484b3 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
-c0a02e88 chore(estrutura): fechar os derivados — âncoras e índices
 ```
 
 ## Por professor
@@ -214,80 +214,82 @@ c0a02e88 chore(estrutura): fechar os derivados — âncoras e índices
 
 ## Última entrada do REGISTRO
 
-## 03/12/2026 — A carga de alunas passa a exigir que o professor ensine a modalidade, e o motivo sai do CSV
+## 03/12/2026 — O lançamento da aula pede a senha do PROFESSOR, e a da escola deixa de abrir a aula
 
-**O que motivou.** Ela testou o importador: `Aluna A; 58513483052; Jazz; Cupe Bom`. A aluna entrou, o
-e-mail saiu, e no formulário o campo do professor dizia **«nenhum professor desta modalidade»**. Ela
-leu o sintoma como um problema de slug — «o usuário não sabe o que é slug» —, e pediu também que o
-`motivo` saísse do ficheiro: «ele só existe como elemento da edição ou do ajuste da derivação […]
-então ele não faz parte do criar aluna.»
+**O que motivou.** Palavras dela, a testar o lançamento da aula 1: «abre assim, ó, é lançar uma aula,
+ciclo 1, breu, ainda não está aberto, escreva a senha da escola. Aí eu coloco a senha da escola, isso
+aqui também tá errado, não é a senha da escola, é a senha do professor. […] Eu coloco a senha da
+escola, clico em enviar, abre o ciclo. […] Mas a senha tá errada. […] Tem que ser sempre a senha do
+professor em todos os formulários, porque é ele que lança, não é a escola. É o professor que vê a sua
+aula e faz esse lançamento.»
 
-**O que estava acontecendo — medido, e a hipótese era outra.** `GET /api/bastidores/matriculas`, ao
-vivo, devolve o vínculo criado: `{aluna: "Aluna A", modalidade: "Jazz", professor: "cupe-bom"}`. **O
-nome do professor casou** — a comparação já era pela forma normalizada (sem acentos, sem
-maiúsculas), e o slug é apenas uma segunda grafia aceite. A aluna e o CPF carregaram, como ela
-supôs; o vínculo existe. O que faltava era outra coisa: `professores/cupe-bom/perfil.json` declara
-**`["bale-classico"]`** e mais nada. O formulário só oferece os professores que **declaram** a
-modalidade escolhida (a regra de 18/11), e o `Cupe Bom` não declara Jazz — daí a frase.
+**O que estava errado, e eram duas coisas.**
 
-**O defeito, dito com precisão:** o importador criava um vínculo que **a própria interface não
-consegue representar**. É o pior estado possível de um dado — existe, e ninguém o pode corrigir pela
-tela, porque o campo que o corrigiria não o mostra.
+- **A palavra.** O campo chamava-se «Sua senha», e as quatro frases que o citavam diziam «senha da
+  escola». Quem lê «senha da escola» digita a da escola — e ela digitou.
+- **A regra.** As duas rotas do lançamento usavam `senhaDaEscolaOk`, que aceita a senha da
+  **direção** e a de **qualquer** professor. O lançamento é o registo de quem deu a aula, e aceitar
+  a senha da direção apagava a autoria no único sítio onde ela é exercida.
+
+**E um defeito escondido na regra, medido.** A conferência antiga **não conhece o professor dono**:
+ele vive no registo da escola (`professor_hash`/`professor_sal`, escrito pela criação) e **não** na
+lista `professores/<escola>`. Na `breu`, a senha do professor (2805) abria a Área do Professor e
+**não** abria o lançamento; só a da direção (123) abria. É exactamente o que ela viu, e não era
+descuido dela.
 
 **O que foi decidido.**
 
-- **A carga aplica a mesma regra do formulário.** Um professor que declarou modalidades e não inclui
-  esta **não pode ser o dela**: a linha é recusada, e a frase nomeia o professor, a modalidade
-  pedida, as que ele declara e **onde se resolve** (Bastidores → Professores → Habilitações). Um
-  professor que **não declarou nada** é aceite — «não sei» ≠ «não pode», a mesma distinção do
-  `modalidadeCasa`. E um perfil que não se conseguiu ler também não recusa: uma limitação do momento
-  não pode virar proibição de importar.
-- **A leitura é só de quem o ficheiro cita.** O perfil vive no repositório, e cada leitura é um
-  subpedido do Worker — a carga já gasta os seus a escrever. `professoresCitados` (no núcleo)
-  resolve os slugs citados, e só esses são lidos.
-- **O `motivo` sai do CSV, inteiro.** O modelo passa a `nome; cpf; modalidade; professor`; um
-  ficheiro antigo que ainda traga «Motivo» **não é recusado** (a coluna é ignorada, porque as
-  colunas são lidas pelo nome); e o vínculo criado pela carga **não leva `motivoDoAjuste`**. O
-  motivo continua a existir onde nasceu: na correcção (`POST /api/bastidores/matricula` com
-  `editarDe`) e na derivação. É a distinção da arquitetura: **a carga cria, quem justifica é quem
-  corrige.**
+- **Uma conferência nova, mais estreita de propósito:** `senhaDoProfessorDaEscolaOk` aceita o dono
+  (pelo registo), os professores cadastrados (hash + sal) e o `SENHA_PROFESSOR` do Worker (reserva
+  das escolas antigas) — e **recusa** a senha da direção.
+- **As duas rotas do lançamento usam a mesma:** `/api/dados` (a leitura que abre o ciclo) e
+  `/api/receber` (a gravação), mais a consolidação. O campo da senha é um só, e duas conferências
+  diferentes para o mesmo campo seriam uma página a pedir uma senha que uma das rotas recusa.
+- **«Não sei» não fecha portas.** Uma escola sem par de professor no registo e sem `SENHA_PROFESSOR`
+  no Worker devolve `null`, e o chamador cai na conferência antiga. O caso que isso protege é real:
+  com um segundo professor cadastrado e o dono sem par no registo, fechar por causa da lista poria o
+  dono — que dá a aula do ciclo — fora do próprio lançamento.
+- **A página diz de quem é a senha.** O campo passa a «Senha do professor», com o exemplo «a senha
+  do professor — abre o ciclo e autoriza a gravar», e as frases do ciclo fechado, da leitura
+  recusada e do entregável passam a nomeá-la.
 
-**Onde entrou.** `motor/nucleo/importacao-de-alunas.js` (`habilitacoes` no `analisar`, a recusa com
-a frase que resolve, `professoresCitados`, e a saída do motivo do `COLUNAS`/`ORDEM_CANONICA`/modelo)
-· `motor/servidor/bastidores.js` (a leitura dos perfis citados na rota da carga, e o vínculo sem
-`motivoDoAjuste`) · `experimentos/provar-a-importacao-de-alunas.js` (as asserções novas) ·
-`ESTADO-ATUAL.md` e `REGISTRO-2026.md`.
+**Onde entrou.** `motor/servidor/bastidores.js` (`senhaDoProfessorDaEscolaOk`, exportada) ·
+`motor/servidor/cloudflare.js` (`senhaDoProfessor`, ligada às duas rotas) ·
+`tools/templates/lancamento.html` (o rótulo, o exemplo e as quatro frases) ·
+`motor/servidor/aulas-dadas.js` (as duas descrições da lista que citavam a senha da escola) ·
+`experimentos/provar-a-senha-do-professor-no-lancamento.js` (**nova**) ·
+`experimentos/provar-senha-do-lancamento.js` (a asserção do rótulo) · o pacote da `breu`,
+regerado · `ESTADO-ATUAL.md` e `REGISTRO-2026.md`.
 
-**Com o quê.** `provar-a-importacao-de-alunas` **80/80** (era 67). As novas medem: o caso dela
-recusado **no núcleo** e **na rota** — esta última com o repositório de mentira a responder o
-`perfil.json` do `Cupe Bom`, que é a única forma de provar a LIGAÇÃO (o defeito não era só a regra
-faltar: era ninguém lê-la) —, as cinco grafias do nome (`Cupe Bom`, `cupe bom`, `CUPÊ BOM`, `cupê
-bom`, `cupe-bom`), o controlo do «não sei» (sem perfil, a linha entra), o modelo de quatro colunas e
-a coluna «Motivo» ignorada. `node tools/check-identidade.js` **0 erro** ·
-`correr-provas.js --mudou` (3 caminhos, 130 provas) **0 regressões**, 40 já conhecidas.
+**Com o quê.** `provar-a-senha-do-professor-no-lancamento` **25/25**, em três camadas: a
+conferência (o professor abre, a direção não, outro professor abre, a errada e a vazia não), os dois
+`null` (escola sem par no registo; dono sem par com lista, que é o caso que não pode fechar a porta),
+a **ligação nas rotas** — lida do código, não repetida, porque este defeito de ligação já apareceu
+nesta casa — e a página (rótulo, exemplo, e nenhuma «senha da escola» em texto visível).
+`provar-senha-do-lancamento` **19/19** (passou a afirmar o rótulo novo: a pergunta dela — «a mensagem
+nomeia o campo pelo nome dele?» — continua a ser a mesma) · `check-identidade` **0 erro** ·
+`check-sem-destruicao` **0 violações** · `correr-provas.js --mudou` (5 caminhos, 137 provas)
+**0 regressões**, 42 já conhecidas.
 
-**Referências.** `ESTADO-ATUAL.md` §6 (195, a emenda), §8, §9 e §11 · `motor/servidor/bastidores.js`
-(`professoresDaModalidade`, a regra do formulário) · `motor/nucleo/perfil-do-professor.js`
-(`modalidadesDoPerfil`) · `motor/servidor/perfil-professor.js` (`lerPerfil`).
+**Motivo declarado para mexer em `tools/` (congelado).** `tools/templates/lancamento.html` mudou
+porque o formulário que o professor usa dizia a senha errada — e uma frase que manda para a senha
+errada custou uma sessão de tentativa e erro a quem estava a lançar a primeira aula. Não é desenho
+novo nem peça nova: é o nome do campo e as frases que o citam.
+
+**Referências.** `ESTADO-ATUAL.md` §8 («o funil da observação»), §9 e §11 · `motor/servidor/lancamento.js`
+(a autorização é do acto) · `motor/servidor/ler-dados.js` (`senhaOk`) ·
+`motor/servidor/provisionar-escola.js` (`professor_hash`/`professor_sal`).
 
 **O que ainda não está feito.**
-- **O vínculo gravado antes desta correcção continua lá** — `Aluna A · Jazz · cupe-bom`. A carga nova
-  recusaria a linha, mas não desfaz o que está escrito (a dúvida não destrói). Os dois caminhos são
-  dela: declarar Jazz nas habilitações do professor, e o vínculo passa a ser legítimo; ou excluir a
-  aluna e importar de novo com um professor que ensine a modalidade.
-- **A carga não verifica a modalidade da ANAMNESE já pedida.** O e-mail saiu para o professor da
-  linha — e, se a linha for recusada agora, nenhum e-mail sai. Mas o pedido que já saiu não é
-  retirado: isso não existe no sistema, e inventá-lo seria uma operação nova.
+- **O ar.** O que está publicado é o deploy anterior; depois dele, 123 é recusada e 2805 abre.
+- **A prova não corre o Worker a sério:** ela lê a ligação no código e exercita as funções. O gesto
+  dela, ao vivo, é o que fecha.
+- **A investigação do funil foi feita e NÃO alterada.** O formulário da aula 2 mostra os objetivos
+  de outras aulas como colunas, e a documentação do plano diz que o **exercício** é «o que você
+  observa para saber se cada objetivo foi alcançado». A correcção muda a **chave** das marcas já
+  lançadas (aulas 1 e 2), e por isso espera decisão dela. O detalhe está no `ESTADO-ATUAL.md` §8.
 
 ## O que está pendente
-
-## 02/12/2026 — O recorte do elenco vem da turma, e a linha do nome perde as pílulas
-
-Os **aspectos** que o passo 4 do elenco escolhe continuam a existir e
-a alimentar o índice do recorte — o que saiu foi o *nicho do cartão* lê-los, e o índice da Audição
-não mudou. E o elenco real da breu («Tami») tem os dois aspectos («o tendu», «Flexibilidade dos
-isquiotibiais») e **nenhum conteúdo na turma**: o nicho dele mostra hoje a frase que diz isso, e
-passa a mostrar a tabela no dia em que a turma tiver exercícios no «Associar».
 
 ## 02/12/2026 — O documento cuja sala a escola recriada não trouxe, e a data que se lia em código
 
@@ -360,6 +362,16 @@ passa a mostrar a tabela no dia em que a turma tiver exercícios no «Associar»
 - **A carga não verifica a modalidade da ANAMNESE já pedida.** O e-mail saiu para o professor da
   linha — e, se a linha for recusada agora, nenhum e-mail sai. Mas o pedido que já saiu não é
   retirado: isso não existe no sistema, e inventá-lo seria uma operação nova.
+
+## 03/12/2026 — O lançamento da aula pede a senha do PROFESSOR, e a da escola deixa de abrir a aula
+
+- **O ar.** O que está publicado é o deploy anterior; depois dele, 123 é recusada e 2805 abre.
+- **A prova não corre o Worker a sério:** ela lê a ligação no código e exercita as funções. O gesto
+  dela, ao vivo, é o que fecha.
+- **A investigação do funil foi feita e NÃO alterada.** O formulário da aula 2 mostra os objetivos
+  de outras aulas como colunas, e a documentação do plano diz que o **exercício** é «o que você
+  observa para saber se cada objetivo foi alcançado». A correcção muda a **chave** das marcas já
+  lançadas (aulas 1 e 2), e por isso espera decisão dela. O detalhe está no `ESTADO-ATUAL.md` §8.
 
 ## Pendências anteriores (índice)
 
@@ -879,6 +891,7 @@ passa a mostrar a tabela no dia em que a turma tiver exercícios no «Associar»
 - **02/12/2026** — A linha do cartão da sala diz só se ela tem turma — o… → `REGISTRO-2026.md` L65771
 - **02/12/2026** — As listagens das pessoas passam a ser o cartão da sala → `REGISTRO-2026.md` L65826
 - **02/12/2026** — A listagem do elenco, no padrão: Alunas, Recorte e a Turma → `REGISTRO-2026.md` L65893
+- **02/12/2026** — O recorte do elenco vem da turma, e a linha do nome perde… → `REGISTRO-2026.md` L65956
 - **demi-plie · ciclo 01:** aulas escritas em detalhe: 2 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 
