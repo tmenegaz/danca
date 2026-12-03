@@ -100,7 +100,7 @@
   "id": "ballet-classico",
   "modalidade": "bale-classico",
   "nome": "Código de dança (ballet clássico)",
-  "versao": 66,
+  "versao": 67,
   "aplicaseA": [
     "codigo-de-danca"
   ],
@@ -1214,7 +1214,7 @@
           "a-la-seconde": [
             {
               "contagem": "1–2",
-              "categoria": "Peso",
+              "categoria": "Perna",
               "sinais": [
                 "5ª",
                 "→",
@@ -1223,7 +1223,7 @@
                 "+",
                 "5ª"
               ],
-              "descricao": "Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão\nLê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.",
+              "descricao": "Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão\nLê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.",
               "ordem": 2,
               "repeticoes": 2,
               "orientacao": "croise"
@@ -1232,7 +1232,7 @@
           "devant": [
             {
               "contagem": "1–2",
-              "categoria": "Peso",
+              "categoria": "Perna",
               "sinais": [
                 "5ª",
                 "→",
@@ -1241,7 +1241,7 @@
                 "×",
                 "5ª"
               ],
-              "descricao": "Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão\nLê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.",
+              "descricao": "Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão\nLê-se: Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.",
               "ordem": 1,
               "repeticoes": 2,
               "orientacao": "croise"
@@ -1405,6 +1405,82 @@
                   ],
                   "descricao": "Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão\nLê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.",
                   "ordem": 1,
+                  "repeticoes": 2,
+                  "orientacao": "croise"
+                }
+              ]
+            },
+            "motivo": "ajuste do verbete"
+          },
+          {
+            "ate": "2026-12-03",
+            "cobre": 8,
+            "posicao": null,
+            "metodo": "Vaganova",
+            "celulas": {
+              "a-la-seconde": [
+                {
+                  "contagem": "1–2",
+                  "categoria": "Peso",
+                  "sinais": [
+                    "5ª",
+                    "→",
+                    "-",
+                    "●",
+                    "+",
+                    "5ª"
+                  ],
+                  "descricao": "Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão\nLê-se: Peso, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição.",
+                  "ordem": 2,
+                  "repeticoes": 2,
+                  "orientacao": "croise"
+                }
+              ],
+              "devant": [
+                {
+                  "contagem": "1–2",
+                  "categoria": "Peso",
+                  "sinais": [
+                    "5ª",
+                    "→",
+                    "-",
+                    "●",
+                    "×",
+                    "5ª"
+                  ],
+                  "descricao": "Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão\nLê-se: Peso, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição.",
+                  "ordem": 1,
+                  "repeticoes": 2,
+                  "orientacao": "croise"
+                }
+              ],
+              "": [
+                {
+                  "contagem": "1–2",
+                  "categoria": "Braço",
+                  "sinais": [
+                    "prep",
+                    "→",
+                    "1ª",
+                    "→",
+                    "2ª"
+                  ],
+                  "descricao": "Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão\nLê-se: Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição.",
+                  "ordem": 3,
+                  "repeticoes": 2,
+                  "orientacao": "croise"
+                },
+                {
+                  "contagem": "1–2",
+                  "categoria": "Braço",
+                  "sinais": [
+                    "→",
+                    "1ª",
+                    "→",
+                    "2ª"
+                  ],
+                  "descricao": "Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão\nLê-se: Braço, conduz a, primeira posição, conduz a, segunda posição.",
+                  "ordem": 4,
                   "repeticoes": 2,
                   "orientacao": "croise"
                 }
