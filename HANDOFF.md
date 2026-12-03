@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-03T09:38:38-0300`
-Commit atual: `95cfe73a` — feat(estrutura): habilitar cupe-bom em bale-classico, jazz
+Gerado em: `2026-12-03T09:53:20-0300`
+Commit atual: `ae22ed53` — docs(registro): o ar medido — 123 recusada, 2805 abre o lancamento
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,26 +85,26 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+ae22ed53 docs(registro): o ar medido — 123 recusada, 2805 abre o lancamento
+c1b40c45 fix(estrutura): a conferencia da senha le o kv que a ponte lhe da
+41fd2685 chore(estrutura): fechar os derivados — âncoras e índices
+9d48585d chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+e926e640 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
+f0e5eba7 feat(acervo): envelope/po-20261203-0944.json
+3424aa96 feat(acervo): envelope/.indice.json
+d034bb60 feat(ciclo): o manifesto da variante passa a derivar do cadastro da turma
+6ec236db feat(plano): o plano elicitado vira a fonte do ciclo
+514921e6 feat(acervo): envelope/plano-20261203-0944.json
+68b7386c feat(acervo): envelope/.indice.json
+0afcfbdb fix(estrutura): o lancamento da aula pede a senha do professor, e a da escola deixa de abrir
+74476cff chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+d180127c chore(estrutura): fechar os derivados — âncoras e índices
+60b3c2a0 feat(lancamento): a aula 01 e 02 de breu/demi-plie/breu-cortina-branca-bale-classico
+d88e1777 feat(lancamento): a aula 01 e 02 de breu/demi-plie/breu-cortina-branca-bale-classico
 95cfe73a feat(estrutura): habilitar cupe-bom em bale-classico, jazz
 528d0baa fix(estrutura): a carga de alunas exige que o professor ensine a modalidade, e o motivo sai do CSV
 9ccbcb0d chore(estrutura): fechar os derivados — âncoras e índices
 73456afd fix(estrutura): a aula criada pelo calendario passa a existir, e o botao nao se carrega duas vezes
-e4c8316e feat(estrutura): a lista de alunas entra por CSV, e o correio sai depois, numa fila
-7bd4bd2b chore(estrutura): fechar os derivados — âncoras e índices
-fdcd6247 feat(acervo): envelope/po-20261202-2338.json
-0680c8bf feat(acervo): envelope/.indice.json
-16ac7ecf feat(ciclo): o manifesto da variante passa a derivar do cadastro da turma
-7c9eafee feat(plano): o plano elicitado vira a fonte do ciclo
-e5f8dd9a feat(acervo): envelope/plano-20261202-2338.json
-e6b85db2 feat(acervo): envelope/.indice.json
-a674af27 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
-ae824bab chore(estrutura): fechar os derivados — âncoras e índices
-8ea7f7d4 feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-classico
-23f6a24b feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-classico
-0c85d200 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
-4e5f71f3 chore(estrutura): fechar os derivados — âncoras e índices
-ef326d3f feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-classico
-ac052cbd feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-classico
 ```
 
 ## Por professor
@@ -133,7 +133,7 @@ ac052cbd feat(lancamento): a aula 01 de breu/demi-plie/breu-cortina-branca-bale-
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `3f8463112b59` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `5283c8c98818` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -288,6 +288,32 @@ novo nem peça nova: é o nome do campo e as frases que o citam.
   de outras aulas como colunas, e a documentação do plano diz que o **exercício** é «o que você
   observa para saber se cada objetivo foi alcançado». A correcção muda a **chave** das marcas já
   lançadas (aulas 1 e 2), e por isso espera decisão dela. O detalhe está no `ESTADO-ATUAL.md` §8.
+
+**Nota de correcção — 03/12/2026, depois do deploy.** A afirmação «depois dele, 123 é recusada e
+2805 abre» foi medida assim que o `push` passou, e o segundo termo estava **falso**: `123` deixou de
+abrir (a correcção tinha chegado) e `2805` **também** não abria. A causa não estava na conferência
+nova — estava em quem lhe passava o KV: a ponte (`motor/servidor/cloudflare.js`) dava-lhe o
+**adaptador** de armazenamento, que tem `ler`/`guardar` e **não** `get`, e todos os leitores desta
+família leem por `get`. O registo da escola (`bastidores/breu/dono`, lido do KV a 03/12 e **com**
+`professor_hash`) era invisível; a função caía no `SENHA_PROFESSOR` do shard e respondia «não». O
+painel, que passa o binding cru, aceitava a mesma senha — e é essa divergência entre dois sítios que
+se via na tela.
+
+Um Worker por escola escondia isto: fora do shard `env.PADD_KV` e o adaptador são o mesmo KV, e a
+diferença só aparece onde a chave é `bastidores/<escola>/…` lida por um objecto sem `get`.
+
+A correcção é `caixaDeLeitura(kv)` em `bastidores.js` — aceita as duas formas —, é por ela que passam
+**todas** as leituras da conferência, e a ponte passa a escolher o binding cru (`env.PADD_KV`), como
+os vizinhos (`lerCuradorias`, `lerAlunas`, `lerTurmas`). `provar-a-senha-do-professor-no-lancamento`
+ganhou o bloco **A2** (**31/31**) e o controlo negativo foi corrido: retirada a tolerância, o bloco
+**falha** em 2 asserções. `provar-senha-do-lancamento` **19/19** ·
+`correr-provas.js --mudou HEAD`: 59 provas, **0 regressões**, 19 já conhecidas. **CONFIRMADO ao vivo**
+depois do segundo deploy, a 03/12/2026: `POST /api/dados` com `123` responde `senha não
+reconhecida`; com `2805` responde `ok: true` e o texto do ciclo. O campo da página lê «Senha do
+professor».
+
+A lição, e é a mesma de sempre: **um `if` que testa a forma do objecto não é uma conferência de
+acesso** — e a prova media a função, não a ponte que a alimentava.
 
 ## O que está pendente
 
@@ -892,7 +918,7 @@ novo nem peça nova: é o nome do campo e as frases que o citam.
 - **02/12/2026** — As listagens das pessoas passam a ser o cartão da sala → `REGISTRO-2026.md` L65826
 - **02/12/2026** — A listagem do elenco, no padrão: Alunas, Recorte e a Turma → `REGISTRO-2026.md` L65893
 - **02/12/2026** — O recorte do elenco vem da turma, e a linha do nome perde… → `REGISTRO-2026.md` L65956
-- **demi-plie · ciclo 01:** aulas escritas em detalhe: 2 de 5 (as demais entram depois da aula anterior).
+- **demi-plie · ciclo 01:** aulas escritas em detalhe: 3 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 
 ## Documentos-chave (para leitura)
