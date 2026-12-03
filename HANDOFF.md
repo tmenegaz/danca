@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-03T11:59:33-0300`
-Commit atual: `c758294e` — chore(estrutura): fechar os derivados — âncoras e índices
+Gerado em: `2026-12-03T12:09:49-0300`
+Commit atual: `6b74c05d` — chore(estrutura): fechar os derivados — âncoras e índices
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,8 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+6b74c05d chore(estrutura): fechar os derivados — âncoras e índices
+c81f2c72 fix(estrutura): a tabela dos objetivos cita o exercício da aula, e a poiese são dois campos
 c758294e chore(estrutura): fechar os derivados — âncoras e índices
 858eeb3a fix(estrutura): o modal oferece o repertorio da turma, e nao o residuo da tabela
 c326a64d chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
@@ -103,8 +105,6 @@ cbac7f2e feat(lancamento): a aula 01 e 02 de breu/demi-plie/breu-cortina-branca-
 94cd74e7 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 9a82a581 chore(estrutura): fechar os derivados — âncoras e índices
 f24abf2a feat(lancamento): a aula 01 e 02 de breu/demi-plie/breu-cortina-branca-bale-classico
-eb301559 feat(lancamento): a aula 01 e 02 de breu/demi-plie/breu-cortina-branca-bale-classico
-bd11a451 docs(registro): o funil medido no ar depois do deploy
 ```
 
 ## Por professor
@@ -133,7 +133,7 @@ bd11a451 docs(registro): o funil medido no ar depois do deploy
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `b1a88384d8d7` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `fafe5cbac2c4` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -254,7 +254,14 @@ proporção do alvo vai ser de 10%, e o que ele justifica essa escolha é trabal
    (`musicalidade_e_pulsacao_ritmica`). Medido no documento da aula 3: sete linhas, sete «não
    marcado na Aula 02». O rótulo cru continua a ser tentado, porque uma captura anterior pode
    tê-lo ali guardado.
-3. **O resíduo saiu do envelope.** `Port de bras` e `Rond de jambe` estavam na tabela do bloco 9
+3. **A régua da poiese no documento da aula 3, já lançada, foi corrigida no próprio documento** —
+   contra a regra geral de não tocar numa aula dada, e com o motivo declarado no corpo da aula. A
+   régua é o **instrumento** de quem lança: com sete linhas no papel e duas no formulário, a marca
+   não se lê de volta. Saíram as cinco que ela tirou; **o resto do documento não se tocou**
+   (calendário, duração, lançamentos, proveniência). A distinção é a mesma da folha de captura, que
+   desde hoje pode ser corrigida numa aula já lançada — «um instrumento com defeito tem de poder ser
+   corrigido».
+4. **O resíduo saiu do envelope.** `Port de bras` e `Rond de jambe` estavam na tabela do bloco 9
    (`aula-1-parametro`) — em sequência nenhuma e no repertório nenhum. Ela: «Lixo, pode remover.»
    **Não** era falha do expurgo: o `3ffa914f` (22/11) apagou `escola/breu/**` e os
    `ciclo-01-breu*`, e os dois exercícios já vinham da tabela do ciclo anterior, pelo campo de texto
@@ -277,10 +284,11 @@ porque `set -u` e uma chave de array associativo usada antes da declaração dã
 `escola/breu/envelopes/plano-20261203-0944.json`.
 
 **Com o quê — as provas.**
-`provar-a-tabela-que-nao-atualizava` (**nova**) **27/27**: a notação com três secções, nenhuma
+`provar-a-tabela-que-nao-atualizava` (**nova**) **30/30**: a notação com três secções, nenhuma
 âncora repetida, a aula 01 sem sufixo, cada secção com os exercícios dela e só os dela, a tabela a
-citar âncoras que existem, a ligação morta ausente do pacote publicado, e a justificativa a vir do
-plano nas quatro palavras que ela leu em voz alta. **Controlos negativos:** um plano de uma só aula
+citar âncoras que existem, a régua da poiese corrigida no documento da aula 3 com o facto
+intacto, a ligação morta ausente do pacote publicado, e a justificativa a vir do plano nas quatro
+palavras que ela leu em voz alta. **Controlos negativos:** um plano de uma só aula
 continua com uma secção; uma aula inexistente não devolve secção; **sem o índice dos exercícios a
 célula volta a «—»**; um bloco fora do plano não ganha justificativa.
 `provar-a-poiese-no-formulario` **35/35** (era 32): passou a medir os **dois** campos, a medir o

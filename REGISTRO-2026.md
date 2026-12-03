@@ -66716,7 +66716,14 @@ proporção do alvo vai ser de 10%, e o que ele justifica essa escolha é trabal
    (`musicalidade_e_pulsacao_ritmica`). Medido no documento da aula 3: sete linhas, sete «não
    marcado na Aula 02». O rótulo cru continua a ser tentado, porque uma captura anterior pode
    tê-lo ali guardado.
-3. **O resíduo saiu do envelope.** `Port de bras` e `Rond de jambe` estavam na tabela do bloco 9
+3. **A régua da poiese no documento da aula 3, já lançada, foi corrigida no próprio documento** —
+   contra a regra geral de não tocar numa aula dada, e com o motivo declarado no corpo da aula. A
+   régua é o **instrumento** de quem lança: com sete linhas no papel e duas no formulário, a marca
+   não se lê de volta. Saíram as cinco que ela tirou; **o resto do documento não se tocou**
+   (calendário, duração, lançamentos, proveniência). A distinção é a mesma da folha de captura, que
+   desde hoje pode ser corrigida numa aula já lançada — «um instrumento com defeito tem de poder ser
+   corrigido».
+4. **O resíduo saiu do envelope.** `Port de bras` e `Rond de jambe` estavam na tabela do bloco 9
    (`aula-1-parametro`) — em sequência nenhuma e no repertório nenhum. Ela: «Lixo, pode remover.»
    **Não** era falha do expurgo: o `3ffa914f` (22/11) apagou `escola/breu/**` e os
    `ciclo-01-breu*`, e os dois exercícios já vinham da tabela do ciclo anterior, pelo campo de texto
@@ -66739,10 +66746,11 @@ porque `set -u` e uma chave de array associativo usada antes da declaração dã
 `escola/breu/envelopes/plano-20261203-0944.json`.
 
 **Com o quê — as provas.**
-`provar-a-tabela-que-nao-atualizava` (**nova**) **27/27**: a notação com três secções, nenhuma
+`provar-a-tabela-que-nao-atualizava` (**nova**) **30/30**: a notação com três secções, nenhuma
 âncora repetida, a aula 01 sem sufixo, cada secção com os exercícios dela e só os dela, a tabela a
-citar âncoras que existem, a ligação morta ausente do pacote publicado, e a justificativa a vir do
-plano nas quatro palavras que ela leu em voz alta. **Controlos negativos:** um plano de uma só aula
+citar âncoras que existem, a régua da poiese corrigida no documento da aula 3 com o facto
+intacto, a ligação morta ausente do pacote publicado, e a justificativa a vir do plano nas quatro
+palavras que ela leu em voz alta. **Controlos negativos:** um plano de uma só aula
 continua com uma secção; uma aula inexistente não devolve secção; **sem o índice dos exercícios a
 célula volta a «—»**; um bloco fora do plano não ganha justificativa.
 `provar-a-poiese-no-formulario` **35/35** (era 32): passou a medir os **dois** campos, a medir o

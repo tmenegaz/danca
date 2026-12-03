@@ -148,7 +148,31 @@ console.log('C. A tabela cita as âncoras que existem');
     (semIndice.split('\n').find((l) => l.indexOf('| **Barra** | **02') === 0) || ''));
 }
 
-console.log('D. O pacote publicado — a ligação morta não volta');
+console.log('D. A régua da poiese no documento da aula já lançada');
+{
+  /* A AULA 3 É FACT O — calendário, duração, lançamentos, proveniência não se reescrevem. A RÉGUA
+   * da poiese, não: ela é o instrumento de quem lança, e com sete linhas no papel e duas no
+   * formulário a marca não se podia ler de volta. As cinco que ela tirou saíram do documento
+   * publicado, e o resto do documento não se tocou. */
+  const html = texto(path.join(PACOTE, 'aula-03.html'));
+  const i = html.indexOf('id="poiesis"');
+  const j = html.indexOf('<h2', i + 10);
+  const secao = html.slice(i, j > 0 ? j : i + 4000);
+  const criterios = [...secao.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)]
+    .map((m) => m[1].replace(/\s+/g, ' ').trim())
+    .filter((_, i) => i % 3 === 0);
+  conferir('o documento da aula 3 lista os dois critérios da poiese',
+    criterios.length === 2, criterios.join(' · '));
+  conferir('…e os cinco que ela tirou não voltam ao papel',
+    criterios.every((c) => !/mem[oó]ria e reten|coordena[cç][aã]o motora|discrimina[cç][aã]o|orienta[cç][aã]o espacial|espiral/i.test(c)),
+    criterios.join(' · '));
+  /* O FACTO NÃO SE TOCOU: o documento continua a saber a data e a duração da aula, e a secção da
+   * proveniência continua lá. É o que distingue corrigir a régua de reescrever a aula. */
+  conferir('…e o resto do documento continua a ser a aula dada (data e duração)',
+    /14\/12\/2026/.test(html) && /45 minutos/.test(html));
+}
+
+console.log('E. O pacote publicado — a ligação morta não volta');
 {
   const planoHtml = texto(path.join(PACOTE, 'plano.html'));
   const idsDaPagina = {};
@@ -171,7 +195,7 @@ console.log('D. O pacote publicado — a ligação morta não volta');
     posicionais.join(' · '));
 }
 
-console.log('E. A justificativa do bloco vem do plano, e é a que ele escreveu');
+console.log('F. A justificativa do bloco vem do plano, e é a que ele escreveu');
 {
   const volume = envelope.respostas['distribuicao-de-volume'].valor;
   const justificativa = new Map(volume.linhas
