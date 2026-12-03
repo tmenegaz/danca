@@ -1,0 +1,20 @@
+# Âncora de proveniência encadeada — gerada por tools/hash-ciclo.sh
+# Este arquivo é VERSIONADO: é a âncora da cadeia, não uma saída (P-04).
+# Âncora da AULA 03 do ciclo 01-breu-cortina-branca-bale-classico: cobre só as fontes desta aula.
+# Fórmula: hash = SHA256(id + ':' + type + ':' + parentHash + ':' + conteudo)
+# parentHash vazio por desenho: a âncora de uma aula não encadeia com a da anterior.
+
+id: ciclo-01-breu-cortina-branca-bale-classico-aula-03
+type: Aula
+professor: demi-plie
+ciclo: 01
+variante: breu-cortina-branca-bale-classico
+aula: 03
+hash_conteudo: 9dfd04b6e45e6e01ac4b1bda6b80645e60b7b3b6eb526d59e9d9d08d7ae1c0da
+parentHash: 
+hash: cac96f725b30317a30e5d988f8e5f101c32c83ec8cc2a2a6c6e55914863b7b5f
+algoritmo: SHA-256
+ancorado_em: 2026-12-03
+cobertura:
+  - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.md
+  - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-03.md
