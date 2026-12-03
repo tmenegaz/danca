@@ -164,6 +164,52 @@ const SENHA_DA_ESCOLA = '123';
   }
 
   /* ==================================================================================
+   * A2. A FORMA DO KV — o defeito que só apareceu ao vivo (03/12/2026)
+   *
+   * A conferência lia `kv.get`; a ponte do Worker passava-lhe o ADAPTADOR
+   * (`adaptadores/cloudflare.js`), que tem `ler`/`guardar` e não `get`. Resultado medido na
+   * `breu` publicada: o registo da escola era invisível, e `2805` — a senha do professor —
+   * era recusada no lançamento enquanto o painel a aceitava. Estas asserções falham se a
+   * tolerância desaparecer, e são o que impede a repetição silenciosa.
+   * ================================================================================== */
+  console.log('A2. O KV chega em duas formas, e as duas têm de ler o registo');
+  {
+    const salDoProfessor = 'sal-2';
+    const salDaDirecao = 'sal-2d';
+    const registo = JSON.stringify({
+      professor_hash: await hashSenha(SENHA_DO_PROFESSOR, salDoProfessor),
+      professor_sal: salDoProfessor,
+      hash: await hashSenha(SENHA_DA_ESCOLA, salDaDirecao),
+      sal: salDaDirecao,
+    });
+    const cru = kvFalso({ 'bastidores/breu/dono': registo });
+    /* A forma do adaptador: SÓ `ler`. Um objeto com `get` a mais não provaria nada. */
+    const adaptador = { ler: (chave) => cru.get(chave), guardar: async () => {} };
+    const env = { ESCOLA_SLUG: 'breu' };
+
+    conferir('com o ADAPTADOR (`ler`, sem `get`), a senha do professor abre',
+      (await bastidores.senhaDoProfessorDaEscolaOk(env, adaptador, 'breu', SENHA_DO_PROFESSOR)) === true);
+    conferir('…e com o binding cru (`get`) também',
+      (await bastidores.senhaDoProfessorDaEscolaOk(env, cru, 'breu', SENHA_DO_PROFESSOR)) === true);
+    conferir('…e a da escola não abre em nenhuma das formas',
+      (await bastidores.senhaDoProfessorDaEscolaOk(env, adaptador, 'breu', SENHA_DA_ESCOLA)) === false
+      && (await bastidores.senhaDoProfessorDaEscolaOk(env, cru, 'breu', SENHA_DA_ESCOLA)) === false);
+    /* Um kv sem `get` nem `ler` não é um kv: continua a ser «não sei», e não «não». */
+    conferir('um objeto que não sabe ler devolve `null` (não sei)',
+      (await bastidores.senhaDoProfessorDaEscolaOk(env, {}, 'breu', SENHA_DO_PROFESSOR)) === null);
+
+    /* A LIGAÇÃO, e não só a função: `senhaDoProfessor` — a que as duas rotas usam — escolhe o
+     * binding cru. Sem esta linha, a tolerância acima poderia existir e a ponte continuar a
+     * passar o adaptador (era exactamente o estado publicado). Lê-se a fonte pela mesma razão
+     * que o bloco B: o que se prova é a ESCOLHA, e ela está numa linha. */
+    const ponte = fs.readFileSync(path.join(RAIZ, 'motor/servidor/cloudflare.js'), 'utf8');
+    conferir('`senhaDoProfessor` passa o KV cru (`env.PADD_KV`), e não o adaptador',
+      /const kv = \(env && env\.PADD_KV\) \|\| criarCloudflare\(env\)/.test(ponte), null);
+    conferir('…e a conferência recebe esse `kv`',
+      /senhaDoProfessorDaEscolaOk\(env, kv, escola, senha\)/.test(ponte), null);
+  }
+
+  /* ==================================================================================
    * B. A ROTA
    * ================================================================================== */
   console.log('B. As duas rotas do lançamento usam esta conferência');

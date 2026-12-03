@@ -13,7 +13,12 @@
 > professores cadastrados, e o `SENHA_PROFESSOR` do Worker como reserva das escolas antigas), usada
 > pelas **duas** rotas do lançamento. **DECLARADO:** quando a escola não tem senha de professor
 > identificável, a função devolve `null` e vale a conferência antiga — «não sei» não fecha a porta a
-> quem já entrava. `provar-a-senha-do-professor-no-lancamento` **25 asserções**.
+> quem já entrava. `provar-a-senha-do-professor-no-lancamento` **31 asserções**.
+> **CORRIGIDO AO VIVO, no mesmo dia:** depois do deploy, `123` deixou de abrir (a correcção chegou) e
+> `2805` **também** não abria. A ponte passava à conferência o **adaptador** de armazenamento
+> (`ler`/`guardar`), que não tem `get` — o registo da escola era invisível e a resposta vinha do
+> `SENHA_PROFESSOR` do shard. É um defeito que só um Worker de escola escondia: o painel, que passa
+> o binding cru, aceitava a mesma senha. Ver §9.
 > **INVESTIGADO no mesmo dia, e NÃO alterado:** o formulário da aula 2 mostra os objetivos de
 > outras aulas como colunas (o objetivo 1, num bloco que a aula 2 não trabalha), e a documentação
 > diz que o **exercício** é «o que você observa para saber se cada objetivo foi alcançado» — o
@@ -6286,11 +6291,14 @@ defeito: o princípio da casa é «a dúvida não destrói».
 | a correcção | `senhaDoProfessorDaEscolaOk` (o dono pelo registo, os professores cadastrados, o `SENHA_PROFESSOR` do Worker como reserva); usada pelas **duas** rotas do lançamento (`/api/dados` e `/api/receber`) e pela consolidação |
 | **o que ela não estreita** | quando a escola não tem senha de professor identificável (sem par no registo e sem o secret), devolve **`null`** e vale a conferência antiga — «não sei» não fecha a porta a quem já entrava, e um dono sem par no registo não fica fora do próprio lançamento |
 | a página | o campo passa a «Senha do professor», com o exemplo «a senha do professor — abre o ciclo e autoriza a gravar»; as quatro frases que citavam «senha da escola» foram corrigidas; e as duas descrições da lista de Aulas dadas também |
-| `provar-a-senha-do-professor-no-lancamento` (**nova**) | **25/25**: a conferência (professor abre, direção não, outro professor abre, errada e vazia não), o contraste com a antiga, os dois `null` (escola sem par no registo; dono sem par com lista), a **ligação nas rotas** (lida do código, não repetida) e a página (rótulo, exemplo, e nenhuma «senha da escola» em texto visível) |
+| `provar-a-senha-do-professor-no-lancamento` (**nova**) | **31/31**: a conferência (professor abre, direção não, outro professor abre, errada e vazia não), o contraste com a antiga, os dois `null` (escola sem par no registo; dono sem par com lista), **as duas formas de KV** (a do adaptador e a do binding), a **ligação nas rotas** (lida do código, não repetida) e a página (rótulo, exemplo, e nenhuma «senha da escola» em texto visível) |
 | **a prova vizinha que fixava o rótulo antigo** | `provar-senha-do-lancamento` afirmava «a mensagem nomeia o campo «Sua senha»». A pergunta dela é a certa — «a mensagem nomeia o campo pelo nome dele?» —, e o rótulo é que mudou: passou a afirmar «Senha do professor». **19/19** |
 | as vizinhas | `provar-senha-do-lancamento` 19/19 · `check-identidade` **0 erro** · `check-sem-destruicao` **0 violações** · `correr-provas --mudou` (5 caminhos, 137 provas): **0 regressões**, 42 já conhecidas |
 | **a investigação do funil** | feita, medida e **não alterada** — ver §8, «o funil da observação»: o formulário da aula 2 mostra objetivos de outras aulas, e a documentação diz que o exercício é a unidade de observação. A alteração muda a **chave** do dado já lançado, e a decisão é dela |
 | **PENDENTE — o ar** | o que está no ar é o deploy anterior. Depois dele, 123 é recusada e 2805 abre |
+| **o que o ar disse, e ninguém tinha medido** | depois do deploy: **`123` deixou de abrir** (a correcção chegou) e **`2805` também não abria** — num Worker de escola isto não se via. Causa medida: a ponte passava à conferência o **adaptador** de armazenamento (`ler`/`guardar`), e todos os leitores desta família leem por `get`; o registo da escola (`bastidores/breu/dono`, que **tem** `professor_hash`) era invisível, a função caía no `SENHA_PROFESSOR` do shard e respondia «não». O painel, que passa o binding cru, aceitava a mesma senha — e é essa divergência que apareceu na tela |
+| a correcção do ar | `caixaDeLeitura(kv)`, em `bastidores.js`: aceita o binding (`get`) e o adaptador (`ler`), e é por ela que **todas** as leituras da conferência passam. A ponte passa a escolher o binding cru (`env.PADD_KV`), como os vizinhos (`lerCuradorias`, `lerAlunas`, `lerTurmas`). A prova ganhou o bloco **A2**, e ele **falha** (2 asserções) quando a tolerância é retirada — controlo negativo corrido |
+| **as duas provas que dependiam da conferência antiga** | `provar-a-senha-do-professor-no-lancamento` **31/31** · `provar-senha-do-lancamento` **19/19**. `correr-provas --mudou HEAD`: 59 provas, **0 regressões**, 19 já conhecidas |
 
 ### Executado na fotografia anterior (03/12/2026 — a carga exige que o professor ensine a modalidade)
 

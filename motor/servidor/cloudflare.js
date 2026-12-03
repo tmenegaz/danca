@@ -196,7 +196,14 @@ function lerAlunasDoEnv(env) {
  * quem pede recebe o TEXTO EM CLARO, sob autenticação.
  */
 function senhaDaEscola(env) {
-  return (senha) => senhaDaEscolaOk(env, criarCloudflare(env), (env && env.ESCOLA_SLUG) || '', senha);
+  /* A MESMA ESCOLHA DE KV DO `senhaDoProfessor` — o binding cru quando existe. A conferência lê
+   * por `get`, e o adaptador não o tem; ver `caixaDeLeitura` em `bastidores.js`. */
+  return (senha) => senhaDaEscolaOk(
+    env,
+    (env && env.PADD_KV) || criarCloudflare(env),
+    (env && env.ESCOLA_SLUG) || '',
+    senha,
+  );
 }
 
 /**
@@ -218,7 +225,12 @@ function senhaDaEscola(env) {
  */
 function senhaDoProfessor(env) {
   return async (senha) => {
-    const kv = criarCloudflare(env);
+    /* O KV CRU, e não o adaptador — as conferências desta família leem por `get` (o adaptador tem
+     * `ler`/`guardar`). Custou uma medição ao vivo: com o adaptador, o registo da escola era
+     * invisível e a senha do professor da `breu` era recusada no lançamento. `caixaDeLeitura`
+     * aceita as duas formas, e esta linha escolhe a que já é a dos vizinhos (`lerCuradorias`,
+     * `lerAlunas`, `lerTurmas`). */
+    const kv = (env && env.PADD_KV) || criarCloudflare(env);
     const escola = (env && env.ESCOLA_SLUG) || '';
     const veredicto = await senhaDoProfessorDaEscolaOk(env, kv, escola, senha);
     if (veredicto === null) return senhaDaEscolaOk(env, kv, escola, senha);

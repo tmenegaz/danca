@@ -66465,3 +66465,28 @@ novo nem peça nova: é o nome do campo e as frases que o citam.
   de outras aulas como colunas, e a documentação do plano diz que o **exercício** é «o que você
   observa para saber se cada objetivo foi alcançado». A correcção muda a **chave** das marcas já
   lançadas (aulas 1 e 2), e por isso espera decisão dela. O detalhe está no `ESTADO-ATUAL.md` §8.
+
+**Nota de correcção — 03/12/2026, depois do deploy.** A afirmação «depois dele, 123 é recusada e
+2805 abre» foi medida assim que o `push` passou, e o segundo termo estava **falso**: `123` deixou de
+abrir (a correcção tinha chegado) e `2805` **também** não abria. A causa não estava na conferência
+nova — estava em quem lhe passava o KV: a ponte (`motor/servidor/cloudflare.js`) dava-lhe o
+**adaptador** de armazenamento, que tem `ler`/`guardar` e **não** `get`, e todos os leitores desta
+família leem por `get`. O registo da escola (`bastidores/breu/dono`, lido do KV a 03/12 e **com**
+`professor_hash`) era invisível; a função caía no `SENHA_PROFESSOR` do shard e respondia «não». O
+painel, que passa o binding cru, aceitava a mesma senha — e é essa divergência entre dois sítios que
+se via na tela.
+
+Um Worker por escola escondia isto: fora do shard `env.PADD_KV` e o adaptador são o mesmo KV, e a
+diferença só aparece onde a chave é `bastidores/<escola>/…` lida por um objecto sem `get`.
+
+A correcção é `caixaDeLeitura(kv)` em `bastidores.js` — aceita as duas formas —, é por ela que passam
+**todas** as leituras da conferência, e a ponte passa a escolher o binding cru (`env.PADD_KV`), como
+os vizinhos (`lerCuradorias`, `lerAlunas`, `lerTurmas`). `provar-a-senha-do-professor-no-lancamento`
+ganhou o bloco **A2** (**31/31**) e o controlo negativo foi corrido: retirada a tolerância, o bloco
+**falha** em 2 asserções. `provar-senha-do-lancamento` **19/19** ·
+`correr-provas.js --mudou HEAD`: 59 provas, **0 regressões**, 19 já conhecidas. **PENDENTE:** a conferência
+ao vivo depois do segundo deploy — `123` deve continuar a ser recusada e `2805` deve abrir; é o
+gesto dela que fecha isto.
+
+A lição, e é a mesma de sempre: **um `if` que testa a forma do objecto não é uma conferência de
+acesso** — e a prova media a função, não a ponte que a alimentava.

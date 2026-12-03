@@ -5080,12 +5080,28 @@ async function emailDoProfessor({ env, kv, escola, alvo, ehDono, registo } = {})
  *
  * Um registo SEM `professor_hash` (escolas criadas antes de 24/11) devolve `null`: cai no `env`,
  * como antes. Não se inventa uma senha que ninguém escolheu.
+ *
+ * DUAS FORMAS DE KV, E É O MESMO KV (03/12/2026). As rotas dos Bastidores passam o binding cru
+ * (`env.PADD_KV`, que tem `get`), e a ponte do Worker passava o ADAPTADOR
+ * (`adaptadores/cloudflare.js`, que tem `ler`/`guardar`). Todos os leitores desta família leem por
+ * `get`, de modo que a segunda forma devolvia `null` em silêncio — a conferência respondia «não há
+ * registo» sobre um registo que está lá. Medido ao vivo: `2805`, a senha do professor da `breu`,
+ * foi recusada no lançamento enquanto o `kv.get` do painel a aceitava. Normaliza-se aqui, no sítio
+ * onde a leitura acontece, em vez de se impor uma forma a nove chamadores.
  */
+function caixaDeLeitura(kv) {
+  if (!kv) return null;
+  if (typeof kv.get === 'function') return kv;
+  if (typeof kv.ler === 'function') return { get: (chave) => kv.ler(chave) };
+  return null;
+}
+
 async function senhaDoRegistoDaEscola(env, kv, escola, senha) {
-  if (!kv || typeof kv.get !== 'function' || !escola) return null;
+  const caixa = caixaDeLeitura(kv);
+  if (!caixa || !escola) return null;
   let registo = null;
   try {
-    const texto = await kv.get(RAIZ + '/' + escola + '/dono');
+    const texto = await caixa.get(RAIZ + '/' + escola + '/dono');
     if (texto) registo = JSON.parse(texto);
   } catch (e) { return null; }
   if (!registo || typeof registo !== 'object') return null;
@@ -5431,17 +5447,20 @@ async function senhaDaEscolaOk(env, kv, escola, senha) {
  */
 async function senhaDoProfessorDaEscolaOk(env, kv, escola, senha) {
   if (!senha) return false;
+  /* A CAIXA É UMA SÓ, e é a que sabe ler (ver `caixaDeLeitura`): o adaptador da ponte e o binding
+   * cru dos Bastidores chegam aqui, e os dois têm de responder o mesmo. */
+  const caixa = caixaDeLeitura(kv);
 
   /* O DONO, PELO REGISTO DA ESCOLA — e ele decide primeiro, porque é ele que lança a aula do
    * ciclo desta escola. `senhaDoRegistoDaEscola` devolve `null` quando o registo não declara
    * `professor_hash` (escolas de antes de 24/11). */
-  const doRegisto = await senhaDoRegistoDaEscola(env, kv, escola, senha);
+  const doRegisto = await senhaDoRegistoDaEscola(env, caixa, escola, senha);
   if (doRegisto === true) return true;
 
   /* OS PROFESSORES CADASTRADOS — a escola com mais do que um professor: qualquer um deles lança a
    * aula que deu. A do dono, quando há `professor_hash`, já foi decidida acima; uma senha que não
    * é a dele segue para cá, para o caso de ser a de outro. */
-  const lista = await professores(kv, escola);
+  const lista = await professores(caixa, escola);
   for (const p of lista) {
     if (!p) continue;
     const confere = p.hash
