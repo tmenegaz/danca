@@ -1,0 +1,153 @@
+{
+  "ciclo": "01",
+  "escola": "breu-cortina-branca-bale-classico",
+  "professor": "demi-plie",
+  "criado_em": "2026-12-03",
+  "po": "po-20261202-2312",
+  "apelidos": {
+    "vava": "Vavá"
+  },
+  "elenco": [
+    "vava"
+  ],
+  "origem": {
+    "vava": "Francesa/Cecchetti"
+  },
+  "aulas": {
+    "01": {
+      "data": "2026-12-09",
+      "presentes": [
+        "vava"
+      ],
+      "ausentes": [],
+      "duracao_min": 40,
+      "condicoes_contorno": {
+        "plano_seguido": "parcial",
+        "animo": 5,
+        "interesse": 5,
+        "harmonia": 5,
+        "mudou": "teste em partes teste"
+      },
+      "solo": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Precisa melhorar",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Precisa melhorar"
+        }
+      },
+      "barra": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Precisa melhorar",
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Precisa melhorar"
+        }
+      },
+      "centro": {
+        "vava": {
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Precisa melhorar",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Precisa melhorar"
+        }
+      },
+      "musicalidade": {
+        "vava": {
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Precisa melhorar"
+        }
+      },
+      "linha_de_base": {
+        "vava": [
+          {
+            "chave": "o_tendu",
+            "item": "o tendu",
+            "marca": "Precisa melhorar"
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": "Precisa melhorar"
+          }
+        ]
+      },
+      "relatorio": {
+        "texto": "teste teste",
+        "surpresas": "sim",
+        "ajustes": "teste em partes teste"
+      },
+      "ultimo_lancamento": "2026-12-02T23:20"
+    },
+    "02": {
+      "data": "2026-12-11",
+      "presentes": [
+        "vava"
+      ],
+      "ausentes": [],
+      "duracao_min": 45,
+      "condicoes_contorno": {
+        "plano_seguido": "sim",
+        "animo": 5,
+        "interesse": 5,
+        "harmonia": 1,
+        "mudou": ""
+      },
+      "solo": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Recomeçar",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
+        }
+      },
+      "barra": {
+        "vava": {
+          "reconhecer_o_apoio_e_alinhar_o_eixo_vertical": "Recomeçar",
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Recomeçar"
+        }
+      },
+      "centro": {
+        "vava": {
+          "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento": "Recomeçar",
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
+        }
+      },
+      "musicalidade": {
+        "vava": {
+          "sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento": "Recomeçar"
+        }
+      },
+      "linha_de_base": {
+        "vava": [
+          {
+            "chave": "o_tendu",
+            "item": "o tendu",
+            "marca": "Recomeçar"
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": "Recomeçar"
+          }
+        ]
+      },
+      "relatorio": {
+        "texto": "teste",
+        "surpresas": "sim",
+        "ajustes": ""
+      },
+      "ultimo_lancamento": "2026-12-03T09:25"
+    }
+  },
+  "_nota": "JSON de dados do ciclo «do zero»: `aulas` vazio DE PROPÓSITO — é o estado de um ciclo que ainda não teve aula lançada pelo formulário. Gerado pelo «Guardar» do PO.",
+  "ajustes": [
+    "aula 01.barra.vava.reconhecer_o_apoio_e_alinhar_o_eixo_vertical: Bom → Precisa melhorar",
+    "aula 01.barra.vava.transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento: Bom → Precisa melhorar",
+    "aula 01.centro.vava.sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento: Bom → Precisa melhorar",
+    "aula 01.centro.vava.transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento: Bom → Precisa melhorar",
+    "aula 01.condicoes_contorno.mudou: teste em partes → teste em partes teste",
+    "aula 01.duracao_min: 45 → 40",
+    "aula 01.linha_de_base.vava: [object Object],[object Object] → [object Object],[object Object]",
+    "aula 01.musicalidade.vava.sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento: Bom → Precisa melhorar",
+    "aula 01.relatorio.ajustes: teste em partes → teste em partes teste",
+    "aula 01.relatorio.texto: teste → teste teste",
+    "aula 01.solo.vava.reconhecer_o_apoio_e_alinhar_o_eixo_vertical: Bom → Precisa melhorar",
+    "aula 01.solo.vava.sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento: Bom → Precisa melhorar"
+  ],
+  "motivo": "teste",
+  "ajustado_por": "Eu",
+  "ajustado_em": "2026-12-02T23:20",
+  "ajuste_de": "ciclo-01-breu-cortina-branca-bale-classico-dados-2026-12-02T2318.json"
+}

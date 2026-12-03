@@ -1,9 +1,9 @@
 {
   "ciclo": "01",
-  "escola": "breu-cortina-branca-bale-classico",
+  "escola": "breu",
   "professor": "demi-plie",
   "criado_em": "2026-12-03",
-  "po": "po-20261202-2312",
+  "po": "po-20261203-0944",
   "apelidos": {
     "vava": "Vavá"
   },
@@ -131,23 +131,5 @@
       "ultimo_lancamento": "2026-12-03T09:25"
     }
   },
-  "_nota": "JSON de dados do ciclo «do zero»: `aulas` vazio DE PROPÓSITO — é o estado de um ciclo que ainda não teve aula lançada pelo formulário. Gerado pelo «Guardar» do PO.",
-  "ajustes": [
-    "aula 01.barra.vava.reconhecer_o_apoio_e_alinhar_o_eixo_vertical: Bom → Precisa melhorar",
-    "aula 01.barra.vava.transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento: Bom → Precisa melhorar",
-    "aula 01.centro.vava.sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento: Bom → Precisa melhorar",
-    "aula 01.centro.vava.transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento: Bom → Precisa melhorar",
-    "aula 01.condicoes_contorno.mudou: teste em partes → teste em partes teste",
-    "aula 01.duracao_min: 45 → 40",
-    "aula 01.linha_de_base.vava: [object Object],[object Object] → [object Object],[object Object]",
-    "aula 01.musicalidade.vava.sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento: Bom → Precisa melhorar",
-    "aula 01.relatorio.ajustes: teste em partes → teste em partes teste",
-    "aula 01.relatorio.texto: teste → teste teste",
-    "aula 01.solo.vava.reconhecer_o_apoio_e_alinhar_o_eixo_vertical: Bom → Precisa melhorar",
-    "aula 01.solo.vava.sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento: Bom → Precisa melhorar"
-  ],
-  "motivo": "teste",
-  "ajustado_por": "Eu",
-  "ajustado_em": "2026-12-02T23:20",
-  "ajuste_de": "ciclo-01-breu-cortina-branca-bale-classico-dados-2026-12-02T2318.json"
+  "_nota": "JSON de dados do ciclo: `aulas` traz as 2 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO."
 }
