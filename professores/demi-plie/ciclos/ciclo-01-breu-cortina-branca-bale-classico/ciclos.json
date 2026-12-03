@@ -28,7 +28,7 @@
           "inicio": "10:00",
           "fim": "10:45",
           "marco": "transferir o peso entre os pés sem perder o alinhamento",
-          "lancada": false,
+          "lancada": true,
           "ancora": null,
           "prazo": "2026-12-13T10:00",
           "config": "captura-aula-02.json"
