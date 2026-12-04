@@ -68095,3 +68095,68 @@ derivados exige `--elenco=<id>`**; sem ele a ferramenta não liga a linha de bas
 `motor/servidor/bastidores.js`, as fontes `-aula-05.md` e `-plano.md` do ciclo, o pacote e a âncora,
 os `indices/`, `experimentos/provar-o-elenco-e-a-frequencia.js`,
 `experimentos/provar-o-painel-das-salas.js`.
+
+## 04/12/2026 — Os marcos que sobem, e o bloco que já está
+
+**O que motivou.** A entrada anterior desta mesma data decidiu um visto **por campo** e o repetiu
+inteiro em cada altura: a faceta mostrava os cinco campos dela, o exercício os mesmos cinco, a
+categoria os quinze. Ela abriu o formulário e não viu marcador nenhum; consertado o marcador, viu a
+repetição e disse o que queria: «depois que eu marquei tudo que contém batman GT, depois de marcar
+tudo aqui, aí você coloca um Vzinho no batman GT. Pronto, eu sei que batman GT eu não preciso mais
+olhar.» **O visto era do nível, e não do campo.**
+
+**O que foi decidido.**
+
+- **Um visto por FILHO, e o estado sobe.** A faceta mostra os seus campos (é o fundo da cadeia), o
+  exercício mostra as suas facetas, a categoria mostra os seus exercícios, o grupo do Corpo mostra os
+  seus aspectos. A altura de cima não repete o que está debaixo: responde por ele.
+- **Três estados, e são os da `.cota`:** nada medido é o aro vazio; **parte** é `--alerta` —
+  «se tiver parcial, deixa um Vzinho laranja, porque alguns estão marcados e outros não»; **tudo** é
+  `--ok`. A regra continua a ser de presença, não de nota: «Bom» e «Precisa melhorar» acendem igual.
+- **O bloco fechado e completo fica com a borda verde.** «Do lado de fora, quando tiver colapsado,
+  centro e o corpo, e o que ela mostrou, aí você coloca uma borda no bloco todo em verde […] Coloca um
+  verdinho bem sutil, igual você faz com a senha do professor. […] não precisa abrir de novo pra ver
+  se foi marcado ou não.» É o **mesmo `--ok`** da senha aceite, porque é o mesmo facto: já está. Só
+  **fechado** — aberto, os campos estão à vista e a borda seria um segundo sublinhado do mesmo facto.
+  **«Depois da aula» fica de fora**, e ela disse porquê: «basta o padrão, o padrão ser o sim».
+- **A lista tem ar.** «Tá sem espaço entre GT e batman. Tá sem espaço entre tandu e relevé. E são
+  coisas diferentes.» Cada exercício passa a ser uma **linha** (nome à esquerda, fileira à direita,
+  um fio de cabelo entre uma e a seguinte) e o tecto de duas linhas do `.trio-v` sai nesta variante:
+  com vinte exercícios a caixa cresce, e cortá-la devolveria o problema.
+- **A classe é `.visto`, e não `.marca`.** `.marca` já é a marca da casa — o logótipo da `.topnav`.
+  Duas peças com o mesmo nome desenham-se uma à outra.
+
+**Dois defeitos que só apareceram a medir.**
+
+- **O marcador não existia à primeira pintura.** `pintarMarcas` só corria no `change`; o painel nascia
+  com as fileiras todas cinzentas mesmo com o registo gravado ao lado. É exactamente o que ela viu —
+  «não apareceu nenhum marcador». Passa a correr também depois de o painel ser desenhado.
+- **O acordeão atravessava a ficha da outra aluna.** Abrir Centro na ficha da Vavá fechava o Corpo da
+  Mari; como só se vê uma ficha de cada vez, o efeito ficava à espera de quem voltasse à primeira e a
+  encontrasse fechada sem ter mexido nela. O acordeão passa a ser **da ficha**: quem abre um eixo
+  fecha os irmãos dele, e o caderno da outra aluna é outro caderno.
+
+**As provas.** `provar-formulario-da-aula` **105/105** — a asserção do acordeão foi **reescrita** (ela
+afirmava o acordeão do documento, que é o defeito), e entraram as do sinal: um campo acende a faceta e
+deixa o exercício e a categoria por acender; tudo aceso acende os três níveis; um a menos deixa
+laranja; a borda verde aparece fechada e desaparece aberta, e não aparece no «Depois da aula».
+`provar-corpo-de-cada-aluna` **14/14**, com o mesmo sinal no Corpo. Vizinhos: `provar-o-que-cada-bloco-observa` 24/24,
+`provar-remocao-do-elenco` 26/26, `provar-janela-da-matricula` 8/8, `provar-o-painel-do-estudio` 37/37,
+`provar-o-painel-das-salas` 11/11, `provar-o-elenco-e-a-frequencia` 16/16. `check-identidade` **23/23**,
+`check-pacote` 0 erro, âncora conferida com `--check` (o `.fipp` **não** muda: cobre as fontes, não as
+páginas geradas).
+
+**Motivo declarado — os congelados.** `tools/templates/` é congelado. Esta entrada **substitui o
+modelo** da entrada anterior do mesmo dia, e declara-o: o visto passa de «um por campo» a «um por
+filho», ganha o estado intermédio e ganha a borda do bloco. Fórmula de hash, âncora, validadores, as 17
+regras e as 22 pétreas: intactos.
+
+**O que ainda não está feito.** O visto diz que o campo foi respondido, não que a resposta foi
+revista. O Corpo acende por **aspecto** dentro do grupo, que é o nível que existe lá. E a categoria em
+estado parcial (laranja) foi implementada mas **não foi conferida ao vivo** depois desta revisão: o que
+se mediu foi a tela da bancada.
+
+**Com o quê.** `tools/templates/lancamento.html`, `tools/templates/ciclo.css`, `IDENTIDADE-VISUAL.md`
+(a linha do catálogo reescrita), `experimentos/provar-formulario-da-aula.js`,
+`experimentos/provar-corpo-de-cada-aluna.js`, as folhas de `raiz/` e dos dois scaffolds, o pacote do
+ciclo `ciclo-01-breu-cortina-branca-bale-classico` e os `indices/`.

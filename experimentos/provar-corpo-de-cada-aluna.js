@@ -242,6 +242,51 @@ const srv = http.createServer((req, res) => {
       cliques.vava.campos.every((i) => /^lb-vava-/.test(i))
       && cliques.mari.campos.every((i) => /^lb-mari-/.test(i)), cliques);
 
+    /* C2. O CORPO TAMBÉM TEM O SINAL — os vistos dos grupos, e a borda verde do bloco fechado
+     * quando tudo estiver medido (04/12/2026). «A mesma coisa no corpo, tá? Vai colocar o Vzinho
+     * ali do que já marcou e pronto.» A regra é a mesma do eixo: um visto por aspecto dentro do
+     * grupo, e o grupo verde quando todos os seus aspectos têm régua. */
+    const marcasDoCorpo = await pagina.evaluate(async () => {
+      const f = document.querySelector('#captura-campos [data-aluna="mari"]');
+      const sec = [...f.querySelectorAll('section.caixa')]
+        .find((s) => /^(Corpo|Linha de base)$/i.test(((s.querySelector('h2') || {}).textContent || '')
+          .replace(/[▾▸]/g, '').trim()));
+      const grupos = [...sec.querySelectorAll(':scope > .secao-corpo > .trio > .trio-item')];
+      const cls = (g) => [...g.querySelectorAll(':scope > .marcas > .visto')]
+        .map((v) => (v.classList.contains('feita') ? 'feita'
+          : (v.classList.contains('parcial') ? 'parcial' : 'vazia')));
+      const zero = grupos.map(cls);
+      // medir todos os aspectos do corpo
+      [...sec.querySelectorAll('[data-conta]')].forEach((c) => {
+        c.value = [...c.options].map((o) => o.value).filter(Boolean).pop();
+        c.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      await new Promise((r) => setTimeout(r, 100));
+      const tudo = grupos.map(cls);
+      if (sec.getAttribute('data-dobra') !== 'fechada') {
+        sec.querySelector('.secao-dobra').click();
+        await new Promise((r) => setTimeout(r, 80));
+      }
+      const preenchido = sec.classList.contains('preenchido');
+      const borda = getComputedStyle(sec).borderColor;
+      /* E VOLTA A ABRIR: o estado de partida da secção D é «o Corpo da Mari aberto». Uma prova que
+       * deixa o ecrã como lhe apetece faz a seguinte medir outra coisa. (O acordeão é da ficha —
+       * `abrirNicho`/o gesto da dobra fecham só os irmãos dela —, e é por isso que reabrir aqui não
+       * toca no Corpo da Vavá.) */
+      sec.querySelector('.secao-dobra').click();
+      await new Promise((r) => setTimeout(r, 80));
+      return { grupos: grupos.length, zero, tudo, preenchido, borda };
+    });
+    conferir('o grupo do corpo leva um visto por aspecto dele',
+      marcasDoCorpo.grupos > 0 && marcasDoCorpo.zero.every((l) => l.length >= 1),
+      marcasDoCorpo.zero);
+    conferir('…cinza sem nada medido, e verde quando todos os aspectos têm régua',
+      marcasDoCorpo.zero.every((l) => l.every((x) => x === 'vazia'))
+      && marcasDoCorpo.tudo.every((l) => l.every((x) => x === 'feita')), marcasDoCorpo);
+    conferir('…e o bloco do Corpo, fechado e completo, fica com a borda verde',
+      marcasDoCorpo.preenchido === true && marcasDoCorpo.borda === 'rgb(29, 107, 47)',
+      { preenchido: marcasDoCorpo.preenchido, borda: marcasDoCorpo.borda });
+
     /* D. RECOLHER O CORPO DE UMA NÃO MEXE NO DA OUTRA. */
     const recolher = await pagina.evaluate(() => {
       const f = document.querySelector('#captura-campos [data-aluna="vava"]');

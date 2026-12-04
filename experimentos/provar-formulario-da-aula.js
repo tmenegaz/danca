@@ -900,17 +900,24 @@ function servir() {
         comDirecaoTecnica.length === exercicios.length,
         exercicios.map((e) => e.k + ': ' + ((e.facetas.find((f) => f.k === 'Técnica') || {}).v)).slice(0, 4));
 
-      /* OS VISTOS DE PROGRESSO (04/12/2026) — «a quantidade de V que eu tenho aqui tem a ver com a
-       * quantidade de subitens que eu tenho».
+      /* OS VISTOS DE PROGRESSO (04/12/2026) — e a regra mudou no mesmo dia.
        *
-       * A CONTA É DELA, e a prova refaz a mesma conta a partir da tela: um visto por campo de cada
-       * faceta, e o exercício com a SOMA das suas facetas. Nesta aula (05) ela ditou os números em
-       * voz alta — «técnica tem dois, musicalidade é só um, expressão tem dois […] cinco Vs» para
-       * o Battement jeté; «três» para o tendu (que não declara expressão); e «dois» para o Plié
-       * (técnica um, musicalidade um). O que se mede é a REGRA, e os três nomes são a instância. */
+       * A PRIMEIRA: «a quantidade de V que eu tenho aqui tem a ver com a quantidade de subitens» —
+       * um visto por campo em todos os níveis, e o exercício repetia os cinco das suas facetas.
+       *
+       * A CORREÇÃO, e é ela que se mede agora: «depois que eu marquei tudo que contém batman GT,
+       * aí você coloca um Vzinho no batman GT. Pronto, eu sei que batman GT eu não preciso mais
+       * olhar.» UM VISTO POR FILHO, em cada nível:
+       *
+       *   · a faceta    → um por campo (a técnica com duas partes tem dois);
+       *   · o exercício → um por faceta (três: técnica, musicalidade, expressão);
+       *   · a categoria → um por exercício (a lista dos nomes, um por linha).
+       *
+       * E TRÊS ESTADOS: «se tiver parcial, deixa um Vzinho laranja, porque alguns estão marcados e
+       * outros não. Não marquei nada, deixa cinza.» */
       const vistos = await pagina.evaluate(() => {
         const f = document.querySelector('#captura-campos [data-aluna]');
-        const q = (x) => (x ? [...x.querySelectorAll('.marcas > span')].length : -1);
+        const q = (x) => (x ? [...x.querySelectorAll(':scope > .marcas > .visto')].length : -1);
         const out = { exercicios: {}, categorias: {}, facetasPorExercicio: {} };
         /* A ÁRVORE É DESCIDA PELA CATEGORIA — o `.trio-item` que tem a lista de exercícios por
          * dentro (`.linha-marcada`). Descer por `.trio-painel` apanhava também os painéis das
@@ -932,67 +939,129 @@ function servir() {
             });
           });
         [...f.querySelectorAll('.linha-marcada')].forEach((l) => {
-          out.categorias[(l.querySelector('.nome-marcado') || {}).textContent || ''] =
-            q(l.querySelector('.marcas'));
+          out.categorias[(l.querySelector('.nome-marcado') || {}).textContent || ''] = q(l);
         });
         return out;
       });
-      provar('o exercício leva um visto por cada sub-item das suas facetas',
+      provar('o exercício leva UM visto por faceta — não um por campo',
         Object.keys(vistos.exercicios).length > 0
-        && Object.entries(vistos.exercicios).every(([, n]) => n > 0)
-        && Object.entries(vistos.exercicios).every(([nome, n]) => vistos.facetasPorExercicio[nome]
-          .reduce((t, x) => t + Number(x.split('=')[1]), 0) === n),
-        { exercicios: vistos.exercicios, facetas: vistos.facetasPorExercicio });
-      provar('…e a categoria, fechada, lista os exercícios com os vistos de cada um',
+        && Object.entries(vistos.exercicios).every(([nome, n]) => n === vistos.facetasPorExercicio[nome].length
+          && n >= 1), { exercicios: vistos.exercicios, facetas: vistos.facetasPorExercicio });
+      provar('…e a faceta leva um visto por campo dela (a técnica do jéte tem dois)',
+        vistos.facetasPorExercicio['Battement jeté'].indexOf('Técnica=2') !== -1
+        && vistos.facetasPorExercicio['Battement jeté'].indexOf('Musicalidade=1') !== -1,
+        vistos.facetasPorExercicio['Battement jeté']);
+      provar('…e a categoria, fechada, lista os exercícios com UM visto cada',
         Object.keys(vistos.categorias).length > 0
-        && Object.entries(vistos.categorias).every(([nome, n]) => n === vistos.exercicios[nome]),
-        { categorias: vistos.categorias, exercicios: vistos.exercicios });
-      provar('…e a conta é a dela: cinco no jéte, três no tendu, dois no plié',
-        vistos.exercicios['Battement jeté'] === 5 && vistos.exercicios['Battement tendu'] === 3
+        && Object.values(vistos.categorias).every((n) => n === 1),
+        { categorias: vistos.categorias });
+      provar('…e o exercício tem tantos vistos quantas as facetas que a folha declara',
+        vistos.exercicios['Battement jeté'] === 3 && vistos.exercicios['Battement tendu'] === 2
         && vistos.exercicios['Plié'] === 2, vistos.exercicios);
 
-      /* E ACENDEM NO GESTO, sem render — «na medida que for sendo marcado a régua».
-       *
-       * O CAMPO TEM DE ESTAR VAZIO para a medida valer: as secções A e C desta prova já
-       * preencheram parte da folha, e um «antes» que não é zero mediria o que já lá estava. O que
-       * se exige é o Δ: um valor escolhido acende exactamente um visto em cada um dos três
-       * níveis — a faceta, o exercício e a categoria são o mesmo campo visto de três alturas. */
-      const aceso = await pagina.evaluate(async () => {
+      /* O ESTADO SOBE, E SÃO TRÊS — cinza, laranja, verde. A prova força os três casos no mesmo
+       * exercício: nada marcado, parte marcada, tudo marcado. */
+      const estados = await pagina.evaluate(async () => {
         const f = document.querySelector('#captura-campos [data-aluna]');
-        const conta = (r) => [...r.querySelectorAll('.marcas > span.feita')].length;
-        const vazios = [];
-        [...f.querySelectorAll('.trio-item')]
-          .filter((cat) => cat.querySelector('.linha-marcada'))
-          .forEach((cat) => {
-            const pc = f.querySelector(`.trio-painel[data-painel="${cat.dataset.balao}"]`);
-            if (!pc) return;
-            [...pc.querySelectorAll(':scope > .trio > .trio-item')].forEach((ex) => {
-              const pe = pc.querySelector(`.trio-painel[data-painel="${ex.dataset.balao}"]`);
-              if (!pe) return;
-              [...pe.querySelectorAll(':scope > .trio > .trio-item')].forEach((fa) => {
-                const pf = pe.querySelector(`.trio-painel[data-painel="${fa.dataset.balao}"]`);
-                const campo = pf && [...pf.querySelectorAll('select')]
-                  .find((s) => String(s.value).trim() === '');
-                if (campo) vazios.push({ cat, ex, fa, campo });
-              });
-            });
-          });
-        if (!vazios.length) return { semCampoVazio: true };
-        const { cat, ex, fa, campo } = vazios[0];
-        const antes = { cat: conta(cat), ex: conta(ex), fa: conta(fa) };
-        campo.value = [...campo.options].map((o) => o.value).filter(Boolean).pop();
-        campo.dispatchEvent(new Event('change', { bubbles: true }));
+        const cat = [...f.querySelectorAll('.trio-item')].find((x) => x.querySelector('.linha-marcada'));
+        cat.click();
+        const pc = f.querySelector(`.trio-painel[data-painel="${cat.dataset.balao}"]`);
+        const ex = pc.querySelector(':scope > .trio > .trio-item');
+        ex.click();
+        const pe = pc.querySelector(`.trio-painel[data-painel="${ex.dataset.balao}"]`);
+        const linha = [...cat.querySelectorAll('.linha-marcada')][0];
+        /* AS SECÇÕES ANTERIORES DESTA PROVA JÁ MARCARAM — o «nada marcado» tem de ser construído,
+         * e não suposto: limpar os campos deste exercício (e pelos espelhos, que o `change`
+         * iguala) é o que faz o zero ser zero. */
+        [...pe.querySelectorAll('select, input[type="number"], input[type="text"]')].forEach((c) => {
+          c.value = '';
+          c.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        await new Promise((r) => setTimeout(r, 80));
+        const cls = (x) => [...x.querySelectorAll(':scope > .visto')]
+          .map((v) => (v.classList.contains('feita') ? 'feita'
+            : (v.classList.contains('parcial') ? 'parcial' : 'vazia')));
+        const zero = { naLinha: cls(linha.querySelector('.marcas')), noExercicio: cls(ex.querySelector('.marcas')) };
+        const campos = [...pe.querySelectorAll('.trio-painel select')];
+        // 1. parte: o primeiro campo só
+        campos[0].value = [...campos[0].options].map((o) => o.value).filter(Boolean).pop();
+        campos[0].dispatchEvent(new Event('change', { bubbles: true }));
         await new Promise((r) => setTimeout(r, 60));
-        return { antes, depois: { cat: conta(cat), ex: conta(ex), fa: conta(fa) },
+        const parte = { naLinha: cls(linha.querySelector('.marcas')), noExercicio: cls(ex.querySelector('.marcas')) };
+        // 2. tudo: os restantes
+        campos.slice(1).forEach((c) => {
+          c.value = [...c.options].map((o) => o.value).filter(Boolean).pop();
+          c.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        await new Promise((r) => setTimeout(r, 60));
+        const tudo = { naLinha: cls(linha.querySelector('.marcas')), noExercicio: cls(ex.querySelector('.marcas')),
           aria: ex.querySelector('.marcas').getAttribute('aria-label'),
-          quantos: [...ex.querySelectorAll('.marcas > span')].length };
+          quantasFacetas: ex.querySelectorAll(':scope > .marcas > .visto').length };
+        return { zero, parte, tudo };
       });
-      provar('escolher a régua acende um visto na faceta, no exercício e na categoria — num gesto',
-        !aceso.semCampoVazio && aceso.depois.fa === aceso.antes.fa + 1
-        && aceso.depois.ex === aceso.antes.ex + 1 && aceso.depois.cat === aceso.antes.cat + 1, aceso);
-      provar('…e o rótulo diz quantos são, e não só a cor',
-        !aceso.semCampoVazio && new RegExp(`^${aceso.depois.ex} de ${aceso.quantos} marcados$`)
-          .test(aceso.aria || ''), { aria: aceso.aria, esperado: aceso.depois.ex, de: aceso.quantos });
+      provar('sem nada marcado, os vistos ficam cinza — no exercício e na categoria',
+        estados.zero.noExercicio.every((x) => x === 'vazia')
+        && estados.zero.naLinha.every((x) => x === 'vazia'), estados.zero);
+      provar('…com parte marcada, ficam laranja — é o «ainda falta coisa»',
+        estados.parte.noExercicio.indexOf('parcial') !== -1
+        && estados.parte.naLinha[0] === 'parcial', estados.parte);
+      provar('…e com tudo marcado ficam verdes, no exercício e na linha da categoria',
+        estados.tudo.noExercicio.every((x) => x === 'feita') && estados.tudo.naLinha[0] === 'feita',
+        estados.tudo);
+      provar('…e o rótulo diz quantos estão concluídos, para a cor não ser a única informação',
+        new RegExp(`^${estados.tudo.quantasFacetas} de ${estados.tudo.quantasFacetas} concluídos$`)
+          .test(estados.tudo.aria || ''), estados.tudo.aria);
+
+      /* O BLOCO FECHADO E COMPLETO FICA COM A BORDA VERDE — «do lado de fora, quando tiver
+       * colapsado […] coloca uma borda no bloco todo em verde […] não precisa abrir de novo pra
+       * ver se foi marcado ou não». E o «Depois da aula» NÃO: «não precisa colocar no depois da
+       * aula em verde». */
+      const bloco = await pagina.evaluate(async () => {
+        const f = document.querySelector('#captura-campos [data-aluna]');
+        const secs = [...f.querySelectorAll('section.caixa')];
+        const centro = secs.find((x) => /Centro|Solo|Barra/i.test((x.querySelector('h2') || {}).textContent || ''));
+        const depois = secs.find((x) => /Depois da aula/i.test((x.querySelector('h2') || {}).textContent || ''));
+        const vistos = [...f.querySelectorAll('section.caixa[data-preenche="sim"]')]
+          .map((x) => (x.querySelector('h2') || {}).textContent.replace(/[▾▸]/g, '').trim());
+        if (!centro) return { semCentro: true };
+        // marcar tudo o que conta dentro do Centro, por todas as categorias
+        [...centro.querySelectorAll('[data-conta]')].forEach((c) => {
+          if (c.tagName === 'SELECT') {
+            c.value = [...c.options].map((o) => o.value).filter(Boolean).pop();
+            c.dispatchEvent(new Event('change', { bubbles: true }));
+          } else if (c.tagName === 'INPUT' && c.type !== 'checkbox') {
+            c.value = '2';
+            c.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+        await new Promise((r) => setTimeout(r, 120));
+        const preenchido = centro.classList.contains('preenchido');
+        if (centro.getAttribute('data-dobra') !== 'fechada') {
+          centro.querySelector('.secao-dobra').click();
+          await new Promise((r) => setTimeout(r, 80));
+        }
+        const fechado = { dobra: centro.getAttribute('data-dobra'),
+          borda: getComputedStyle(centro).borderColor };
+        centro.querySelector('.secao-dobra').click();
+        await new Promise((r) => setTimeout(r, 80));
+        const aberto = { dobra: centro.getAttribute('data-dobra'),
+          borda: getComputedStyle(centro).borderColor };
+        return { preenchido, fechado, aberto, blocosComSinal: vistos,
+          depoisTemSinal: !!depois && depois.getAttribute('data-preenche') === 'sim' };
+      });
+      provar('marcar tudo dentro do bloco deixa-o «preenchido»',
+        !bloco.semCentro && bloco.preenchido === true, bloco.preenchido);
+      provar('…e fechado ele mostra a borda verde — a mesma da senha aceite',
+        !bloco.semCentro && bloco.fechado.dobra === 'fechada'
+        && bloco.fechado.borda === 'rgb(29, 107, 47)', bloco.fechado);
+      provar('…e aberto volta à borda normal: aberto, os campos estão à vista',
+        !bloco.semCentro && bloco.aberto.dobra === 'aberta'
+        && bloco.aberto.borda !== 'rgb(29, 107, 47)', bloco.aberto);
+      provar('o sinal é do Corpo, dos eixos e do «O que ela mostrou» — e NÃO do «Depois da aula»',
+        !bloco.semCentro && bloco.blocosComSinal.length >= 3
+        && bloco.blocosComSinal.some((t) => /Corpo/i.test(t))
+        && bloco.blocosComSinal.some((t) => /O que ela mostrou/i.test(t))
+        && bloco.depoisTemSinal === false, bloco.blocosComSinal);
 
       /* AS ETIQUETAS DAS PARTES SÃO A DIREÇÃO, CURTAS E DISTINTAS — a regra de ontem, agora
        * dentro da faceta «Direção». */
@@ -1222,9 +1291,22 @@ function servir() {
         const depois = abertos();
         const aberturas = eixos.filter((s) => s.querySelector('.secao-corpo')
           .getAttribute('data-recolhido') === 'nao').length;
-        return { antes, depois, eixos: eixos.length, aberturas };
+        /* O ACORDEÃO É DA FICHA (04/12/2026). A primeira versão fechava os eixos de TODO o painel,
+         * e como só se vê uma ficha de cada vez o efeito passava despercebido: quem voltasse à
+         * ficha da outra aluna encontrava-a fechada sem ter mexido nela. Mede-se, então, dentro da
+         * ficha de quem recebeu o clique — e a outra ficha fica como estava. */
+        const dono = segundo ? segundo.closest('[data-aluna]') : null;
+        const desta = (f) => [...f.querySelectorAll('section[data-acordeao="sim"]')]
+          .filter((s) => s.querySelector('.secao-corpo').getAttribute('data-recolhido') === 'nao').length;
+        return { antes, depois, eixos: eixos.length,
+          aberturas: dono ? desta(dono) : -1,
+          fichaDoClique: dono ? dono.dataset.aluna : null,
+          outros: [...document.querySelectorAll('#captura-campos [data-aluna]')]
+            .filter((f) => f !== dono).map((f) => desta(f)) };
       });
-      provar('os blocos de eixo sao um acordeao: abrir um fecha os outros', acordeao.aberturas === 1,
+      provar('os blocos de eixo da ficha sao um acordeao: abrir um fecha os outros dela',
+        acordeao.aberturas === 1, acordeao);
+      provar('...e o acordeao nao atravessa a ficha da outra aluna', acordeao.outros.every((n) => n === 1),
         acordeao);
       provar('...e a aula, o que ela mostrou e o depois da aula continuam abertos',
         acordeao.depois.some((t) => /^A aula/.test(t))

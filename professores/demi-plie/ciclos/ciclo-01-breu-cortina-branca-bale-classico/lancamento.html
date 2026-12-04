@@ -2276,6 +2276,13 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
   const tipoDaColuna = (b, c) => tipoDaColunaEm(medePelaRegua, b, c);
   // Um campo por TIPO declarado: marca (os cinco da folha), rubrica (os níveis da turma),
   // número, booleano, texto.
+  /* `conta` MARCA O CONTROLE COMO UM DOS QUE DECIDEM SE O BLOCO ESTÁ COMPLETO (04/12/2026).
+   *
+   * É o que faz a borda verde do bloco fechado ser informação e não decoração: só contam os campos
+   * que ALGUÉM TEM DE PREENCHER. Um campo sugerido (a data da aula) já vem cheio, e um verde que
+   * está sempre aceso não diz nada a ninguém. */
+  const campoDoBloco = (idCampo, tipo, valor, sugestao) =>
+    campo(idCampo, tipo, valor, sugestao).replace(/^(<select|<input)/, '$1 data-conta="sim"');
   const campo = (idCampo, tipo, valor, sugestao) => {
     if (tipo === 'numero') {
       return `<input type="number" id="${esc(idCampo)}" min="0" step="5"`
@@ -2320,7 +2327,8 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
   const bloco = (chave, titulo, corpo, opts) => {
     const o = opts || {};
     const aberto = o.aberto !== false;
-    return `<section class="caixa" id="bloco-${esc(chave)}"${o.acordeao ? ' data-acordeao="sim"' : ''}>
+    return `<section class="caixa" id="bloco-${esc(chave)}"${o.acordeao ? ' data-acordeao="sim"' : ''}${
+      o.preenche ? ' data-preenche="sim"' : ''} data-dobra="${aberto ? 'aberta' : 'fechada'}">
       <h2 id="sec-${esc(chave)}">${esc(titulo)}<button type="button" class="secao-dobra"
         aria-expanded="${aberto ? 'true' : 'false'}" aria-controls="corpo-${esc(chave)}"
         aria-label="${aberto ? 'Recolher' : 'Abrir'} ${esc(titulo)}"
@@ -2470,7 +2478,7 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
           leitura && leitura !== rotulo ? ` title="${esc(leitura)}"` : ''
         }>${esc(rotulo)}</label>`
         : '';
-      let controle = campo(idCampo, tipoDaColuna(b, c), doBloco(b, k)[c.chave]);
+      let controle = campoDoBloco(idCampo, tipoDaColuna(b, c), doBloco(b, k)[c.chave]);
       controle = controle.replace(/^(<select|<input)/, `$1 data-canonico="${esc(canonico)}"`);
       const comNome = rotulo ? controle
         : controle.replace(/^<select /, `<select aria-label="${esc(nomeDoExercicio || 'medida')}" `);
@@ -2478,38 +2486,44 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     }).join('') + '</div>';
   };
 
-  /* O VISTO DE PROGRESSO — um por sub-item, verde quando a régua já foi respondida (04/12/2026).
+  /* O VISTO DE PROGRESSO — UM POR FILHO, E O ESTADO SOBE (04/12/2026, revisto no mesmo dia).
    *
-   * «Se eu já escolhi técnica, eu já escolhi um […] então eu vou ter um Vzinho verde. Quando eu
-   * marcar o outro […] o segundo Vzinho verde também. Senão ele vai ficar cinza.» E: «se eu der
-   * sinalização pra quando fechar já saber o que já marcou, o que não marcou.»
+   * A primeira versão acendia um visto por campo em TODOS os níveis: o exercício repetia a fileira
+   * dos cinco campos das suas facetas, e a categoria repetia os quinze. Ela corrigiu, e a correção
+   * é uma regra de leitura: «depois que eu marquei tudo que contém batman GT, aí você coloca um
+   * Vzinho no batman GT. Pronto, eu sei que batman GT eu não preciso mais olhar.»
    *
-   * A FILEIRA É A MESMA NOS TRÊS NÍVEIS, e cada visto aponta para o CAMPO que reflecte pelo `id`
-   * canónico. Assim não há três contas para manter certas: quem os acende é `pintarMarcas`, que lê
-   * o formulário uma vez. Um contador guardado em três sítios divergiria no primeiro gesto que
-   * passasse por um deles e não pelos outros.
+   * A REGRA, e é recursiva: **cada nível mostra um visto por FILHO, e o estado do filho sobe.**
+   *
+   *   · a faceta  → um visto por CAMPO dela (técnica com duas partes: dois vistos);
+   *   · o exercício → um visto por FACETA (três: técnica, musicalidade, expressão);
+   *   · a categoria → um visto por EXERCÍCIO (a lista dos nomes, um por linha);
+   *   · o grupo do corpo → um visto por ASPECTO.
+   *
+   * E CADA VISTO TEM TRÊS ESTADOS, na palavra dela: «se tiver parcial, deixa um Vzinho laranja,
+   * porque alguns estão marcados e outros não. Não marquei nada, deixa cinza.»
+   *
+   *   · cinza   — nenhum campo daquele filho foi respondido;
+   *   · laranja — alguns sim, outros não;
+   *   · verde   — todos.
    *
    * O QUE ELE NÃO DIZ: se o resultado foi «Bom» ou «Precisa melhorar». «Escolheu um valor da
    * régua, ele fica verde» — o visto diz que o professor já passou ali, e o que ele decidiu está
-   * no campo. */
-  const idDoCampoDaParte = (chaveDoBloco, k, chaveDaColuna) => `t-${chaveDoBloco}-${k}-${chaveDaColuna}`;
-  const respondida = (x, k) => {
-    const v = doBloco(x.bloco, k)[x.coluna.chave];
-    return v !== undefined && v !== null && String(v).trim() !== '';
+   * no campo.
+   *
+   * COMO A CONTA É FEITA: cada visto leva `data-campos` com os `id` dos campos que ele resume, e
+   * quem os pinta é `pintarMarcas` — uma leitura do formulário, não um contador guardado em três
+   * sítios. Um contador divergiria no primeiro gesto que passasse por um deles e não pelos outros;
+   * e como o verde de um nível é «todos os campos dele respondidos», a subida é a mesma conta em
+   * qualquer altura (verde do exercício ⟺ todas as facetas verdes). */
+  const marca = (ids) => `<span class="visto" data-campos="${esc(ids.join(' '))}"></span>`;
+  /** A fileira: cada item é o conjunto de campos que AQUELE visto resume. */
+  const fileira = (grupos) => {
+    if (!grupos.length) return '';
+    return `<span class="marcas" role="img">${grupos.map(marca).join('')}</span>`;
   };
-  /** A fileira, a partir de pares `{ id, cheio }` — é a mesma peça para a técnica e para o corpo. */
-  const marcasDe = (campos) => {
-    if (!campos.length) return '';
-    const vistos = campos.map((c) => `<span${c.cheio ? ' class="feita"' : ''} data-campo="${esc(c.id)}"
-        aria-hidden="true"></span>`).join('');
-    const feitas = campos.filter((c) => c.cheio).length;
-    const quantos = `${feitas} de ${campos.length} ${campos.length === 1 ? 'marcado' : 'marcados'}`;
-    return `<span class="marcas" role="img" aria-label="${esc(quantos)}" title="${esc(quantos)}"
-      >${vistos}</span>`;
-  };
-  const marcas = (itens, k) => marcasDe(itens.map((x) => ({
-    id: idDoCampoDaParte(x.bloco.chave, k, x.coluna.chave), cheio: respondida(x, k),
-  })));
+  const idDaParte = (chaveDoBloco, k, chaveDaColuna) => `t-${chaveDoBloco}-${k}-${chaveDaColuna}`;
+  const idsDe = (itens, k) => itens.map((x) => idDaParte(x.bloco.chave, k, x.coluna.chave));
 
   /* AS FACETAS DE UM EXERCÍCIO — e SÓ as que a folha declara (04/12/2026, revista).
    *
@@ -2554,7 +2568,8 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     facetas.forEach((f, i) => {
       const id = `${prefixo}-f${i}`;
       caixas.push(nicho(id, f.rotulo, valorDaFaceta(f, nomeDoExercicio),
-        `${nomeDoExercicio} — ${f.rotulo}`, marcas(f.itens, k)));
+        `${nomeDoExercicio} — ${f.rotulo}`,
+        fileira(idsDe(f.itens, k).map((id) => [id]))));
       let rotulos;
       if (f.qual === 'musicalidade') {
         const m = musicalidadeDoExercicio(nomeDoExercicio);
@@ -2589,8 +2604,12 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     grupo.exercicios.forEach((ex, i) => {
       const id = `${prefixo}-x${i}`;
       const facetas = facetasDoExercicio(b, ex);
+      /* O EXERCÍCIO, UM VISTO POR FACETA — «depois que eu marquei tudo que contém batman GT, aí
+       * você coloca um Vzinho no batman GT. Pronto, eu sei que batman GT eu não preciso mais
+       * olhar.» Cada visto resume os campos da SUA faceta: verde quando ela está toda respondida,
+       * laranja quando só parte. */
       caixas.push(nicho(id, ex.nome, '', `${ex.nome} — abrir o que se mede`,
-        marcas(itensDoExercicio(b, ex), k)));
+        fileira(facetas.map((f) => idsDe(f.itens, k)))));
       paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${
         nichosDaFaceta(facetas, k, id, ex.nome, b)}</div>`);
     });
@@ -2611,9 +2630,13 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
        * perna, três exercícios, você vai escrever o nome dos exercícios e os Vzinhos de marcação
        * de cada um deles». O `g.valor` («3 exercícios») sai: era uma contagem, e a contagem que
        * interessa é quantos sub-itens de cada exercício já foram respondidos. */
+      /* A LINHA DA CATEGORIA: o nome do exercício e UM visto — «aí sim, no perna […] se tiver
+       * parcial deixa um Vzinho laranja, porque alguns estão marcados e outros não. Então eu já sei
+       * que eu não preciso mais entrar em perna.» O visto resume os campos daquele exercício, e é o
+       * mesmo verde que ele mostra dentro de si. */
       const lista = g.exercicios.map((ex) => `<span class="linha-marcada"
         ><span class="nome-marcado">${esc(ex.nome)}</span>${
-        marcas(itensDoExercicio(b, ex), k)}</span>`).join('');
+        fileira([idsDe(itensDoExercicio(b, ex), k)])}</span>`).join('');
       caixas.push(nicho(id, g.nome, '', `${g.nome} — abrir os exercícios`,
         `<span class="trio-v com-marcas">${lista}</span>`));
       /* TODOS OS NICHOS NASCEM FECHADOS — «o que se mede abre-se a pedido». */
@@ -2672,18 +2695,18 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
            * procura — a mesma hierarquia da linha do exercício. */
           return `<div class="campos-do-ato linha-do-aspecto">
             <span class="nome-do-exercicio">${esc(x.item)}</span>
-              ${campo(idCampo, tipoDaColuna(b, b.colunas[0]), (lancado[x.j] || {}).marca)}</div>`;
+              ${campoDoBloco(idCampo, tipoDaColuna(b, b.colunas[0]),
+                (lancado[x.j] || {}).marca)}</div>`;
         }).join('') + '</div></div>';
       /* O MESMO SINAL NO CORPO (04/12/2026) — «se eu der sinalização pra quando fechar já saber o
        * que já marcou, o que não marcou». O grupo dizia «3 aspectos», que é uma contagem; passa a
        * dizer quantos já têm régua, um visto por aspecto. Os vistos são os do próprio campo
        * (`lb-<aluna>-<j>`), que é o que o envio lê. */
-      const campos = g.itens.map((x) => ({
-        id: `lb-${k}-${x.j}`,
-        cheio: Boolean(((Array.isArray((a && a[b.chave] || {})[k]) ? a[b.chave][k] : [])[x.j] || {})
-          .marca),
-      }));
-      return { nicho: nicho(id, String(g.nome), '', `${g.nome} — abrir`, marcasDe(campos)), painel };
+      return {
+        nicho: nicho(id, String(g.nome), '', `${g.nome} — abrir`,
+          fileira(g.itens.map((x) => [`lb-${k}-${x.j}`]))),
+        painel,
+      };
     });
     return gradeDeNichos(finais.map((x) => x.nicho)) + finais.map((x) => x.painel).join('');
   };
@@ -2736,7 +2759,8 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
      * As opções nascem UMA vez por formulário (`notasDaCasa()`, no fim), e não uma por aluna: um
      * `id` de `<datalist>` repetido em cada ficha não se lê. */
     const campoDaNota = (idCampo, valor) => `<input type="number" id="${esc(idCampo)}" min="1"
-        max="5" step="1" list="notas-do-lancamento" value="${valor == null ? '' : esc(valor)}">`;
+        max="5" step="1" list="notas-do-lancamento" data-conta="sim"
+        value="${valor == null ? '' : esc(valor)}">`;
     const corpo = `<div class="campos-do-ato">
         <div class="campo">
           <label class="campo-rotulo" for="ela-animo-${esc(k)}">Ânimo</label>
@@ -2760,10 +2784,13 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
       <div class="campos-do-ato" id="linha-surpreendeu-${esc(k)}"${surpreendeu === 'sim' ? '' : ' hidden'}>
         <div class="campo estende">
           <label class="campo-rotulo" for="ela-surpreendeu-texto-${esc(k)}">O que surpreendeu</label>
-          <textarea id="ela-surpreendeu-texto-${esc(k)}" rows="3">${esc(texto)}</textarea>
+          <textarea id="ela-surpreendeu-texto-${esc(k)}" rows="3" data-conta="sim">${esc(texto)}</textarea>
         </div>
       </div>`;
-    return bloco(`ela-${k}`, 'O que ela mostrou', corpo);
+    /* «O que ela mostrou» TAMBÉM ACENDE — «o que ela mostrou precisa. Precisa estar em verde se
+     * tiver tudo preenchido e for colapsado.» E «Depois da aula» NÃO: «não precisa […] porque basta
+     * o padrão, o padrão ser o sim e o que aconteceu de novo é opcional». */
+    return bloco(`ela-${k}`, 'O que ela mostrou', corpo, { preenche: true });
   };
 
   /* QUEM SE ESTÁ A LANÇAR — o `<select>` da aluna (03/12/2026).
@@ -2820,7 +2847,7 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
        * gesto do acordeão devolvia SEMPRE o da primeira: recolher o Corpo da Vavá escondia o da
        * Mari e deixava o dela aberto. O `id` de um bloco é por ficha, como o dos campos. */
       partes.push(bloco(`corpo-${k}`, base.rotulo === 'Linha de base' ? 'Corpo' : (base.rotulo || 'Corpo'),
-        nichosDoCorpo(base, k), { acordeao: true, aberto: primeira }));
+        nichosDoCorpo(base, k), { acordeao: true, aberto: primeira, preenche: true }));
     }
     /* UM ABERTO DE CADA VEZ, DESDE O PRIMEIRO DESENHO (04/12/2026). Era `aberto = primeira`: a
      * ficha abria o Corpo e mais o primeiro bloco de eixo, o que contradizia a regra que ela
@@ -2835,14 +2862,14 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
       if (ehMusicalidade(b) || ehExpressao(b)) {
         if (!orfaos(b).length) return;
         partes.push(bloco(`${b.chave}-${k}`, titulo, nichosOrfaos(b, indice, k),
-          { acordeao: true, aberto }));
+          { acordeao: true, aberto, preenche: true }));
         return;
       }
       /* UM ABERTO DE CADA VEZ — e é o primeiro bloco de eixo que nasce aberto, para a folha não
        * se apresentar vazia. Quem manda a partir daí é o gesto de quem preenche. */
       partes.push(bloco(`${b.chave}-${k}`, titulo,
         ehParesDoBloco(b) ? blocoDePares(b, indice, k) : nichosDoBloco(b, indice, k),
-        { acordeao: true, aberto }));
+        { acordeao: true, aberto, preenche: true }));
       aberto = false;
     });
     partes.push(blocoEla(k));
@@ -2991,22 +3018,104 @@ function abrirNicho(raiz, elemento) {
  *
  * Uma passagem por `change` no painel é suficiente: o ouvinte é delegado (o painel é reconstruído
  * a cada render) e a lista é pequena. */
+/** O controle de um campo, pela sua chave canónica.
+ *
+ * UM CAMPO PODE NÃO ESTAR DESENHADO COM O `id` CANÓNICO: a musicalidade e a expressão são do
+ * exercício, e o mesmo campo aparece em vários espaços — uma cópia é canónica e as outras são
+ * espelhos com `data-canonico` a apontá-la (ver `camposDaFaceta`). O visto da faceta de um espaço
+ * pode, por isso, ter de ler o espelho que está à vista. Procura-se primeiro o `id`, e o espelho é
+ * a reserva. */
+function controleDaChave(id) {
+  if (!id) return null;
+  const direto = document.getElementById(id);
+  if (direto) return direto;
+  const achado = document.querySelector('#captura-campos [data-canonico="' + id.replace(/"/g, '') + '"]');
+  return achado || null;
+}
+
+/** O que um controle diz: `''` é vazio, `null` é «não está na folha».
+ *
+ * `null` e `''` são coisas diferentes e a diferença importa: um campo que esta ficha não desenhou
+ * (a expressão que a aula não declara) não entra na conta — senão o exercício nunca ficaria verde
+ * por causa de um campo que não existe para preencher. */
+function valorDoControle(c) {
+  if (!c) return null;
+  if (c.type === 'checkbox') return c.checked ? '1' : '';
+  return String(c.value == null ? '' : c.value).trim();
+}
+
+/** O ESTADO DE UM CONJUNTO DE CAMPOS — a regra dos três, uma vez só.
+ *
+ * Verde quando todos, laranja quando alguns, cinza quando nenhum. É a mesma conta em qualquer
+ * nível: como o verde de um filho é «todos os campos dele», o verde do pai é «todos os campos dos
+ * filhos» — e por isso não há uma segunda definição de «completo» para manter certa. */
+function estadoDeCampos(ids) {
+  let cheios = 0;
+  let total = 0;
+  ids.forEach((id) => {
+    const v = valorDoControle(controleDaChave(id));
+    if (v === null) return;
+    total += 1;
+    if (v !== '') cheios += 1;
+  });
+  if (!total || !cheios) return 'vazia';
+  return cheios === total ? 'cheia' : 'parcial';
+}
+
+/* OS VISTOS ACENDEM NO MESMO GESTO — e no primeiro desenho também (04/12/2026).
+ *
+ * «Na medida que for sendo marcado a régua» — a fileira da faceta, a do exercício e a da categoria
+ * mudam quando a régua muda, sem esperar por um render. Cada visto sabe que campos resume
+ * (`data-campos`), e a leitura é a do formulário: não há contador guardado.
+ *
+ * O PRIMEIRO DESENHO CONTAVA COM A SORTE: as classes nasciam no servidor, e um campo cujo valor
+ * viesse de um espelho ficava cinza até ao primeiro `change`. Agora a pintura corre também logo
+ * depois de o painel ser desenhado, e o estado inicial é o mesmo que o do gesto. */
 function pintarMarcas(raiz) {
   if (!raiz) return;
   raiz.querySelectorAll('.marcas').forEach((m) => {
-    const vistos = [...m.children];
-    let feitas = 0;
-    vistos.forEach((v) => {
-      const campo = document.getElementById(v.getAttribute('data-campo') || '');
-      // Um `<select>` vazio devolve `''`; um campo que não existe (uma faceta noutro espaço) não
-      // conta como respondido — e é essa a informação certa: ali não há medição.
-      const cheio = !!campo && String(campo.value == null ? '' : campo.value).trim() !== '';
-      v.classList.toggle('feita', cheio);
-      if (cheio) feitas += 1;
+    const marcas = [...m.querySelectorAll(':scope > .visto')];
+    let cheias = 0;
+    marcas.forEach((v) => {
+      const campos = String(v.getAttribute('data-campos') || '').split(/\s+/).filter(Boolean);
+      const estado = estadoDeCampos(campos);
+      v.classList.toggle('feita', estado === 'cheia');
+      v.classList.toggle('parcial', estado === 'parcial');
+      if (estado === 'cheia') cheias += 1;
     });
-    const quantos = `${feitas} de ${vistos.length} ${vistos.length === 1 ? 'marcado' : 'marcados'}`;
+    const quantos = `${cheias} de ${marcas.length}`
+      + (marcas.length === 1 ? ' concluído' : ' concluídos');
     m.setAttribute('aria-label', quantos);
     m.setAttribute('title', quantos);
+  });
+  /* O BLOCO FECHADO E COMPLETO FICA COM A BORDA VERDE (04/12/2026) — «do lado de fora, quando
+   * tiver colapsado, centro e o corpo, e o que ela mostrou, aí você coloca uma borda no bloco todo
+   * em verde, se já tiver sido marcado […] não precisa abrir de novo pra ver se foi marcado».
+   *
+   * Contam os controles que o bloco DECLARA como seus (`data-conta`), e não todos os que lá estão:
+   * «A aula» e «Depois da aula» não levam o sinal — no segundo ela foi explícita («não precisa
+   * colocar no depois da aula em verde»), e no primeiro os campos já vêm preenchidos do calendário,
+   * e um verde que está sempre aceso não informa nada. O `hidden` também conta: a caixa do «o que
+   * surpreendeu» só existe quando a resposta é «sim», e uma caixa escondida e vazia nunca seria
+   * preenchida — o bloco ficaria a faltar para sempre. */
+  /* O QUE É «ESCONDIDO» AQUI, E O QUE NÃO É. Um campo dentro de um nicho FECHADO continua a ser
+   * um campo que alguém tem de preencher — o `hidden` do `.trio-painel` é o gesto de abrir, não uma
+   * condição. Já a caixa do «o que surpreendeu» só existe quando a resposta é «sim»: vazia e
+   * escondida, ela faria o bloco faltar para sempre. Por isso se salta o `hidden` que NÃO é painel
+   * de nicho, e só esse. */
+  const escondidaPorCondicao = (c) => {
+    for (let n = c.parentNode; n && n.nodeType === 1; n = n.parentNode) {
+      if (!n.hasAttribute('hidden')) continue;
+      if (n.classList && n.classList.contains('trio-painel')) continue;
+      return true;
+    }
+    return false;
+  };
+  raiz.querySelectorAll('section.caixa[data-preenche="sim"]').forEach((sec) => {
+    const conta = [...sec.querySelectorAll('[data-conta]')].filter((c) => !escondidaPorCondicao(c));
+    if (!conta.length) { sec.classList.remove('preenchido'); return; }
+    const vazios = conta.filter((c) => valorDoControle(c) === '').length;
+    sec.classList.toggle('preenchido', vazios === 0);
   });
 }
 
@@ -3125,6 +3234,12 @@ function renderCaptura(opcoes) {
   alvo.innerHTML = camposCaptura(f.meta, f.dados, aulaDaVez,
     (pecas.capturas || {})[aulaDaVez] ?? pecas.captura, pecas.po, pecas.plano,
     (pecas.planosDaAula || {})[aulaDaVez] || null);
+  /* OS VISTOS PINTAM-SE NO PRIMEIRO DESENHO (04/12/2026). Antes, as classes nasciam no servidor e
+   * só o primeiro `change` as actualizava: um campo cujo valor viesse de um espelho, ou cuja
+   * faceta fosse declarada noutro espaço, aparecia cinza até alguém mexer em qualquer coisa — e
+   * «não apareceu nenhum marcador» foi exactamente o que ela viu. Uma leitura, no fim de cada
+   * desenho, e o estado inicial passa a ser o mesmo do gesto. */
+  pintarMarcas(alvo);
   /* A PRESENÇA E AS DUAS CONDIÇÕES — delegados no painel, porque o painel é reconstruído a cada
    * render e um ouvinte por campo perder-se-ia na reconstrução.
    *
@@ -3190,13 +3305,20 @@ function renderCaptura(opcoes) {
        * tiver aberto vai colapsar. Só vai ter um por vez aberto, exceto o que ela mostrou e o
        * depois da aula.» Os blocos de eixo levam `data-acordeao="sim"`; os outros três não a
        * levam, e por isso abrir um eixo nunca os fecha. */
+      /* O ACORDEÃO É DA FICHA, E NÃO DO DOCUMENTO (04/12/2026). Ele fechava todos os eixos do
+       * painel — inclusive os da ficha da OUTRA aluna. Como só se vê uma ficha de cada vez
+       * (paginação), o efeito era invisível até alguém voltar à primeira e encontrá-la fechada
+       * sem ter mexido nela. Quem abre um eixo fecha os irmãos DELE; o de outra ficha é outro
+       * caderno. */
+      const fichaDeste = secao && secao.closest ? secao.closest('[data-aluna]') : null;
       if (secao && secao.getAttribute('data-acordeao') === 'sim' && !aberto) {
-        alvo.querySelectorAll('section[data-acordeao="sim"]').forEach((outra) => {
+        (fichaDeste || alvo).querySelectorAll('section[data-acordeao="sim"]').forEach((outra) => {
           if (outra === secao) return;
           const b = outra.querySelector('.secao-dobra');
           const c = document.getElementById(b && b.getAttribute('aria-controls'));
           if (!b || !c) return;
           c.setAttribute('data-recolhido', 'sim');
+          outra.setAttribute('data-dobra', 'fechada');
           b.setAttribute('aria-expanded', 'false');
           const sg = b.querySelector('.secao-dobra-sinal');
           if (sg) sg.textContent = '\u25B8';
@@ -3206,6 +3328,10 @@ function renderCaptura(opcoes) {
       }
       const corpo = document.getElementById(seta.getAttribute('aria-controls'));
       if (corpo) corpo.setAttribute('data-recolhido', aberto ? 'sim' : 'nao');
+      /* O `data-dobra` do BLOCO acompanha o `aria-expanded` da seta (04/12/2026). É ele que a
+       * regra da borda verde lê — e lê-lo aqui, e não no `:has()`, é a convenção da casa: o
+       * desenho não adivinha o estado do filho, o produtor do gesto escreve-o. */
+      if (secao) secao.setAttribute('data-dobra', aberto ? 'fechada' : 'aberta');
       seta.setAttribute('aria-expanded', aberto ? 'false' : 'true');
       const sinal = seta.querySelector('.secao-dobra-sinal');
       if (sinal) sinal.textContent = aberto ? '\u25B8' : '\u25BE';
