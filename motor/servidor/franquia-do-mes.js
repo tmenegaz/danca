@@ -117,8 +117,12 @@ function blocoDaFranquiaDoMes(s, opcoes) {
 function linhaDaVida(c, o) {
   const v = c && c.vida;
   if (!v || !v.aulas) return '';
+  /* O DIA, DO CARIMBO OU DO CALENDÁRIO (04/12/2026). O `contratadoEm` é um INSTANTE
+   * (`2026-11-27T10:03:29.634Z`) e o dia de uma aula é um calendário (`2026-12-09`): os dois
+   * escrevem-se `dd/mm/aaaa`, e a expressão aceita os dois — com o `$` que aqui estava, a data de
+   * criação nunca aparecia e a linha dizia só a 1.ª aula. */
   const dia = (iso) => {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
     return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
   };
   const nascimento = dia(o.nascimentoEm);
