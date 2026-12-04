@@ -20,8 +20,8 @@ ancorado_em: 2026-12-04
 notacao: Código de dança
 notacao_modalidade: bale-classico
 notacao_alfabeto: ballet-classico
-notacao_versao: 69
-notacao_sha: 81ee5573b2e5aa0c43093ac30a52325bd57a36797b9982ebb74f644f9808a29f
+notacao_versao: 70
+notacao_sha: 15b6923716b870b0ab9df083807b59d9d5f9efa3c5bb1b6ecf14a196560081db
 notacao_vocabulario_sha: e061d8d48f595ca5c2d714cf948af9d11b02ab7f245394b15129fd8c865e8d0c
 cobertura:
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md
