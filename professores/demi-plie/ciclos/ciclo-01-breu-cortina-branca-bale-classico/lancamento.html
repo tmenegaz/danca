@@ -2335,9 +2335,10 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
    * da Produção. */
   const nicho = (qual, rotulo, valor, dica) => `<button type="button" class="trio-item"
       data-balao="${esc(qual)}" aria-expanded="false" aria-label="${esc(dica || rotulo)}"
-      title="${esc(dica || rotulo)}"><span class="trio-k">${esc(rotulo)}</span>
-      <span class="trio-v">${esc(valor)}</span>
-      <span class="trio-q" aria-hidden="true">?</span></button>`;
+      title="${esc(dica || rotulo)}"><span class="trio-k">${esc(rotulo)}</span>${
+  // Sem valor, o `span` não existe — um vazio ao lado do nome lê-se como «falta aqui um número».
+  valor ? `\n      <span class="trio-v">${esc(valor)}</span>` : ''
+}${'\n      '}<span class="trio-q" aria-hidden="true">?</span></button>`;
 
   // A grade do nicho: três caixas por fila é a forma da casa; com uma só, o terço vazio ao lado
   // lê-se como «falta uma» (o mesmo motivo do `.trio-duo`).
@@ -2551,18 +2552,18 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     return gradeDeNichos(caixas) + paineis.join('');
   };
 
-  /* O EXERCÍCIO — o nicho que diz o NOME em destaque e quantos nichos tem dentro. A direção saiu
-   * daqui: ela é o valor da faceta «Técnica», que é onde se mede. */
-  const valorDoExercicio = (facetas) => `${facetas.length} `
-    + (facetas.length === 1 ? 'nicho' : 'nichos');
-
+  /* O EXERCÍCIO — o nicho que diz o NOME em destaque, e mais nada (04/12/2026).
+   *
+   * Ele dizia «3 nichos», e um contador não é informação: ela já recusou os contadores no corpo
+   * («esse contador que você colocou aqui, ó, no corpo, zero de dois […] tira»). O que o exercício
+   * tem para dizer é o nome; o que se mede nele abre-se a pedido. E a direção continua onde ela a
+   * pôs: no valor da faceta «Técnica», que é o sítio onde se mede. */
   const nichosDoExercicio = (b, grupo, k, prefixo) => {
     const caixas = [], paineis = [];
     grupo.exercicios.forEach((ex, i) => {
       const id = `${prefixo}-x${i}`;
       const facetas = facetasDoExercicio(b, ex);
-      caixas.push(nicho(id, ex.nome, valorDoExercicio(facetas),
-        `${ex.nome} — abrir o que se mede`));
+      caixas.push(nicho(id, ex.nome, '', `${ex.nome} — abrir o que se mede`));
       paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${
         nichosDaFaceta(facetas, k, id, ex.nome, b)}</div>`);
     });
@@ -2621,7 +2622,7 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
         + ' do corpo — sem eles não há o que revisitar.]</p>';
     }
     const finais = grupos.map((g, i) => {
-      const id = `n-corpo-${i}`;
+      const id = `n-corpo-${k}-${i}`;
       const painel = `<div class="trio-painel" data-painel="${id}" hidden>`
         + '<div class="campos-do-ato da-lista">'
         + g.itens.map((x) => {
@@ -2644,7 +2645,7 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
   /* O BLOCO DE UM PAR (`grao: 'dupla'`) — nenhum ciclo desta escola o usa, e ele continua a ser
    * desenhado como era: uma tabela dentro de um painel. O que se recusa é perdê-lo em silêncio: um
    * bloco da folha que ninguém desenha é um campo que não se lança. */
-  const blocoDePares = (b, indice) => {
+  const blocoDePares = (b, indice, k) => {
     const pares = Array.isArray(a && a[b.chave]) ? a[b.chave] : [];
     const quantos = Math.max(pares.length, 3);
     const linhas = Array.from({ length: quantos }, (_, i) => {
@@ -2655,10 +2656,10 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
           c.tipo, p[c.chave])}</td>`).join('') + '</tr>';
     }).join('');
     return nichosDoBlocoComTabela(b, indice, `<table class="captura"><tr><th>Par</th>`
-      + (b.colunas || []).map((c) => `<th>${esc(c.rotulo)}</th>`).join('') + `</tr>${linhas}</table>`);
+      + (b.colunas || []).map((c) => `<th>${esc(c.rotulo)}</th>`).join('') + `</tr>${linhas}</table>`, k);
   };
-  const nichosDoBlocoComTabela = (b, indice, tabela) => {
-    const id = `b${indice}-0`;
+  const nichosDoBlocoComTabela = (b, indice, tabela, k) => {
+    const id = `b${indice}-0-${k}`;
     return gradeDeNichos([nicho(id, b.rotulo || 'Pares', 'por par', `abrir ${b.rotulo || 'Pares'}`)])
       + `<div class="trio-painel" data-painel="${id}" hidden>${tabela}</div>`;
   };
@@ -2767,10 +2768,18 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     const partes = [];
     const base = blocos.find((b) => b.secoes);
     if (base) {
-      partes.push(bloco('corpo', base.rotulo === 'Linha de base' ? 'Corpo' : (base.rotulo || 'Corpo'),
+      /* A CHAVE DO BLOCO LEVA A ALUNA (04/12/2026). Era `bloco('corpo', …)` para todas as
+       * fichas, e a chave vira o `id` da `<section>`, o `<h2>` e o `.secao-corpo` que o
+       * `aria-controls` aponta. Com duas fichas, o `document.getElementById('corpo-corpo')` do
+       * gesto do acordeão devolvia SEMPRE o da primeira: recolher o Corpo da Vavá escondia o da
+       * Mari e deixava o dela aberto. O `id` de um bloco é por ficha, como o dos campos. */
+      partes.push(bloco(`corpo-${k}`, base.rotulo === 'Linha de base' ? 'Corpo' : (base.rotulo || 'Corpo'),
         nichosDoCorpo(base, k), { acordeao: true, aberto: primeira }));
     }
-    let indice = 0, aberto = primeira;
+    /* UM ABERTO DE CADA VEZ, DESDE O PRIMEIRO DESENHO (04/12/2026). Era `aberto = primeira`: a
+     * ficha abria o Corpo e mais o primeiro bloco de eixo, o que contradizia a regra que ela
+     * ditou («apenas um aberto»). Uma ficha nasce com o Corpo aberto e o resto recolhido. */
+    let indice = 0, aberto = false;
     blocos.filter((b) => !ehBase(b)).forEach((b) => {
       indice += 1;
       const titulo = String(nomeDoBloco(b)).replace(/^(Bloco\s*\d+\s*—\s*)/i, '');
@@ -2781,13 +2790,12 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
         if (!orfaos(b).length) return;
         partes.push(bloco(`${b.chave}-${k}`, titulo, nichosOrfaos(b, indice, k),
           { acordeao: true, aberto }));
-        aberto = false;
         return;
       }
       /* UM ABERTO DE CADA VEZ — e é o primeiro bloco de eixo que nasce aberto, para a folha não
        * se apresentar vazia. Quem manda a partir daí é o gesto de quem preenche. */
       partes.push(bloco(`${b.chave}-${k}`, titulo,
-        ehParesDoBloco(b) ? blocoDePares(b, indice) : nichosDoBloco(b, indice, k),
+        ehParesDoBloco(b) ? blocoDePares(b, indice, k) : nichosDoBloco(b, indice, k),
         { acordeao: true, aberto }));
       aberto = false;
     });
@@ -2802,9 +2810,13 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
    * escolheu («a minha escolha é a opção C, que é a aluna manda»), e com uma turma de trinta a
    * página não vira trinta fichas seguidas. O `data-paginar`/`data-por-pagina` é o MESMO acordo do
    * `motor/nucleo/paginacao.js`, para o cliente ser o mesmo comportamento e não um segundo. */
+  /* TODAS AS FICHAS NASCEM NO MESMO ESTADO (04/12/2026). Era `ficha(p, i === 0)`: só a primeira
+   * abria o Corpo, e as outras nasciam todas recolhidas. Como só se vê uma ficha de cada vez, o
+   * efeito era ela escolher a Vavá e encontrar «Corpo ▸» fechado, sem nada à vista — «na aluna
+   * Vavá não tem nada». A escolha da aluna não muda o que a ficha mostra. */
   const fichas = presentes.length
     ? `<div data-paginar data-por-pagina="1" data-pagina="1">
-        <div data-linhas>${presentes.map((p, i) => ficha(p, i === 0)).join('')}</div>
+        <div data-linhas>${presentes.map((p) => ficha(p, true)).join('')}</div>
         <div class="paginas" hidden>
           <button type="button" class="paginas-primeira acao secundario pequena" aria-label="Primeira aluna">&#171;</button>
           <button type="button" class="paginas-ant acao secundario pequena" aria-label="Aluna anterior">&#8249;</button>
@@ -2874,22 +2886,48 @@ function blocoDoDepois(a) {
  * primeira mudança. Um aberto de cada vez, e o mesmo toque fecha.
  *
  * Devolve `true` quando o clique era de um nicho (e já foi tratado), para o chamador não seguir. */
-function fecharNichos(raiz) {
-  raiz.querySelectorAll('.trio-item[aria-expanded="true"]').forEach((x) => {
-    x.setAttribute('aria-expanded', 'false');
-    const p = x.parentNode.parentNode.querySelector(
-      '.trio-painel[data-painel="' + x.getAttribute('data-balao') + '"]');
-    if (p) p.hidden = true;
-  });
+/* A ÂNCORA DE UM NICHO É O `data-balao`, e ela tem de ser ÚNICA no documento (04/12/2026).
+ *
+ * O painel de um nicho é encontrado por `querySelector`, que devolve o PRIMEIRO do documento — e
+ * com duas fichas (duas alunas) um `id` repetido fazia o clique da Vavá abrir o painel da Mari.
+ * É a mesma família do `id` de campo repetido, e é igualmente silenciosa: nada falha, e o que se
+ * vê é o sítio errado. Por isso a âncora leva sempre a CHAVE DA ALUNA. */
+function fecharNicho(item) {
+  if (!item) return;
+  item.setAttribute('aria-expanded', 'false');
+  const p = item.parentNode.parentNode.querySelector(
+    '.trio-painel[data-painel="' + item.getAttribute('data-balao') + '"]');
+  if (!p) return;
+  p.hidden = true;
+  // O que estava aberto DENTRO do que se fecha fecha com ele: um descendente `aria-expanded=true`
+  // num painel escondido deixa o gesto seguinte a fechar uma coisa que ninguém vê.
+  p.querySelectorAll('.trio-item[aria-expanded="true"]').forEach(fecharNicho);
 }
 
+/** Fecha todos os nichos de uma raiz — o estado de partida de um painel que se redesenha. */
+function fecharNichos(raiz) {
+  raiz.querySelectorAll('.trio-item[aria-expanded="true"]').forEach(fecharNicho);
+}
+
+/* O NICHO É UMA CADEIA DE NÍVEIS, E ABRIR UM NÍVEL NÃO FECHA OS DE CIMA (04/12/2026).
+ *
+ * O DEFEITO, dito por ela: «eu clico aqui pra abrir o Batman GT. Não abre, não tem nada ali dentro.
+ * Simplesmente fecha todo o bloco.» Era isso mesmo: `abrirNicho` chamava `fecharNichos(raiz)`, que
+ * fechava TODOS os abertos do documento — inclusive a categoria que contém o exercício. O painel
+ * do exercício era revelado dentro de um painel que acabara de ser escondido, e na tela não
+ * acontecia nada. O mesmo em cascata: abrir a faceta fechava o exercício e a categoria.
+ *
+ * A REGRA CERTA é a de um acordeão POR NÍVEL: o que fecha são os IRMÃOS do mesmo `.trio` (é o
+ * `parentNode` do botão), e nunca o que está acima do item clicado. Um aberto de cada vez em cada
+ * nível, e a cadeia de cima fica aberta — que é a única forma de se ver onde se está. */
 function abrirNicho(raiz, elemento) {
   const item = elemento.closest ? elemento.closest('.trio-item') : null;
   if (!item) return false;
   const qual = item.getAttribute('data-balao');
   const jaAberto = item.getAttribute('aria-expanded') === 'true';
-  fecharNichos(raiz);
-  if (jaAberto) return true;
+  const irmaos = item.parentNode ? item.parentNode.querySelectorAll(':scope > .trio-item') : [];
+  irmaos.forEach((x) => { if (x !== item) fecharNicho(x); });
+  if (jaAberto) { fecharNicho(item); return true; }
   item.setAttribute('aria-expanded', 'true');
   const painel = item.parentNode.parentNode.querySelector(
     '.trio-painel[data-painel="' + qual + '"]');

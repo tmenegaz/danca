@@ -870,9 +870,13 @@ function servir() {
       const exercicios = comFacetas;
       provar('o exercício tem o nome no cabeçalho do nicho', exercicios.every((e) => e.k.length > 0),
         exercicios.map((e) => e.k).slice(0, 4));
-      const semDirecao = exercicios.filter((e) => !/nicho/.test(e.v));
-      provar('…e o valor dele diz quantos nichos tem dentro (a direção desceu para a Técnica)',
-        semDirecao.length === 0, semDirecao.map((e) => e.k + ' = ' + e.v));
+      /* O EXERCÍCIO DIZ O NOME E MAIS NADA (04/12/2026). Ele dizia «3 nichos», e ela recusou o
+       * contador — «não é que tá escrito três nichos, né?» — como já tinha recusado os contadores
+       * do corpo. Um número que conta nichos não é informação sobre o que se mede: o nome do
+       * exercício é, e o resto abre-se a pedido. */
+      const comContador = exercicios.filter((e) => e.v && e.v.trim());
+      provar('…e o valor dele é vazio — o exercício diz o nome, não um contador de nichos',
+        comContador.length === 0, comContador.map((e) => e.k + ' = ' + e.v));
       const comDirecaoTecnica = exercicios.filter((e) => {
         const t = e.facetas.find((f) => f.k === 'Técnica');
         return t && /→|ao lado|à frente|atrás|para baixo|para cima/.test(t.v);
@@ -999,6 +1003,89 @@ function servir() {
       provar('o select da aluna existe quando ha mais do que uma ficha',
         (escolha.fichas < 2 && !escolha.existe)
         || (escolha.fichas >= 2 && escolha.opcoes.length === escolha.fichas), escolha);
+
+      /* A ÂNCORA DE UM NICHO É ÚNICA NO DOCUMENTO (04/12/2026) — e este é o defeito que ela viu.
+       *
+       * «Eu clico aqui pra abrir o Batman GT. Não abre, não tem nada ali dentro. Simplesmente fecha
+       * todo o bloco.» Duas causas, as duas aqui: os nichos do CORPO tinham `data-balao` sem a
+       * chave da aluna (`n-corpo-0` nas duas fichas), e o painel é achado por `querySelector` —
+       * que devolve o primeiro do documento. O clique da Vavá abria o painel da Mari.
+       *
+       * O que se mede é a REGRA, e não a correção: nenhum `id` nem âncora de painel pode repetir
+       * dentro do formulário. É a mesma família do `id` de campo repetido, e é igualmente
+       * silenciosa — nada falha, e o que aparece é o sítio errado. */
+      const repetidos = await pagina.evaluate(() => {
+        const conta = new Map();
+        const mais = (k) => conta.set(k, (conta.get(k) || 0) + 1);
+        document.querySelectorAll('#captura-campos [data-balao]')
+          .forEach((x) => mais('balao:' + x.getAttribute('data-balao')));
+        document.querySelectorAll('#captura-campos [data-painel]')
+          .forEach((x) => mais('painel:' + x.getAttribute('data-painel')));
+        document.querySelectorAll('#captura-campos [id]').forEach((x) => mais('id:' + x.id));
+        // e o `aria-controls` há de apontar para um id que existe UMA vez
+        document.querySelectorAll('#captura-campos [aria-controls]').forEach((x) => {
+          const alvo = x.getAttribute('aria-controls');
+          const n = document.querySelectorAll('#' + CSS.escape(alvo)).length;
+          if (n !== 1) mais('aria-controls:' + alvo + ' → ' + n);
+        });
+        return [...conta.entries()].filter(([, n]) => n > 1).map(([k, n]) => k + ' ×' + n);
+      });
+      provar('nenhum id nem âncora de nicho se repete entre as fichas das alunas',
+        repetidos.length === 0, repetidos.slice(0, 6));
+
+      /* A CADEIA ABRE — e os de cima FICAM ABERTOS (04/12/2026).
+       *
+       * Era o segundo lado do mesmo defeito: `abrirNicho` chamava `fecharNichos(raiz)`, que fechava
+       * todos os abertos do documento — inclusive a categoria que CONTÉM o exercício clicado. O
+       * painel era revelado dentro de um painel que acabara de ser escondido: na tela, «não abre,
+       * não tem nada ali dentro». A regra é a de um acordeão POR NÍVEL: um aberto de cada vez entre
+       * irmãos, e a cadeia de cima intacta. */
+      const cadeia = await pagina.evaluate(async () => {
+        const f = document.querySelector('#captura-campos [data-aluna]');
+        const painelDe = (dono, q) => dono.querySelector(`.trio-painel[data-painel="${q}"]`);
+        const visivel = (p) => !!p && !p.hidden && !p.closest('.trio-painel[hidden]');
+        /* A CADEIA É A DE UM BLOCO DE TÉCNICA (Centro/Solo/Barra): a categoria tem exercícios
+         * dentro, e só eles têm facetas. O Corpo para na categoria, e não serve para esta medida. */
+        let achado = null;
+        for (const sec of f.querySelectorAll('section.caixa')) {
+          const corpo = sec.querySelector(':scope > .secao-corpo');
+          if (!corpo) continue;
+          for (const cat of corpo.querySelectorAll(':scope > .trio > .trio-item')) {
+            const pc = painelDe(corpo, cat.dataset.balao);
+            const ex = pc && pc.querySelector(':scope > .trio > .trio-item');
+            const pe = ex && painelDe(pc, ex.dataset.balao);
+            const fac = pe && pe.querySelector(':scope > .trio > .trio-item');
+            if (cat && pc && ex && pe && fac) { achado = { cat, pc, ex, pe, fac }; break; }
+          }
+          if (achado) break;
+        }
+        if (!achado) return { sem: true };
+        const { cat, pc, ex, pe, fac } = achado;
+        cat.click();
+        const depoisDaCategoria = visivel(pc);
+        ex.click();
+        const depoisDoExercicio = { categoria: visivel(pc), exercicio: visivel(pe) };
+        fac.click();
+        const depoisDaFaceta = { categoria: visivel(pc), exercicio: visivel(pe),
+          faceta: visivel(painelDe(pe, fac.dataset.balao)) };
+        const facetas = [...pe.querySelectorAll(':scope > .trio > .trio-item')];
+        const primeira = painelDe(pe, facetas[0].dataset.balao);
+        if (facetas.length > 1) facetas[1].click();
+        const irmaoFechou = !!primeira && !visivel(primeira);
+        return { depoisDaCategoria, depoisDoExercicio, depoisDaFaceta, irmaoFechou,
+          quantasFacetas: facetas.length };
+      });
+      provar('clicar na categoria abre o painel dela',
+        !cadeia.sem && cadeia.depoisDaCategoria === true, cadeia);
+      provar('…clicar no exercício abre o dele SEM fechar a categoria (o defeito que ela viu)',
+        !cadeia.sem && cadeia.depoisDoExercicio.categoria === true
+        && cadeia.depoisDoExercicio.exercicio === true, cadeia.depoisDoExercicio);
+      provar('…e clicar na faceta abre a régua com a cadeia inteira à vista',
+        !cadeia.sem && cadeia.depoisDaFaceta.categoria === true
+        && cadeia.depoisDaFaceta.exercicio === true && cadeia.depoisDaFaceta.faceta === true,
+        cadeia.depoisDaFaceta);
+      provar('…e dentro do mesmo nível um aberto de cada vez',
+        !cadeia.sem && (cadeia.quantasFacetas < 2 || cadeia.irmaoFechou === true), cadeia);
 
       const notas = await pagina.evaluate(() => {
         const campos = [...document.querySelectorAll('#captura-campos input[id^="ela-"]')];

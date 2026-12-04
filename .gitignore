@@ -2225,3 +2225,6 @@ validacoes/**/*.pdf
 # A JANELA DA MATRÍCULA (04/12/2026) — a prova que mede o que a proprietária ditou: a aluna entra a
 # meio do ciclo e não pode ser cobrada nas aulas anteriores, nem em presença nem em falta.
 !experimentos/provar-janela-da-matricula.js
+# O CORPO DE CADA ALUNA (04/12/2026) — a prova de que cada ficha abre o seu Corpo, com o recorte
+# daquela aluna e âncoras próprias: o nicho de uma não abre o painel da outra.
+!experimentos/provar-corpo-de-cada-aluna.js

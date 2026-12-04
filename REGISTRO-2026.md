@@ -67898,3 +67898,54 @@ texto, não número medido.
 **Motivo declarado — os congelados.** `tools/templates/` é congelado. Não mudam a fórmula de hash, a
 âncora, os validadores, as 17 regras nem as 22 pétreas: muda o desenho da folha, a pedido dela, e o
 `id` de cada campo continua o de sempre.
+
+## 04/12/2026 — O nicho que não abria, e o corpo da Vavá que «não tinha nada»
+
+**O que motivou.** Medido no ar, por ela: «eu tô aqui em centro, perna, três exercícios. […] eu clico
+aqui pra abrir o Batman GT. Não abre, não tem nada ali dentro. Simplesmente fecha todo o bloco. […]
+Quando eu vou no aspecto corpo pra aluna Mari, eu tenho os elementos. Na aluna Vavá não tem nada.»
+
+**Eram quatro defeitos, não um — e três deles só aparecem com mais de uma aluna na turma.**
+
+1. **O gesto do nicho fechava os de cima.** `abrirNicho` chamava `fecharNichos(raiz)`, que fechava
+   todos os `aria-expanded="true"` do documento — inclusive a categoria que CONTÉM o exercício
+   clicado. O painel era revelado dentro de um painel recém-escondido: na tela, «não abre». A regra
+   passa a ser a de um acordeão **por nível**: fecham-se os **irmãos** (o `:scope > .trio-item` do
+   mesmo `.trio`) e a cadeia de cima fica aberta — é a única forma de se ver onde se está.
+2. **Os nichos do corpo não tinham a aluna na âncora.** `n-corpo-0` repetia-se em todas as fichas, e
+   o painel é achado por `querySelector`, que devolve o primeiro do documento — o clique da Vavá
+   abria o painel da Mari. A âncora passa a levar a chave: `n-corpo-<aluna>-<i>`.
+3. **O `id` do bloco era `corpo` para todas as fichas** — e o `aria-controls` do acordeão resolve por
+   `document.getElementById`, que devolve sempre o primeiro: recolher o Corpo da Vavá escondia o da
+   Mari e deixava o dela aberto. O bloco passa a ser `corpo-<aluna>`.
+4. **A ficha que não é a primeira nascia toda recolhida.** `ficha(p, i === 0)` abria o Corpo só da
+   primeira aluna. Como só se vê uma ficha de cada vez, escolher a Vavá dava «Corpo ▸» e mais nada —
+   é literalmente o «não tem nada» que ela relatou. Todas as fichas nascem no mesmo estado, e cada
+   uma com **um** bloco aberto (o Corpo): a regra «um aberto de cada vez» passa a valer desde o
+   primeiro desenho, e não a partir do primeiro clique.
+
+**O contador saiu.** O exercício dizia «3 nichos»; ficou só o nome. Ela recusou os contadores no
+corpo («esse contador que você colocou aqui […] tira»), e um número que conta nichos não informa o
+que se mede. O que o exercício tem para dizer é o nome; o resto abre-se a pedido.
+
+**O recorte do corpo é o de cada aluna.** A prova serve dois recortes diferentes e mede que a Mari vê
+o dela (1 aspecto) e a Vavá o dela (3, outros) — e que o que o exercício já mede sai nas DUAS, não só
+na primeira, que era o que a regra de 04/12 podia deixar passar.
+
+**As provas.** `provar-formulario-da-aula` **91/91**, com quatro asserções novas: nenhum `id` nem
+âncora de nicho se repete entre fichas, o `aria-controls` aponta para um id que existe uma vez,
+clicar no exercício abre o dele **sem** fechar a categoria, e dentro do mesmo nível um aberto de cada
+vez. `provar-corpo-de-cada-aluna` (nova) **11/11** — medida também contra o template anterior, onde
+reprova em duas (a ficha recolhida e a âncora repetida): uma prova que nunca viu o defeito não é uma
+prova. `provar-remocao-do-elenco` 26/26, `provar-janela-da-matricula` 8/8,
+`provar-o-que-cada-bloco-observa` 24/24, `check-identidade` 0 erro.
+
+**O que ainda não está feito.** Nada aqui muda o dado: o `id` de cada campo é o de sempre, e os
+lançamentos existentes abrem iguais. O que continua por fazer é o que a entrada anterior já declara
+(as datas de matrícula no painel de alunas, e o relatório de frequência).
+
+**Com o quê.** `tools/templates/lancamento.html`, `experimentos/provar-formulario-da-aula.js`,
+`experimentos/provar-corpo-de-cada-aluna.js`, `.gitignore`.
+
+**Motivo declarado — os congelados.** `tools/templates/` é congelado; o que muda é o gesto do nicho e
+a chave de dois blocos. Fórmula de hash, âncora, validadores, as 17 regras e as 22 pétreas: intactos.
