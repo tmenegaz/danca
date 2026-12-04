@@ -25,7 +25,8 @@
     "po-20261203-1641.json",
     "po-20261203-2040.json",
     "po-20261203-2117.json",
-    "po-20261204-0800.json"
+    "po-20261204-0800.json",
+    "po-20261204-1912.json"
   ],
   "resumos": {
     "anamnese-20261123-1055.json": {
@@ -453,6 +454,22 @@
       ],
       "plano": [
         "plano-20261204-0800"
+      ]
+    },
+    "po-20261204-1912.json": {
+      "id": "po-20261204-1912",
+      "fonte": "po",
+      "escola": "breu",
+      "professor": "demi-plie",
+      "ciclo": "01",
+      "ajuste_de": "po-20261204-0800",
+      "gerado_em": "2026-12-04T19:12",
+      "variante": "breu-cortina-branca-bale-classico",
+      "sujeitos": [
+        "Vavá"
+      ],
+      "plano": [
+        "plano-20261204-1911"
       ]
     }
   }
