@@ -62,6 +62,19 @@ function marcacaoDaBarra(texto) {
 }
 
 /**
+ * A MARCAÇÃO DA PORTA DA AULA (03/12/2026) — o bloco onde a senha passou a viver.
+ *
+ * A senha saiu da barra do «.md» e foi para a porta do lançamento: ela ABRE o ciclo e AUTORIZA a
+ * gravar, e é isso que a porta faz. A prova continua a ser a mesma pergunta — «o campo está onde
+ * a página o pede?» —, agora com a marcação da porta no DOM.
+ */
+function marcacaoDaPorta(texto) {
+  const m = /<div id="porta-da-aula">[\s\S]*?<\/div>\s*\n\s*<div id="captura-campos">/.exec(texto);
+  if (!m) return null;
+  return m[0].replace(/<div id="captura-campos">$/, '').trim();
+}
+
+/**
  * O BLOCO DE LÓGICA que decide a visibilidade, extraído do template pelo comentário que o
  * encima. Extrair, e não reescrever: uma prova que reescreve a regra prova a reescrita.
  */
@@ -115,10 +128,11 @@ function regraDaVisibilidade(texto) {
 /** Corre a regra sobre um DOM real, com o `emFormulario` que se lhe der. */
 function aplicar(textoDoTemplate, emFormulario) {
   const marca = marcacaoDaBarra(textoDoTemplate);
+  const porta = marcacaoDaPorta(textoDoTemplate);
   const regra = regraDaVisibilidade(textoDoTemplate);
-  if (!marca || !regra) return null;
+  if (!marca || !porta || !regra) return null;
 
-  const dom = new JSDOM('<!DOCTYPE html><body>' + marca + '</body>');
+  const dom = new JSDOM('<!DOCTYPE html><body>' + porta + marca + '</body>');
   const doc = dom.window.document;
   // O `el()` do template: por id, no documento.
   const el = (id) => doc.getElementById(id);
@@ -129,12 +143,15 @@ function aplicar(textoDoTemplate, emFormulario) {
 
   const escondido = (no) => Boolean(no && (no.hidden || no.hasAttribute('hidden')));
   const senha = el('senha');
+  const dominioDaSenha = senha && senha.closest('#porta-da-aula, #acoes-md');
   const senhaVisivel = Boolean(senha) && !escondido(senha)
-    && !escondido(senha.closest('[hidden]')) && !escondido(acoesMd);
+    && !escondido(senha.closest('[hidden]'))
+    && Boolean(dominioDaSenha) && !escondido(dominioDaSenha);
   const gerar = el('gerar');
   const autor = el('autor');
   return {
     senhaPresente: Boolean(senha),
+    senhaNaPorta: Boolean(dominioDaSenha) && dominioDaSenha.id === 'porta-da-aula',
     senhaVisivel,
     barraEscondida: escondido(acoesMd),
     gerarEscondido: escondido(gerar) || escondido(gerar && gerar.closest('[hidden]')),
@@ -155,6 +172,11 @@ function principal() {
 
   if (noFormulario && emLeitura) {
     checar('o campo da senha existe na marcação', noFormulario.senhaPresente);
+    /* A SENHA MORA NA PORTA DA AULA (03/12/2026) — e não na barra do «.md», que é o que gera
+     * arquivo. Foi a barra que escondeu a autenticação em 20/10; agora a autenticação não está
+     * lá para ser escondida. */
+    checar('e ela vive na PORTA da aula, e não na barra do «.md»', noFormulario.senhaNaPorta,
+      noFormulario);
     checar('com o formulário aberto, o campo da senha NÃO está escondido', noFormulario.senhaVisivel,
       noFormulario);
     checar('com o formulário aberto, o «Gerar .md» está escondido', noFormulario.gerarEscondido,
@@ -206,13 +228,19 @@ function principal() {
    * Reconstrói-se o template ANTERIOR: o bloco escondido inteiro, e a senha sem marca. Se a prova
    * aprovasse isto, estaria a aprovar o defeito — e não serviria para nada.
    */
+  const CAMPO = /<span class="campo-senha">[\s\S]*?<\/span>/;
+  const campoDaSenha = (fonte.match(CAMPO) || [])[0] || '';
   const anterior = fonte
     .replace(/ data-so-leitura/g, '')
+    // a senha volta para dentro da barra do «.md», que é onde ela estava em 20/10/2026
+    .replace(CAMPO, '')
+    .replace('<div class="acoes" id="acoes-md">', '<div class="acoes" id="acoes-md">' + campoDaSenha)
     .replace(/const acoesMd = el\('acoes-md'\);\s*\n\s*if \(acoesMd\) \{[\s\S]*?\n  \}/,
       "const acoesMd = el('acoes-md');\n  if (acoesMd) acoesMd.hidden = emFormulario;");
   const antes = aplicar(anterior, true);
-  checar('a versão anterior foi reconstruída (a regra antiga está lá)',
-    /acoesMd\.hidden = emFormulario/.test(anterior));
+  checar('a versão anterior foi reconstruída (a regra antiga está lá, e a senha na barra)',
+    /acoesMd\.hidden = emFormulario/.test(anterior)
+    && /id="acoes-md">[\s\S]{0,400}id="senha"/.test(anterior));
   checar('e nela o campo da senha FICA ESCONDIDO no formulário — é o defeito, reproduzido',
     Boolean(antes) && antes.senhaVisivel === false, antes);
 

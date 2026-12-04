@@ -233,10 +233,57 @@ function servir() {
     if (!aulaDaProva) throw new Error('o índice não declara nenhuma aula sem lançamento — sem ela não há painel');
 
     await pagina.select('#aula', aulaDaProva.n);
+
+    /* A PORTA DA AULA (03/12/2026) — o gesto que ela ditou, medido como ela o descreveu:
+     *
+     *   «Primeiro preenche a senha do professor. Se a senha estiver certa, a borda tem que ficar
+     *   verde e vai aparecer o botão lançar aula. Aí o professor clica em lançar aula e aí sim ele
+     *   entra no formulário.»
+     *
+     * Sem isto a folha não abre — e é essa a garantia: nada de formulário antes do gesto. Se o
+     * botão voltar a nascer sozinho, ou se o formulário voltar a abrir antes do clique, estas
+     * três asserções caem. */
+    const porta = await pagina.evaluate(() => {
+      const c = document.querySelector('#captura');
+      const titulo = document.querySelector('#captura-titulo');
+      const lancar = document.querySelector('#lancar-aula');
+      return {
+        visivel: !!c && !c.hidden && c.open,
+        tituloEscondido: !!titulo && titulo.hidden,
+        botaoEscondido: !lancar || lancar.closest('[hidden]') !== null || lancar.hidden,
+        temFormulario: !!document.querySelector('#captura-campos .caixa'),
+        temSenha: !!document.querySelector('#senha'),
+      };
+    });
+    provar('a porta aparece com o campo da senha e sem o botão', porta.visivel && porta.temSenha
+      && porta.botaoEscondido, porta);
+    provar('…e o formulário não se oferece antes do gesto', !porta.temFormulario, porta);
+
+    await pagina.type('#senha', 'a-senha-da-prova');
+    await pagina.evaluate(() => document.querySelector('#senha')
+      .dispatchEvent(new Event('change', { bubbles: true })));
+    await pagina.waitForFunction(() => {
+      const b = document.querySelector('#lancar-aula');
+      const ok = document.querySelector('#porta-da-aula .campo-senha');
+      return b && !b.closest('[hidden]') && ok && ok.classList.contains('ok');
+    }, { timeout: 15000 });
+    provar('com a senha aceita, o filete do campo fica verde e nasce o botão «Lançar aula»',
+      await pagina.evaluate(() => {
+        const b = document.querySelector('#lancar-aula');
+        const ok = document.querySelector('#porta-da-aula .campo-senha');
+        return !!b && !b.closest('[hidden]') && !!ok && ok.classList.contains('ok');
+      }), null);
+    provar('…e o formulário AINDA não abriu — quem abre é o clique',
+      await pagina.evaluate(() => !document.querySelector('#captura-campos .caixa')), null);
+
+    await pagina.click('#lancar-aula');
     await pagina.waitForFunction(() => {
       const c = document.querySelector('#captura');
-      return c && !c.hidden && document.querySelector('#captura-campos details.eixo');
+      return c && !c.hidden && document.querySelector('#captura-campos section.caixa');
     }, { timeout: 15000 });
+    provar('o clique em «Lançar aula» é que abre a folha',
+      await pagina.evaluate(() => document.querySelectorAll('#captura-campos section.caixa').length > 0),
+      null);
 
     // ----------------------------------------------------------------------------------------
     // ----------------------------------------------------------------------------------------
@@ -616,6 +663,126 @@ function servir() {
       provar('…e uma resposta de quem não esteve é recusada',
         recusado.codigo !== 0 && /não está nos presentes/.test(recusado.saida),
         recusado.saida.trim().split('\n').filter((l) => /por_aluna/.test(l)));
+    }
+
+    // ----------------------------------------------------------------------------------------
+    console.log('\nD2. A linha do exercício, o select da aluna, a nota que se escreve e o acordeao');
+    {
+      /* O QUE ELA PEDIU A 03/12/2026, e o que aqui se mede.
+       *
+       * «No centro, quando eu abro o nicho eu tenho o battement jete e tenho pra perna cinco
+       * partes; eu pedi que voce levasse cada um numa linha. Nao foi entregue.» A linha e do
+       * exercicio — um exercicio, uma linha —, e a ORDEM nao pode depender da largura: era isso
+       * que fazia o «Battement jete» abrir o bloco da musicalidade e o «Battement tendu» fecha-lo. */
+      /* A MEDIDA É POR NICHO, e não por bloco: o nicho é a unidade que se abre, e é dentro dele
+       * que a ordem tem de valer. Foi dentro de um nicho que ela viu o «Battement jeté» no topo e
+       * o «Battement tendu» no fundo — no bloco da musicalidade, cujo nicho é o tempo. */
+      const linhas = await pagina.evaluate(() => {
+        const R = (n) => Math.round(n * 10) / 10;
+        const porNicho = {};
+        [...document.querySelectorAll('#captura-campos .trio-painel')].forEach((painel) => {
+          const sec = painel.closest('section.caixa');
+          const nomeDoBloco = ((sec && sec.querySelector('h2')) || {}).textContent || '';
+          const rows = [...painel.querySelectorAll('.linha-do-exercicio')];
+          if (!rows.length) return;
+          porNicho[nomeDoBloco.trim() + ' #' + painel.getAttribute('data-painel')] = {
+            linhas: rows.length,
+            nomes: rows.map((r) => (r.querySelector('.nome-do-exercicio') || {}).textContent || ''),
+            topo: rows.map((r) => R(r.getBoundingClientRect().top)),
+            vazias: rows.filter((r) => !r.querySelector('.nome-do-exercicio')
+              || !r.querySelector('select, input')).length,
+          };
+        });
+        return porNicho;
+      });
+      provar('a folha tem linhas de exercicio (uma por exercicio, e nao uma fileira so)',
+        Object.keys(linhas).length > 0, Object.keys(linhas));
+      const vazias = Object.values(linhas).reduce((n, b) => n + b.vazias, 0);
+      provar('...e nenhuma linha e um nome sem campo', vazias === 0, vazias);
+      const empilhadas = Object.entries(linhas).every(([, b]) => b.topo
+        .every((t, i) => i === 0 || t >= b.topo[i - 1]));
+      provar('...e as linhas de um bloco estao empilhadas, cada uma abaixo da anterior', empilhadas,
+        Object.fromEntries(Object.entries(linhas).map(([k, v]) => [k, v.topo])));
+      const repetidos = Object.values(linhas).filter((b) => new Set(b.nomes).size !== b.nomes.length);
+      provar('...e cada exercicio aparece numa linha so (os dois «Battement jete» sao UMA)',
+        repetidos.length === 0, repetidos.map((b) => b.nomes));
+
+      const nomesDeTodos = Object.values(linhas).map((b) => b.nomes);
+      const primeiraVez = [];
+      for (const lista of nomesDeTodos) {
+        for (const n of lista) if (primeiraVez.indexOf(n) === -1) primeiraVez.push(n);
+      }
+      const ordemRespeitada = nomesDeTodos.every((lista) => {
+        const posicoes = lista.map((n) => primeiraVez.indexOf(n));
+        return posicoes.every((p, i) => i === 0 || p >= posicoes[i - 1]);
+      });
+      provar('...e a ordem dos exercicios e a mesma de bloco para bloco', ordemRespeitada,
+        { primeiraVez, nomesDeTodos });
+
+      const escolha = await pagina.evaluate(() => {
+        const s = document.querySelector('#captura-aluna');
+        const fichas = document.querySelectorAll('#captura-campos [data-aluna]').length;
+        return { existe: !!s, opcoes: s ? [...s.options].map((o) => o.value) : [], fichas };
+      });
+      provar('o select da aluna existe quando ha mais do que uma ficha',
+        (escolha.fichas < 2 && !escolha.existe)
+        || (escolha.fichas >= 2 && escolha.opcoes.length === escolha.fichas), escolha);
+
+      const notas = await pagina.evaluate(() => {
+        const campos = [...document.querySelectorAll('#captura-campos input[id^="ela-"]')];
+        return {
+          quantos: campos.length,
+          numeros: campos.filter((c) => c.type === 'number').length,
+          comLista: campos.filter((c) => c.getAttribute('list') === 'notas-do-lancamento').length,
+          listaExiste: !!document.getElementById('notas-do-lancamento'),
+          opcoes: document.querySelectorAll('#notas-do-lancamento option').length,
+        };
+      });
+      provar('as notas (animo, interesse, harmonia) aceitam numero escrito e escolhido na setinha',
+        notas.quantos > 0 && notas.numeros === notas.quantos
+        && notas.comLista === notas.quantos && notas.listaExiste && notas.opcoes === 5, notas);
+
+      const acordeao = await pagina.evaluate(async () => {
+        const abertos = () => [...document.querySelectorAll('#captura-campos section.caixa')]
+          .filter((s) => s.querySelector('.secao-corpo').getAttribute('data-recolhido') === 'nao')
+          .map((s) => (s.querySelector('h2') || {}).textContent || '');
+        const antes = abertos();
+        const eixos = [...document.querySelectorAll('#captura-campos section[data-acordeao="sim"]')];
+        const segundo = eixos[1];
+        if (segundo) segundo.querySelector('.secao-dobra').click();
+        await new Promise((r) => setTimeout(r, 80));
+        const depois = abertos();
+        const aberturas = eixos.filter((s) => s.querySelector('.secao-corpo')
+          .getAttribute('data-recolhido') === 'nao').length;
+        return { antes, depois, eixos: eixos.length, aberturas };
+      });
+      provar('os blocos de eixo sao um acordeao: abrir um fecha os outros', acordeao.aberturas === 1,
+        acordeao);
+      provar('...e a aula, o que ela mostrou e o depois da aula continuam abertos',
+        acordeao.depois.some((t) => /^A aula/.test(t))
+        && acordeao.depois.some((t) => /O que ela mostrou/.test(t))
+        && acordeao.depois.some((t) => /Depois da aula/.test(t)), acordeao.depois);
+
+      /* O TEXTO LIDO É O DO `main` E O DOS TÍTULOS — não o `textContent` do `body`, que inclui o
+       * `<script>` e apanharia as frases que só existem em comentário de código. E o contador
+       * procura-se nos TÍTULOS dos blocos: o «— 1 de 1» da presença é outra coisa, e essa ela
+       * manteve. */
+      const proibidos = await pagina.evaluate(() => {
+        const corpo = document.querySelector('main').innerText;
+        const titulos = [...document.querySelectorAll('#captura-campos section.caixa > h2')]
+          .map((h) => h.textContent).join(' ');
+        return {
+          areaDoProfessor: /Area do Professor/i.test(corpo),
+          vazioQuerDizer: /vazio quer dizer/i.test(corpo),
+          periodo: /Periodo declarado do ciclo/i.test(corpo),
+          aindaNaoTem: /ainda nao tem lancamento/i.test(corpo),
+          contador: /[0-9]+ de [0-9]+/.test(titulos),
+        };
+      });
+      provar('as frases que ela tirou nao voltaram (area do professor, vazio quer dizer, o periodo, ainda nao tem lancamento)',
+        !proibidos.areaDoProfessor && !proibidos.vazioQuerDizer && !proibidos.periodo
+        && !proibidos.aindaNaoTem, proibidos);
+      provar('...e o formulario nao tem contador de itens medidos', !proibidos.contador, proibidos);
     }
 
     // ----------------------------------------------------------------------------------------

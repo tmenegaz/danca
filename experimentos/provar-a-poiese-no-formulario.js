@@ -227,8 +227,14 @@ console.log('F. A página desenha o bloco no eixo certo');
    * prova é a mesma — «a página agrupa os blocos pela regra canónica, e não por uma cópia?» —, e
    * as duas peças que a respondem são `parteDaColuna` (a categoria sai do rótulo da folha) e
    * `gruposDoBloco` (o agrupamento). */
+  /* O AGRUPAMENTO PASSOU A SER UM SÓ, NO MÓDULO (03/12/2026): o formulário e a LEITURA chamam a
+   * MESMA `gruposDoBloco`, e é por isso que ela recebe o plano da aula (é dele que saem os tempos
+   * da musicalidade). A asserção deixa de exigir a chamada sem argumentos e passa a exigir as
+   * duas coisas: o agrupamento pelo rótulo da folha, e a função única que os dois lados usam. */
   conferir('a página agrupa as colunas da folha pela categoria que elas declaram',
-    /parteDaColuna\(c\.rotulo\)/.test(html) && /gruposDoBloco\(b\)/.test(html));
+    /parteDaColuna\(c\.rotulo\)/.test(html)
+    && /gruposDoBloco\(b,\s*planoDaAula\)/.test(html)
+    && /function gruposDoBloco\(b, planoDaAula\)/.test(html));
   conferir('…e o bloco cai no eixo pela regra servida à página (`Eixos.eixoDoBloco`)',
     /eixoDoBloco/.test(html) || /blocoDaDimensao/.test(html));
 }

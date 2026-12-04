@@ -2673,6 +2673,48 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
 .campos-do-ato select { max-width: 13rem; }
 .campos-do-ato .campo-senha input { width: 9rem; }
 
+/* A LINHA DO EXERCÍCIO — uma linha, um exercício (03/12/2026).
+   ------------------------------------------------------------------------------------------
+   Palavras dela, sobre o que o formulário entregava: «no centro, quando eu abro o nicho eu tenho
+   o battement jeté e tenho pra perna cinco partes; eu pedi que você levasse cada um numa linha.
+   Você não fez isso.» O que havia era uma fileira só, com todos os nomes e todas as partes a
+   fluírem juntos: o `flex-wrap` do `.campos-do-ato` decidia onde cada exercício começava, e o
+   mesmo bloco abria com o «Battement jeté» no topo e noutro sítio com o «Battement tendu» no fim.
+
+   A PEÇA É A MESMA FILEIRA, e o que muda é o que a contém: o `.da-lista` empilha as linhas, e a
+   `.linha-do-exercicio` é uma fileira por exercício — o nome à esquerda, as partes ao lado, cada
+   uma com a sua leitura por cima do campo. Quem ordena é o config, e a ordem deixa de depender da
+   largura do ecrã. */
+.campos-do-ato.da-lista { display: block; }
+.campos-do-ato > .linha-do-exercicio,
+.campos-do-ato > .linha-do-aspecto {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: .4rem .9rem;
+  padding: .55rem 0; border-top: 1px solid var(--borda-campo);
+}
+.campos-do-ato.da-lista > .linha-do-exercicio:first-child,
+.campos-do-ato.da-lista > .linha-do-aspecto:first-child { border-top: 0; padding-top: 0; }
+/* A LINHA DE UM ASPECTO do corpo não tem o nome à esquerda: o rótulo É a leitura do item, e ela
+   ocupa a coluna toda. Mesma geometria, papéis diferentes — e por isso duas classes, e não uma
+   com um modificador que só um dos lados usaria. */
+.campos-do-ato > .linha-do-aspecto > .leitura-da-parte { flex: 1 1 100%; }
+.linha-do-exercicio > .nome-do-exercicio {
+  flex: 0 0 9.5rem; align-self: center;
+  font: 700 .98rem/1.3 var(--serif); color: var(--texto);
+}
+/* A parte: a leitura por cima, o campo por baixo, e a coluna a crescer com o que a leitura pede —
+   é ela que é longa («perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição»), e
+   cortá-la a nove rem faria de cada linha uma escada de três andares. */
+.linha-do-exercicio > .campo { display: grid; grid-template-columns: auto; gap: 2px; flex: 1 1 13rem; min-width: 0; }
+.linha-do-exercicio > .campo > .leitura-da-parte {
+  margin: 0; font-size: .78rem; line-height: 1.3; color: var(--texto-suave);
+}
+.linha-do-exercicio > .campo > select { width: 100%; max-width: none; }
+/* A 560px o nome sai da frente: partilhado com as partes, sobrava-lhe a coluna de um campo, e o
+   «Battement tendu» quebrava enquanto o «Plié» não. Medido a 390px. */
+@media (max-width: 560px) {
+  .linha-do-exercicio > .nome-do-exercicio { flex: 1 1 100%; }
+}
+
 /* A SENHA ACEITA ACENDE-SE, E SÓ ELA (03/12/2026).
    O filete a `--ok` é o sinal de aceite da porta do ato (anamnese, plano de ensino, plano de
    observação) e, desde hoje, também do lançamento da aula — «tem que ter a mesma característica

@@ -243,9 +243,15 @@ const SENHA_DA_ESCOLA = '123';
       !/>[^<>]*senha da escola[^<>]*</i.test(html), null);
     conferir('…nem «Sua senha», que era o rótulo antigo',
       !/Sua senha/.test(html), null);
-    /* As frases que o professor lê quando o ciclo não abre nomeiam o campo novo. */
-    conferir('a frase do ciclo fechado manda escrever a senha do professor',
-      /ainda não está aberto\. Escreva a <strong>senha do professor<\/strong>/.test(html), null);
+    /* AS FRASES QUE O PROFESSOR LÊ QUANDO O CICLO NÃO ABRE (03/12/2026). A do painel do
+     * lançamento mudou de sítio e de forma: o campo da senha passou a estar DENTRO da porta da
+     * aula, e a frase deixou de mandar «escrever no alto da página» para dizer o que aquela senha
+     * faz. A asserção passa a medir a frase nova — e a ausência da antiga, que mandava procurar
+     * longe um campo que já não está lá. */
+    conferir('a frase do ciclo fechado diz de quem é a senha e o que ela faz',
+      /a senha do professor abre o ciclo e autoriza a gravar/.test(html), null);
+    conferir('…e já não manda escrevê-la «no alto da página», onde ela deixou de estar',
+      !/no alto da página/.test(html), null);
     conferir('…e a da leitura recusada também',
       /Digite a <strong>senha do professor<\/strong> no campo <strong>“Senha do professor”<\/strong>/.test(html),
       null);

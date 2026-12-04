@@ -212,25 +212,12 @@ document.documentElement.setAttribute('data-barra-compacta', 'sim');</script>
   .captura .caixa { margin:0 0 var(--esp-4); }
   .captura .caixa > h2 { margin:0 0 var(--esp-3); }
 
-  /* A LEITURA DE UMA PARTE — o «Lê-se» de uma notação.
-     Uma FRASE, e não uma palavra em versalete: por isso ela não é `.campo-rotulo` (o componente da
-     folha, que é uma etiqueta curta), e sim uma linha de texto com o peso do rótulo. A largura
-     mínima mantém as duas partes de um exercício lado a lado na tela larga; no telefone ela cede
-     — a fileira quebra, e o nome do exercício fica com a fila inteira. */
-  .leitura-da-parte {
-    display:block; margin:0 0 3px; font:600 .8rem/1.3 var(--ui); color:var(--marca-texto);
-  }
-  .campo-literal { flex:1 1 14rem; min-width:0; }
-  .campo-literal > select { grid-column:1 / -1; width:100%; max-width:none; }
-  /* O NOME DO EXERCÍCIO NA LINHA não tem controle: é o rótulo da fila. Alinha pelo TOPO — pela
-     base, quando a fileira parte no telefone, o nome cai para o fundo e lê-se depois das partes. */
-  .campos-do-ato > .campo:nth-child(1) { align-self:flex-start; }
-  @media (max-width: 560px) {
-    /* NO TELEFONE O NOME OCUPA A FILA INTEIRA — medido: a 390px a fila tem 273px, e «Battement
-       tendu» (121px) mais uma parte partiam a linha enquanto «Plié» (27px) cabia. Metade dos
-       exercícios alinhados de uma maneira e a outra de outra é o que se via. */
-    .campo-literal { flex:1 1 100%; }
-  }
+  /* A LINHA DO EXERCÍCIO E A LEITURA DE UMA PARTE SAÍRAM DAQUI (03/12/2026). Elas nasceram neste
+     `<style>` — e um desenho que mora na página não se vê de fora: a `.leitura-da-parte` que o
+     formulário emite era invisível a quem medisse a folha. Passaram para
+     `tools/templates/ciclo.css` (ver «A LINHA DO EXERCÍCIO», junto aos campos do ato), que é onde
+     as peças desta casa vivem, e a checagem 7 do `check-identidade` deixou de as ver redeclaradas
+     aqui. */
 
   /* O TEXTO LONGO OCUPA A LINHA — «generoso pra poder escrever». `campos-do-ato` é uma fileira, e
      um campo de texto numa fileira fica com a largura de uma palavra. */
@@ -293,10 +280,6 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
 </header>
 <main>
 <div class="conteudo">
-<div class="aviso">
-  <strong>Área do Professor.</strong> Aqui você lê os dados da aula, <strong>salva</strong> o
-  lançamento, faz ajustes e gera os relatórios.
-</div>
 
 <!-- O FILTRO É A PEÇA DA FOLHA, E NÃO UM `fieldset` DESTA PÁGINA (06/11/2026).
      «A gente já arruma a listagem e já conserta também o filtro para poder fazer isso.» Ele era o
@@ -318,10 +301,7 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
     <label class="campo-rotulo" for="aluna">Aluna</label>
     <select id="aluna"></select>
   </div>
-  <p class="filtro-conta">vazio quer dizer “todos”</p>
 </div>
-
-<p class="fraco" id="periodo"></p>
 
 <!-- Ajuste: só no modo leitura, com uma aula filtrada que já tem dado. Dentro do prazo da
      aula — declarado pelo índice do ciclo (§3 do ARQUITETURA-AULA) —, o botão abre o
@@ -333,13 +313,38 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
   <span id="aviso-ajuste" class="fraco"></span>
 </div>
 
-<!-- Captura — o §3 do IDEIA-CAPTURA (antes / durante / depois da aula). Fechada por
-     padrão: a leitura vem primeiro; o lançamento fica a um clique, sem procurar. -->
+<!-- A PORTA DA AULA, E O LANÇAMENTO DEPOIS DELA (03/12/2026).
+     ------------------------------------------------------------------------------------------
+     Palavras dela: «quando o professor estiver aqui, lançar uma aula, ele escolheu a aula pra
+     lançar, vai abrir essa tela que hoje é o lançar uma aula fechada com a senha do professor pra
+     ser digitada. Enquanto não tiver a senha do professor, esse botão de expandir ou colapsar,
+     lançar uma aula, não aparece. Primeiro preenche a senha do professor. Se a senha estiver
+     certa, a borda tem que ficar verde e vai aparecer o botão lançar aula. Aí o professor clica
+     em lançar aula e aí sim ele entra no formulário.»
+
+     TRÊS ESTADOS, nesta ordem, e nenhum deles é decorativo:
+       1. sem senha aceita — só o campo da senha, e o `<summary>` escondido (não há o que abrir);
+       2. senha aceita — o filete fica verde e nasce o botão «Lançar aula»;
+       3. formulário aberto — o `<summary>` volta, para se poder recolher.
+
+     A SENHA MORA AQUI, e não na barra do «.md» (20/10/2026 — ver o comentário abaixo, que
+     continua válido: ela autentica, não gera arquivo). O que ela abre é o ciclo cifrado e o que
+     ela autoriza é a gravação; o sítio dela é a porta do lançamento, que é onde as duas coisas
+     acontecem. -->
 <details class="captura" id="captura">
-  <summary>Lançar uma aula</summary>
-  <div id="captura-campos"><p class="vazio">Escolha um ciclo — o lançamento é por aula,
-    dentro de um ciclo.</p></div>
-  <div class="acoes">
+  <summary id="captura-titulo" hidden>Lançar uma aula</summary>
+  <div id="porta-da-aula">
+    <div class="campos-do-ato">
+      <span class="campo-senha"><label class="campo-rotulo em-linha" for="senha">Senha do professor:</label>
+        <input id="senha" type="password" size="14" placeholder="a senha do professor — abre o ciclo e autoriza a gravar"></span>
+    </div>
+    <p class="fraco" id="aviso-senha"></p>
+    <div class="acoes" id="acoes-lancar" hidden>
+      <button id="lancar-aula" type="button">Lançar aula</button>
+    </div>
+  </div>
+  <div id="captura-campos"></div>
+  <div class="acoes" id="acoes-captura" hidden>
     <button id="gerar-json" type="button">Enviar</button>
     <span id="aviso-json"></span>
   </div>
@@ -351,24 +356,20 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
      acompanhamento (uma aluna), o relatório pós-aula (uma aula) e o caderno (o ciclo).
      A escolha é do professor; o que o filtro não sustenta fica desabilitado — a opção
      cinza diz que o filtro, ali, não tem aquilo. As opções nascem no script. -->
-<!-- A SENHA NÃO É UM CONTROLE DO «.md» (20/10/2026). Este bloco guardava duas coisas de
-     naturezas diferentes: o que serve a GERAR um arquivo (botão, entregável, autor, ajuda) e a
-     SENHA, que AUTENTICA — ela abre o ciclo cifrado e autoriza a gravar. O bloco era escondido
-     inteiro no modo captura, e o modo captura é exactamente aquele em que se grava: o professor
-     preenchia a aula, mandava lançar, e a página pedia uma senha cujo campo não estava na tela.
-     O que é do «.md» leva `data-so-leitura` e é o que se esconde; a senha fica. -->
+<!-- A SENHA SAIU DESTE BLOCO (03/12/2026). Ela mora agora na porta do lançamento
+     (`#porta-da-aula`, acima), porque é ali que as duas coisas que ela faz acontecem: abrir o
+     ciclo cifrado e autorizar a gravação. Aqui ficou só o que é do «.md» — aquilo que GERA um
+     arquivo: o botão, o entregável e o autor.
+     ⚠️ CONTINUA A VALER a razão de 20/10/2026: o que é do «.md» leva `data-so-leitura` e é o que
+     se esconde no modo captura. A senha nunca pôde ser escondida — o modo captura é exactamente
+     aquele em que se grava —, e é por isso que ela não é um controle do «.md». Mudou-se o lugar
+     dela, não a regra. -->
 <div class="acoes" id="acoes-md">
   <button id="gerar" type="button" data-so-leitura disabled>Gerar .md</button>
   <span data-so-leitura><label class="campo-rotulo em-linha" for="entregavel">Entregável:</label>
     <select id="entregavel"></select></span>
   <span data-so-leitura><label class="campo-rotulo em-linha" for="autor">Gerado por:</label>
     <input id="autor" type="text" size="16" placeholder="quem gerou (obrigatório)"></span>
-  <!-- A SENHA É A MESMA PEÇA DA PORTA (03/12/2026). Ela era um `<span>` sem nome, e por isso
-       não podia ficar verde: o aceite da senha, na porta, é o filete do campo a `--ok` — «do
-       mesmo jeito que na anamnese, ou quando eu vou criar o plano de ensino». O `.campo-senha`
-       é a classe que a porta já usa, e a regra vive na folha (`ciclo.css`), não aqui. -->
-  <span class="campo-senha"><label class="campo-rotulo em-linha" for="senha">Senha do professor:</label>
-    <input id="senha" type="password" size="14" placeholder="a senha do professor — abre o ciclo e autoriza a gravar"></span>
   <span class="fraco" id="ajuda-md" data-so-leitura>gera o <strong>filtro inteiro</strong> em arquivo, não só a página aberta</span>
   <span id="aviso-gerado" data-so-leitura></span>
 </div>
@@ -429,9 +430,11 @@ const cache = {};
 
 const el = (id) => document.getElementById(id);
 const sel = { ciclo: el('ciclo'), aula: el('aula'), aluna: el('aluna') };
-// O período do ciclo NÃO é filtro: são as strings que o índice declara, mostradas
-// como informação — e só quando um ciclo específico está selecionado.
-const periodo = el('periodo');
+/* O PERÍODO DO CICLO NÃO SE ESCREVE NA PÁGINA (03/12/2026). Havia aqui um `<p class="fraco">` com
+ * «Período declarado do ciclo: 20/10/2026 a 17/12/2026» — uma nota de auditoria debaixo do filtro.
+ * Palavras dela: «essa nota de auditoria aqui, ó, período declarado no ciclo, isso também pode
+ * tirar, isso não tem sentido nenhum estar aqui». O período continua no índice e nos documentos;
+ * o que sai é a sua repetição no cimo do formulário. */
 let pagina = 1;                    // página atual
 // Quantos blocos por página: quem lê escolhe (5 é o padrão, e é a primeira opção
 // do seletor). Se o seletor sumir/ficar vazio, o padrão vale.
@@ -554,9 +557,32 @@ function senhaDoProfessor() {
  * novo digitado apaga-o — o verde diz «esta senha abriu o ciclo», e não «houve uma senha aqui».
  */
 function sinalDeSenha(ok) {
-  const caixa = document.querySelector('#acoes-md .campo-senha');
+  senhaAceita = !!ok;
+  const caixa = document.querySelector('#porta-da-aula .campo-senha');
   if (caixa && caixa.classList) caixa.classList.toggle('ok', !!ok);
 }
+
+/* A SENHA ACEITA É ESTADO DA PÁGINA, E NÃO CLASSE DE UM CAMPO (03/12/2026).
+ *
+ * O filete verde diz «esta senha abriu o ciclo»; esta variável diz o mesmo à lógica, e é ela que
+ * governa o que a porta mostra: sem aceite, o campo sozinho; com aceite, o botão «Lançar aula».
+ * Não se lê do DOM porque o painel é reconstruído a cada render, e porque a classe é desenho —
+ * quem decide é o estado.
+ *
+ * O ARRANQUE NÃO CONFIA NO ARMAZENAMENTO: `sessionStorage` pode ter a senha de uma sessão
+ * anterior (e ela continua a valer), mas «tem senha guardada» não é «o Worker a aceitou». Para
+ * não pedir a senha outra vez a quem já a digitou, começa-se no SIM, e a primeira recusa
+ * (a rota responde «senha não reconhecida») derruba-o. O que nunca se faz é o contrário: dar por
+ * aceite uma senha que ninguém conferiu. */
+let senhaAceita = (() => {
+  try { return !!sessionStorage.getItem(CHAVE_SENHA); } catch (e) { return false; }
+})();
+
+/* O FORMULÁRIO SÓ ABRE DEPOIS DO GESTO DELA — «clica em lançar aula e aí sim ele entra no
+ * formulário» (03/12/2026). A senha aceita não abre a folha: faz nascer o botão. É esta variável
+ * que separa os dois estados, e ela guarda também a AULA em que a folha foi aberta — trocar de
+ * aula fecha-a outra vez, porque a folha de uma aula não é a de outra. */
+let formularioAberto = false;
 
 /* O VÉU DA OPERAÇÃO — A MESMA PEÇA DE TODA A ESCRITA QUE TRAVA A PÁGINA (03/12/2026).
  *
@@ -603,7 +629,10 @@ const caminhoNoSite = (nome) => new URL(P + nome, location.href).pathname.replac
 
 async function lerDadosDoCiclo(texto, arquivo, c) {
   const bruto = JSON.parse(texto);
-  if (!bruto || !bruto._cifrado) return texto;         // em claro (o caso do arquivo baixado)
+  if (!bruto || !bruto._cifrado) {                     // em claro (o caso do arquivo baixado)
+    sinalDeSenha(!!senhaDoProfessor());
+    return texto;
+  }
   if (!bruto.lancamentos) {
     // Nada lançado: não há o que decifrar, e a senha não é pedida à toa. Mas os apelidos vêm do
     // invólucro, em claro — sem eles a lista de alunas abriria vazia. A aula ainda é PLANEJADA
@@ -613,6 +642,15 @@ async function lerDadosDoCiclo(texto, arquivo, c) {
     // arquivos no disco são `caderno-01-duo.md`, `aula-01-duo.md`, `captura-aula-01-ritmos.md`.
     // É a mesma distinção que o relatório gerado já faz — no front-matter `escola: Duo`, no nome
     // do arquivo `aula-01-duo.md`.
+    /* SEM LANÇAMENTO NÃO HÁ O QUE DECIFRAR — mas a porta continua a pedir a senha (03/12/2026).
+     *
+     * O ficheiro abre sem senha, e é isso que se mantém: um ciclo recém-instalado não deve uma
+     * senha a ninguém para mostrar a lista de quem há. O que NÃO se pode concluir daí é que a
+     * pessoa já se identificou — e é o que a porta mostra. O aceite fica marcado quando há senha
+     * escrita (a que a pessoa digitou ou a que a sessão guardou); a autoridade sobre ela é o
+     * Worker, no ato de gravar, e é lá que uma senha errada é recusada. Fingir aqui uma
+     * conferência que não houve seria o «sinal que mente» de que esta casa já se queixou. */
+    sinalDeSenha(!!senhaDoProfessor());
     return JSON.stringify({
       ciclo: (c && c.id) || '', escola: escolaDoArquivo(c && c.arquivo),
       aulas: {}, apelidos: bruto.apelidos || {},
@@ -761,8 +799,8 @@ async function carregarCiclo(c) {
 }
 const todos = () => Promise.all(indice.ciclos.map(carregarCiclo));
 
-// Não há filtro por data: o período do ciclo (início e fim) é informação do índice,
-// mostrada em `#periodo` — e só quando um ciclo específico está selecionado.
+// Não há filtro por data: o período do ciclo (início e fim) vive no índice e nos documentos —
+// a página deixou de o repetir em 03/12/2026 (ver o topo do script).
 
 // ---------------------------------------------------------------- as vistas
 // (Aqui havia a `tabelaTecnica`: UMA tabela, com as quatro colunas de técnica do Duo e duas de
@@ -776,21 +814,97 @@ const todos = () => Promise.all(indice.ciclos.map(carregarCiclo));
 // e a musicalidade e a linha de base não apareciam em ciclo nenhum. O rótulo vem do config e o
 // valor da chave — é a mesma fonte do painel (`Vistas.helpers.blocosDaCaptura`).
 //
-// `pessoas` é quem a tabela lista (por padrão, as presentes): a leitura da aula usa a turma e a
-// linha do tempo de uma aluna usa só a dela.
-function tabelaDoBloco(b, dados, a, pessoas) {
+/* OS GRUPOS DE UM BLOCO DA FOLHA — a MESMA função que o formulário usa (03/12/2026).
+ *
+ * A categoria vem da própria coluna (`[Peso: …]`); a musicalidade não tem categoria — o que
+ * agrupa é o TEMPO, que vem do plano da aula (`blocoDeMusicalidade`: exercício, tempos, compasso),
+ * e não de uma lista escrita aqui. Está no módulo, e não dentro de `camposCaptura`, porque a
+ * LEITURA agrupa pela mesma regra: duas cópias divergiriam na primeira vez que uma mudasse.
+ */
+function musicalidadeDe(planoDaAula, exercicio) {
+  const lista = (planoDaAula && Array.isArray(planoDaAula.blocoDeMusicalidade))
+    ? planoDaAula.blocoDeMusicalidade : [];
+  const alvo = semAcento(exercicio);
+  return lista.find((x) => x && semAcento(x.exercicio) === alvo) || null;
+}
+const ehMusicalidade = (b) => semAcento(b.rotulo || b.titulo || '') === 'musicalidade';
+
+function gruposDoBloco(b, planoDaAula) {
+  const mapa = new Map();
+  for (const c of (b.colunas || [])) {
+    const p = parteDaColuna(c.rotulo);
+    let nome = p.categoria || b.rotulo || '';
+    let valor = '';
+    if (ehMusicalidade(b)) {
+      const mus = musicalidadeDe(planoDaAula, p.exercicio);
+      nome = mus && mus.tempos ? `${mus.tempos} tempos` : (b.rotulo || 'Musicalidade');
+      valor = (mus && mus.compasso) ? String(mus.compasso) : '';
+    }
+    const chave = semAcento(nome);
+    if (!mapa.has(chave)) mapa.set(chave, { nome, valor, exercicios: [] });
+    const g = mapa.get(chave);
+    let ex = g.exercicios.find((x) => semAcento(x.nome) === semAcento(p.exercicio));
+    if (!ex) { ex = { nome: p.exercicio, colunas: [] }; g.exercicios.push(ex); }
+    ex.colunas.push(c);
+  }
+  const grupos = [...mapa.values()];
+  for (const g of grupos) {
+    if (!g.valor) {
+      g.valor = `${g.exercicios.length} `
+        + (g.exercicios.length === 1 ? 'exercício' : 'exercícios');
+    }
+  }
+  return grupos;
+}
+
+/* A LEITURA DE UM BLOCO — nichos e LINHAS DE EXERCÍCIO, e não uma tabela (03/12/2026).
+ *
+ * Palavras dela: «a listagem das aulas você também não colocou no novo modelo visual que você
+ * colocou — ainda deixou o modelo antigo.» O que havia era uma `<table>` aluna × aspecto, que é
+ * exactamente a planilha que saiu do formulário. O que entra é a MESMA peça do formulário: os
+ * agrupamentos são nichos (`.trio-item` com o painel por baixo) e dentro de cada nicho há UMA
+ * LINHA POR EXERCÍCIO, com a leitura de cada parte e o valor de cada aluna em texto.
+ *
+ * O NÚMERO DE ALUNAS NÃO MUDA A FORMA. Cada parte leva um valor por aluna, com o nome à frente
+ * quando há mais do que uma — é a mesma linha que serve à leitura da aula e à linha do tempo de
+ * uma aluna, e é por isso que ela não tem dois desenhos.
+ *
+ * `pessoas` é quem a leitura lista (por padrão, as presentes): a leitura da aula usa a turma e a
+ * linha do tempo de uma aluna usa só a dela.
+ */
+function tabelaDoBloco(b, dados, a, pessoas, planoDaAula) {
   if (b.grao === 'dupla') return tabelaDoPar(b, dados, a, pessoas);
   if (b.secoes) return tabelaPorSecao(b, dados, a, pessoas);
   const quem = pessoas || a.presentes;
-  const linhas = quem.map((k) => `<tr><th>${esc(dados.apelidos[k] || k)}</th>`
-    + b.colunas.map((c) => `<td>${mdCelula(c, ((a[b.chave] || {})[k] || {})[c.chave])}</td>`).join('')
-    + '</tr>').join('');
-  /* A LINHA DE CABEÇALHO É UM `<thead>` (06/11/2026). Ela ia solta no corpo da tabela: na tela
-   * não se via, mas no papel a folha não repete o cabeçalho quando a tabela passa de página, e
-   * quem lê a segunda metade fica sem saber o que é cada coluna. É a mesma razão pela qual o
-   * documento impresso do ciclo usa `<thead>` em todas as tabelas. */
-  return `<h4>${esc(b.rotulo || b.titulo)}</h4><table><thead><tr><th>Aluna(o)</th>`
-    + b.colunas.map((c) => `<th>${esc(c.rotulo)}</th>`).join('') + `</tr></thead><tbody>${linhas}</tbody></table>`;
+  const nomeDe = (k) => dados.apelidos[k] || k;
+  const grupos = gruposDoBloco(b, planoDaAula);
+  const chave = String(b.chave || b.rotulo || 'bloco');
+  if (!grupos.length) {
+    return `<h4>${esc(b.rotulo || b.titulo)}</h4>
+      <p class="fraco">[A folha de captura desta aula não declara nenhuma coluna neste bloco.]</p>`;
+  }
+  const nichos = grupos.map((g, i) => `<button type="button" class="trio-item"
+      data-balao="l-${esc(chave)}-${i}" aria-expanded="false"
+      aria-label="${esc(g.nome)} — abrir" title="${esc(g.nome)} — abrir"
+      ><span class="trio-k">${esc(g.nome)}</span><span class="trio-v">${esc(g.valor)}</span>
+      <span class="trio-q" aria-hidden="true">?</span></button>`).join('');
+  const paineis = grupos.map((g, i) => `<div class="trio-painel" data-painel="l-${esc(chave)}-${i}" hidden>`
+    + '<div class="campos-do-ato da-lista">'
+    + g.exercicios.map((ex) => `<div class="campos-do-ato linha-do-exercicio">
+        <span class="nome-do-exercicio">${esc(ex.nome)}</span>
+        ${ex.colunas.map((c) => {
+    const leitura = String(c.leitura || parteDaColuna(c.rotulo).nota || '').trim();
+    const valores = quem.map((k) => (!a.presentes.includes(k)
+      ? `<span class="fraco">${esc(nomeDe(k))} — ausente</span>`
+      : (quem.length > 1 ? `<span>${esc(nomeDe(k))}</span> ` : '')
+        + mdCelula(c, ((a[b.chave] || {})[k] || {})[c.chave]))).join('<br>');
+    return `<div class="campo">
+          ${leitura ? `<span class="leitura-da-parte">${esc(leitura)}</span>` : ''}
+          <span class="trio-v">${valores}</span></div>`;
+  }).join('')}
+      </div>`).join('') + '</div></div>').join('');
+  const classe = grupos.length === 1 ? 'trio trio-um' : (grupos.length === 2 ? 'trio trio-duo' : 'trio');
+  return `<h4>${esc(b.rotulo || b.titulo)}</h4><div class="${classe}">${nichos}</div>${paineis}`;
 }
 
 // O grão `dupla` — o bloco do Par. A tabela tem uma linha por PAR, e o dado é uma lista
@@ -851,10 +965,19 @@ const mdCelula = (c, v) => {
 const SEM_CAPTURA_LEITURA = '[Preencher: o captura-XX.json deste ciclo não está no pacote — a leitura'
   + ' não sabe o que este ciclo observa]';
 
-function tabelasDaAula(dados, a, captura, soPessoa) {
+function tabelasDaAula(dados, a, captura, soPessoa, planoDaAula) {
   const blocos = captura ? Vistas.helpers.blocosDaCaptura(captura) : [];
   if (!blocos.length) return `<p class="fraco">${SEM_CAPTURA_LEITURA}</p>`;
-  return blocos.map((b) => tabelaDoBloco(b, dados, a, soPessoa ? [soPessoa] : undefined)).join('');
+  return blocos.map((b) => tabelaDoBloco(b, dados, a, soPessoa ? [soPessoa] : undefined,
+    planoDaAula)).join('');
+}
+
+/* O PLANO DA AULA QUE A LEITURA LÊ — o mesmo `plano-aula-NN.json` do formulário (03/12/2026).
+ * A leitura precisa dele pela mesma razão que a folha: é ele que diz os TEMPOS e o COMPASSO de
+ * cada exercício, e sem ele os nichos da musicalidade não teriam nome. */
+function planoDaAulaDe(cicloId, aulaId) {
+  const pecas = cache[cicloId] || {};
+  return (pecas.planosDaAula || {})[String(aulaId)] || null;
 }
 
 function blocoAula(meta, dados, id, captura) {
@@ -865,7 +988,8 @@ function blocoAula(meta, dados, id, captura) {
    * acima — e repetido em cada bloco virava ruído: «Aula 06 — 05/11/2026 (Ciclo 01 · Calango)»
    * debaixo de «Ciclo 01 · Calango». A meta continua a entrar por parâmetro: `selo()` é usada pelo
    * cabeçalho, e o bloco segue a mesma forma quando a lista atravessa mais de um ciclo. */
-  void meta;
+  // `meta` não é decorativo: é dela que sai o id do ciclo, e é por ele que a leitura vai buscar
+  // o plano da aula (os tempos da musicalidade).
   /* A LISTA DE REGISTRO É UM `<ul>`, E NÃO UM `<dl>` (06/11/2026). O `<dl>` é a única marcação
    * desta página que a folha NÃO desenha — e por isso ele saía com o recuo e as margens do
    * navegador (40px de `dd`, 1em de `dl`), no meio de um documento que usa a escala da casa em
@@ -876,7 +1000,7 @@ function blocoAula(meta, dados, id, captura) {
     <p class="fraco">Duração executada: <strong>${a.duracao_min} min</strong> ·
     Plano seguido: ${esc(cc.plano_seguido)} · Ânimo ${cc.animo} · Interesse ${cc.interesse} ·
     Harmonia ${cc.harmonia} · Ausentes: ${esc(ausentes)}</p>
-    ${tabelasDaAula(dados, a, captura)}
+    ${tabelasDaAula(dados, a, captura, null, planoDaAulaDe(meta && meta.id, id))}
     ${cc.mudou
       ? `<p><strong>O que mudou em relação ao plano:</strong> ${esc(cc.mudou)}</p>`
       : (cc.plano_seguido === 'sim'
@@ -897,9 +1021,10 @@ function blocoAluna(meta, dados, chave, soAula, captura) {
     const a = dados.aulas[id];
     const cab = `<h4>Aula ${esc(id)} <span class="fraco">${esc(Vistas.helpers.dataBr(a.data))}</span></h4>`;
     if (a.ausentes.includes(chave)) return cab + '<p class="fraco">ausente — não há dado.</p>';
-    return cab + tabelasDaAula(dados, a, captura, chave);
+    return cab + tabelasDaAula(dados, a, captura, chave, planoDaAulaDe(meta && meta.id, id));
   }).join('');
-  void meta;   // o ciclo já está no `<h2>` do bloco — ver `blocoAula`
+  // O ciclo não se repete no título da aluna, e a meta continua a entrar por parâmetro: é dela
+  // que sai o plano de cada aula da linha do tempo.
   return `<h3>${esc(nome)} — linha do tempo</h3>
     <p class="fraco">A mesma leitura da aula, restrita a ela — um bloco do ciclo por vez, com a
     linha dela: calculada em memória, do mesmo JSON, sem arquivo por aluna.</p>
@@ -1220,7 +1345,7 @@ async function enviar(arquivos) {
   // dizer qual é — antes dizia «senha da escola», e ela digitou a da escola.
   const senha = senhaDoProfessor();
   if (!senha) {
-    throw new Error('informe a senha do professor no campo “Senha do professor”, no alto da página — ela abre o ciclo e autoriza a gravação');
+    throw new Error('informe a senha do professor no campo “Senha do professor”, no bloco «Lançar uma aula» — ela abre o ciclo e autoriza a gravação');
   }
   const r = await fetch(RECEBER, {
     method: 'POST',
@@ -1272,8 +1397,9 @@ async function gerarMd() {
     const cifrado = /sem senha|não abri|arquivo de dados inválido/i.test(String(e.message));
     dizer(`<span class="erro">não gerei o arquivo: ${esc(e.message)}.</span>` +
       (cifrado
-        ? ' <span class="fraco">Digite a <strong>senha do professor</strong> no alto da página e ' +
-          'clique em <strong>Abrir</strong> — o entregável sai dos dados já lançados.</span>'
+        ? ' <span class="fraco">Digite a <strong>senha do professor</strong> no bloco ' +
+          '«Lançar uma aula» e clique em <strong>Abrir</strong> — o entregável sai dos dados já ' +
+          'lançados.</span>'
         : ''));
     return;
   }
@@ -1306,6 +1432,24 @@ async function gerarMd() {
  * QUEM NÃO DECLARA É DITO. «não declarada» é informação — é o que faz o professor pedir o novo
  * registo —, e é diferente de «Escola livre», que é uma escola declarada.
  */
+/* AS METODOLOGIAS SEPARAM-SE (03/12/2026) — e «Francesa/Cecchetti» deixa de ser uma coisa só.
+ *
+ * Palavras dela: «origem metodológica da anamnese, aluna Vavá, francesa Cecchetti. Isso aqui não
+ * existe mais como categoria lançada assim. É separado: francesa é uma metodologia e Cecchetti é
+ * outra metodologia. Não é uma coisa junta. São duas metodologias diferentes. […] Se tiver em
+ * qualquer outro lugar dessa maneira, pode separar.»
+ *
+ * O VALOR NÃO SE REESCREVE. O que a anamnese gravou fica gravado — o registo acrescenta e não
+ * edita. O que se corrige é a LEITURA: as duas ou três metodologias que vieram coladas num campo
+ * passam a ler-se separadas, uma por uma. O separador é o mesmo que a casa usa para listar
+ * («·»), e é ele que diz que são coisas distintas e não uma com nome composto. */
+function separarMetodologias(texto) {
+  return String(texto == null ? '' : texto)
+    .split(/\s*(?:\/|\+|,|;|\be\b|\s·\s)\s*/i)
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
 function linhaDaOrigem(dados, m, id) {
   const mapa = (dados && dados.origem) || {};
   /* O NOMES SÃO OS DA AULA lida quando há uma; sem ela, os do elenco de hoje. A linha fala das
@@ -1317,7 +1461,8 @@ function linhaDaOrigem(dados, m, id) {
   if (!chaves.length) return '';
   const partes = chaves.map((k) => {
     const nome = ((dados && dados.apelidos) || {})[k] || k;
-    return esc(nome) + ' — ' + esc(mapa[k] || 'não declarada');
+    const metodos = separarMetodologias(mapa[k]);
+    return esc(nome) + ' — ' + esc(metodos.length ? metodos.join(' · ') : 'não declarada');
   });
   return `<p class="linha"><strong>Origem metodológica (anamnese):</strong> ${partes.join(' · ')}</p>`;
 }
@@ -1984,6 +2129,14 @@ function itensDoCorpoDaAluna(k, dados, po) {
   }));
 }
 
+/* A LISTA DA RÉGUA DE UMA NOTA (03/12/2026) — as cinco notas, uma vez por formulário.
+ *
+ * A `<datalist>` é o que dá as duas coisas ao mesmo campo: escreve-se o número, ou abre-se a seta
+ * e escolhe-se. Fica UMA no formulário, e os campos apontam para ela por `list`; repetir o `id`
+ * em cada ficha seria um `id` repetido, que é o mesmo defeito de antes com outro nome. */
+const notasDaCasa = () => '<datalist id="notas-do-lancamento">'
+  + [1, 2, 3, 4, 5].map((n) => `<option value="${n}"></option>`).join('') + '</datalist>';
+
 function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
   const a = dados.aulas[id] || null;
   const ajuste = !!estadoAjuste();     // reabrindo o que já estava lançado
@@ -2032,19 +2185,31 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
   /* O BLOCO. O título é o `<h2>` que a seta redonda habita — a peça é a mesma dos documentos, e a
    * marcação é a que o `nav.js` criaria se estes títulos existissem quando ele corre (não
    * existem: o painel nasce depois dos dados, e é por isso que os dois lados estão escritos aqui).
-   * Nasce ABERTO: um formulário que se abre por partes esconde o trabalho de quem veio preencher,
-   * ao contrário de um documento, que se lê primeiro e se abre depois. */
-  const bloco = (chave, titulo, corpo) => `<section class="caixa" id="bloco-${esc(chave)}">
+   *
+   * UM ABERTO DE CADA VEZ, E TRÊS QUE NUNCA FECHAM (03/12/2026). Palavras dela: «quando eu
+   * expandir um deles, musicalidade ou centro ou corpo, o que tiver aberto vai colapsar. Só vai ter
+   * um por vez aberto, exceto o que ela mostrou e o depois da aula. […] A aula também fica aberta,
+   * tá? Não precisa colapsar quando abrir qualquer um dos outros.»
+   *
+   * Por isso o `acordeao`: os blocos de eixo (corpo, centro/solo/barra, musicalidade, expressão)
+   * entram num grupo em que abrir um fecha os outros; «A aula», «O que ela mostrou» e «Depois da
+   * aula» ficam fora do grupo e nunca são fechados por causa de outro. */
+  const bloco = (chave, titulo, corpo, opts) => {
+    const o = opts || {};
+    const aberto = o.aberto !== false;
+    return `<section class="caixa" id="bloco-${esc(chave)}"${o.acordeao ? ' data-acordeao="sim"' : ''}>
       <h2 id="sec-${esc(chave)}">${esc(titulo)}<button type="button" class="secao-dobra"
-        aria-expanded="true" aria-controls="corpo-${esc(chave)}"
-        aria-label="Recolher ${esc(titulo)}" title="Recolher ${esc(titulo)}"
-        ><span class="secao-dobra-sinal" aria-hidden="true">&#9662;</span></button></h2>
-      <div class="secao-corpo" id="corpo-${esc(chave)}" data-recolhido="nao">${corpo}</div>
+        aria-expanded="${aberto ? 'true' : 'false'}" aria-controls="corpo-${esc(chave)}"
+        aria-label="${aberto ? 'Recolher' : 'Abrir'} ${esc(titulo)}"
+        title="${aberto ? 'Recolher' : 'Abrir'} ${esc(titulo)}"
+        ><span class="secao-dobra-sinal" aria-hidden="true">${aberto ? '&#9662;' : '&#9656;'}</span></button></h2>
+      <div class="secao-corpo" id="corpo-${esc(chave)}" data-recolhido="${aberto ? 'nao' : 'sim'}">${corpo}</div>
     </section>`;
+  };
 
-  /* O NICHO. A caixa fechada diz o rótulo do agrupamento e um valor curto («2 partes»,
-   * «3 exercícios», «2/4»); o painel por baixo abre o que se mede. Um aberto de cada vez, e o
-   * mesmo toque fecha — o gesto da Produção. */
+  /* O NICHO. A caixa fechada diz o rótulo do agrupamento e um valor curto («7 partes», «2/4»);
+   * o painel por baixo abre o que se mede. Um aberto de cada vez, e o mesmo toque fecha — o gesto
+   * da Produção. */
   const nicho = (qual, rotulo, valor, dica) => `<button type="button" class="trio-item"
       data-balao="${esc(qual)}" aria-expanded="false" aria-label="${esc(dica || rotulo)}"
       title="${esc(dica || rotulo)}"><span class="trio-k">${esc(rotulo)}</span>
@@ -2078,72 +2243,56 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     return [...mapa.entries()].map(([nome, itens]) => ({ nome, itens }));
   };
 
-  /* OS GRUPOS DE UM BLOCO DA FOLHA. A categoria vem da própria coluna (`[Peso: …]`); a
-   * musicalidade não tem categoria — o que agrupa é o TEMPO, que vem do plano da aula
-   * (`blocoDeMusicalidade`: exercício, tempos, compasso), e não de uma lista escrita aqui. */
-  const musicalidadeDe = (exercicio) => {
-    const lista = (planoDaAula && Array.isArray(planoDaAula.blocoDeMusicalidade))
-      ? planoDaAula.blocoDeMusicalidade : [];
-    const alvo = semAcento(exercicio);
-    const achado = lista.find((x) => x && semAcento(x.exercicio) === alvo);
-    return achado || null;
-  };
-  const ehMusicalidade = (b) => semAcento(b.rotulo || b.titulo || '') === 'musicalidade';
+  /* OS GRUPOS VÊM DA FUNÇÃO DO MÓDULO (`gruposDoBloco`) — a mesma que a LEITURA usa. Duas
+   * cópias divergiriam na primeira vez que uma delas mudasse, e o sintoma seria a folha agrupar
+   * por tempo e a leitura por categoria, sobre o mesmo documento. */
+  const gruposDe = (b) => gruposDoBloco(b, planoDaAula);
 
-  const gruposDoBloco = (b) => {
-    const mapa = new Map();
-    for (const c of (b.colunas || [])) {
-      const p = parteDaColuna(c.rotulo);
-      let nome = p.categoria || b.rotulo || '';
-      let valor = '';
-      if (ehMusicalidade(b)) {
-        const mus = musicalidadeDe(p.exercicio);
-        nome = mus && mus.tempos ? `${mus.tempos} tempos` : (b.rotulo || 'Musicalidade');
-        valor = (mus && mus.compasso) ? String(mus.compasso) : '';
-      }
-      const chave = semAcento(nome);
-      if (!mapa.has(chave)) mapa.set(chave, { nome, valor, exercicios: [] });
-      const g = mapa.get(chave);
-      let ex = g.exercicios.find((x) => semAcento(x.nome) === semAcento(p.exercicio));
-      if (!ex) { ex = { nome: p.exercicio, colunas: [] }; g.exercicios.push(ex); }
-      ex.colunas.push(c);
-    }
-    const grupos = [...mapa.values()];
-    for (const g of grupos) {
-      if (!g.valor) {
-        g.valor = `${g.exercicios.length} `
-          + (g.exercicios.length === 1 ? 'exercício' : 'exercícios');
-      }
-    }
-    return grupos;
-  };
-
-  /* A LINHA DE UM EXERCÍCIO — o nome, e as partes ao lado, cada uma com a sua leitura.
+  /* A LINHA DE UM EXERCÍCIO — uma linha, um exercício, e as partes ao lado (03/12/2026).
+   *
+   * Palavras dela: «no centro, quando eu abro o nicho eu tenho o battement jeté e tenho pra perna
+   * cinco partes; eu pedi que você levasse cada um numa linha. Você não fez isso.» O que havia era
+   * uma fileira só, onde o `flex-wrap` decidia onde cada exercício começava — e por isso o mesmo
+   * bloco abria com o «Battement jeté» no topo e o «Battement tendu» no fim.
    *
    * É a leitura que se escreve, e não a notação: «ao invés de colocar a descrição em forma de
-   * código, você vai colocar da maneira como ela é lida». A leitura vem da folha de captura
-   * (o «Lê-se:» de cada critério, que o gerador passou a levar ao config em `leitura`); quando o
-   * config é antigo e não a tem, mostra-se a notação — o que nunca se faz é inventar a leitura.
-   */
-  const linhaDoExercicio = (b, grupo, k) => `<div class="campos-do-ato">`
-    + grupo.exercicios.map((ex) => `<div class="campo"><span class="campo-rotulo">${esc(ex.nome)}</span></div>`
-      + ex.colunas.map((c) => {
+   * código, você vai colocar da maneira como ela é lida». A leitura vem da folha de captura (o
+   * «Lê-se:» de cada critério, que o gerador passou a levar ao config em `leitura`); quando o
+   * config é antigo e não a tem, mostra-se a notação — o que nunca se faz é inventar a leitura. */
+  const linhaDoExercicio = (b, grupo, k) => `<div class="campos-do-ato da-lista">`
+    + grupo.exercicios.map((ex) => {
+      const partes = ex.colunas.map((c) => {
         const idCampo = `t-${b.chave}-${k}-${c.chave}`;
         const leitura = String(c.leitura || parteDaColuna(c.rotulo).nota || '').trim();
-        return `<div class="campo campo-literal">
-            <label class="leitura-da-parte" for="${esc(idCampo)}">${esc(leitura)}</label>
-            ${campo(idCampo, tipoDaColuna(b, c), doBloco(b, k)[c.chave])}</div>`;
-      }).join('')).join('') + '</div>';
+        /* SEM LEITURA NÃO HÁ RÓTULO, e o campo é que fica com o nome. É o caso da musicalidade:
+         * a coluna dela não é um trecho do exercício mas o exercício inteiro, e o tempo já se lê
+         * na boca do nicho. Repetir «Battement jeté» ao lado de «Battement jeté» seria a
+         * repetição que ela recusou — mas um `<select>` sem nome acessível não se lê, e por isso
+         * o nome vai no `aria-label`. */
+        const rotulo = leitura
+          ? `<label class="leitura-da-parte" for="${esc(idCampo)}">${esc(leitura)}</label>`
+          : '';
+        const controle = campo(idCampo, tipoDaColuna(b, c), doBloco(b, k)[c.chave]);
+        const comNome = leitura ? controle
+          : controle.replace(/^<select /, `<select aria-label="${esc(ex.nome)}" `);
+        return `<div class="campo">${rotulo}${comNome}</div>`;
+      }).join('');
+      return `<div class="campos-do-ato linha-do-exercicio">
+          <span class="nome-do-exercicio">${esc(ex.nome)}</span>${partes}</div>`;
+    }).join('') + '</div>';
 
   // O corpo de um bloco: uma grade de nichos e um painel por nicho, na ordem do config.
   const nichosDoBloco = (b, indice, k) => {
-    const grupos = gruposDoBloco(b);
+    const grupos = gruposDe(b);
     if (!grupos.length) {
       return '<p class="fraco">[Preencher: a folha de captura desta aula não declara nenhuma'
         + ' coluna neste bloco.]</p>';
     }
     const nichos = grupos.map((g, i) => nicho(`b${indice}-${i}`, g.nome, g.valor,
-      `abrir o que se mede em ${g.nome}`));
+      `${g.nome} — abrir o que se mede`));
+    /* OS NICHOS NASCEM TODOS FECHADOS — «o que se mede abre-se a pedido». Abrir o primeiro por
+     * conta própria poria à vista um agrupamento que ninguém pediu, e com quatro nichos por bloco
+     * o gesto de fechar seria mais frequente do que o de abrir. */
     const paineis = grupos.map((g, i) => `<div class="trio-painel" data-painel="b${indice}-${i}"`
       + ` hidden>${linhaDoExercicio(b, g, k)}</div>`);
     return gradeDeNichos(nichos) + paineis.join('');
@@ -2158,16 +2307,17 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     }
     const finais = grupos.map((g, i) => {
       const id = `n-corpo-${i}`;
-      const painel = `<div class="trio-painel" data-painel="${id}" hidden><div class="campos-do-ato">`
+      const painel = `<div class="trio-painel" data-painel="${id}" hidden>`
+        + '<div class="campos-do-ato da-lista">'
         + g.itens.map((x) => {
           const idCampo = `lb-${k}-${x.j}`;
           const lancado = Array.isArray((a && a[b.chave] || {})[k]) ? a[b.chave][k] : [];
-          return `<div class="campo campo-literal">
-              <label class="leitura-da-parte" for="${esc(idCampo)}">${esc(x.item)}</label>
+          return `<div class="campos-do-ato linha-do-aspecto">
+            <label class="leitura-da-parte" for="${esc(idCampo)}">${esc(x.item)}</label>
               ${campo(idCampo, tipoDaColuna(b, b.colunas[0]), (lancado[x.j] || {}).marca)}</div>`;
         }).join('') + '</div></div>';
       return { nicho: nicho(id, String(g.nome), `${g.itens.length} `
-        + (g.itens.length === 1 ? 'aspecto' : 'aspectos'), `abrir ${g.nome}`), painel };
+        + (g.itens.length === 1 ? 'aspecto' : 'aspectos'), `${g.nome} — abrir`), painel };
     });
     return gradeDeNichos(finais.map((x) => x.nicho)) + finais.map((x) => x.painel).join('');
   };
@@ -2209,21 +2359,30 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     const surpreendeu = String(ela.surpreendeu || '');
     const texto = String(ela.surpreendeu_texto || '');
     const marcado = (v, n) => (String(ela[v] == null ? '' : ela[v]) === String(n) ? ' selected' : '');
+    /* A NOTA ESCREVE-SE OU ESCOLHE-SE (03/12/2026) — e é o mesmo campo para as duas coisas.
+     *
+     * Palavras dela: «o que ela mostrou eu prefiro poder digitar o número ou fazer o select do jeito
+     * que você colocou. Se eu clicar ali no espaço pra escrever, eu quero poder escrever número 3
+     * ou abrir na setinha e aí escolher o número.» É um `<input type="number">` de 1 a 5 com uma
+     * `<datalist>`: o polegar escreve, a setinha abre a lista. Não é peça nova — o campo numérico
+     * já se usa aqui (`captura-duracao`), e a lista de valores é a mesma régua da casa.
+     *
+     * As opções nascem UMA vez por formulário (`notasDaCasa()`, no fim), e não uma por aluna: um
+     * `id` de `<datalist>` repetido em cada ficha não se lê. */
+    const campoDaNota = (idCampo, valor) => `<input type="number" id="${esc(idCampo)}" min="1"
+        max="5" step="1" list="notas-do-lancamento" value="${valor == null ? '' : esc(valor)}">`;
     const corpo = `<div class="campos-do-ato">
         <div class="campo">
           <label class="campo-rotulo" for="ela-animo-${esc(k)}">Ânimo</label>
-          <select id="ela-animo-${esc(k)}"><option value="">—</option>${[1, 2, 3, 4, 5]
-            .map((n) => `<option${marcado('animo', n)}>${n}</option>`).join('')}</select>
+          ${campoDaNota(`ela-animo-${k}`, ela.animo)}
         </div>
         <div class="campo">
           <label class="campo-rotulo" for="ela-interesse-${esc(k)}">Interesse</label>
-          <select id="ela-interesse-${esc(k)}"><option value="">—</option>${[1, 2, 3, 4, 5]
-            .map((n) => `<option${marcado('interesse', n)}>${n}</option>`).join('')}</select>
+          ${campoDaNota(`ela-interesse-${k}`, ela.interesse)}
         </div>
         <div class="campo">
           <label class="campo-rotulo" for="ela-harmonia-${esc(k)}">Harmonia</label>
-          <select id="ela-harmonia-${esc(k)}"><option value="">—</option>${[1, 2, 3, 4, 5]
-            .map((n) => `<option${marcado('harmonia', n)}>${n}</option>`).join('')}</select>
+          ${campoDaNota(`ela-harmonia-${k}`, ela.harmonia)}
         </div>
         <div class="campo">
           <label class="campo-rotulo" for="ela-surpreendeu-${esc(k)}">Surpreendeu?</label>
@@ -2241,6 +2400,23 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     return bloco(`ela-${k}`, 'O que ela mostrou', corpo);
   };
 
+  /* QUEM SE ESTÁ A LANÇAR — o `<select>` da aluna (03/12/2026).
+   *
+   * Palavras dela: «quando eu escolho a aluna, onde é que tá escolher a aluna? Não tem aqui
+   * escolher aluna. Eu pedi essa opção que eu escolha a aluna. E se tiver outra aluna, como é que
+   * eu vou escolher? Só apareceu a Vavá aqui. Eu tenho que ter o select aqui pra escolher a
+   * aluna.» Com uma aluna na turma o rodapé `.paginas` esconde-se — e escondido ele não diz que
+   * há escolha nenhuma. O `<select>` diz, mesmo quando há uma só.
+   *
+   * Ele NÃO é um segundo estado: é o mesmo `data-pagina` do rodapé, lido e escrito. Escolher aqui
+   * folheia para a ficha dela; folhear lá muda o que aqui está escolhido (`folhearFichas` trata
+   * disso). Duas formas de fazer o mesmo gesto, e nenhuma delas uma cópia da outra. */
+  const escolherAluna = () => (presentes.length < 2 ? '' : `<div class="campo">
+      <label class="campo-rotulo" for="captura-aluna">Aluna</label>
+      <select id="captura-aluna">${presentes.map(([k, nome], i) =>
+      `<option value="${esc(k)}"${i === 0 ? ' selected' : ''}>${esc(nome)}</option>`).join('')}</select>
+    </div>`);
+
   // ------------------------------------------------------------------ os blocos
   /* A AULA — o que é da aula inteira: quando, quanto tempo, quem veio, e o marco que o plano
    * fixou. O marco é o do PLANO: sem ele não há linha nenhuma, porque não se inventa o que a
@@ -2255,6 +2431,7 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
         <input id="captura-duracao" type="number" min="0" step="5"
           value="${esc(a ? a.duracao_min : (m.duracao_min ?? ''))}"></div>
     </div>
+    ${escolherAluna()}
     ${marco ? `<p class="marco-do-lancamento">${esc(marco.marco)}</p>` : ''}
     ${blocoPresentes(dados, a)}
     ${ajuste ? `<div class="campos-do-ato">
@@ -2268,18 +2445,24 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     ${linhaDaOrigem(dados, m, id)}`;
 
   // A FICHA DE UMA ALUNA: o corpo dela, os blocos da folha e o que ela mostrou.
-  const ficha = ([k, nome]) => {
+  const ficha = ([k, nome], primeira) => {
     const partes = [];
     const base = blocos.find((b) => b.secoes);
-    if (base) partes.push(bloco('corpo', base.rotulo === 'Linha de base' ? 'Corpo' : (base.rotulo || 'Corpo'),
-      nichosDoCorpo(base, k)));
-    let indice = 0;
+    if (base) {
+      partes.push(bloco('corpo', base.rotulo === 'Linha de base' ? 'Corpo' : (base.rotulo || 'Corpo'),
+        nichosDoCorpo(base, k), { acordeao: true, aberto: primeira }));
+    }
+    let indice = 0, aberto = primeira;
     blocos.filter((b) => !b.secoes).forEach((b) => {
       indice += 1;
       const titulo = b.rotulo || b.titulo || b.chave;
+      /* UM ABERTO DE CADA VEZ — e é o primeiro bloco de eixo que nasce aberto, para a folha não
+       * se apresentar vazia. Quem manda a partir daí é o gesto de quem preenche. */
       partes.push(bloco(`${b.chave}-${k}`,
         String(titulo).replace(/^(Bloco\s*\d+\s*—\s*)/i, ''),
-        b.grao === 'dupla' ? blocoDePares(b, indice) : nichosDoBloco(b, indice, k)));
+        b.grao === 'dupla' ? blocoDePares(b, indice) : nichosDoBloco(b, indice, k),
+        { acordeao: true, aberto }));
+      aberto = false;
     });
     partes.push(blocoEla(k));
     return `<div data-aluna="${esc(k)}">
@@ -2294,7 +2477,7 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
    * `motor/nucleo/paginacao.js`, para o cliente ser o mesmo comportamento e não um segundo. */
   const fichas = presentes.length
     ? `<div data-paginar data-por-pagina="1" data-pagina="1">
-        <div data-linhas>${presentes.map(ficha).join('')}</div>
+        <div data-linhas>${presentes.map((p, i) => ficha(p, i === 0)).join('')}</div>
         <div class="paginas" hidden>
           <button type="button" class="paginas-primeira acao secundario pequena" aria-label="Primeira aluna">&#171;</button>
           <button type="button" class="paginas-ant acao secundario pequena" aria-label="Aluna anterior">&#8249;</button>
@@ -2305,7 +2488,8 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
       </div>`
     : '<p class="vazio">Nenhuma aluna marcada nos presentes — marque quem veio para abrir a ficha.</p>';
 
-  return `${bloco('aula', 'A aula', corpoDaAula)}
+  return `${notasDaCasa()}
+  ${bloco('aula', 'A aula', corpoDaAula)}
   ${fichas}
   ${blocoDoDepois(a)}`;
 }
@@ -2356,8 +2540,50 @@ function blocoDoDepois(a) {
 }
 
 
-// O painel existe SÓ no modo captura (o filtro numa aula sem dado). Fora disso ele sai
-// de cena: o formulário de lançamento não fica ao lado dos resultados da leitura.
+/* O GESTO DO NICHO — a peça da Produção, e a MESMA nos dois sítios (03/12/2026).
+ *
+ * Ele nasceu dentro de `renderCaptura` e ficou lá até a LEITURA passar a agrupar por nichos: a
+ * partir daí são dois consumidores, e dois consumidores de um gesto com duas cópias divergem à
+ * primeira mudança. Um aberto de cada vez, e o mesmo toque fecha.
+ *
+ * Devolve `true` quando o clique era de um nicho (e já foi tratado), para o chamador não seguir. */
+function fecharNichos(raiz) {
+  raiz.querySelectorAll('.trio-item[aria-expanded="true"]').forEach((x) => {
+    x.setAttribute('aria-expanded', 'false');
+    const p = x.parentNode.parentNode.querySelector(
+      '.trio-painel[data-painel="' + x.getAttribute('data-balao') + '"]');
+    if (p) p.hidden = true;
+  });
+}
+
+function abrirNicho(raiz, elemento) {
+  const item = elemento.closest ? elemento.closest('.trio-item') : null;
+  if (!item) return false;
+  const qual = item.getAttribute('data-balao');
+  const jaAberto = item.getAttribute('aria-expanded') === 'true';
+  fecharNichos(raiz);
+  if (jaAberto) return true;
+  item.setAttribute('aria-expanded', 'true');
+  const painel = item.parentNode.parentNode.querySelector(
+    '.trio-painel[data-painel="' + qual + '"]');
+  if (painel) { painel.hidden = false; painel.scrollIntoView({ block: 'nearest' }); }
+  return true;
+}
+
+/* A PORTA DA AULA — O CAMPO DA SENHA, E DEPOIS O BOTÃO, E DEPOIS A FOLHA (03/12/2026).
+ *
+ * Palavras dela, na ordem em que as disse: «Primeiro preenche a senha do professor. Se a senha
+ * estiver certa, a borda tem que ficar verde e vai aparecer o botão lançar aula. Aí o professor
+ * clica em lançar aula e aí sim ele entra no formulário.»
+ *
+ * Três estados, e é isto que a função decide:
+ *   · sem senha aceita — o `<summary>` escondido e o botão escondido: só o campo, que é o que há
+ *     para fazer. A folha não se oferece a quem ainda não se identificou;
+ *   · senha aceita — o filete verde (`.campo-senha.ok`, na folha) e o botão «Lançar aula»;
+ *   · aberta — o formulário, e o `<summary>` de volta para se poder recolher.
+ *
+ * O «Ajustar lançamento» NÃO PASSA PELA PORTA: quem ajusta já abriu o ciclo para ler, e o gesto
+ * dele é o botão do ajuste — pedir-lhe outra vez a senha seria pedir duas vezes a mesma coisa. */
 function renderCaptura(opcoes) {
   const caixa = el('captura'), alvo = el('captura-campos');
   if (!caixa || !alvo) return;
@@ -2370,32 +2596,69 @@ function renderCaptura(opcoes) {
   // dentro do prazo). Fora deles, sai de cena — e a AULA PULADA está fora (§3.3).
   const f0 = estadoCaptura() || estadoAjuste();
   const f = (f0 && pulada(f0.meta, f0.dados, sel.aula.value)) ? null : f0;
-  /* O CICLO ESCOLHIDO QUE NÃO ABRIU TEM UMA FRASE PRÓPRIA (06/11/2026). O painel dizia «Escolha
-   * um ciclo» a quem já o tinha escolhido — porque, quando a leitura falhava, o `<details>`
-   * ficava com o texto de fábrica. O que falta dizer é o que o resolve: a senha e o «Abrir».
-   * Este estado não é «não há formulário»: é «há, mas o ciclo ainda não está aberto». */
   const escolhido = sel.ciclo.value;
   const naoAberto = !!escolhido && !cache[escolhido];
   caixa.hidden = !f && !naoAberto;
-  if (naoAberto) {
-    const meta = (indice && indice.ciclos.find((c) => c.id === escolhido)) || { id: escolhido };
-    /* DUAS PORTAS, E AS DUAS TÊM DE ESTAR À VISTA (26/11/2026).
-     *
-     * A frase dizia só «clique em Abrir», e o «Abrir» nasce no painel dos resultados — noutro
-     * sítio da página. Mas o gesto que resolve isto agora tem um segundo caminho, aqui dentro:
-     * escrever a senha e carregar em **Enviar**, que abre o ciclo e segue. A frase nomeia os dois,
-     * porque uma frase que esconde o botão que está ao lado manda a pessoa procurar longe. */
-    alvo.innerHTML = '<p class="vazio">O <strong>Ciclo ' + esc(meta.id) + ' · ' + esc(meta.escola || '') +
-      '</strong> ainda não está aberto. Escreva a <strong>senha do professor</strong> no alto da ' +
-      'página e carregue em <strong>Enviar</strong> — a senha abre o ciclo e autoriza a gravação. ' +
-      'O <strong>Abrir</strong>, ao lado dos resultados, faz o mesmo sem lançar nada.</p>';
-    /* O ACORDEÃO ABRE NESTE ESTADO, e o comentário de 06/11 dizia o contrário — a razão daquela
-     * regra era não mexer o painel por conta própria depois de um clique. Aqui não é o painel a
-     * mexer-se: é o botão que resolve o estado a ficar à vista, dentro do acordeão que já está a
-     * dizer o que falta. Fechado, ele esconde exactamente o gesto que a mensagem pede. */
-    if (!caixa.open) caixa.open = true;
+  const titulo = el('captura-titulo');
+  const porta = el('porta-da-aula');
+  const acoesLancar = el('acoes-lancar');
+  const acoesCaptura = el('acoes-captura');
+  const avisoSenha = el('aviso-senha');
+  if (!f && !naoAberto) {
+    alvo.innerHTML = '';
+    if (porta) porta.hidden = true;
+    if (acoesCaptura) acoesCaptura.hidden = true;
+    // SAIU DO LANÇAMENTO: o gesto de abrir a folha não fica guardado para a próxima vez.
+    formularioAberto = false;
     return;
   }
+  if (porta) porta.hidden = false;
+  /* A TROCA DE AULA NÃO FECHA A FOLHA (03/12/2026). Fechá-la obrigaria a passar outra vez pela
+   * porta — a senha já está aceite, e o gesto de abrir já foi dado por quem está a lançar. O que
+   * a troca muda é o conteúdo da folha, e é isso que o `render` faz em seguida. */
+  const aulaDaVez = sel.aula.value;
+
+  /* O ESTADO 1 — a senha ainda não foi aceita. É aqui que se diz PORQUE o ciclo não abriu, e não
+   * noutro sítio: o campo que o resolve está nesta moldura. */
+  if (!senhaAceita || !f) {
+    formularioAberto = false;
+    alvo.innerHTML = '';
+    if (acoesCaptura) acoesCaptura.hidden = true;
+    if (acoesLancar) acoesLancar.hidden = true;
+    if (titulo) titulo.hidden = true;
+    caixa.open = true;
+    if (avisoSenha) {
+      const meta = (indice && indice.ciclos.find((c) => c.id === escolhido)) || { id: escolhido };
+      avisoSenha.textContent = escolhido
+        ? `Ciclo ${meta.id}${meta.escola ? ' · ' + meta.escola : ''} — a senha do professor abre o ciclo e autoriza a gravar.`
+        : 'Escolha um ciclo — o lançamento é por aula, dentro de um ciclo.';
+    }
+    return;
+  }
+
+  /* O ESTADO 2 — a senha foi aceita e o formulário ainda não foi aberto: é o botão que ela pediu,
+   * «vai aparecer o botão lançar aula». Sem ele, a folha inteira cairia em cima de quem só veio
+   * abrir o ciclo. */
+  const mostrarFormulario = formularioAberto || !!estadoAjuste();
+  if (!mostrarFormulario) {
+    alvo.innerHTML = '';
+    if (acoesCaptura) acoesCaptura.hidden = true;
+    if (acoesLancar) acoesLancar.hidden = false;
+    if (titulo) titulo.hidden = true;
+    caixa.open = true;
+    if (avisoSenha) {
+      avisoSenha.textContent = f
+        ? `Aula ${aulaDaVez} — sem lançamento.`
+        : 'Este ciclo está aberto.';
+    }
+    return;
+  }
+  if (acoesLancar) acoesLancar.hidden = true;
+  if (avisoSenha) avisoSenha.textContent = '';
+  if (titulo) titulo.hidden = false;
+  if (acoesCaptura) acoesCaptura.hidden = false;
+  formularioAberto = true;
+
   if (!f) { alvo.innerHTML = ''; return; }
   if (!caixa.open) caixa.open = true;      // chegou numa aula sem dado: o painel abre
   /* A AULA QUE AINDA NÃO FOI CRIADA DIZ-SE, E NÃO SE VESTE COM OS BLOCOS DE OUTRA (03/12/2026).
@@ -2421,7 +2684,6 @@ function renderCaptura(opcoes) {
   // A captura vem da AULA; o PO e o plano continuam do CICLO. Sem config da aula no pacote
   // (ciclo antigo, sem `aulas[]`), cai no `captura-XX.json`, que é o formato de antes.
   const pecas = cache[f.meta.id] || {};
-  const aulaDaVez = sel.aula.value;
   alvo.innerHTML = camposCaptura(f.meta, f.dados, aulaDaVez,
     (pecas.capturas || {})[aulaDaVez] ?? pecas.captura, pecas.po, pecas.plano,
     (pecas.planosDaAula || {})[aulaDaVez] || null);
@@ -2445,6 +2707,20 @@ function renderCaptura(opcoes) {
     if (id.startsWith('ela-surpreendeu-') && !id.endsWith('-texto')) {
       const linha = el('linha-surpreendeu-' + id.slice('ela-surpreendeu-'.length));
       if (linha) linha.hidden = t.value !== 'sim';
+      return;
+    }
+    /* O `<select>` DA ALUNA FOLHEIA (03/12/2026) — é o mesmo `data-pagina` do rodapé, e não um
+     * segundo estado: escolher aqui vai para a ficha dela, e o rodapé fica a dizer o mesmo. */
+    if (id === 'captura-aluna') {
+      const painel = alvo.querySelector('[data-paginar]');
+      if (painel) {
+        const fichas = Array.prototype.slice.call(painel.querySelector('[data-linhas]').children);
+        const i = fichas.findIndex((x) => x.getAttribute('data-aluna') === t.value);
+        if (i >= 0) {
+          painel.setAttribute('data-pagina', String(i + 1));
+          folhearFichas(alvo);
+        }
+      }
     }
   };
   // OS GESTOS DO PAINEL: os presentes de todos/nenhum, a seta redonda de cada bloco e o nicho.
@@ -2461,6 +2737,25 @@ function renderCaptura(opcoes) {
     const seta = alvoDoClique.closest('.secao-dobra');
     if (seta) {
       const aberto = seta.getAttribute('aria-expanded') === 'true';
+      const secao = seta.closest('section');
+      /* UM ABERTO DE CADA VEZ ENTRE OS EIXOS (03/12/2026) — «quando eu expandir um deles, o que
+       * tiver aberto vai colapsar. Só vai ter um por vez aberto, exceto o que ela mostrou e o
+       * depois da aula.» Os blocos de eixo levam `data-acordeao="sim"`; os outros três não a
+       * levam, e por isso abrir um eixo nunca os fecha. */
+      if (secao && secao.getAttribute('data-acordeao') === 'sim' && !aberto) {
+        alvo.querySelectorAll('section[data-acordeao="sim"]').forEach((outra) => {
+          if (outra === secao) return;
+          const b = outra.querySelector('.secao-dobra');
+          const c = document.getElementById(b && b.getAttribute('aria-controls'));
+          if (!b || !c) return;
+          c.setAttribute('data-recolhido', 'sim');
+          b.setAttribute('aria-expanded', 'false');
+          const sg = b.querySelector('.secao-dobra-sinal');
+          if (sg) sg.textContent = '\u25B8';
+          const nome = (b.parentNode.textContent || '').trim();
+          b.setAttribute('aria-label', 'Abrir ' + nome);
+        });
+      }
       const corpo = document.getElementById(seta.getAttribute('aria-controls'));
       if (corpo) corpo.setAttribute('data-recolhido', aberto ? 'sim' : 'nao');
       seta.setAttribute('aria-expanded', aberto ? 'false' : 'true');
@@ -2470,32 +2765,8 @@ function renderCaptura(opcoes) {
       seta.setAttribute('aria-label', (aberto ? 'Abrir ' : 'Recolher ') + nome);
       return;
     }
-    const item = alvoDoClique.closest('.trio-item');
-    if (item) {
-      const dono = item.parentNode;
-      const qual = item.getAttribute('data-balao');
-      const jaAberto = item.getAttribute('aria-expanded') === 'true';
-      alvo.querySelectorAll('.trio-item[aria-expanded="true"]').forEach((x) => {
-        x.setAttribute('aria-expanded', 'false');
-        const p = x.parentNode.parentNode.querySelector(
-          '.trio-painel[data-painel="' + x.getAttribute('data-balao') + '"]');
-        if (p) p.hidden = true;
-      });
-      if (jaAberto) return;
-      item.setAttribute('aria-expanded', 'true');
-      const painel = dono.parentNode.querySelector('.trio-painel[data-painel="' + qual + '"]');
-      if (painel) { painel.hidden = false; painel.scrollIntoView({ block: 'nearest' }); }
-      return;
-    }
-    if (!alvoDoClique.closest('.trio-painel')) {
-      // Um toque fora fecha o nicho aberto — o gesto da Produção.
-      alvo.querySelectorAll('.trio-item[aria-expanded="true"]').forEach((x) => {
-        x.setAttribute('aria-expanded', 'false');
-        const p = x.parentNode.parentNode.querySelector(
-          '.trio-painel[data-painel="' + x.getAttribute('data-balao') + '"]');
-        if (p) p.hidden = true;
-      });
-    }
+    if (abrirNicho(alvo, alvoDoClique)) return;
+    if (!alvoDoClique.closest('.trio-painel')) fecharNichos(alvo);
   };
   folhearFichas(alvo);
 }
@@ -2526,6 +2797,16 @@ function folhearFichas(raiz) {
   fichas.forEach((f, i) => { f.hidden = (Math.floor(i / porPagina) + 1) !== atual; });
   const info = rodape.querySelector('.paginas-info');
   if (info) info.textContent = atual + ' / ' + paginas;
+  /* O `<select>` DA ALUNA ACOMPANHA O RODAPÉ (03/12/2026). Um comando só, duas formas de o dar:
+   * quem folheia com as setas vê o nome escolhido mudar, e quem escolhe o nome vê a ficha mudar.
+   * Sem esta linha as duas formas diriam coisas diferentes — e a que mente é sempre a que não se
+   * acabou de tocar. */
+  const escolher = document.getElementById('captura-aluna');
+  const daVez = fichas[Math.min(fichas.length - 1, (atual - 1) * porPagina)];
+  if (escolher && daVez) {
+    const k = daVez.getAttribute('data-aluna');
+    if (k && escolher.value !== k) escolher.value = k;
+  }
   const primeiro = atual <= 1;
   const ultimo = atual >= paginas;
   ['paginas-primeira', 'paginas-ant'].forEach((c) => {
@@ -2934,7 +3215,7 @@ async function gerarJson() {
      * dois cliques). A partir daí o ficheiro passa a dizer `lancamentos: 1`, e o ciclo deixa de
      * abrir sozinho: a página passa a exigir a senha, como deve. Ela escreveu a senha no campo,
      * — a mesma senha, e a certa — e carregou em **Enviar**. A resposta foi «o ciclo escolhido
-     * ainda não está aberto — digite a senha no alto da página e clique em **Abrir**». A senha
+     * ainda não está aberto — digite a senha no bloco do lançamento e clique em **Abrir**». A senha
      * estava lá; o que faltava era carregar noutro botão, três ecrãs acima.
      *
      * A MENSAGEM ESTAVA CERTA e era inútil: o campo já tinha o que ela pede. Quem lê «digite a
@@ -3099,7 +3380,7 @@ async function gerarJson() {
     dizer(`<span class="erro">não enviei: ${esc(e.message)}. ` +
       'Os dados continuam aqui — tente de novo.</span>');
     // QUANDO A FALTA É A SENHA, O CAMPO É ONDE SE RESOLVE (20/10/2026). A mensagem nomeia-o;
-    // pôr o cursor lá é o resto. `focus()` trás o campo à vista, e ele vive no alto da página —
+    // pôr o cursor lá é o resto. `focus()` trás o campo à vista, e ele vive na porta da aula —
     // a esta altura o professor está a três ecrãs de distância, no fim do formulário.
     if (/senha/i.test(String(e.message))) {
       const campoDaSenha = el('senha');
@@ -3213,13 +3494,15 @@ async function render() {
   // Modo captura (o filtro numa aula sem dado): a página é o formulário. Os resultados
   // da leitura NÃO aparecem junto — quem quer ler, filtra uma aula que já tem dado.
   if (emFormulario) {
-    /* A ÁREA DE RESULTADOS DIZ PARA ONDE IR (06/11/2026). Ela ficava VAZIA neste modo, e o
-     * vazio não se distingue de «a página não abriu»: foi esse o relato — «o Abrir não abre
-     * nada». O formulário está no bloco «Lançar uma aula», logo acima; dizê-lo custa uma linha e
-     * devolve a orientação a quem chegou aqui sem saber que o modo mudou. */
-    out.innerHTML = '<p class="vazio">Esta aula ainda não tem lançamento. O formulário está no ' +
-      'bloco <strong>«Lançar uma aula»</strong>, acima — ou filtre uma aula que já tem dado, ' +
-      'para ler.</p>';
+    /* A ÁREA DE RESULTADOS FICA VAZIA, E É DE PROPÓSITO (03/12/2026).
+     *
+     * Havia aqui uma frase — «Esta aula ainda não tem lançamento. O formulário está no bloco
+     * «Lançar uma aula», acima» —, escrita em 06/11/2026 para um vazio que se lia como «a página
+     * não abriu». Ela deixou de fazer sentido quando a página passou a abrir na porta da senha, e
+     * a pesquisadora tirou-a: «esse texto aqui, ó, essa aula ainda não tem lançamento, o formulário
+     * está no bloco lançar aula — tira isso, isso não tem sentido nenhum existir.» O formulário
+     * está à vista; dizer onde ele está é ruído. */
+    out.innerHTML = '';
     barraDeLeitura(false);          // não há resultados para folhear neste modo
     return;
   }
@@ -3266,6 +3549,17 @@ async function render() {
           '), e o site ainda não publicou o conteúdo dela — a geração leva dois a três minutos. ' +
           'O registro está gravado; quem abre os entregáveis é a geração, quando terminar.</p>'
         : '<p class="vazio">Nenhum dado para estes filtros.</p>';
+    /* O GESTO DO NICHO NA LEITURA (03/12/2026) — a mesma peça, o mesmo comportamento. Delegado
+     * no contentor porque o `out` é reconstruído a cada render, e um ouvinte por nicho perder-se-ia. */
+    const raizLeitura = el('saida');
+    if (raizLeitura) {
+      raizLeitura.onclick = (ev) => {
+        const t = ev.target && ev.target.closest ? ev.target : null;
+        if (!t) return;
+        if (abrirNicho(raizLeitura, t)) return;
+        if (!t.closest('.trio-painel')) fecharNichos(raizLeitura);
+      };
+    }
     barraDeLeitura(true);
     barra(total);
   } catch (e) {
@@ -3363,14 +3657,6 @@ async function trocarCiclo(modo) {
   // «todas as aulas»). Sem ele, é uma troca de ciclo, e o filtro vai para a aula que falta lançar.
   const depoisDeAbrir = Boolean(modo && modo.abrir);
   const c = indice.ciclos.find((x) => x.id === sel.ciclo.value);
-  // o período é informação, não filtro: aparece só com um ciclo escolhido — e em
-  // `dd/mm/aaaa`, que é o formato de quem lê (o ISO fica no JSON e nos nomes de arquivo).
-  // O `fim` é a ÚLTIMA AULA do ciclo (`inicio + (total_aulas-1) x intervalo_dias`) — e quem
-  // confere isso contra o índice é o `teste.js`, não a tela: declarar errado não pode
-  // passar despercebido só porque a conta foi feita no lugar errado.
-  periodo.textContent = c
-    ? `Período declarado do ciclo: ${Vistas.helpers.dataBr(c.inicio)} a ${Vistas.helpers.dataBr(c.fim)}`
-    : '';
   if (c) {
     try {
       await carregarCiclo(c);       // ciclo escolhido: carrega só o JSON dele
@@ -3520,7 +3806,50 @@ async function trocarCiclo(modo) {
     /* ESCRITA NOVA APAGA O VERDE DA SENHA. O filete a `--ok` diz «esta senha abriu o ciclo»; a
      * partir do momento em que o campo muda, o que ele afirma deixou de ser verdade — e o verde
      * sobre uma senha que ninguém conferiu é exactamente o «sinal» que mente. */
-    el('senha').addEventListener('input', () => sinalDeSenha(false));
+    el('senha').addEventListener('input', () => {
+      sinalDeSenha(false);
+      const aviso = el('aviso-senha');
+      if (aviso && sel.ciclo.value) {
+        aviso.textContent = 'A senha do professor abre o ciclo e autoriza a gravar.';
+      }
+    });
+    /* A SENHA ABRE O CICLO — e é por isso que a porta a lê sozinha (03/12/2026). Escrever a senha
+     * e carregar em «Enviar» já a usava; agora a porta é o primeiro sítio onde ela se escreve, e
+     * parar à espera de outro botão faria de um passo dois. Ao sair do campo, tenta-se abrir o
+     * ciclo escolhido: se abrir, o filete fica verde e nasce o «Lançar aula»; se não, o aviso diz
+     * o que o Worker respondeu — e a recusa é palavra, nunca só a ausência de cor. */
+    el('senha').addEventListener('change', async () => {
+      const c = indice && indice.ciclos.find((x) => x.id === sel.ciclo.value);
+      const aviso = el('aviso-senha');
+      if (!c || !el('senha').value) return;
+      if (aviso) aviso.textContent = 'a abrir o ciclo…';
+      try {
+        await carregarCiclo(c);       // decifra e marca o aceite (`sinalDeSenha`)
+        /* UM CICLO QUE NÃO DEVE SENHA À LEITURA (03/12/2026). Quando o ficheiro abre em claro —
+         * arquivo baixado, ou ciclo sem lançamento nenhum —, `carregarCiclo` devolve o que já
+         * estava em memória e ninguém conferiu nada. Quem confere a senha, nesse caso, é o Worker
+         * no ato de gravar; aqui marca-se o aceite para a porta não ficar fechada sobre uma
+         * parede que não existe. O que NUNCA se faz é o contrário: abrir a folha sobre uma senha
+         * que o Worker acabou de recusar (esse caminho cai no `catch`). */
+        if (!senhaAceita) sinalDeSenha(true);
+        render();
+        renderCaptura();
+      } catch (e) {
+        sinalDeSenha(false);
+        if (aviso) {
+          aviso.innerHTML = 'A senha foi <strong>recusada</strong> — confira e escreva outra vez.';
+        }
+        renderCaptura();
+      }
+    });
+    /* O BOTÃO QUE ELA PEDIU — «vai aparecer o botão lançar aula» (03/12/2026). Ele não grava
+     * nada: abre a folha. Quem grava é o «Enviar», no fim dela. */
+    el('lancar-aula').addEventListener('click', () => {
+      formularioAberto = true;
+      renderCaptura();
+      const caixa = el('captura');
+      if (caixa) caixa.open = true;
+    });
     /* O ENVIO NUNCA FALHA EM SILÊNCIO (26/11/2026).
      *
      * «Eu preenchi os campos, todos eles […] cliquei em enviar e nada foi enviado.» Nada foi

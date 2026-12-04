@@ -239,8 +239,11 @@ console.log('F. A justificativa do bloco vem do plano, e é a que ele escreveu')
   const html = texto('tools/templates/lancamento.html');
   conferir('a página lê a música do PLANO da aula (`blocoDeMusicalidade`), e não de uma lista sua',
     /planoDaAula\.blocoDeMusicalidade/.test(html));
+  /* A LEITURA DA MÚSICA PASSOU A SER UMA FUNÇÃO SÓ, NO MÓDULO (03/12/2026): `musicalidadeDe`
+   * recebe o plano POR PARÂMETRO, porque a LEITURA do ciclo também agrupa pela mesma regra. A
+   * asserção exige a chamada com o exercício — o que ela sempre quis dizer. */
   conferir('…e o tempo de cada exercício vem dessa leitura',
-    /musicalidadeDe\(p\.exercicio\)/.test(html));
+    /musicalidadeDe\(planoDaAula, p\.exercicio\)/.test(html));
   conferir('…e nenhuma justificativa está escrita no código',
     !/Pulso e frase/.test(html) && !/levesa e coordenação motora/.test(html));
   /* CONTROLO: um bloco que o plano não declara não ganha justificativa nenhuma. */

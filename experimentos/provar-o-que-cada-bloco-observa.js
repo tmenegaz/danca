@@ -134,6 +134,27 @@ function abrirFolha() {
   return w;
 }
 
+/**
+ * A PORTA DA AULA (03/12/2026) — a folha só se abre depois do gesto dela.
+ *
+ * «Primeiro preenche a senha do professor […] e vai aparecer o botão lançar aula. Aí o professor
+ * clica em lançar aula e aí sim ele entra no formulário.» Até aqui a bancada escrevia a senha e a
+ * folha desenhava-se sozinha; agora há dois gestos, e a bancada tem de os fazer — senão mede um
+ * painel que a página (bem) não abriu.
+ */
+async function passarPelaPorta(w) {
+  const d = w.document;
+  const senha = d.getElementById('senha');
+  if (senha) {
+    senha.value = 'senha-de-bancada';
+    senha.dispatchEvent(new w.Event('change', { bubbles: true }));
+    await esperar(900);
+  }
+  const botao = d.getElementById('lancar-aula');
+  if (botao && !botao.closest('[hidden]')) { botao.click(); await esperar(400); }
+  return d.querySelector('#captura-campos section.caixa') !== null;
+}
+
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Os cabeçalhos e as «Observa» que a folha desenhou para a aula pedida. */
@@ -207,6 +228,7 @@ async function oQueAFolhaDiz(w, aula) {
   {
     const w = abrirFolha();
     await esperar(3500);
+    await passarPelaPorta(w);
     const primeira = w.document.querySelector('#captura-campos [data-aluna]');
     const chave = primeira && primeira.getAttribute('data-aluna');
     const nichos = await nichosDaFicha(w, '05', chave);

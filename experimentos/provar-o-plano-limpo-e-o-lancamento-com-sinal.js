@@ -176,8 +176,12 @@ console.log('D. O sinal da senha, igual ao da porta');
   const abertura = fonte.indexOf('async function lerDadosDoCiclo');
   conferir('…acende quando o Worker aceita a senha', aceite > abertura && abertura > 0);
   conferir('…apaga quando recusa', /sinalDeSenha\(false\);[\s\S]{0,80}?throw new Error/.test(fonte));
+  /* O OUVINTE DO `input` CRESCEU A 03/12/2026: além de apagar o verde, ele repõe a frase da
+   * porta («a senha do professor abre o ciclo e autoriza a gravar»). O que se exige continua a ser
+   * o essencial — que escrever outra senha APAGUE o «esta senha abriu», porque o verde sobre uma
+   * senha que ninguém conferiu é o sinal que mente. */
   conferir('…e apaga quando se escreve outra senha',
-    /el\('senha'\)\.addEventListener\('input', \(\) => sinalDeSenha\(false\)\)/.test(fonte));
+    /el\('senha'\)\.addEventListener\('input', \(\) => \{[\s\S]{0,120}?sinalDeSenha\(false\)/.test(fonte));
   /* A REGRA VIVE NA FOLHA, e a folha é a que os pacotes servem — por isso se mede a cópia. */
   const css = texto('tools/templates/ciclo.css');
   conferir('a folha desenha o aceite', /\.campo-senha\.ok input \{ border-color: var\(--ok\); \}/.test(css));
