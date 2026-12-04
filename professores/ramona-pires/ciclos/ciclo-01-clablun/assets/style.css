@@ -1074,6 +1074,12 @@ body.coluna-aberta .veu { opacity: 1; pointer-events: auto; }
 }
 @media (max-width: 560px) { .sala-colunas { grid-template-columns: minmax(0, 1fr); } }
 .sala-coluna { min-width: 0; }
+/* A EVOLUÇÃO DA FRANQUIA ABAIXO DAS DUAS COLUNAS (04/12/2026) — «abaixo das duas colunas, uma linha
+   que mostre a evolução do uso da franquia». O bloco ganha ar acima porque é uma linha NOVA depois
+   de uma grade que já tem o seu; dentro dele, a barra é a `.cota` da folha e as duas linhas de
+   texto são o `.painel-rotulo` e o `.painel-linha` que já existem. Nenhuma peça nova além deste
+   contentor — e ele existe só para o ar. */
+.franquia-do-mes { margin: .9rem 0 0; padding: .7rem 0 0; border-top: 1px solid var(--borda); }
 /* O ESPAÇO ENTRE O QUE ESTÁ NA MESMA LINHA (04/12/2026) — «os elencos, aí tem TAM sem espaço duas
    alunas. […] Breu tá sem espaço com o responsável». O `<strong>` e a nota eram dois vizinhos
    inline sem `gap` e sem espaço no HTML: duas palavras coladas. A fila passa a espaçar por
