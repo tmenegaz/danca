@@ -29,6 +29,7 @@
  */
 
 const path = require('path');
+const fs = require('fs');
 const RAIZ = path.join(__dirname, '..');
 const contador = require(path.join(RAIZ, 'motor/nucleo/contador-de-aulas.js'));
 const { criarContadorDaEscola, chaveDaContagem, pastaDaTurma } =
@@ -307,6 +308,40 @@ const CONTRATO_BASICO = {
     conferir('a pasta da turma é o id sem o prefixo da escola e sem o carimbo',
       pastaDaTurma('breu-piano', 'breu') === 'piano'
       && pastaDaTurma('breu-piano-2026-11-25-3', 'breu') === 'piano', pastaDaTurma('breu-piano', 'breu'));
+
+    /* A SALA CUJA PASTA LEVA A MODALIDADE (04/12/2026). Desde o §9.6 do PLANO-DE-OCUPACAO, uma Sala
+     * com mais de uma faixa compõe a variante com a modalidade ao fim — e o contador, que tinha um
+     * palpite único (`cortina-branca`), respondia «o consumo deste mês ainda não é contado» sobre um
+     * pacote que ESTÁ publicado em `cortina-branca-bale-classico`. Medido ao vivo na `breu`: o
+     * painel das salas lia «5 de 8 aulas» e a barra da franquia lia nada, no mesmo instante.
+     *
+     * A prova lê o pacote pela ÁRVORE PUBLICADA quando ela existe (a mesma árvore que o Worker
+     * serve), e mede que a aula é encontrada na segunda candidata. */
+    const PUB = path.join(RAIZ, 'publicacao');
+    if (fs.existsSync(path.join(PUB, 'breu'))) {
+      const ASSETS = {
+        fetch: async (url) => {
+          const u = new URL(url);
+          const alvo = path.join(PUB, decodeURIComponent(u.pathname));
+          if (!alvo.startsWith(PUB) || !fs.existsSync(alvo)) return { ok: false, status: 404 };
+          return { ok: true, status: 200, text: async () => fs.readFileSync(alvo, 'utf8') };
+        },
+      };
+      const doPainel = criarContadorDaEscola({ env: { PACOTE_PARTILHADO: 'sim', ESCOLA_SLUG: 'breu', ASSETS },
+        kv: kvDeBolso({}), escola: 'breu' });
+      const lida2 = await doPainel.reconciliar({ curadorias: [{
+        id: 'breu-cortina-branca', nome: 'Cortina branca', modalidade: 'Balé clássico',
+        faixas: [{}, {}, {}, {}, {}],
+      }] });
+      conferir('a sala cuja pasta leva a modalidade é encontrada pelo contador',
+        lida2.semPacote.length === 0 && lida2.ciclos.length === 1,
+        { semPacote: lida2.semPacote, ciclos: lida2.ciclos.map((c) => c.variante) });
+      conferir('…e as aulas lançadas dela contam no mês da data',
+        contador.contarAulasDoMes({ contagem: lida2.contagem, competencia: '2026-12' }) > 0,
+        Object.keys(lida2.contagem.meses || {}));
+    } else {
+      console.log('  NÃO EXECUTADO  a pasta com a modalidade — `publicacao/breu` não está montada');
+    }
   }
 
   /* ── 10. A RAIZ LÊ A CÓPIA ──────────────────────────────────────────────────────────── */

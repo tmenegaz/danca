@@ -40,20 +40,15 @@ function chaveDaContagem(escola) {
   return 'bastidores/' + slug + '/aulas-processadas';
 }
 
-/**
- * A PASTA DE UMA TURMA NO PACOTE — o mesmo cálculo que o painel do estúdio usa (`pastaDaTurma`).
+/* A PASTA DE UMA TURMA NO PACOTE VIROU UM MÓDULO (04/12/2026).
  *
- * Ela existe nos dois sítios, e o risco de duas cópias é o de sempre. O que o impede de divergir
- * aqui é a fonte ser a mesma: o id da Turma é `<escola>-<variante>` (opcionalmente com a data do
- * elo), e a variante é o id sem o prefixo da escola e sem o carimbo. Quando as duas cópias
- * divergirem, a prova `provar-o-contador` reprova — ela mede o caminho pelo pacote publicado, e não
- * a função.
- */
-function pastaDaTurma(idDaTurma, escola) {
-  const base = String(idDaTurma || '').trim().replace(/-\d{4}-\d{2}-\d{2}(-\d{1,2})?$/, '');
-  const slug = String(escola || '').trim();
-  return slug && base.indexOf(slug + '-') === 0 ? base.slice(slug.length + 1) : base;
-}
+ * Havia uma cópia aqui e outra no painel do Estúdio, e o cabeçalho desta dizia que «quando as duas
+ * cópias divergirem, a prova reprova». Divergiram: o painel passou a tentar também a variante com a
+ * MODALIDADE (§9.6 do PLANO-DE-OCUPACAO) e este ficou com o palpite único. O sintoma foi medido ao
+ * vivo na `breu`: o painel das salas dizia «5 de 8 aulas» e a barra da franquia dizia «o consumo
+ * deste mês ainda não é contado», sobre o MESMO pacote. Agora há uma regra só, em
+ * `motor/nucleo/pastas-da-turma.js`, e ela devolve CANDIDATOS — quem lê tenta um a um. */
+const { pastaDaTurma, pastasPossiveisDaTurma } = require('../nucleo/pastas-da-turma.js');
 
 /**
  * O LEITOR DAS AULAS DE UMA ESCOLA.
@@ -82,17 +77,26 @@ async function lerCiclosDaEscola({ env, escola, curadorias } = {}) {
   const vistas = new Set();
   for (const t of Array.isArray(curadorias) ? curadorias : []) {
     if (!t || t.substituidaPor) continue;
-    const variante = pastaDaTurma(t.id, slug);
-    if (!variante || vistas.has(variante)) continue;
-    vistas.add(variante);
-    const texto = await lerAsset(prefixo + '/' + encodeURIComponent(variante) + '/ciclos.json');
-    if (!texto) { semPacote.push(variante); continue; }
+    /* OS CANDIDATOS, UM A UM (04/12/2026) — a sala com mais de uma faixa compõe a variante com a
+     * MODALIDADE ao fim, e é essa que está publicada. */
+    const candidatas = (t && typeof t === 'object'
+      ? pastasPossiveisDaTurma(t, slug)
+      : [pastaDaTurma(t, slug)]).filter((v) => v && !vistas.has(v));
+    if (!candidatas.length) continue;
+    let achada = null;
+    let texto = null;
+    for (const v of candidatas) {
+      vistas.add(v);
+      texto = await lerAsset(prefixo + '/' + encodeURIComponent(v) + '/ciclos.json');
+      if (texto) { achada = v; break; }
+    }
+    if (!texto) { semPacote.push(candidatas[0]); continue; }
     try {
       const d = JSON.parse(texto);
       const c = d && Array.isArray(d.ciclos) ? d.ciclos[0] : null;
-      if (!c || !Array.isArray(c.aulas)) { semPacote.push(variante); continue; }
-      ciclos.push({ variante, aulas: c.aulas });
-    } catch (erro) { semPacote.push(variante); }
+      if (!c || !Array.isArray(c.aulas)) { semPacote.push(achada || candidatas[0]); continue; }
+      ciclos.push({ variante: achada, aulas: c.aulas });
+    } catch (erro) { semPacote.push(achada || candidatas[0]); }
   }
   return { ciclos, semPacote };
 }

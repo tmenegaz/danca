@@ -68515,3 +68515,39 @@ validadores, as 17 regras e as 22 pétreas: intactos. Nenhuma prova muda de vere
 aconteceu.
 
 **Com o quê.** `tools/correr-provas.js`.
+
+## 04/12/2026 — A pasta da sala, que o contador não sabia procurar
+
+**O que motivou.** Depois de a barra da franquia estar no ar, o painel do contrato dizia «o consumo
+deste mês ainda não é contado por este ecrã» — com cinco aulas lançadas em dezembro e o painel das
+salas a dizer «Ocupação — 5 de 8 aulas dadas», no mesmo ecrã e no mesmo instante. Duas respostas
+sobre o mesmo pacote.
+
+**A causa, e é a mesma de 22/11 e de 04/12 de manhã.** Havia **duas** cópias de `pastaDaTurma` — uma
+no painel do Estúdio, outra no contador de aulas — e o cabeçalho da segunda dizia, com confiança, que
+«quando as duas cópias divergirem, a prova `provar-o-contador` reprova». Divergiram: o painel passou a
+tentar também a variante com a **modalidade** ao fim (§9.6 do PLANO-DE-OCUPACAO) e o contador ficou
+com o palpite único. A sala compõe `cortina-branca-bale-classico`; o contador pedia
+`cortina-branca`, recebia 404 e concluía «não contado» sobre um pacote que está publicado.
+
+**O que foi decidido.**
+
+- **A pergunta mudou de casa.** `motor/nucleo/pastas-da-turma.js` é agora o único sítio que responde
+  «onde é que o pacote desta turma foi publicado», e devolve **candidatos** — do mais provável ao
+  menos. O painel do Estúdio e o contador leem daqui, e o `bastidores.js` fica com um apelido para o
+  resto do ficheiro não mudar.
+- **Quem lê tenta um a um.** Desistir depois da primeira pasta é a diferença entre «não li» e «não
+  existe» — e era essa a diferença que o ecrã não sabia fazer.
+- **A prova deixa de confiar na função e passa a medir o pacote publicado**: ela lê a árvore de
+  `publicacao/breu` (a mesma que o Worker serve) e exige que a aula seja encontrada na segunda
+  candidata. Uma prova que mede a função mediria a cópia; esta mede o caminho.
+
+**Medido.** `provar-o-contador` **48/48** (duas asserções novas: a sala com modalidade é encontrada, e
+as aulas dela contam no mês da data). `provar-o-painel-das-salas` 19/19, `provar-o-painel-do-estudio`
+37/37, `provar-a-franquia-e-o-consumo` 40/40.
+
+**O que ainda não está feito.** A leitura dos ciclos continua a ser uma por turma e por candidato
+(quando o primeiro dá 404, custa uma leitura a mais) — é o preço de tentar antes de desistir.
+
+**Com o quê.** `motor/nucleo/pastas-da-turma.js` (novo), `motor/servidor/contador-da-escola.js`,
+`motor/servidor/bastidores.js`, `experimentos/provar-o-contador.js`.
