@@ -391,6 +391,114 @@
         "ajustes": "Em prate oexercíco com braços"
       },
       "ultimo_lancamento": "2026-12-04T14:06"
+    },
+    "06": {
+      "data": "2026-12-21",
+      "presentes": [
+        "mari",
+        "vava"
+      ],
+      "ausentes": [],
+      "duracao_min": 45,
+      "condicoes_contorno": {
+        "plano_seguido": "sim",
+        "animo": null,
+        "interesse": null,
+        "harmonia": null,
+        "mudou": ""
+      },
+      "por_aluna": {
+        "mari": {
+          "animo": 5,
+          "interesse": 5,
+          "harmonia": 5,
+          "surpreendeu": "nao",
+          "surpreendeu_texto": ""
+        },
+        "vava": {
+          "animo": 5,
+          "interesse": 5,
+          "harmonia": 5,
+          "surpreendeu": "nao",
+          "surpreendeu_texto": ""
+        }
+      },
+      "barra": {
+        "mari": {
+          "battement_tendu_perna_ed_1": "Bom",
+          "battement_tendu_perna_ed_1_1": "Precisa melhorar",
+          "plie_quadril_ed_1_ed": "Recomeçar"
+        },
+        "vava": {
+          "battement_tendu_perna_ed_1": "Precisa melhorar",
+          "battement_tendu_perna_ed_1_1": "Precisa melhorar",
+          "plie_quadril_ed_1_ed": "Precisa melhorar"
+        }
+      },
+      "centro": {
+        "mari": {
+          "battement_tendu_perna_ed_1": "Precisa melhorar",
+          "battement_tendu_perna_ed_1_1": "Recomeçar",
+          "plie_quadril_ed_1_ed": "Precisa melhorar"
+        },
+        "vava": {
+          "battement_tendu_perna_ed_1": "Bom",
+          "battement_tendu_perna_ed_1_1": "Bom",
+          "plie_quadril_ed_1_ed": "Precisa melhorar"
+        }
+      },
+      "musicalidade": {
+        "mari": {
+          "battement_tendu": "Precisa melhorar",
+          "plie": "Recomeçar"
+        },
+        "vava": {
+          "battement_tendu": "Precisa melhorar",
+          "plie": "Precisa melhorar"
+        }
+      },
+      "linha_de_base": {
+        "mari": [
+          {
+            "chave": "mobilidade_de_quadril_en_dehors_de_origem",
+            "item": "Mobilidade de quadril (en dehors de origem)",
+            "marca": ""
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": ""
+          },
+          {
+            "chave": "rotacao_e_amplitude_dos_ombros",
+            "item": "Rotação e amplitude dos ombros",
+            "marca": ""
+          }
+        ],
+        "vava": [
+          {
+            "chave": "mobilidade_de_quadril_en_dehors_de_origem",
+            "item": "Mobilidade de quadril (en dehors de origem)",
+            "marca": "Recomeçar"
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": "Recomeçar"
+          },
+          {
+            "chave": "rotacao_e_amplitude_dos_ombros",
+            "item": "Rotação e amplitude dos ombros",
+            "marca": "Recomeçar"
+          }
+        ]
+      },
+      "relatorio": {
+        "texto": "Nada",
+        "surpresas": "",
+        "ajustes": ""
+      },
+      "ultimo_lancamento": "2026-12-04T19:23"
     }
   },
   "_nota": "JSON de dados do ciclo: `aulas` traz as 5 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO."
