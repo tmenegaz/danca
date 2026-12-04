@@ -877,7 +877,7 @@ function fraseDosNiveis(valores, niveisDaRegua) {
  * certo, a linha diz o dia certo e diz que a hora não é registada — não inventa uma hora.
  */
 function linhasDaAulaAnterior({ anterior, apelidos: mapaDeApelidos, numeroAnterior, duracaoPrevista,
-  dataPrevista, sala } = {}) {
+  dataPrevista, sala, linhaDeBase, lancamentos, professor } = {}) {
   const nn = String(numeroAnterior == null ? '' : numeroAnterior).padStart(2, '0');
   if (!anterior) {
     return ['- **A Aula ' + nn + ' ainda não foi lançada.** O que esta secção mostra sai do '
@@ -887,15 +887,203 @@ function linhasDaAulaAnterior({ anterior, apelidos: mapaDeApelidos, numeroAnteri
   const linhas = [];
   const vazio = (o) => !o || (typeof o === 'object' && !Array.isArray(o) && !Object.keys(o).length);
 
+  /* O ELENCO, E QUANTAS HÁ NELE (04/12/2026).
+   *
+   * «Uma das coisas que a aula anterior tem que mostrar é o nome do elenco e a quantidade de
+   * alunos. Assim ele consegue saber, olhando por esse número, se a turma teve alguma atualização
+   * da quantidade de alunos, né? Se entrou aluno ou se saiu aluno.»
+   *
+   * O NÚMERO DE HOJE NÃO É O DAQUELA AULA, e é por isso que a linha diz os DOIS: o elenco que a
+   * turma tem agora, e quantas alunas estavam matriculadas no dia da aula anterior. A diferença
+   * entre os dois é a resposta à pergunta dela — e a frase só a nomeia quando ela é certa: mais
+   * gente agora do que naquele dia é alguém que entrou, menos é alguém que saiu, e igual não se
+   * conclui nada (uma entrada e uma saída dão o mesmo número).
+   *
+   * O ELENCO DE HOJE vem da linha de base, que é quem o declara (`alunas`); a contagem daquela
+   * data sai do `matriculas` do lançamento quando ele existe, e da própria lista de presença
+   * quando não existe (é o que o ficheiro sabe). Sem nenhum dos dois, a linha declara a falta —
+   * não inventa um número. */
+  const doElenco = (linhaDeBase && Array.isArray(linhaDeBase.alunas))
+    ? linhaDeBase.alunas.map((x) => String(x).trim()).filter(Boolean) : [];
+  const nomeDoElenco = String((linhaDeBase && linhaDeBase.nome) || '').trim();
+  const matriculas = (lancamentos && lancamentos.matriculas && typeof lancamentos.matriculas === 'object')
+    ? lancamentos.matriculas : null;
+  const chaveDe = (nome) => String(nome || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const janelaDe = (nome) => {
+    if (!matriculas) return null;
+    const alvo = chaveDe(nome);
+    const achada = Object.keys(matriculas).find((k) => chaveDe(k) === alvo);
+    return achada ? matriculas[achada] : null;
+  };
+  const dataCurta = (v) => (/^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).slice(0, 10) : '');
+  const matriculadaEm = (nome, data) => {
+    const j = janelaDe(nome);
+    if (!j || !data) return true;
+    const d = dataCurta(data);
+    if (j.entrou_em && dataCurta(j.entrou_em) > d) return false;
+    if (j.saiu_em && dataCurta(j.saiu_em) <= d) return false;
+    return true;
+  };
+  /* O REGISTO QUE NÃO PODIA CONHECER A ALUNA (04/12/2026).
+   *
+   * O lançamento da Aula 04 foi gravado a 03/12; a Mari inscreveu-se a 04/12. O registo dela não
+   * é uma falta naquela aula — é um registo escrito antes de ela existir na escola, e tratá-lo
+   * como falta seria o mesmo falso testemunho que a janela da matrícula existe para impedir, só
+   * que do lado do tempo. A aula só conta para quem já era aluna QUANDO o registo foi escrito. */
+  const conhecidaNoLancamento = (nome, aula) => {
+    const j = janelaDe(nome);
+    if (!j || !j.entrou_em || !aula) return true;
+    const quando = dataCurta(aula.ultimo_lancamento);
+    if (!quando) return true;
+    return quando >= dataCurta(j.entrou_em);
+  };
+  const universo = doElenco.length
+    ? doElenco
+    : Object.keys(mapaDeApelidos || {}).map((k) => mapaDeApelidos[k]).filter(Boolean);
+  const doDia = (data) => universo.filter((nome) => matriculadaEm(nome, data));
+  const daAulaAnterior = doDia(anterior.data);
+  const conhecidasNaAula = daAulaAnterior.filter((nome) => conhecidaNoLancamento(nome, anterior));
+  const quantas = (n) => n + (n === 1 ? ' aluna' : ' alunas');
+  const elencoTexto = nomeDoElenco
+    ? '«' + nomeDoElenco + '» · ' + quantas(universo.length) + ' hoje'
+    : quantas(universo.length) + ' hoje';
+  const nomeados = (Array.isArray(anterior.presentes) ? anterior.presentes.length : 0)
+    + (Array.isArray(anterior.ausentes) ? anterior.ausentes.length : 0);
+  if (universo.length) {
+    const entao = daAulaAnterior.length;
+    const mudou = entao && entao !== universo.length;
+    const porConhecer = entao && conhecidasNaAula.length < entao
+      ? ' — ' + (entao - conhecidasNaAula.length === 1 ? 'uma aluna entrou' : 'alunas entraram')
+        + ' depois de esse lançamento ser gravado' : '';
+    linhas.push('- **Elenco** — ' + elencoTexto + (entao
+      ? '; na Aula ' + nn + ' eram ' + quantas(entao)
+        + (mudou ? (universo.length > entao ? ' — a turma cresceu depois dessa aula'
+          : ' — a turma diminuiu depois dessa aula')
+          : (nomeados && nomeados < entao ? ', e o lançamento nomeou ' + nomeados : ''))
+        + porConhecer
+      : '; não se sabe quantas eram na Aula ' + nn + ': o lançamento não trouxe a data')
+      + '.');
+  } else {
+    linhas.push('- **Elenco** — não declarado: a linha de base desta turma não trouxe as alunas.');
+  }
+
   /* PRESENÇA, EM PERCENTAGEM — «a gente vai mostrar em percentual para não ter um número grande.
-   * 100% se estiveram todas, se for a metade 50%». */
+   * 100% se estiveram todas, se for a metade 50%».
+   *
+   * O DENOMINADOR É QUEM ESTAVA MATRICULADA NAQUELE DIA (04/12/2026), e não a soma de
+   * `presentes`+`ausentes`. A presença passou a ser DERIVADA do que se mediu — quem não foi
+   * medido não é nomeada —, e por isso aquela soma deixou de ser «o elenco»: é «quem foi
+   * mencionado». Com ela, uma aula em que só se mediu uma aluna de duas dizia «100% (1 de 1)».
+   * O elenco daquele dia vem da janela da matrícula, e é ele que dá a percentagem certa. */
   const presentes = Array.isArray(anterior.presentes) ? anterior.presentes.length : null;
   const ausentes = Array.isArray(anterior.ausentes) ? anterior.ausentes.length : null;
-  const noElenco = (presentes || 0) + (ausentes || 0);
+  const noElenco = conhecidasNaAula.length || daAulaAnterior.length || nomeados;
   linhas.push('- **Presença** — ' + (noElenco
-    ? Math.round((presentes / noElenco) * 100) + '% (' + presentes + ' de ' + noElenco + ' '
-      + (noElenco === 1 ? 'aluna do elenco' : 'alunas do elenco') + ')'
+    ? Math.round(((presentes || 0) / noElenco) * 100) + '% (' + (presentes || 0) + ' de ' + noElenco
+      + ' ' + (noElenco === 1 ? 'aluna do elenco' : 'alunas do elenco') + ')'
     : 'não registada: o lançamento da Aula ' + nn + ' não trouxe a lista de presença.'));
+
+  /* A FREQUÊNCIA DE CADA ALUNA, E AS FALTAS (04/12/2026).
+   *
+   * «E uma informação que é importante em cada aula, vamos colocar a frequência das alunas, né?
+   * Então isso é importante. Se elas estão frequentando ou não. E se faltou alguma aluna, também é
+   * importante dizer qual é o professor […] coloca um link sem mostrar o nome da aluna, um link que
+   * leva direto até a aluna que faltou. E se for mais de uma aluna, aí você abre uma seleçãozinha
+   * por meio de uma flecha […] pra escolher qual aluna que quer contatar, saber por que faltou.»
+   *
+   * A CONTA É A DAS AULAS LANÇADAS ATÉ A ANTERIOR, e o denominador de cada aluna é o das aulas que
+   * ela PODIA frequentar — a janela da matrícula, a mesma do validador. Uma aluna que entrou na
+   * quarta aula não tem falta nas três primeiras: ela não era aluna, e isso não é uma falta dela.
+   *
+   * «FALTOU» É «NÃO FOI MEDIDA», e é a regra do formulário desde 04/12: a presença é derivada do
+   * que se mediu. Por isso a linha não acusa ninguém por omissão de lista — acusa por ausência de
+   * marcação, que é o que o professor fez.
+   *
+   * O LINK NÃO MOSTRA O NOME, e o `<details>` é a «seleçãozinha por meio de uma flecha» que ela
+   * pediu: fechado diz quantas faltaram; aberto lista uma linha por aluna, com o apelido, para se
+   * escolher a quem se vai falar. O apelido é o identificador estável do sistema (P-12) e é o que
+   * a página da aluna abre; o nome completo não existe em sítio nenhum, e continua a não existir.
+   *
+   * O DESTINO É A ANAMNESE DELA, no mesmo endereço que o sistema já usa para a mandar abrir
+   * (`?professor=<slug>&aluna=<apelido>`), e é um caminho ABSOLUTO de sítio: o pacote viaja em
+   * qualquer pasta, e o link tem de acertar em todas. */
+  const aulasAte = Object.entries((lancamentos && lancamentos.aulas) || {})
+    .filter(([k, v]) => v && typeof v === 'object' && Number(k) <= numeroAnterior)
+    .sort((x, y) => Number(x[0]) - Number(y[0]));
+  const chaveDoNome = {};
+  for (const [k, nome] of Object.entries(mapaDeApelidos || {})) chaveDoNome[chaveDe(nome)] = k;
+  const linkDaAluna = (nome) => {
+    const chave = chaveDoNome[chaveDe(nome)] || chaveDe(nome);
+    const q = [];
+    if (professor) q.push('professor=' + encodeURIComponent(String(professor)));
+    q.push('aluna=' + encodeURIComponent(nome));
+    return '/area-do-professor/anamnese/?' + q.join('&');
+  };
+  const dataBr = (iso) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : String(iso || '').trim();
+  };
+  if (aulasAte.length && universo.length) {
+    const resumo = [];
+    const semContaveis = [];
+    const faltas = [];
+    for (const nome of universo) {
+      const chave = chaveDoNome[chaveDe(nome)];
+      const podia = aulasAte.filter(([, a]) => matriculadaEm(nome, a.data)
+        && conhecidaNoLancamento(nome, a));
+      if (!podia.length) {
+        /* UMA ALUNA SEM AULAS CONTÁVEIS DIZ-SE — não desaparece da linha. Ela está na turma, e o
+         * silêncio sobre ela leria-se como «não há nada a dizer»; o que há é: os registos são
+         * anteriores à matrícula dela. */
+        const j = janelaDe(nome);
+        if (j && dataCurta(j.entrou_em)) {
+          semContaveis.push(nome + ' entrou a ' + dataBr(j.entrou_em)
+            + ', depois dos lançamentos que existem');
+        }
+        continue;
+      }
+      const esteve = podia.filter(([, a]) => Array.isArray(a.presentes)
+        && chave && a.presentes.indexOf(chave) !== -1);
+      const faltou = podia.filter(([, a]) => !(Array.isArray(a.presentes)
+        && chave && a.presentes.indexOf(chave) !== -1));
+      const pct = Math.round((esteve.length / podia.length) * 100);
+      resumo.push(nome + ' ' + esteve.length + ' de ' + podia.length
+        + ' (' + pct + '%)');
+      if (faltou.length) {
+        faltas.push({ nome, quando: faltou.map(([, a]) => dataCurta(a.data) || 'sem data') });
+      }
+    }
+    if (resumo.length || semContaveis.length) {
+      linhas.push('- **Frequência** — ' + [resumo.join('; '), semContaveis.join('; ')]
+        .filter(Boolean).join('; ') + '.');
+    }
+    const quantasFaltas = (quando) => quando.length + (quando.length === 1 ? ' falta' : ' faltas');
+    /* «09/12, 14/12 e 16/12» — a vírgula entre as datas e a conjunção só na última. Uma cadeia de
+     * «e … e … e» lê-se como uma lista de coisas diferentes, e o que são é a mesma falta repetida. */
+    const diasEmTexto = (quando) => {
+      const d = quando.map(dataBr);
+      if (d.length <= 1) return d.join('');
+      return d.slice(0, -1).join(', ') + ' e ' + d[d.length - 1];
+    };
+    if (faltas.length === 1) {
+      const f = faltas[0];
+      linhas.push('- **Falta** — ' + quantasFaltas(f.quando) + ' até aqui: '
+        + diasEmTexto(f.quando) + ' · [falar com a aluna](' + linkDaAluna(f.nome) + ')');
+    } else if (faltas.length > 1) {
+      const itens = faltas.map((f) => '<li>' + diasEmTexto(f.quando) + ' · '
+        + '<a href="' + linkDaAluna(f.nome) + '">' + f.nome + '</a></li>').join('');
+      linhas.push('');
+      linhas.push('```{=html}');
+      linhas.push('<details class="bloco-lista" id="faltas-do-ciclo">');
+      linhas.push('<summary class="bloco-cabeca"><span class="bloco-titulo">'
+        + faltas.length + ' alunas faltaram até aqui — escolha a quem falar</span></summary>');
+      linhas.push('<div class="bloco-corpo"><ul>' + itens + '</ul></div>');
+      linhas.push('</details>');
+      linhas.push('```');
+      linhas.push('');
+    }
+  }
 
   /* O ÂNIMO, O INTERESSE E A HARMONIA — os três na mesma linha, porque são a mesma pergunta: como
    * estava a turma naquele dia. */
@@ -1380,6 +1568,13 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
         duracaoPrevista: duracaoMin,
         dataPrevista: dataDaAulaAnterior,
         sala: turmaDaAula,
+        /* O ELENCO, A FREQUÊNCIA E AS FALTAS (04/12/2026). Os três leem daqui, e não de uma
+         * segunda leitura: a linha de base diz QUEM está na turma hoje, e o `-dados.json` diz o
+         * que cada aula lançou — as duas coisas que a pergunta «entrou ou saiu alguém?» exige.
+         * Ver `linhasDaAulaAnterior`. */
+        linhaDeBase,
+        lancamentos,
+        professor: (contexto && contexto.professor) || '',
       }),
     ]);
   }

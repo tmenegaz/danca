@@ -68010,3 +68010,88 @@ pacote do ciclo e a âncora.
 **Motivo declarado — os congelados.** `tools/templates/` é congelado. Fórmula de hash, âncora,
 validadores, as 17 regras e as 22 pétreas: intactos. O que muda é o desenho de uma folha e o
 significado de duas etiquetas — «3 exercícios» sai, os vistos entram.
+
+## 04/12/2026 — O elenco no plano e na aula, a frequência de cada aluna, e a sala que não lia
+
+**O que motivou.** Três pedidos numa mensagem, e um deles era um defeito medido no ar.
+
+**1. O elenco e a sua quantidade, no plano e na aula.** «Uma das coisas que a aula anterior tem que
+mostrar é o nome do elenco e a quantidade de alunos. Assim ele consegue saber, olhando por esse
+número, se a turma teve alguma atualização da quantidade de alunos, né? Se entrou aluno ou se saiu
+aluno.» E, sobre o plano do ciclo: «A turma ela tem um elenco. Então tem que existir ali qual é o
+elenco dessa turma e a quantidade de alunos que tem nesse elenco.»
+
+Entrou nos dois sítios com a mesma leitura: o nome vem da linha de base (`nome`) e o número das
+alunas que ela declara. No plano é uma linha do `## Contexto`, debaixo de «Turma observada». Na aula
+é a primeira linha do §3.1, e diz **os dois números** — o de hoje e o da aula anterior — porque é a
+diferença entre eles que responde à pergunta dela. A diferença só se nomeia quando é certa: mais
+gente agora é alguém que entrou, menos é alguém que saiu, e igual não se conclui nada.
+
+**2. A presença passou a contar contra o elenco daquele dia.** Era `presentes + ausentes`, e isso
+deixou de ser «o elenco» quando a presença passou a ser derivada (04/12): uma aula em que se mediu
+uma aluna de duas dizia «100% (1 de 1)». O denominador passa a ser quem estava matriculada na data,
+pela janela do `matriculas` — a mesma regra do validador.
+
+**3. A frequência de cada aluna, e as faltas.** «Vamos colocar a frequência das alunas, né? Então
+isso é importante. Se elas estão frequentando ou não.» Uma linha por aula lançada até à anterior, com
+`esteve de podia` e a percentagem. «Faltou» é **não foi medida** — a regra do formulário desde
+04/12, e não uma omissão de lista.
+
+**E uma armadilha que o dado real armou, e que a medição apanhou.** A Mari inscreveu-se a 04/12 e as
+quatro aulas foram **lançadas a 03/12**. Pela conta simples, ela teria quatro faltas — por aulas que
+foram registadas **antes de ela existir na escola**. É o mesmo falso testemunho de que ela falou, do
+lado do tempo: uma aula cujo lançamento é anterior à matrícula **não conta para essa aluna**, e a
+linha diz porquê («Mari entrou a 04/12/2026, depois dos lançamentos que existem»). A presença faz o
+mesmo recorte — e o Elenco explica a diferença em vez de a esconder.
+
+**4. A falta é um link que não mostra o nome.** «Coloca um link sem mostrar o nome da aluna, um link
+que leva direto até a aluna que faltou. E se for mais de uma aluna […] um expand e colapsa ali pra
+escolher qual aluna que quer contatar.» Uma falta: uma linha com as datas e um `[falar com a
+aluna](/area-do-professor/anamnese/?professor=…&aluna=…)`. Mais de uma: um `<details>` que abre com
+uma linha por aluna (aí com o apelido, porque é preciso escolher a quem se fala), no padrão do
+`bloco-lista` que o guia do formulário já usa. O destino é absoluto de sítio — o pacote viaja em
+qualquer pasta.
+
+**5. A sala que não lia — o defeito.** «Ele tá dizendo que a ocupação tá sem leitura das aulas
+lançadas. Já tem aulas lançadas.» Era **caminho, não conta**: o painel pedia
+`/breu/cortina-branca/ciclos.json` e a pasta publicada é `cortina-branca-bale-classico`. Desde o §9.6
+do `PLANO-DE-OCUPACAO`, uma Sala com mais de uma faixa compõe a variante com a **modalidade** ao fim,
+e o id da Turma continua a ser só a sala. Nenhuma conta a partir do id chega lá: passa a compor os
+candidatos pela **mesma função dos escritores** (`varianteDaTurma`, uma só) mais a regra antiga, e a
+perguntar ao ASSETS por cada um. A sala diz agora em que pasta procurou quando não encontra.
+
+**6. Ocupação e disponibilidade, lado a lado.** «Essa sala ainda tem horários disponíveis […] nesse
+horário que tá ocupado, a gente tem uma parte que é ocupação e outra parte que é disponibilidade.»
+A **ocupação** é por faixa, com o horário e o professor de cada uma, e a barra das aulas lançadas.
+A **disponibilidade** é o que sobra **entre as faixas, no mesmo dia** — e, quando não sobra nada, a
+tela di-lo e diz porquê: «a sala ocupa das 10:00 às 12:00; fora das faixas não declara horário».
+**O que isto NÃO pode afirmar, e não afirma:** o que está livre fora das faixas. Para isso a Sala
+teria de declarar o horário de funcionamento, e não há esse campo — fica proposto, e não inventado.
+
+**Uma nota do painel que mentia, corrigida de caminho.** «O período desta sala ainda não começou:
+zero de 8 é o número certo» aparecia com quatro aulas lançadas, ao lado de uma barra a 50%. A nota
+passa a depender de não haver nenhuma aula dada — é só aí que o zero precisa de explicação.
+
+**As provas.** `provar-o-elenco-e-a-frequencia` (nova) **16/16** — o plano, o §3.1, a presença
+contra o elenco da data, o registo anterior à matrícula e os dois desenhos da falta.
+`provar-o-painel-das-salas` (nova) **11/11** — a pasta composta pelos escritores, a leitura das
+aulas lançadas, a ocupação por faixa, o intervalo livre agrupado por dias, e a nota do período.
+`provar-o-painel-do-estudio` **37/37** — uma asserção dela foi **corrigida**, e é a que afirmava a
+nota errada: exigia «ainda não começou» com duas aulas lançadas de três. A prova passa a medir a
+regra certa (com aulas dadas a nota não se escreve; sem nenhuma, escreve-se), e ganhou uma asserção
+própria para o caso do zero. `provar-a-preselecao-do-modal` 12/12. `provar-proveniencia-e-turma` e `provar-sequencia-que-acompanha`
+falham com os mesmos números **sem** estas mudanças (medido com `stash`), e as duas já estão na linha
+de base. `check-identidade` 0 erro, `check-pacote` 0 erro, `check-indices` 16/16, âncora regerada.
+
+**O que ainda não está feito.** (a) A disponibilidade fora das faixas depende de a Sala declarar o
+horário de funcionamento — campo que não existe, proposto e não inventado. (b) A frequência lê o
+`-dados.json` do ciclo; uma aula lançada e depois apagada não deixa rasto nela. (c) O relatório de
+frequência por aluno continua a ser ideia — e é a peça que ela disse que vai precisar («quando a
+aluna começa a faltar, pode ser um sinal de que vai desistir»). Um único registo: **a regeneração dos
+derivados exige `--elenco=<id>`**; sem ele a ferramenta não liga a linha de base à turma e
+**degrada o corpo para a lacuna** (medido hoje, e revertido).
+
+**Com o quê.** `motor/nucleo/derivar-ciclo.js`, `motor/nucleo/derivar-plano-ciclo.js`,
+`motor/servidor/bastidores.js`, as fontes `-aula-05.md` e `-plano.md` do ciclo, o pacote e a âncora,
+os `indices/`, `experimentos/provar-o-elenco-e-a-frequencia.js`,
+`experimentos/provar-o-painel-das-salas.js`.

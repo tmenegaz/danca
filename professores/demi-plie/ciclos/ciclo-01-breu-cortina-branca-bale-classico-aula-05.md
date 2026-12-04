@@ -41,7 +41,9 @@ referencias: "RAD (2015) e material de teste do Projeto Ciclo."
 
 ## 3.1 O que a aula anterior mostrou
 
+- **Elenco** — «Tami» · 2 alunas hoje; na Aula 04 eram 2 alunas, e o lançamento nomeou 1 — uma aluna entrou depois de esse lançamento ser gravado.
 - **Presença** — 100% (1 de 1 aluna do elenco)
+- **Frequência** — Vavá 4 de 4 (100%); Mari entrou a 04/12/2026, depois dos lançamentos que existem.
 - **A turma no dia** — ânimo 5/5 · interesse 5/5 · harmonia 5/5
 - **Data e duração** — OK: quarta-feira, 16/12/2026, 45 min.
 - **Sala** — a programada era «Cortina branca»; o formulário não pergunta onde a aula aconteceu, e por isso esta linha não confirma nem desmente.

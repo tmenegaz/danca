@@ -6856,6 +6856,50 @@ function pastaDaTurma(idDaTurma, escola) {
   return slug && base.indexOf(slug + '-') === 0 ? base.slice(slug.length + 1) : base;
 }
 
+/**
+ * AS PASTAS QUE A PUBLICAÇÃO PODE TER DADO A ESTA SALA (04/12/2026) — e são mais do que uma.
+ *
+ * O DEFEITO, medido no painel da `breu`: a sala «Cortina branca» mostrava «Ocupação — sem leitura
+ * das aulas lançadas» com quatro aulas lançadas no pacote. O painel pedia
+ * `/breu/cortina-branca/ciclos.json` e a pasta publicada é `cortina-branca-bale-classico`.
+ *
+ * `pastaDaTurma` sabe o caso ANTIGO (a variante era `escola-turma` e a pasta, o que vinha depois do
+ * nome da escola). O caso de hoje é outro: desde o §9.6 do PLANO-DE-OCUPACAO, uma Sala com mais de
+ * uma faixa compõe a variante com a MODALIDADE ao fim — `escola-sala-modalidade` —, e o id da Turma
+ * continua a ser só a sala (`cortina-branca`). Nenhuma conta a partir do id chega lá.
+ *
+ * Por isso não se adivinha: COMPÕEM-SE os candidatos pela regra que os escritores usam
+ * (`varianteDaTurma`, uma só) e pergunta-se ao ASSETS por cada um, pela ordem em que o produto os
+ * produz. O primeiro que responder 200 é a pasta da sala. Se nenhum responder, a sala continua a
+ * dizer que não tem leitura — mas agora depois de ter procurado nos sítios certos. */
+function pastasPossiveisDaTurma(turma, escola) {
+  const t = turma || {};
+  const vistas = new Set();
+  const saida = [];
+  const juntar = (v) => {
+    const s = String(v || '').trim();
+    if (!s || vistas.has(s)) return;
+    vistas.add(s);
+    saida.push(s);
+  };
+  const nome = String(t.nome || t.id || '').trim();
+  const faixas = Array.isArray(t.faixas) ? t.faixas : [];
+  /* 1. a variante que os escritores compõem — `<escola>-<sala>[-<modalidade>]`, sem a escola */
+  try {
+    const { varianteDaTurma } = require('./escrever-po.js');
+    const v = varianteDaTurma({ escola, turma: nome, faixas, modalidade: t.modalidade });
+    const semEscola = String(v || '').replace(new RegExp('^' + String(escola || '') + '-'), '');
+    juntar(semEscola);
+  } catch (erro) { /* sem a regra, ficam os candidatos seguintes */ }
+  /* 2. a regra antiga — o que vem depois do nome da escola no ID */
+  juntar(pastaDaTurma(t.id, escola));
+  /* 3. a sala com a modalidade, mesmo quando uma faixa só (o caso de uma sala que já foi de duas) */
+  const slug = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (slug(t.modalidade)) juntar(pastaDaTurma(t.id, escola) + '-' + slug(t.modalidade));
+  return saida;
+}
+
 async function painelDoEstudio({ env, escola, aluns, profs, dono, trms, linhas, matriculasDaEscola, dadosDaEscola }) {
   const norm = (v) => String(v == null ? '' : v).trim();
   const ativas = (Array.isArray(aluns) ? aluns : []).filter((a) => a && !a.desligadaEm);
@@ -6901,13 +6945,46 @@ async function painelDoEstudio({ env, escola, aluns, profs, dono, trms, linhas, 
       return c && Array.isArray(c.aulas) ? c : null;
     } catch (erro) { return null; }
   };
+  /** O primeiro candidato que responde — e a pasta que respondeu vai no resultado, para se poder
+   *  dizer ONDE se leu (é o que distingue «não há pacote» de «procurei no sítio errado»). */
+  const lerCiclosDaSala = async (turma) => {
+    for (const pasta of pastasPossiveisDaTurma(turma, escola)) {
+      const c = await lerCiclosDoPacote(pasta);
+      if (c) return { ciclo: c, pasta };
+    }
+    return { ciclo: null, pasta: null };
+  };
 
   const salas = [];
   for (const t of vigentes) {
-    const variante = pastaDaTurma(t.id, escola);
-    const ciclo = await lerCiclosDoPacote(variante);
+    const leitura = await lerCiclosDaSala(t);
+    const ciclo = leitura.ciclo;
     const previstas = ciclo ? ciclo.aulas.length : (compomAulasNoPeriodo(t));
     const dadas = ciclo ? ciclo.aulas.filter((a) => a && a.lancada === true).length : null;
+    /* AS FAIXAS DA SALA, COM QUEM AS OCUPA (04/12/2026).
+     *
+     * «A gente tem uma parte que é ocupação e outra parte que é disponibilidade.» A Sala declara
+     * as suas faixas (§9.6 do PLANO-DE-OCUPACAO), e cada faixa diz o dia, a hora, a duração, a
+     * modalidade e o professor. Uma faixa com professor está OCUPADA; uma faixa declarada sem
+     * professor está LIVRE — é a sala a dizer que tem aquele horário para dar. É essa a única
+     * disponibilidade que o sistema pode afirmar: fora das faixas não há horário declarado, e
+     * inventá-lo seria prometer uma sala aberta às 20h sem ninguém o ter dito. */
+    const faixas = ocupacao.faixasDaSala(t).map((f) => {
+      const intervalos = ocupacao.intervalosDaFaixa(f) || [];
+      const primeiro = intervalos[0] || null;
+      return {
+        id: f.id,
+        rotulo: ocupacao.rotuloDaFaixa(f),
+        dias: intervalos.map((i) => ({ dia: i.dia, inicio: i.inicioTexto, fim: i.fimTexto })),
+        inicio: primeiro ? primeiro.inicioTexto : null,
+        fim: primeiro ? primeiro.fimTexto : null,
+        modalidade: norm(f.modalidade) || null,
+        professor: norm(f.professor) || null,
+        ocupada: !!norm(f.professor),
+        periodoInicio: norm(f.periodoInicio) || null,
+        periodoFim: norm(f.periodoFim) || null,
+      };
+    });
     salas.push({
       nome: norm(t.nome) || norm(t.id),
       modalidade: norm(t.modalidade) || null,
@@ -6918,6 +6995,40 @@ async function painelDoEstudio({ env, escola, aluns, profs, dono, trms, linhas, 
       periodoFim: norm(t.periodoFim) || null,
       previstas,
       dadas,
+      pasta: leitura.pasta,
+      faixas,
+      /* O QUE SOBRA ENTRE AS FAIXAS, NO MESMO DIA (04/12/2026). É a única disponibilidade que o
+       * sistema pode afirmar sem inventar: a sala declara as faixas que dá, e o intervalo entre o
+       * fim de uma e o início da seguinte é tempo que ninguém reservou. Fora das faixas não há
+       * horário declarado — e é isso que a tela escreve, em vez de prometer uma sala aberta às 20h
+       * que ninguém declarou. Um dia com uma faixa só não tem intervalo nenhum para mostrar. */
+      livres: (() => {
+        const porDia = new Map();
+        for (const f of faixas) {
+          for (const d of f.dias) {
+            if (!porDia.has(d.dia)) porDia.set(d.dia, []);
+            porDia.get(d.dia).push(d);
+          }
+        }
+        /* AGRUPADO PELO INTERVALO, e não pelo dia: três faixas nos mesmos três dias dão três
+         * intervalos iguais, e três linhas iguais leem-se como três coisas diferentes. O que a
+         * pessoa quer saber é «das 10:45 às 14:00 está livre» — em que dias, diz-se ao lado. */
+        const porIntervalo = new Map();
+        for (const [dia, lista] of porDia) {
+          const ord = lista.slice().sort((x, y) => x.inicio.localeCompare(y.inicio));
+          for (let i = 1; i < ord.length; i += 1) {
+            const antes = ord[i - 1].fim;
+            const depois = ord[i].inicio;
+            if (antes >= depois) continue;
+            const chave = antes + '–' + depois;
+            if (!porIntervalo.has(chave)) porIntervalo.set(chave, { inicio: antes, fim: depois, dias: [] });
+            porIntervalo.get(chave).dias.push(dia);
+          }
+        }
+        return [...porIntervalo.values()].map((x) => Object.assign(x, {
+          dias: [...new Set(x.dias)], rotulo: [...new Set(x.dias)].join(', ') + ' · ' + x.inicio + '–' + x.fim,
+        }));
+      })(),
     });
   }
 
@@ -7012,47 +7123,98 @@ function painelInicial(p) {
       (n.modalidades && n.modalidades.length) ? n.modalidades.map((m) => m.nome).join(', ') : null) +
     '</div></div>';
 
-  /* AS SALAS, com a ocupação. A `.cota` é a barra do Monitoramento — `value` em milésimos, para a
-   * barra não perder resolução nos primeiros por cento, que é onde ela está na maior parte do tempo.
-   * Uma sala sem leitura NÃO mostra zero: mostra o que falta, e porquê. */
+  /* AS SALAS — OCUPAÇÃO E DISPONIBILIDADE, UMA AO LADO DA OUTRA (04/12/2026).
+   *
+   * Palavras dela: «essa sala, a cortina branca, ela ainda tem horários disponíveis, tá? E aí dizer
+   * quais são esses horários que estão disponíveis. Então, nesse horário que tá ocupado, então a
+   * gente tem uma parte que é ocupação e outra parte que é disponibilidade.»
+   *
+   * O QUE CADA METADE DIZ, e o que nenhuma delas inventa:
+   *
+   *   · **Ocupação** — as faixas da sala que têm professor, cada uma com o horário e a leitura das
+   *     aulas lançadas daquele pacote. A `.cota` é a barra do Monitoramento (`value` em milésimos,
+   *     para não perder resolução nos primeiros por cento);
+   *   · **Disponibilidade** — as faixas declaradas SEM professor. É a única disponibilidade que o
+   *     sistema pode afirmar: a sala declara os horários que tem para dar (§9.6 do
+   *     PLANO-DE-OCUPACAO), e uma faixa sem professor é um deles que ninguém ocupou. Fora das
+   *     faixas não há horário declarado — e é isso que se escreve, em vez de prometer uma sala
+   *     aberta às 20h que ninguém declarou.
+   *
+   * UMA SALA SEM LEITURA NÃO MOSTRA ZERO: mostra o que falta, e porquê — e agora diz TAMBÉM em que
+   * pasta procurou, porque «não há pacote» e «procurei no sítio errado» são coisas diferentes (e a
+   * segunda foi o defeito medido a 04/12: a sala pedia `cortina-branca` e a pasta é
+   * `cortina-branca-bale-classico`). */
   const cartaoDaSala = (s) => {
+    const emData = emDataFora;
+    /* O RITMO DA SALA — dias, hora, duração e período. Ele não sai com as faixas: as faixas dizem
+     * O QUE está ocupado, e esta linha diz QUANDO a sala funciona. As duas coisas são a mesma
+     * pergunta em dois níveis, e é a linha que a respondeu sempre. */
     const ritmo = [];
     if (s.dias && s.dias.length) {
       const hora = s.horarios && s.horarios[s.dias[0]] ? ' às ' + s.horarios[s.dias[0]] : '';
       ritmo.push(s.dias.join(', ') + hora);
     }
     if (s.duracaoMin) ritmo.push(s.duracaoMin + ' min');
-    /* A DATA NO FORMATO DO PRODUTO (22/11/2026): o resto da tela escreve `dd/mm/aaaa`, e uma
-     * data ISO no meio de um painel é o vocabulário do programador a aparecer na cara de quem lê. */
-    const emData = emDataFora;
     if (s.periodoInicio || s.periodoFim) {
-      ritmo.push((s.periodoInicio ? emData(s.periodoInicio) : '?') + ' → ' + (s.periodoFim ? emData(s.periodoFim) : '?'));
+      ritmo.push((s.periodoInicio ? emData(s.periodoInicio) : '?') + ' → '
+        + (s.periodoFim ? emData(s.periodoFim) : '?'));
     }
     const semLeitura = s.dadas === null || s.dadas === undefined;
     const previstas = s.previstas;
+    /* A OCUPAÇÃO — «2 de 3 aulas dadas», e a barra. O rótulo é o mesmo de sempre: o que mudou a
+     * 04/12 é o que vem DEPOIS dele (as faixas e a disponibilidade), não a frase. */
     let barraHtml = '';
     let rotulo = '';
     if (semLeitura || !previstas) {
       rotulo = 'Ocupação — sem leitura das aulas lançadas';
-      barraHtml = '<p class="sub">O pacote desta sala não está no ar, por isso não se sabe quantas '
-        + 'aulas foram dadas. O número não se inventa.</p>';
+      barraHtml = '<p class="sub">O pacote desta sala não está no ar'
+        + (s.pasta ? ' (procurei «' + esc(s.pasta) + '»)' : '')
+        + ', por isso não se sabe quantas aulas foram dadas. O número não se inventa.</p>';
     } else {
       const mil = Math.round((s.dadas / previstas) * 1000);
       const nivel = mil >= 950 ? 'agora' : (mil >= 800 ? 'atencao' : 'folga');
       rotulo = 'Ocupação — ' + s.dadas + ' de ' + previstas + ' aulas dadas';
       barraHtml = '<progress class="cota" data-nivel="' + nivel + '" value="' + mil + '" max="1000">'
         + Math.round(mil / 10) + '%</progress>';
-      if (s.periodoInicio && new Date(s.periodoInicio) > new Date()) {
+      /* A NOTA DO PERÍODO SÓ SE ESCREVE QUANDO É VERDADE (04/12/2026): ela dizia «zero de 3 é o
+       * número certo» ao lado de uma barra a «2 de 3». O zero precisa de explicação quando não há
+       * nenhuma aula dada, e só então. */
+      if (s.periodoInicio && new Date(s.periodoInicio) > new Date() && !s.dadas) {
         barraHtml += '<p class="sub">O período desta sala ainda não começou ('
           + esc(emDataFora(s.periodoInicio)) + '): zero de ' + previstas
           + ' é o número certo, e não uma falha.</p>';
       }
     }
+    /* AS FAIXAS E A DISPONIBILIDADE (04/12/2026). «Nesse horário que tá ocupado, a gente tem uma
+     * parte que é ocupação e outra parte que é disponibilidade.» A ocupação é por faixa — cada uma
+     * com o horário e quem a ocupa; a disponibilidade é o que sobra ENTRE elas, no mesmo dia. */
+    const faixas = Array.isArray(s.faixas) ? s.faixas : [];
+    const livres = Array.isArray(s.livres) ? s.livres : [];
+    const janela = (() => {
+      const inicios = faixas.map((f) => f.inicio).filter(Boolean).sort();
+      const fins = faixas.map((f) => f.fim).filter(Boolean).sort();
+      return inicios.length && fins.length ? { abre: inicios[0], fecha: fins[fins.length - 1] } : null;
+    })();
+    const blocoDasFaixas = faixas.length
+      ? faixas.map((f) => '<p class="sub">' + esc(f.rotulo)
+        + (f.professor ? ' · ' + esc(f.professor) : '') + '</p>').join('')
+        + '<p class="painel-rotulo">Disponibilidade — '
+        + (livres.length
+          ? (livres.length === 1 ? '1 intervalo livre' : livres.length + ' intervalos livres')
+          : 'sem intervalo livre entre as faixas') + '</p>'
+        + (livres.length
+          ? livres.map((f) => '<p class="painel-linha"><strong>' + esc(f.rotulo)
+            + '</strong> <span class="selo livre">livre</span></p>').join('')
+          : '<p class="sub">Os horários que esta sala declara estão todos ocupados'
+            + (janela ? ' — ela ocupa das ' + esc(janela.abre) + ' às ' + esc(janela.fecha) : '')
+            + '. Fora das faixas a sala não declara horário, por isso não se promete nenhum.</p>')
+      : '';
     return '<div class="sala-do-painel">' +
       '<p class="painel-linha"><strong>' + esc(s.nome) + '</strong>' +
       (s.modalidade ? ' <span class="selo livre">' + esc(s.modalidade) + '</span>' : '') + '</p>' +
       (ritmo.length ? '<p class="sub">' + esc(ritmo.join(' · ')) + '</p>' : '') +
       '<p class="painel-rotulo">' + esc(rotulo) + '</p>' + barraHtml +
+      blocoDasFaixas +
       '</div>';
   };
 
@@ -32260,6 +32422,11 @@ module.exports = {
    * desligadas, as salas substituídas, os elencos com várias versões). Uma conta que só se vê
    * desenhada só se prova por fotografia. */
   painelDoEstudio,
+  /* O DESENHO DO PAINEL, EXPORTADO PELA MESMA RAZÃO DO NÚMERO (04/12/2026). «Um número calculado
+   * dentro da marcação não se prova sem abrir a página» — e o cartão da sala passou a dizer duas
+   * coisas que se tem de poder medir sem um deploy: a ocupação por faixa e a disponibilidade. A
+   * prova (`provar-o-painel-das-salas`) chama esta função com salas de verdade. */
+  painelInicial,
   /* A RÉGUA DE UMA SALA e as listas que ela precisa (20/11/2026) — a validação do botão
    * «Atualizar o ciclo» e a derivação usam a MESMA conta, e por isso ela é exportada em vez de
    * recalculada em cada sítio. */

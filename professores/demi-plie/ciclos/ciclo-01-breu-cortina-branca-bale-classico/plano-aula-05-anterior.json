@@ -41,13 +41,23 @@
     "Corpo": [
       {
         "criterio": "o tendu",
-        "oQueSeObserva": "1 de 1 em «razoável» (com a barra como apoio) — ponto de atenção",
+        "oQueSeObserva": "2 de 2 em «razoável» (com a barra como apoio) — ponto de atenção",
         "resultadoNaAula04": "1 de 1 em «Recomeçar»"
       },
       {
+        "criterio": "Mobilidade de quadril (en dehors de origem)",
+        "oQueSeObserva": "2 de 2 em «Origem restrita (rotação forçada a partir dos joelhos/tornozelos)» — ponto de atenção",
+        "resultadoNaAula04": "não marcado na Aula 04"
+      },
+      {
         "criterio": "Flexibilidade dos isquiotibiais",
-        "oQueSeObserva": "1 de 1 em «Baixa (\"dura\")» — nota do professor: «Nota de teste: observação registrada para exercitar o campo de nota.» — ponto de atenção",
+        "oQueSeObserva": "2 de 2 em «Baixa (\"dura\")» — nota do professor: «Nota de teste: observação registrada para exercitar o campo de nota.» · «Nota de teste: observação registrada para exercitar o campo de nota.» — ponto de atenção",
         "resultadoNaAula04": "1 de 1 em «Recomeçar»"
+      },
+      {
+        "criterio": "Rotação e amplitude dos ombros",
+        "oQueSeObserva": "2 de 2 em «Completa e fluida»",
+        "resultadoNaAula04": "não marcado na Aula 04"
       }
     ],
     "Técnica": [
@@ -73,7 +83,7 @@
       },
       {
         "bloco": "Centro",
-        "oQueSeObserva": "Plié · [Perna: ED 1ª ↓ ↑ ED]: Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.",
+        "oQueSeObserva": "Plié · [Quadril: ED 1ª ↓ ↑ ED]: Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.",
         "resultadoNaAula04": "não marcado na Aula 04"
       },
       {
@@ -89,7 +99,7 @@
     ],
     "Poiesis": "#### Musicalidade · Expressão #### Linha de base"
   },
-  "proveniencia": "**[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-2117?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho? **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-2117?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento. **Anamnese de cada aluna**",
+  "proveniencia": "**[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261204-0800?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho? **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261204-0800?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento. **Anamnese de cada aluna**",
   "auditoria": [
     {
       "verificacao": "Objetivo específico declarado",

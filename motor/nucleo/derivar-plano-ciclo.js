@@ -786,7 +786,31 @@ const GRUPOS_DO_CONTEXTO = [
       'contexto-metodologia', 'contexto-notacao']],
 ];
 
-function tabelaDeContexto(envelope) {
+/**
+ * A LINHA DO ELENCO (04/12/2026) — «A turma ela tem um elenco. Então tem que existir ali qual é o
+ * elenco dessa turma e a quantidade de alunos que tem nesse elenco.»
+ *
+ * O NOME E O NÚMERO, e mais nada. O elenco é a versão da linha de base que a turma escolheu
+ * (`nome`), e as alunas são as que ela declara (`alunas`) — as duas coisas que o ficheiro já
+ * guarda. Sem linha de base, a linha DIZ que não a tem: um plano que mostra «Elenco: 0» afirmaria
+ * uma turma vazia, e o que há é um elenco que ninguém escolheu ainda.
+ */
+function linhaDoElenco(linhaDeBase) {
+  if (!linhaDeBase || typeof linhaDeBase !== 'object') {
+    return '| **Elenco** | [a decidir: a turma ainda não tem elenco escolhido — ele escolhe-se na '
+      + 'Audição, e é o recorte que alimenta o PO e a linha de base] |';
+  }
+  const nome = String(linhaDeBase.nome || '').trim();
+  const alunas = Array.isArray(linhaDeBase.alunas)
+    ? linhaDeBase.alunas.map((x) => String(x).trim()).filter(Boolean) : [];
+  const quantas = alunas.length + (alunas.length === 1 ? ' aluna' : ' alunas');
+  if (!nome && !alunas.length) {
+    return '| **Elenco** | [a decidir: a linha de base desta turma não declara o nome nem as alunas] |';
+  }
+  return '| **Elenco** | ' + (nome || 'elenco sem nome') + ' · ' + quantas + ' |';
+}
+
+function tabelaDeContexto(envelope, linhaDeBase) {
   const linhas = [];
   // O RÓTULO e a COMPOSIÇÃO de cada par vêm da fonte única de `derivar-po.js`
   // (`ROTULOS_DO_CONTEXTO` + `COMPOR_DO_CONTEXTO`): o plano e o PO leem O MESMO plano
@@ -811,7 +835,15 @@ function tabelaDeContexto(envelope) {
     // com a coluna «Valor» em lugares diferentes. Com esta régua as duas saem 30/70.
     linhas.push('| Item | Valor |');
     linhas.push('|:------------------------|:--------------------------------------------------------|');
-    for (const id of ids) par(id);
+    for (const id of ids) {
+      par(id);
+      /* O ELENCO ENTRA DEBAIXO DA TURMA (04/12/2026) — a turma tem um elenco, e é ali que se lê
+       * quantas alunas ele tem. A posição é a do dado: primeiro de quem é a turma, depois com
+       * quem ela trabalha. */
+      if (titulo === 'Professor, turma e método' && id === 'contexto-turma') {
+        linhas.push(linhaDoElenco(linhaDeBase));
+      }
+    }
   }
   return linhas;
 }
@@ -1655,7 +1687,10 @@ function derivarPlano(envelope, opcoes) {
 
   // Contexto (Bloco 1 do prompt): onde, para quem, sob que condições — e a
   // metodologia/notação declaradas (P-16).
-  secao('Contexto', tabelaDeContexto(envelope));
+  /* A LINHA DE BASE VOLTA A ESTE DERIVADOR — POR UMA LINHA SÓ (04/12/2026). Ela tinha saído a
+   * 07/11 quando a secção «Aspecto físico» deixou de se publicar; o que volta não é a lista dos
+   * aspectos, é o NOME do elenco e quantas alunas tem, que é o que a turma é. */
+  secao('Contexto', tabelaDeContexto(envelope, opcoes && opcoes.linhaDeBase));
 
   /* OBJETIVO GERAL — a PROSA, e mais nada (26/10/2026).
    *

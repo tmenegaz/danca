@@ -263,8 +263,21 @@ function numero(html, rotulo) {
     /<progress class="cota" data-nivel="[a-z]+" value="6\d\d" max="1000">/.test(secao),
     (/<progress[^>]*>/.exec(secao) || [])[0]);
   provar('…e o rótulo diz «2 de 3 aulas dadas»', /Ocupação — 2 de 3 aulas dadas/.test(secao), null);
-  provar('…e o período que ainda não começou é DITO, com a data em dd/mm/aaaa',
-    /ainda não começou \(14\/12\/2026\)/.test(secao), (/ainda não começou[^<]*/.exec(secao) || [])[0]);
+  /* A NOTA DO PERÍODO SÓ QUANDO É VERDADE (04/12/2026). Ela dizia «zero de 3 é o número certo» ao
+   * lado de uma barra a «2 de 3» — a nota contradizia o número que acompanhava. A prova passa a
+   * afirmar a regra certa: com aulas dadas, a nota NÃO se escreve; sem nenhuma, escreve-se (e é aí
+   * que o zero precisa de explicação). A data em dd/mm/aaaa continua a ser o que se lê nela. */
+  provar('…e o período que ainda não começou NÃO é invocado quando já há aulas dadas',
+    !/ainda não começou/.test(secao), (/ainda não começou[^<]*/.exec(secao) || [])[0]);
+  {
+    const zero = paginaDe(bastidores, {
+      escola: 'breu', salas: [Object.assign({}, painel.salas[0], { dadas: 0, previstas: 3 })],
+    });
+    const secaoZero = secaoDoPainel(zero);
+    provar('…e é DITO quando não há nenhuma, com a data em dd/mm/aaaa',
+      /ainda não começou \(14\/12\/2026\)/.test(secaoZero),
+      (/ainda não começou[^<]*/.exec(secaoZero) || [])[0]);
+  }
   provar('o ritmo da sala sai em dias, hora e duração, com a data legível',
     /seg, qua, sex às 16:30 · 120 min · 14\/12\/2026 → 15\/01\/2027/.test(secao),
     (/<p class="sub">[^<]*16:30[^<]*/.exec(secao) || [])[0]);

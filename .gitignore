@@ -2228,3 +2228,9 @@ validacoes/**/*.pdf
 # O CORPO DE CADA ALUNA (04/12/2026) — a prova de que cada ficha abre o seu Corpo, com o recorte
 # daquela aluna e âncoras próprias: o nicho de uma não abre o painel da outra.
 !experimentos/provar-corpo-de-cada-aluna.js
+# O PAINEL DAS SALAS (04/12/2026) — a prova de que a ocupação lê o pacote na pasta que os
+# escritores compõem, e que a disponibilidade é o que sobra entre as faixas.
+!experimentos/provar-o-painel-das-salas.js
+# O ELENCO E A FREQUÊNCIA (04/12/2026) — a prova do nome do elenco, do número de alunas, da
+# presença contada contra o elenco daquele dia e da falta que não se inventa.
+!experimentos/provar-o-elenco-e-a-frequencia.js
