@@ -67552,3 +67552,56 @@ chave que não é slug e uma resposta de quem faltou. Controlos: `check-identida
 **Reancoragem.** Não foi precisa: o `hash-ciclo` cobre as fontes (`.md`/`.conf`), e esta mudança é de
 tela e de motor. O pacote foi reconstruído (os `captura-aula-NN.json` passaram a levar `leitura`), as
 âncoras continuam a bater, e o shard de teste foi deployado com a página nova.
+
+## 03/12/2026 — O quadril, as costas e o membro que sobe e desce
+
+**O pedido.** No Estilo do Estúdio: «tem que acrescentar a direção de membro, que é pra baixo, para
+cima […] tem que acrescentar aqui em categoria quadril, diz respeito à técnica, e também categoria
+Costas, que diz respeito também à técnica.»
+
+**O que se escreveu no alfabeto.** Duas **direções** novas — `↓` para baixo (`en bas`), `↑` para cima
+(`en haut`) — e duas **categorias** novas — `Quadril` e `Costas` —, em
+`biblioteca/modalidades/bale-classico/notacao.json`, versão 67 → 68. `CATEGORIAS_DO_BLOCO.tecnica`
+passa a `['Pé','Peso','Perna','Quadril','Costas']`: a partição continua a fechar sem resto, agora
+cinco e dois em vez de três e dois.
+
+**Duas decisões que o pedido não dava, e que se tomaram por precedente.**
+1. **O glifo é o mesmo do movimento** (`↓` cede, `↑` sobe). Não é descuido: `↻`/`↺` já eram movimento
+   (passo 5) e direção (passo 4) ao mesmo tempo, e é o mesmo caso — um membro que desce é um membro
+   que vai para baixo. O que se guarda na célula é o `termo` (`para-baixo`, `para-cima`), não o glifo,
+   e por isso nenhuma leitura existente muda.
+2. **A ordem do array é a ordem em que o corpo se lê.** `Quadril` e `Costas` entram depois de `Perna`
+   e antes de `Braço`, porque é essa ordem que a folha e os documentos imprimem.
+
+**Onde isto apareceu, e onde não.** O alfabeto é da **modalidade**, não da escola: qualquer escola que
+declare `bale-classico` recebe as sete categorias e as sete direções, e nenhuma precisa de cópia. A
+alteração foi feita **uma vez**, no ficheiro partilhado. O «Estúdio Verdeites» que o pedido nomeia
+**não existe** neste repositório, no KV, no histórico nem nas execuções de Actions — o que existe é o
+Estúdio do `breu`, e é lá que as pílulas aparecem.
+
+**Conferido no ar, não no código.** `GET /api/bastidores/verbete` em `breu.padd.com.br` devolve
+`versao: 68`, sete categorias (`Pé · Peso · Perna · Quadril · Costas · Braço · Cabeça`) e sete
+direções (`à frente · ao lado · atrás · para baixo · para cima · para dentro · para fora`); a página
+`/bastidores/estudio` serve as sete pílulas de categoria no HTML. Antes do `push` a rota ainda
+devolvia a lista velha, porque ela lê o alfabeto do GitHub e não do bundle — a conferência só vale
+depois do envio.
+
+**Os derivados.** `-notacao.md` e o `-glossario-codigo_de_danca.md` foram regerados (versão 68, sete
+categorias, 34 sinais), a âncora foi refeita (o `.fipp` regista a versão do alfabeto com que o
+documento foi escrito) e os índices, regerados. O `regerar-derivados` anunciava também mudança em
+`-aula-05.md` e `-captura-aula-03.md`, e **as duas foram descartadas**: a diferença é a perda das
+tabelas com «Resultado na Aula 04» e do bloco de Musicalidade da aula 03 — deriva de outra coisa, e
+apagá-las seria perder dado que este trabalho não reconstruiu.
+
+**Três provas que estavam vermelhas antes.** `provar-a-parte-do-exercicio-que-se-mede` (5/33),
+`provar-a-notacao-que-se-le-por-eixos` (1/42) e `provar-o-plano-que-o-formulario-esqueceu` (3/46)
+falham **igualmente no commit anterior**, medidas nas duas árvores com as mesmas asserções. Entram na
+`provas-vermelhas.json` com a data e o motivo escritos: a folha do ciclo passou a pedir os exercícios
+da aula, e as três medem a forma anterior. Não é tolerância com defeito — é dívida declarada, para
+não ser lida como regressão de cada commit que passe por `motor/nucleo/`.
+
+**A prova da taxonomia mudou com o pedido.** `provar-o-que-cada-bloco-observa` deixa de contar
+categorias («as cinco») e passa a medir a **relação**: técnica + expressão cobrem o alfabeto, a
+partição fecha, `Quadril` e `Costas` são da técnica, e a taxonomia do pacote concorda com o módulo,
+bloco a bloco. **20/20.** Controlos: `check-glossario` 0 aviso · `check-pacote` 0 erro ·
+`check-indices` 16/16 · `hash-ciclo --check` íntegro.
