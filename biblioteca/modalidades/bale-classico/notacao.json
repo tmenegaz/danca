@@ -116,7 +116,7 @@
   "id": "ballet-classico",
   "modalidade": "bale-classico",
   "nome": "Código de dança (ballet clássico)",
-  "versao": 68,
+  "versao": 69,
   "aplicaseA": [
     "codigo-de-danca"
   ],
@@ -633,10 +633,10 @@
         "posicao": null,
         "metodo": "compartilhada",
         "celulas": {
-          "": [
+          "para-baixo": [
             {
               "contagem": "1–2",
-              "categoria": "Perna",
+              "categoria": "Quadril",
               "sinais": [
                 "ED",
                 "1ª",
@@ -644,7 +644,7 @@
                 "↑",
                 "ED"
               ],
-              "descricao": "Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.\nLê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.",
+              "descricao": "Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.\nLê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.",
               "repeticoes": 2
             }
           ]
@@ -714,6 +714,30 @@
                     "↑"
                   ],
                   "descricao": "Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.\nLê-se: Perna, varredura para fora, primeira posição, cede, sobe.",
+                  "repeticoes": 2
+                }
+              ]
+            },
+            "motivo": "ajuste do verbete"
+          },
+          {
+            "ate": "2026-12-04",
+            "cobre": 4,
+            "posicao": null,
+            "metodo": "compartilhada",
+            "celulas": {
+              "": [
+                {
+                  "contagem": "1–2",
+                  "categoria": "Perna",
+                  "sinais": [
+                    "ED",
+                    "1ª",
+                    "↓",
+                    "↑",
+                    "ED"
+                  ],
+                  "descricao": "Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.\nLê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.",
                   "repeticoes": 2
                 }
               ]
