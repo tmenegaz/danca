@@ -3,6 +3,7 @@
   "nomes": [
     "anamnese-20261123-1055.json",
     "anamnese-20261202-0822.json",
+    "anamnese-20261204-0757.json",
     "plano-20261202-1707.json",
     "plano-20261202-2338.json",
     "plano-20261203-0944.json",
@@ -49,6 +50,20 @@
       "variante": null,
       "aluna": "Vavá",
       "alunaId": "vava",
+      "modalidade": null,
+      "metodo": "Francesa/Cecchetti"
+    },
+    "anamnese-20261204-0757.json": {
+      "id": "anamnese-20261204-0757",
+      "fonte": "anamnese",
+      "escola": "breu",
+      "professor": "demi-plie",
+      "ciclo": null,
+      "ajuste_de": null,
+      "gerado_em": "2026-12-04T07:57",
+      "variante": null,
+      "aluna": "Mari",
+      "alunaId": "mari",
       "modalidade": null,
       "metodo": "Francesa/Cecchetti"
     },
