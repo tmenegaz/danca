@@ -24,8 +24,8 @@
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf",
       "professores/demi-plie/ciclos/ciclo-01.conf"
     ],
-    "hash": "a681872c2fc47df76ec026b1d5f77d190a33451e604cd8d85103516e4be82095",
-    "hash_conteudo": "4f7fdc9f399fb2b96256cf5d6be5f488ef22234e5070bd891724c8d022cb4064",
+    "hash": "ec4ff26d876dcfd8dbdf570018dfc1380cda5b16122365e932fdbd2e7ae14b4a",
+    "hash_conteudo": "9202f35c67f08ff0f40850a9a83d7e9b71a1dae4e723950eaef3463c6766c594",
     "id": "ciclo-01-breu-cortina-branca-bale-classico",
     "lida": true,
     "parent_hash": ""
@@ -139,9 +139,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "356a3b4f"
+    "commit": "9cc69a5"
   },
-  "gerado_em": "2026-12-04T16:30",
+  "gerado_em": "2026-12-04T17:07",
   "id": "ciclo:demi-plie/01/breu",
   "professor": "demi-plie",
   "versao": 7
