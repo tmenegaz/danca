@@ -68551,3 +68551,44 @@ as aulas dela contam no mês da data). `provar-o-painel-das-salas` 19/19, `prova
 
 **Com o quê.** `motor/nucleo/pastas-da-turma.js` (novo), `motor/servidor/contador-da-escola.js`,
 `motor/servidor/bastidores.js`, `experimentos/provar-o-contador.js`.
+
+## 04/12/2026 — A chave que tinha salas e a que não tinha
+
+**O que motivou.** A barra da franquia continuou a dizer «o consumo deste mês ainda não é contado»
+depois de a pasta da sala estar certa. A entrega anterior tinha corrigido **como** se procura o
+pacote; faltava corrigir **de onde vem a lista de salas**. A pergunta «porque é que o contador não
+conta» tem duas metades, e só uma estava respondida.
+
+**A causa, medida no KV a sério.** `bastidores/breu/curadorias` e `bastidores/breu/turmas` são duas
+chaves, e o motor lia a primeira. A primeira guarda os **registos de elenco** — `professor`,
+`modalidade`, `faixa`, `repertorio`, `alunas`, `substituidaPor` —, e nenhum deles é uma sala: vem do
+`kv key get` remoto, com quatro versões do mesmo elenco e nenhum `faixas`. A segunda declara a
+**Sala** — `cortina-branca`, com as faixas `f1` e `f2`, horários e modalidade —, que é o que decide a
+pasta publicada. Lendo a chave errada, a reconciliação encontrava **zero ciclos**, a contagem saía
+nula, e a condição de escrita (`temAlgo`) nunca deixava nascer
+`bastidores/<escola>/aulas-processadas`. A chave **não existia** no namespace: a reconciliação nunca
+tinha gravado nada, para nenhuma escola.
+
+**O que foi decidido.** A reconciliação passa a ler `turmas`. Não é um remendo: é a chave dos
+escritores — é o formulário da Sala que grava ali, e é dela que o painel das salas já tirava a
+ocupação. Uma leitura, dois usos, e o número do painel e o da barra passam a ser o mesmo número.
+
+**Medido, nas duas pontas.** Ao vivo, em `breu.padd.com.br/bastidores/estudio`:
+«Uso da franquia — dezembro de 2026 · **4% · 5 de 130 aulas** · 125 disponíveis · renova a
+01/01/2027 e não acumula». E a cópia de factos existe agora no KV, com as cinco aulas de dezembro
+(`cortina-branca-bale-classico/01…05`), que é o que o financeiro da raiz lê. Na bancada,
+`provar-o-painel-das-salas` **24/24** (secção E nova: contagem, concordância com o painel, franquia de
+130 com percentagem e renovação, barra desenhada, cópia gravada), `provar-a-franquia-e-o-consumo`
+40/40, `provar-o-contador` 48/48.
+
+**Um segundo defeito, no instrumento.** O `ASSETS` de bancada de `provar-o-painel-das-salas` só
+respondia `json()`. O contador pede o **texto** e faz ele o `JSON.parse` — via 200 sem corpo e
+concluía «esta turma não tem pacote». Uma bancada que responde metade do que o Worker responde mede
+metade do que o Worker faz.
+
+**O que ainda não está feito.** O financeiro da raiz continua a não contar por si: lê a cópia, e a
+cópia nasce quando a página da escola reconcilia. Uma escola cuja página ninguém abriu não tem número
+no painel de controle — e o ecrã di-lo («não é contado»), em vez de escrever zero. É a fronteira
+declarada entre os dois Workers: a raiz não vê o ASSETS das escolas.
+
+**Com o quê.** `motor/servidor/bastidores.js`, `experimentos/provar-o-painel-das-salas.js`.
