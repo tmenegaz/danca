@@ -67708,3 +67708,61 @@ paralelo. É o runner sob carga, não o diff.
 
 Controlos: `check-identidade` 0 erro · `check-pacote` 0 erro · `check-glossario` 0 aviso ·
 `check-indices` 16/16 · `hash-ciclo --check` íntegro. O shard de teste serve a página nova.
+
+## 04/12/2026 — O corpo sem o que o exercício já mede, e o aprofundamento em camadas
+
+**Dois pedidos numa mensagem, e o segundo muda a forma do formulário.**
+
+**O corpo perde o que o exercício já mede.** «Os batmans pendido, os burpees, os cordebrás, o en
+dehors. Esses elementos que a gente tem lá na anamnese, eles não vão entrar no aspecto corpo,
+porque eles já são observados, testados, aprimorados nos exercícios. […] as cinco posições, uma
+visão geral, não entram. […] Os elementos basilares, que é o tangível, passé, a meia ponta e a
+musicalidade, também não. […] exceto do bloco 6, exceto musicalidade e pulsação rítmica.»
+
+A regra vive em `tools/lib-vistas.js` (`noCorpoDoLancamento`) e não na página: a página não sabe
+ler o `motor/`, e a lib é o que os três consumidores carregam. Ela vale para as **duas fontes** do
+corpo — a linha de base de cada aluna e o PO da turma —, e **não mexe no recorte gravado**: o que a
+anamnese mediu continua medido e continua a ler-se no plano de observação. O que muda é a pergunta
+do lançamento, que passa a ser só a que o exercício ainda não respondeu.
+
+**O aprofundamento em camadas.** «Quando eu clicar, por exemplo, no centro […] eu tenho a indicação
+aqui de quatro exercícios. […] Aí eu vou ter nichos pra cada exercício […] Quando eu expandir cada
+um desses nichos, eu vou ter então o nicho da musicalidade […], o nicho da direção […], e eu também
+tenho o nicho da expressão.» E: «esses dois blocos grandes, musicalidade e expressão, vão pra dentro
+do exercício […] não são mais blocos irmãos do centro e do corpo.»
+
+Quatro níveis, cada um com a mesma peça: **bloco (Centro) → categoria (Perna) → exercício (Battement
+jeté) → faceta (Direção · Musicalidade · Expressão) → os campos**. A Musicalidade e a Expressão
+deixam de existir como blocos; o que sobra delas é o que nenhum espaço declarou (a rede das órfãs),
+e quando não sobra nada o bloco não existe e não ocupa lugar.
+
+**Uma decisão que o pedido não dava, e o dado deu.** A musicalidade e a expressão são do
+**exercício**, e não do espaço: o `captura-aula-NN.json` declara-as uma vez por exercício, sem chave
+de Solo/Barra/Centro. Se o mesmo exercício é declarado por três espaços, o campo é **um** —
+desenhá-lo três vezes repetiria o mesmo `id`. Por isso ele é desenhado no primeiro bloco da folha
+que declara o exercício.
+
+**O que não muda, e é o que protege o dado.** O `id` de cada campo continua o do bloco onde a coluna
+nasceu. A musicalidade de um exercício aparece debaixo do Centro e continua a gravar-se na chave
+`musicalidade` — o `coletarCaptura` não sabe que o desenho mudou, e não precisa de saber.
+
+**As peças.** `.campos-da-faceta` é a fileira que mede dentro do nicho do exercício — mesma
+geometria da `.linha-do-exercicio`, sem o nome, que já está no cabeçalho. Um `.trio-painel` dentro
+de outro perde o fundo de citação e recua um passo: é o relevo que diz em que camada se está. As
+duas estão no catálogo.
+
+**As provas.** `provar-formulario-da-aula` **83/83**, com a secção D2 reescrita para descer as
+quatro camadas. `provar-o-que-cada-bloco-observa` **24/24** — a pergunta continua a ser «o que
+distingue dois blocos com as mesmas colunas?», agora respondida pelas camadas. Suite filtrada:
+**0 regressões**.
+
+**Duas provas que falhavam no hook, e não por este diff.** `provar-eixos-do-po` foi dado como
+regressão por passar o tecto de 20 s (corre em 2,6 s, 42/42). `provar-derivados-da-sequencia` morria
+em paralelo, e era um defeito *medido* da prova: dormia 900 ms à espera dos verbetes, e com doze
+execuções simultâneas duas liam a sequência antes de eles chegarem — o que fazia o commit de quem
+não tinha culpa dela ser recusado. Passa a esperar pela **condição** (a rota respondeu — e não «tem
+música», que no controlo negativo nunca acontece) e a ignorar só a corrida do fecho da janela; os
+erros da página continuam a reprovar. Doze execuções simultâneas: doze verdes, 1,9 s cada.
+
+Controlos: `check-identidade` 0 erro · `check-pacote` 0 erro · `check-glossario` 0 aviso ·
+`check-indices` 16/16 · `hash-ciclo --check` íntegro. O shard de teste serve a página nova.
