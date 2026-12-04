@@ -39,6 +39,7 @@ const fuso = require('../nucleo/fuso.js');
 /* A CLÁUSULA DE QUITAÇÃO vem do núcleo, e não se escreve outra vez nesta página: é o núcleo que
  * decide o que é um mês quitado, e a frase que o explica é dele. */
 const mensalidades = require('../nucleo/mensalidades.js');
+const franquiaDoMes = require('./franquia-do-mes.js');
 /* A PAGINAÇÃO É A PEÇA DA CASA (23/10/2026) — a mesma das listas da Produção e das páginas de
  * lista. Não se escreve uma segunda: o rodapé, o `hidden` e o `data-por-pagina` são o acordo, e um
  * segundo acordo é uma segunda coisa para corrigir. */
@@ -2825,6 +2826,12 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
             : '') + '</span>'
         : '') +
       '</div>' +
+      /* A MESMA BARRA DA FRANQUIA, POR ESCOLA (04/12/2026) — «para cada escola aqui no financeiro eu
+       * preciso também saber o quanto já foi consumido da franquia […] a mesma barra de medição que
+       * é medido por aula». A peça é a mesma do Estúdio (`franquia-do-mes.js`), e os números vêm do
+       * mesmo contador: duas cópias do desenho divergiriam, e a que ficasse a valer seria a que ela
+       * abrisse primeiro. */
+      franquiaDoMes.blocoDaFranquiaDoMes(c) +
       corpoDaTabela +
       /* A CLÁUSULA DE QUITAÇÃO TAMBÉM AQUI (25/11/2026). Ela está na página da escola, que é quem
        * paga; e está também neste ecrã porque quem concilia é quem decide o que fazer com um valor
@@ -4060,6 +4067,9 @@ module.exports = {
   paginaFinanceira, SCRIPT_DO_FINANCEIRO, ENSAIO_PADRAO_MINUTOS,
   /* O MONITORAMENTO (17/11/2026) — a página, e as peças que a prova mede à parte. */
   paginaDoMonitoramento, barraDaCota, seloDoNivel, blocoDasAulas, blocoDaMigracaoDasEscolas,
+  /* AS TRÊS PEÇAS DA FRANQUIA E DO CUSTO (04/12/2026), exportadas para a prova as medir sem abrir a
+   * página inteira. */
+  blocoDoConsumoDasEscolas, blocoDoCustoFixo, blocoDoSaldoDoDeepSeek,
 };
 
 /* ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -4338,7 +4348,13 @@ function blocoDasAulas(a) {
   };
   return '<div class="caixa" id="monitor-aulas">' +
     '<h2>As aulas — a cota que decide</h2>' +
-    '<p>As cotas acima são do fornecedor. Esta é a da casa: o plano gratuito do GitHub paga '
+    /* «AS COTAS ACIMA» NÃO EXISTEM (04/12/2026). Palavras dela: «As cotas acima são do fornecedor.
+     * Esta é a da casa. Essa cota acima que você fala, eu não sei que cota é. […] Não tem nenhuma
+     * cota acima, tá tudo abaixo.» A frase apontava para uma posição no ecrã que dependia da ordem
+     * dos blocos — e uma posição não é um nome. Agora ela nomeia as cotas em vez de as situar. */
+    '<p>As cotas dos fornecedores — os minutos do GitHub, os e-mails do Resend e a ocupação do '
+    + 'Cloudflare — estão nos blocos deste painel, cada uma com o seu teto. Esta é a da CASA, e a '
+    + 'unidade é outra: o plano gratuito do GitHub paga '
     + '<strong>' + numero(a.aulasQueEsgotamGratuito) + ' aulas por mês</strong>, a '
     + decimal(a.minutosPorAula, 1)
     + ' minutos cada (medido a ' + esc(dia(a.minutosPorAulaMedidoEm)) + ').</p>' +
@@ -4373,6 +4389,149 @@ function blocoDasAulas(a) {
     '<p class="sub">Esta conta é só das aulas vendidas. O CI do desenvolvimento corre na mesma '
     + 'cota e não entra aqui — a fatura soma os dois.</p>' +
     '</div>';
+}
+
+/**
+ * O CONSUMO DE CADA ESCOLA — um selector, e a escola escolhida à vista (04/12/2026).
+ *
+ * «A gente não tem separado qual é o consumo das aulas de cada escola. […] eu preciso saber o quanto
+ * cada escola tá consumindo. Eu não posso fazer essa lista ficar gigantesca aqui. Então se coloca um
+ * select aí eu filtro por escola e vejo o consumo delas aqui, do que ela tá consumindo do meu
+ * espaço.»
+ *
+ * PORQUE É UM SELECTOR E NÃO UMA TABELA: uma tabela com trinta escolas é uma parede de números em
+ * que nenhuma escola se lê. Um selector mostra uma, inteira — e a lista das outras continua ali, a
+ * um gesto. O selector é do CLIENTE: as trinta fichas vêm na mesma resposta e o JavaScript esconde
+ * as que não estão escolhidas. Não há pedido nenhum a cada troca, e por isso o painel não passa a
+ * gastar a cota que ele mede.
+ *
+ * AS DUAS MEDIDAS DA FICHA, e a segunda é a que faltava: as AULAS do mês contra a franquia (o eixo
+ * comercial) e o ESPAÇO que a escola ocupa no KV (o que ela gasta da casa). A partilha é o que
+ * responde «ela consome muito?»: 40% do parque é uma resposta; «doze chaves» não é.
+ */
+function blocoDoConsumoDasEscolas(consumo) {
+  const escolas = consumo && Array.isArray(consumo.escolas) ? consumo.escolas : [];
+  if (!escolas.length) {
+    return '<div class="caixa" id="monitor-escolas"><h2>O consumo de cada escola</h2>'
+      + '<p class="sub">Nenhuma escola viva no índice deste painel: não há consumo a separar. '
+      + 'Zero escolas é o que se sabe — não é uma falha de leitura.</p></div>';
+  }
+  const kb = (bytes) => (bytes / 1024).toFixed(bytes >= 102400 ? 0 : 1).replace('.', ',');
+  const ficha = (e) => {
+    const aulas = e.aulas;
+    const franquia = e.franquia;
+    const temBarra = aulas != null && franquia;
+    const nivel = e.fraccao != null && e.fraccao >= 0.95 ? 'agora'
+      : (e.fraccao != null && e.fraccao >= 0.8 ? 'atencao' : 'folga');
+    const espaco = e.chaves != null
+      ? '<p class="painel-linha"><strong>' + numero(e.chaves) + ' chaves no KV</strong>'
+        + '<span class="sub">' + (e.bytes ? kb(e.bytes) + ' KB · ' : '')
+        + (e.partilhaDoEspaco != null ? pct(e.partilhaDoEspaco) + ' do espaço das escolas' : '')
+        + (e.medido ? '' : ' · leitura sem tamanho') + '</span></p>'
+      : '<p class="sub">O espaço desta escola não foi lido nesta abertura.</p>';
+    return '<div data-escola-consumo="' + esc(e.escola) + '" hidden>'
+      + '<p class="painel-rotulo">' + esc(e.nome) + (e.plano ? ' — ' + esc(e.plano) : '') + '</p>'
+      + (temBarra
+        ? '<progress class="cota" data-nivel="' + nivel + '" value="'
+          + Math.round(Math.max(0, Math.min(1, Number(e.fraccao) || 0)) * 1000) + '" max="1000">'
+          + Math.round((Number(e.fraccao) || 0) * 100) + '%</progress>'
+          + '<p class="painel-linha"><strong>' + numero(aulas) + ' de ' + numero(franquia)
+          + ' aulas</strong><span class="sub">' + Math.round((Number(e.fraccao) || 0) * 100) + '% da '
+          + 'franquia' + (e.excedente > 0 ? ' · ' + numero(e.excedente) + ' além dela' : '')
+          + (e.partilhaDasAulas != null
+            ? ' · ' + pct(e.partilhaDasAulas) + ' das aulas do parque' : '') + '</span></p>'
+        : '<p class="sub">O mês desta escola não foi contado: o consumo em aulas não se inventa. '
+          + (franquia ? 'A franquia é de ' + numero(franquia) + ' aulas.' : '') + '</p>')
+      + espaco
+      + '</div>';
+  };
+  return '<div class="caixa" id="monitor-escolas">'
+    + '<h2>O consumo de cada escola</h2>'
+    + '<p>Escolha uma escola para ver o que ela consome: as aulas do mês contra a franquia dela, e '
+    + 'o espaço que ocupa no KV da casa. Soma das escolas: <strong>' + numero(consumo.totalAulas)
+    + ' aulas</strong> contadas' + (consumo.contadas < consumo.escolas.length
+      ? ' (só ' + consumo.contadas + ' de ' + consumo.escolas.length + ' escolas têm contagem)'
+      : '')
+    + ' e <strong>' + numero(consumo.totalChaves) + ' chaves</strong> no KV.</p>'
+    + '<label class="campo-filtro" for="mo-escola"><span class="campo-rotulo">Escola</span>'
+    + '<select id="mo-escola">' + escolas.map((e) => '<option value="' + esc(e.escola) + '">'
+      + esc(e.nome) + (e.expurgada ? ' (expurgada)' : '') + '</option>').join('') + '</select></label>'
+    + '<div id="mo-escolas-fichas">' + escolas.map(ficha).join('') + '</div>'
+    + '</div>';
+}
+
+/**
+ * O CUSTO FIXO DOS PLANOS PAGOS (04/12/2026) — «qual seria o meu custo mensal?».
+ *
+ * A TABELA DIZ DE ONDE VEM CADA PREÇO, e é a única forma de ela continuar verdadeira: um preço de
+ * fornecedor sem fonte e sem data envelhece em silêncio, e é sobre ele que se decide o preço de
+ * entrada. Cada linha traz o `lidoEm` do catálogo de cotas, que é o mesmo do resto do painel.
+ *
+ * O TOTAL EM REAIS SÓ SE ESCREVE COM CÂMBIO DECLARADO. Sem `CAMBIO_USD_BRL` no ambiente, a tabela
+ * fica em dólares e diz porquê — um total em reais a uma taxa inventada seria o número mais perigoso
+ * desta página.
+ */
+function blocoDoCustoFixo(planos) {
+  if (!planos || !Array.isArray(planos.linhas) || !planos.linhas.length) return '';
+  const dinheiro = (usd) => '$' + Number(usd || 0).toFixed(2).replace('.', ',');
+  return '<div class="caixa" id="monitor-custo-fixo">'
+    + '<h2>O custo fixo dos planos pagos</h2>'
+    + '<p>Quanto custa o sistema <strong>ligado</strong>, um mês, no plano mais básico <em>pago</em> '
+    + 'de cada fornecedor — antes de qualquer uso. Hoje os quatro correm em plano gratuito.</p>'
+    + '<div class="rolagem-caixa"><table><thead><tr><th>Serviço</th><th>Por mês</th>'
+    + '<th>O que inclui</th><th>Fonte</th></tr></thead><tbody>'
+    + planos.linhas.map((l) => '<tr><td><strong>' + esc(l.servico) + '</strong></td><td>'
+      + (Number(l.usdMes) > 0 ? dinheiro(l.usdMes) : 'sem mensalidade')
+      + '</td><td>' + esc(l.inclui) + '</td><td><span class="sub">' + esc(l.fonte)
+      + ' · ' + esc(l.lidoEm) + '</span></td></tr>').join('')
+    + '</tbody></table></div>'
+    + '<p><strong>Total: ' + dinheiro(planos.totalUsd) + '/mês</strong>'
+    + (planos.totalCentavosBrl != null
+      ? ' — R$ ' + decimal(planos.totalCentavosBrl / 100, 2) + ' ao câmbio declarado de R$ '
+        + decimal(planos.cambio, 2) + ' por dólar.'
+      : ' — sem câmbio declarado no ambiente, o total fica em dólares: um total em reais a uma taxa '
+        + 'inventada seria o número mais perigoso desta página.')
+    + '</p>'
+    + '<p class="sub">' + esc(planos.nota || '') + '</p>'
+    + '</div>';
+}
+
+/**
+ * O SALDO DA DeepSeek — o que a API dela deixa medir (04/12/2026).
+ *
+ * O QUE NÃO EXISTE, e é a resposta à pergunta dela: a API da DeepSeek não tem endpoint de consumo.
+ * Tem `GET /user/balance`, que devolve o saldo. O painel lê o saldo, guarda um ponto por dia, e o
+ * gasto do mês é a DIFERENÇA entre o primeiro e o último — com uma ressalva que a frase diz quando
+ * acontece: uma recarga no meio do mês sobe o saldo e apaga o gasto.
+ *
+ * SEM LEITURA, DIZ-SE. Sem a chave no ambiente ou com a API fora, o bloco diz o que faltou; o que
+ * não se faz é desenhar um saldo que ninguém leu.
+ */
+function blocoDoSaldoDoDeepSeek(d) {
+  if (!d) return '';
+  if (!d.ok) {
+    return '<div class="caixa" id="monitor-deepseek"><h2>O saldo da DeepSeek</h2>'
+      + '<p class="sub">O saldo não foi lido: ' + esc(d.motivo || 'motivo não declarado') + '. '
+      + 'A API dela expõe o saldo e não o consumo — sem a leitura, não há número a mostrar.</p></div>';
+  }
+  const resumo = d.resumo || null;
+  return '<div class="caixa" id="monitor-deepseek">'
+    + '<h2>O saldo da DeepSeek</h2>'
+    + '<div class="ficha">'
+    + '<span>Saldo: <strong>$' + decimal(d.saldo, 2) + '</strong>'
+    + (d.disponivel === false ? ' <span class="selo falha">sem saldo para chamadas</span>' : '')
+    + '</span>'
+    + '<span>Recarregado: <strong>$' + decimal(d.recarregado, 2) + '</strong></span>'
+    + (d.concedido ? '<span>Concedido: <strong>$' + decimal(d.concedido, 2) + '</strong></span>' : '')
+    + (resumo && resumo.pontos
+      ? '<span>Leituras no mês: <strong>' + resumo.pontos + '</strong></span>' : '')
+    + '</div>'
+    + (resumo ? '<p class="sub">' + esc(resumo.frase) + '</p>' : '')
+    + '<p class="sub"><strong>Porque é que isto não é «consumo»:</strong> a API da DeepSeek só '
+    + 'expõe <code>/user/balance</code> (conferido na documentação a 04/12/2026). O uso por modelo e '
+    + 'por dia vive no painel web da plataforma, e não há endpoint para ele. O que se mede aqui é a '
+    + 'queda do saldo — e a linha fica dita para ninguém a tomar por fatura.</p>'
+    + '</div>';
 }
 
 /**
@@ -4874,7 +5033,15 @@ function paginaDoMonitoramento({ retrato, cambio, visibilidade, recado, aba }) {
       /* AS AULAS VÊM PRIMEIRO na aba do consumo (25/11/2026): é a única cota cujo gasto é o
        * produto — as outras três são do fornecedor e sobem com o que a casa faz; esta sobe com o que
        * a escola usa. Ordenar por «o que decide» e não por «o que já existia» é a razão da ordem. */
-      painel('consumo', blocoDasAulas(r.aulas) + blocoDoGithub(r.github) +
+      painel('consumo', blocoDasAulas(r.aulas)
+        /* O DETALHE POR ESCOLA VEM LOGO DEPOIS DO TOTAL (04/12/2026): o bloco das aulas diz o
+         * tamanho do parque, e a pergunta seguinte é sempre «de quem?». Depois dele, o custo fixo —
+         * que é a outra pergunta do mesmo assunto, «quanto custa existir» —, e o saldo da DeepSeek,
+         * que é o único fornecedor cujo consumo não se mede e cujo saldo se lê. */
+        + blocoDoConsumoDasEscolas(r.consumoDasEscolas)
+        + blocoDoCustoFixo(r.planos)
+        + blocoDoSaldoDoDeepSeek(r.deepseek)
+        + blocoDoGithub(r.github) +
         blocoDoCloudflare(r.cloudflare) + blocoDoCorreio(r.correio),
       (aba || 'consumo') === 'consumo') +
             /* A INADIMPLÊNCIA FICA NA ABA DA RECEITA, e não numa quarta (17/11/2026): é a mesma
@@ -4890,7 +5057,7 @@ function paginaDoMonitoramento({ retrato, cambio, visibilidade, recado, aba }) {
         + blocoDaInadimplencia(r.inadimplencia)
         + blocoDaMigracaoDasEscolas(r.migracaoDasEscolas), aba === 'receita') +
       painel('migracao', blocoDaMigracao(r.migracao, visibilidade, recado), aba === 'migracao') +
-      SCRIPT_DAS_ABAS_DO_MONITOR +
+      SCRIPT_DAS_ABAS_DO_MONITOR + SCRIPT_DO_SELETOR_DE_ESCOLA +
       '<p><a class="acao secundario" href="/">Voltar ao painel</a></p>',
   });
 }
@@ -4899,6 +5066,18 @@ function paginaDoMonitoramento({ retrato, cambio, visibilidade, recado, aba }) {
  * O motor das abas desta página. É o mesmo contrato das outras (`aria-selected` na aba, `hidden` no
  * painel, setas do teclado) com os prefixos `mo-`: a peça é a da folha, o motor é de cada página.
  */
+/**
+ * O motor do selector das escolas. Esconde todas as fichas e mostra a escolhida — sem pedido, sem
+ * recarregar, e com a primeira à vista quando a página abre (uma caixa vazia com um selector em
+ * cima lê-se como «não há nada»).
+ */
+const SCRIPT_DO_SELETOR_DE_ESCOLA = '<script>(function(){' +
+  'var s=document.getElementById("mo-escola");var alvo=document.getElementById("mo-escolas-fichas");' +
+  'if(!s||!alvo)return;function pintar(){var v=s.value;' +
+  'Array.prototype.forEach.call(alvo.querySelectorAll("[data-escola-consumo]"),function(f){' +
+  'f.hidden=f.getAttribute("data-escola-consumo")!==v;});}' +
+  's.addEventListener("change",pintar);pintar();})();</script>';
+
 const SCRIPT_DAS_ABAS_DO_MONITOR = '<script>(function(){' +
   'var tira=document.getElementById("mo-abas");if(!tira)return;' +
   'var abas=tira.querySelectorAll("[data-aba]");' +

@@ -478,6 +478,7 @@ const cotasDoNucleo = require('../nucleo/cotas.js');
  * ela pode clicar em pagar. Ali vai aparecer então a chave Pix.» O núcleo é o mesmo que serve o
  * painel da proprietária: a dívida de uma escola é uma conta só, e duas contas dariam duas. */
 const mensalidadesDoNucleo = require('../nucleo/mensalidades.js');
+const franquiaDoMes = require('./franquia-do-mes.js');
 const cobrancasDoNucleo = require('../nucleo/cobrancas.js');
 /* O BOTÃO «COPIAR», NÚMERO UM (25/11/2026) — ver `motor/nucleo/copiar.js`. */
 const { SCRIPT_DO_COPIAR } = require('../nucleo/copiar.js');
@@ -6049,10 +6050,12 @@ function painelDoContratoDaEscola(s) {
         : '')
       : null),
   ].filter(Boolean).join('');
-  return pares
+  return (pares
     ? '<div class="trio-grade">' + pares + '</div>'
-    : '<p class="trio-nota">O contrato desta escola ainda não está registado.</p>';
+    : '<p class="trio-nota">O contrato desta escola ainda não está registado.</p>')
+    + franquiaDoMes.blocoDaFranquiaDoMes(s);
 }
+
 
 /**
  * A SITUAÇÃO — o mês corrente, e SÓ o que está em aberto.

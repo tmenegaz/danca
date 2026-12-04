@@ -229,10 +229,20 @@ function servir() {
      * mudado no formulário. Medido em 06/11/2026, com o índice regenerado. A ordem de
      * preferência mantém o caso mais interessante primeiro (dada, depois planejada) e cai numa
      * pulada só quando não há outra — a pulada também não tem dado, e o painel também abre. */
-    const semLancamento = (ciclo.aulas || []).filter((a) => !a.lancada);
-    const aulaDaProva = semLancamento.find((a) => estadoDaAula(a) === 'dada')
-      || semLancamento.find((a) => estadoDaAula(a) === 'planejada')
-      || semLancamento[0];
+    /* A AULA QUE A PÁGINA OFERECE É A QUE TEM `config` (04/12/2026). A regra é da página
+     * (`aulaCriada`): o calendário tem oito linhas, e as que ainda não têm documento existem como
+     * PLANO, não como aula — oferecê-las foi como o lançamento da 04 foi gravado numa aula que nunca
+     * nasceu. A prova pedia «a primeira sem `lancada`», e com o ciclo da `breu` inteiro lançado até
+     * à 05 ela passou a apontar para a 06, que a página (correctamente) não lista. O DADO DA PROVA é
+     * vazio — ela serve um `-dados.json` sem aulas —, e por isso o que a página oferece são as
+     * cinco criadas; a prova tem de escolher entre essas. */
+    /* A ÚLTIMA AULA CRIADA, e não a primeira por estado (04/12/2026). Com o ciclo da `breu`
+     * lançado até à 05, a «primeira planejada» passou a ser a 01 — e a folha dela declara menos
+     * facetas do que a 05, o que fazia três asserções medirem outra coisa sem dizer que mediram
+     * outra coisa. A aula em preparação é a mais recente criada, e é a folha dela que esta prova
+     * descreve («a técnica do jéte tem dois»); escolhê-la por posição é determinista e diz porquê. */
+    const criadas = (ciclo.aulas || []).filter((a) => a.config);
+    const aulaDaProva = criadas[criadas.length - 1];
     await pagina.waitForFunction(() => document.querySelector('#aula')
       && document.querySelector('#aula').options.length > 1, { timeout: 15000 });
     const opcoes = await pagina.$$eval('#aula option', (os) => os.map((o) => o.value));

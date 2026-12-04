@@ -282,6 +282,10 @@ function resumo({ contagem, ciclos, competencia, franquia, precoCentavos } = {})
       previstas,
       franquia: f,
       restantes: null,
+      fraccao: null,
+      percentagem: null,
+      renovaEm: null,
+      acumula: false,
       excedenteAulas: null,
       precoDaAulaCentavos: preco,
       excedenteCentavos: null,
@@ -292,6 +296,32 @@ function resumo({ contagem, ciclos, competencia, franquia, precoCentavos } = {})
   const excedenteAulas = Math.max(0, processadas - f);
   const excedenteCentavos = excedenteAulas * preco;
   const restantes = Math.max(0, f - processadas);
+  /* A FRACÇÃO E A PERCENTAGEM, para a barra (04/12/2026).
+   *
+   * «Eu preciso colocar aqui abaixo disso, abaixo das duas colunas, uma linha que mostre a evolução
+   * do uso da franquia. […] você vai botar a barra ali, o crescimento dessa barra. E aí quantos por
+   * cento da franquia já foi usado.»
+   *
+   * A conta é a mesma dos quatro estados daqui de baixo, e é de propósito que ela more AQUI: a
+   * barra do Estúdio e a do financeiro da raiz são a mesma medida, e duas contas dariam duas
+   * percentagens no dia em que uma fosse arredondada de outra maneira.
+   *
+   * `percentagem` é INTEIRA, e é ela que se escreve («4%»). A `fraccao` NÃO é limitada a 1: passar da
+   * franquia é um facto, e a barra é que corta em 100% (uma barra não cresce para fora da caixa); o
+   * número ao lado diz o excedente, que é o que se paga. */
+  const fraccao = f > 0 ? processadas / f : 0;
+  const percentagem = Math.round(fraccao * 100);
+  /* A RENOVAÇÃO É O PRIMEIRO DIA DO MÊS SEGUINTE, e a franquia NÃO ACUMULA — é a regra comercial
+   * («mensal e não cumulativa», §2 do PLANO-CONTADOR-DE-AULAS) e a que ela repetiu em voz alta:
+   * «isso é mês […] ela se renova, mas não acumula». A data é derivada da competência, e não do
+   * relógio: uma página aberta no dia 1.º tem de dizer o mês que está a medir. */
+  const p = /^(\d{4})-(\d{2})$/.exec(mes);
+  const seguinte = p
+    ? (Number(p[2]) === 12
+      ? String(Number(p[1]) + 1) + '-01'
+      : p[1] + '-' + String(Number(p[2]) + 1).padStart(2, '0'))
+    : '';
+  const renovaEm = seguinte ? seguinte + '-01' : null;
   let estado = 'folga';
   if (processadas > f) estado = 'passou';
   else if (processadas === f && f > 0) estado = 'limite';
@@ -314,6 +344,11 @@ function resumo({ contagem, ciclos, competencia, franquia, precoCentavos } = {})
     previstas,
     franquia: f,
     restantes,
+    fraccao,
+    percentagem,
+    renovaEm,
+    /* A FRANQUIA NÃO ACUMULA, e a tela diz-se: o que sobra num mês não passa para o seguinte. */
+    acumula: false,
     excedenteAulas,
     precoDaAulaCentavos: preco,
     excedenteCentavos,

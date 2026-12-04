@@ -5601,8 +5601,64 @@ async function fetch(request, env) {
        * valer seria a que ela abrisse primeiro. */
       const migracaoDasEscolas = monitoramento.escolasParaMigrar({ extrato, agora: agoraIso });
 
+      /* O CONSUMO DE CADA ESCOLA, DOS DOIS LADOS QUE JÁ FORAM LIDOS (04/12/2026) — o extrato (a
+       * franquia e a contagem de aulas) e o mapa de chaves do Cloudflare (o espaço). Nenhuma leitura
+       * nova: a página já pagou as duas para desenhar o resto, e uma terceira seria pagar duas vezes
+       * pelo mesmo número. */
+      const consumoDasEscolas = monitoramento.consumoPorEscola({
+        extrato, porEscola: cloudflare && cloudflare.porEscola,
+      });
+
+      /* O SALDO DA DeepSeek (04/12/2026) — lido, guardado um ponto por dia, e resumido.
+       *
+       * «Você consegue saber também qual é o meu consumo?» A API dela NÃO tem consumo: tem saldo
+       * (`GET /user/balance`, conferido na documentação a 04/12/2026). O que se guarda é um ponto
+       * por dia — `{ '2026-12-04': 12.87 }` —, e o gasto do mês é a diferença entre o primeiro e o
+       * último. É a única medida honesta que a API permite, e a tela diz o limite (uma recarga sobe
+       * o saldo e apaga o gasto).
+       *
+       * A CACHE É DE UMA HORA: o saldo não muda de minuto a minuto, e cada leitura é um pedido a um
+       * serviço externo. A série é podada a 62 dias — dois meses chegam para o mês corrente e o
+       * anterior, e uma série infinita numa chave de KV é uma chave que cresce para sempre. */
+      let deepseek = null;
+      {
+        const guardado = await (async () => {
+          try {
+            const texto = await kv.get('monitor/deepseek');
+            return texto ? JSON.parse(texto) : null;
+          } catch (erro) { return null; }
+        })();
+        const serie = (guardado && guardado.serie && typeof guardado.serie === 'object')
+          ? guardado.serie : {};
+        const recente = guardado && guardado.lidoEm
+          && (Date.now() - Date.parse(guardado.lidoEm)) < 3600 * 1000;
+        let leitura = recente ? (guardado.ultima || null) : null;
+        if (!leitura) {
+          leitura = await leituraDoMonitor.saldoDoDeepSeek({ chave: env && env.DEEP_SEEK_API_KEY });
+          if (leitura && leitura.ok) {
+            serie[hoje] = leitura.saldo;
+            for (const d of Object.keys(serie).sort()) {
+              if ((Date.now() - Date.parse(d)) > 62 * 24 * 3600 * 1000) delete serie[d];
+            }
+            try {
+              await kv.put('monitor/deepseek', JSON.stringify({
+                lidoEm: agoraIso, ultima: leitura, serie,
+              }));
+            } catch (erro) { /* sem escrita, a leitura de hoje não se guarda — e diz-se abaixo */ }
+          }
+        }
+        deepseek = leitura ? Object.assign({}, leitura, {
+          resumo: leitura.ok
+            ? monitoramento.resumirDeepSeek({ serie, mes })
+            : null,
+        }) : { ok: false, motivo: 'o saldo não foi lido nesta abertura' };
+      }
+
       const retrato = monitoramento.retrato({
         github, correio, cloudflare, receita, inadimplencia, migracaoDasEscolas,
+        consumoDasEscolas,
+        planos: monitoramento.custoDosPlanos({ cambio, pessoas: 1 }),
+        deepseek,
         /* A JANELA VEIO DA CACHE? A página diz (25/11/2026) — com dois minutos de validade, quem
          * olha tem de saber se o número é deste instante ou do anterior. */
         janelaDaCache, janelaLidaEm: cache.janelaEm || null,

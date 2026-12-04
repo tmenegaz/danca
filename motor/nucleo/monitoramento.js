@@ -1281,7 +1281,8 @@ function projectarAulas({ aulasVendidas, precoDaAulaCentavos, cambio, referencia
  * mesma separação do `mensalidades.js`: o mês e o dia de uma cota são os do fuso da escola.
  */
 function retrato({ github, correio, cloudflare, receita: r, inadimplencia: inad, aulas, cambio,
-  migracaoDasEscolas, janelaDaCache, janelaLidaEm, custosAtuaisUsd, agora } = {}) {
+  migracaoDasEscolas, janelaDaCache, janelaLidaEm, custosAtuaisUsd, agora,
+  consumoDasEscolas, planos, deepseek } = {}) {
   const migracao = impactoDaMigracao({ receita: r, cambio, custosAtuaisUsd });
   /* A CONTA EM AULAS entra no retrato (25/11/2026), e entra como COTA — é ela que responde à
    * pergunta dela («quando é que os meus custos aumentam?»), e uma cota que não está no pior
@@ -1308,6 +1309,12 @@ function retrato({ github, correio, cloudflare, receita: r, inadimplencia: inad,
   const pior = fraccoes.length ? Math.max(...fraccoes) : 0;
   return {
     agora: agora || null,
+    /* O CONSUMO DE CADA ESCOLA E O CUSTO FIXO (04/12/2026) — vêm prontos do chamador quando ele os
+     * tem (a raiz é quem lê o extrato e o KV), e são calculados aqui quando não vêm. A conta é a
+     * mesma nos dois caminhos: `consumoPorEscola` e `custoDosPlanos` moram neste módulo. */
+    consumoDasEscolas: consumoDasEscolas || null,
+    planos: planos || custoDosPlanos({ cambio }),
+    deepseek: deepseek || null,
     github: github || null,
     correio: correio || null,
     cloudflare: cloudflare || null,
@@ -1376,6 +1383,209 @@ function contarEnvio(contadores, { mes, dia, quantos, enviado } = {}) {
   };
 }
 
+
+/* ── O CONSUMO DE CADA ESCOLA (04/12/2026) ────────────────────────────────────────────────────── */
+
+/**
+ * QUANTO CADA ESCOLA CONSOME DO ESPAÇO DA CASA — uma linha por escola, e um seletor em vez de uma
+ * lista comprida.
+ *
+ * O QUE ELA DISSE, com o painel à frente: «a gente não tem separado qual é o consumo das aulas de
+ * cada escola. […] E aí eu preciso saber o quanto cada escola tá consumindo. Eu não posso fazer essa
+ * lista ficar gigantesca aqui. Então se coloca um select aí eu filtro por escola e vejo o consumo
+ * delas aqui, do que ela tá consumindo do meu espaço.»
+ *
+ * DUAS MEDIDAS, e elas respondem a duas perguntas diferentes:
+ *
+ *   · **as aulas do mês**, contra a franquia contratada — é o eixo comercial, o que se cobra, e o
+ *     mesmo número do contador que o Estúdio e o financeiro mostram;
+ *   · **o espaço ocupado** (chaves e bytes no KV) — é o que a escola gasta da casa, e é o número que
+ *     o Cloudflare factura quando o plano aperta.
+ *
+ * A PARTILHA (`partilhaDasAulas`, `partilhaDoEspaco`) é o que responde «ela consome muito do meu
+ * espaço?»: 40% das chaves de um parque de duas escolas é uma resposta, «12 chaves» não é.
+ *
+ * SEM CONTAGEM NÃO SE INVENTA ZERO: `aulas: null` quer dizer que o mês não foi contado para aquela
+ * escola, e a tela cala o número — a mesma disciplina do `usadas: null` da franquia.
+ */
+function consumoPorEscola({ extrato, porEscola } = {}) {
+  const linhas = Array.isArray(extrato) ? extrato : [];
+  const espaco = Array.isArray(porEscola) ? porEscola : [];
+  const doEspaco = new Map();
+  for (const e of espaco) if (e && e.escola) doEspaco.set(String(e.escola), e);
+  const totalChaves = espaco.reduce((soma, e) => soma + Math.max(0, Number(e && e.chaves) || 0), 0);
+  const totalBytes = espaco.reduce((soma, e) => soma + Math.max(0, Number(e && e.bytes) || 0), 0);
+  const totalAulas = linhas.reduce((soma, l) => {
+    const c = l && l.contadorDoMes;
+    return soma + (c && c.processadas != null ? Math.max(0, Number(c.processadas) || 0) : 0);
+  }, 0);
+  const lista = linhas.map((l) => {
+    const slug = String((l && (l.escola || l.slug)) || '').trim();
+    const c = (l && l.contadorDoMes) || null;
+    const e = doEspaco.get(slug) || null;
+    const contado = Boolean(c && c.processadas != null && c.estado != null);
+    const aulas = contado ? Math.max(0, Number(c.processadas) || 0) : null;
+    const franquia = c && c.franquia ? Math.max(0, Number(c.franquia) || 0) : null;
+    const chaves = e ? Math.max(0, Number(e.chaves) || 0) : null;
+    const bytes = e ? Math.max(0, Number(e.bytes) || 0) : null;
+    return {
+      escola: slug,
+      nome: (l && l.nome) || slug,
+      plano: (l && (l.planoNome || l.plano)) || null,
+      expurgada: Boolean(l && l.expurgada),
+      franquia,
+      aulas,
+      excedente: contado ? Math.max(0, Number(c.excedenteAulas) || 0) : null,
+      percentagem: contado && c.percentagem != null ? Number(c.percentagem) : null,
+      fraccao: contado && c.fraccao != null ? Number(c.fraccao) : null,
+      estado: contado ? c.estado : null,
+      chaves,
+      bytes,
+      medido: Boolean(e && e.medido),
+      partilhaDasAulas: aulas != null && totalAulas > 0 ? aulas / totalAulas : null,
+      partilhaDoEspaco: chaves != null && totalChaves > 0 ? chaves / totalChaves : null,
+      partilhaDosBytes: bytes != null && totalBytes > 0 ? bytes / totalBytes : null,
+    };
+  }).filter((l) => l.escola)
+    .sort((a, b) => (b.aulas || 0) - (a.aulas || 0) || String(a.nome).localeCompare(String(b.nome)));
+  return {
+    escolas: lista,
+    totalAulas,
+    totalChaves,
+    totalBytes,
+    /* Quantas das escolas tiveram a contagem lida: é o que diz se o total acima é o parque todo ou
+     * só a parte que se conseguiu contar. */
+    contadas: lista.filter((l) => l.aulas != null).length,
+    medidas: lista.filter((l) => l.chaves != null).length,
+  };
+}
+
+/* ── O CUSTO FIXO DOS PLANOS PAGOS (04/12/2026) ───────────────────────────────────────────────── */
+
+/**
+ * «Supondo que eu esteja no plano mais básico, mas os pagos, de cada um deles. Qual seria o meu
+ * custo mensal?»
+ *
+ * ESTA CONTA É DE PREÇO DE TABELA, e não de consumo: é o que se paga por mês só por existir, antes
+ * de qualquer aula. Ela responde «quanto custa o sistema ligado?», que é a pergunta de quem está a
+ * montar o preço de entrada — e é diferente da fatura, que soma isto ao excedente.
+ *
+ * TODOS OS NÚMEROS SAEM DO `COTAS`, que é onde eles têm fonte e data (`lidoEm`). Nenhum preço se
+ * escreve aqui: um segundo lugar com o preço do Resend é um lugar para envelhecer sem avisar.
+ *
+ * O KV NÃO É UMA LINHA, e é de propósito: no Cloudflare ele vem incluído no plano pago do Workers
+ * (é a mesma conta), e uma linha «KV $0» faria pensar num serviço que se contrata à parte.
+ */
+function custoDosPlanos({ cambio, pessoas = 1 } = {}) {
+  const cambioNum = Number(cambio) > 0 ? Number(cambio) : null;
+  const quantasPessoas = Math.max(1, Math.round(Number(pessoas) || 1));
+  const github = (COTAS.github.planos || []).find((p) => p.id === 'team') || null;
+  const resend = (COTAS.resend.planos || []).find((p) => p.id === 'pro-50k') || null;
+  const linhas = [
+    {
+      servico: 'Cloudflare — Workers pago',
+      usdMes: Number(COTAS.cloudflare.planoPagoUsd) || 0,
+      inclui: 'inclui o KV (1 GB), 10 milhões de pedidos e 30 milhões de ms de CPU; os assets '
+        + 'estáticos são gratuitos',
+      fonte: COTAS.cloudflare.fonte,
+      lidoEm: COTAS.cloudflare.lidoEm,
+    },
+    resend ? {
+      servico: 'Resend — ' + resend.nome,
+      usdMes: Number(resend.usdMes) || 0,
+      inclui: numeroDe(resend.emailsMes) + ' e-mails por mês, sem tecto diário',
+      fonte: COTAS.resend.fonte,
+      lidoEm: COTAS.resend.lidoEm,
+    } : null,
+    github ? {
+      servico: 'GitHub — ' + github.nome,
+      usdMes: (Number(github.porPessoaUsd) || 0) * quantasPessoas,
+      inclui: quantasPessoas + (quantasPessoas === 1 ? ' pessoa' : ' pessoas')
+        + ' × $' + (Number(github.porPessoaUsd) || 0) + '/mês; inclui $'
+        + (Number(github.computeUsd) || 0) + ' de compute (os minutos do CI)',
+      fonte: COTAS.github.fonte,
+      lidoEm: COTAS.github.lidoEm,
+    } : null,
+    {
+      /* A DeepSeek NÃO TEM MENSALIDADE, e dizer «$0» sozinho leria como serviço gratuito. O que se
+       * paga é o token consumido, e o preço por token está na tabela dela — que não se copia para
+       * aqui sem data. A linha fica, com a natureza dita. */
+      servico: 'DeepSeek — API',
+      usdMes: 0,
+      inclui: 'sem mensalidade: paga-se por token consumido. O número que se acompanha é o SALDO, '
+        + 'e a diferença dele no mês é o gasto (ver o bloco do saldo)',
+      fonte: 'api-docs.deepseek.com',
+      lidoEm: '2026-12-04',
+    },
+  ].filter(Boolean);
+  const totalUsd = linhas.reduce((soma, l) => soma + (Number(l.usdMes) || 0), 0);
+  return {
+    linhas,
+    pessoas: quantasPessoas,
+    totalUsd,
+    cambio: cambioNum,
+    totalCentavosBrl: cambioNum ? Math.round(totalUsd * cambioNum * 100) : null,
+    /* O QUE A CONTA NÃO INCLUI: o excedente de aulas, o de e-mails e o de minutos. Somar isso aqui
+     * daria um número que muda com o uso e que não é «custo de existir». */
+    nota: 'É o custo fixo: o que se paga por mês antes de qualquer uso. O excedente de aulas, de '
+      + 'e-mails e de minutos entra por cima, e aparece nas cotas deste mesmo painel.',
+  };
+}
+
+/** `50000` → `50 mil`. Os números das tabelas de preço leem-se melhor assim. */
+function numeroDe(n) {
+  const v = Number(n) || 0;
+  if (v >= 1000000) return (v / 1000000).toString().replace('.', ',') + ' milhões';
+  if (v >= 1000) return (v / 1000).toString().replace('.', ',') + ' mil';
+  return String(v);
+}
+
+/* ── O SALDO DA DeepSeek, EM SÉRIE (04/12/2026) ───────────────────────────────────────────────── */
+
+/**
+ * O GASTO DO MÊS, MEDIDO PELA QUEDA DO SALDO — porque a API só dá saldo.
+ *
+ * A série é `{ '2026-12-01': 12.99, '2026-12-04': 12.87 }` (um ponto por dia, o último lido). O
+ * gasto do mês é a diferença entre o primeiro e o último ponto — e o limite é real: **uma recarga no
+ * meio do mês apaga o gasto**, porque o saldo sobe sem nada ter sido devolvido. Quando a série tem
+ * menos de dois pontos, o gasto não se calcula: diz-se que ainda não dá.
+ *
+ * O QUE NÃO SE FAZ: estimar tokens a partir do dinheiro. Converter dólares em tokens exigiria o
+ * preço por token, que muda com o modelo e com o cache — e daria um número com cara de medição.
+ */
+function resumirDeepSeek({ serie, mes } = {}) {
+  const pontos = serie && typeof serie === 'object' ? serie : {};
+  const doMes = Object.keys(pontos).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)
+    && (!mes || d.slice(0, 7) === mes)).sort();
+  const valores = doMes.map((d) => Number(pontos[d])).filter((v) => Number.isFinite(v));
+  const primeiro = valores.length ? valores[0] : null;
+  const ultimo = valores.length ? valores[valores.length - 1] : null;
+  const gasto = valores.length >= 2 ? Math.max(0, primeiro - ultimo) : null;
+  /* A RECARGA É DETECTADA, e não escondida: um salto para cima entre dois pontos quer dizer que
+   * entrou dinheiro, e a partir daí a diferença bruta não é gasto. */
+  let recargas = 0;
+  for (let i = 1; i < valores.length; i += 1) if (valores[i] > valores[i - 1]) recargas += 1;
+  return {
+    mes: mes || null,
+    pontos: valores.length,
+    primeiro,
+    ultimo,
+    gasto,
+    recargas,
+    /* `gasto` é a queda do saldo, e com recarga é uma queda LÍQUIDA — o que se gastou menos o que se
+     * pôs. A frase diz isso quando acontece, em vez de dar o número como se fosse consumo. */
+    confiavel: valores.length >= 2 && recargas === 0,
+    frase: valores.length < 2
+      ? 'Ainda há menos de duas leituras do saldo neste mês: o gasto não é calculado.'
+      : (recargas
+        ? 'O saldo subiu ' + recargas + ' vez(es) neste mês — entrou dinheiro. A diferença entre a '
+          + 'primeira e a última leitura (' + (ultimo - primeiro).toFixed(2).replace('.', ',')
+          + ' de dólares a mais) não é consumo, e por isso o gasto não se calcula.'
+        : 'O saldo caiu $' + gasto.toFixed(2).replace('.', ',') + ' desde ' + doMes[0]
+          + ' — é o que a API permite medir.'),
+  };
+}
+
 module.exports = {
   COTAS,
   MINUTOS_POR_AULA,
@@ -1395,6 +1605,9 @@ module.exports = {
   resumirGithub,
   resumirCorreio,
   resumirCloudflare,
+  consumoPorEscola,
+  custoDosPlanos,
+  resumirDeepSeek,
   receita,
   inadimplencia,
   MESES_ATE_EXPURGAR,

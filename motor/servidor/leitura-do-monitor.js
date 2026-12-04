@@ -396,7 +396,58 @@ async function chavesDaEscola({ kv, escola } = {}) {
   return { total, bytes, comTamanho };
 }
 
+
+/**
+ * O SALDO DA DeepSeek — o único número que a API dela expõe (04/12/2026).
+ *
+ * O QUE ELA PERGUNTOU: «pela API do meu agente de inteligência, no caso eu estou usando agora o
+ * DeepSeek. Você consegue saber também qual é o meu consumo?» A resposta curta é: **consumo não** —
+ * a API pública dela tem UM endereço de conta, `GET /user/balance`, e devolve o saldo (conferido na
+ * documentação a 04/12/2026: `is_available`, `balance_infos` com `total_balance`,
+ * `granted_balance` e `topped_up_balance`). Não há endpoint de uso; o consumo vive no painel web da
+ * plataforma, e não há API para ele.
+ *
+ * O QUE SE PODE MEDIR, e é o que se faz: o SALDO, lido de tempos a tempos, e a diferença entre a
+ * primeira e a última leitura do mês. É uma medida honesta e tem um limite que a tela diz: uma
+ * recarga no meio do mês apaga o gasto (o saldo sobe sem que nada tenha sido devolvido).
+ *
+ * A CHAVE É LIDA DO `env` (`DEEP_SEEK_API_KEY`), e não do `.dev.vars`: em produção ela é um secret
+ * do Worker, e o ficheiro local só existe na bancada.
+ */
+async function saldoDoDeepSeek({ chave, fetchImpl } = {}) {
+  const token = String(chave == null ? '' : chave).trim();
+  if (!token) return { ok: false, motivo: 'sem chave da DeepSeek neste ambiente' };
+  const buscar = fetchImpl || fetch;
+  try {
+    const r = await buscar('https://api.deepseek.com/user/balance', {
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
+    });
+    if (!r || !r.ok) {
+      return { ok: false, motivo: 'a API respondeu ' + ((r && r.status) || '?')
+        + ' — o saldo não foi lido' };
+    }
+    const d = await r.json();
+    const infos = Array.isArray(d && d.balance_infos) ? d.balance_infos : [];
+    const usd = infos.find((b) => String(b && b.currency).toUpperCase() === 'USD') || infos[0] || null;
+    const saldo = usd ? Number(usd.total_balance) : NaN;
+    if (!usd || !Number.isFinite(saldo)) {
+      return { ok: false, motivo: 'a API respondeu sem um saldo em número' };
+    }
+    return {
+      ok: true,
+      disponivel: d && d.is_available !== false,
+      moeda: String(usd.currency || 'USD').toUpperCase(),
+      saldo,
+      concedido: Number(usd.granted_balance) || 0,
+      recarregado: Number(usd.topped_up_balance) || 0,
+    };
+  } catch (erro) {
+    return { ok: false, motivo: 'a leitura falhou: ' + (erro && erro.message ? erro.message : 'erro') };
+  }
+}
+
 module.exports = {
   desde, runsDoGithub, minutosDoRunNoGithub, facturavelDoRunNoGithub,
   consumoFacturadoDoGithub, visibilidadeDoRepo, definirVisibilidadeDoRepo, chavesDaEscola,
+  saldoDoDeepSeek,
 };
