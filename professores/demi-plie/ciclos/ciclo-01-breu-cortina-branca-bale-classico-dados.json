@@ -273,6 +273,124 @@
         "ajustes": ""
       },
       "ultimo_lancamento": "2026-12-03T14:18"
+    },
+    "05": {
+      "data": "2026-12-18",
+      "presentes": [
+        "mari",
+        "vava"
+      ],
+      "ausentes": [],
+      "duracao_min": 45,
+      "condicoes_contorno": {
+        "plano_seguido": "parcial",
+        "animo": null,
+        "interesse": null,
+        "harmonia": null,
+        "mudou": "Em prate oexercíco com braços"
+      },
+      "por_aluna": {
+        "mari": {
+          "animo": 5,
+          "interesse": 5,
+          "harmonia": 5,
+          "surpreendeu": "sim",
+          "surpreendeu_texto": "Velocidade"
+        },
+        "vava": {
+          "animo": 5,
+          "interesse": 5,
+          "harmonia": 5,
+          "surpreendeu": "nao",
+          "surpreendeu_texto": ""
+        }
+      },
+      "centro": {
+        "mari": {
+          "battement_jete_perna_5_5": "Bom",
+          "battement_jete_perna_5_5_2": "Bom",
+          "battement_tendu_perna_ed_1": "Bom",
+          "battement_tendu_perna_ed_1_1": "Bom",
+          "plie_quadril_ed_1_ed": "Bom",
+          "releve_perna_5_ed": "Bom",
+          "releve_perna_ed_5": "Bom"
+        },
+        "vava": {
+          "battement_jete_perna_5_5": "Bom",
+          "battement_jete_perna_5_5_2": "Bom",
+          "battement_tendu_perna_ed_1": "Bom",
+          "battement_tendu_perna_ed_1_1": "Bom",
+          "plie_quadril_ed_1_ed": "Bom",
+          "releve_perna_5_ed": "Bom",
+          "releve_perna_ed_5": "Bom"
+        }
+      },
+      "musicalidade": {
+        "mari": {
+          "battement_jete": "Bom",
+          "battement_tendu": "Bom",
+          "plie": "Bom",
+          "releve": "Bom"
+        },
+        "vava": {
+          "battement_jete": "Bom",
+          "battement_tendu": "Bom",
+          "plie": "Bom",
+          "releve": "Bom"
+        }
+      },
+      "expressao": {
+        "mari": {
+          "battement_jete_braco_prep_1_2": "Bom",
+          "battement_jete_braco_1_2": "Bom"
+        },
+        "vava": {
+          "battement_jete_braco_prep_1_2": "Bom",
+          "battement_jete_braco_1_2": "Bom"
+        }
+      },
+      "linha_de_base": {
+        "mari": [
+          {
+            "chave": "mobilidade_de_quadril_en_dehors_de_origem",
+            "item": "Mobilidade de quadril (en dehors de origem)",
+            "marca": "Bom"
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": "Bom"
+          },
+          {
+            "chave": "rotacao_e_amplitude_dos_ombros",
+            "item": "Rotação e amplitude dos ombros",
+            "marca": "Bom"
+          }
+        ],
+        "vava": [
+          {
+            "chave": "mobilidade_de_quadril_en_dehors_de_origem",
+            "item": "Mobilidade de quadril (en dehors de origem)",
+            "marca": "Bom"
+          },
+          {
+            "chave": "flexibilidade_dos_isquiotibiais",
+            "item": "Flexibilidade dos isquiotibiais",
+            "marca": "Precisa melhorar"
+          },
+          {
+            "chave": "rotacao_e_amplitude_dos_ombros",
+            "item": "Rotação e amplitude dos ombros",
+            "marca": "Precisa melhorar"
+          }
+        ]
+      },
+      "relatorio": {
+        "texto": "Mais elaboração de braços",
+        "surpresas": "",
+        "ajustes": "Em prate oexercíco com braços"
+      },
+      "ultimo_lancamento": "2026-12-04T14:06"
     }
   },
   "_nota": "JSON de dados do ciclo: `aulas` traz as 4 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO."
