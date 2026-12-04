@@ -1514,11 +1514,6 @@ function linhaDaOrigem(dados, m, id) {
   return `<p class="linha"><strong>Origem metodológica (anamnese):</strong> ${partes.join(' · ')}</p>`;
 }
 
-// A PRESENÇA AO VIVO (06/11/2026): a lista de apelidos que os checkboxes dizem AGORA, ou `null`
-// quando vale o que está gravado. Vive no módulo e não no DOM porque quem a lê é a renderização
-// da matriz, e o DOM é reconstruído a cada render.
-let presencaAoVivo = null;
-
 // ------------------------------------------------------------------- captura
 // O §3 do IDEIA-CAPTURA — antes (monta os campos), durante (marca) e depois
 // (lança → atualiza o JSON em memória → envia ao site → é o site que guarda). O JSON é a
@@ -1633,8 +1628,22 @@ const apelidosDoCiclo = (dados) => {
  * A leitura de uma aula antiga não pode ficar mais pobre porque a turma mudou: se a aluna estava
  * presente numa aula lançada, a linha dela tem de continuar a aparecer ali, com o nome. É o mesmo
  * princípio do resto do sistema — o passado não se reescreve —, aplicado a esta lista. */
+/* A JANELA DA MATRÍCULA (04/12/2026). A aluna entra na turma a meio do ciclo, e as aulas
+ * anteriores a essa data não a têm — nem para a medir, nem para a dizer ausente. «Eu não posso
+ * registrar como ausente uma aluna que fez a matrícula hoje e já ocorreu algumas semanas atrás
+ * outras aulas.» A data que decide é a da AULA. Sem `matriculas` na raiz (ciclo anterior a esta
+ * regra), ninguém é filtrado — e o validador diz que a janela não está declarada. */
+const matriculadaNaData = (dados, k, data) => {
+  const j = ((dados && dados.matriculas) || {})[k];
+  if (!j || !data) return true;
+  const d = String(data).slice(0, 10);
+  if (j.entrou_em && String(j.entrou_em).slice(0, 10) > d) return false;
+  if (j.saiu_em && String(j.saiu_em).slice(0, 10) <= d) return false;
+  return true;
+};
+
 const pessoasDaAula = (dados, a) => {
-  const base = apelidosDoCiclo(dados);
+  const base = apelidosDoCiclo(dados).filter(([k]) => matriculadaNaData(dados, k, a && a.data));
   if (!a) return base;
   const mapa = (dados && dados.apelidos) || {};
   const vistos = new Set(base.map(([k]) => k));
@@ -2066,51 +2075,24 @@ function fundirComOJaLancado(anterior, novos, blocos) {
   return saida;
 }
 
-/**
- * A PRESENÇA — uma caixa que abre, e não uma linha de cinquenta nomes.
+/* A PRESENÇA DEIXOU DE SE MARCAR — ELA SE LÊ (04/12/2026).
  *
- * «se tiver aqui 50 alunos, como é que faz isso? Tem que botar também se a gente passar de 10
- * alunos, tem que botar um carregar mais aqui ou […] coloca como um acordeon também para colapsar
- * e expandir […] ou a gente coloca um clique para abrir um modal e nesse modal o professor já
- * marca todos os presentes e depois fecha.»
+ * Palavras dela: «como eu já tenho um seletor de alunas, né? Agora eu tenho duas alunas, a Vavá e a
+ * Mari. Se eu não avaliar a aluna, não tiver nenhuma marcação da aluna, quer dizer que ela não veio.
+ * […] E se eu avaliar a aluna, quer dizer que ela tá presente. Então esse bloco aqui presentes, dois
+ * de dois, marcar todas, marcar todas é desnecessário. Não faz sentido nenhum ele existir. Tá? Então
+ * deixa só o select.»
  *
- * A DECISÃO, E O ARGUMENTO. Acordeão, e não modal. Um modal para uma lista de caixas de
- * selecção custa o que a casa já resolveu noutro lugar: prender o foco, fechar no `Esc`, travar a
- * rolagem de trás, devolver o foco a quem abriu — e nenhuma dessas coisas se vê numa captura, o
- * que quer dizer que se partem em silêncio. E o modal não é peça desta folha: nunca foi desenhado
- * para ela, e a regra do catálogo é que uma coisa que aparece na tela nasce de uma peça. A caixa
- * que abre JÁ É peça (`.eixo`, nascida nos três eixos da aula), e resolve o mesmo problema de
- * espaço: fechada custa uma linha, e é ela que diz «3 de 12».
+ * HAVIA AQUI UMA CAIXA com uma linha de nomes, um contador («— 2 de 2») e os dois botões de marcar e
+ * desmarcar todos. Ela sai inteira. A presença passa a ser DERIVADA do que se mediu: quem tem pelo
+ * menos uma marcação na sua ficha esteve; quem não tem, faltou. O único controlo que fica é o
+ * `<select>` da aluna, no bloco «A aula», que é por onde ela já escolhia quem estava a lançar.
  *
- * ABRE SOZINHA ATÉ DOZE. Marcar presença é o primeiro gesto da aula, e uma caixa fechada com
- * duas alunas obrigaria a um clique para fazer o que hoje se faz sem clique nenhum. Com mais de
- * doze, a lista é longa o bastante para valer o clique — e a caixa abre fechada, com a contagem à
- * vista.
- *
- * «Marcar todos» e «desmarcar todos» existem porque marcar cinquenta caixas à mão é o trabalho
- * que a tela tem de poupar; a contagem ao lado do título é o que confirma o que se fez sem
- * percorrer a lista com os olhos.
+ * PORQUE ISSO NÃO PERDE DADO. A presença nunca foi um juízo independente do lançamento — era o
+ * mesmo gesto dito duas vezes. Quem mede a aluna declara que ela esteve; quem a salta declara que
+ * não. E o registo continua a gravar `presentes`/`ausentes` como sempre: o que muda é quem os
+ * calcula, e eles passam a ser calculados aqui, do que está na tela.
  */
-function blocoPresentes(dados, a) {
-  /* A LISTA É A DESTA AULA (08/11/2026): o elenco de hoje e, numa aula já lançada, também quem
-   * ela registou — a aluna que saiu da turma continua a ler-se na aula em que esteve. */
-  const todos = pessoasDaAula(dados, a);
-  const marcado = (k) => (presencaAoVivo ? presencaAoVivo.has(k)
-    : (!a || a.presentes.includes(k)));
-  const quantos = todos.filter(([k]) => marcado(k)).length;
-  const aberto = todos.length <= 12;
-  return `<details class="eixo presenca-da-turma"${aberto ? ' open' : ''}>
-    <summary>Presentes <span class="fraco" id="conta-presentes">— ${quantos} de ${todos.length}</span></summary>
-    <div class="acoes-da-aluna">
-      <button type="button" class="acao secundario pequena" data-presenca="todos">marcar todos</button>
-      <button type="button" class="acao secundario pequena" data-presenca="nenhum">desmarcar todos</button>
-      <span class="fraco">A matriz abaixo mostra só quem está marcado aqui.</span>
-    </div>
-    <p class="linha presenca-lista">${todos.map(([k, nome]) =>
-      `<label class="presenca"><input type="checkbox" id="pres-${esc(k)}"${
-        marcado(k) ? ' checked' : ''}> ${esc(nome)}</label>`).join('')}</p>
-  </details>`;
-}
 
 /* ============================================================================================
    O LANÇAMENTO DA AULA — A FICHA DA ALUNA, EM BLOCOS E NICHOS (03/12/2026)
@@ -2312,11 +2294,15 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     .map(([k, nome]) => `<option value="${esc(k)}"${k === escolhido ? ' selected' : ''
       }>${esc(nome)}</option>`).join('');
 
-  /* QUEM APARECE: quem está presente — e a presença é AO VIVO (06/11/2026). Desmarcar quem
-   * faltou reconstrói as fichas sem recarregar a página; sem `presencaAoVivo` (primeira
-   * renderização, troca de aula) vale o que está gravado. */
-  const presentes = pessoasDaAula(dados, a).filter(([k]) => (presencaAoVivo
-    ? presencaAoVivo.has(k) : (!a || a.presentes.includes(k))));
+  /* QUEM APARECE: TODA A TURMA (04/12/2026). A presença deixou de se marcar e passou a ler-se do
+   * que se mediu — e por isso as fichas são de todos: uma aluna sem nenhuma marcação é a que faltou,
+   * e é preciso poder abrir a ficha dela para a medir se ela veio. Quem filtra é o `<select>`, na
+   * «A aula»; o que se grava é `presentes` = quem tem marcação, coisa que `coletarCaptura` calcula. */
+  /* A DATA QUE FILTRA É A DA AULA, e ela existe mesmo sem lançamento: o índice do ciclo declara-a
+   * («Aula 09/12»). Sem isto, a janela da matrícula só valeria para aulas já lançadas — e é
+   * justamente na aula NOVA que a aluna que entrou depois não pode aparecer para ser medida. */
+  const dataDaAula = (a && a.data) || ((aulaDeclarada(m, id) || {}).data || '');
+  const presentes = pessoasDaAula(dados, a && a.data ? a : { data: dataDaAula });
 
   // ------------------------------------------------------------------ as peças
   /* O BLOCO. O título é o `<h2>` que a seta redonda habita — a peça é a mesma dos documentos, e a
@@ -2452,12 +2438,29 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
   /* A FILEIRA QUE MEDE — o rótulo por cima do campo, a mesma geometria da linha do exercício.
    * O rótulo é a DIREÇÃO (ver `etiquetasDaParte`); quando a coluna não a tem, é a leitura da
    * folha; quando não há nenhuma das duas, o campo leva o nome no `aria-label` — um `<select>`
-   * sem nome acessível não se lê. */
-  const camposDaFaceta = (itens, k, rotulos, nomeDoExercicio) => {
+   * sem nome acessível não se lê.
+   *
+   * UMA COLUNA PODE SER DESENHADA EM MAIS DE UM SÍTIO (04/12/2026). A musicalidade e a expressão
+   * são do EXERCÍCIO, e o mesmo exercício aparece em Solo, em Barra e em Centro — pedido dela:
+   * «no Batmantanji a mesma coisa, eu tenho que ter mais três nichos». Para o campo poder estar
+   * nos três sem partir o dado, UMA cópia é a CANÓNICA (a do bloco que é dono do exercício, e que
+   * é sempre desenhada) e as outras são ESPELHOS: têm id próprio, `data-canonico` a apontá-la, e
+   * quem as iguala é o ouvinte de `change` no painel. O `coletarCaptura` continua a ler a canónica
+   * pelo `id` de sempre — a chave gravada não muda por causa do desenho.
+   *
+   * A EXCEPÇÃO É A TÉCNICA, e ela é de propósito: a mesma Battement jeté em Solo e em Centro é
+   * medida duas vezes, porque é outra execução — a folha declara-a duas vezes, e cada declaração
+   * tem o seu campo. Quem é UM só é a musicalidade e a expressão, que a folha declara uma vez por
+   * exercício. Por isso a Técnica é chamada com `exercicio = null`: no seu bloco, é sempre ela a
+   * canónica. */
+  const camposDaFaceta = (itens, k, rotulos, nomeDoExercicio, bAtual, exercicio) => {
     if (!itens.length) return '';
+    const podeCanonica = !exercicio || donoDoExercicio.get(semAcento(exercicio)) === bAtual.chave;
     return '<div class="campos-da-faceta">' + itens.map((x, j) => {
       const b = x.bloco, c = x.coluna;
-      const idCampo = `t-${b.chave}-${k}-${c.chave}`;
+      const canonico = `t-${b.chave}-${k}-${c.chave}`;
+      const ehCanonica = podeCanonica;
+      const idCampo = ehCanonica ? canonico : `${canonico}--${bAtual.chave}`;
       const leitura = String(c.leitura || parteDaColuna(c.rotulo).nota || '').trim();
       const rotulo = String((rotulos && rotulos[j]) || leitura || '').trim();
       const etiqueta = rotulo
@@ -2465,74 +2468,103 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
           leitura && leitura !== rotulo ? ` title="${esc(leitura)}"` : ''
         }>${esc(rotulo)}</label>`
         : '';
-      const controle = campo(idCampo, tipoDaColuna(b, c), doBloco(b, k)[c.chave]);
+      let controle = campo(idCampo, tipoDaColuna(b, c), doBloco(b, k)[c.chave]);
+      controle = controle.replace(/^(<select|<input)/, `$1 data-canonico="${esc(canonico)}"`);
       const comNome = rotulo ? controle
         : controle.replace(/^<select /, `<select aria-label="${esc(nomeDoExercicio || 'medida')}" `);
       return `<div class="campo">${etiqueta}${comNome}</div>`;
     }).join('') + '</div>';
   };
 
-  /* AS TRÊS FACETAS DE UM EXERCÍCIO — «o nicho da direção», «o nicho da musicalidade», «o nicho
-   * da expressão». A ordem é a dela, e a mesma em todos os exercícios. */
+  /* AS TRÊS FACETAS DE UM EXERCÍCIO, E SÃO SEMPRE TRÊS (04/12/2026).
+   *
+   * Palavras dela: «Eu tenho que ter o nicho do da execução em si do Batman GT. Eu tenho que ter o
+   * nicho da musicalidade e eu tenho que ter o nicho da expressão. Então são três nichos que eu
+   * tenho que ter aqui dentro.» Antes eles apareciam só quando a folha da aula declarava colunas
+   * para aquele exercício, e por isso o Battement tendu tinha dois e o Relevé um — a estrutura
+   * mudava de exercício para exercício, que é exactamente o que ela recusou.
+   *
+   * A primeira é a TÉCNICA — «a execução em si», na palavra dela: é ali que se mede a direção em
+   * que o exercício acontece. A DIREÇÃO MUDA DE SÍTIO: deixa de ser o valor do exercício (como
+   * estava) e passa a ser o valor desta faceta, porque é aqui que ela se lê e se mede.
+   *
+   * QUANDO NÃO HÁ O QUE MEDIR, o nicho DIZ-SE — não desaparece e não se inventa um campo. A
+   * musicalidade e a expressão só existem na folha quando o objetivo da aula as habilita, e a
+   * lacuna é informação: quem a lê sabe que a aula não trabalha aquilo, em vez de procurar um
+   * campo que nunca existiu. */
   const facetasDoExercicio = (b, ex) => {
-    const saida = [];
-    saida.push({ qual: 'direcao', rotulo: 'Direção',
-      itens: ex.colunas.map((c) => ({ bloco: b, coluna: c })) });
-    if (donoDoExercicio.get(semAcento(ex.nome)) === b.chave) {
-      const mus = colunasDoExercicio(blocoDeMusicalidade, ex.nome);
-      if (mus.length) saida.push({ qual: 'musicalidade', rotulo: 'Musicalidade', itens: mus });
-      const exp = colunasDoExercicio(blocoDeExpressao, ex.nome);
-      if (exp.length) saida.push({ qual: 'expressao', rotulo: 'Expressão', itens: exp });
-    }
-    return saida;
+    const musicais = colunasDoExercicio(blocoDeMusicalidade, ex.nome);
+    const expressivas = colunasDoExercicio(blocoDeExpressao, ex.nome);
+    return [
+      { qual: 'tecnica', rotulo: 'Técnica',
+        itens: ex.colunas.map((c) => ({ bloco: b, coluna: c })) },
+      { qual: 'musicalidade', rotulo: 'Musicalidade', itens: musicais,
+        vazio: !blocoDeMusicalidade ? 'A folha desta aula não declara a musicalidade — o objetivo'
+          + ' desta aula não trabalha a poiese.' : 'A folha desta aula não declara a musicalidade'
+          + ' deste exercício.' },
+      { qual: 'expressao', rotulo: 'Expressão', itens: expressivas,
+        vazio: !blocoDeExpressao ? 'A folha desta aula não declara a expressão — o objetivo desta'
+          + ' aula não trabalha a poiese.' : 'A folha desta aula não declara a expressão deste'
+          + ' exercício.' },
+    ];
   };
 
-  const valorDaFaceta = (f) => {
+  const valorDaFaceta = (f, nomeDoExercicio) => {
     const n = f.itens.length;
-    const partes = `${n} ${n === 1 ? 'parte' : 'partes'}`;
-    if (f.qual !== 'musicalidade') return partes;
-    const ex = parteDaColuna(f.itens[0].coluna.rotulo).exercicio;
-    const m = musicalidadeDoExercicio(ex);
-    return m.tempos ? `${m.tempos} tempos` : partes;
+    if (!n) return 'por declarar';
+    if (f.qual === 'tecnica') {
+      const etiquetas = etiquetasDaParte(f.itens.map((x) => x.coluna)).filter(Boolean);
+      if (etiquetas.length) return etiquetas.join(' · ');
+    }
+    if (f.qual === 'musicalidade') {
+      const m = musicalidadeDoExercicio(nomeDoExercicio);
+      const partes = [m.tempos ? `${m.tempos} tempos` : '', m.compasso || ''].filter(Boolean);
+      if (partes.length) return partes.join(' · ');
+    }
+    return `${n} ${n === 1 ? 'parte' : 'partes'}`;
   };
 
-  const nichosDaFaceta = (facetas, k, prefixo, nomeDoExercicio) => {
+  const nichosDaFaceta = (facetas, k, prefixo, nomeDoExercicio, bAtual) => {
     const caixas = [], paineis = [];
     facetas.forEach((f, i) => {
       const id = `${prefixo}-f${i}`;
-      caixas.push(nicho(id, f.rotulo, valorDaFaceta(f), `${nomeDoExercicio} — ${f.rotulo}`));
-      let rotulos;
-      if (f.qual === 'musicalidade') {
-        const m = musicalidadeDoExercicio(nomeDoExercicio);
-        const rotuloMusical = [m.tempos ? `${m.tempos} tempos` : '', m.compasso || '']
-          .filter(Boolean).join(' · ');
-        rotulos = f.itens.map(() => rotuloMusical);
+      caixas.push(nicho(id, f.rotulo, valorDaFaceta(f, nomeDoExercicio),
+        `${nomeDoExercicio} — ${f.rotulo}`));
+      let corpo;
+      if (!f.itens.length) {
+        corpo = `<p class="fraco">[${esc(f.vazio || 'A folha desta aula não declara o que medir aqui.')}]</p>`;
       } else {
-        rotulos = etiquetasDaParte(f.itens.map((x) => x.coluna));
+        let rotulos;
+        if (f.qual === 'musicalidade') {
+          const m = musicalidadeDoExercicio(nomeDoExercicio);
+          const rotuloMusical = [m.tempos ? `${m.tempos} tempos` : '', m.compasso || '']
+            .filter(Boolean).join(' · ');
+          rotulos = f.itens.map(() => rotuloMusical);
+        } else {
+          rotulos = etiquetasDaParte(f.itens.map((x) => x.coluna));
+        }
+        corpo = camposDaFaceta(f.itens, k, rotulos, nomeDoExercicio, bAtual,
+          f.qual === 'tecnica' ? null : nomeDoExercicio);
       }
-      paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${
-        camposDaFaceta(f.itens, k, rotulos, nomeDoExercicio)}</div>`);
+      paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${corpo}</div>`);
     });
     return gradeDeNichos(caixas) + paineis.join('');
   };
 
-  /* O EXERCÍCIO — o nicho que diz o nome em destaque e, como valor, a DIREÇÃO (é o que distingue
-   * os dois «Battement jeté» do mesmo bloco). Dentro, as três facetas. */
-  const valorDoExercicio = (ex) => {
-    const etiquetas = etiquetasDaParte(ex.colunas).filter(Boolean);
-    if (etiquetas.length) return etiquetas.join(' · ');
-    const n = ex.colunas.length;
-    return `${n} ${n === 1 ? 'parte' : 'partes'}`;
-  };
+  /* O EXERCÍCIO — o nicho que diz o NOME em destaque e quantos nichos tem dentro. A direção saiu
+   * daqui: ela é o valor da faceta «Técnica», que é onde se mede. */
+  const valorDoExercicio = (facetas) => `${facetas.length} `
+    + (facetas.length === 1 ? 'nicho' : 'nichos');
 
   const nichosDoExercicio = (b, grupo, k, prefixo) => {
     const caixas = [], paineis = [];
     grupo.exercicios.forEach((ex, i) => {
       const id = `${prefixo}-x${i}`;
       const facetas = facetasDoExercicio(b, ex);
-      caixas.push(nicho(id, ex.nome, valorDoExercicio(ex), `${ex.nome} — abrir o que se mede`));
+      caixas.push(nicho(id, ex.nome, valorDoExercicio(facetas),
+        `${ex.nome} — abrir o que se mede`));
       paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${
-        nichosDaFaceta(facetas, k, id, ex.nome)}</div>`);
+        nichosDaFaceta(facetas, k, id, ex.nome, b)}</div>`);
     });
     return gradeDeNichos(caixas) + paineis.join('');
   };
@@ -2576,7 +2608,7 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
         ? 'parte' : 'partes'}`, `${ex.nome} — abrir o que se mede`));
       const itens = ex.colunas.map((c) => ({ bloco: b, coluna: c }));
       paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${
-        camposDaFaceta(itens, k, etiquetasDaParte(ex.colunas), ex.nome)}</div>`);
+        camposDaFaceta(itens, k, etiquetasDaParte(ex.colunas), ex.nome, b)}</div>`);
     });
     return lista.length ? gradeDeNichos(caixas) + paineis.join('') : '';
   };
@@ -2720,7 +2752,6 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     </div>
     ${escolherAluna()}
     ${marco ? `<p class="marco-do-lancamento">${esc(marco.marco)}</p>` : ''}
-    ${blocoPresentes(dados, a)}
     ${ajuste ? `<div class="campos-do-ato">
       <div class="campo estende">
         <label class="campo-rotulo" for="captura-motivo">Motivo do ajuste</label>
@@ -2883,11 +2914,9 @@ function abrirNicho(raiz, elemento) {
 function renderCaptura(opcoes) {
   const caixa = el('captura'), alvo = el('captura-campos');
   if (!caixa || !alvo) return;
-  // A guarda é `=== true`, e não a veracidade do argumento: um ouvinte de evento recebe o
-  // EVENTO (verdadeiro), e essa chamada não é a da presença. Só a re-renderização pedida pela
-  // presença mantém a lista ao vivo; qualquer outra (troca de ciclo, troca de aula) volta a
-  // ler o que está gravado — senão a presença de uma aula contaminava a seguinte.
-  if (opcoes !== true) presencaAoVivo = null;
+  // `opcoes` deixou de ter uso quando a presença deixou de se marcar (04/12/2026); fica na
+  // assinatura porque há chamadas antigas (`renderCaptura(true)`) e não vale a pena mexer-lhes.
+  void opcoes;
   // O painel serve aos dois casos: lançar (aula sem dado) e ajustar (aula com dado,
   // dentro do prazo). Fora deles, sai de cena — e a AULA PULADA está fora (§3.3).
   const f0 = estadoCaptura() || estadoAjuste();
@@ -2994,7 +3023,20 @@ function renderCaptura(opcoes) {
     const t = ev.target;
     if (!t) return;
     const id = t.id || '';
-    if (id.startsWith('pres-')) { presencaMudou(alvo, f0); return; }
+    /* OS ESPELHOS ANDAM JUNTOS (04/12/2026). A mesma coluna de musicalidade aparece debaixo de
+     * cada exercício, em cada espaço, e o valor é UM. Quem escreve numa cópia escreve em todas —
+     * incluindo a canónica, que é a que `coletarCaptura` lê pelo `id` de sempre. Sem esta linha, a
+     * professora mediria a musicalidade do Battement jeté no Centro e voltaria a encontrá-la em
+     * branco no Solo. */
+    const canonico = t.getAttribute && t.getAttribute('data-canonico');
+    if (canonico) {
+      const igual = t.type === 'checkbox' ? t.checked : t.value;
+      alvo.querySelectorAll(`[data-canonico="${canonico}"]`).forEach((x) => {
+        if (x === t) return;
+        if (x.type === 'checkbox') x.checked = igual;
+        else x.value = igual;
+      });
+    }
     if (t.name === 'captura-plano') {
       const linha = el('linha-mudou');
       if (linha) linha.hidden = t.value === 'sim';
@@ -3023,13 +3065,6 @@ function renderCaptura(opcoes) {
   alvo.onclick = (ev) => {
     const alvoDoClique = ev.target && ev.target.closest ? ev.target : null;
     if (!alvoDoClique) return;
-    const presenca = alvoDoClique.closest('[data-presenca]');
-    if (presenca) {
-      const todos = presenca.dataset.presenca === 'todos';
-      alvo.querySelectorAll('input[id^="pres-"]').forEach((x) => { x.checked = todos; });
-      presencaMudou(alvo, f0);
-      return;
-    }
     const seta = alvoDoClique.closest('.secao-dobra');
     if (seta) {
       const aberto = seta.getAttribute('aria-expanded') === 'true';
@@ -3121,65 +3156,6 @@ function folhearFichas(raiz) {
     else if (b.classList.contains('paginas-ultima')) painel.setAttribute('data-pagina', String(paginas));
     folhearFichas(raiz);
   };
-}
-
-/**
- * O QUE SE MARCOU NO PAINEL, POR `id` — para a matriz poder ser redesenhada sem perder nada.
- *
- * É o que torna possível o gesto que ela pediu sem o preço que ele teria: desmarcar uma aluna
- * reconstrói as linhas, e o que já estava escrito nas outras continua escrito. Os `id` são
- * estáveis por (bloco, aluna, coluna) e por (aluna, item da base), então o que volta é o mesmo
- * campo, e não «um campo na mesma posição».
- */
-function valoresDoPainel(raiz) {
-  const v = {};
-  raiz.querySelectorAll('input[id], select[id], textarea[id]').forEach((x) => {
-    v[x.id] = x.type === 'checkbox' ? x.checked : x.value;
-  });
-  /* AS MARCAS DE RÁDIO NÃO TÊM `id` (26/11/2026). Quem as agrupa é o `name`, e o
-   * «plano foi seguido?» e o «surpreendeu?» são rádios. Sem esta linha, o painel reconstruía-se
-   * — coisa que acontece quando se marca a presença de alguém — e as duas respostas voltavam a
-   * branco: quem já as tinha dado via-as desaparecer, e no fim o envio dizia «falta o plano
-   * seguido» sobre uma pergunta que estava respondida há um minuto. */
-  raiz.querySelectorAll('input[type="radio"][name]').forEach((x) => {
-    if (x.checked) v['radio:' + x.name] = x.value;
-  });
-  return v;
-}
-
-function reporValores(raiz, v) {
-  raiz.querySelectorAll('input[id], select[id], textarea[id]').forEach((x) => {
-    if (!Object.prototype.hasOwnProperty.call(v, x.id)) return;
-    if (x.type === 'checkbox') x.checked = v[x.id];
-    else x.value = v[x.id];
-  });
-  // O PAR DOS RÁDIOS — pelo `name`, e não pelo `id`, porque `id` é o que eles não têm.
-  raiz.querySelectorAll('input[type="radio"][name]').forEach((x) => {
-    const escolhido = v['radio:' + x.name];
-    x.checked = escolhido !== undefined && x.value === escolhido;
-  });
-}
-
-/**
- * A PRESENÇA MUDOU — a contagem, a lista ao vivo e as linhas da matriz.
- *
- * Sem isto, desmarcar quem faltou só mudava o JSON no fim: a matriz continuava com a linha dela,
- * e com cinquenta alunas seriam cinquenta linhas de `select` para percorrer. Com isto, a tela diz
- * a mesma coisa que vai ser gravada.
- */
-function presencaMudou(raiz, f0) {
-  const todos = apelidosDoCiclo(f0.dados);
-  const marcados = new Set();
-  raiz.querySelectorAll('input[id^="pres-"]').forEach((x) => {
-    if (x.checked) marcados.add(x.id.slice(5));
-  });
-  const conta = el('conta-presentes');
-  if (conta) conta.textContent = `— ${marcados.size} de ${todos.length}`;
-  const antes = valoresDoPainel(raiz);
-  presencaAoVivo = marcados;
-  renderCaptura(true);
-  const depois = el('captura-campos');
-  if (depois) reporValores(depois, antes);
 }
 
 // Depois de gerar, os campos são limpos: o que ficou salvo está no arquivo, não no
@@ -3289,10 +3265,30 @@ function coletarCaptura(dados) {
     if (!autor) faltando.push('quem ajusta (o campo "Gerado por")');
   }
 
+  /* A PRESENÇA LÊ-SE DO QUE SE MEDIU (04/12/2026) — «se eu não avaliar a aluna, não tiver nenhuma
+   * marcação da aluna, quer dizer que ela não veio».
+   *
+   * O TESTE É O CONTEÚDO, E NÃO UM CAMPO À PARTE. Uma aluna esteve se, e só se, alguma coisa da
+   * ficha dela ficou preenchida: uma marca de exercício, um aspecto do corpo, uma das quatro
+   * perguntas dela. O que é vazio não conta — e é isso que distingue «não veio» de «veio e não se
+   * marcou nada», que o formulário resolve pedindo uma marcação em vez de uma caixa.
+   *
+   * NÃO SE ADIVINHA PELO `id`: os campos de uma aluna são todos os que têm a chave dela no
+   * `id` (`t-<bloco>-<aluna>-<coluna>`, `lb-<aluna>-<n>`, `ela-<coisa>-<aluna>`), e é por esse
+   * padrão que se procura — sem uma lista de sufixos a manter a cada campo novo. */
+  const temMarcacao = (k) => {
+    const alvo = el('captura-campos');
+    if (!alvo) return false;
+    const dentro = new RegExp('(^|-)' + k.replace(/[^a-z0-9_-]/gi, '') + '(-|$)');
+    return [...alvo.querySelectorAll('input[id], select[id], textarea[id]')].some((x) => {
+      if (!dentro.test(x.id)) return false;
+      if (x.type === 'checkbox') return x.checked;
+      return String(x.value ?? '').trim() !== '';
+    });
+  };
   const presentes = [], ausentes = [];
   apelidosDoCiclo(dados).forEach(([k]) => {
-    const p = el('pres-' + k);
-    if (p && p.checked) presentes.push(k); else ausentes.push(k);
+    if (temMarcacao(k)) presentes.push(k); else ausentes.push(k);
   });
   /* O QUE CADA ALUNA MOSTROU — o ânimo, o interesse, a harmonia e a surpresa dela (03/12/2026).
    * Vai por aluno presente, e o que não foi respondido vai `null`: em branco é «não respondi», e

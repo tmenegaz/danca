@@ -67835,3 +67835,66 @@ elenco em `escola/breu/linhas-de-base/`; `motor/servidor/bastidores.js` (`sairDo
 do elenco que as incluiu. O `saiu_em` depende da cascata da saída gravar a data no `-dados.json`, e
 essa parte também não está ligada. A frequência por aluna («a partir do dia que ela começa») ainda
 não tem tela — a janela é o dado que a permite, não o relatório.
+
+## 04/12/2026 — Três nichos em cada exercício, a direção dentro da Técnica, e a presença que se lê
+
+**O que motivou.** Duas entregas pela metade, e a terceira mensagem é a que diz o que faltava:
+«eu tô aqui no lançamento […] quando eu expandi o Batman GT, eu tenho que ter outros dois nichos
+aqui dentro. Eu tenho que ter o nicho da execução em si do Batman GT. Eu tenho que ter o nicho da
+musicalidade e eu tenho que ter o nicho da expressão. Então são três nichos que eu tenho que ter
+aqui dentro.» E, sobre a direção: «essa direção do Batman GT tá dentro do nicho, não tá aí onde você
+colocou. É ali que eu vou medir.» E, sobre a presença: «esse bloco aqui presentes, dois de dois,
+marcar todas […] é desnecessário. Não faz sentido nenhum ele existir. Então deixa só o select.»
+
+**O que foi decidido.**
+
+- **Todo exercício abre em três facetas** — Técnica («a execução em si»), Musicalidade e Expressão —,
+  e não só naquelas para as quais a folha declarava colunas. Quando não há o que medir, o nicho
+  **diz-se** («A folha desta aula não declara a expressão deste exercício») em vez de desaparecer: a
+  estrutura que mudava de exercício para exercício é o que ela recusou.
+- **A direção mudou de sítio**: deixou de ser o valor do exercício (que passa a dizer quantos nichos
+  tem dentro) e é o valor da faceta Técnica, que é onde se mede.
+- **O bloco «Presentes» e os botões de marcar todos saíram.** A presença é **derivada**: aluna com
+  pelo menos uma marcação é presente; sem nenhuma é ausente, e **não** recebe linha de vazios no
+  `por_aluna` — escrever vazios seria afirmar que ela veio e não mostrou nada.
+- **Uma decisão que o dado impôs.** A musicalidade e a expressão são declaradas **uma vez por
+  exercício** (`captura-aula-05.json`), mas o exercício acontece em Solo, em Barra e em Centro
+  (`captura-aula-01.json`). O campo tem de estar nos três e o dado tem de ser **um**: uma cópia é
+  canónica (o `id` de sempre, que é o que o `coletarCaptura` lê) e as outras são **espelhos** com
+  `data-canonico`, igualados pelo ouvinte de `change` do painel. É a trava que impede um desenho
+  novo de custar um lançamento. A **Técnica** fica de fora de propósito: a mesma `Battement jeté` em
+  Solo e em Centro é outra execução e mede-se duas vezes.
+
+**Onde entrou.** `tools/templates/lancamento.html` — `facetasDoExercicio` (sempre três),
+`valorDaFaceta`, `camposDaFaceta` com espelhos, `nichosDaFaceta`, `pessoasDaAula` (a turma toda) e
+`coletarCaptura` com `temMarcacao`; `tools/templates/ciclo.css` — `.campos-da-faceta`,
+`.linha-do-aspecto`, `.nome-do-exercicio` e o `.trio-painel` aninhado; `IDENTIDADE-VISUAL.md` — as
+peças no catálogo.
+
+**As provas.** `provar-formulario-da-aula` **86/86** (D2 desce as quatro camadas e mede os espelhos
+na aula 01, que é onde eles existem: três espaços, uma expressão); `provar-o-que-cada-bloco-observa`
+**24/24**; `provar-remocao-do-elenco` **26/26**, com a lista de presença passando a ler-se no
+`<select>` — o bloco de caixas deixou de existir, e a prova media-o. `check-identidade` 0 erro.
+
+**Duas provas medidas antes de serem declaradas.** `provar-a-poiese-no-formulario` falha 43/1
+**também** com o template de antes desta ronda (medido duas vezes, com stash): o que ela mede é o
+Markdown de `derivarCaptura`, e a folha compõe hoje o nome da parte pelo PLANO — a mesma dívida de
+03/12. Fica em `provas-vermelhas.json` com o motivo escrito. E `provar-a-expressao-que-a-aula-nao-mostrava`
+reprovava por a linha da origem metodológica passar a começar pela Mari: a asserção exigia o «Vavá»
+colado ao rótulo, e o que ela mede não depende da ordem — foi reparada.
+
+**O que ainda não está feito.** A ordem das facetas dentro do exercício é Técnica · Musicalidade ·
+Expressão em todos; não há reordenação manual. E o contador «3 nichos» no cabeçalho do exercício é
+texto, não número medido.
+
+**Com o quê.** `tools/templates/lancamento.html`, `tools/templates/ciclo.css`, `tools/lib-vistas.js`,
+`tools/validar-captura-ciclo.js`, `IDENTIDADE-VISUAL.md`, `experimentos/provar-formulario-da-aula.js`,
+`experimentos/provar-o-que-cada-bloco-observa.js`, `experimentos/provar-remocao-do-elenco.js`,
+`experimentos/provas-vermelhas.json`.
+
+**Referências.** As três mensagens de 04/12/2026; `ARQUITETURA-CAPTURA.md`; `IDENTIDADE-VISUAL.md`
+(o catálogo das peças).
+
+**Motivo declarado — os congelados.** `tools/templates/` é congelado. Não mudam a fórmula de hash, a
+âncora, os validadores, as 17 regras nem as 22 pétreas: muda o desenho da folha, a pedido dela, e o
+`id` de cada campo continua o de sempre.

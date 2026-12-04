@@ -347,9 +347,31 @@ console.log('\nA · A CASCATA — quem sai é dito, e a ordem da revisão é a d
       const base = await new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok('http://127.0.0.1:' + srv.address().port)));
       const pagina = await navegadorDaProva.newPage();
       await pagina.goto(base + '/lancamento.html' + (consulta || ''), { waitUntil: 'networkidle0' });
-      if (querPresenca) await pagina.waitForSelector('.presenca-lista', { timeout: 8000 }).catch(() => {});
-      const nomes = await pagina.$$eval('.presenca-lista label', (els) => els.map((e) => e.textContent.trim()))
-        .catch(() => []);
+      /* A LISTA DE PRESENÇA DE HOJE É O `<select>` DA ALUNA (04/12/2026). O bloco «Presentes» com
+       * as caixas saiu — «não faz sentido nenhum ele existir» —, e a presença passa a ler-se do que
+       * se mediu. O que este ficheiro mede é a mesma pergunta de sempre («quem se oferece nesta
+       * aula?»), agora na única superfície que a responde: as opções do select, que saem do mesmo
+       * `pessoasDaAula` de que saem as fichas. */
+      /* A PORTA DA AULA (03/12/2026). O formulário deixou de se oferecer sozinho: a senha do
+       * professor abre o ciclo, e só o clique em «Lançar aula» desenha a folha. Sem este gesto a
+       * página fica na porta e o que se mede aqui — quem se oferece nesta aula — não existe ainda.
+       * É o mesmo gesto de `provar-formulario-da-aula`, e não um arranjo da prova. */
+      if (await pagina.$('#senha')) {
+        await pagina.type('#senha', 'a-senha-da-prova');
+        await pagina.evaluate(() => document.querySelector('#senha')
+          .dispatchEvent(new Event('change', { bubbles: true })));
+        await pagina.waitForFunction(() => {
+          const b = document.querySelector('#lancar-aula');
+          return b && !b.closest('[hidden]');
+        }, { timeout: 8000 }).catch(() => {});
+        await pagina.evaluate(() => {
+          const b = document.querySelector('#lancar-aula');
+          if (b && !b.closest('[hidden]')) b.click();
+        });
+      }
+      if (querPresenca) await pagina.waitForSelector('#captura-aluna', { timeout: 8000 }).catch(() => {});
+      const nomes = await pagina.$$eval('#captura-aluna option',
+        (els) => els.map((e) => e.textContent.trim()).filter(Boolean)).catch(() => []);
       const linhas = await pagina.$$eval('.captura.matriz tr th.aluna', (els) => els.map((e) => e.textContent.trim()))
         .catch(() => []);
       /* O TEXTO DA PÁGINA: uma aula JÁ LANÇADA abre em LEITURA (as marcas do dia), e não no

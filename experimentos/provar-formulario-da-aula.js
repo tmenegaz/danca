@@ -616,8 +616,20 @@ function servir() {
           && payload.aula.condicoes_contorno.interesse === null
           && payload.aula.condicoes_contorno.harmonia === null,
         payload.aula.condicoes_contorno);
-      provar('…e a aluna que não respondeu vai com os campos vazios, e não com um zero',
-        !!(pa.aluna_b && pa.aluna_b.animo === null && pa.aluna_b.surpreendeu === ''), pa.aluna_b);
+      /* A PRESENÇA É DERIVADA DO QUE SE MEDIU (04/12/2026) — «se eu não avaliar a aluna, não tiver
+       * nenhuma marcação da aluna, quer dizer que ela não veio». A aluna_b não recebeu marcação
+       * nenhuma nesta prova: ela entra em `ausentes`, e `por_aluna` não tem entrada para ela. O que
+       * NÃO se faz é escrever uma linha de vazios para quem não esteve — isso seria afirmar que
+       * ela veio e não mostrou nada. */
+      provar('…e a aluna sem marcação nenhuma fica AUSENTE, e não com uma linha de vazios',
+        payload.aula.presentes.indexOf('aluna_a') !== -1
+        && payload.aula.ausentes.indexOf('aluna_b') !== -1
+        && pa.aluna_b === undefined,
+        { presentes: payload.aula.presentes, ausentes: payload.aula.ausentes,
+          porAluna: Object.keys(pa) });
+      provar('…e presentes + ausentes continuam a ser a turma inteira, uma vez cada',
+        payload.aula.presentes.length + payload.aula.ausentes.length === Object.keys(apelidos).length,
+        { presentes: payload.aula.presentes, ausentes: payload.aula.ausentes });
 
       // O VALIDADOR DO JSON — a mesma porta por onde o arquivo passa antes do commit.
       const raizDoJson = JSON.stringify({
@@ -652,6 +664,78 @@ function servir() {
       provar('o JSON que o formulário monta passa no validar-dados-ciclo.js',
         bom.codigo === 0 && !/\berro\b/i.test(bom.saida),
         { codigo: bom.codigo, saida: bom.saida.trim().split('\n').slice(-5) });
+
+      /* A JANELA DA MATRÍCULA (04/12/2026) — «toda hora entra e sai aluno de uma turma».
+       *
+       * O que ela recusou, com todas as letras: «eu não posso registrar como ausente uma aluna que
+       * fez a matrícula hoje e já ocorreu algumas semanas atrás outras aulas […] eu tenho que
+       * calcular a frequência dessa menina a partir do dia que ela começa a fazer as aulas». E o
+       * outro lado: «eu não posso dizer que ela frequentou semana passada […] se ela não estava
+       * matriculada. E aí eu coloquei falta. Aí eu tenho um registro de uma pessoa que nem sequer
+       * existia na escola.»
+       *
+       * A prova mede os QUATRO cantos, porque a regra tem dois sentidos e é fácil aceitar um e
+       * esquecer o outro: a falta de quem não era aluna (recusada), a presença de quem não era
+       * aluna (recusada), a omissão de quem era (legítima — não medir é não ter estado) e a
+       * ausência de declaração da janela (não se acusa ninguém, diz-se o que falta declarar). */
+      const antes = '2020-01-01';
+      const depois = '2030-01-01';
+
+      const semJanela = JSON.parse(raizDoJson);
+      const aulaSemJanela = semJanela.aulas[aulaDaProva.n];
+      aulaSemJanela.presentes = aulaSemJanela.presentes.filter((p) => p !== 'aluna_b');
+      aulaSemJanela.ausentes = aulaSemJanela.ausentes.filter((p) => p !== 'aluna_b');
+      const comSemJanela = correr(JSON.stringify(semJanela, null, 2) + '\n');
+      provar('sem a janela declarada, quem o lançamento não menciona não é acusado — e o validador'
+        + ' pede as datas em vez de inventar a falta',
+      comSemJanela.codigo === 0 && /não declara .matriculas/.test(comSemJanela.saida),
+      { codigo: comSemJanela.codigo,
+        aviso: comSemJanela.saida.split('\n').filter((l) => /matriculas/.test(l)) });
+
+      const comJanela = (m) => {
+        const d = JSON.parse(raizDoJson);
+        d.matriculas = m;
+        return d;
+      };
+      const janela = (entrouA, entrouB) => ({
+        aluna_a: { entrou_em: entrouA, saiu_em: '' },
+        aluna_b: { entrou_em: entrouB, saiu_em: '' },
+      });
+
+      const faltouAntes = comJanela(janela(antes, depois));
+      faltouAntes.aulas[aulaDaProva.n].ausentes.push('aluna_b');
+      faltouAntes.aulas[aulaDaProva.n].presentes =
+        faltouAntes.aulas[aulaDaProva.n].presentes.filter((p) => p !== 'aluna_b');
+      const recusaFalta = correr(JSON.stringify(faltouAntes, null, 2) + '\n');
+      provar('a FALTA de quem ainda não era aluna é recusada — o falso testemunho que ela temia',
+        recusaFalta.codigo !== 0 && /não estava matriculada nesta data/.test(recusaFalta.saida),
+        recusaFalta.saida.split('\n').filter((l) => /matriculada/.test(l)));
+
+      const presenteAntes = comJanela(janela(antes, depois));
+      presenteAntes.aulas[aulaDaProva.n].ausentes =
+        presenteAntes.aulas[aulaDaProva.n].ausentes.filter((p) => p !== 'aluna_b');
+      presenteAntes.aulas[aulaDaProva.n].presentes.push('aluna_b');
+      presenteAntes.aulas[aulaDaProva.n].por_aluna = presenteAntes.aulas[aulaDaProva.n].por_aluna || {};
+      const recusaPresenca = correr(JSON.stringify(presenteAntes, null, 2) + '\n');
+      provar('…e a PRESENÇA de quem ainda não era aluna também — a janela vale nos dois sentidos',
+        recusaPresenca.codigo !== 0 && /não estava matriculada nesta data/.test(recusaPresenca.saida),
+        recusaPresenca.saida.split('\n').filter((l) => /matriculada/.test(l)));
+
+      const omitiuDepois = comJanela(janela(antes, antes));
+      omitiuDepois.aulas[aulaDaProva.n].presentes =
+        omitiuDepois.aulas[aulaDaProva.n].presentes.filter((p) => p !== 'aluna_b');
+      omitiuDepois.aulas[aulaDaProva.n].ausentes =
+        omitiuDepois.aulas[aulaDaProva.n].ausentes.filter((p) => p !== 'aluna_b');
+      const comOmissao = correr(JSON.stringify(omitiuDepois, null, 2) + '\n');
+      provar('…e quem estava matriculada e não foi mencionada NÃO é erro: não medir é não ter estado',
+        comOmissao.codigo === 0, comOmissao.saida.split('\n').filter((l) => /matricul|ausente/.test(l)));
+
+      const inventou = JSON.parse(raizDoJson);
+      inventou.aulas[aulaDaProva.n].presentes.push('quem_nao_existe');
+      const comInventado = correr(JSON.stringify(inventou, null, 2) + '\n');
+      provar('…mas um nome que o PO não declara continua a ser recusado',
+        comInventado.codigo !== 0 && /apelido que o PO não declara/.test(comInventado.saida),
+        comInventado.saida.split('\n').filter((l) => /apelido/i.test(l)));
 
       /* A CONTRAPROVA: o bloco de itens também é conferido — até 06/11/2026 ele passava sem ser
        * olhado, porque o valor de cada pessoa é uma LISTA e o teste «é um bloco por pessoa» dava-o
@@ -749,19 +833,30 @@ function servir() {
           });
         });
       }));
-      provar('…e cada caixa tem o seu painel, com o que medir lá dentro', semPainel.length === 0,
-        semPainel.slice(0, 5));
+      /* A FACHADA DIZ QUANDO NÃO HÁ O QUE MEDIR (04/12/2026). Uma faceta sem colunas não é um
+       * painel vazio: é um painel que diz por palavras porque é que a folha desta aula não declara
+       * aquilo. O que se recusa é o campo inventado — e o vazio sem explicação. */
+      const lacunas = await pagina.evaluate(() => {
+        const f = document.querySelector('#captura-campos [data-aluna]');
+        return [...f.querySelectorAll('.trio-painel')]
+        .filter((p) => p.querySelector('.fraco') && !p.querySelector('select, input'))
+          .map((p) => p.textContent.replace(/\s+/g, ' ').trim().slice(0, 70));
+      });
+      const semNada = semPainel.filter((x) => !/sem campo/.test(x));
+      const semCampo = semPainel.filter((x) => /sem campo/.test(x));
+      provar('…e cada caixa tem o seu painel, com o que medir ou com a razão de não haver',
+        semNada.length === 0 && semCampo.length === lacunas.length, { semNada, semCampo, lacunas });
 
       /* A ORDEM DAS FACETAS É A DELA: a direção primeiro, e depois o que existir. */
       const comFacetas = deTecnica.flatMap((b) => b.categorias.flatMap((c) => c.exercicios))
         .filter((e) => e.facetas.length);
-      provar('as facetas de um exercício começam pela Direção',
-        comFacetas.length > 0 && comFacetas.every((e) => e.facetas[0].k === 'Direção'),
+      /* «Eu tenho que ter o nicho do da execução em si […] o nicho da musicalidade e […] o nicho
+       * da expressão. Então são três nichos que eu tenho que ter aqui dentro.» — em TODOS os
+       * exercícios, e não só naqueles que a folha declara. */
+      provar('todo exercício tem as três facetas — Técnica, Musicalidade e Expressão',
+        comFacetas.length > 0 && comFacetas.every((e) => JSON.stringify(e.facetas.map((f) => f.k))
+          === JSON.stringify(['Técnica', 'Musicalidade', 'Expressão'])),
         comFacetas.map((e) => e.k + ': ' + e.facetas.map((f) => f.k).join(' · ')).slice(0, 4));
-      const nomesDeFaceta = new Set(comFacetas.flatMap((e) => e.facetas.map((f) => f.k)));
-      provar('…e só há três nomes de faceta — Direção, Musicalidade, Expressão',
-        [...nomesDeFaceta].every((n) => ['Direção', 'Musicalidade', 'Expressão'].indexOf(n) !== -1),
-        [...nomesDeFaceta]);
 
       /* MUSICALIDADE E EXPRESSÃO NÃO SÃO BLOCOS IRMÃOS — «eles vão ser posicionados dentro». */
       const irmaos = camadas.blocos.map((b) => b.titulo)
@@ -775,9 +870,16 @@ function servir() {
       const exercicios = comFacetas;
       provar('o exercício tem o nome no cabeçalho do nicho', exercicios.every((e) => e.k.length > 0),
         exercicios.map((e) => e.k).slice(0, 4));
-      const semDirecao = exercicios.filter((e) => !/→|ao lado|à frente|atrás|para baixo|para cima/.test(e.v));
-      provar('…e a direção no valor dele (é o que distingue dois trechos do mesmo exercício)',
+      const semDirecao = exercicios.filter((e) => !/nicho/.test(e.v));
+      provar('…e o valor dele diz quantos nichos tem dentro (a direção desceu para a Técnica)',
         semDirecao.length === 0, semDirecao.map((e) => e.k + ' = ' + e.v));
+      const comDirecaoTecnica = exercicios.filter((e) => {
+        const t = e.facetas.find((f) => f.k === 'Técnica');
+        return t && /→|ao lado|à frente|atrás|para baixo|para cima/.test(t.v);
+      });
+      provar('…e é no valor da faceta «Técnica» que a direção se lê',
+        comDirecaoTecnica.length === exercicios.length,
+        exercicios.map((e) => e.k + ': ' + ((e.facetas.find((f) => f.k === 'Técnica') || {}).v)).slice(0, 4));
 
       /* AS ETIQUETAS DAS PARTES SÃO A DIREÇÃO, CURTAS E DISTINTAS — a regra de ontem, agora
        * dentro da faceta «Direção». */
@@ -802,6 +904,67 @@ function servir() {
         porFila.map((f) => f.map((x) => x.rotulo).join(' / ')).slice(0, 3));
       provar('…e a leitura completa da folha continua acessível no rótulo da parte',
         todos.some((x) => x.titulo.length > 20), todos.filter((x) => x.titulo).slice(0, 2));
+
+      /* OS ESPELHOS — a mesma coluna de música/expressão debaixo de cada espaço em que o exercício
+       * acontece (04/12/2026). O dado é UM: medi-lo no Centro tem de o medir na Barra.
+       *
+       * A AULA 05 NÃO OS TEM, e isso é a regra a funcionar: ela declara um só espaço de técnica
+       * (Centro), e por isso a musicalidade e a expressão dos exercícios têm um sítio só. O que se
+       * confere primeiro é isso — que não há campo repetido — porque um id repetido é um
+       * lançamento que se perde (o `coletarCaptura` lê o último que encontra).
+       *
+       * O caso dos espelhos é outra aula, e é dado real: a 01 declara Battement jeté em Solo, em
+       * Barra e em Centro, e a expressão desse exercício uma vez só. Três espaços, um dado. */
+      const umaVezSo = await pagina.$$eval('#captura-campos [id^="t-"]',
+        (xs) => ({ total: xs.length, distintos: new Set(xs.map((x) => x.id)).size }));
+      provar('na aula de um espaço só, cada medida da folha é um campo — e não dois com o mesmo id',
+        umaVezSo.total === umaVezSo.distintos, umaVezSo);
+
+      /* A AULA DOS ESPELHOS. A 01 é o caso real: Battement jeté em Solo, em Barra e em Centro, e
+       * a expressão dele uma vez só. A folha já está aberta (a senha continua aceite), e o que se
+       * espera é o desenho da aula nova — o marcador é um campo de um bloco que só ela declara. */
+      const aulaDosEspelhos = '01';
+      await pagina.select('#aula', aulaDosEspelhos);
+      await pagina.waitForFunction(() => !!document.querySelector('#captura-campos [id*="-solo-"]'),
+        { timeout: 20000 });
+
+      const espelhos = await pagina.evaluate(async () => {
+        const grupos = {};
+        [...document.querySelectorAll('#captura-campos [data-canonico]')].forEach((x) => {
+          const k = x.getAttribute('data-canonico');
+          if (!grupos[k]) grupos[k] = [];
+          grupos[k].push(x);
+        });
+        const partilhados = Object.entries(grupos).filter(([, l]) => l.length > 1);
+        if (!partilhados.length) return { grupos: Object.keys(grupos).length, partilhados: 0 };
+        // A canónica e um espelho de outro espaço, para se ver a ligação a funcionar de facto.
+        const [chave, lista] = partilhados[0];
+        const alvo = lista[lista.length - 1];
+        const valor = alvo.tagName === 'SELECT'
+          ? [...alvo.options].map((o) => o.value).filter(Boolean).pop()
+          : 'x';
+        alvo.value = valor;
+        alvo.dispatchEvent(new Event('change', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 120));
+        return {
+          grupos: Object.keys(grupos).length,
+          partilhados: partilhados.length,
+          chave,
+          quantos: lista.length,
+          ids: lista.map((x) => x.id),
+          todosIguais: lista.every((x) => x.value === valor),
+          canonicaNoSitio: lista.some((x) => x.id === chave),
+        };
+      });
+      provar('a mesma coluna em três espaços são cópias ligadas, e não três campos independentes',
+        espelhos.partilhados > 0 && espelhos.todosIguais === true, espelhos);
+      provar('…e uma delas é a canónica, que é a que o envio lê pelo id de sempre',
+        espelhos.canonicaNoSitio === true, espelhos);
+
+      // De volta à aula da prova — o resto desta secção mede o corpo dela.
+      await pagina.select('#aula', aulaDaProva.n);
+      await pagina.waitForFunction(() => !!document.querySelector('#captura-campos [id*="-centro-"]')
+        && !document.querySelector('#captura-campos [id*="-solo-"]'), { timeout: 20000 });
 
       /* A MUSICALIDADE LEVA O QUE O PLANO DECLARA — o tempo e o compasso. */
       const musicais = comFacetas.flatMap((e) => e.facetas.filter((f) => f.k === 'Musicalidade'))
@@ -935,64 +1098,44 @@ function servir() {
     }
 
     // ----------------------------------------------------------------------------------------
-    console.log('\nG. A presença — quem veio é quem tem ficha, e o que já estava escrito fica');
+    console.log('\nG. A presença deixou de se marcar nos campos — ela lê-se do que se mediu');
     {
-      const antes = await pagina.evaluate(() => {
-        const d = document.querySelector('.presenca-da-turma');
-        return {
-          ehCaixa: d.tagName === 'DETAILS',
-          aberta: d.open,
-          conta: document.querySelector('#conta-presentes').textContent.trim(),
-          botoes: [...d.querySelectorAll('[data-presenca]')].map((b) => b.dataset.presenca),
-          caixas: d.querySelectorAll('input[id^="pres-"]').length,
-        };
-      });
-      provar('a presença é uma caixa que abre, e abre sozinha com poucas alunas',
-        antes.ehCaixa === true && antes.aberta === true, antes);
-      provar('…e diz quantos estão marcados, sem ser preciso percorrer a lista',
-        antes.conta === '— 2 de 2', antes.conta);
-      provar('…e tem «marcar todos» e «desmarcar todos»',
-        JSON.stringify(antes.botoes) === JSON.stringify(['todos', 'nenhum']), antes.botoes);
+      /* O QUE ELA MANDOU TIRAR (04/12/2026): «esse bloco aqui presentes, dois de dois, marcar
+       * todas, marcar todas é desnecessário. Não faz sentido nenhum ele existir. Tá? Então deixa só
+       * o select.» O que fica é o `<select>` da aluna, e ele lista a turma TODA — porque é por ele
+       * que se escolhe quem se vai medir, e quem não for medido é quem faltou. */
+      const semBloco = await pagina.evaluate(() => ({
+        caixa: !!document.querySelector('.presenca-da-turma'),
+        conta: !!document.querySelector('#conta-presentes'),
+        caixas: document.querySelectorAll('input[id^="pres-"]').length,
+        marcarTodos: [...document.querySelectorAll('[data-presenca]')].map((b) => b.dataset.presenca),
+        textoDeMarcar: /marcar todos/i.test(document.querySelector('#captura-campos').textContent),
+      }));
+      provar('o bloco «Presentes», o contador e os botões de marcar todos deixaram de existir',
+        !semBloco.caixa && !semBloco.conta && semBloco.caixas === 0
+        && semBloco.marcarTodos.length === 0 && !semBloco.textoDeMarcar, semBloco);
 
-      /* O GESTO QUE IMPORTA: desmarcar quem faltou tira a FICHA dela e NÃO apaga o que já estava
-       * escrito na outra. É o que faz o caso das cinquenta alunas ser utilizável. */
-      const depois = await pagina.evaluate(async () => {
-        const b = document.querySelector('input[id="pres-aluna_b"]');
-        b.checked = false;
-        b.dispatchEvent(new Event('change', { bubbles: true }));
-        await new Promise((r) => setTimeout(r, 250));
+      const escolha = await pagina.evaluate(() => {
+        const s = document.querySelector('#captura-aluna');
         return {
-          conta: document.querySelector('#conta-presentes').textContent.trim(),
+          existe: !!s,
+          opcoes: s ? [...s.options].map((o) => o.value) : [],
           fichas: [...document.querySelectorAll('#captura-campos [data-aluna]')]
             .map((f) => f.getAttribute('data-aluna')),
-          sobreviveu: document.querySelector('#captura-campos select[id^="t-"]').value,
           paginas: (() => { const p = document.querySelector('#captura-campos .paginas');
             return p ? p.hidden : null; })(),
         };
       });
-      provar('desmarcar uma aluna tira a ficha dela',
-        JSON.stringify(depois.fichas) === JSON.stringify(['aluna_a']), depois.fichas);
-      provar('…e o que já estava marcado na outra NÃO se perde',
-        depois.sobreviveu !== '', depois.sobreviveu);
-      provar('…e a contagem acompanha', depois.conta === '— 1 de 2', depois.conta);
-      provar('…e com uma ficha só o rodapé de páginas desaparece',
-        depois.paginas === true, depois.paginas);
+      provar('o select da aluna é o único controlo de presença, e lista a turma toda',
+        escolha.existe && JSON.stringify(escolha.opcoes) === JSON.stringify(escolha.fichas)
+        && escolha.fichas.length === Object.keys(apelidos).length, escolha);
 
-      const volta = await pagina.evaluate(async () => {
-        document.querySelector('[data-presenca="todos"]').click();
-        await new Promise((r) => setTimeout(r, 250));
-        return {
-          conta: document.querySelector('#conta-presentes').textContent.trim(),
-          fichas: document.querySelectorAll('#captura-campos [data-aluna]').length,
-          paginas: (() => { const p = document.querySelector('#captura-campos .paginas');
-            return { escondido: p.hidden, info: p.querySelector('.paginas-info').textContent.trim() }; })(),
-        };
-      });
-      provar('«marcar todos» devolve as fichas todas',
-        volta.conta === '— 2 de 2' && volta.fichas === 2, volta);
-      provar('…e as duas fichas folheiam-se com o rodapé da casa (1 / 2)',
-        volta.paginas.escondido === false && volta.paginas.info === '1 / 2', volta.paginas);
+      /* AS FICHAS SÃO DE TODOS — é isso que permite medir quem veio depois de ter aberto a ficha
+       * de outra. E o rodapé folheia-as como antes. */
+      provar('há uma ficha por pessoa da turma, e o rodapé de páginas folheia-as',
+        escolha.fichas.length === 2 && escolha.paginas === false, escolha);
     }
+
   } finally {
     await navegador.close();
     srv.close();

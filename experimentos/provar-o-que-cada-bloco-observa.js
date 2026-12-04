@@ -277,14 +277,17 @@ async function oQueAFolhaDiz(w, aula) {
       const semFaceta = nomesDeExercicio.filter((e) => !(exerciciosDoCentro[e] || []).length);
       conferir('…e cada exercício abre as facetas que o medem', semFaceta.length === 0, semFaceta);
       const facetas = [...new Set(nomesDeExercicio.flatMap((e) => exerciciosDoCentro[e]))].sort();
-      conferir('…e as facetas são sempre Direção, e o que a folha declarar de música e de expressão',
-        facetas.length > 0 && facetas.every((f) => ['Direção', 'Musicalidade', 'Expressão'].indexOf(f) !== -1),
+      /* SÃO SEMPRE AS TRÊS (04/12/2026) — «Eu tenho que ter o nicho da execução em si do Batman
+       * GT. Eu tenho que ter o nicho da musicalidade e eu tenho que ter o nicho da expressão. Então
+       * são três nichos que eu tenho que ter aqui dentro.» A estrutura não muda de exercício para
+       * exercício; quando não há o que medir, o nicho DIZ-SE (a lacuna), em vez de desaparecer. */
+      conferir('…e as facetas são sempre as três: Técnica, Musicalidade e Expressão',
+        facetas.length > 0
+          && JSON.stringify(facetas) === JSON.stringify(['Expressão', 'Musicalidade', 'Técnica']),
         facetas);
-      /* O QUE A FOLHA DECLARA DECIDE O QUE APARECE: a Expressão da aula 05 é só do «Battement
-       * jeté», e é só nele que a faceta existe. Uma faceta em todos seria um campo inventado. */
-      const comExpressao = nomesDeExercicio.filter((e) => exerciciosDoCentro[e].indexOf('Expressão') !== -1);
-      conferir('…e a Expressão aparece só no exercício que a folha declara',
-        JSON.stringify(comExpressao) === JSON.stringify(['Battement jeté']), comExpressao);
+      const faltando = nomesDeExercicio.filter((e) => (exerciciosDoCentro[e] || []).length !== 3);
+      conferir('…e todo exercício tem as três, mesmo o que a folha não declara',
+        faltando.length === 0, faltando.map((e) => [e, exerciciosDoCentro[e]]));
       const corpo = (nichos.Corpo || {}).nivel1 || [];
       conferir('o Corpo abre nos grupos do recorte da aluna',
         corpo.length > 0 && corpo.every((n) => !/^(Peso|Perna|Bra[çc]o|Cabe[çc]a)$/.test(n)), corpo);
