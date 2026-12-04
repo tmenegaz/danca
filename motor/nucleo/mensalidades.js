@@ -447,7 +447,7 @@ function instanteDoEnsaio({ contrato, ensaio, agora } = {}) {
  * O DADO NÃO SE PERDE em nenhum dos dois: o livro é o mesmo, e o que muda é o recorte de quem lê.
  */
 function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
-  cobrancas, contagem, ciclos, incluirRelacoesAnteriores, ate } = {}) {
+  cobrancas, contagem, fonteDaContagem, ciclos, incluirRelacoesAnteriores, ate } = {}) {
   /* `aulasUsadas` chega de FORA, e é opcional de propósito: quem conta as aulas tem o plano
    * próprio (PLANO-CONTADOR-DE-AULAS.md) e ainda não existe. Sem ele, a franquia é mostrada e
    * o consumo é omitido — ver o comentário no `franquia` do objecto devolvido. */
@@ -950,6 +950,9 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
       ciclos,
       competencia: competenciaReal,
       franquia: comercial.franquiaDoContrato(c) ? comercial.franquiaDoContrato(c).franquia : 0,
+      /* DE ONDE VEIO A CONTAGEM (04/12/2026) — o pacote publicado (`reconciliacao`) ou o livro do
+       * registo comercial (`livro`), quando a reconciliação ainda não correu. A tela nomeia-a. */
+      fonte: fonteDaContagem,
     }),
     pacotes: (comercial.franquiaDoContrato(c) || { pacotes: [] }).pacotes || [],
   };

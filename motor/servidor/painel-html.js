@@ -106,6 +106,24 @@ function dia(iso, opcoes) {
   return p ? p.dia + '/' + p.mes + '/' + p.ano : null;
 }
 
+/**
+ * O DIA DE UM REGISTO DE CALENDÁRIO — `AAAA-MM-DD`, sem fuso (04/12/2026).
+ *
+ * A `dia()` acima converte um INSTANTE para o fuso dela, e é isso que se quer num carimbo
+ * (`2026-11-16T02:30Z` é o dia 15 em Passo Fundo). Mas há datas que não são instantes: o dia de uma
+ * aula processada, o dia de uma leitura de saldo, o primeiro dia de uma série. `'2026-12-04'` lido
+ * como instante é a meia-noite UTC — e em Passo Fundo isso é **03/12**. A série do saldo dizia
+ * «começa a 03/12» sobre uma leitura feita a 04/12.
+ *
+ * É a mesma família de erro que a nota acima descreve, e por isso a correcção é a mesma: um registo
+ * de calendário não se converte. Quem tem hora converte; quem tem só o dia, lê o texto.
+ */
+function diaDoCalendario(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso == null ? '' : iso).trim());
+  if (m) return m[3] + '/' + m[2] + '/' + m[1];
+  return dia(iso);
+}
+
 /** O dia, ou o traço que diz «não há» — nunca uma célula vazia, que se lê como defeito. */
 function diaOuTraco(iso) {
   return dia(iso) || '—';
@@ -2831,7 +2849,7 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
        * é medido por aula». A peça é a mesma do Estúdio (`franquia-do-mes.js`), e os números vêm do
        * mesmo contador: duas cópias do desenho divergiriam, e a que ficasse a valer seria a que ela
        * abrisse primeiro. */
-      franquiaDoMes.blocoDaFranquiaDoMes(c) +
+      franquiaDoMes.blocoDaFranquiaDoMes(c, { nascimentoEm: c.contratadoEm }) +
       corpoDaTabela +
       /* A CLÁUSULA DE QUITAÇÃO TAMBÉM AQUI (25/11/2026). Ela está na página da escola, que é quem
        * paga; e está também neste ecrã porque quem concilia é quem decide o que fazer com um valor
@@ -4104,7 +4122,11 @@ const usdFino = (v) => {
   while (casas < 4 && Math.abs(Math.round(n * Math.pow(10, casas)) - n * Math.pow(10, casas)) > 0.0001) casas += 1;
   return 'US$ ' + n.toFixed(casas).replace('.', ',');
 };
-const pct = (f) => (Math.round((Number(f) || 0) * 1000) / 10).toFixed(1).replace('.', ',') + '%';
+/* `pct(f, casas)` — a percentagem da casa. DUAS CASAS A MAIS quando o assunto é espaço no KV
+ * (04/12/2026): 12 KB de um gigabyte são 0,001%, e «0,0%» lê-se como zero — que é a leitura errada
+ * para a pergunta «esta escola ocupa muito?». O número pequeno tem de aparecer pequeno, e não
+ * desaparecer. */
+const pct = (f, casas) => ((Number(f) || 0) * 100).toFixed(casas || 1).replace('.', ',') + '%';
 /* O NÚMERO DA CASA: milhar separado por espaço fino inseparável, e a vírgula decimal. «2850» lê-se
  * mal e «2.85×» lê-se como outra coisa; «2 850» e «2,85×» é o que ela escreve e o que o documento
  * do custo usa. O espaço é `\u202f` (fino, não separável) para não partir entre o milhar e a
@@ -4423,11 +4445,27 @@ function blocoDoConsumoDasEscolas(consumo) {
     const temBarra = aulas != null && franquia;
     const nivel = e.fraccao != null && e.fraccao >= 0.95 ? 'agora'
       : (e.fraccao != null && e.fraccao >= 0.8 ? 'atencao' : 'folga');
+    /* «21 CHAVES NO KV · 87% DO ESPAÇO DAS ESCOLAS» — ELA LEU ISTO COMO COTA (04/12/2026).
+     *
+     * Palavras dela: «Eu não entendi o que são 21 chaves no KV. 87% do espaço das escolas. Quer
+     * dizer que uma escola só ocupou quase tudo que é para as escolas? É isso que você tá me dizendo?
+     * Isso é preocupante.»
+     *
+     * Não era. A percentagem é a FATIA DESTA ESCOLA NO PARQUE — 21 chaves de 24 que as escolas lidas
+     * ocupam —, e não a cota do Cloudflare, que é de um gigabyte. Duas medidas diferentes com a mesma
+     * palavra («espaço») e o mesmo `%` produzem a leitura errada, e é a leitura que conta. A linha
+     * passa a dizer a fatia pelo nome, e a cota ao lado: quantos KB e quanto isso é do gigabyte. */
     const espaco = e.chaves != null
       ? '<p class="painel-linha"><strong>' + numero(e.chaves) + ' chaves no KV</strong>'
         + '<span class="sub">' + (e.bytes ? kb(e.bytes) + ' KB · ' : '')
-        + (e.partilhaDoEspaco != null ? pct(e.partilhaDoEspaco) + ' do espaço das escolas' : '')
+        + (e.fracaoDoLimite != null ? pct(e.fracaoDoLimite, 4) + ' do 1 GB do plano gratuito · ' : '')
+        + (e.partilhaDoEspaco != null && escolas.length > 1
+          ? pct(e.partilhaDoEspaco) + ' das chaves das escolas lidas' : '')
         + (e.medido ? '' : ' · leitura sem tamanho') + '</span></p>'
+        + '<p class="sub">A percentagem das chaves é a fatia desta escola no parque, e não a cota: '
+        + 'a cota do KV é o 1 GB de armazenamento, mais 1.000 escritas e 100.000 leituras por dia — '
+        + 'essas estão no bloco das operações do Cloudflare. O número acima é o que ESTÁ GUARDADO, e '
+        + 'não o que se leu ou escreveu hoje.</p>'
       : '<p class="sub">O espaço desta escola não foi lido nesta abertura.</p>';
     return '<div data-escola-consumo="' + esc(e.escola) + '" hidden>'
       + '<p class="painel-rotulo">' + esc(e.nome) + (e.plano ? ' — ' + esc(e.plano) : '') + '</p>'
@@ -4438,10 +4476,24 @@ function blocoDoConsumoDasEscolas(consumo) {
           + '<p class="painel-linha"><strong>' + numero(aulas) + ' de ' + numero(franquia)
           + ' aulas</strong><span class="sub">' + Math.round((Number(e.fraccao) || 0) * 100) + '% da '
           + 'franquia' + (e.excedente > 0 ? ' · ' + numero(e.excedente) + ' além dela' : '')
-          + (e.partilhaDasAulas != null
+          /* A PARTILHA SÓ SE ESCREVE COM MAIS DE UMA ESCOLA (04/12/2026). «100% das aulas do
+           * parque» numa escola que é o parque inteiro não é informação: é uma tautologia que se
+           * lê como se ela consumisse tudo. Com uma escola lida, o número não acrescenta nada. */
+          + (e.partilhaDasAulas != null && escolas.length > 1
             ? ' · ' + pct(e.partilhaDasAulas) + ' das aulas do parque' : '') + '</span></p>'
         : '<p class="sub">O mês desta escola não foi contado: o consumo em aulas não se inventa. '
           + (franquia ? 'A franquia é de ' + numero(franquia) + ' aulas.' : '') + '</p>')
+      /* A VIDA DA ESCOLA (04/12/2026) — «conta, porque tem que olhar do dia que ela nasceu até
+       * agora. Quantas aulas já foram dadas?» O mês acima é a franquia; esta linha é a história. */
+      + (e.aulasDesdeInicio != null
+        ? '<p class="sub">Desde o início: <strong>' + numero(e.aulasDesdeInicio)
+          + (e.aulasDesdeInicio === 1 ? ' aula dada' : ' aulas dadas') + '</strong>'
+          + (e.primeiraAulaEm ? ' — a 1.ª em ' + esc(diaDoCalendario(e.primeiraAulaEm)) : '')
+          + (e.fonteDaContagem === 'livro'
+            ? '. Contagem do <strong>livro de aulas</strong> do registo comercial (o painel da '
+              + 'escola ainda não releu o pacote publicado).'
+            : '. Contagem da <strong>reconciliação</strong> do pacote publicado.') + '</p>'
+        : '')
       + espaco
       + '</div>';
   };
@@ -4452,7 +4504,9 @@ function blocoDoConsumoDasEscolas(consumo) {
     + ' aulas</strong> contadas' + (consumo.contadas < consumo.escolas.length
       ? ' (só ' + consumo.contadas + ' de ' + consumo.escolas.length + ' escolas têm contagem)'
       : '')
-    + ' e <strong>' + numero(consumo.totalChaves) + ' chaves</strong> no KV.</p>'
+    + ' e <strong>' + numero(consumo.totalChaves) + ' chaves</strong> no KV'
+    + (consumo.limiteGb ? ' (o plano gratuito guarda 1 GB; estas chaves ocupam '
+      + pct(consumo.fracaoDoLimite, 4) + ' dele)' : '') + '.</p>'
     + '<label class="campo-filtro" for="mo-escola"><span class="campo-rotulo">Escola</span>'
     + '<select id="mo-escola">' + escolas.map((e) => '<option value="' + esc(e.escola) + '">'
       + esc(e.nome) + (e.expurgada ? ' (expurgada)' : '') + '</option>').join('') + '</select></label>'
@@ -4480,7 +4534,8 @@ function blocoDoCustoFixo(planos) {
     + 'de cada fornecedor — antes de qualquer uso. Hoje os quatro correm em plano gratuito.</p>'
     + '<div class="rolagem-caixa"><table><thead><tr><th>Serviço</th><th>Por mês</th>'
     + '<th>O que inclui</th><th>Fonte</th></tr></thead><tbody>'
-    + planos.linhas.map((l) => '<tr><td><strong>' + esc(l.servico) + '</strong></td><td>'
+    + planos.linhas.map((l) => '<tr><td><strong>' + esc(l.servico) + '</strong>'
+      + (l.variavel ? ' <span class="sub">(variável)</span>' : '') + '</td><td>'
       + (Number(l.usdMes) > 0 ? dinheiro(l.usdMes) : 'sem mensalidade')
       + '</td><td>' + esc(l.inclui) + '</td><td><span class="sub">' + esc(l.fonte)
       + ' · ' + esc(l.lidoEm) + '</span></td></tr>').join('')
@@ -4492,8 +4547,49 @@ function blocoDoCustoFixo(planos) {
       : ' — sem câmbio declarado no ambiente, o total fica em dólares: um total em reais a uma taxa '
         + 'inventada seria o número mais perigoso desta página.')
     + '</p>'
+    + (planos.recargaDeepSeekUsd
+      ? '<p class="sub">O total inclui a recarga de ' + dinheiro(planos.recargaDeepSeekUsd)
+        + ' da DeepSeek, que é a única linha <strong>variável</strong>: o que se paga é o token, e '
+        + 'o gasto real é a queda do saldo (bloco do saldo). Sem ela, o custo fixo é '
+        + dinheiro(planos.totalFixoUsd) + '.</p>'
+      : '')
+    /* A TRADUÇÃO — «eu gasto no mês 156 reais. O que significa isso em termos de escola?»
+     *
+     * É a pergunta certa, e a resposta tem três números: quanto custa cada aula, quantas escolas do
+     * plano base cabem nas aulas que a cota paga, e porquê. Sem eles, um total em dólares não diz
+     * nada a quem pensa em escolas. */
+    + traducaoDoCusto(planos)
     + '<p class="sub">' + esc(planos.nota || '') + '</p>'
     + '</div>';
+}
+
+/**
+ * O TOTAL, TRADUZIDO EM AULAS E EM ESCOLAS (04/12/2026).
+ *
+ * «No gratuito eu posso ter mil aulas. E se eu for para o pago, 156 reais e 60, eu posso ter então
+ * quantas aulas?» — a resposta honesta é que **o número de aulas não muda com o plano pago**: quem
+ * o fixa é a cota de minutos do CI (mil aulas por mês, medidas em minutos), e um plano pago não a
+ * alarga. O que muda é o que se paga por elas. Por isso a linha diz as duas coisas na ordem certa: o
+ * divisor (as aulas), e depois o custo por aula. E acrescenta a escola, porque é a unidade dela: um
+ * plano base são 130 aulas por mês.
+ */
+function traducaoDoCusto(planos) {
+  const t = planos && planos.traducao;
+  if (!t || !t.aulasQueCabem) return '';
+  const dinheiro = (usd) => '$' + Number(usd || 0).toFixed(2).replace('.', ',');
+  const centavos = (c) => 'R$ ' + decimal(c / 100, 2);
+  return '<p><strong>' + numero(t.aulasQueCabem) + ' aulas por mês</strong> é o que a cota paga — '
+    + 'e é o mesmo no gratuito e no pago: quem o fixa são os minutos do CI, não a mensalidade.'
+    + (t.porAulaCentavos != null
+      ? ' A este total, cada aula custa <strong>' + centavos(t.porAulaCentavos) + '</strong>'
+        + ' (' + dinheiro(planos.totalUsd) + ' ÷ ' + numero(t.aulasQueCabem) + ').'
+      : '')
+    + (t.escolasQueCabem != null
+      ? ' Uma escola do plano base são ' + numero(t.franquiaDeUmaEscola) + ' aulas por mês: cabem '
+        + '<strong>' + numero(t.escolasQueCabem) + '</strong>, e a ' + (t.escolasQueCabem + 1)
+        + '.ª já é excedente.'
+      : '')
+    + '</p>';
 }
 
 /**
@@ -4527,6 +4623,27 @@ function blocoDoSaldoDoDeepSeek(d) {
       ? '<span>Leituras no mês: <strong>' + resumo.pontos + '</strong></span>' : '')
     + '</div>'
     + (resumo ? '<p class="sub">' + esc(resumo.frase) + '</p>' : '')
+    /* O GASTO DESDE A ÚLTIMA RECARGA, COM A HIPÓTESE DITA (04/12/2026).
+     *
+     * «Eu tô contratando sempre no DeepSeek 20 dólares como base. […] qual é o meu saldo se eu tinha
+     * então 20 dólares? Aí você faz a conta.» A conta é uma subtracção, e ela é verdadeira na
+     * condição que a frase nomeia: se a última recarga foi de $20 e não houve outra, o que se gastou
+     * desde então é $20 menos o saldo de hoje. Sem a condição, seria um número com uma data inventada. */
+    + (d.recargaTipica && d.saldo != null
+      ? '<p class="sub">Se a última recarga foi de <strong>$' + decimal(d.recargaTipica, 2)
+        + '</strong> e não houve outra, o gasto desde então é <strong>$'
+        + decimal(Math.max(0, d.recargaTipica - d.saldo), 2) + '</strong> ($'
+        + decimal(d.recargaTipica, 2) + ' − o saldo de hoje). A API não diz quando se recarregou: '
+        + 'esta conta vale enquanto essa condição valer.</p>'
+      : '')
+    + (resumo && resumo.desde
+      ? '<p class="sub">A série de saldos começa a <strong>' + esc(diaDoCalendario(resumo.desde))
+        + '</strong> — é quando esta leitura passou a ser guardada. O que se gastou antes disso não '
+        + 'se mede por aqui: o saldo de hoje é $' + decimal(d.saldo, 2) + ' e é o que se sabe.'
+        + (resumo.gastoDesdeInicio != null
+          ? ' Desde a primeira leitura até hoje, a queda é $'
+            + decimal(resumo.gastoDesdeInicio, 2) + '.' : '') + '</p>'
+      : '')
     + '<p class="sub"><strong>Porque é que isto não é «consumo»:</strong> a API da DeepSeek só '
     + 'expõe <code>/user/balance</code> (conferido na documentação a 04/12/2026). O uso por modelo e '
     + 'por dia vive no painel web da plataforma, e não há endpoint para ele. O que se mede aqui é a '

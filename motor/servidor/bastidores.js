@@ -6059,7 +6059,7 @@ function painelDoContratoDaEscola(s) {
   return (pares
     ? '<div class="trio-grade">' + pares + '</div>'
     : '<p class="trio-nota">O contrato desta escola ainda não está registado.</p>')
-    + franquiaDoMes.blocoDaFranquiaDoMes(s);
+    + franquiaDoMes.blocoDaFranquiaDoMes(s, { nascimentoEm: s.contratadoEm || s.criadoEm });
 }
 
 

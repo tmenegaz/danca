@@ -43,9 +43,10 @@ function esc(v) {
  * a zero diria «esta escola não deu aula nenhuma» — a mesma disciplina do `usadas: null` da
  * franquia. Nesse caso a linha mostra a franquia e diz que o consumo não é contado.
  */
-function blocoDaFranquiaDoMes(s) {
+function blocoDaFranquiaDoMes(s, opcoes) {
   const c = s && s.contadorDoMes;
   if (!c || typeof c !== 'object') return '';
+  const o = opcoes && typeof opcoes === 'object' ? opcoes : {};
   const franquia = Math.max(0, Number(c.franquia) || 0);
   if (!franquia) return '';
   const mes = String(c.competencia || '');
@@ -90,8 +91,48 @@ function blocoDaFranquiaDoMes(s) {
       ? excedente + ' além da franquia'
       : restantes + (restantes === 1 ? ' aula disponível' : ' aulas disponíveis'))
     + '</span></p>'
+    /* A VIDA DA ESCOLA, E NÃO SÓ O MÊS (04/12/2026) — «conta, porque tem que olhar do dia que ela
+     * nasceu até agora. Quantas aulas já foram dadas?» O número do mês é o da franquia; este é o da
+     * história. Os dois saem da MESMA contagem, e por isso não podem discordar.
+     *
+     * A primeira data é a da primeira aula processada — não a da criação da escola, que é outro
+     * facto (e que pode ser anterior a qualquer aula). Quando as duas existem, dizem-se as duas. */
+    + linhaDaVida(c, o)
     + '<p class="sub">' + naoAcumula + '</p>'
+    + (c.fonte === 'livro'
+      ? '<p class="sub">Contagem do <strong>livro de aulas</strong> do registo comercial: o painel '
+        + 'da escola ainda não releu o pacote publicado depois do último lançamento. É o mesmo '
+        + 'número, contado pelo escritor do lançamento.</p>'
+      : '')
     + '</div>';
+}
+
+/**
+ * A LINHA DA VIDA — quantas aulas desde o início, e desde quando.
+ *
+ * Escreve-se só quando há contagem: `c.vida` é `null` quando nunca se contou, e nesse caso a barra
+ * acima já disse que não se conta. Um «0 aulas desde sempre» seria uma afirmação sobre uma contagem
+ * que não se fez.
+ */
+function linhaDaVida(c, o) {
+  const v = c && c.vida;
+  if (!v || !v.aulas) return '';
+  const dia = (iso) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+  };
+  const nascimento = dia(o.nascimentoEm);
+  const primeira = dia(v.primeiraEm);
+  const partes = [];
+  if (nascimento) partes.push('escola criada a ' + nascimento);
+  if (primeira) partes.push('1.ª aula a ' + primeira);
+  const quantas = v.meses && v.meses.length > 1
+    ? 'em ' + v.meses.length + ' meses'
+    : '';
+  return '<p class="sub">Desde o início: <strong>' + v.aulas
+    + (v.aulas === 1 ? ' aula dada' : ' aulas dadas') + '</strong>'
+    + (quantas ? ' ' + quantas : '')
+    + (partes.length ? ' — ' + partes.join(', ') : '') + '.</p>';
 }
 
 module.exports = { blocoDaFranquiaDoMes };

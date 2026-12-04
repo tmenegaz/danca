@@ -62,6 +62,35 @@ function contagemVazia() {
 }
 
 /**
+ * A VIDA DA ESCOLA EM AULAS — a soma de TODOS os meses, e a primeira e a última data (04/12/2026).
+ *
+ * Palavras dela: «conta, porque tem que olhar do dia que ela nasceu até agora. Quantas aulas já foram
+ * dadas?» O contador sabia responder «quantas neste mês» — que é a pergunta da franquia — e não sabia
+ * responder «quantas desde sempre», que é a pergunta da história da escola. São duas perguntas
+ * diferentes e as duas têm resposta na mesma contagem: o mapa por mês já está lá.
+ *
+ * SEM CONTAGEM, `null` — e não zero. Uma escola que ainda não reconciliou não tem «zero aulas»: não
+ * tem contagem. É a mesma disciplina do `processadas`.
+ */
+function totalDaContagem(contagem) {
+  const c = lerContagem(contagem);
+  const meses = c.meses || {};
+  let aulas = 0;
+  let primeiraEm = null;
+  let ultimaEm = null;
+  for (const mes of Object.keys(meses)) {
+    for (const chave of Object.keys(meses[mes])) {
+      aulas += 1;
+      const data = meses[mes][chave];
+      if (!primeiraEm || data < primeiraEm) primeiraEm = data;
+      if (!ultimaEm || data > ultimaEm) ultimaEm = data;
+    }
+  }
+  if (!Object.keys(meses).length) return null;
+  return { aulas, primeiraEm, ultimaEm, meses: Object.keys(meses).sort() };
+}
+
+/**
  * A CHAVE DE UMA AULA NA CONTAGEM — `<variante>/<numero>`.
  *
  * A variante identifica o ciclo dentro da escola (é o nome da pasta publicada, `piano`, `rosa`), e o
@@ -268,12 +297,16 @@ function previstasDoMes({ ciclos, competencia } = {}) {
  *   · esconder o número de aulas excedentes atrás do valor — os dois saem, porque a frase que a
  *     escola lê é «3 aulas além da franquia, R$ 24,00», e não um total sem explicação.
  */
-function resumo({ contagem, ciclos, competencia, franquia, precoCentavos } = {}) {
+function resumo({ contagem, ciclos, competencia, franquia, precoCentavos, fonte } = {}) {
   const mes = String(competencia == null ? '' : competencia).trim();
   const f = Math.max(0, Math.round(Number(franquia) || 0));
   const preco = Number.isFinite(Number(precoCentavos))
     ? Math.max(0, Math.round(Number(precoCentavos))) : PRECO_DA_AULA_EXCEDENTE_CENTAVOS;
   const processadas = contarAulasDoMes({ contagem, ciclos, competencia: mes });
+  /* A VIDA DA ESCOLA, ao lado do mês (04/12/2026) — «quantas aulas já foram dadas?». Sai no resumo
+   * porque as duas telas que mostram o mês mostram também esta linha, e uma segunda conta seria a
+   * segunda verdade. `null` quando não há contagem: não se inventa um zero. */
+  const vida = totalDaContagem(contagem);
   const previstas = Array.isArray(ciclos) ? previstasDoMes({ ciclos, competencia: mes }) : null;
   if (processadas === null) {
     return {
@@ -286,6 +319,8 @@ function resumo({ contagem, ciclos, competencia, franquia, precoCentavos } = {})
       percentagem: null,
       renovaEm: null,
       acumula: false,
+      fonte: fonte || null,
+      vida: null,
       excedenteAulas: null,
       precoDaAulaCentavos: preco,
       excedenteCentavos: null,
@@ -349,6 +384,10 @@ function resumo({ contagem, ciclos, competencia, franquia, precoCentavos } = {})
     renovaEm,
     /* A FRANQUIA NÃO ACUMULA, e a tela diz-se: o que sobra num mês não passa para o seguinte. */
     acumula: false,
+    /* DE ONDE VEM A CONTAGEM — `reconciliacao` (o pacote publicado) ou `livro` (o registo comercial,
+     * quando o pacote não foi lido). A tela diz qual foi, porque as duas podem discordar por um dia. */
+    fonte: fonte || null,
+    vida,
     excedenteAulas,
     precoDaAulaCentavos: preco,
     excedenteCentavos,
@@ -386,6 +425,7 @@ module.exports = {
   contagemVazia,
   chaveDaAula,
   lerContagem,
+  totalDaContagem,
   fundirNaContagem,
   contagemDosCiclos,
   assinaturaDosMeses,

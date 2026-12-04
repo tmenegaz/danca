@@ -2086,6 +2086,30 @@ async function lerContagemDeAulas(kv, escola) {
   }
 }
 
+/**
+ * DE ONDE VEM A CONTAGEM QUE O PAINEL MOSTRA (04/12/2026) — a regra, e não a leitura.
+ *
+ * Palavras dela: «a escola Breu já tem cinco aulas. Por que você tá dizendo aqui que não tem nenhuma
+ * aula aí? […] conta, porque tem que olhar do dia que ela nasceu até agora.»
+ *
+ * A CÓPIA (`bastidores/<escola>/aulas-processadas`) é escrita pelo Worker da ESCOLA, e só quando
+ * alguém abre a página dela. Entre o lançamento e a primeira visita, o painel de controle ficava sem
+ * número e dizia «não é contado» — que se lê como «esta escola não deu aula nenhuma».
+ *
+ * O LIVRO (`aulasDaConsultoria`, no registo comercial) tem o mesmo facto, escrito no INSTANTE do
+ * lançamento pela rota que grava o pacote. É a segunda testemunha, e é a que nunca falta.
+ *
+ * A PRECEDÊNCIA É DECLARADA e não é arbitrária: a reconciliação manda, porque é a leitura do pacote
+ * publicado — a prova de que a aula entrou no ciclo. O livro é o que sobra, e a tela diz qual dos dois
+ * falou. Esta função existe separada para que a regra se meça sem subir o Worker.
+ */
+function contagemParaOPainel({ reconciliada, contrato } = {}) {
+  if (reconciliada) return { contagem: reconciliada, fonte: 'reconciliacao' };
+  const doLivro = cotasDoNucleo.contagemDoLivro(contrato && contrato.aulasDaConsultoria);
+  if (doLivro) return { contagem: doLivro, fonte: 'livro' };
+  return { contagem: null, fonte: null };
+}
+
 /** Grava o mapa inteiro. A chave é uma só, e a escrita é idempotente por natureza: quem chama já
  *  aplicou a mudança no mapa que leu (`cobrancasDoNucleo.gravarNoMapa`). */
 async function gravarCobrancas(kv, mapa) {
@@ -4390,7 +4414,12 @@ async function extratoDasEscolas({ env, escolas, agora, nomes }) {
      * o vê. O que se lê aqui é a cópia de FACTOS que a escola grava quando reconcilia
      * (`contador-da-escola.js`): quais aulas foram processadas e em que dia — nunca um total.
      * Ausente, a contagem é `null` e o cartão cala o consumo; **não se inventa um zero**. */
-    const contagem = await lerContagemDeAulas(kv, slug);
+    const contagemReconciliada = await lerContagemDeAulas(kv, slug);
+    /* QUANDO A RECONCILIAÇÃO AINDA NÃO CORREU, O LIVRO RESPONDE — a regra está em
+     * `contagemParaOPainel`, e a precedência está declarada lá. */
+    const { contagem, fonte: fonteDaContagem } = contagemParaOPainel({
+      reconciliada: contagemReconciliada, contrato,
+    });
     /* AS COBRANÇAS ENTRAM NA CONTA DO EXTRATO (25/11/2026). A linha de cada mês passa a trazer o
      * estado da cobrança Pix (`cobranca`, com `serve` e o motivo), decidido UMA vez por quem tem o
      * relógio. Antes, cada página juntava as primitivas à mão — e foi assim que o ensaio entrou num
@@ -4399,6 +4428,7 @@ async function extratoDasEscolas({ env, escolas, agora, nomes }) {
     const daEscola = cobrancasDoNucleo.cobrancasDaEscola(cobrancas, slug);
     const situacao = mensalidades.situacaoDaEscola({
       escola: slug, contrato, livro, agora, ensaio, cobrancas: daEscola, contagem,
+      fonteDaContagem,
       /* A DÍVIDA DE UMA ESCOLA QUE SAIU PARA NO DIA EM QUE ELA SAIU (27/11/2026). Sem o tecto, o
        * contrato que o expurgo parcial preserva continuaria a gerar uma mensalidade por mês, e a
        * dívida cresceria sobre uma relação que já não existe. Ver `mensalidades.situacaoDaEscola`. */
@@ -5620,6 +5650,11 @@ async function fetch(request, env) {
        * A CACHE É DE UMA HORA: o saldo não muda de minuto a minuto, e cada leitura é um pedido a um
        * serviço externo. A série é podada a 62 dias — dois meses chegam para o mês corrente e o
        * anterior, e uma série infinita numa chave de KV é uma chave que cresce para sempre. */
+      /* A RECARGA QUE ELA DECLARA (04/12/2026) — «eu tô contratando sempre no DeepSeek 20 dólares
+       * como base. Às vezes eu contrato mais, mas 20 dólares.» É uma DECISÃO dela, e por isso mora
+       * ao lado do câmbio: um valor de topo que se repõe, não uma mensalidade. Entra no custo como
+       * linha variável, e entra na conta do saldo como hipótese — as duas dizem que é hipótese. */
+      const RECARGA_TIPICA_USD = 20;
       let deepseek = null;
       {
         const guardado = await (async () => {
@@ -5648,6 +5683,9 @@ async function fetch(request, env) {
           }
         }
         deepseek = leitura ? Object.assign({}, leitura, {
+          /* A HIPÓTESE VAI JUNTO (04/12/2026): com a recarga típica, o bloco calcula o gasto desde a
+           * última recarga — e diz que é uma condição, não uma medição. */
+          recargaTipica: RECARGA_TIPICA_USD,
           resumo: leitura.ok
             ? monitoramento.resumirDeepSeek({ serie, mes })
             : null,
@@ -5657,7 +5695,14 @@ async function fetch(request, env) {
       const retrato = monitoramento.retrato({
         github, correio, cloudflare, receita, inadimplencia, migracaoDasEscolas,
         consumoDasEscolas,
-        planos: monitoramento.custoDosPlanos({ cambio, pessoas: 1 }),
+        planos: monitoramento.custoDosPlanos({
+          cambio,
+          pessoas: 1,
+          recargaDeepSeekUsd: RECARGA_TIPICA_USD,
+          /* A ESCOLA DE REFERÊNCIA é a do plano de entrada, e vem do catálogo — não se escreve 130
+           * aqui. É a unidade em que ela pensa: «quantas escolas cabem». */
+          franquiaDeUmaEscola: comercial.franquiaDoPlano('basico'),
+        }),
         deepseek,
         /* A JANELA VEIO DA CACHE? A página diz (25/11/2026) — com dois minutos de validade, quem
          * olha tem de saber se o número é deste instante ou do anterior. */
@@ -6859,6 +6904,9 @@ module.exports = {
    * com um KV de mentira, sem subir o Worker. */
   nomesDasEscolas, nomesDasFichas, extratoComNomes,
   lerContatoDoProfessor,
+  /* A REGRA DA CONTAGEM DO PAINEL (04/12/2026) — qual testemunha fala, e em que ordem. Exportada
+   * como as de cima: é REGRA, e a prova exerce-a sem subir o Worker. */
+  contagemParaOPainel,
   // AS DUAS PORTAS E O QUE AS SEPARA (25/11/2026). Exportadas porque são a REGRA que a prova tem
   // de medir sem um Worker à frente: «este pedido é do público ou do proprietário?» decide o que
   // se serve e o que se recusa, e uma regra que só se testa em produção descobre-se em produção.

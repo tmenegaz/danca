@@ -209,6 +209,42 @@ function registarNoLivro(livro, aula, quando) {
   return { aulas };
 }
 
+/**
+ * O LIVRO, NA FORMA DA CONTAGEM DA FRANQUIA (04/12/2026).
+ *
+ * O livro guarda `{ '<professor>/<variante>/<NN>': '<data>' }` e a contagem guarda
+ * `{ meses: { '<AAAA-MM>': { '<variante>/<NN>': '<data>' } } }`. São o mesmo facto escrito por dois
+ * escritores: o livro nasce no LANÇAMENTO (a rota da escola regista-o ali), a contagem nasce na
+ * RECONCILIAÇÃO (o Worker da escola relê o pacote publicado). Quando a reconciliação ainda não
+ * aconteceu — escola que ninguém abriu desde o último lançamento —, o painel da raiz fica sem a
+ * cópia e dizia «não é contado» sobre uma escola com cinco aulas lançadas.
+ *
+ * O painel passa a ler o livro nesse caso. O professor sai da chave: a identidade de uma aula para a
+ * franquia é `<variante>/<NN>`, e é essa que o contador conhece — o professor é quem a deu, não o que
+ * ela é. Uma aula sem data não entra: sem data não há mês, e o mês é a unidade da franquia.
+ *
+ * Devolve `null` quando o livro está vazio — «não há facto» continua a ser a ausência, e não um mapa
+ * de zero meses.
+ */
+function contagemDoLivro(bruto) {
+  const livro = lerLivroDeAulas(bruto);
+  const chaves = Object.keys(livro.aulas);
+  if (!chaves.length) return null;
+  const meses = {};
+  for (const chave of chaves) {
+    const data = livro.aulas[chave];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) continue;
+    const mes = data.slice(0, 7);
+    const partes = chave.split('/');
+    const daFranquia = partes.slice(1).join('/');
+    if (!/^[^/]+\/\d{2,4}$/.test(daFranquia)) continue;
+    if (!meses[mes]) meses[mes] = {};
+    meses[mes][daFranquia] = data;
+  }
+  if (!Object.keys(meses).length) return null;
+  return { atualizadoEm: null, fonte: 'livro', meses };
+}
+
 /** Quantas aulas distintas a consultoria já gastou. É o `usados` da dimensão `aulas`. */
 function aulasNoLivro(livro) {
   return Object.keys(lerLivroDeAulas(livro).aulas).length;
@@ -262,5 +298,6 @@ module.exports = {
   chaveDaAulaNoLivro,
   registarNoLivro,
   aulasNoLivro,
+  contagemDoLivro,
   resumoDasCotas,
 };

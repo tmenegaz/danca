@@ -1419,6 +1419,10 @@ function consumoPorEscola({ extrato, porEscola } = {}) {
     const c = l && l.contadorDoMes;
     return soma + (c && c.processadas != null ? Math.max(0, Number(c.processadas) || 0) : 0);
   }, 0);
+  /* O LIMITE ABSOLUTO, para a percentagem de espaço deixar de ser ambígua (04/12/2026) — ver a nota
+   * longa em `painel-html.blocoDoConsumoDasEscolas`. */
+  const limiteGb = Number(COTAS.cloudflare.armazenamentoKvGb) || 1;
+  const limiteBytes = limiteGb * 1024 * 1024 * 1024;
   const lista = linhas.map((l) => {
     const slug = String((l && (l.escola || l.slug)) || '').trim();
     const c = (l && l.contadorDoMes) || null;
@@ -1442,8 +1446,13 @@ function consumoPorEscola({ extrato, porEscola } = {}) {
       chaves,
       bytes,
       medido: Boolean(e && e.medido),
+      /* A VIDA DA ESCOLA, ao lado do mês (04/12/2026) — «quantas aulas já foram dadas?» */
+      aulasDesdeInicio: c && c.vida && c.vida.aulas != null ? Number(c.vida.aulas) : null,
+      primeiraAulaEm: c && c.vida ? (c.vida.primeiraEm || null) : null,
+      fonteDaContagem: c ? (c.fonte || null) : null,
       partilhaDasAulas: aulas != null && totalAulas > 0 ? aulas / totalAulas : null,
       partilhaDoEspaco: chaves != null && totalChaves > 0 ? chaves / totalChaves : null,
+      fracaoDoLimite: bytes != null ? bytes / limiteBytes : null,
       partilhaDosBytes: bytes != null && totalBytes > 0 ? bytes / totalBytes : null,
     };
   }).filter((l) => l.escola)
@@ -1452,6 +1461,8 @@ function consumoPorEscola({ extrato, porEscola } = {}) {
     escolas: lista,
     totalAulas,
     totalChaves,
+    limiteGb,
+    fracaoDoLimite: limiteBytes > 0 ? totalBytes / limiteBytes : null,
     totalBytes,
     /* Quantas das escolas tiveram a contagem lida: é o que diz se o total acima é o parque todo ou
      * só a parte que se conseguiu contar. */
@@ -1476,9 +1487,16 @@ function consumoPorEscola({ extrato, porEscola } = {}) {
  * O KV NÃO É UMA LINHA, e é de propósito: no Cloudflare ele vem incluído no plano pago do Workers
  * (é a mesma conta), e uma linha «KV $0» faria pensar num serviço que se contrata à parte.
  */
-function custoDosPlanos({ cambio, pessoas = 1 } = {}) {
+function custoDosPlanos({ cambio, pessoas = 1, recargaDeepSeekUsd = null,
+  aulasQueCabem = null, franquiaDeUmaEscola = null } = {}) {
   const cambioNum = Number(cambio) > 0 ? Number(cambio) : null;
   const quantasPessoas = Math.max(1, Math.round(Number(pessoas) || 1));
+  /* A RECARGA DA DeepSeek (04/12/2026) — «eu tô contratando sempre no DeepSeek 20 dólares como base.
+   * Às vezes eu contrato mais, mas 20 dólares.» Ela não é mensalidade: é um valor que se repõe, e o
+   * gasto real é o que a série do saldo mede. Entra na tabela como linha VARIÁVEL, e entra no total
+   * quando ela é declarada — porque um total que ignora a única linha que se paga a sério é um total
+   * que mente por omissão. */
+  const recarga = Number(recargaDeepSeekUsd) > 0 ? Number(recargaDeepSeekUsd) : null;
   const github = (COTAS.github.planos || []).find((p) => p.id === 'team') || null;
   const resend = (COTAS.resend.planos || []).find((p) => p.id === 'pro-50k') || null;
   const linhas = [
@@ -1509,22 +1527,52 @@ function custoDosPlanos({ cambio, pessoas = 1 } = {}) {
     {
       /* A DeepSeek NÃO TEM MENSALIDADE, e dizer «$0» sozinho leria como serviço gratuito. O que se
        * paga é o token consumido, e o preço por token está na tabela dela — que não se copia para
-       * aqui sem data. A linha fica, com a natureza dita. */
+       * aqui sem data. A linha fica, com a natureza dita — e com a recarga declarada, quando há. */
       servico: 'DeepSeek — API',
-      usdMes: 0,
-      inclui: 'sem mensalidade: paga-se por token consumido. O número que se acompanha é o SALDO, '
-        + 'e a diferença dele no mês é o gasto (ver o bloco do saldo)',
+      usdMes: recarga || 0,
+      variavel: true,
+      inclui: recarga
+        ? 'recarga de $' + recarga + ' reposta quando acaba (o valor que ela declara); paga-se por '
+          + 'token consumido, e o gasto real é a queda do SALDO (ver o bloco do saldo)'
+        : 'sem mensalidade: paga-se por token consumido. O número que se acompanha é o SALDO, '
+          + 'e a diferença dele no mês é o gasto (ver o bloco do saldo)',
       fonte: 'api-docs.deepseek.com',
       lidoEm: '2026-12-04',
     },
   ].filter(Boolean);
   const totalUsd = linhas.reduce((soma, l) => soma + (Number(l.usdMes) || 0), 0);
+  const totalFixoUsd = linhas.reduce((soma, l) => soma
+    + (l.variavel ? 0 : (Number(l.usdMes) || 0)), 0);
+  /* A TRADUÇÃO EM AULAS E EM ESCOLAS (04/12/2026) — «eu gasto no mês 156 reais. O que significa isso
+   * em termos de escola? […] quantas aulas eu posso ter?»
+   *
+   * A cota que decide continua a ser a das AULAS (mil por mês, medidas em minutos de CI), e é ela
+   * que dá o divisor. O que muda com o plano pago não é o número de aulas que cabem — é o custo de
+   * as ter: o custo fixo dividido pelas aulas que a cota paga. É esse número que responde à pergunta
+   * dela, e é o único honesto: um custo por aula que não diga por quantas aulas se divide não é uma
+   * resposta, é uma taxa inventada. */
+  const aulas = Number(aulasQueCabem) > 0
+    ? Math.floor(Number(aulasQueCabem))
+    : Math.floor(minutosIncluidos(null) / MINUTOS_POR_AULA);
+  const franquia = Number(franquiaDeUmaEscola) > 0
+    ? Math.floor(Number(franquiaDeUmaEscola)) : null;
   return {
     linhas,
     pessoas: quantasPessoas,
     totalUsd,
+    totalFixoUsd,
+    totalVariavelUsd: totalUsd - totalFixoUsd,
+    recargaDeepSeekUsd: recarga,
     cambio: cambioNum,
     totalCentavosBrl: cambioNum ? Math.round(totalUsd * cambioNum * 100) : null,
+    traducao: {
+      aulasQueCabem: aulas,
+      /* Em CENTAVOS por aula, inteiro: R$ 156,60 ÷ 1 000 = 15,66 centavos. Guardar em reais
+       * fracionários convidava a dois arredondamentos diferentes em duas telas. */
+      porAulaCentavos: cambioNum ? Math.round(totalUsd * cambioNum * 100 / aulas) : null,
+      franquiaDeUmaEscola: franquia,
+      escolasQueCabem: franquia ? Math.floor(aulas / franquia) : null,
+    },
     /* O QUE A CONTA NÃO INCLUI: o excedente de aulas, o de e-mails e o de minutos. Somar isso aqui
      * daria um número que muda com o uso e que não é «custo de existir». */
     nota: 'É o custo fixo: o que se paga por mês antes de qualquer uso. O excedente de aulas, de '
@@ -1565,9 +1613,23 @@ function resumirDeepSeek({ serie, mes } = {}) {
    * entrou dinheiro, e a partir daí a diferença bruta não é gasto. */
   let recargas = 0;
   for (let i = 1; i < valores.length; i += 1) if (valores[i] > valores[i - 1]) recargas += 1;
+  /* A SÉRIE INTEIRA, e não só o mês: a pergunta dela foi «olha dia 1.º de novembro até agora quanto
+   * é que eu gastei». O mês corrente pode ter uma leitura só e o mês anterior ter dez — e a diferença
+   * entre o primeiro e o último ponto da SÉRIE é a única medição possível desde que ela começou. O
+   * `desde` diz o dia em que a série nasceu, para ninguém ler o número como se fosse 1 de novembro. */
+  const todos = Object.keys(pontos).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  const valoresTodos = todos.map((d) => Number(pontos[d])).filter((v) => Number.isFinite(v));
+  let recargasTodos = 0;
+  for (let i = 1; i < valoresTodos.length; i += 1) {
+    if (valoresTodos[i] > valoresTodos[i - 1]) recargasTodos += 1;
+  }
   return {
     mes: mes || null,
     pontos: valores.length,
+    desde: todos.length ? todos[0] : null,
+    ate: todos.length ? todos[todos.length - 1] : null,
+    gastoDesdeInicio: valoresTodos.length >= 2 && recargasTodos === 0
+      ? Math.max(0, valoresTodos[0] - valoresTodos[valoresTodos.length - 1]) : null,
     primeiro,
     ultimo,
     gasto,
