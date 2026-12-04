@@ -127,9 +127,11 @@ const TECTOS_DECLARADOS = new Map(Object.entries({
   // pendura — e é o mesmo caso dos dois de cima.
   'provar-anamnese-da-aluna-certa.js': 60,
   // A prova da porta e do preenchimento das escolas de teste: 15,4 s sozinha e 45/45 (medido a
-  // 04/12/2026), a dois segundos do tecto — e a dois segundos do tecto ela não cabe quando corre a
-  // seis em paralelo com 182 provas na fila. Duas corridas seguidas a estourar e três sozinha a
-  // passar: é o tecto, e não a prova.
+  // 04/12/2026) — a dois segundos do tecto de 20, e por isso a 60 s. AVISO A QUEM LER: o que a fez
+  // reprovar dois commits NÃO foi o tempo, foi um CRASH de ambiente (`window.close()` do jsdom a
+  // desmontar o documento com uma continuação assíncrona a caminho), corrigido no mesmo dia em
+  // `experimentos/provar-teste.js`. O tecto fica pelos 15,4 s, que são verdade; a causa era outra, e
+  // está no REGISTRO para quem voltar a ver a prova vermelha sem demorar.
   'provar-teste.js': 60,
 }));
 

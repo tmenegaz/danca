@@ -68492,3 +68492,26 @@ cabe em 20 — o que estes tectos resolvem é a prova que já se sabe pesada, n�
 > no fim, e o processo termina com o veredicto das 45 asserções. Medido depois da correção:
 > **18 corridas em paralelo, 18 verdes** (antes: 3 de 6 a falhar). A versão anterior desta nota não é
 > apagada: ela fica como o elo que registra o que se pensou antes de se medir.
+
+## 04/12/2026 — O comentário que dizia a causa errada
+
+**O que motivou.** A tabela `TECTOS_DECLARADOS` de `tools/correr-provas.js` passou a ter
+`provar-teste.js` com 60 s, e o comentário ao lado dizia «é o tecto, e não a prova». Depois da
+medição do mesmo dia (ver a nota de correção acima), sabe-se que a prova morria por um *crash* de
+ambiente — o `window.close()` do jsdom a desmontar o documento com uma continuação assíncrona a
+caminho —, e não por tempo. Um comentário que dá a causa errada é pior do que nenhum: manda a próxima
+pessoa procurar no sítio onde não está.
+
+**O que foi decidido.** O comentário passa a dizer as duas coisas, e na ordem certa: os 15,4 s
+medidos, que justificam os 60 s, e o aviso de que o que fez a prova reprovar dois commits foi o
+crash, já corrigido em `experimentos/provar-teste.js`. **O tecto continua a ser 60 s** — o número é
+verdade e a máquina carregada soma.
+
+**Motivo declarado — os congelados.** `tools/correr-provas.js` é congelado. Esta mudança é **um
+comentário**, sem uma linha de código a mudar de comportamento. Fórmula de hash, âncora, cobertura,
+validadores, as 17 regras e as 22 pétreas: intactos. Nenhuma prova muda de veredicto.
+
+**O que ainda não está feito.** Nada — o conserto está em `provar-teste.js` e o comentário diz o que
+aconteceu.
+
+**Com o quê.** `tools/correr-provas.js`.
