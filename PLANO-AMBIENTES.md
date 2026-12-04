@@ -1,0 +1,410 @@
+# Plano — os três ambientes: leaf, beta e prod
+
+> **Status.** **Documento de decisão, 04/12/2026.** A proprietária aprovou o desenho e a separação
+> de consumo; **nada foi construído**. Este documento fixa o que foi decidido, mede o que custa e
+> declara o que fica em aberto. Ele **revê duas decisões anteriores**: a do
+> [`PLANO-SHARD.md`](./PLANO-SHARD.md) §3 (que punha as escolas de teste e as reais na mesma conta) e
+> a do [`PLANEJAMENTO-LASTRO.md`](./PLANEJAMENTO-LASTRO.md) §L9e (a rotação público/privado do
+> repositório, que este desenho **aposenta** — §5).
+
+> **As palavras dela, e são o motor de tudo isto.** «O nosso ambiente de desenvolvimento ele é
+> caótico, né? A gente sobe soluções, roda de novo, corrige e faz commit, faz push e faz deploy, vai
+> consumindo e testa e retesta e faz outra vez.» · «A beta ela é o ambiente de teste da prod, tá? E a
+> prod é a escola mandando ver.» · «Eu quero explorar ao máximo, tanto na Leaf quanto na Beta, quanto
+> na Prod, os planos gratuitos de todos.» · «Eu vou ter que ir pro pago, não tem jeito. Senão eu vou
+> perder o meu código.»
+
+---
+
+## 1. Os três ambientes
+
+| | **leaf** | **beta** | **prod** |
+|:--|:--|:--|:--|
+| **o que é** | desenvolvimento: erra, corrige, refaz | ensaio de cenário: testa o que a prod vai receber | a escola a usar a sério |
+| **quem escreve** | a proprietária e os agentes | **só a promoção automática** | **só a promoção com tag e aprovação** |
+| **repositório** | `tmenegaz/danca` | organização `lastro-beta` | organização `lastro-prod` |
+| **visibilidade** | **privado** | **privado** | **privado** |
+| **plano GitHub** | Free | Free (organização) | **Team $4** |
+| **conta Cloudflare** | **B** (nova) | **C** (nova) | **A** (a de hoje — é a que tem a zona) |
+| **namespace de KV** | `leaf` | `beta` (nasce vazio) | `prod` |
+| **Workers** | `lastro-leaf` + `lastro-painel-leaf` | `lastro-beta` + `lastro-painel-beta` | `lastro-prod` + `lastro-painel` |
+| **endereço** | `<escola>.lastro-leaf.workers.dev` | `<escola>.lastro-beta.workers.dev` | `<escola>.padd.com.br` |
+| **correio** | desligado | desligado | domínio verificado |
+| **DeepSeek** | a chave vive aqui | sem chave | sem chave |
+| **escolas** | as que fizerem falta ao desenvolvimento | **duas**, e não mais | as que contratarem |
+
+**Nenhum recurso é partilhado entre a leaf e o beta.** Contas diferentes, namespaces diferentes,
+Workers diferentes, planos diferentes. É o que permite medir o consumo de cada um — e é o que ela
+pediu por palavras próprias: *«eu quero que seja separado. Eu quero consumir, contabilizar tudo
+separado.»*
+
+**Uma ressalva honesta sobre o correio.** O Resend mede por **conta**, e o domínio verificado é da
+prod. Duas saídas: (a) a leaf e o beta simplesmente **não enviam** — a página diz «sem
+`RESEND_API_KEY`», o que já é o comportamento actual em [correio.js](./motor/servidor/correio.js)
+quando a chave falta; ou (b) uma segunda conta Resend gratuita, se for preciso ensaiar um e-mail. O
+recomendado é **(a)**: o correio é o menos crítico dos quatro, e ensaiá-lo não ensina nada que o
+painel do Resend já não diga. Fica como decisão aberta (§12).
+
+---
+
+## 2. O domínio — a decisão, e o que ela obriga a corrigir
+
+**A decisão (04/12/2026).** O padrão `<escola>.padd.com.br` passa a existir **só na produção**. A
+leaf e o beta usam os subdomínios `workers.dev`, que o Cloudflare dá sem DNS, sem certificado e sem
+custo. **E o `padd.com.br` deixa de ser «domínio de teste e de brincadeira»: passa a servir as
+escolas reais**, enquanto cada escola não contratar o seu próprio domínio — e a mudança para o
+domínio dela é um registo DNS e uma rota, sem tocar em código.
+
+**Porque é que isto funciona sem uma linha de código nova.** O
+[`mapa-de-escolas.js`](./motor/servidor/mapa-de-escolas.js) resolve a escola de um pedido por duas
+formas: o **host exacto**, ou o **primeiro rótulo, se ele for uma escola registada**. Em
+`breu.lastro-leaf.workers.dev` o primeiro rótulo é `breu` — que está no mapa. O shard serve
+`workers.dev` sem nenhuma alteração.
+
+> **Correção ao que este plano dizia antes.** A primeira redação afirmava que, sem zona DNS, cada
+> escola de teste teria de ser um Worker próprio. **Está errado**: o resolvedor por rótulo já existe,
+> e o shard funciona em `workers.dev`. São **dois** Workers por ambiente (o shard e o painel), não um
+> por escola.
+
+**O que tem de ser corrigido no código, e é um comentário que passa a mentir.** O cabeçalho do
+[`dominio-da-escola.js`](./motor/servidor/dominio-da-escola.js), linha 21, justifica a rota explícita
+dizendo que *«o `padd.com.br` é usado para outras coisas, de teste e de brincadeira»*. Depois desta
+decisão isso é falso, e um comentário que dá a causa errada é pior do que nenhum — é uma lição que
+esta casa já pagou uma vez (REGISTRO, 04/12/2026, «O comentário que dizia a causa errada»).
+
+**A dívida de marca, declarada e datada.** Prestar `padd.com.br` a uma escola que paga é uma decisão
+de marca, não de infra. Fica registada como **dívida declarada**, a revisitar quando a primeira
+escola contratar o domínio dela. O caminho da migração é: DNS da escola → rota → `ZONA_ESCOLAS`.
+
+---
+
+## 3. Cloudflare — três contas, e a documentação autoriza
+
+Um utilizador com **7 dias de idade** e papel de **Super Administrator** cria **até cinco contas Free
+adicionais**, com o mesmo e-mail e a mesma senha, por *Accounts → Create Account*
+([create-account, lido a 04/12/2026](https://developers.cloudflare.com/fundamentals/account/create-account/)).
+Três contas cabem com folga, e a alternância é o selector de contas do dashboard.
+
+| o que separa | como se separa | resultado |
+|:--|:--|:--|
+| **dado** | um namespace de KV por conta | três mundos que não se vêem |
+| **cota** | uma conta por ambiente | 3 × (100 000 pedidos/dia · 1 000 escritas KV/dia · 100 000 leituras · 1 GB) |
+| **fatura** | uma conta por ambiente | três linhas no cartão |
+
+Os tectos do plano gratuito, medidos hoje:
+[KV limits](https://developers.cloudflare.com/kv/platform/limits/) ·
+[Workers limits](https://developers.cloudflare.com/workers/platform/limits/).
+
+**O que isto custa de trabalho, e é real.** A leaf nasce com o KV **vazio**. As escolas de teste que
+existem hoje (Breu, Clablun) **não são migradas** — §9 —, portanto não há cópia de chaves a fazer. A
+única coisa a copiar são os segredos de cada Worker (`wrangler secret put`), um por um, e são poucos.
+
+**O custo do plano pago é por CONTA, não por Worker.** É o que torna o desenho barato: só a conta da
+prod precisa de sair do gratuito, e só no dia em que a escola real estiver a usar.
+
+---
+
+## 4. O achado que muda a conversa sobre segredo
+
+**Medido a 04/12/2026.** A página que o navegador da escola descarrega **contém o endereço do
+repositório**, em texto limpo:
+
+```js
+// motor/servidor/geracao-cliente.js:52
+var ACOES = 'https://github.com/tmenegaz/danca/actions/workflows/gerar-ciclo.yml';
+```
+
+O script é embutido no HTML publicado, e o resultado está em **três** pacotes:
+`publicacao/breu/plano-observacao/index.html`,
+`publicacao/breu/cortina-branca-bale-classico/plano-observacao/index.html` e
+`publicacao/clablun/plano-observacao/index.html`.
+
+**Porque é que isto é o problema, e não o repositório.** O medo dela é *«vão caçar o repositório no
+GitHub»*. Não é preciso caçar nada: o caminho está no HTML, com `View Source` ou *Inspecionar
+elemento* — exactamente o gesto que ela descreveu. E **tornar o repositório da prod privado não
+resolve isto**, porque o bundle é o mesmo que o beta aprovou: o ficheiro que o contém é este, e ele
+viaja na promoção.
+
+**O que o link faz hoje.** É a «saída de emergência» do cartão de geração: quando a instância não
+consegue consultar o estado, oferece o endereço das execuções para a pessoa ver com os próprios
+olhos. É uma boa razão para uma má escolha — o endereço público de um repositório privado não serve a
+ninguém, e num repositório privado o link dá **404** a quem não tem acesso.
+
+**A correção, e é pequena.** O cartão passa a nomear o **estado**, não o repositório: «A geração foi
+pedida» · «Documentos gerados» · «A geração falhou — ver no painel». Para quem precisa das execuções,
+há o painel `danca`, que é autenticado. A prova `provar-nao-revela-a-origem.js` (§11) passa a
+varrer a árvore publicada e o bundle e a **reprovar** qualquer ocorrência de `github.com/tmenegaz`,
+do nome do repositório ou do endereço `workers.dev`.
+
+---
+
+## 5. GitHub — o que custa, o que não custa, e a decisão
+
+Medido na documentação a 04/12/2026
+([billing/concepts/product-billing/github-actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions)):
+
+| afirmação corrente | o que a documentação diz |
+|:--|:--|
+| «repo privado é o que se paga» | **falso** — repositório privado é gratuito em qualquer plano; o que se paga é **compute** |
+| «$12 por conta» | **por owner**: a conta pessoal tem os seus, cada organização tem os seus |
+| «público é ilimitado» | **verdade** — runners standard em repo público são gratuitos e não gastam a verba |
+| «runner próprio é pago» | **falso** — é **gratuito e ilimitado em qualquer repositório**, e também não gasta a verba |
+
+E a linha que decide o resto: *«usage is charged to the repository owner, not the person who triggered
+the workflow runs»*.
+
+### 5.1 A decisão: a leaf corre o CI num runner próprio
+
+| | com runner do GitHub | com runner próprio |
+|:--|:--|:--|
+| a leaf precisa ser **pública** para não pagar | **sim** (era o §L9e) | **não** — fica privada desde o primeiro dia |
+| o código fica exposto | **sim, no fim de cada mês** | **não** |
+| custo | $0 (público) | **$0** |
+| a rotação público/privado | obrigatória | **desaparece** |
+
+**As condições, e não são recomendação solta:** o runner próprio só se instala num repositório
+**privado** com escritores de confiança. Num repositório público, um *pull request* de fora passaria a
+executar código na máquina onde vive o `.dev.vars`. E o CI só corre quando a máquina está ligada — o
+que, para uma equipa de uma pessoa, é uma limitação aceitável e conhecida.
+
+**O ganho escondido.** O runner desta máquina já tem Chrome, Puppeteer, `pdflatex` e `pandoc`
+instalados. As provas deixam de pagar a instalação em cada execução — foi isso que fez o
+`provar-teste` e o `provar-as-telas` estourarem tectos que existiam só por causa do ambiente.
+
+**O que se aposenta com isto.** A rotação do §L9e existe para não pagar minutos. Num repositório
+privado com runner próprio, os minutos são gratuitos e o código fica fechado: a política deixa de ter
+razão de existir, e o **lembrete do dia 1.º** no painel deve ser retirado ao mesmo tempo.
+
+### 5.2 O que os $4 do Team compram — e não é sigilo
+
+Não é para esconder: repositório privado é gratuito. É por isto:
+
+> *«Users with GitHub Free plans can only configure environments for public repositories.
+> Organizations with GitHub Team and users with GitHub Pro can configure environments for private
+> repositories.»*
+> — [manage-environments, lido a 04/12/2026](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+
+O portão de aprovação da produção **só existe** em repositório privado com Pro ($4) ou Team ($4). É a
+única razão do plano, e é uma razão boa: um deploy que toca numa escola a pagar deve exigir um gesto
+consciente.
+
+### 5.3 A armadilha que isto evita
+
+A mesma página, e é a razão para a rotação morrer:
+
+> *«If you convert a repository from public to private, any configured protection rules or
+> environment secrets will be ignored.»*
+
+Uma prod que rotasse de visibilidade **perderia o portão de aprovação e os segredos de ambiente todos
+os dias 1.º**, em silêncio. O §L9e foi escrito para um repositório de desenvolvimento; aplicado a uma
+produção, desarma-a uma vez por mês.
+
+---
+
+## 6. A árvore promovida
+
+**Lista de INCLUSÃO, e não de exclusão.** Uma lista de exclusões envelhece: nasce um ficheiro novo e
+ele passa por omissão. Uma lista de inclusão falha fechada — o que não está lá, não viaja.
+
+**Fica:**
+
+`motor/` · `workers/` · `tools/` (só o que os workflows chamam) · `biblioteca/` (catálogo comercial,
+planos, guia do professor) · `professores/` (só as escolas **daquele** ambiente) · `publicacao/` ·
+`raiz/` · `package.json` · `wrangler.<ambiente>.jsonc` ·
+`.github/workflows/{derivados,gerar-ciclo,publicar}.yml` · `.github/actions/`
+
+**Sai:**
+
+`PLANEJAMENTO-LASTRO.md` · `PLANO-*.md` · `REGISTRO*.md` · `AGENTS.md` · `HANDOFF.md` ·
+`ESTADO-ATUAL.md` · `CONGELAMENTO.md` · `PROTOCOLO.md` · `METODO.md` · `REGRAS.md` · `IDEIA-*.md` ·
+`ARQUITETURA-*.md` · `TRANSFERENCIA-IA.md` · `experimentos/` · `apresentacoes/` · `img/` ·
+`.github/skills/` · `.github/agents/` · `.github/instructions/`
+
+**Dois cuidados, e cada um já custou alguma coisa nesta casa:**
+
+1. **`tools/` não sai todo.** O [`publicar.yml`](./.github/workflows/publicar.yml) chama
+   `montar-publicacao.js` e `lib-shard.sh`; o [`derivados.yml`](./.github/workflows/derivados.yml)
+   chama `regerar-derivados.js`; a conferência chama `check-identidade` e `check-pacote`. Enxugar
+   demais quebra o deploy no sítio onde ele é mais caro.
+2. **O `README.md` de cada pacote de ciclo fica.** Ele é copiado para `publicacao/` pelo
+   `montar-publicacao.js` e **faz parte do produto** que a escola recebe. Não é documentação de
+   planeamento, e já houve um caso em que a regra do `d.name !== 'README.md'` o teria deixado de fora.
+
+---
+
+## 7. A promoção
+
+```
+leaf ──(push: PAT só no repo do beta)──▶ beta ──(Release + sha256, pull)──▶ prod
+```
+
+**Push para o beta, pull para a prod.** A assimetria é deliberada: a leaf é onde se erra, e não deve
+ter o poder de escrever na produção. O que não está na mão não se faz por acidente — é a mesma lógica
+da trava do repositório.
+
+| | quem guarda o quê |
+|:--|:--|
+| leaf → beta | a leaf guarda um PAT fino com `contents:write` **só no repositório do beta** |
+| beta → prod | a prod guarda um token `contents:read` **só da leaf**; descarrega um Release |
+| prod | o token da prod **não existe** em nenhum outro repositório |
+
+**O guarda nos dois destinos** recusa commits sem o marcador `Promovido-de: <owner/repo>@<sha>`. É a
+lição do `pastaDaTurma` duplicado aplicada **antes de acontecer**: uma segunda cópia editável do
+`motor/` é uma divergência à espera de silêncio, e a casa já pagou esse preço duas vezes num só dia.
+
+**O manifesto é por ficheiro**, com `sha256` de cada um. É ele que permite a transferência de prova da
+§8 — e é por ficheiro, e não um hash da árvore, porque o que importa é saber **exactamente o que
+mudou**.
+
+**O disparo (decidido a 04/12/2026).** O beta promove-se **sozinho** a cada verde na leaf — o beta só
+vale se for barato de actualizar. A prod é **manual**, por tag (`prod-2026-12-04.1`) e com aprovação.
+
+**Nada se apaga.** Recuar é promover a sha anterior; o histórico é linear.
+
+---
+
+## 8. O que a suite corre em cada camada
+
+| camada | o que prova | quando | custo |
+|:--|:--|:--|:--|
+| **leaf** | que o **artefacto** está certo (identidade, schemas, provas, cadeia) | cada push | alto, e é aqui que deve ser |
+| **beta** | que o artefacto **se comporta** com dados e cenários (browser, ciclo completo) | cada promoção | médio |
+| **prod** | que o artefacto é **o mesmo que o beta aprovou**, e que **a configuração real** funciona | no deploy | baixo, por desenho |
+
+**O princípio, numa frase:** a suite valida o **artefacto**. Se os bytes são os mesmos, repeti-la não
+dá informação nenhuma.
+
+**O que a prod acrescenta é o que só existe depois do deploy**, e é isso que ele verifica:
+
+1. **A identidade do artefacto** — o manifesto do beta é comparado com a árvore promovida. O que não
+   mudou está provado; o que mudou tem de ser provado.
+2. **O *smoke* pós-deploy** — `/api/saude` devolve 200, uma página serve, o domínio resolve, a cadeia
+   de proveniência fecha.
+3. **O rollback pronto** — a sha anterior, a um comando de distância.
+
+**O que a prod NÃO corre:** `provar-*` de browser, `check-identidade`, `provar-as-telas`. Não por
+serem caros (são), mas porque medem um ficheiro que já foi medido e cujo `sha256` não mudou.
+
+**O limite honesto desta poupança.** Se a promoção mexer num ficheiro — um `wrangler.jsonc` diferente,
+por exemplo —, o hash muda e a transferência de prova deixa de valer **para esse ficheiro**. É por
+isso que o manifesto é por ficheiro. A suite cresce em critério na leaf, onde ela é barata; a prod
+paga só o que é novo.
+
+---
+
+## 9. O que não se leva
+
+**Nenhuma escola criada é migrada.** As escolas de teste (Breu, Clablun) são desenvolvimento e não
+sobrevivem à mudança: o ambiente novo nasce com o KV vazio, e as escolas nascem de novo quando fizerem
+falta. **Não há migração de dados a fazer** — e é a decisão dela: *«a gente pode abandonar ela, porque
+é teste aqui, é desenvolvimento […] nenhum lixo delas a gente leva.»*
+
+**O que a leaf leva é o que ela já tem.** A leaf **não é enxugada**: fica com `.dev.vars`, `.env`,
+os `ARQUITETURA-*.md`, os `PLANO-*.md`, o `REGISTRO`, os `experimentos/`, as `apresentacoes/` — e os
+projectos-satélite que vivem dentro do `danca` (o `experimentos/pe`, o receptor local, os protótipos
+de menu e de formulário). São processos em desenvolvimento e vão ser usados mais tarde. **O
+`experimentos/` é a estante da leaf; não é lixo.**
+
+**Três avisos, e são operacionais:**
+
+1. **O expurgo é da proprietária.** Nenhum agente o corre. O caminho é o botão da página `danca`, com
+   a confirmação que ele pede — e é irreversível.
+2. **Há provas que medem contra `publicacao/breu`.** O
+   [`provar-o-painel-das-salas.js`](./experimentos/provar-o-painel-das-salas.js) sai com «NÃO FEITO»
+   se a árvore não estiver montada, e o mesmo vale para as que leem `publicacao/clablun`. Expurgar as
+   escolas de teste **não reprova nada** — mas transforma essas provas em «não executado» até existir
+   uma fixture. **Diz-se agora, em vez de se descobrir depois.**
+3. **A âncora de proveniência não é afectada.** Expurgar uma escola remove a pasta dela, não a
+   cadeia das outras. E a `.fipp` da leaf não precisa de reancoragem por causa deste plano: nenhuma
+   fonte de ciclo é tocada.
+
+---
+
+## 10. O custo
+
+| linha | hoje (tudo no gratuito) | no dia em que a prod for paga |
+|:--|--:|--:|
+| Cloudflare — 3 contas Free | $0 | **$5** (só a conta da prod) |
+| Resend — só a prod envia | $0 | **$20** (só acima de 3.000/mês) |
+| GitHub — leaf e beta (Free) | $0 | $0 |
+| GitHub — Team da prod | $0 | **$4** |
+| DeepSeek — recarga, variável | **$20** | $20 |
+| **total** | **$20 ≈ R$ 108** | **$49 ≈ R$ 264,60** |
+
+**A meta de equilíbrio muda com isto, e o painel tem de dizer as duas.** O bloco «Quantas escolas
+pagam este custo» (04/12/2026) calcula com os $49, porque projecta o dia em que a prod for paga. Com
+os **$20 de hoje**, o equilíbrio são **2 escolas do Básico** (R$ 139,80) — não 4. O bloco passa a
+mostrar **as duas linhas**: o custo de hoje e o custo do dia em que a produção for paga.
+
+**E o número da DeepSeek é orçamento, não fatura.** Os $20 são **recarga**, não mensalidade: o consumo
+medido em três leituras no mesmo dia foi **$0,45**. O tecto honesto para a conta de equilíbrio é
+$20/mês, com gasto real muito abaixo.
+
+---
+
+## 11. As provas
+
+| prova | o que afirma |
+|:--|:--|
+| `provar-promocao.js` | a árvore promovida tem os caminhos obrigatórios e **nenhum** dos excluídos; `motor/` é byte-a-byte igual à leaf |
+| `provar-guarda-da-promocao.js` | um commit sem o marcador é **recusado**; com o marcador, aceite — e o guarda já se viu recusar |
+| `provar-isolamento.js` | o Worker do beta, com o token do beta, **não** lê uma chave do namespace da prod (404, não vazio) |
+| `provar-nao-revela-a-origem.js` | a árvore publicada e o bundle **não contêm** `github.com/tmenegaz`, o nome do repositório nem o endereço `workers.dev` |
+| `provar-arvore-publicada.js` | o que o deploy empacota é `motor/` + assets, e nenhum `.md` de planeamento viaja |
+
+**A primeira a escrever é `provar-nao-revela-a-origem.js`, e ela nasce VERMELHA.** O achado da §4 é o
+seu primeiro caso: o link existe hoje, em três pacotes. Uma prova que nunca se viu falhar não é uma
+prova — é uma formalidade.
+
+---
+
+## 12. O que fica por decidir
+
+1. **O correio da leaf e do beta** — não enviar (§1, recomendado) ou uma segunda conta Resend.
+2. **O domínio de marca da prod**, e a data a partir da qual o `padd.com.br` deixa de ser domínio de
+   teste. A nota do `dominio-da-escola.js` tem de ser corrigida nessa altura.
+3. **A organização dos projectos-satélite** — o `experimentos/` guarda protótipos que ela vai usar
+   mais tarde (*«a gente pode até pensar numa forma de organizar melhor isso»*). Fica como pauta
+   própria, não como parte deste plano.
+4. **A máquina do runner próprio** — esta, ou uma dedicada. Enquanto for esta, o CI depende de ela
+   estar ligada.
+5. **O nome do repositório em cada organização** — `lastro-beta/<repo>` e `lastro-prod/<repo>`
+   precisam de um nome; o mais simples é o mesmo nos dois.
+
+---
+
+## 13. A ordem
+
+1. **Este documento aprovado** — e a entrada no `REGISTRO-2026.md`.
+2. **Corrigir o achado da §4** — o link do repositório sai do HTML publicado, e
+   `provar-nao-revela-a-origem.js` nasce vermelha e passa a verde. *É o único passo que não toca em
+   conta nenhuma, e o primeiro por isso.*
+3. Criar as contas Cloudflare **B** (leaf) e **C** (beta) — mesmo login. *Reversível.*
+4. Criar os namespaces de KV de cada conta. *Reversível.*
+5. Criar as organizações `lastro-beta` (Free) e `lastro-prod` (**Team, $4**) e os dois repositórios
+   **vazios e privados**. *Criar é reversível; apagar nunca é, e não é coisa que um agente faça.*
+6. Migrar o CI da leaf para **runner próprio** e **retirar a rotação do §L9e** (incluindo o lembrete
+   do dia 1.º no painel). A entrada no `REGISTRO` regista as duas decisões revistas.
+7. `tools/promover.js` + as provas da §11. **Antes de qualquer push para o beta.**
+8. Beta no ar, com **duas** escolas de cenário, e um ciclo completo de ponta a ponta. Se não passar, a
+   prod não sobe.
+9. Prod com tag e aprovação, e a segunda instância do painel.
+10. Repontar `*.padd.com.br/*` do `lastro-teste` para o `lastro-prod`, e **só então** expurgar as
+    escolas de teste antigas. *É o único passo com janela de indisponibilidade.*
+
+---
+
+## 14. Riscos declarados
+
+1. **A zona `padd.com.br` fica na conta A, que é a da prod** — e a rota `*.padd.com.br/*` hoje aponta
+   ao shard de teste. A mudança de rota é o passo 10, e é o único irreversível em termos de endereço.
+2. **O runner próprio na máquina que guarda o `.dev.vars`** — só em repositório privado. O risco é
+   aceite com um autor; deixa de o ser com dois.
+3. **Três cópias do `motor/`** — mitigado pelo guarda e pelo manifesto. Se o guarda for contornado
+   uma vez, a divergência é silenciosa e cara.
+4. **A leaf deixa de ser o que está no ar** — o ciclo passa a ter três passos, e isso custa tempo.
+   É a factura real deste plano, e é em tempo, não em dinheiro.
+5. **O painel de controlo é uma instância por ambiente** — três `PADD_KV`, três lugares onde olhar.
+6. **A pasta `experimentos/` na leaf é a única cópia dos protótipos.** Não há cópia em lado nenhum, e
+   o GitHub não é backup. Fica dito: é um risco que já existe hoje, e este plano não o aumenta nem o
+   resolve.

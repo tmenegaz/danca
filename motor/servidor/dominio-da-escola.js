@@ -23,6 +23,13 @@
  * explícita**. Com a criação automática, o clique que a rota explícita exigia desapareceu — que era
  * exactamente a queixa dela.
  *
+ * **A LEITURA MUDOU A 04/12/2026, E O ARGUMENTO NÃO.** Ela decidiu que `<escola>.padd.com.br` deixa
+ * de ser endereço de teste e passa a servir as escolas reais — a leaf e o beta mudam-se para
+ * `workers.dev` (ver `PLANO-AMBIENTES.md`). O que muda é o **destino** dos subdomínios de escola; o
+ * que **não** muda é a razão da rota explícita: a zona continua a ter outros subdomínios, e um
+ * curinga continuaria a interceptá-los. «De brincadeira» era a leitura de 13/11/2026; não é a de
+ * hoje, e a frase fica aqui datada para não voltar a ser lida como se fosse.
+ *
  * O QUE A ROTA AINDA NÃO É. Hoje cada escola é **um Worker**, e a rota aponta ao script dela. No
  * shard (`PLANO-SHARD.md`), o `script` passa a ser o do shard e a rota continua por escola — a
  * função já recebe o nome do script por parâmetro por isso: quem sabe qual é o Worker é quem chama.

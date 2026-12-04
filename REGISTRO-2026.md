@@ -68725,3 +68725,88 @@ lado nenhum — é uma hipótese que ela pode reler, não um dado.
 
 **Com o quê.** `motor/nucleo/monitoramento.js` (`cenariosDeEquilibrio`), `motor/servidor/painel-html.js`
 (`blocoDosCenariosDeEquilibrio`), `motor/servidor/raiz.js`, `experimentos/provar-a-franquia-e-o-consumo.js`.
+
+## 04/12/2026 — Três ambientes, consumo separado, e o endereço do repositório no HTML
+
+**O que motivou.** Ela distinguiu três coisas que até hoje viviam numa só, e a distinção é dela:
+
+> «O nosso ambiente de desenvolvimento ele é caótico, né? A gente sobe soluções, roda de novo,
+> corrige e faz commit, faz push e faz deploy, vai consumindo e testa e retesta e faz outra vez.» ·
+> «A beta ela é o ambiente de teste da prod, tá? E a prod é a escola mandando ver.» · «Eu quero que
+> seja separado. Eu quero consumir, contabilizar tudo separado.»
+
+E o medo que a levou ao GitHub pago: *«Eu vou ter que ir pro pago, não tem jeito. Senão eu vou perder
+o meu código.»*
+
+**O achado, e é a parte que nenhum dos dois esperava.** A página que o navegador da escola descarrega
+**contém o endereço do repositório**, em texto limpo — `motor/servidor/geracao-cliente.js:52`,
+`var ACOES = 'https://github.com/tmenegaz/danca/actions/workflows/gerar-ciclo.yml'`, embutido no HTML
+publicado de **três** pacotes (`breu`, `breu/cortina-branca-bale-classico`, `clablun`). O medo era
+«vão caçar o repositório»; não é preciso caçar: está no HTML, com *Ver código-fonte* — exactamente o
+gesto que ela descreveu. E **tornar a prod privada não resolve isto**, porque o bundle é o mesmo que
+o beta aprovou.
+
+**O que foi decidido.**
+
+- **Três ambientes com consumo separado, cada um na sua conta Cloudflare.** leaf na conta B, beta na
+  C, prod na A (a de hoje, porque é a que tem a zona). Um utilizador com 7 dias e papel de Super
+  Administrator cria até cinco contas Free adicionais com o mesmo e-mail e a mesma senha — conferido
+  na documentação a 04/12/2026. **Um namespace de KV separado não separaria quota** (as 1.000
+  escritas/dia são da conta); só contas separadas o fazem.
+- **O `padd.com.br` passa a ser «de verdade».** O padrão `<escola>.padd.com.br` existe **só na prod**;
+  a leaf e o beta usam `<escola>.lastro-{leaf,beta}.workers.dev`. Isto não exige código novo: o
+  `mapa-de-escolas.js` resolve a escola pelo primeiro rótulo do host, e `breu` está no mapa.
+- **A rotação do §L9e é aposentada.** O CI da leaf passa a correr num **runner próprio**, que é
+  gratuito e ilimitado em qualquer repositório e não gasta a verba. Com isso a leaf fica **privada
+  desde o primeiro dia** e os minutos continuam a zero. E evita uma armadilha medida na documentação:
+  converter um repositório de público para privado **ignora as protection rules e os segredos de
+  ambiente** — uma prod que rotasse perderia o portão de aprovação todos os dias 1.º.
+- **O GitHub pago da prod é por outra razão, e não é sigilo.** Repositório privado é gratuito em
+  qualquer plano; o que se paga é compute. Os $4 do Team compram o **portão de aprovação**: em repo
+  privado, o plano Free não configura environments.
+- **Promoção: push para o beta, pull para a prod.** A leaf guarda um PAT com escrita **só no beta**; a
+  prod guarda um token de leitura **da leaf** e descarrega um Release com manifesto `sha256` **por
+  ficheiro**. A assimetria é deliberada: a leaf é onde se erra. Um guarda nos dois destinos recusa
+  commits sem o marcador `Promovido-de: <owner/repo>@<sha>`.
+- **A suite valida o artefacto, e a prova transfere-se por hash.** A prod não repete o que o beta
+  aprovou: compara o manifesto e corre o que só existe depois do deploy (o `/api/saude`, a página, o
+  domínio, a cadeia). O limite fica escrito: se um ficheiro mudar na promoção, o hash dele muda e a
+  prova dele tem de ser refeita.
+- **Nenhuma escola é migrada.** As escolas de teste são desenvolvimento e o ambiente novo nasce com o
+  KV vazio. A leaf **não é enxugada** — leva o `.dev.vars`, o `.env`, os `PLANO-*.md`, o `REGISTRO`,
+  o `experimentos/` e os projectos-satélite, que são processos em desenvolvimento que ela vai usar.
+- **A árvore promovida é uma lista de INCLUSÃO, e não de exclusão** — uma lista de exclusões envelhece
+  e um dia deixa passar o que não devia; uma de inclusão falha fechada.
+
+**Onde entrou.** `PLANO-AMBIENTES.md` (novo) — o desenho completo, com o custo de cada peça
+(**$20 ≈ R$ 108 hoje**, e **$49 ≈ R$ 264,60** no dia em que a prod for paga), as cinco provas, os
+seis riscos e a ordem de dez passos.
+
+**O que a decisão obriga a corrigir no código, e ainda não foi feito.** O cabeçalho do
+`motor/servidor/dominio-da-escola.js` (linha 21) justifica a rota explícita dizendo que «o
+`padd.com.br` é usado para outras coisas, de teste e de brincadeira». Depois desta decisão isso é
+falso, e um comentário que dá a causa errada é pior do que nenhum — a lição que esta casa já pagou
+horas antes, no mesmo dia. Fica com data para ser corrigido no passo 10 do plano, quando a rota
+mudar de Worker.
+
+**A meta de equilíbrio muda com isto.** O bloco «Quantas escolas pagam este custo» calcula com os $49
+e projecta o dia em que a prod for paga. Com os $20 de hoje, o equilíbrio são **2 escolas do Básico**
+(R$ 139,80), e não 4. O bloco passa a mostrar as duas linhas.
+
+**Referências.** [Cloudflare — create-account](https://developers.cloudflare.com/fundamentals/account/create-account/)
+(5 contas Free adicionais, mesmo login) · [KV limits](https://developers.cloudflare.com/kv/platform/limits/) ·
+[Workers limits](https://developers.cloudflare.com/workers/platform/limits/) ·
+[GitHub — billing de Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+(privado é gratuito; paga-se compute; público e runner próprio não gastam a verba) ·
+[GitHub — manage environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+(Free só em repo público; público→privado ignora as protecções). Todas lidas a **04/12/2026**.
+
+**O que ainda não está feito.** **Tudo o que o plano descreve, menos o plano.** Nada foi construído:
+não há conta B nem C, não há organizações, não há `tools/promover.js`, não há as cinco provas, o link
+do repositório continua no HTML publicado, e a rotação do §L9e continua em vigor. O primeiro passo
+executável é o **passo 2** — tirar o link do HTML e escrever `provar-nao-revela-a-origem.js`, que
+**nasce vermelha** —, e é o primeiro porque é o único que não toca em conta nenhuma. Ficam também
+abertos: o correio da leaf e do beta (não enviar, ou uma segunda conta Resend); o domínio de marca da
+prod; a organização dos projectos-satélite; e a máquina do runner próprio.
+
+**Com o quê.** `PLANO-AMBIENTES.md` (novo). Mais nada — este marco é uma decisão, não uma alteração.
