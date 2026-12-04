@@ -68659,3 +68659,69 @@ lista de preços, não fatura: os quatro planos continuam gratuitos, e o total p
 **Com o quê.** `motor/nucleo/contador-de-aulas.js`, `motor/nucleo/cotas.js`, `motor/nucleo/mensalidades.js`,
 `motor/nucleo/monitoramento.js`, `motor/servidor/franquia-do-mes.js`, `motor/servidor/painel-html.js`,
 `motor/servidor/raiz.js`, `motor/servidor/bastidores.js`, `experimentos/provar-a-franquia-e-o-consumo.js`.
+
+## 04/12/2026 — Quantas escolas pagam a conta
+
+**O que motivou.** «Quantas escolas gratuitas, quantas escolas com assinatura de franquia básica eu
+preciso ter pra pagar esses custos? Quantas escolas de franquia intermediária e quantas de franquia
+avançada? E em quantos meses eu cubro esse custo? […] tem que entrar dinheiro com as assinaturas das
+escolas como meta pra eu poder assumir essas despesas fixas.»
+
+O painel dizia **quanto** se paga (R$ 264,60/mês, com a recarga da DeepSeek dentro) e não dizia
+**quantas** escolas são precisas para o pagar. A pergunta seguinte a um custo é sempre essa.
+
+**O que foi decidido.** Um bloco novo — «Quantas escolas pagam este custo» — logo abaixo do custo
+fixo, com uma linha por degrau e uma linha para as gratuitas. É uma divisão que **arredonda para
+cima**, porque meia escola não paga conta:
+
+| cenário | escolas | receita/mês | contra o custo | meses (1 nova/mês) | aulas do parque |
+|:--|--:|--:|--:|--:|--:|
+| Só gratuitas | — | R$ 0,00 | −R$ 264,60 | — | cabem 7 antes de esgotar a cota |
+| Só Básico | 4 | R$ 279,60 | +R$ 15,00 | 4 | 520 · R$ 0,54/aula |
+| Só Intermediário | 3 | R$ 299,70 | +R$ 35,10 | 3 | 960 · R$ 0,31/aula |
+| Só Avançado | 2 | R$ 279,80 | +R$ 15,20 | 2 | 1 000 · R$ 0,28/aula |
+| Uma de cada | 3 | R$ 309,70 | +R$ 45,10 | 3 | 950 |
+
+**As gratuitas não entram na divisão, e entram na outra conta.** Receita zero — nenhuma quantidade
+delas paga custo nenhum, e é por isso que a célula das escolas é um traço em vez de um número. O que
+elas consomem é a **cota**: cada escola do plano base gasta 130 das mil aulas que o plano gratuito
+paga em minutos de CI. O tecto do gratuito é **sete escolas**, e é a oitava que faz o gasto sair do
+zero. É essa a resposta à parte da pergunta que o dinheiro não responde.
+
+**A coluna dos meses é a única hipótese da tabela, e está escrita.** Meses = escolas ÷ ritmo, com o
+ritmo declarado (uma escola nova por mês) e a frase que o nomeia. O sistema mede o que **já aderiu**;
+não mede o ritmo a que se adere, e inventar uma data de equilíbrio seria a mesma falta que inventar um
+preço. Com duas escolas por mês, os quatro do Básico são dois meses.
+
+**A comparação que decide o degrau passou a ser medida.** A aula mais barata dos três degraus é
+vendida a **R$ 0,28** e a casa gasta **R$ 0,26** por aula ao total de hoje: todos os degraus se pagam
+por aula, e é essa comparação — não o preço mensal — que diz qual aguenta crescer. Se um dia algum
+degrau vendesse abaixo do custo, a frase muda de sinal sozinha, porque o número vem do núcleo.
+
+**Uma só conta do mesmo custo.** O bloco da tabela e o dos cenários leem o **mesmo** objecto `planos`,
+calculado uma vez na rota. Os preços vêm do catálogo (`biblioteca/comercial/planos.json`) e não de
+números escritos no código: uma tabela de cenários com preços copiados divergiria do preço cobrado na
+primeira vez que ele mudasse.
+
+**Um detalhe de desenho.** A linha do cenário que precisa de menos escolas leva o **selo** («menos
+escolas»), que é peça da folha. A primeira versão trazia um `class="destaque"` num `<tr>` — marcação
+sem regra, que promete um destaque que não existe no ecrã. Saiu.
+
+**Medido.** `provar-a-franquia-e-o-consumo` **78/78** (secção I nova: as quatro divisões, os selos, o
+tecto das sete gratuitas, a receita por aula contra o custo por aula, os meses como hipótese, e o
+bloco ausente quando não há custo em reais). `provar-o-painel-do-estudio` 37/37, `check-identidade`
+23 ok. A página foi desenhada com um KV de memória e a chave real da DeepSeek: o bloco sai na ordem
+certa, depois do custo fixo e antes do saldo.
+
+**Um aviso para quem voltar a ver `provar-as-telas` vermelha por tecto.** No primeiro commit desta
+mudança ela passou os 150 s declarados; sozinha corre em 54,7 s (medido hoje) e na corrida filtrada a
+seis em paralelo terminou em 62,2 s. O que a empurrou foi a carga da máquina — Chrome concorrente com
+as sondas desta sessão —, e não o que o commit mudou. **Não se mexeu no tecto**: ele cobre o que a
+prova mede, e subir o número por causa de uma corrida carregada esconderia a próxima regressão real.
+
+**O que ainda não está feito.** O custo é **lista de preços, não fatura**; a receita é a dos contratos
+que existem hoje (zero pagantes), e não uma projecção de vendas; o ritmo de adesão não é medido em
+lado nenhum — é uma hipótese que ela pode reler, não um dado.
+
+**Com o quê.** `motor/nucleo/monitoramento.js` (`cenariosDeEquilibrio`), `motor/servidor/painel-html.js`
+(`blocoDosCenariosDeEquilibrio`), `motor/servidor/raiz.js`, `experimentos/provar-a-franquia-e-o-consumo.js`.
