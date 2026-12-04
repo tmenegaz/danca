@@ -117,6 +117,11 @@ const TECTOS_DECLARADOS = new Map(Object.entries({
   // SEIS em paralelo. Declarar 60 s devolve-lhe o que ela mede, sem esconder nada — a prova continua
   // a falhar quando falha.
   'provar-associar-grava.js': 60,
+  // A guarda do gesto nos Bastidores, em jsdom: sozinha em 13,5 s e 29 asserções (medido a
+  // 04/12/2026). Tem o mesmo perfil da de cima — não pendura, e o que a empurra para lá do tecto
+  // de 20 s é a corrida a seis em paralelo. Declarar 60 s devolve-lhe o que ela mede; ela continua
+  // a falhar quando falha.
+  'provar-excluir-travado.js': 60,
 }));
 
 /** O tecto de UMA prova: o maior entre o da corrida e o que ela declara. */

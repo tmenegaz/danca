@@ -68261,3 +68261,112 @@ mas é o único que respondeu à pergunta certa: «o que ela vê na tela?».
 
 **Com o quê.** `motor/servidor/producao.js` (o carimbo e a separação de cache),
 `experimentos/provar-aparencia.js`, `experimentos/provar-cache-por-tipo.js`.
+
+## 04/12/2026 — A fileira em vez da lista, o painel em duas colunas, e a aula anterior sem prosa
+
+**O que motivou.** Três ditados numa mensagem, e o primeiro aprovava o resto: «ficou muito bom. A
+parte da identidade visual ficou excelente.» O que faltava era geometria e prosa.
+
+**1. A categoria deixou de ser uma lista.** «Não tem a necessidade de colocar em linhas porque não
+tem mais o texto no nicho perna […] aparece uma ao lado do outro. […] o perna você faz igual o que
+você fez no batman GT.» A linha só existia para separar NOMES; quando o nome saiu, sobraram três
+círculos empilhados. `.trio-v.com-marcas` passa a FILA (`display:flex; flex-wrap:wrap`), um
+`.marcas` por exercício — a mesma geometria da fila das facetas. **O aro cinzento fica**, e ela
+disse porquê: «deixa a bolinha. A bolinha é bom, é bom pra saber.»
+
+**2. O painel das salas em duas colunas.** «Vamos dividir esse bloco das salas em dois blocos […] o
+que é de ocupação fica do lado esquerdo, e o que é de disponibilidade fica tudo do lado direito.»
+A barra da ocupação ocupa 100% da coluna dela. **E a data não se repete**: «você colocou duas vezes
+a data, segunda, quarta e sexta das 10 às 10h45 […] já tá escrito isso ali em cima» — a faixa
+ocupada mostra só `10:00–10:45 · quem ocupa`, e os dias só quando a faixa não é a da sala. **E o
+espaço entre o nome e a nota**: «TAM sem espaço duas alunas […] Breu tá sem espaço com o
+responsável» — era `<strong>` e `<span>` vizinhos inline sem espaço nenhum; `.painel-linha` e
+`.identidade-do-painel` passam a `display:flex; flex-wrap:wrap; gap`.
+
+**3. «O que a aula anterior mostrou» sem prosa.** O ditado é uma lista do que sai: «você não tem
+que botar isso, tem que dizer apenas elenco, o nome de elenco e a quantidade de alunas, mais nada.
+Presença 100%, 90%, 20%, enfim, mais nada. Frequência […] já está dita na presença […] ou se diz
+presença ou se diz frequência […] Eu prefiro que você use frequência e o percentual. Só isso. […]
+Sala. Só dizer o nome da sala, mais nada. […] Se não, não aconteceu nada de novo […] Deixa só um
+tracinho.»
+
+| linha | era | fica |
+|:--|:--|:--|
+| Elenco | «Tami» · 2 alunas hoje; na Aula 04 eram 2 alunas, e o lançamento nomeou 1 — uma aluna entrou depois… | `«Tami» · 2 alunas.` |
+| Presença + Frequência | duas linhas: `100% (1 de 1 aluna do elenco)` e `Vavá 4 de 4 (100%); Mari entrou a 04/12/2026…` | uma: `**Frequência** — 100%` |
+| A turma no dia | igual | igual |
+| Data e duração | igual quando OK | igual |
+| Sala | a programada era «Cortina branca»; o formulário não pergunta onde… | `Cortina branca` |
+| O plano foi seguido? | sim / em parte: «…» | igual |
+| Algo surpreendeu? | `não registado: o lançamento da Aula NN não trouxe esta marca.` | `sim` / `não` / `—` |
+| O que aconteceu de novo | `não registado.` | `«texto»` / `—` |
+
+**A falta fica, e é a única coisa que sobra da frequência por aluna.** O link sem nome — ou o bloco
+que abre, quando são várias — era o pedido anterior («quando a aluna começa a faltar, pode ser um
+sinal de que vai desistir»), e a frequência da turma não o diz. Uma aluna sem aulas contáveis
+(entrou depois dos lançamentos que existem) deixa de ter uma frase a explicá-la: ela não é falta de
+ninguém, e o silêncio aqui é a resposta certa.
+
+**Reancoragem — declarada.** O texto da §3.1 vive na FONTE derivada (`-aula-05.md`), e não só no
+derivador: mudar `derivar-ciclo.js` não reescreve um ciclo já gerado. `regerar-derivados.js
+demi-plie 01 breu-cortina-branca-bale-classico --elenco=tami --escrever` reescreveu **uma** fonte
+(a `-aula-05`; as aulas 01–04 estão lançadas e o comando não lhes toca — «o plano de uma aula dada é
+facto»), a âncora foi regerada e o `--check` passa. O `--elenco=tami` não é decorativo: sem ele a
+ferramenta não liga a linha de base à turma e degrada o corpo para a lacuna.
+
+**As provas.** `provar-formulario-da-aula` **109/109** — três asserções novas: os grupos de uma
+categoria alinham na MESMA linha, sem se tocarem (geometria, não classe). `provar-o-painel-das-salas`
+**19/19** — quatro novas, e a primeira prova de bastidores com navegador: as duas colunas, a barra a
+100% da coluna, e o ar entre o nome e a nota medido em cada `.painel-linha` (≥3px). `provar-o-elenco-e-a-frequencia`
+**16/16**, com oito asserções reescritas: elas exigiam a prosa que saiu. `provar-o-painel-do-estudio`
+37/37, `provar-corpo-de-cada-aluna` 14/14, `provar-o-que-cada-bloco-observa` 24/24,
+`provar-janela-da-matricula` 8/8. `check-identidade` 23/23, `check-pacote` 0 erro.
+
+**Motivo declarado — os congelados.** `tools/templates/` é congelado: muda o desenho de três peças
+(a fila da categoria, as duas colunas da sala, o ar do painel). Fórmula de hash, âncora, cobertura,
+validadores, as 17 regras e as 22 pétreas: intactos. `motor/` não é congelado.
+
+**O que ainda não está feito.** A frequência da TURMA no dia não diz quem faltou — isso é a linha da
+falta, e são duas perguntas diferentes de propósito. O relatório de frequência por aluna continua a
+ser ideia (é o que a retenção vai querer). E a «disponibilidade» continua a ser só o que sobra entre
+as faixas: fora delas a sala não declara horário, e inventá-lo seria prometer uma sala aberta às 20h.
+
+**Com o quê.** `motor/nucleo/derivar-ciclo.js` (as oito linhas), `motor/servidor/bastidores.js`
+(o cartão da sala), `tools/templates/lancamento.html` (a fileira), `tools/templates/ciclo.css`
+(as três peças), `IDENTIDADE-VISUAL.md`, `experimentos/provar-formulario-da-aula.js`,
+`experimentos/provar-o-elenco-e-a-frequencia.js`, `experimentos/provar-o-painel-das-salas.js`,
+a fonte `-aula-05.md`, a âncora, o pacote e os `indices/`.
+
+## 04/12/2026 — O tecto de 20 s e a prova que não pendura
+
+**O que motivou.** Três commits seguidos recusados pelo `pre-commit` com a mesma prova:
+`provar-excluir-travado.js`, «passou o tecto de 20 s — REGRESSÃO (não está na linha de base)». Ela
+não estava vermelha: sozinha corre em **13,5 s** e dá **29 de 29**. O que a empurra para lá do tecto
+é a corrida a seis em paralelo — e, medido agora, uma carga de 13 numa máquina de 6 CPUs (VS Code e
+o Chrome da sessão). O tecto é uma guarda contra pendurar, e não uma política de desempenho; uma
+prova que abre um jsdom grande não pendura: demora.
+
+**O que foi decidido.** `provar-excluir-travado.js` entra em `TECTOS_DECLARADOS` com **60 s**, pelo
+mesmo motivo e com o mesmo número do vizinho que já lá estava (`provar-associar-grava.js`, 14,4 s
+sozinha, 60 s declarados, 03/12/2026). A declaração é por prova e diz porquê — uma lista de nomes
+sem motivo cresce até o tecto não valer nada, e é isso que a tabela evita. **A prova continua a
+falhar quando falha**: o que muda é o tempo que se lhe dá para dizer que falhou.
+
+**O que NÃO se fez, e é a decisão.** Não se baixou o tecto do hook, não se correu `--no-verify`
+(saltaria também a âncora e o guarda da destruição), e não se mexeu no paralelismo. As outras três
+alternativas escondiam o problema em vez de o nomear — e a lição de 03/12 era exactamente esta: a
+prova lenta aparece como regressão em todo commit que toca no desenho, e o que se declara é o tempo,
+não o resultado.
+
+**As provas.** O recorte do hook, com o tecto declarado: **195 de 330 provas, 0 regressões** (64 já
+conhecidas), `provar-excluir-travado` verde dentro dos 60 s.
+
+**Motivo declarado — os congelados.** `tools/correr-provas.js` é congelado. O que muda é UMA linha
+de uma tabela de tempos, com o motivo ao lado. Fórmula de hash, âncora, cobertura, validadores, as
+17 regras e as 22 pétreas: intactos. Nenhuma prova muda de veredicto.
+
+**O que ainda não está feito.** A carga da máquina continua a ser o que decide se uma prova de 14 s
+cabe em 20 — o que este tecto declarado resolve é a prova que já se sabe pesada, não a próxima que
+aparecer.
+
+**Com o quê.** `tools/correr-provas.js`.
