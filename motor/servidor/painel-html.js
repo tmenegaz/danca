@@ -4087,7 +4087,8 @@ module.exports = {
   paginaDoMonitoramento, barraDaCota, seloDoNivel, blocoDasAulas, blocoDaMigracaoDasEscolas,
   /* AS TRÊS PEÇAS DA FRANQUIA E DO CUSTO (04/12/2026), exportadas para a prova as medir sem abrir a
    * página inteira. */
-  blocoDoConsumoDasEscolas, blocoDoCustoFixo, blocoDoSaldoDoDeepSeek,
+  blocoDoConsumoDasEscolas, blocoDoCustoFixo, blocoDosCenariosDeEquilibrio,
+  blocoDoSaldoDoDeepSeek,
 };
 
 /* ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -4601,6 +4602,91 @@ function traducaoDoCusto(planos) {
         + '.ª já é excedente.'
       : '')
     + '</p>';
+}
+
+/**
+ * QUANTAS ESCOLAS PAGAM ESTE CUSTO (04/12/2026) — os cenários de equilíbrio.
+ *
+ * Palavras dela: «quantas escolas gratuitas, quantas escolas com assinatura de franquia básica eu
+ * preciso ter pra pagar esses custos? […] É isso que eu quero começar a medir […] tem que entrar
+ * dinheiro com as assinaturas das escolas como meta pra eu poder assumir essas despesas fixas.»
+ *
+ * A TABELA É POR DEGRAU, e cada linha é um MUNDO possível — não uma média. Uma média de planos daria
+ * um número que não corresponde a contrato nenhum, e a decisão que ela toma é «quantas destas» e não
+ * «quantas em média».
+ *
+ * O QUE A ÚLTIMA COLUNA MEDE É O OUTRO TECTO. Quatro escolas do Básico pagam a conta e gastam 520
+ * das mil aulas que o plano gratuito paga; duas do Avançado pagam-na e gastam as mil. Ou seja: o
+ * dinheiro e a cota acabam em sítios diferentes, e a segunda coluna diz onde. É a razão de as
+ * escolas gratuitas não entrarem na divisão — a receita delas é zero — mas entrarem nesta conta.
+ */
+function blocoDosCenariosDeEquilibrio(c) {
+  if (!c || !Array.isArray(c.cenarios) || !c.cenarios.length) return '';
+  const reais = (centavos) => 'R$ ' + decimal(Math.abs(centavos) / 100, 2);
+  const sinal = (centavos) => (centavos >= 0 ? '+' : '−') + reais(centavos);
+  /* SEM CLASSE INVENTADA PARA DESTACAR A LINHA (04/12/2026): a marca do cenário que precisa de
+   * menos escolas é o selo, que é peça da folha. Um `class="destaque"` sem regra é marcação morta —
+   * promete um destaque que não existe no ecrã. */
+  const linha = (x) => '<tr>'
+    + '<td><strong>' + esc(x.nome) + '</strong>'
+    + (x.id === c.menosEscolas ? ' <span class="selo ok" title="o cenário que precisa de menos '
+      + 'escolas">menos escolas</span>' : '')
+    + (x.id === c.maisSobra ? ' <span class="selo discreto" title="o cenário que deixa mais '
+      + 'folga">mais folga</span>' : '')
+    + '</td>'
+    + '<td>' + x.escolas + '</td>'
+    + '<td>' + reais(x.receitaCentavos) + '</td>'
+    + '<td>' + sinal(x.diferencaCentavos) + '</td>'
+    + '<td>' + (x.meses != null ? x.meses : '—') + '</td>'
+    + '<td>' + numero(x.aulasDoParque)
+    + (x.porAulaCentavos != null
+      ? ' <span class="sub">· ' + reais(x.porAulaCentavos) + '/aula</span>' : '') + '</td></tr>';
+  return '<div class="caixa" id="monitor-equilibrio">'
+    + '<h2>Quantas escolas pagam este custo</h2>'
+    + '<p>O custo acima é <strong>' + reais(c.custoCentavosBrl) + ' por mês</strong>, e as '
+    + 'assinaturas são mensais: o equilíbrio não se acumula, repete-se. O mês em que houver estas '
+    + 'escolas é o mês em que a conta fecha — e no mês seguinte ela fecha outra vez.</p>'
+    + '<div class="rolagem-caixa"><table><thead><tr><th>Cenário</th><th>Escolas</th>'
+    + '<th>Receita/mês</th><th>Contra o custo</th><th>Meses</th><th>Aulas do parque</th>'
+    + '</tr></thead><tbody>'
+    + '<tr><td><strong>Só gratuitas</strong></td><td>—</td><td>R$ 0,00</td>'
+    + '<td>−' + reais(c.custoCentavosBrl) + '</td><td>—</td><td>'
+    + (c.tetoGratuito
+      ? 'cabem ' + c.tetoGratuito.escolas + ' antes de esgotar a cota' : '—') + '</td></tr>'
+    + c.cenarios.map(linha).join('')
+    + '</tbody></table></div>'
+    /* A LEITURA DO QUE ESTÁ ACIMA, em três frases e sem adjectivos. */
+    + '<p><strong>Só as gratuitas não pagam nada.</strong> ' + esc(c.gratuitas.motivo)
+    + (c.tetoGratuito
+      ? ' Ao plano base de ' + numero(c.tetoGratuito.franquia) + ' aulas, a cota de '
+        + numero(c.tetoGratuito.aulas) + ' aulas paga <strong>' + c.tetoGratuito.escolas
+        + ' escolas</strong> — e a oitava é que faz a conta sair do zero.'
+      : '')
+    + '</p>'
+    + '<p><strong>O caminho mais curto em número de escolas</strong> é o Avançado: '
+    + (c.cenarios.find((x) => x.id === c.menosEscolas) || {}).escolas + '. '
+    + '<strong>O de maior folga</strong> é «' + esc((c.cenarios.find((x) => x.id === c.maisSobra) || {}).nome || '—')
+    + '».</p>'
+    /* A COMPARAÇÃO POR AULA É MEDIDA, e não afirmada (04/12/2026). Comparar planos pelo preço
+     * mensal esconde que o Avançado vende a aula mais barata; o que decide se um degrau se paga é a
+     * receita de uma aula contra o custo de uma aula. Se algum plano vendesse abaixo, a frase tinha
+     * de dizer o contrário — e diz, porque o número vem do núcleo. */
+    + (c.porAula && c.porAula.todasAcimaDoCusto
+      ? '<p>A aula mais barata dos três degraus é vendida a <strong>'
+        + reais(c.porAula.maisBarataCentavos) + '</strong>, e a casa gasta '
+        + reais(c.porAula.custoCentavos) + ' por aula: <strong>todos os degraus se pagam por aula</strong>, '
+        + 'e é essa comparação — não o preço mensal — que decide qual deles aguenta crescer.</p>'
+      : (c.porAula && c.porAula.todasAcimaDoCusto === false
+        ? '<p class="aviso">Há um degrau a vender a aula abaixo do que ela custa ('
+          + reais(c.porAula.maisBarataCentavos) + ' contra ' + reais(c.porAula.custoCentavos)
+          + '): mais escolas desse degrau não fecham a conta, abrem-na.</p>'
+        : ''))
+    /* O RITMO É HIPÓTESE, E A COLUNA DIZ QUE É. */
+    + '<p class="sub">A coluna dos meses conta a <strong>' + c.ritmoPorMes
+    + ' escola nova por mês</strong> — é a única hipótese desta tabela, e ela está aqui em vez de '
+    + 'estar escondida num número. O sistema não mede o ritmo de adesão: mede o que já aderiu. '
+    + 'A custo e preços de hoje, são estes os cenários; a fatura real entra por cima.</p>'
+    + '</div>';
 }
 
 /**
@@ -5168,6 +5254,7 @@ function paginaDoMonitoramento({ retrato, cambio, visibilidade, recado, aba }) {
          * que é o único fornecedor cujo consumo não se mede e cujo saldo se lê. */
         + blocoDoConsumoDasEscolas(r.consumoDasEscolas)
         + blocoDoCustoFixo(r.planos)
+        + blocoDosCenariosDeEquilibrio(r.equilibrio)
         + blocoDoSaldoDoDeepSeek(r.deepseek)
         + blocoDoGithub(r.github) +
         blocoDoCloudflare(r.cloudflare) + blocoDoCorreio(r.correio),

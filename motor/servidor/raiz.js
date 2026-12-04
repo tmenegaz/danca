@@ -5692,16 +5692,32 @@ async function fetch(request, env) {
         }) : { ok: false, motivo: 'o saldo não foi lido nesta abertura' };
       }
 
+      /* O CUSTO FIXO, UMA VEZ (04/12/2026) — o bloco da tabela e o dos cenários leem o MESMO objecto.
+       * Duas chamadas seriam duas contas do mesmo número, e elas divergem no dia em que uma delas
+       * ganhar um parâmetro que a outra não tem. */
+      const planos = monitoramento.custoDosPlanos({
+        cambio,
+        pessoas: 1,
+        recargaDeepSeekUsd: RECARGA_TIPICA_USD,
+        /* A ESCOLA DE REFERÊNCIA é a do plano de entrada, e vem do catálogo — não se escreve 130
+         * aqui. É a unidade em que ela pensa: «quantas escolas cabem». */
+        franquiaDeUmaEscola: comercial.franquiaDoPlano('basico'),
+      });
       const retrato = monitoramento.retrato({
         github, correio, cloudflare, receita, inadimplencia, migracaoDasEscolas,
         consumoDasEscolas,
-        planos: monitoramento.custoDosPlanos({
-          cambio,
-          pessoas: 1,
-          recargaDeepSeekUsd: RECARGA_TIPICA_USD,
-          /* A ESCOLA DE REFERÊNCIA é a do plano de entrada, e vem do catálogo — não se escreve 130
-           * aqui. É a unidade em que ela pensa: «quantas escolas cabem». */
-          franquiaDeUmaEscola: comercial.franquiaDoPlano('basico'),
+        planos,
+        /* «QUANTAS ESCOLAS PAGAM ESTE CUSTO» (04/12/2026) — o custo é o do bloco acima, em reais; as
+         * assinaturas vêm do CATÁLOGO (`biblioteca/comercial/planos.json`), e não de números escritos
+         * aqui. Uma tabela de cenários com preços copiados divergiria do preço que se cobra na
+         * primeira vez que ele mudasse. */
+        equilibrio: monitoramento.cenariosDeEquilibrio({
+          custoCentavosBrl: planos.totalCentavosBrl,
+          assinaturas: comercial.ASSINATURAS,
+          aulasQueCabem: planos.traducao ? planos.traducao.aulasQueCabem : null,
+          custoPorAulaCentavos: planos.traducao ? planos.traducao.porAulaCentavos : null,
+          /* O RITMO É HIPÓTESE DECLARADA: uma escola nova por mês. A tela diz que é. */
+          ritmoPorMes: 1,
         }),
         deepseek,
         /* A JANELA VEIO DA CACHE? A página diz (25/11/2026) — com dois minutos de validade, quem

@@ -1282,7 +1282,7 @@ function projectarAulas({ aulasVendidas, precoDaAulaCentavos, cambio, referencia
  */
 function retrato({ github, correio, cloudflare, receita: r, inadimplencia: inad, aulas, cambio,
   migracaoDasEscolas, janelaDaCache, janelaLidaEm, custosAtuaisUsd, agora,
-  consumoDasEscolas, planos, deepseek } = {}) {
+  consumoDasEscolas, planos, deepseek, equilibrio } = {}) {
   const migracao = impactoDaMigracao({ receita: r, cambio, custosAtuaisUsd });
   /* A CONTA EM AULAS entra no retrato (25/11/2026), e entra como COTA — é ela que responde à
    * pergunta dela («quando é que os meus custos aumentam?»), e uma cota que não está no pior
@@ -1314,6 +1314,9 @@ function retrato({ github, correio, cloudflare, receita: r, inadimplencia: inad,
      * mesma nos dois caminhos: `consumoPorEscola` e `custoDosPlanos` moram neste módulo. */
     consumoDasEscolas: consumoDasEscolas || null,
     planos: planos || custoDosPlanos({ cambio }),
+    /* OS CENÁRIOS DE EQUILÍBRIO (04/12/2026) — vêm prontos do chamador, que é quem tem o catálogo
+     * das assinaturas; o núcleo não o importa para não casar o fornecedor com o produto. */
+    equilibrio: equilibrio || null,
     deepseek: deepseek || null,
     github: github || null,
     correio: correio || null,
@@ -1580,6 +1583,122 @@ function custoDosPlanos({ cambio, pessoas = 1, recargaDeepSeekUsd = null,
   };
 }
 
+/**
+ * OS CENÁRIOS DE EQUILÍBRIO — quantas escolas pagam o custo fixo (04/12/2026).
+ *
+ * Palavras dela: «quantas escolas gratuitas, quantas escolas com assinatura de franquia básica eu
+ * preciso ter pra pagar esses custos? Quantas escolas de franquia intermediária e quantas de
+ * franquia avançada? E em quantos meses eu cubro esse custo? […] tem que entrar dinheiro com as
+ * assinaturas das escolas como meta pra eu poder assumir essas despesas fixas.»
+ *
+ * A CONTA É UMA DIVISÃO, e o resto arredonda para CIMA: meia escola não paga conta. Quatro escolas
+ * de R$ 69,90 são R$ 279,60 e cobrem R$ 264,60; três são R$ 209,70 e não cobrem. É por isso que a
+ * coluna das escolas é inteira, e é por isso que ela não se calcula a olho.
+ *
+ * AS ESCOLAS GRATUITAS NÃO ENTRAM NESSA CONTA, e é a resposta à primeira pergunta: a receita delas é
+ * zero, então nenhuma quantidade cobre custo nenhum — a divisão não existe. O que elas consomem é
+ * outra coisa: a COTA. Cada escola gratuita do plano base gasta 130 das mil aulas que o plano
+ * gratuito paga em minutos de CI, e é aí que o gratuito acaba — em sete escolas, não em dinheiro.
+ * Esse número entra no cenário porque é ele que decide quando a exploração do gratuito termina.
+ *
+ * O «EM QUANTOS MESES» depende do RITMO, e o ritmo não está medido: meses = escolas ÷ ritmo. O
+ * ritmo entra por parâmetro (uma escola nova por mês, por omissão), e a tela diz que é hipótese —
+ * inventar uma data de equilíbrio seria a mesma falta que inventar um preço.
+ */
+function cenariosDeEquilibrio({ custoCentavosBrl, assinaturas, aulasQueCabem,
+  custoPorAulaCentavos = null, ritmoPorMes = 1 } = {}) {
+  const custo = Math.max(0, Math.round(Number(custoCentavosBrl) || 0));
+  const custoPorAula = Number(custoPorAulaCentavos) > 0
+    ? Math.round(Number(custoPorAulaCentavos)) : null;
+  const planos = (Array.isArray(assinaturas) ? assinaturas : [])
+    .filter((a) => a && a.id && Number(a.preco) > 0)
+    .map((a) => ({
+      id: String(a.id),
+      nome: String(a.nome || a.id),
+      precoCentavos: Math.round(Number(a.preco) * 100),
+      aulas: Math.max(0, Math.round(Number(a.aulas) || 0)),
+    }));
+  const ritmo = Number(ritmoPorMes) > 0 ? Number(ritmoPorMes) : 1;
+  /* SEM CUSTO NÃO HÁ CENÁRIO. Ou o câmbio não foi declarado e o total ficou em dólares, ou a conta
+   * não se fez: dividir por um custo que não existe daria «zero escolas necessárias», que é uma
+   * resposta falsa — e a página cala o bloco em vez de a escrever. */
+  if (!custo) {
+    return { custoCentavosBrl: 0, custoPorAulaCentavos: custoPorAula, ritmoPorMes: ritmo,
+      cenarios: [], menosEscolas: null, maisSobra: null, tetoGratuito: null, gratuitas: null };
+  }
+  const cenarios = [];
+  for (const p of planos) {
+    const escolas = custo > 0 ? Math.ceil(custo / p.precoCentavos) : 0;
+    cenarios.push({
+      id: 'so-' + p.id,
+      nome: 'Só ' + p.nome,
+      escolas,
+      meses: escolas ? Math.max(1, Math.ceil(escolas / ritmo)) : null,
+      receitaCentavos: escolas * p.precoCentavos,
+      diferencaCentavos: escolas * p.precoCentavos - custo,
+      aulasDoParque: escolas * p.aulas,
+      /* A RECEITA POR AULA DE CADA DEGRAU — é ela que se compara com o custo por aula (R$ 0,26 ao
+       * total de hoje). Comparar planos por preço mensal esconde que o Avançado vende a aula mais
+       * barata; comparar por aula é a leitura que a unidade comercial pede. */
+      porAulaCentavos: p.aulas > 0 ? Math.round(p.precoCentavos / p.aulas) : null,
+    });
+  }
+  /* O MISTO — uma de cada. É o cenário que ela vai viver, e é o único que gasta de todos os lados:
+   * mostra que três escolas de degraus diferentes cobrem com folga o que quatro do básico cobrem
+   * por pouco. */
+  if (planos.length > 1) {
+    const umDeCada = planos.length;
+    const receita = planos.reduce((soma, p) => soma + p.precoCentavos, 0);
+    cenarios.push({
+      id: 'misto',
+      nome: 'Uma de cada (' + planos.map((p) => p.nome).join(' + ') + ')',
+      escolas: umDeCada,
+      meses: Math.max(1, Math.ceil(umDeCada / ritmo)),
+      receitaCentavos: receita,
+      diferencaCentavos: receita - custo,
+      aulasDoParque: planos.reduce((soma, p) => soma + p.aulas, 0),
+      porAulaCentavos: null,
+    });
+  }
+  const comEscolas = cenarios.filter((c) => c.escolas > 0);
+  const menos = comEscolas.length
+    ? comEscolas.reduce((a, b) => (b.escolas < a.escolas ? b : a)) : null;
+  const maisSobra = comEscolas.length
+    ? comEscolas.reduce((a, b) => (b.diferencaCentavos > a.diferencaCentavos ? b : a)) : null;
+  /* O TECTO DO GRATUITO, em escolas: quantas cabem na cota de aulas. `null` quando a cota não se
+   * sabe, que é melhor do que um tecto inventado. */
+  const aulas = Number(aulasQueCabem) > 0 ? Math.floor(Number(aulasQueCabem)) : null;
+  const franquiaBase = planos.length ? planos[0].aulas : null;
+  const porAula = cenarios.map((c) => c.porAulaCentavos).filter((v) => v != null);
+  return {
+    custoCentavosBrl: custo,
+    custoPorAulaCentavos: custoPorAula,
+    /* A COMPARAÇÃO QUE DECIDE O DEGRAU, e ela é medida: a aula mais barata de todos os planos contra
+     * o custo de uma aula. Se alguma vendesse abaixo do custo, o cenário que a usa não se pagaria por
+     * mais escolas que tivesse — e a tela disso teria de dizer. */
+    porAula: {
+      custoCentavos: custoPorAula,
+      maisBarataCentavos: porAula.length ? Math.min(...porAula) : null,
+      todasAcimaDoCusto: custoPorAula != null && porAula.length > 0
+        ? porAula.every((v) => v > custoPorAula) : null,
+    },
+    ritmoPorMes: ritmo,
+    cenarios,
+    menosEscolas: menos ? menos.id : null,
+    maisSobra: maisSobra ? maisSobra.id : null,
+    tetoGratuito: aulas && franquiaBase
+      ? { escolas: Math.floor(aulas / franquiaBase), aulas, franquia: franquiaBase }
+      : null,
+    /* AS GRATUITAS, DITAS UMA VEZ: não há número que cubra o custo, porque não há receita. */
+    gratuitas: {
+      receitaCentavos: 0,
+      cobre: false,
+      motivo: 'Uma escola gratuita tem receita zero: nenhuma quantidade delas paga custo nenhum. '
+        + 'O que elas consomem é a cota de aulas, e é aí que o gratuito acaba.',
+    },
+  };
+}
+
 /** `50000` → `50 mil`. Os números das tabelas de preço leem-se melhor assim. */
 function numeroDe(n) {
   const v = Number(n) || 0;
@@ -1669,6 +1788,7 @@ module.exports = {
   resumirCloudflare,
   consumoPorEscola,
   custoDosPlanos,
+  cenariosDeEquilibrio,
   resumirDeepSeek,
   receita,
   inadimplencia,
