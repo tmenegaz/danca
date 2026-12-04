@@ -2,13 +2,13 @@
   "ciclos": [
     {
       "ancora": {
-        "hash": "1de5d90a85a67e896da9d7481dc39edcc51d1be72c2105f2835ad060a3ff956b",
+        "hash": "e95740d176caf7b406b74f4178c4ee45a89d24c01be6ccc866d38799fe9800d6",
         "id": "ciclo-01-breu-cortina-branca-bale-classico",
         "lida": true,
         "parent_hash": ""
       },
-      "aulas": 5,
-      "documentos": 31,
+      "aulas": 6,
+      "documentos": 34,
       "escola": "breu",
       "estado": "ancorado",
       "id": "ciclo:demi-plie/01/breu",
@@ -81,13 +81,13 @@
       ],
       "contagens": {
         "anamneses": 3,
-        "aulas": 5,
+        "aulas": 6,
         "ciclos": 1,
         "ciclos_com_ancora": 1,
-        "planos": 10,
-        "pos": 11,
+        "planos": 11,
+        "pos": 12,
         "recortes": 1,
-        "registros": 24
+        "registros": 26
       },
       "criada_em": "2026-11-27T10:03:38.469176+00:00",
       "expurgada": false,
@@ -116,6 +116,7 @@
         "plano:plano-20261203-2040",
         "plano:plano-20261203-2117",
         "plano:plano-20261204-0800",
+        "plano:plano-20261204-1911",
         "po:po-20261202-2312",
         "po:po-20261202-2338",
         "po:po-20261203-0944",
@@ -126,7 +127,8 @@
         "po:po-20261203-1641",
         "po:po-20261203-2040",
         "po:po-20261203-2117",
-        "po:po-20261204-0800"
+        "po:po-20261204-0800",
+        "po:po-20261204-1912"
       ],
       "slug": "breu"
     },
@@ -224,7 +226,7 @@
   "filtros": {
     "anos": [
       {
-        "contagem": 24,
+        "contagem": 26,
         "rotulo": "2026",
         "valor": "2026"
       }
@@ -427,12 +429,12 @@
         "valor": "anamnese"
       },
       {
-        "contagem": 10,
+        "contagem": 11,
         "rotulo": "Plano de ensino",
         "valor": "plano"
       },
       {
-        "contagem": 11,
+        "contagem": 12,
         "rotulo": "Plano de observação",
         "valor": "po"
       }
@@ -440,9 +442,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "51fee6c4"
+    "commit": "4fc626d"
   },
-  "gerado_em": "2026-12-04T17:51",
+  "gerado_em": "2026-12-04T22:12",
   "nao_indexado": [
     {
       "familia": "conteudo",
