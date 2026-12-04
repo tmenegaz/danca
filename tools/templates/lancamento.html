@@ -2196,16 +2196,27 @@ function parteDaColuna(rotulo) {
 function itensDoCorpoDaAluna(k, dados, po) {
   const nome = (dados && dados.apelidos ? dados.apelidos[k] : '') || k;
   const campos = camposDaAluna ? camposDaAluna.get(semAcento(nome)) : null;
+  /* O QUE O EXERCÍCIO JÁ MEDE NÃO SE PERGUNTA OUTRA VEZ (04/12/2026). Os basilares, as cinco
+   * posições e a musicalidade e pulsação rítmica saem do corpo — «eles já são observados,
+   * testados, aprimorados nos exercícios». A regra é `noCorpoDoLancamento`, em `lib-vistas`: ela
+   * vale para as duas fontes (a linha de base e o PO) e para mais ninguém, porque é uma regra da
+   * TELA do lançamento e não do recorte. Ver o comentário dela lá. */
+  const entra = (c) => Vistas.helpers.noCorpoDoLancamento(c);
   if (Array.isArray(campos) && campos.length) {
-    return campos.map((c) => ({
+    return campos.filter(entra).map((c) => ({
       grupo: String(c.grupo || 'Corpo'),
       item: String(c.nome || ''),
       chave: Vistas.helpers.chaveDoItem(c.nome),
     })).filter((x) => x.item);
   }
-  return eixosDoPo(po).corpo.itens.map((x) => ({
-    grupo: x.dimensao || '', item: x.item, chave: Vistas.helpers.chaveDoItem(x.item),
-  }));
+  /* A REDE É O PO — e ela também passa pela regra. No PO o `dimensao` faz de grupo, e o item
+   * `sem restrições declaradas` (que é a AUSÊNCIA, e não um aspecto) já saía por outra via. */
+  return eixosDoPo(po).corpo.itens
+    .filter((x) => entra({ grupo: x.dimensao, item: x.item }))
+    .filter((x) => !/^sem\s+(restri|nenhum|altera)/i.test(String(x.item || '')))
+    .map((x) => ({
+      grupo: x.dimensao || '', item: x.item, chave: Vistas.helpers.chaveDoItem(x.item),
+    }));
 }
 
 /* A LISTA DA RÉGUA DE UMA NOTA (03/12/2026) — as cinco notas, uma vez por formulário.
@@ -2322,67 +2333,205 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     return [...mapa.entries()].map(([nome, itens]) => ({ nome, itens }));
   };
 
-  /* OS GRUPOS VÊM DA FUNÇÃO DO MÓDULO (`gruposDoBloco`) — a mesma que a LEITURA usa. Duas
-   * cópias divergiriam na primeira vez que uma delas mudasse, e o sintoma seria a folha agrupar
-   * por tempo e a leitura por categoria, sobre o mesmo documento. */
+  /* ============================================================================================
+     AS CAMADAS DO APROFUNDAMENTO (04/12/2026)
+     --------------------------------------------------------------------------------------------
+     PALAVRAS DELA: «quando eu clicar, por exemplo, no centro, eu tenho aqui os exercícios que já
+     estão agrupados por pé, peso, perna, quadril e costas. […] eu tenho a indicação aqui de quatro
+     exercícios. A gente vai agrupar também os exercícios. Então a gente vai ter expandir os quatro
+     exercícios, esse nicho. Aí eu vou ter nichos pra cada exercício que eu tiver. Quando eu
+     expandir cada um desses nichos, eu vou ter então o nicho da musicalidade […], o nicho da
+     direção […], e eu também tenho o nicho da expressão.»
+
+     E: «esses dois blocos grandes, musicalidade e expressão, vão pra dentro do exercício que já
+     está dentro do centro ou estaria dentro do solo ou estaria dentro da barra. Então eles não são
+     mais blocos irmãos do centro e do corpo. Eles vão ser posicionados dentro. Então assim eu vou
+     entrando em camadas e vou aprofundando a minha avaliação.»
+
+     SÃO QUATRO NÍVEIS, e cada um é a MESMA peça (o `.trio-item` com o painel por baixo):
+
+       bloco (Centro)  →  categoria (Perna)  →  exercício (Battement jeté)
+                                                     →  faceta (Direção · Musicalidade · Expressão)
+                                                          →  os campos com a régua da turma
+
+     O QUE NÃO MUDA: o `id` de cada campo continua `t-<chave do bloco>-<aluna>-<chave da coluna>`,
+     onde o bloco é o do CONFIG em que a coluna nasceu. A musicalidade de um exercício é do bloco
+     `musicalidade`, mesmo quando aparece debaixo do `centro` — é isso que faz o `coletarCaptura`
+     continuar a gravar no mesmo sítio, sem saber que o desenho mudou.
+     ============================================================================================ */
+
+  const nomeDoBloco = (b) => String((b && (b.rotulo || b.titulo || b.chave)) || '');
+  const ehExpressao = (b) => semAcento(nomeDoBloco(b)) === 'expressao';
+  const ehBase = (b) => !!b.secoes;
+  const ehParesDoBloco = (b) => b.grao === 'dupla';
+  /** Um bloco de TÉCNICA é o que não é nada das outras coisas — Solo, Barra, Centro. */
+  const ehTecnica = (b) => !ehBase(b) && !ehParesDoBloco(b) && !ehMusicalidade(b) && !ehExpressao(b);
+
+  const blocosDeTecnica = blocos.filter(ehTecnica);
+  const blocoDeMusicalidade = blocos.find(ehMusicalidade) || null;
+  const blocoDeExpressao = blocos.find(ehExpressao) || null;
+  /* OS GRUPOS VÊM DA FUNÇÃO DO MÓDULO (`gruposDoBloco`) — a mesma que a LEITURA usa. Duas cópias
+   * divergiriam na primeira vez que uma delas mudasse, e o sintoma seria a folha agrupar por tempo
+   * e a leitura por categoria, sobre o mesmo documento. */
   const gruposDe = (b) => gruposDoBloco(b, planoDaAula);
+  // Os grupos de cada bloco de técnica, calculados UMA vez: são lidos pelo índice de donos e
+  // pelo desenho, e duas passagens podiam discordar se o plano da aula fosse lido a meio.
+  const gruposPorBloco = new Map(blocosDeTecnica.map((b) => [b.chave, gruposDe(b)]));
 
-  /* A LINHA DE UM EXERCÍCIO — uma linha, um exercício, e as partes ao lado (03/12/2026).
-   *
-   * Palavras dela: «no centro, quando eu abro o nicho eu tenho o battement jeté e tenho pra perna
-   * cinco partes; eu pedi que você levasse cada um numa linha. Você não fez isso.» O que havia era
-   * uma fileira só, onde o `flex-wrap` decidia onde cada exercício começava — e por isso o mesmo
-   * bloco abria com o «Battement jeté» no topo e o «Battement tendu» no fim.
-   *
-   * É a leitura que se escreve, e não a notação: «ao invés de colocar a descrição em forma de
-   * código, você vai colocar da maneira como ela é lida». A leitura vem da folha de captura (o
-   * «Lê-se:» de cada critério, que o gerador passou a levar ao config em `leitura`); quando o
-   * config é antigo e não a tem, mostra-se a notação — o que nunca se faz é inventar a leitura. */
-  const linhaDoExercicio = (b, grupo, k) => `<div class="campos-do-ato da-lista">`
-    + grupo.exercicios.map((ex) => {
-      // O DESEMPATE É POR EXERCÍCIO: são as partes do MESMO exercício que precisam de se
-      // distinguir entre si («ao lado» do tendu A e «ao lado» do tendu B).
-      const etiquetas = etiquetasDaParte(ex.colunas);
-      const partes = ex.colunas.map((c, j) => {
-        const idCampo = `t-${b.chave}-${k}-${c.chave}`;
-        const leitura = String(c.leitura || parteDaColuna(c.rotulo).nota || '').trim();
-        /* A ETIQUETA É A DIREÇÃO (04/12/2026) — e, quando o config ainda não a traz (um pacote
-         * anterior a hoje), a leitura de sempre. O que nunca se faz é ficar sem rótulo: um
-         * trecho que se mede tem de dizer qual é. */
-        const rotulo = etiquetas[j] || leitura;
-        /* SEM RÓTULO NÃO HÁ PALAVRA, e o campo é que fica com o nome. É o caso da musicalidade: a
-         * coluna dela não é um trecho do exercício mas o exercício inteiro, e o nome já está em
-         * destaque na linha. Repeti-lo ao lado de si mesmo seria a repetição que ela recusou —
-         * mas um `<select>` sem nome acessível não se lê, e por isso o nome vai no `aria-label`. */
-        const etiqueta = rotulo
-          ? `<label class="leitura-da-parte" for="${esc(idCampo)}"${
-            leitura && leitura !== rotulo ? ` title="${esc(leitura)}"` : ''
-          }>${esc(rotulo)}</label>`
-          : '';
-        const controle = campo(idCampo, tipoDaColuna(b, c), doBloco(b, k)[c.chave]);
-        const comNome = rotulo ? controle
-          : controle.replace(/^<select /, `<select aria-label="${esc(ex.nome)}" `);
-        return `<div class="campo">${etiqueta}${comNome}</div>`;
-      }).join('');
-      return `<div class="campos-do-ato linha-do-exercicio">
-          <span class="nome-do-exercicio">${esc(ex.nome)}</span>${partes}</div>`;
+  /* QUEM É O DONO DAS FACETAS DE UM EXERCÍCIO. A musicalidade e a expressão são do EXERCÍCIO, e
+   * não do espaço: o `captura-aula-05.json` declara-as uma vez por exercício (`battement_jete`,
+   * `plie`), sem chave de Solo/Barra/Centro. Se o mesmo exercício é declarado por três espaços,
+   * o campo é UM — e por isso ele é desenhado no PRIMEIRO bloco da folha que o declara. Sem esta
+   * regra, o mesmo `id` sairia três vezes e o `coletarCaptura` leria o último que encontrasse. */
+  const donoDoExercicio = new Map();
+  blocosDeTecnica.forEach((b) => {
+    (gruposPorBloco.get(b.chave) || []).forEach((g) => g.exercicios.forEach((ex) => {
+      const c = semAcento(ex.nome);
+      if (!donoDoExercicio.has(c)) donoDoExercicio.set(c, b.chave);
+    }));
+  });
+
+  /** As colunas de um bloco que são daquele exercício — com o bloco de origem de cada uma. */
+  const colunasDoExercicio = (b, nome) => (b ? (b.colunas || []) : [])
+    .filter((c) => semAcento(parteDaColuna(c.rotulo).exercicio) === semAcento(nome))
+    .map((c) => ({ bloco: b, coluna: c }));
+
+  /** As colunas de musicalidade/expressão que nenhum espaço declarou — as órfãs. */
+  const orfaos = (b) => (b ? (b.colunas || []) : [])
+    .filter((c) => !donoDoExercicio.has(semAcento(parteDaColuna(c.rotulo).exercicio)));
+
+  const musicalidadeDoExercicio = (nome) => musicalidadeDe(planoDaAula, nome) || {};
+
+  /* A FILEIRA QUE MEDE — o rótulo por cima do campo, a mesma geometria da linha do exercício.
+   * O rótulo é a DIREÇÃO (ver `etiquetasDaParte`); quando a coluna não a tem, é a leitura da
+   * folha; quando não há nenhuma das duas, o campo leva o nome no `aria-label` — um `<select>`
+   * sem nome acessível não se lê. */
+  const camposDaFaceta = (itens, k, rotulos, nomeDoExercicio) => {
+    if (!itens.length) return '';
+    return '<div class="campos-da-faceta">' + itens.map((x, j) => {
+      const b = x.bloco, c = x.coluna;
+      const idCampo = `t-${b.chave}-${k}-${c.chave}`;
+      const leitura = String(c.leitura || parteDaColuna(c.rotulo).nota || '').trim();
+      const rotulo = String((rotulos && rotulos[j]) || leitura || '').trim();
+      const etiqueta = rotulo
+        ? `<label class="leitura-da-parte" for="${esc(idCampo)}"${
+          leitura && leitura !== rotulo ? ` title="${esc(leitura)}"` : ''
+        }>${esc(rotulo)}</label>`
+        : '';
+      const controle = campo(idCampo, tipoDaColuna(b, c), doBloco(b, k)[c.chave]);
+      const comNome = rotulo ? controle
+        : controle.replace(/^<select /, `<select aria-label="${esc(nomeDoExercicio || 'medida')}" `);
+      return `<div class="campo">${etiqueta}${comNome}</div>`;
     }).join('') + '</div>';
+  };
 
-  // O corpo de um bloco: uma grade de nichos e um painel por nicho, na ordem do config.
+  /* AS TRÊS FACETAS DE UM EXERCÍCIO — «o nicho da direção», «o nicho da musicalidade», «o nicho
+   * da expressão». A ordem é a dela, e a mesma em todos os exercícios. */
+  const facetasDoExercicio = (b, ex) => {
+    const saida = [];
+    saida.push({ qual: 'direcao', rotulo: 'Direção',
+      itens: ex.colunas.map((c) => ({ bloco: b, coluna: c })) });
+    if (donoDoExercicio.get(semAcento(ex.nome)) === b.chave) {
+      const mus = colunasDoExercicio(blocoDeMusicalidade, ex.nome);
+      if (mus.length) saida.push({ qual: 'musicalidade', rotulo: 'Musicalidade', itens: mus });
+      const exp = colunasDoExercicio(blocoDeExpressao, ex.nome);
+      if (exp.length) saida.push({ qual: 'expressao', rotulo: 'Expressão', itens: exp });
+    }
+    return saida;
+  };
+
+  const valorDaFaceta = (f) => {
+    const n = f.itens.length;
+    const partes = `${n} ${n === 1 ? 'parte' : 'partes'}`;
+    if (f.qual !== 'musicalidade') return partes;
+    const ex = parteDaColuna(f.itens[0].coluna.rotulo).exercicio;
+    const m = musicalidadeDoExercicio(ex);
+    return m.tempos ? `${m.tempos} tempos` : partes;
+  };
+
+  const nichosDaFaceta = (facetas, k, prefixo, nomeDoExercicio) => {
+    const caixas = [], paineis = [];
+    facetas.forEach((f, i) => {
+      const id = `${prefixo}-f${i}`;
+      caixas.push(nicho(id, f.rotulo, valorDaFaceta(f), `${nomeDoExercicio} — ${f.rotulo}`));
+      let rotulos;
+      if (f.qual === 'musicalidade') {
+        const m = musicalidadeDoExercicio(nomeDoExercicio);
+        const rotuloMusical = [m.tempos ? `${m.tempos} tempos` : '', m.compasso || '']
+          .filter(Boolean).join(' · ');
+        rotulos = f.itens.map(() => rotuloMusical);
+      } else {
+        rotulos = etiquetasDaParte(f.itens.map((x) => x.coluna));
+      }
+      paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${
+        camposDaFaceta(f.itens, k, rotulos, nomeDoExercicio)}</div>`);
+    });
+    return gradeDeNichos(caixas) + paineis.join('');
+  };
+
+  /* O EXERCÍCIO — o nicho que diz o nome em destaque e, como valor, a DIREÇÃO (é o que distingue
+   * os dois «Battement jeté» do mesmo bloco). Dentro, as três facetas. */
+  const valorDoExercicio = (ex) => {
+    const etiquetas = etiquetasDaParte(ex.colunas).filter(Boolean);
+    if (etiquetas.length) return etiquetas.join(' · ');
+    const n = ex.colunas.length;
+    return `${n} ${n === 1 ? 'parte' : 'partes'}`;
+  };
+
+  const nichosDoExercicio = (b, grupo, k, prefixo) => {
+    const caixas = [], paineis = [];
+    grupo.exercicios.forEach((ex, i) => {
+      const id = `${prefixo}-x${i}`;
+      const facetas = facetasDoExercicio(b, ex);
+      caixas.push(nicho(id, ex.nome, valorDoExercicio(ex), `${ex.nome} — abrir o que se mede`));
+      paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${
+        nichosDaFaceta(facetas, k, id, ex.nome)}</div>`);
+    });
+    return gradeDeNichos(caixas) + paineis.join('');
+  };
+
+  // O corpo de um bloco de TÉCNICA: categorias → exercícios → facetas → campos.
   const nichosDoBloco = (b, indice, k) => {
-    const grupos = gruposDe(b);
+    const grupos = gruposPorBloco.get(b.chave) || [];
     if (!grupos.length) {
       return '<p class="fraco">[Preencher: a folha de captura desta aula não declara nenhuma'
         + ' coluna neste bloco.]</p>';
     }
-    const nichos = grupos.map((g, i) => nicho(`b${indice}-${i}`, g.nome, g.valor,
-      `${g.nome} — abrir o que se mede`));
-    /* OS NICHOS NASCEM TODOS FECHADOS — «o que se mede abre-se a pedido». Abrir o primeiro por
-     * conta própria poria à vista um agrupamento que ninguém pediu, e com quatro nichos por bloco
-     * o gesto de fechar seria mais frequente do que o de abrir. */
-    const paineis = grupos.map((g, i) => `<div class="trio-painel" data-painel="b${indice}-${i}"`
-      + ` hidden>${linhaDoExercicio(b, g, k)}</div>`);
-    return gradeDeNichos(nichos) + paineis.join('');
+    const caixas = [], paineis = [];
+    grupos.forEach((g, i) => {
+      const id = `b${indice}-${i}-${k}`;
+      caixas.push(nicho(id, g.nome, g.valor, `${g.nome} — abrir os exercícios`));
+      /* TODOS OS NICHOS NASCEM FECHADOS — «o que se mede abre-se a pedido». */
+      paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${
+        nichosDoExercicio(b, g, k, id)}</div>`);
+    });
+    return gradeDeNichos(caixas) + paineis.join('');
+  };
+
+  /* AS ÓRFÃS — o exercício que só existe na musicalidade (ou na expressão) e que nenhum espaço
+   * declara. Hoje isto não acontece em nenhum ciclo desta escola, e é por isso mesmo que ele
+   * precisa de existir: sem esta rede, a coluna deixaria de ser desenhada e o lançamento perderia
+   * o campo em silêncio — a família de defeito que este repositório persegue. */
+  const nichosOrfaos = (b, indice, k) => {
+    const cols = orfaos(b);
+    const mapa = new Map();
+    cols.forEach((c) => {
+      const nome = parteDaColuna(c.rotulo).exercicio || nomeDoBloco(b);
+      const ch = semAcento(nome);
+      if (!mapa.has(ch)) mapa.set(ch, { nome, colunas: [] });
+      mapa.get(ch).colunas.push(c);
+    });
+    const lista = [...mapa.values()];
+    const caixas = [], paineis = [];
+    lista.forEach((ex, i) => {
+      const id = `o${indice}-${i}-${k}`;
+      caixas.push(nicho(id, ex.nome, `${ex.colunas.length} ${ex.colunas.length === 1
+        ? 'parte' : 'partes'}`, `${ex.nome} — abrir o que se mede`));
+      const itens = ex.colunas.map((c) => ({ bloco: b, coluna: c }));
+      paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${
+        camposDaFaceta(itens, k, etiquetasDaParte(ex.colunas), ex.nome)}</div>`);
+    });
+    return lista.length ? gradeDeNichos(caixas) + paineis.join('') : '';
   };
 
   // O corpo do bloco da LINHA DE BASE: os nichos são os grupos do recorte de cada aluna.
@@ -2544,14 +2693,23 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
         nichosDoCorpo(base, k), { acordeao: true, aberto: primeira }));
     }
     let indice = 0, aberto = primeira;
-    blocos.filter((b) => !b.secoes).forEach((b) => {
+    blocos.filter((b) => !ehBase(b)).forEach((b) => {
       indice += 1;
-      const titulo = b.rotulo || b.titulo || b.chave;
+      const titulo = String(nomeDoBloco(b)).replace(/^(Bloco\s*\d+\s*—\s*)/i, '');
+      /* MUSICALIDADE E EXPRESSÃO NÃO SÃO MAIS BLOCOS IRMÃOS (04/12/2026) — «eles vão ser
+       * posicionados dentro». O que sobra delas é o que nenhum exercício declarou; e quando não
+       * sobra nada, o bloco não existe e não ocupa lugar. */
+      if (ehMusicalidade(b) || ehExpressao(b)) {
+        if (!orfaos(b).length) return;
+        partes.push(bloco(`${b.chave}-${k}`, titulo, nichosOrfaos(b, indice, k),
+          { acordeao: true, aberto }));
+        aberto = false;
+        return;
+      }
       /* UM ABERTO DE CADA VEZ — e é o primeiro bloco de eixo que nasce aberto, para a folha não
        * se apresentar vazia. Quem manda a partir daí é o gesto de quem preenche. */
-      partes.push(bloco(`${b.chave}-${k}`,
-        String(titulo).replace(/^(Bloco\s*\d+\s*—\s*)/i, ''),
-        b.grao === 'dupla' ? blocoDePares(b, indice) : nichosDoBloco(b, indice, k),
+      partes.push(bloco(`${b.chave}-${k}`, titulo,
+        ehParesDoBloco(b) ? blocoDePares(b, indice) : nichosDoBloco(b, indice, k),
         { acordeao: true, aberto }));
       aberto = false;
     });

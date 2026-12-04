@@ -104,6 +104,44 @@ const chaveDoItem = (texto) => String(texto == null ? '' : texto)
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 
+/* O QUE DO CORPO NÃO SE MEDE NA AULA — porque o exercício já o mede (04/12/2026).
+ *
+ * PALAVRAS DELA, ao ver a ficha: «os batmans pendido, os burpees, os cordebrás, né? O en dehors.
+ * Esses elementos que a gente tem lá na anamnese, eles não vão entrar no aspecto corpo, porque
+ * eles já são observados, testados, aprimorados nos exercícios, né? Nos exercícios com o verbete.
+ * […] Aqui na anamnese nós temos esses elementos aqui que são as cinco posições, uma visão geral,
+ * não entram. […] Os elementos basilares, que é o tangível, passé, a meia ponta e a musicalidade,
+ * também não. Os demais […] todos esses ficam. […] exceto do bloco 6, exceto musicalidade e
+ * pulsação rítmica.»
+ *
+ * A REGRA É SOBRE A TELA, E VIVE AQUI PORQUE A TELA NÃO SABE LER O `motor/` (esta lib é carregada
+ * pela página, pelo gerador e pelas provas — uma definição, três consumidores). Ela não mexe no
+ * recorte gravado: o que a anamnese mediu continua medido e continua a ler-se no plano de
+ * observação. O que ela diz é o que o LANÇAMENTO da aula pergunta — e o que ele pergunta é o que
+ * o exercício ainda não mediu.
+ *
+ * PORQUE NÃO SE FILTRA PELO `bloco`. O recorte gravado não guarda o número do bloco; guarda o
+ * `grupo`, que é o título do bloco na anamnese. A observação inicial é o grupo «Os elementos
+ * basilares» (o que não se desmembra) e o grupo com o nome do elemento que se desmembra («as
+ * cinco posições: uma visão geral») — e é só ela que fica de fora por inteiro. Do bloco 6 sai um
+ * campo só, e ele é nomeado: «Musicalidade e pulsação rítmica».
+ */
+const GRUPOS_FORA_DO_CORPO = [/^os elementos basilares/i, /cinco posi/i];
+const CAMPOS_FORA_DO_CORPO = new Set(['musicalidade-e-pulsacao-ritmica']);
+const NOMES_FORA_DO_CORPO = new Set(['musicalidade e pulsacao ritmica']);
+
+/** Um aspecto do corpo entra no formulário de lançamento? Ver `GRUPOS_FORA_DO_CORPO`. */
+function noCorpoDoLancamento(campo) {
+  if (!campo) return false;
+  const grupo = String(campo.grupo || campo.dimensao || '');
+  if (GRUPOS_FORA_DO_CORPO.some((re) => re.test(grupo))) return false;
+  const id = String(campo.id || '').trim().toLowerCase();
+  if (id && CAMPOS_FORA_DO_CORPO.has(id)) return false;
+  const nome = String(campo.item || campo.nome || '').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  return !NOMES_FORA_DO_CORPO.has(nome);
+}
+
 // ---------------------------------------------------------------- AS MARCAS DA AULA (06/11/2026)
 // `observado` — o que se marcou por EIXO ao fim da aula. Saem em lista porque é assim que se lê:
 // o eixo, e o que aconteceu em cada item dele. O item em BRANCO não vira «nada»: vira «não
@@ -809,6 +847,7 @@ const Vistas = {
     marcasDaPessoa,
     linhaDoBloco,
     chaveDoItem,
+    noCorpoDoLancamento,
     mdValor,
     estruturaDaAula,
     volumeDosBlocos,

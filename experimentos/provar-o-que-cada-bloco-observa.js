@@ -198,11 +198,35 @@ async function oQueAFolhaDiz(w, aula) {
     await esperar(1200);
     const ficha = d.querySelector(`#captura-campos [data-aluna="${aluna}"]`);
     if (!ficha) return null;
+    /* AS CAMADAS CONTAM-SE SEPARADAS (04/12/2026). Era `querySelectorAll('.trio-item')` sobre a
+     * secção inteira, e com o aprofundamento em camadas isso misturaria três níveis no mesmo
+     * saco — categoria, exercício e faceta. O que se lê aqui é o NÍVEL 1 (o que o bloco observa) e,
+     * dentro dele, o nome do exercício e as facetas que ele abre. */
     const porBloco = {};
     ficha.querySelectorAll('section.caixa').forEach((sec) => {
       const titulo = (sec.querySelector('h2') || {}).textContent || '';
       const nome = titulo.replace(/\s*[\u25BE\u25B8]\s*$/, '').replace(/\s+/g, ' ').trim();
-      porBloco[nome] = [...sec.querySelectorAll('.trio-item .trio-k')].map((k) => k.textContent.trim());
+      const corpo = sec.querySelector(':scope > .secao-corpo');
+      const nivel1 = corpo ? [...corpo.querySelectorAll(':scope > .trio > .trio-item')] : [];
+      porBloco[nome] = {
+        nivel1: nivel1.map((n) => (n.querySelector('.trio-k') || {}).textContent.trim()),
+        // o exercício, e as facetas que ele abre — `{ exercicio: ['Direção', ...] }`
+        exercicios: (() => {
+          const saida = {};
+          nivel1.forEach((cat) => {
+            const pc = corpo.querySelector(`.trio-painel[data-painel="${cat.dataset.balao}"]`);
+            if (!pc) return;
+            [...pc.querySelectorAll(':scope > .trio > .trio-item')].forEach((ex) => {
+              const pe = pc.querySelector(`.trio-painel[data-painel="${ex.dataset.balao}"]`);
+              saida[(ex.querySelector('.trio-k') || {}).textContent.trim()] = pe
+                ? [...pe.querySelectorAll(':scope > .trio > .trio-item')]
+                  .map((f) => (f.querySelector('.trio-k') || {}).textContent.trim())
+                : [];
+            });
+          });
+          return saida;
+        })(),
+      };
     });
     return porBloco;
   }
@@ -235,20 +259,37 @@ async function oQueAFolhaDiz(w, aula) {
     conferir('a ficha da aula 05 abriu', !!nichos, nichos ? '' : 'o painel não desenhou');
     if (nichos) {
       const daFolha = categoriasDaFolha();
-      const centro = (nichos.Centro || []).slice().sort();
+      const centro = ((nichos.Centro || {}).nivel1 || []).slice().sort();
       conferir('o bloco Centro abre nos nichos das categorias que ele observa',
         centro.length > 0
           && JSON.stringify(centro) === JSON.stringify((daFolha.Centro || []).slice().sort()),
-        { naTela: nichos.Centro, naFolha: daFolha.Centro });
-      const mus = nichos.Musicalidade || [];
-      conferir('a Musicalidade abre em TEMPOS, e não numa parte do corpo',
-        mus.length > 0 && mus.every((n) => /^\d+ tempos?$/.test(n)), mus);
-      const exp = nichos.Expressao || nichos['Expressão'] || [];
-      conferir('a Expressão abre nos nichos dos braços (e da cabeça, quando existe)',
-        exp.length > 0 && exp.every((n) => /^(Bra[çc]o|Cabe[çc]a)$/.test(n)), exp);
-      const corpo = nichos.Corpo || [];
+        { naTela: centro, naFolha: daFolha.Centro });
+      /* A MUSICALIDADE E A EXPRESSÃO SAÍRAM DE IRMÃS (04/12/2026) — «eles vão ser posicionados
+       * dentro». O que a prova guarda passa a ser a pergunta nova: elas estão DENTRO do exercício,
+       * e com que nome. */
+      const nomesDosBlocos = Object.keys(nichos);
+      conferir('a Musicalidade e a Expressão não são mais blocos irmãos do Centro',
+        !nomesDosBlocos.some((n) => /^(Musicalidade|Express[aã]o)$/i.test(n)), nomesDosBlocos);
+      const exerciciosDoCentro = (nichos.Centro || {}).exercicios || {};
+      const nomesDeExercicio = Object.keys(exerciciosDoCentro);
+      conferir('o Centro abre exercícios dentro das categorias', nomesDeExercicio.length > 0,
+        nomesDeExercicio);
+      const semFaceta = nomesDeExercicio.filter((e) => !(exerciciosDoCentro[e] || []).length);
+      conferir('…e cada exercício abre as facetas que o medem', semFaceta.length === 0, semFaceta);
+      const facetas = [...new Set(nomesDeExercicio.flatMap((e) => exerciciosDoCentro[e]))].sort();
+      conferir('…e as facetas são sempre Direção, e o que a folha declarar de música e de expressão',
+        facetas.length > 0 && facetas.every((f) => ['Direção', 'Musicalidade', 'Expressão'].indexOf(f) !== -1),
+        facetas);
+      /* O QUE A FOLHA DECLARA DECIDE O QUE APARECE: a Expressão da aula 05 é só do «Battement
+       * jeté», e é só nele que a faceta existe. Uma faceta em todos seria um campo inventado. */
+      const comExpressao = nomesDeExercicio.filter((e) => exerciciosDoCentro[e].indexOf('Expressão') !== -1);
+      conferir('…e a Expressão aparece só no exercício que a folha declara',
+        JSON.stringify(comExpressao) === JSON.stringify(['Battement jeté']), comExpressao);
+      const corpo = (nichos.Corpo || {}).nivel1 || [];
       conferir('o Corpo abre nos grupos do recorte da aluna',
         corpo.length > 0 && corpo.every((n) => !/^(Peso|Perna|Bra[çc]o|Cabe[çc]a)$/.test(n)), corpo);
+      conferir('…e não traz o que o exercício já mede («Os elementos basilares»)',
+        !corpo.some((n) => /basilar|cinco posi/i.test(n)), corpo);
     }
   }
 
@@ -262,6 +303,9 @@ async function oQueAFolhaDiz(w, aula) {
       { Centro: centro, Expressão: expressao });
     conferir('…e a Musicalidade não declara categoria nenhuma nas colunas dela',
       (daFolha.Musicalidade || []).length === 0, daFolha.Musicalidade);
+    /* A PERGUNTA DELA, DESDE 04/12/2026: «Centro e Expressão observam coisas diferentes» continua
+     * verdade, e agora vê-se na camada — as categorias do Centro não são as do bloco da Expressão,
+     * e a Expressão é uma FACETA dentro do exercício, não um bloco ao lado. */
   }
 
   console.log('D. A fonte das categorias é uma só: a folha da aula');

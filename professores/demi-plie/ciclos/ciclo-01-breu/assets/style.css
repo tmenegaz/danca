@@ -2709,12 +2709,35 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
 .campos-do-ato > .linha-do-aspecto > .nome-do-exercicio { flex: 1 1 100%; }
 /* A parte: a direção por cima, o campo por baixo, e a coluna a crescer com o que a direção pede —
    «para baixo → para cima» é mais largo do que «ao lado», e cortá-la a nove rem faria de cada
-   linha uma escada de três andares. */
-.linha-do-exercicio > .campo { display: grid; grid-template-columns: auto; gap: 2px; flex: 1 1 9rem; min-width: 0; }
-.linha-do-exercicio > .campo > .leitura-da-parte {
+   linha uma escada de três andares.
+
+   `.campos-da-faceta` é a MESMA fileira, e existe separada porque o nível mudou (04/12/2026): os
+   campos de uma faceta vivem DENTRO do nicho do exercício, onde o nome do exercício já está no
+   cabeçalho e repeti-lo na linha seria dizer duas vezes a mesma coisa. Mesma geometria, sem o
+   nome — e as duas declarações partilham as regras para não divergirem. */
+.linha-do-exercicio > .campo,
+.campos-da-faceta > .campo {
+  display: grid; grid-template-columns: auto; gap: 2px; flex: 1 1 9rem; min-width: 0;
+}
+.linha-do-exercicio > .campo > .leitura-da-parte,
+.campos-da-faceta > .campo > .leitura-da-parte {
   margin: 0; font-size: .78rem; line-height: 1.3; color: var(--texto-suave);
 }
-.linha-do-exercicio > .campo > select { width: 100%; max-width: none; }
+.linha-do-exercicio > .campo > select,
+.campos-da-faceta > .campo > select { width: 100%; max-width: none; }
+.campos-da-faceta {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .9rem;
+}
+
+/* OS NÍVEIS DO APROFUNDAMENTO (04/12/2026) — categoria → exercício → direção/musicalidade/
+   expressão. São quatro molduras iguais, uma dentro da outra, e sem uma cedência de espaço o
+   último campo ficaria mais estreito do que a coluna em que vive. O painel de dentro recua um
+   passo e perde o fundo de citação: é o relevo que diz em que camada se está. */
+.trio-painel > .trio { margin-top: .5rem; }
+.trio-painel .trio-painel { background: var(--superficie); margin-left: .15rem; }
+/* E a fileira dos campos não herda a marca do `.campos-do-ato`: aqui não há `estende` nem
+   `.campo-literal`, e a largura é a da faceta. */
+.trio-painel .campos-da-faceta > .campo > input { width: 100%; box-sizing: border-box; }
 /* A 560px o nome sai da frente: partilhado com as partes, sobrava-lhe a coluna de um campo, e o
    «Battement tendu» quebrava enquanto o «Plié» não. Medido a 390px. */
 @media (max-width: 560px) {

@@ -90,7 +90,8 @@ const { umPacote } = require('./lib-pacote.js');
  * `assets/eixos.js`. A prova não reescreve a regra — se ela divergisse da página, a prova estaria
  * a medir a sua própria cópia. */
 const Eixos = require(path.join(raiz, 'motor/nucleo/eixos.js'));
-const { chaveDoItem } = require(path.join(raiz, 'tools/lib-vistas.js')).helpers;
+const Vistas = require(path.join(raiz, 'tools/lib-vistas.js'));
+const { chaveDoItem } = Vistas.helpers;
 const semAcentoLocal = Eixos.semAcento;
 const PACOTE = umPacote();
 const ABS = path.join(raiz, PACOTE);
@@ -129,7 +130,13 @@ const ESCOLA = (() => {
 })();
 
 /* OS ITENS DO CORPO que o PO declara — a coluna da tabela da linha de base. Calculados UMA vez
- * aqui: a secção A compara a tela com eles, e a secção D conta as marcas gravadas por eles. */
+ * aqui: a secção A compara a tela com eles, e a secção D conta as marcas gravadas por eles.
+ *
+ * A MESMA REGRA DA PÁGINA (04/12/2026). Palavras dela: «os elementos basilares […] não vão entrar
+ * no aspecto corpo, porque eles já são observados, testados, aprimorados nos exercícios». Os
+ * basilares e as cinco posições saem, e a prova não pode continuar a exigi-los na tela — quem
+ * decide é `Vistas.helpers.noCorpoDoLancamento`, a função que a página usa, e não uma segunda
+ * lista escrita aqui. É a mesma pergunta de sempre: a tela mostra o que a regra manda. */
 const corpoItens = (() => {
   const itens = [];
   for (const d of PO.itensPorDimensao || []) {
@@ -137,8 +144,9 @@ const corpoItens = (() => {
     if (eixo !== 'Corpo') continue;
     for (const bruto of String(d.itens || '').split(';')) {
       const item = bruto.trim();
-      if (item && !/^sem\s+(restri|nenhum|altera)/i.test(item)
-        && itens.indexOf(item) === -1) itens.push(item);
+      if (!item || /^sem\s+(restri|nenhum|altera)/i.test(item)) continue;
+      if (!Vistas.helpers.noCorpoDoLancamento({ grupo: d.dimensao, item })) continue;
+      if (itens.indexOf(item) === -1) itens.push(item);
     }
   }
   return itens;
@@ -666,103 +674,159 @@ function servir() {
     }
 
     // ----------------------------------------------------------------------------------------
-    console.log('\nD2. A linha do exercício, o select da aluna, a nota que se escreve e o acordeao');
+    console.log('\nD2. As camadas do aprofundamento, o select da aluna, a nota e o acordeao');
     {
-      /* O QUE ELA PEDIU A 03/12/2026, e o que aqui se mede.
+      /* O QUE ELA PEDIU A 04/12/2026, e o que aqui se mede.
        *
-       * «No centro, quando eu abro o nicho eu tenho o battement jete e tenho pra perna cinco
-       * partes; eu pedi que voce levasse cada um numa linha. Nao foi entregue.» A linha e do
-       * exercicio — um exercicio, uma linha —, e a ORDEM nao pode depender da largura: era isso
-       * que fazia o «Battement jete» abrir o bloco da musicalidade e o «Battement tendu» fecha-lo. */
-      /* A MEDIDA É POR NICHO, e não por bloco: o nicho é a unidade que se abre, e é dentro dele
-       * que a ordem tem de valer. Foi dentro de um nicho que ela viu o «Battement jeté» no topo e
-       * o «Battement tendu» no fundo — no bloco da musicalidade, cujo nicho é o tempo. */
-      const linhas = await pagina.evaluate(() => {
-        const R = (n) => Math.round(n * 10) / 10;
-        const porNicho = {};
-        [...document.querySelectorAll('#captura-campos .trio-painel')].forEach((painel) => {
-          const sec = painel.closest('section.caixa');
-          const nomeDoBloco = ((sec && sec.querySelector('h2')) || {}).textContent || '';
-          const rows = [...painel.querySelectorAll('.linha-do-exercicio')];
-          if (!rows.length) return;
-          porNicho[nomeDoBloco.trim() + ' #' + painel.getAttribute('data-painel')] = {
-            linhas: rows.length,
-            nomes: rows.map((r) => (r.querySelector('.nome-do-exercicio') || {}).textContent || ''),
-            topo: rows.map((r) => R(r.getBoundingClientRect().top)),
-            vazias: rows.filter((r) => !r.querySelector('.nome-do-exercicio')
-              || !r.querySelector('select, input')).length,
-          };
+       * «Quando eu clicar, por exemplo, no centro, eu tenho aqui os exercícios que já estão
+       * agrupados por pé, peso, perna, quadril e costas […] eu tenho a indicação aqui de quatro
+       * exercícios. […] expandir os quatro exercícios, esse nicho. Aí eu vou ter nichos pra cada
+       * exercício que eu tiver. Quando eu expandir cada um desses nichos, eu vou ter então o nicho
+       * da musicalidade […], o nicho da direção […], e eu também tenho o nicho da expressão.»
+       *
+       * SÃO QUATRO CAMADAS: bloco → categoria → exercício → faceta → campos. A prova desce-as
+       * todas e mede três coisas em cada uma: que o painel existe, que ele está FECHADO (o que se
+       * mede abre-se a pedido) e que o cabeçalho diz o que se vai encontrar lá dentro. */
+      const camadas = await pagina.evaluate(() => {
+        const painelDe = (dono, qual) => dono.querySelector(`.trio-painel[data-painel="${qual}"]`);
+        const caixas = (raiz) => (raiz ? [...raiz.querySelectorAll(':scope > .trio > .trio-item')] : []);
+        const texto = (n) => ({
+          k: (n.querySelector('.trio-k') || {}).textContent || '',
+          v: (n.querySelector('.trio-v') || {}).textContent || '',
         });
-        return porNicho;
+        const blocos = [];
+        const ficha = document.querySelector('#captura-campos [data-aluna]');
+        [...ficha.querySelectorAll('section.caixa')].forEach((sec) => {
+          const titulo = ((sec.querySelector('h2') || {}).textContent || '').replace(/[▾▸]/g, '').trim();
+          const corpo = sec.querySelector(':scope > .secao-corpo');
+          const categorias = caixas(corpo);
+          if (!categorias.length) { blocos.push({ titulo, categorias: [] }); return; }
+          const reg = { titulo, categorias: [] };
+          categorias.forEach((cat) => {
+            const pc = painelDe(corpo, cat.dataset.balao);
+            const exs = caixas(pc);
+            const c = Object.assign(texto(cat), { temPainel: !!pc, exercicios: [] });
+            exs.forEach((ex) => {
+              const pe = painelDe(pc, ex.dataset.balao);
+              const facetas = caixas(pe);
+              const e = Object.assign(texto(ex), {
+                temPainel: !!pe,
+                facetas: facetas.map((f) => {
+                  const pf = painelDe(pe, f.dataset.balao);
+                  return Object.assign(texto(f), {
+                    temPainel: !!pf,
+                    campos: pf ? [...pf.querySelectorAll('select, input')].length : 0,
+                    abertos: painelDe(pf || document, '') ? 1 : 0,
+                  });
+                }),
+              });
+              c.exercicios.push(e);
+            });
+            reg.categorias.push(c);
+          });
+          blocos.push(reg);
+        });
+        // os painéis escondidos ao abrir
+        const todosOsPaineis = [...document.querySelectorAll('#captura-campos .trio-painel')];
+        return { blocos, paineis: todosOsPaineis.length,
+          escondidos: todosOsPaineis.filter((p) => p.hidden).length };
       });
-      provar('a folha tem linhas de exercicio (uma por exercicio, e nao uma fileira so)',
-        Object.keys(linhas).length > 0, Object.keys(linhas));
-      const vazias = Object.values(linhas).reduce((n, b) => n + b.vazias, 0);
-      provar('...e nenhuma linha e um nome sem campo', vazias === 0, vazias);
-      const empilhadas = Object.entries(linhas).every(([, b]) => b.topo
-        .every((t, i) => i === 0 || t >= b.topo[i - 1]));
-      provar('...e as linhas de um bloco estao empilhadas, cada uma abaixo da anterior', empilhadas,
-        Object.fromEntries(Object.entries(linhas).map(([k, v]) => [k, v.topo])));
-      const repetidos = Object.values(linhas).filter((b) => new Set(b.nomes).size !== b.nomes.length);
-      provar('...e cada exercicio aparece numa linha so (os dois «Battement jete» sao UMA)',
-        repetidos.length === 0, repetidos.map((b) => b.nomes));
 
-      const nomesDeTodos = Object.values(linhas).map((b) => b.nomes);
-      const primeiraVez = [];
-      for (const lista of nomesDeTodos) {
-        for (const n of lista) if (primeiraVez.indexOf(n) === -1) primeiraVez.push(n);
-      }
-      const ordemRespeitada = nomesDeTodos.every((lista) => {
-        const posicoes = lista.map((n) => primeiraVez.indexOf(n));
-        return posicoes.every((p, i) => i === 0 || p >= posicoes[i - 1]);
-      });
-      provar('...e a ordem dos exercicios e a mesma de bloco para bloco', ordemRespeitada,
-        { primeiraVez, nomesDeTodos });
+      const deTecnica = camadas.blocos.filter((b) => b.categorias.length);
+      provar('há blocos com categorias, exercícios e facetas (as quatro camadas)',
+        deTecnica.length > 0, camadas.blocos.map((b) => b.titulo));
+      provar('…e todo painel nasce fechado — o que se mede abre-se a pedido',
+        camadas.escondidos === camadas.paineis, camadas);
 
-      /* A ETIQUETA É A DIREÇÃO, E O DESEMPATE EXISTE (04/12/2026).
-       *
-       * «Ao invés de a gente colocar toda a descrição […] a gente vai colocar o battement jete em
-       * destaque e a gente vai indicar a direção. Aí a gente consegue ganhar espaço.» E, quando
-       * dois trechos do mesmo exercício têm a mesma direção: «quando é assim a gente tem que ter
-       * um critério de desempate».
-       *
-       * O que se mede, sobre os campos de verdade:
-       *   · toda etiqueta é CURTA (é a direção, não a descrição) — nenhuma tem mais de 40
-       *     caracteres, e nenhuma começa pela categoria («Perna, …», «Braço, …»);
-       *   · dentro de um exercício as etiquetas são DISTINTAS — é o desempate a funcionar;
-       *   · e o nome do exercício continua em destaque na linha (é o rótulo em serifa, não a
-       *     etiqueta, que diz o exercício). */
+      const semPainel = [];
+      deTecnica.forEach((b) => b.categorias.forEach((c) => {
+        if (!c.temPainel) semPainel.push(b.titulo + ' › ' + c.k);
+        c.exercicios.forEach((e) => {
+          if (!e.temPainel) semPainel.push(b.titulo + ' › ' + c.k + ' › ' + e.k);
+          e.facetas.forEach((f) => {
+            if (!f.temPainel) semPainel.push(e.k + ' › ' + f.k);
+            if (!f.campos) semPainel.push(e.k + ' › ' + f.k + ' (sem campo)');
+          });
+        });
+      }));
+      provar('…e cada caixa tem o seu painel, com o que medir lá dentro', semPainel.length === 0,
+        semPainel.slice(0, 5));
+
+      /* A ORDEM DAS FACETAS É A DELA: a direção primeiro, e depois o que existir. */
+      const comFacetas = deTecnica.flatMap((b) => b.categorias.flatMap((c) => c.exercicios))
+        .filter((e) => e.facetas.length);
+      provar('as facetas de um exercício começam pela Direção',
+        comFacetas.length > 0 && comFacetas.every((e) => e.facetas[0].k === 'Direção'),
+        comFacetas.map((e) => e.k + ': ' + e.facetas.map((f) => f.k).join(' · ')).slice(0, 4));
+      const nomesDeFaceta = new Set(comFacetas.flatMap((e) => e.facetas.map((f) => f.k)));
+      provar('…e só há três nomes de faceta — Direção, Musicalidade, Expressão',
+        [...nomesDeFaceta].every((n) => ['Direção', 'Musicalidade', 'Expressão'].indexOf(n) !== -1),
+        [...nomesDeFaceta]);
+
+      /* MUSICALIDADE E EXPRESSÃO NÃO SÃO BLOCOS IRMÃOS — «eles vão ser posicionados dentro». */
+      const irmaos = camadas.blocos.map((b) => b.titulo)
+        .filter((t) => /^(Musicalidade|Expressão)$/i.test(t));
+      provar('…e a Musicalidade e a Expressão não são mais blocos do lado do Centro', irmaos.length === 0,
+        irmaos);
+
+      /* O EXERCÍCIO EM DESTAQUE, E A DIREÇÃO NO VALOR — «a gente vai colocar o battement jete em
+       * destaque e a gente vai indicar a direção». O destaque é o nome no `.trio-k`; a direção, no
+       * `.trio-v`. */
+      const exercicios = comFacetas;
+      provar('o exercício tem o nome no cabeçalho do nicho', exercicios.every((e) => e.k.length > 0),
+        exercicios.map((e) => e.k).slice(0, 4));
+      const semDirecao = exercicios.filter((e) => !/→|ao lado|à frente|atrás|para baixo|para cima/.test(e.v));
+      provar('…e a direção no valor dele (é o que distingue dois trechos do mesmo exercício)',
+        semDirecao.length === 0, semDirecao.map((e) => e.k + ' = ' + e.v));
+
+      /* AS ETIQUETAS DAS PARTES SÃO A DIREÇÃO, CURTAS E DISTINTAS — a regra de ontem, agora
+       * dentro da faceta «Direção». */
       const etiquetas = await pagina.evaluate(() => {
-        const R = (n) => Math.round(n * 10) / 10;
-        const linhas = [...document.querySelectorAll('#captura-campos .linha-do-exercicio')];
-        return linhas.map((l) => ({
-          nome: (l.querySelector('.nome-do-exercicio') || {}).textContent || '',
-          rotulos: [...l.querySelectorAll('.leitura-da-parte')].map((x) => x.textContent.trim()),
-          titulos: [...l.querySelectorAll('.leitura-da-parte')].map((x) => x.getAttribute('title') || ''),
-          tamanhoDoNome: R(parseFloat(getComputedStyle(l.querySelector('.nome-do-exercicio')
-            || document.body).fontSize)),
-          tamanhoDaEtiqueta: l.querySelector('.leitura-da-parte')
-            ? R(parseFloat(getComputedStyle(l.querySelector('.leitura-da-parte')).fontSize)) : null,
-        }));
+        const out = [];
+        document.querySelectorAll('#captura-campos .campos-da-faceta').forEach((fila) => {
+          out.push([...fila.querySelectorAll('.leitura-da-parte')].map((x) => ({
+            rotulo: x.textContent.trim(), titulo: x.getAttribute('title') || '',
+          })));
+        });
+        return out;
       });
-      const longas = etiquetas.flatMap((l) => l.rotulos).filter((r) => r.length > 40);
+      const todos = etiquetas.flat();
+      const longas = todos.filter((x) => x.rotulo.length > 40);
       provar('as etiquetas das partes são curtas — a direção, e não a descrição inteira',
-        longas.length === 0, longas.slice(0, 3));
-      const comCategoria = etiquetas.flatMap((l) => l.rotulos)
-        .filter((r) => /^(Perna|Braço|Cabeça|Pé|Peso|Quadril|Costas)\s*,/.test(r));
+        longas.length === 0, longas.slice(0, 3).map((x) => x.rotulo));
       provar('…e nenhuma começa pela categoria do membro («Perna, …», «Braço, …»)',
-        comCategoria.length === 0, comCategoria.slice(0, 3));
-      const repetidas = etiquetas.filter((l) => new Set(l.rotulos).size !== l.rotulos.length);
-      provar('…e dentro do mesmo exercício as etiquetas não se repetem (o desempate funciona)',
-        repetidas.length === 0, repetidas.map((l) => l.nome + ': ' + l.rotulos.join(' / ')));
-      const comEtiqueta = etiquetas.filter((l) => l.rotulos.length);
-      provar('…e o nome do exercício é maior do que a etiqueta (é ele o destaque da linha)',
-        comEtiqueta.length > 0 && comEtiqueta.every((l) => l.tamanhoDoNome > l.tamanhoDaEtiqueta),
-        comEtiqueta.map((l) => l.nome + ': ' + l.tamanhoDoNome + ' > ' + l.tamanhoDaEtiqueta).slice(0, 3));
-      /* O QUE A DESCRIÇÃO AINDA DIZ VAI NO `title` — não se perde, só não ocupa a linha. */
-      provar('…e a leitura completa continua acessível no rótulo da parte',
-        etiquetas.filter((l) => l.rotulos.length).some((l) => l.titulos.some((t) => t.length > 20)),
-        etiquetas.filter((l) => l.rotulos.length).map((l) => l.titulos).slice(0, 2));
+        todos.filter((x) => /^(Perna|Braço|Cabeça|Pé|Peso|Quadril|Costas)\s*,/.test(x.rotulo)).length === 0,
+        todos.filter((x) => /,/.test(x.rotulo)).slice(0, 3).map((x) => x.rotulo));
+      const porFila = etiquetas.filter((f) => new Set(f.map((x) => x.rotulo)).size !== f.length);
+      provar('…e dentro da mesma faceta não se repetem (o desempate funciona)', porFila.length === 0,
+        porFila.map((f) => f.map((x) => x.rotulo).join(' / ')).slice(0, 3));
+      provar('…e a leitura completa da folha continua acessível no rótulo da parte',
+        todos.some((x) => x.titulo.length > 20), todos.filter((x) => x.titulo).slice(0, 2));
+
+      /* A MUSICALIDADE LEVA O QUE O PLANO DECLARA — o tempo e o compasso. */
+      const musicais = comFacetas.flatMap((e) => e.facetas.filter((f) => f.k === 'Musicalidade'))
+        .map((f) => f.v);
+      provar('a faceta da musicalidade diz o tempo que o plano declara',
+        musicais.length > 0 && musicais.every((v) => /tempos/.test(v)), musicais.slice(0, 4));
+
+      /* O CORPO PERDEU O QUE O EXERCÍCIO JÁ MEDE — «eles não vão entrar no aspecto corpo». */
+      const corpoDoPainel = await pagina.evaluate(() => {
+        const f = document.querySelector('#captura-campos [data-aluna]');
+        const sec = [...f.querySelectorAll('section.caixa')]
+          .find((s) => /^Corpo/i.test((s.querySelector('h2') || {}).textContent || ''));
+        if (!sec) return { achou: false };
+        return {
+          achou: true,
+          grupos: [...sec.querySelectorAll('.trio-k')].map((x) => x.textContent),
+          itens: [...sec.querySelectorAll('.nome-do-exercicio')].map((x) => x.textContent),
+        };
+      });
+      provar('o corpo não traz «Os elementos basilares» nem «as cinco posições»',
+        !corpoDoPainel.grupos.some((g) => /basilar/i.test(g) || /cinco posi/i.test(g))
+        && !corpoDoPainel.itens.some((i) => /^(o tendu|en dehors|o passé|a meia ponta|a musicalidade)/i.test(i)
+          || /posição —/i.test(i)), corpoDoPainel);
+      provar('…e o aspecto que fica continua em destaque na sua linha',
+        corpoDoPainel.itens.length > 0, corpoDoPainel.itens);
 
       const escolha = await pagina.evaluate(() => {
         const s = document.querySelector('#captura-aluna');

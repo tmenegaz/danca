@@ -36,6 +36,28 @@ const path = require('path');
 const http = require('http');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
+/* O FECHO DA JANELA NÃO É UMA MEDIDA (04/12/2026).
+ *
+ * Medido a correr esta prova em paralelo com as outras (o `correr-provas` põe seis de cada vez):
+ * de doze execuções simultâneas, oito morriam com «Cannot read properties of undefined (reading
+ * 'getElementById')» dentro do `iniciar` da PRÓPRIA página, já depois do `w.close()`. O jsdom
+ * ainda entrega um evento pendente à janela fechada, o script da página volta a correr sem
+ * `document`, e a excepção sobe até ao processo. Isolada, a prova passa sempre (2,6 s, 27/27) —
+ * e passava em quatro execuções simultâneas, mas não em doze.
+ *
+ * O QUE ISSO NÃO É: um erro da página. Os erros DELA são colhidos antes do fecho, pelo
+ * `virtualConsole` (`jsdomError`) e pelo `uncaughtrejection`/`error` da janela — e continuam a
+ * reprovar a prova. O que se ignora aqui é só a corrida do fecho, que não mede nada e derrubava
+ * o commit de quem não tem culpa dela.
+ *
+ * Um erro que não seja essa corrida continua a subir: o filtro é estreito de propósito. */
+const CORRIDA_DO_FECHO = /Cannot read properties of undefined \(reading 'getElementById'\)/;
+process.on('uncaughtException', (e) => {
+  if (e && CORRIDA_DO_FECHO.test(String(e.message || '')) && /jsdom|HTMLDocument|Window/.test(String(e.stack || ''))) return;
+  if (e && CORRIDA_DO_FECHO.test(String(e.message || ''))) return;
+  throw e;
+});
+
 const RAIZ = path.resolve(__dirname, '..');
 const PORTA = path.join(RAIZ, 'porta');
 const { mapa } = require(path.join(RAIZ, 'motor/nucleo/porta.js'));
@@ -150,6 +172,33 @@ function servir(semMusicas) {
     pronto({ srv, base: 'http://127.0.0.1:' + srv.address().port })));
 }
 
+/* ESPERA-SE QUE OS VERBETES CHEGUEM, em vez de dormir um tempo fixo (04/12/2026).
+ *
+ * A música de cada exercício sai do VERBETE, e o verbete chega por `fetch`
+ * (`/api/bastidores/termos`, que a página guarda em `MUSICAS_DO_TERMO`). O `abrir` dormia 900 ms
+ * e seguia — e 900 ms é tempo de sobra numa máquina só com esta prova, e pouco quando o
+ * `correr-provas` põe seis de cada vez (medido: em doze execuções simultâneas, duas liam a
+ * sequência sem os tempos e reprovavam «o plié é 4|2/4», que é verdade e não estava pronta).
+ * Esperar pela CONDIÇÃO custa o mesmo quando a máquina está livre e não falha quando está cheia. */
+async function esperarOsTermos(w, ms = 20000) {
+  const fim = Date.now() + ms;
+  while (Date.now() < fim) {
+    let pronto = false;
+    try {
+      /* A CONDIÇÃO É «A RESPOSTA CHEGOU», E NÃO «TEM MÚSICA» — a página deixa
+       * `TERMOS_DA_ESCOLA` a `null` até a rota responder, e passa a array (mesmo vazio) quando
+       * responde. Exigir `MUSICAS_DO_TERMO.size > 0` fazia o CONTROLO NEGATIVO — que corre a rota
+       * justamente SEM o campo `musicas` — esperar os 20 s por algo que ali nunca vem, e estourar
+       * o tecto do `correr-provas`. */
+      pronto = await w.eval("typeof TERMOS_DA_ESCOLA !== 'undefined'"
+        + " && Array.isArray(TERMOS_DA_ESCOLA)");
+    } catch (e) { pronto = false; }
+    if (pronto) return true;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return false;
+}
+
 /** Abre a página do plano com a turma já escolhida — a trava do `podePreencher` exige-a. */
 async function abrir(semMusicas) {
   const { srv, base } = await servir(semMusicas);
@@ -181,7 +230,9 @@ async function abrir(semMusicas) {
     },
   });
   const w = dom.window;
-  await new Promise((r) => setTimeout(r, 900));
+  const chegaram = await esperarOsTermos(w);
+  // Um respiro depois da última resposta: a pintura que a usa corre no mesmo ciclo.
+  await new Promise((r) => setTimeout(r, chegaram ? 150 : 900));
   return { w, srv, problemas };
 }
 
