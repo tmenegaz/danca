@@ -7,8 +7,8 @@
         "recorte:tami"
       ],
       "primeira": "20261202-1652",
-      "ultima": "20261202-1652",
-      "versoes": 1
+      "ultima": "20261204-1059",
+      "versoes": 2
     },
     {
       "aspecto": "tendu",
@@ -17,7 +17,27 @@
         "recorte:tami"
       ],
       "primeira": "20261202-1652",
-      "ultima": "20261202-1652",
+      "ultima": "20261204-1059",
+      "versoes": 2
+    },
+    {
+      "aspecto": "mobilidade-de-quadril-en-dehors-de-origem",
+      "contagem": 1,
+      "ids": [
+        "recorte:tami"
+      ],
+      "primeira": "20261204-1059",
+      "ultima": "20261204-1059",
+      "versoes": 1
+    },
+    {
+      "aspecto": "rotacao-e-amplitude-dos-ombros",
+      "contagem": 1,
+      "ids": [
+        "recorte:tami"
+      ],
+      "primeira": "20261204-1059",
+      "ultima": "20261204-1059",
       "versoes": 1
     }
   ],
@@ -699,6 +719,22 @@
         "ids": [
           "recorte:tami"
         ],
+        "rotulo": "mobilidade-de-quadril-en-dehors-de-origem",
+        "valor": "mobilidade-de-quadril-en-dehors-de-origem"
+      },
+      {
+        "contagem": 1,
+        "ids": [
+          "recorte:tami"
+        ],
+        "rotulo": "rotacao-e-amplitude-dos-ombros",
+        "valor": "rotacao-e-amplitude-dos-ombros"
+      },
+      {
+        "contagem": 1,
+        "ids": [
+          "recorte:tami"
+        ],
         "rotulo": "tendu",
         "valor": "tendu"
       }
@@ -801,9 +837,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "8bba72a"
+    "commit": "c4844e7"
   },
-  "gerado_em": "2026-12-04T10:58",
+  "gerado_em": "2026-12-04T11:00",
   "nao_indexado": [
     {
       "familia": "conteudo",
@@ -828,19 +864,33 @@
   ],
   "recortes": [
     {
-      "alunas": 1,
+      "alunas": 2,
       "aspectos": [
         "flexibilidade-dos-isquiotibiais",
+        "mobilidade-de-quadril-en-dehors-de-origem",
+        "rotacao-e-amplitude-dos-ombros",
         "tendu"
       ],
-      "atualizada_em": "2026-12-02T16:52:41.223Z",
-      "enviada_em": "2026-12-02T16:52:41.645Z",
+      "atualizada_em": "2026-12-04T10:59:56.034Z",
+      "enviada_em": "2026-12-04T10:59:56.436Z",
       "id": "recorte:tami",
       "linha": "tami",
       "nome": "Tami",
       "professor": null,
       "turma": null,
       "versoes": [
+        {
+          "alunas": 2,
+          "arquivo": "escola/breu/linhas-de-base/tami--20261204-1059.json",
+          "aspectos": [
+            "tendu",
+            "mobilidade-de-quadril-en-dehors-de-origem",
+            "flexibilidade-dos-isquiotibiais",
+            "rotacao-e-amplitude-dos-ombros"
+          ],
+          "enviada_em": "2026-12-04T10:59:56.436Z",
+          "versao": "20261204-1059"
+        },
         {
           "alunas": 1,
           "arquivo": "escola/breu/linhas-de-base/tami--20261202-1652.json",
