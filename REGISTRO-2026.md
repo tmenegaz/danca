@@ -68592,3 +68592,70 @@ no painel de controle — e o ecrã di-lo («não é contado»), em vez de escre
 declarada entre os dois Workers: a raiz não vê o ASSETS das escolas.
 
 **Com o quê.** `motor/servidor/bastidores.js`, `experimentos/provar-o-painel-das-salas.js`.
+
+## 04/12/2026 — A vida da escola, o livro como testemunha e o custo em escolas
+
+**O que motivou.** Quatro perguntas seguidas, com o ecrã à frente: «a escola Breu já tem cinco aulas.
+Por que você tá dizendo aqui que não tem nenhuma aula aí? […] conta, porque tem que olhar do dia que
+ela nasceu até agora»; «eu não entendi o que são 21 chaves no KV. 87% do espaço das escolas. Quer
+dizer que uma escola só ocupou quase tudo […]? Isso é preocupante»; «se o DeepSeek expõe o saldo e não
+o consumo, então bota o saldo ali. […] tá em dev.vars»; «eu gasto no mês 156 reais. O que significa
+isso em termos de escola? […] quantas aulas eu posso ter?»
+
+**A causa do «não tem nenhuma aula», e eram duas.**
+1. **A cópia não existia.** `bastidores/<escola>/aulas-processadas` é escrita pelo Worker da ESCOLA, e
+   só quando alguém abre a página dela. O painel de controle lia-a e, sem ela, calava — «não é
+   contado», que se lê como «não deu aula». O **livro do registo comercial** (`aulasDaConsultoria`)
+   tem o mesmo facto, gravado no instante do lançamento pela rota que grava o pacote. Passa a ser a
+   segunda testemunha, com precedência declarada (`raiz.contagemParaOPainel`): a reconciliação manda
+   (é a leitura do pacote publicado); o livro é o que sobra, e a tela diz qual falou.
+2. **A pergunta era outra.** O contador respondia «quantas neste mês» e não «quantas desde sempre».
+   `totalDaContagem` soma os meses todos da mesma contagem, e a barra escreve «Desde o início: 5 aulas
+   dadas — escola criada a 27/11/2026, 1.ª aula a 09/12/2026».
+
+**O «87% do espaço» não era cota, e lia-se como se fosse.** A percentagem é a fatia desta escola no
+PARQUE (21 chaves de 24); a cota é o gigabyte. A linha passa a dizer as duas pelo nome — `0,0012% do
+1 GB do plano gratuito · N% das chaves das escolas lidas` —, explica que o número é o que **está
+guardado** e não o que se leu hoje (a cota diária de 1.000 escritas e 100.000 leituras está noutro
+bloco), e não escreve partilha quando só há uma escola com contagem: «100% do parque» numa escola que
+é o parque é tautologia, e lê-se como consumo voraz.
+
+**O custo ganhou a linha que faltava e a tradução que ela pediu.** A recarga de **$20** da DeepSeek é
+a única linha **variável** e entra no total: **$49/mês = R$ 264,60** ao câmbio de 5,40, com o fixo de
+$29 dito ao lado. E a tradução em três números: **1 000 aulas por mês** é o que a cota paga e **não
+muda** com o plano pago (quem o fixa são os minutos do CI, medidos a 2,0 min por aula); a este total
+cada aula custa **R$ 0,26**; e uma escola do plano base são 130 aulas, de modo que **cabem 7**.
+
+**A chave da DeepSeek.** Estava no `.dev.vars` e **não** no Worker publicado — por isso o bloco nunca
+lia saldo nenhum. Passou a segredo do Worker da raiz (`wrangler secret put`, nunca versionada).
+Medido: `GET /user/balance` → **$12,42** (top-up de $12,42, concedido $0,00). A API não tem endpoint
+de consumo, e a série de saldos começa hoje: o bloco faz a conta que ela pediu — *se a última recarga
+foi de $20 e não houve outra, o gasto desde então é $7,58* — e diz que é uma condição, não uma
+medição. De 1 de novembro não se mede nada: não há leitura de saldo antes de hoje, e inventá-la seria
+o oposto do que este painel serve.
+
+**Um defeito de data, da família do de 16/11.** `dia()` converte um **instante** para o fuso dela, e
+estava a ser chamada com datas de **calendário**: `'2026-12-04'` lido como instante é a meia-noite
+UTC, que em Passo Fundo é 03/12. A série do saldo dizia «começa a 03/12» sobre uma leitura de 4. Nasceu
+`diaDoCalendario` (lê o texto) ao lado da `dia()` (converte o instante), e a regra ficou escrita. Na
+mesma família: a data de criação da escola é um carimbo e a da aula é um calendário — a expressão da
+peça exigia o fim da linha e por isso a criação não aparecia; só a página ao vivo o mostrou, porque a
+prova passava a data nua.
+
+**Medido.** `provar-a-franquia-e-o-consumo` **63/63** (secção H nova: a vida da escola, o livro como
+testemunha, a precedência, a fracção do gigabyte, a tradução em aulas e escolas, o gasto desde a
+recarga, e o dia que não se desloca). `provar-o-painel-das-salas` 24/24, `provar-o-contador` 48/48,
+`provar-o-painel-do-estudio` 37/37, `check-identidade` ok (23 verificações), `provar-aparencia` 81/82
+(a asserção vermelha conhecida, anterior a este trabalho). Ao vivo: `breu.padd.com.br/bastidores/
+estudio` diz «4% · 5 de 130 aulas · Desde o início: 5 aulas dadas — escola criada a 27/11/2026, 1.ª
+aula a 09/12/2026 · renova a 01/01/2027 e não acumula».
+
+**O que ainda não está feito, e é a fronteira.** O financeiro da raiz continua a ler a cópia quando ela
+existe e o livro quando não existe — as duas podem discordar por um dia (o lançamento grava a data da
+aula; a reconciliação lê a do pacote). A partilha de espaço depende da analítica do Cloudflare: sem
+token, `bytes` é 0 e a linha cala a percentagem em vez de escrever «0,0000%». E o custo por aula é
+lista de preços, não fatura: os quatro planos continuam gratuitos, e o total pago é uma projecção.
+
+**Com o quê.** `motor/nucleo/contador-de-aulas.js`, `motor/nucleo/cotas.js`, `motor/nucleo/mensalidades.js`,
+`motor/nucleo/monitoramento.js`, `motor/servidor/franquia-do-mes.js`, `motor/servidor/painel-html.js`,
+`motor/servidor/raiz.js`, `motor/servidor/bastidores.js`, `experimentos/provar-a-franquia-e-o-consumo.js`.
