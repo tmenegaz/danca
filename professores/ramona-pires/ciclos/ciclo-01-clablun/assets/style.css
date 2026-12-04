@@ -2693,18 +2693,24 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
 }
 .campos-do-ato.da-lista > .linha-do-exercicio:first-child,
 .campos-do-ato.da-lista > .linha-do-aspecto:first-child { border-top: 0; padding-top: 0; }
-/* A LINHA DE UM ASPECTO do corpo não tem o nome à esquerda: o rótulo É a leitura do item, e ela
-   ocupa a coluna toda. Mesma geometria, papéis diferentes — e por isso duas classes, e não uma
-   com um modificador que só um dos lados usaria. */
-.campos-do-ato > .linha-do-aspecto > .leitura-da-parte { flex: 1 1 100%; }
-.linha-do-exercicio > .nome-do-exercicio {
+/* O NOME EM DESTAQUE — é ele que o professor procura na linha, e a direção é o que a distingue
+   (04/12/2026). «A gente vai colocar o battement jeté em destaque e a gente vai indicar a direção.
+   Aí a gente consegue ganhar espaço.» A hierarquia é a de um título de secção dentro da linha: a
+   serifa do documento, um ponto acima do corpo, e a tinta cheia — o rótulo da parte fica em
+   versão pequena e apagada, para não competir com ele. */
+.linha-do-exercicio > .nome-do-exercicio,
+.campos-do-ato > .linha-do-aspecto > .nome-do-exercicio {
   flex: 0 0 9.5rem; align-self: center;
-  font: 700 .98rem/1.3 var(--serif); color: var(--texto);
+  font: 700 1.02rem/1.3 var(--serif); color: var(--texto);
 }
-/* A parte: a leitura por cima, o campo por baixo, e a coluna a crescer com o que a leitura pede —
-   é ela que é longa («perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição»), e
-   cortá-la a nove rem faria de cada linha uma escada de três andares. */
-.linha-do-exercicio > .campo { display: grid; grid-template-columns: auto; gap: 2px; flex: 1 1 13rem; min-width: 0; }
+/* A LINHA DE UM ASPECTO do corpo não tem nada à esquerda: o nome é o da própria linha, e ele ocupa
+   a fila toda (o «Flexibilidade dos discos tibiais» é longo). Mesma geometria, papéis diferentes —
+   e por isso duas classes, e não uma com um modificador que só um dos lados usaria. */
+.campos-do-ato > .linha-do-aspecto > .nome-do-exercicio { flex: 1 1 100%; }
+/* A parte: a direção por cima, o campo por baixo, e a coluna a crescer com o que a direção pede —
+   «para baixo → para cima» é mais largo do que «ao lado», e cortá-la a nove rem faria de cada
+   linha uma escada de três andares. */
+.linha-do-exercicio > .campo { display: grid; grid-template-columns: auto; gap: 2px; flex: 1 1 9rem; min-width: 0; }
 .linha-do-exercicio > .campo > .leitura-da-parte {
   margin: 0; font-size: .78rem; line-height: 1.3; color: var(--texto-suave);
 }

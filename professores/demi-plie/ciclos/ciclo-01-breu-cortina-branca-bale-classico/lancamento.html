@@ -2136,6 +2136,85 @@ function blocoPresentes(dados, a) {
    «O formulário tem campos e rótulos — e mais nada» (02/12/2026), e ela tirou os contadores.
    ============================================================================================ */
 
+/* A ETIQUETA DE UMA PARTE — A DIREÇÃO, E NÃO A DESCRIÇÃO INTEIRA (04/12/2026).
+ *
+ * PEDIDO DELA: «ao invés de a gente colocar toda a descrição, por exemplo, no battement jeté tá
+ * assim: perna quinta posição, conduz a, ao lado, fecha, atrás, quinta posição. A gente vai
+ * colocar o battement jeté em destaque e a gente vai indicar a direção. Aí a gente consegue ganhar
+ * espaço e organizar melhor o que tem que ser medido pelo professor.»
+ *
+ * A DIREÇÃO VEM DO CONFIG (`colunas[].direcoes`, que o gerador extrai do alfabeto) e não de uma
+ * lista aqui: uma lista escrita nesta página divergiria do alfabeto no dia em que ele ganhasse uma
+ * direção — foi o que aconteceu a 03/12/2026, com «para baixo» e «para cima».
+ *
+ * O DESEMPATE É O QUE ELA PEDIU, e tem duas passagens, ambas derivadas do dado:
+ *   1. as direções coincidem → acrescenta-se a POSIÇÃO DE CHEGADA, que é o que distingue dois
+ *      trechos do mesmo exercício («ao lado» e «ao lado · 1ª»);
+ *   2. ainda coincidem → a ORDEM do config, que é estável e é a única informação que sobra. Nesse
+ *      caso o dado não os distingue — e dizê-lo é melhor do que inventar uma diferença.
+ * A leitura completa nunca se perde: vai no `title` do rótulo.
+ */
+function etiquetasDaParte(colunas) {
+  const lista = Array.isArray(colunas) ? colunas : [];
+  const dir = (c) => (Array.isArray(c && c.direcoes) ? c.direcoes.map(String) : []);
+  const pos = (c) => (Array.isArray(c && c.posicoes) ? c.posicoes.map(String) : []);
+  /* A BASE É A DIREÇÃO; SEM DIREÇÃO, É A POSIÇÃO (04/12/2026).
+   *
+   * Há trechos que não têm direção nenhuma e são distinguidos pelas POSIÇÕES — é o caso da
+   * Expressão, cuja notação é `[Braço: prep → 1ª → 2ª]`: o que muda de um trecho para o outro é a
+   * posição do braço, e é isso que o professor precisa de ler. Sem esta linha, a Expressão caía na
+   * descrição inteira («Braço, preparatória, conduz a, primeira posição…») — exactamente o texto
+   * longo que o pedido de hoje manda sair.
+   *
+   * Sem direção NEM posição (a Musicalidade, cuja coluna é só o nome do exercício), a base é
+   * vazia: o nome já está em destaque na linha, e repeti-lo seria a repetição que ela recusou. */
+  const base = lista.map((c) => (dir(c).length ? dir(c).join(' → ') : pos(c).join(' → ')));
+  const conta = new Map();
+  base.forEach((e) => { if (e) conta.set(e, (conta.get(e) || 0) + 1); });
+  const saida = base.slice();
+
+  /* 1. A POSIÇÃO QUE DISTINGUE. Dos trechos do mesmo exercício, o que TEM uma posição a mais é o
+   * que a mostra; os que são prefixo dele ficam com a direção só. É o caso do Battement tendu:
+   * `ED 1ª ○ - ●` e `ED 1ª ○ - ● 1ª` — o segundo declara onde fecha, o primeiro não, e é isso
+   * que os distingue. */
+  const porBase = new Map();
+  base.forEach((e, i) => {
+    if (!e || conta.get(e) < 2) return;
+    if (!porBase.has(e)) porBase.set(e, []);
+    porBase.get(e).push(i);
+  });
+  for (const [e, indices] of porBase) {
+    const listas = indices.map((i) => pos(lista[i]));
+    const maior = listas.reduce((a, b) => (b.length > a.length ? b : a), []);
+    indices.forEach((i, j) => {
+      const p = listas[j];
+      const prefixo = p.length < maior.length && p.every((x, k) => x === maior[k]);
+      if (prefixo) { saida[i] = e; return; }
+      if (p.length === maior.length) {
+        saida[i] = maior.length ? `${e} · ${maior[maior.length - 1]}` : e;
+        return;
+      }
+      let k = 0;
+      while (k < p.length && k < maior.length && p[k] === maior[k]) k += 1;
+      saida[i] = k < p.length ? `${e} · ${p[k]}` : e;
+    });
+  }
+
+  /* 2. AINDA IGUAIS → A ORDEM. Quando nem a direção nem a posição distinguem, o dado não os
+   * distingue — e o que sobra é a ordem em que o config os declara. Dizê-lo com um número é
+   * honesto; inventar uma diferença que o documento não tem seria pior do que não a ter. */
+  const conta2 = new Map();
+  saida.forEach((v) => { if (v) conta2.set(v, (conta2.get(v) || 0) + 1); });
+  const vistos = new Map();
+  return saida.map((v) => {
+    if (!v) return '';
+    if (conta2.get(v) < 2) return v;
+    const n = (vistos.get(v) || 0) + 1;
+    vistos.set(v, n);
+    return `${v} · ${n}`;
+  });
+}
+
 /** A LEITURA DA NOTAÇÃO — o rótulo de uma coluna, partido em exercício e categoria.
  *
  *  A coluna chega como a folha a imprime: `Battement jeté · [Peso: 5ª → - ● × 5ª]`. O que
@@ -2308,21 +2387,29 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
    * config é antigo e não a tem, mostra-se a notação — o que nunca se faz é inventar a leitura. */
   const linhaDoExercicio = (b, grupo, k) => `<div class="campos-do-ato da-lista">`
     + grupo.exercicios.map((ex) => {
-      const partes = ex.colunas.map((c) => {
+      // O DESEMPATE É POR EXERCÍCIO: são as partes do MESMO exercício que precisam de se
+      // distinguir entre si («ao lado» do tendu A e «ao lado» do tendu B).
+      const etiquetas = etiquetasDaParte(ex.colunas);
+      const partes = ex.colunas.map((c, j) => {
         const idCampo = `t-${b.chave}-${k}-${c.chave}`;
         const leitura = String(c.leitura || parteDaColuna(c.rotulo).nota || '').trim();
-        /* SEM LEITURA NÃO HÁ RÓTULO, e o campo é que fica com o nome. É o caso da musicalidade:
-         * a coluna dela não é um trecho do exercício mas o exercício inteiro, e o tempo já se lê
-         * na boca do nicho. Repetir «Battement jeté» ao lado de «Battement jeté» seria a
-         * repetição que ela recusou — mas um `<select>` sem nome acessível não se lê, e por isso
-         * o nome vai no `aria-label`. */
-        const rotulo = leitura
-          ? `<label class="leitura-da-parte" for="${esc(idCampo)}">${esc(leitura)}</label>`
+        /* A ETIQUETA É A DIREÇÃO (04/12/2026) — e, quando o config ainda não a traz (um pacote
+         * anterior a hoje), a leitura de sempre. O que nunca se faz é ficar sem rótulo: um
+         * trecho que se mede tem de dizer qual é. */
+        const rotulo = etiquetas[j] || leitura;
+        /* SEM RÓTULO NÃO HÁ PALAVRA, e o campo é que fica com o nome. É o caso da musicalidade: a
+         * coluna dela não é um trecho do exercício mas o exercício inteiro, e o nome já está em
+         * destaque na linha. Repeti-lo ao lado de si mesmo seria a repetição que ela recusou —
+         * mas um `<select>` sem nome acessível não se lê, e por isso o nome vai no `aria-label`. */
+        const etiqueta = rotulo
+          ? `<label class="leitura-da-parte" for="${esc(idCampo)}"${
+            leitura && leitura !== rotulo ? ` title="${esc(leitura)}"` : ''
+          }>${esc(rotulo)}</label>`
           : '';
         const controle = campo(idCampo, tipoDaColuna(b, c), doBloco(b, k)[c.chave]);
-        const comNome = leitura ? controle
+        const comNome = rotulo ? controle
           : controle.replace(/^<select /, `<select aria-label="${esc(ex.nome)}" `);
-        return `<div class="campo">${rotulo}${comNome}</div>`;
+        return `<div class="campo">${etiqueta}${comNome}</div>`;
       }).join('');
       return `<div class="campos-do-ato linha-do-exercicio">
           <span class="nome-do-exercicio">${esc(ex.nome)}</span>${partes}</div>`;
@@ -2359,8 +2446,12 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
         + g.itens.map((x) => {
           const idCampo = `lb-${k}-${x.j}`;
           const lancado = Array.isArray((a && a[b.chave] || {})[k]) ? a[b.chave][k] : [];
+          /* O ASPECTO EM DESTAQUE, e não em texto corrido (04/12/2026): «no corpo tem os
+           * elementos basilares: o tendu vai estar em destaque. Flexibilidade dos discos tibiais
+           * […] vai estar em destaque.» É o NOME daquilo que se mede, e é por ele que o professor
+           * procura — a mesma hierarquia da linha do exercício. */
           return `<div class="campos-do-ato linha-do-aspecto">
-            <label class="leitura-da-parte" for="${esc(idCampo)}">${esc(x.item)}</label>
+            <span class="nome-do-exercicio">${esc(x.item)}</span>
               ${campo(idCampo, tipoDaColuna(b, b.colunas[0]), (lancado[x.j] || {}).marca)}</div>`;
         }).join('') + '</div></div>';
       return { nicho: nicho(id, String(g.nome), `${g.itens.length} `

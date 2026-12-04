@@ -44,6 +44,12 @@ const {
 } = require('./lib-extracao-md.js');
 const { validar } = require('./lib-validacao-md.js');
 
+/* O ALFABETO DA MODALIDADE — a autoridade sobre o que é uma direção do membro (04/12/2026).
+ * É o mesmo ficheiro que o `bastidores` lê (`categoriasDoTrecho`), e é daqui que sai o NOME de
+ * cada glifo da notação; a página nunca escreve essa lista. */
+const { ALFABETOS, MODALIDADE_PADRAO } = require('../motor/nucleo/notacao.js');
+const ALFABETO = ALFABETOS[MODALIDADE_PADRAO] || {};
+
 /** O grão que o CABEÇALHO sugere. A declaração do schema é que decide — ver `enriquecer`. */
 const graoDe = (cabecalho) => {
   const t = String(cabecalho).toLowerCase();
@@ -155,6 +161,46 @@ function lerBlocos(linhas) {
  * O QUE NÃO ESTÁ NA FOLHA NÃO SE INVENTA: um critério sem «Lê-se» sai sem `leitura`, e a tela cai
  * na notação.
  */
+/* AS DIREÇÕES DE UM TRECHO — o que a notação diz do membro, e o que a folha passa a levar
+ * (04/12/2026).
+ *
+ * PEDIDO DELA, no formulário do lançamento: «ao invés de a gente colocar toda a descrição […]
+ * a gente vai colocar o batman gt em destaque e a gente vai indicar a direção. Aí a gente
+ * consegue ganhar espaço e organizar melhor o que tem que ser medido pelo professor.»
+ *
+ * A DIREÇÃO JÁ ESTÁ NO DADO, e não num segundo campo: ela é o GLIFO da notação, e quem diz o que
+ * cada glifo significa é o ALFABETO da modalidade (`gramatica.direcoesDoMembro`). Por isso a
+ * leitura é feita AQUI, onde o alfabeto está à mão, e o nome em português viaja no config ao lado
+ * do `leitura` — a página recebe a resposta pronta e não guarda lista nenhuma.
+ *
+ * O QUE NÃO É DIREÇÃO NÃO ENTRA: `→` (conduz a), `●` (fecha), `○` (abre) e as posições (`5ª`,
+ * `1ª`, `ED`) são outra coisa, e o alfabeto é que faz a distinção — uma lista escrita à mão na
+ * página divergiria dele no dia em que ele ganhasse uma direção (foi o que aconteceu hoje, com
+ * `para baixo` e `para cima`).
+ *
+ * `posicoes` sai junto porque é o DESEMPATE: quando dois trechos do mesmo exercício têm a mesma
+ * direção, é a posição de chegada que os distingue — ver `etiquetaDaParte` no formulário. */
+function direcoesDoTrecho(rotulo, alfabeto) {
+  const gramatica = (alfabeto && alfabeto.gramatica) || {};
+  const doMembro = gramatica.direcoesDoMembro || {};
+  const dentro = /\[([^\]]*)\]\s*$/.exec(String(rotulo || ''));
+  if (!dentro) return { direcoes: [], posicoes: [] };
+  // O que está entre parênteses retos é `<categoria>: <notação>` — a categoria não entra.
+  const notacao = dentro[1].replace(/^[^:]*:\s*/, '').trim();
+  const direcoes = [];
+  const posicoes = [];
+  for (const token of notacao.split(/\s+/).filter(Boolean)) {
+    const d = doMembro[token];
+    if (d && d.nome) { direcoes.push(d.nome); continue; }
+    if (SINAIS_DE_MOVIMENTO.has(token)) continue;
+    posicoes.push(token);
+  }
+  return { direcoes, posicoes };
+}
+
+/** Os sinais que NÃO são direção nem posição — o resto do alfabeto. Vem dele, e não de uma lista. */
+const SINAIS_DE_MOVIMENTO = new Set(['→', '●', '○', '⌒', '↔']);
+
 function lerLeituras(texto) {
   const mapa = new Map();
   for (const m of String(texto || '').matchAll(/\*\*([^*]+)\*\*\s*—\s*Lê-se:\s*([^·\n]+)/g)) {
@@ -194,6 +240,12 @@ function enriquecer(blocos, declaracao, leituras) {
       const coluna = { rotulo, chave: c.chave, tipo: c.tipo };
       const leitura = lidas.get(rotulo) || lidas.get(rotulo.trim());
       if (leitura) coluna.leitura = leitura;
+      /* A DIREÇÃO E AS POSIÇÕES, prontas a ler (04/12/2026) — ver `direcoesDoTrecho`. Só se
+       * escrevem quando existem: uma coluna sem notação (o corpo, a musicalidade) não ganha
+       * `direcoes: []`, que seria uma afirmação de vazio sobre uma folha que só não a declara. */
+      const { direcoes, posicoes } = direcoesDoTrecho(rotulo, ALFABETO);
+      if (direcoes.length) coluna.direcoes = direcoes;
+      if (posicoes.length) coluna.posicoes = posicoes;
       return coluna;
     });
 

@@ -39,43 +39,98 @@
           "rotulo": "Battement jeté · [Perna: 5ª → - ● × 5ª]",
           "chave": "battement_jete_perna_5_5",
           "tipo": "rubrica",
-          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição"
+          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição",
+          "direcoes": [
+            "ao lado",
+            "atrás"
+          ],
+          "posicoes": [
+            "5ª",
+            "5ª"
+          ]
         },
         {
           "rotulo": "Battement jeté · [Perna: 5ª → - ● + 5ª]",
           "chave": "battement_jete_perna_5_5_2",
           "tipo": "rubrica",
-          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição"
+          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição",
+          "direcoes": [
+            "ao lado",
+            "à frente"
+          ],
+          "posicoes": [
+            "5ª",
+            "5ª"
+          ]
         },
         {
           "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ●]",
           "chave": "battement_tendu_perna_ed_1",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha"
+          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha",
+          "direcoes": [
+            "ao lado"
+          ],
+          "posicoes": [
+            "ED",
+            "1ª"
+          ]
         },
         {
           "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]",
           "chave": "battement_tendu_perna_ed_1_1",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição"
+          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição",
+          "direcoes": [
+            "ao lado"
+          ],
+          "posicoes": [
+            "ED",
+            "1ª",
+            "1ª"
+          ]
         },
         {
           "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
           "chave": "plie_perna_ed_1_ed",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora"
+          "leitura": "Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora",
+          "direcoes": [
+            "para baixo",
+            "para cima"
+          ],
+          "posicoes": [
+            "ED",
+            "1ª",
+            "ED"
+          ]
         },
         {
           "rotulo": "Relevé · [Perna: 5ª ↑ → + ED]",
           "chave": "releve_perna_5_ed",
           "tipo": "rubrica",
-          "leitura": "Perna, quinta posição, sobe, conduz a, à frente, varredura para fora"
+          "leitura": "Perna, quinta posição, sobe, conduz a, à frente, varredura para fora",
+          "direcoes": [
+            "para cima",
+            "à frente"
+          ],
+          "posicoes": [
+            "5ª",
+            "ED"
+          ]
         },
         {
           "rotulo": "Relevé · [Perna: ED → ↓ 5ª]",
           "chave": "releve_perna_ed_5",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, conduz a, cede, quinta posição"
+          "leitura": "Perna, varredura para fora, conduz a, cede, quinta posição",
+          "direcoes": [
+            "para baixo"
+          ],
+          "posicoes": [
+            "ED",
+            "5ª"
+          ]
         }
       ],
       "linhas": [
@@ -93,43 +148,98 @@
           "rotulo": "Battement jeté · [Perna: 5ª → - ● × 5ª]",
           "chave": "battement_jete_perna_5_5",
           "tipo": "rubrica",
-          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição"
+          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição",
+          "direcoes": [
+            "ao lado",
+            "atrás"
+          ],
+          "posicoes": [
+            "5ª",
+            "5ª"
+          ]
         },
         {
           "rotulo": "Battement jeté · [Perna: 5ª → - ● + 5ª]",
           "chave": "battement_jete_perna_5_5_2",
           "tipo": "rubrica",
-          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição"
+          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição",
+          "direcoes": [
+            "ao lado",
+            "à frente"
+          ],
+          "posicoes": [
+            "5ª",
+            "5ª"
+          ]
         },
         {
           "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ●]",
           "chave": "battement_tendu_perna_ed_1",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha"
+          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha",
+          "direcoes": [
+            "ao lado"
+          ],
+          "posicoes": [
+            "ED",
+            "1ª"
+          ]
         },
         {
           "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]",
           "chave": "battement_tendu_perna_ed_1_1",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição"
+          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição",
+          "direcoes": [
+            "ao lado"
+          ],
+          "posicoes": [
+            "ED",
+            "1ª",
+            "1ª"
+          ]
         },
         {
           "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
           "chave": "plie_perna_ed_1_ed",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora"
+          "leitura": "Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora",
+          "direcoes": [
+            "para baixo",
+            "para cima"
+          ],
+          "posicoes": [
+            "ED",
+            "1ª",
+            "ED"
+          ]
         },
         {
           "rotulo": "Relevé · [Perna: 5ª ↑ → + ED]",
           "chave": "releve_perna_5_ed",
           "tipo": "rubrica",
-          "leitura": "Perna, quinta posição, sobe, conduz a, à frente, varredura para fora"
+          "leitura": "Perna, quinta posição, sobe, conduz a, à frente, varredura para fora",
+          "direcoes": [
+            "para cima",
+            "à frente"
+          ],
+          "posicoes": [
+            "5ª",
+            "ED"
+          ]
         },
         {
           "rotulo": "Relevé · [Perna: ED → ↓ 5ª]",
           "chave": "releve_perna_ed_5",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, conduz a, cede, quinta posição"
+          "leitura": "Perna, varredura para fora, conduz a, cede, quinta posição",
+          "direcoes": [
+            "para baixo"
+          ],
+          "posicoes": [
+            "ED",
+            "5ª"
+          ]
         }
       ],
       "linhas": [
@@ -147,43 +257,98 @@
           "rotulo": "Battement jeté · [Perna: 5ª → - ● × 5ª]",
           "chave": "battement_jete_perna_5_5",
           "tipo": "rubrica",
-          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição"
+          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, atrás, quinta posição",
+          "direcoes": [
+            "ao lado",
+            "atrás"
+          ],
+          "posicoes": [
+            "5ª",
+            "5ª"
+          ]
         },
         {
           "rotulo": "Battement jeté · [Perna: 5ª → - ● + 5ª]",
           "chave": "battement_jete_perna_5_5_2",
           "tipo": "rubrica",
-          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição"
+          "leitura": "Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição",
+          "direcoes": [
+            "ao lado",
+            "à frente"
+          ],
+          "posicoes": [
+            "5ª",
+            "5ª"
+          ]
         },
         {
           "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ●]",
           "chave": "battement_tendu_perna_ed_1",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha"
+          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha",
+          "direcoes": [
+            "ao lado"
+          ],
+          "posicoes": [
+            "ED",
+            "1ª"
+          ]
         },
         {
           "rotulo": "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]",
           "chave": "battement_tendu_perna_ed_1_1",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição"
+          "leitura": "Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição",
+          "direcoes": [
+            "ao lado"
+          ],
+          "posicoes": [
+            "ED",
+            "1ª",
+            "1ª"
+          ]
         },
         {
           "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
           "chave": "plie_perna_ed_1_ed",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora"
+          "leitura": "Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora",
+          "direcoes": [
+            "para baixo",
+            "para cima"
+          ],
+          "posicoes": [
+            "ED",
+            "1ª",
+            "ED"
+          ]
         },
         {
           "rotulo": "Relevé · [Perna: 5ª ↑ → + ED]",
           "chave": "releve_perna_5_ed",
           "tipo": "rubrica",
-          "leitura": "Perna, quinta posição, sobe, conduz a, à frente, varredura para fora"
+          "leitura": "Perna, quinta posição, sobe, conduz a, à frente, varredura para fora",
+          "direcoes": [
+            "para cima",
+            "à frente"
+          ],
+          "posicoes": [
+            "5ª",
+            "ED"
+          ]
         },
         {
           "rotulo": "Relevé · [Perna: ED → ↓ 5ª]",
           "chave": "releve_perna_ed_5",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, conduz a, cede, quinta posição"
+          "leitura": "Perna, varredura para fora, conduz a, cede, quinta posição",
+          "direcoes": [
+            "para baixo"
+          ],
+          "posicoes": [
+            "ED",
+            "5ª"
+          ]
         }
       ],
       "linhas": [
@@ -201,13 +366,22 @@
           "rotulo": "Battement jeté · [Braço: prep → 1ª → 2ª]",
           "chave": "battement_jete_braco_prep_1_2",
           "tipo": "rubrica",
-          "leitura": "Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição"
+          "leitura": "Braço, preparatória, conduz a, primeira posição, conduz a, segunda posição",
+          "posicoes": [
+            "prep",
+            "1ª",
+            "2ª"
+          ]
         },
         {
           "rotulo": "Battement jeté · [Braço: → 1ª → 2ª]",
           "chave": "battement_jete_braco_1_2",
           "tipo": "rubrica",
-          "leitura": "Braço, conduz a, primeira posição, conduz a, segunda posição"
+          "leitura": "Braço, conduz a, primeira posição, conduz a, segunda posição",
+          "posicoes": [
+            "1ª",
+            "2ª"
+          ]
         }
       ],
       "linhas": [

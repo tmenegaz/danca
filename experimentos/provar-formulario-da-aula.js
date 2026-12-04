@@ -719,6 +719,51 @@ function servir() {
       provar('...e a ordem dos exercicios e a mesma de bloco para bloco', ordemRespeitada,
         { primeiraVez, nomesDeTodos });
 
+      /* A ETIQUETA É A DIREÇÃO, E O DESEMPATE EXISTE (04/12/2026).
+       *
+       * «Ao invés de a gente colocar toda a descrição […] a gente vai colocar o battement jete em
+       * destaque e a gente vai indicar a direção. Aí a gente consegue ganhar espaço.» E, quando
+       * dois trechos do mesmo exercício têm a mesma direção: «quando é assim a gente tem que ter
+       * um critério de desempate».
+       *
+       * O que se mede, sobre os campos de verdade:
+       *   · toda etiqueta é CURTA (é a direção, não a descrição) — nenhuma tem mais de 40
+       *     caracteres, e nenhuma começa pela categoria («Perna, …», «Braço, …»);
+       *   · dentro de um exercício as etiquetas são DISTINTAS — é o desempate a funcionar;
+       *   · e o nome do exercício continua em destaque na linha (é o rótulo em serifa, não a
+       *     etiqueta, que diz o exercício). */
+      const etiquetas = await pagina.evaluate(() => {
+        const R = (n) => Math.round(n * 10) / 10;
+        const linhas = [...document.querySelectorAll('#captura-campos .linha-do-exercicio')];
+        return linhas.map((l) => ({
+          nome: (l.querySelector('.nome-do-exercicio') || {}).textContent || '',
+          rotulos: [...l.querySelectorAll('.leitura-da-parte')].map((x) => x.textContent.trim()),
+          titulos: [...l.querySelectorAll('.leitura-da-parte')].map((x) => x.getAttribute('title') || ''),
+          tamanhoDoNome: R(parseFloat(getComputedStyle(l.querySelector('.nome-do-exercicio')
+            || document.body).fontSize)),
+          tamanhoDaEtiqueta: l.querySelector('.leitura-da-parte')
+            ? R(parseFloat(getComputedStyle(l.querySelector('.leitura-da-parte')).fontSize)) : null,
+        }));
+      });
+      const longas = etiquetas.flatMap((l) => l.rotulos).filter((r) => r.length > 40);
+      provar('as etiquetas das partes são curtas — a direção, e não a descrição inteira',
+        longas.length === 0, longas.slice(0, 3));
+      const comCategoria = etiquetas.flatMap((l) => l.rotulos)
+        .filter((r) => /^(Perna|Braço|Cabeça|Pé|Peso|Quadril|Costas)\s*,/.test(r));
+      provar('…e nenhuma começa pela categoria do membro («Perna, …», «Braço, …»)',
+        comCategoria.length === 0, comCategoria.slice(0, 3));
+      const repetidas = etiquetas.filter((l) => new Set(l.rotulos).size !== l.rotulos.length);
+      provar('…e dentro do mesmo exercício as etiquetas não se repetem (o desempate funciona)',
+        repetidas.length === 0, repetidas.map((l) => l.nome + ': ' + l.rotulos.join(' / ')));
+      const comEtiqueta = etiquetas.filter((l) => l.rotulos.length);
+      provar('…e o nome do exercício é maior do que a etiqueta (é ele o destaque da linha)',
+        comEtiqueta.length > 0 && comEtiqueta.every((l) => l.tamanhoDoNome > l.tamanhoDaEtiqueta),
+        comEtiqueta.map((l) => l.nome + ': ' + l.tamanhoDoNome + ' > ' + l.tamanhoDaEtiqueta).slice(0, 3));
+      /* O QUE A DESCRIÇÃO AINDA DIZ VAI NO `title` — não se perde, só não ocupa a linha. */
+      provar('…e a leitura completa continua acessível no rótulo da parte',
+        etiquetas.filter((l) => l.rotulos.length).some((l) => l.titulos.some((t) => t.length > 20)),
+        etiquetas.filter((l) => l.rotulos.length).map((l) => l.titulos).slice(0, 2));
+
       const escolha = await pagina.evaluate(() => {
         const s = document.querySelector('#captura-aluna');
         const fichas = document.querySelectorAll('#captura-campos [data-aluna]').length;
