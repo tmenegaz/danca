@@ -2518,9 +2518,10 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
    * qualquer altura (verde do exercício ⟺ todas as facetas verdes). */
   const marca = (ids) => `<span class="visto" data-campos="${esc(ids.join(' '))}"></span>`;
   /** A fileira: cada item é o conjunto de campos que AQUELE visto resume. */
-  const fileira = (grupos) => {
+  const fileira = (grupos, atributos) => {
     if (!grupos.length) return '';
-    return `<span class="marcas" role="img">${grupos.map(marca).join('')}</span>`;
+    return `<span class="marcas" role="img"${atributos ? ' ' + atributos : ''}>${
+      grupos.map(marca).join('')}</span>`;
   };
   const idDaParte = (chaveDoBloco, k, chaveDaColuna) => `t-${chaveDoBloco}-${k}-${chaveDaColuna}`;
   const idsDe = (itens, k) => itens.map((x) => idDaParte(x.bloco.chave, k, x.coluna.chave));
@@ -2639,9 +2640,13 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
        * já está à vista um nível abaixo, escrito em destaque; repeti-lo aqui empurrava a fileira
        * para fora do terço. Fica o `title` — quem passa o ponteiro lê de quem é a linha, e o
        * leitor de ecrã ouve o mesmo pelo `aria-label` da fileira. */
-      const lista = g.exercicios.map((ex) => `<span class="linha-marcada"
-        data-exercicio="${esc(ex.nome)}" title="${esc(ex.nome)}">
-        ${fileira([idsDe(itensDoExercicio(b, ex), k)])}</span>`).join('');
+      /* …E UMA FILEIRA SÓ (04/12/2026, terceira passagem): «não tem a necessidade de colocar em
+       * linhas porque não tem mais o texto no nicho perna […] aparece uma ao lado do outro. […] o
+       * perna você faz igual o que você fez no batman GT». Sem o nome, a linha não tinha o que
+       * separar — sobravam três círculos empilhados. Cada exercício passa a ser um GRUPO DE VISTOS,
+       * e os grupos alinham-se na mesma fila, quebrando quando o terço acaba. */
+      const lista = g.exercicios.map((ex) => fileira([idsDe(itensDoExercicio(b, ex), k)],
+        `data-exercicio="${esc(ex.nome)}" title="${esc(ex.nome)}"`)).join('');
       caixas.push(nicho(id, g.nome, '', `${g.nome} — abrir os exercícios`,
         `<span class="trio-v com-marcas">${lista}</span>`));
       /* TODOS OS NICHOS NASCEM FECHADOS — «o que se mede abre-se a pedido». */
@@ -2651,7 +2656,7 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     /* A CATEGORIA É UMA LISTA, e por isso a fila dela cede a uma coluna no telemóvel
      * (`trio-com-lista`) — a três colunas de 390px o nome do exercício sai cortado, e é ele que
      * ela precisa de ler para saber onde marcou. */
-    return gradeDeNichos(caixas, 'trio-com-lista') + paineis.join('');
+    return gradeDeNichos(caixas) + paineis.join('');
   };
 
   /* AS ÓRFÃS — o exercício que só existe na musicalidade (ou na expressão) e que nenhum espaço

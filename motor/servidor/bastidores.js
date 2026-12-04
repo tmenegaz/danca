@@ -7195,26 +7195,51 @@ function painelInicial(p) {
       const fins = faixas.map((f) => f.fim).filter(Boolean).sort();
       return inicios.length && fins.length ? { abre: inicios[0], fecha: fins[fins.length - 1] } : null;
     })();
-    const blocoDasFaixas = faixas.length
-      ? faixas.map((f) => '<p class="sub">' + esc(f.rotulo)
+    /* DUAS COLUNAS: A OCUPAÇÃO À ESQUERDA, A DISPONIBILIDADE À DIREITA (04/12/2026).
+     *
+     * «Vamos dividir esse bloco das salas em dois blocos […] o que é de ocupação fica do lado
+     * esquerdo, e o que é de disponibilidade fica tudo do lado direito.» A versão anterior
+     * misturava tudo numa coluna, e a mesma faixa aparecia duas vezes: o «seg, qua · 10:00–10:45»
+     * vinha no ritmo da sala E outra vez no rótulo da faixa. Agora o ritmo diz QUANDO a sala
+     * funciona, a esquerda diz o que está OCUPADO (a hora e quem ocupa, sem repetir os dias) e a
+     * direita diz o que está LIVRE.
+     *
+     * O que separa as duas listas é o professor: uma faixa com professor está ocupada, uma faixa
+     * declarada sem professor é a sala a dizer que tem aquele horário para dar — e é a única
+     * disponibilidade que o sistema pode afirmar. */
+    const diasDaLoja = (s.dias || []).join('|');
+    const horasDaFaixa = (f) => (f.inicio && f.fim ? f.inicio + '–' + f.fim : f.rotulo);
+    const rotuloCurto = (f) => {
+      const dias = [...new Set((f.dias || []).map((d) => d.dia))];
+      const iguais = dias.length && dias.join('|') === diasDaLoja;
+      return (iguais ? '' : dias.join(', ') + ' · ') + horasDaFaixa(f);
+    };
+    const ocupadas = faixas.filter((f) => f.ocupada);
+    const livresDeclaradas = faixas.filter((f) => !f.ocupada);
+    const colunaOcupacao = '<div class="sala-coluna">'
+      + '<p class="painel-rotulo">' + esc(rotulo) + '</p>' + barraHtml
+      + ocupadas.map((f) => '<p class="sub">' + esc(rotuloCurto(f))
         + (f.professor ? ' · ' + esc(f.professor) : '') + '</p>').join('')
-        + '<p class="painel-rotulo">Disponibilidade — '
-        + (livres.length
-          ? (livres.length === 1 ? '1 intervalo livre' : livres.length + ' intervalos livres')
-          : 'sem intervalo livre entre as faixas') + '</p>'
-        + (livres.length
-          ? livres.map((f) => '<p class="painel-linha"><strong>' + esc(f.rotulo)
-            + '</strong> <span class="selo livre">livre</span></p>').join('')
-          : '<p class="sub">Os horários que esta sala declara estão todos ocupados'
-            + (janela ? ' — ela ocupa das ' + esc(janela.abre) + ' às ' + esc(janela.fecha) : '')
-            + '. Fora das faixas a sala não declara horário, por isso não se promete nenhum.</p>')
-      : '';
+      + '</div>';
+    const itensLivres = [
+      ...livresDeclaradas.map((f) => '<p class="painel-linha"><strong>' + esc(rotuloCurto(f))
+        + '</strong> <span class="selo livre">livre</span></p>'),
+      ...livres.map((f) => '<p class="painel-linha"><strong>' + esc(f.rotulo)
+        + '</strong> <span class="selo livre">livre</span></p>'),
+    ].join('');
+    const colunaDisponibilidade = '<div class="sala-coluna">'
+      + '<p class="painel-rotulo">Disponibilidade'
+      + (itensLivres ? '' : ' — sem intervalo livre') + '</p>'
+      + (itensLivres || ('<p class="sub">Os horários que esta sala declara estão todos ocupados'
+          + (janela ? ' — ela ocupa das ' + esc(janela.abre) + ' às ' + esc(janela.fecha) : '')
+          + '. Fora das faixas a sala não declara horário, por isso não se promete nenhum.</p>'))
+      + '</div>';
     return '<div class="sala-do-painel">' +
       '<p class="painel-linha"><strong>' + esc(s.nome) + '</strong>' +
       (s.modalidade ? ' <span class="selo livre">' + esc(s.modalidade) + '</span>' : '') + '</p>' +
       (ritmo.length ? '<p class="sub">' + esc(ritmo.join(' · ')) + '</p>' : '') +
-      '<p class="painel-rotulo">' + esc(rotulo) + '</p>' + barraHtml +
-      blocoDasFaixas +
+      '<div class="sala-colunas">' + colunaOcupacao
+      + (faixas.length ? colunaDisponibilidade : '') + '</div>' +
       '</div>';
   };
 

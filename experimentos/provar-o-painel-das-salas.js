@@ -32,6 +32,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const http = require('node:http');
+const { execSync } = require('node:child_process');
 
 const RAIZ = path.resolve(__dirname, '..');
 const b = require(path.join(RAIZ, 'motor/servidor/bastidores.js'));
@@ -113,6 +115,127 @@ const painelDe = (sala) => b.painelDoEstudio({
   conferir('…e cada faixa diz quem a ocupa',
     s.faixas[0].professor === 'demi-plie' && s.faixas[1].professor === 'cupe-bom',
     s.faixas.map((f) => f.professor));
+
+  /* B2. DUAS COLUNAS, E A DATA NÃO SE REPETE (04/12/2026)
+   *
+   * «Vamos dividir esse bloco das salas em dois blocos […] o que é de ocupação fica do lado
+   * esquerdo, e o que é de disponibilidade fica tudo do lado direito.» E o defeito que a levou
+   * até lá: «você colocou duas vezes a data, segunda, quarta e sexta das 10 às 10h45 […] já tá
+   * escrito isso ali em cima».
+   *
+   * Mede-se no HTML: as duas colunas existem; a coluna da ocupação tem a barra e as faixas
+   * ocupadas; a da disponibilidade tem os horários livres; e os dias da semana aparecem UMA vez
+   * no cartão (no ritmo), e não outra vez em cada faixa. */
+  {
+    const htmlB = b.painelInicial(p);
+    const iOcup = htmlB.indexOf('sala-coluna');
+    conferir('o cartão da sala tem as DUAS colunas — ocupação e disponibilidade',
+      /sala-colunas/.test(htmlB) && (htmlB.match(/sala-coluna/g) || []).length >= 2
+      && /Disponibilidade/.test(htmlB), null);
+    const esquerda = htmlB.slice(iOcup, htmlB.indexOf('Disponibilidade'));
+    const direita = htmlB.slice(htmlB.indexOf('Disponibilidade'));
+    conferir('…a ocupação fica à esquerda, com a barra e as faixas ocupadas',
+      /<progress class="cota"/.test(esquerda) && /10:00–10:45/.test(esquerda), null);
+    conferir('…e a direita é só disponibilidade',
+      !/<progress/.test(direita) && !/10:00–10:45/.test(direita), null);
+    conferir('…e a faixa ocupada NÃO repete os dias que o ritmo já disse',
+      /10:00–10:45 · demi-plie/.test(esquerda)
+      && (esquerda.match(/seg, qua, sex/g) || []).length === 0, null);
+  }
+
+  /* B3. A GEOMETRIA — «TAM sem espaço duas alunas» (04/12/2026).
+   *
+   * A marcação estava certa e o texto estava colado: `<strong>TAM</strong><span>2 alunas</span>`
+   * são dois vizinhos inline sem espaço entre eles. Nenhuma asserção de TEXTO apanha isso — é
+   * preciso medir a caixa. E é a terceira vez nesta semana que o defeito mora no desenho e não no
+   * dado, por isso mede-se com navegador, como manda a casa: `http.createServer` numa porta
+   * efémera, a folha servida, o HTML do painel, e o Puppeteer a olhar para os retângulos. */
+  {
+    let puppeteer = null;
+    let chrome = null;
+    try {
+      const MARP = path.join(execSync('npm root -g').toString().trim(), '@marp-team/marp-cli');
+      puppeteer = require(path.join(MARP, 'node_modules', 'puppeteer-core'));
+      chrome = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/google-chrome-stable']
+        .find((x) => fs.existsSync(x));
+    } catch { /* sem puppeteer: a asserção é NÃO EXECUTADA, e diz-se */ }
+    if (!puppeteer || !chrome) {
+      console.log('  NÃO EXECUTADO  a geometria do painel — puppeteer ou Chrome não encontrado');
+    } else {
+      const folha = fs.readFileSync(path.join(RAIZ, 'tools/templates/ciclo.css'), 'utf8');
+      const corpo = b.painelInicial(p);
+      const srv = http.createServer((req, res) => {
+        if (req.url.startsWith('/assets/style.css')) {
+          res.writeHead(200, { 'content-type': 'text/css; charset=utf-8' }); res.end(folha); return;
+        }
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+        res.end('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
+          + '<link rel="stylesheet" href="/assets/style.css"></head><body>'
+          /* O PAINEL VAI DENTRO DE UM BLOCO: a `main` da folha é uma GRADE, e os três `.caixa`
+           * do painel (identidade, salas, elencos) ficariam lado a lado como colunas automáticas —
+           * uma geometria que não é a da página dos Bastidores. Na página eles são filhos de um
+           * contentor de bloco, e é isso que aqui se reproduz. */
+          + '<main style="width:1000px"><div>' + corpo + '</div></main></body></html>');
+      });
+      await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+      const nav = await puppeteer.launch({ executablePath: chrome, headless: 'new',
+        args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+      try {
+        const pg = await nav.newPage();
+        await pg.setViewport({ width: 1280, height: 900 });
+        await pg.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: 'load' });
+        const geom = await pg.evaluate(() => {
+          const folga = (a, b2) => {
+            if (!a || !b2) return null;
+            const x = a.getBoundingClientRect();
+            const y = b2.getBoundingClientRect();
+            return Math.round(y.left - x.right);
+          };
+          const linhas = [...document.querySelectorAll('.painel-linha')];
+          const ident = document.querySelector('.identidade-do-painel');
+          /* SÓ CONTA A LINHA QUE NÃO QUEBROU: quando o texto não cabe, o `.sub` desce à linha
+           * seguinte e a distância horizontal fica negativa — isso é o `flex-wrap` a trabalhar, e
+           * não duas palavras coladas. O que se mede é o espaço na MESMA linha de base. */
+          const naMesmaLinha = (a2, b3) => {
+            if (!a2 || !b3) return null;
+            const x = a2.getBoundingClientRect();
+            const y = b3.getBoundingClientRect();
+            return Math.abs(x.top - y.top) < 2 ? Math.round(y.left - x.right) : null;
+          };
+          return {
+            identidade: naMesmaLinha(ident && ident.querySelector('strong'),
+              ident && ident.querySelector('.sub')),
+            linhas: linhas.map((l) => naMesmaLinha(l.querySelector('strong'),
+              l.querySelector('.sub, .selo'))).filter((x) => x !== null),
+            larguraDaColuna: Math.round((document.querySelector('.sala-coluna') || { getBoundingClientRect: () => ({ width: 0 }) })
+              .getBoundingClientRect().width),
+          };
+        });
+        conferir('o nome da escola e o responsável ficam com ar entre um e outro',
+          geom.identidade !== null && geom.identidade >= 3, geom.identidade);
+        conferir('…e o mesmo em cada linha: o nome e a nota não se colam',
+          geom.linhas.length > 0 && geom.linhas.every((d) => d >= 3), geom.linhas);
+        const duas = await pg.evaluate(() => {
+          const c = document.querySelector('.sala-colunas');
+          const cols = [...document.querySelectorAll('.sala-coluna')];
+          return c && cols.length >= 2
+            ? { esquerda: Math.round(cols[0].getBoundingClientRect().left),
+              direita: Math.round(cols[1].getBoundingClientRect().left),
+              barra: Math.round((c.querySelector('progress') || { getBoundingClientRect: () => ({ width: 0 }) })
+                .getBoundingClientRect().width),
+              coluna: Math.round(cols[0].getBoundingClientRect().width) }
+            : null;
+        });
+        conferir('…as duas colunas estão uma ao lado da outra, na mesma linha',
+          !!duas && duas.direita > duas.esquerda, duas);
+        conferir('…e a barra da ocupação ocupa a coluna dela, não metade do cartão',
+          !!duas && duas.coluna > 0 && duas.barra / duas.coluna > 0.8, duas);
+      } finally {
+        await nav.close();
+        srv.close();
+      }
+    }
+  }
 
   /* C. A DISPONIBILIDADE — o que sobra entre as faixas */
   const html = b.painelInicial(p);

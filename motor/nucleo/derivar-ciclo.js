@@ -945,25 +945,21 @@ function linhasDaAulaAnterior({ anterior, apelidos: mapaDeApelidos, numeroAnteri
   const daAulaAnterior = doDia(anterior.data);
   const conhecidasNaAula = daAulaAnterior.filter((nome) => conhecidaNoLancamento(nome, anterior));
   const quantas = (n) => n + (n === 1 ? ' aluna' : ' alunas');
-  const elencoTexto = nomeDoElenco
-    ? '«' + nomeDoElenco + '» · ' + quantas(universo.length) + ' hoje'
-    : quantas(universo.length) + ' hoje';
+  const elencoTexto = (nomeDoElenco ? '«' + nomeDoElenco + '» · ' : '') + quantas(universo.length);
   const nomeados = (Array.isArray(anterior.presentes) ? anterior.presentes.length : 0)
     + (Array.isArray(anterior.ausentes) ? anterior.ausentes.length : 0);
+  /* SÓ O NOME DO ELENCO E QUANTAS ALUNAS (04/12/2026, segunda passagem). A primeira versão
+   * explicava a diferença entre o elenco de então e o de hoje — «na Aula 04 eram duas alunas e o
+   * lançamento nomeou uma; uma aluna entrou depois de esse lançamento ser gravado». Palavras dela:
+   * «você não tem que botar isso, tem que dizer apenas elenco, o nome de elenco e a quantidade de
+   * alunas, mais nada.»
+   *
+   * A explicação era a resposta a uma pergunta que ela não fez nesta linha: o número de hoje já
+   * diz o que ela quer saber (se a turma mudou de tamanho), e quem precisa do detalhe lê a falta,
+   * que continua a ser dita com data e link. Duas frases de prosa por linha foi o defeito desta
+   * secção inteira — ver as linhas abaixo, que ficaram todas com uma informação só. */
   if (universo.length) {
-    const entao = daAulaAnterior.length;
-    const mudou = entao && entao !== universo.length;
-    const porConhecer = entao && conhecidasNaAula.length < entao
-      ? ' — ' + (entao - conhecidasNaAula.length === 1 ? 'uma aluna entrou' : 'alunas entraram')
-        + ' depois de esse lançamento ser gravado' : '';
-    linhas.push('- **Elenco** — ' + elencoTexto + (entao
-      ? '; na Aula ' + nn + ' eram ' + quantas(entao)
-        + (mudou ? (universo.length > entao ? ' — a turma cresceu depois dessa aula'
-          : ' — a turma diminuiu depois dessa aula')
-          : (nomeados && nomeados < entao ? ', e o lançamento nomeou ' + nomeados : ''))
-        + porConhecer
-      : '; não se sabe quantas eram na Aula ' + nn + ': o lançamento não trouxe a data')
-      + '.');
+    linhas.push('- **Elenco** — ' + elencoTexto + '.');
   } else {
     linhas.push('- **Elenco** — não declarado: a linha de base desta turma não trouxe as alunas.');
   }
@@ -976,13 +972,22 @@ function linhasDaAulaAnterior({ anterior, apelidos: mapaDeApelidos, numeroAnteri
    * medido não é nomeada —, e por isso aquela soma deixou de ser «o elenco»: é «quem foi
    * mencionado». Com ela, uma aula em que só se mediu uma aluna de duas dizia «100% (1 de 1)».
    * O elenco daquele dia vem da janela da matrícula, e é ele que dá a percentagem certa. */
+  /* «FREQUÊNCIA», E SÓ O PERCENTUAL (04/12/2026, segunda passagem).
+   *
+   * «Presença 100%, 90%, 20%, enfim, mais nada. Frequência, você vai dizer a frequência já está
+   * dita na presença, tá? Então ou se diz presença ou se diz frequência. […] Eu prefiro que você
+   * use frequência e o percentual. Só isso.»
+   *
+   * Havia DUAS linhas a dizer a mesma coisa — «Presença 50% (1 de 2)» e «Frequência — Mari 1 de 1
+   * (100%)» —, e as duas gastavam a linha a explicar a conta. Fica UMA, chamada «Frequência»,
+   * com o NÚMERO QUE IMPORTA: a percentagem. O «x de y» sai porque o denominador é o elenco que a
+   * linha de cima já disse, e o detalhe por aluna sai porque é a mesma conta repetida. */
   const presentes = Array.isArray(anterior.presentes) ? anterior.presentes.length : null;
   const ausentes = Array.isArray(anterior.ausentes) ? anterior.ausentes.length : null;
   const noElenco = conhecidasNaAula.length || daAulaAnterior.length || nomeados;
-  linhas.push('- **Presença** — ' + (noElenco
-    ? Math.round(((presentes || 0) / noElenco) * 100) + '% (' + (presentes || 0) + ' de ' + noElenco
-      + ' ' + (noElenco === 1 ? 'aluna do elenco' : 'alunas do elenco') + ')'
-    : 'não registada: o lançamento da Aula ' + nn + ' não trouxe a lista de presença.'));
+  linhas.push('- **Frequência** — ' + (noElenco
+    ? Math.round(((presentes || 0) / noElenco) * 100) + '%'
+    : '—'));
 
   /* A FREQUÊNCIA DE CADA ALUNA, E AS FALTAS (04/12/2026).
    *
@@ -1024,39 +1029,23 @@ function linhasDaAulaAnterior({ anterior, apelidos: mapaDeApelidos, numeroAnteri
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
     return m ? m[3] + '/' + m[2] + '/' + m[1] : String(iso || '').trim();
   };
+  /* SÓ A FALTA FICA (04/12/2026, segunda passagem). A frequência por aluna — «TAM 4 de 4 (100%)»
+   * — saiu com a linha da turma: era a mesma conta dita duas vezes, e o «x de y» que ela cortou.
+   * O que resta deste bloco é a única coisa que a frequência da turma não diz: QUEM faltou, com
+   * data e link. Uma aluna sem aulas contáveis (entrou depois dos lançamentos que existem) não é
+   * falta de ninguém e por isso não entra — o silêncio, aqui, é a resposta certa. */
   if (aulasAte.length && universo.length) {
-    const resumo = [];
-    const semContaveis = [];
     const faltas = [];
     for (const nome of universo) {
       const chave = chaveDoNome[chaveDe(nome)];
       const podia = aulasAte.filter(([, a]) => matriculadaEm(nome, a.data)
         && conhecidaNoLancamento(nome, a));
-      if (!podia.length) {
-        /* UMA ALUNA SEM AULAS CONTÁVEIS DIZ-SE — não desaparece da linha. Ela está na turma, e o
-         * silêncio sobre ela leria-se como «não há nada a dizer»; o que há é: os registos são
-         * anteriores à matrícula dela. */
-        const j = janelaDe(nome);
-        if (j && dataCurta(j.entrou_em)) {
-          semContaveis.push(nome + ' entrou a ' + dataBr(j.entrou_em)
-            + ', depois dos lançamentos que existem');
-        }
-        continue;
-      }
-      const esteve = podia.filter(([, a]) => Array.isArray(a.presentes)
-        && chave && a.presentes.indexOf(chave) !== -1);
+      if (!podia.length) continue;
       const faltou = podia.filter(([, a]) => !(Array.isArray(a.presentes)
         && chave && a.presentes.indexOf(chave) !== -1));
-      const pct = Math.round((esteve.length / podia.length) * 100);
-      resumo.push(nome + ' ' + esteve.length + ' de ' + podia.length
-        + ' (' + pct + '%)');
       if (faltou.length) {
         faltas.push({ nome, quando: faltou.map(([, a]) => dataCurta(a.data) || 'sem data') });
       }
-    }
-    if (resumo.length || semContaveis.length) {
-      linhas.push('- **Frequência** — ' + [resumo.join('; '), semContaveis.join('; ')]
-        .filter(Boolean).join('; ') + '.');
     }
     const quantasFaltas = (quando) => quando.length + (quando.length === 1 ? ' falta' : ' faltas');
     /* «09/12, 14/12 e 16/12» — a vírgula entre as datas e a conjunção só na última. Uma cadeia de
@@ -1110,8 +1099,7 @@ function linhasDaAulaAnterior({ anterior, apelidos: mapaDeApelidos, numeroAnteri
       .filter(([, v]) => escala(v)).map(([nome, v]) => nome + ' ' + escala(v));
     if (daTurma.length) clima.push(daTurma.join(' · '));
   }
-  linhas.push('- **A turma no dia** — ' + (clima.length ? clima.join('; ')
-    : 'não registados: o lançamento da Aula ' + nn + ' não trouxe ânimo, interesse nem harmonia.'));
+  linhas.push('- **A turma no dia** — ' + (clima.length ? clima.join('; ') : '—'));
 
   /* ACONTECEU NO DIA E COM A DURAÇÃO PROGRAMADOS? «uma verificação de OK ou não OK. Se for não OK,
    * a gente diz que dia aconteceu e que horas aconteceu.» */
@@ -1132,8 +1120,8 @@ function linhasDaAulaAnterior({ anterior, apelidos: mapaDeApelidos, numeroAnteri
   }
   if (duracaoConferida === false) desvios.push('durou ' + dur + ' min, e o plano previa ' + durPrevista);
   if (diaConferido === null && duracaoConferida === null) {
-    linhas.push('- **Data e duração** — não conferidas: o lançamento da Aula ' + nn
-      + ' não trouxe a data nem a duração executada.');
+    linhas.push('- **Data e duração** — ' + calendarioDasAulas.dataEPeriodoDoDia(anterior.data)
+      + (dur ? ', ' + dur + ' min' : ''));
   } else if (desvios.length) {
     linhas.push('- **Data e duração** — não OK: ' + desvios.join('; ') + '.');
   } else {
@@ -1141,27 +1129,32 @@ function linhasDaAulaAnterior({ anterior, apelidos: mapaDeApelidos, numeroAnteri
       + ', ' + (dur || durPrevista) + ' min.');
   }
 
-  /* A SALA: o formulário NÃO pergunta onde a aula aconteceu — e é por isso que a linha diz o que
-   * sabe e nomeia o que falta, em vez de afirmar que foi na sala do plano. */
-  linhas.push('- **Sala** — a programada era «' + (sala || '—') + '»; o formulário não pergunta '
-    + 'onde a aula aconteceu, e por isso esta linha não confirma nem desmente.');
+  /* A SALA: SÓ O NOME (04/12/2026, segunda passagem). «Sala. Só dizer o nome da sala, mais nada.»
+   * A ressalva de que o formulário não pergunta onde a aula aconteceu é verdadeira, mas não é
+   * informação de quem lê o registo — e alongava a linha sem lhe acrescentar um dado. */
+  linhas.push('- **Sala** — ' + (sala || '—'));
 
   /* O PLANO FOI SEGUIDO? — sim / em parte / não, e quando não foi, o que mudou. */
+  /* «O PLANO FOI SEGUIDO, SIM OU NÃO?» — e quando não foi, o que mudou, que é onde a resposta se
+   * explica. Nada de «não registado: o lançamento da Aula NN não trouxe esta resposta»: uma linha
+   * para dizer que não há linha é o dobro da linha. */
   const plano = String(cc.plano_seguido || '').trim();
   const rotulo = { sim: 'sim', parcial: 'em parte', nao: 'não' }[plano] || '';
   const mudou = String(cc.mudou || '').trim();
   linhas.push('- **O plano foi seguido?** — ' + (rotulo
     ? rotulo + (rotulo !== 'sim' && mudou ? ': «' + mudou + '»' : '')
-    : 'não registado: o lançamento da Aula ' + nn + ' não trouxe esta resposta.'));
+    : '—'));
 
-  /* ALGO SURPREENDEU? E O QUE ACONTECEU DE NOVO. */
+  /* ALGO SURPREENDEU? E O QUE ACONTECEU DE NOVO — «se tiver texto, você coloca o texto; se não, não
+   * aconteceu nada de novo, né? Deixa só um tracinho que não houve nada.» O traço é a resposta
+   * «nada», e é diferente de «não preenchido» — mas as duas se escrevem igual aqui, porque o que
+   * existe é uma linha em branco no formulário, e inventar uma distinção que o dado não tem é
+   * afirmar mais do que se sabe. */
   const rel = anterior.relatorio || {};
   const surpresa = String(rel.surpresas || '').trim();
-  linhas.push('- **Algo surpreendeu?** — ' + ({ sim: 'sim', nao: 'não' }[surpresa]
-    || 'não registado: o lançamento da Aula ' + nn + ' não trouxe esta marca.'));
+  linhas.push('- **Algo surpreendeu?** — ' + ({ sim: 'sim', nao: 'não' }[surpresa] || '—'));
   const aconteceu = String(rel.texto || '').trim();
-  linhas.push('- **O que aconteceu de novo** — ' + (aconteceu ? '«' + aconteceu + '»'
-    : 'não registado.'));
+  linhas.push('- **O que aconteceu de novo** — ' + (aconteceu ? '«' + aconteceu + '»' : '—'));
   if (vazio(anterior)) linhas.length = 0;
   return linhas;
 }

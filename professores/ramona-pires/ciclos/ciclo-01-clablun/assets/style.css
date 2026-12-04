@@ -1064,6 +1064,22 @@ body.coluna-aberta .veu { opacity: 1; pointer-events: auto; }
    da página. */
 .sala-do-painel { padding: .55rem 0; }
 .sala-do-painel + .sala-do-painel { border-top: 1px solid var(--borda); }
+/* A OCUPAÇÃO À ESQUERDA, A DISPONIBILIDADE À DIREITA (04/12/2026) — «vamos dividir esse bloco das
+   salas em dois blocos […] o que é de ocupação fica do lado esquerdo, e o que é de disponibilidade
+   fica tudo do lado direito». A barra da ocupação ocupa 100% da coluna dela, e não metade do
+   cartão. Abaixo de 560px as duas descem a uma — duas colunas de 160px não leem um horário. */
+.sala-colunas {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem 1.6rem;
+  margin: .2rem 0 0;
+}
+@media (max-width: 560px) { .sala-colunas { grid-template-columns: minmax(0, 1fr); } }
+.sala-coluna { min-width: 0; }
+/* O ESPAÇO ENTRE O QUE ESTÁ NA MESMA LINHA (04/12/2026) — «os elencos, aí tem TAM sem espaço duas
+   alunas. […] Breu tá sem espaço com o responsável». O `<strong>` e a nota eram dois vizinhos
+   inline sem `gap` e sem espaço no HTML: duas palavras coladas. A fila passa a espaçar por
+   `gap`, e o texto longo quebra em vez de empurrar. */
+.painel-linha { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .55rem; }
+.identidade-do-painel { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; }
 .painel-rotulo {
   margin: .5rem 0 0; font: 700 .68rem/1.2 var(--ui); letter-spacing: .06em;
   text-transform: uppercase; color: var(--texto-suave);
@@ -1072,6 +1088,7 @@ body.coluna-aberta .veu { opacity: 1; pointer-events: auto; }
 .painel-secao { margin-top: .8rem; }
 .painel-secao h3 { margin: 0 0 .45rem; font-size: .95rem; color: var(--marca); }
 .painel-linha { margin: .3rem 0; }
+.sala-coluna .painel-linha { margin: .2rem 0; }
 
 /* «Aulas» é um DESTINO, não uma pasta: sem seta, e com o peso de um título. */
 .coluna a.coluna-direto,
@@ -2648,37 +2665,23 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
    aqui perna, três exercícios, você vai escrever o nome dos exercícios e os Vzinhos de marcação de
    cada um deles.»
 
-   UMA LISTA, E NÃO UM AMONTOADO (04/12/2026, segunda passagem). «Tá sem espaço entre GT e batman.
-   Tá sem espaço entre tandu e relevé. E são coisas diferentes.» A linha tinha `gap` entre o nome e
-   o visto, mas nada ENTRE as linhas: três exercícios encostavam um ao outro e liam-se como uma
-   frase partida. Cada exercício passa a ser uma linha com ar, e um fio de cabelo entre uma e a
-   seguinte — o vocabulário da `.linha-do-exercicio`, que também separa por um filete.
+   UMA FILEIRA, E NÃO UMA LISTA (04/12/2026, terceira passagem). As duas versões anteriores punham
+   os exercícios um por linha, com um fio de cabelo entre eles — porque cada linha ainda escrevia um
+   NOME. Quando o nome saiu («ali só vai aparecer os desenhos»), a linha deixou de ter razão de
+   existir: sobraram três círculos empilhados, altos e estreitos, com ar de lista. Palavras dela:
+   «não tem a necessidade de colocar em linhas porque não tem mais o texto no nicho perna […]
+   aparece uma ao lado do outro. […] o perna você faz igual o que você fez no batman GT, que fica um
+   ao lado do outro».
 
-   O TECTO DE DUAS LINHAS do `.trio-v` sai nesta variante: um valor cabe em duas linhas, uma lista
-   de exercícios não. Com vinte exercícios a caixa cresce — é a informação que ela pediu para ter
-   fechada, e cortá-la devolveria o problema. */
+   É A MESMA GEOMETRIA DA FILA DAS FACETAS dentro do exercício — um grupo de vistos por sub-item,
+   todos na mesma linha, e a linha quebra quando o terço acaba. Com vinte exercícios a caixa cresce
+   em altura, e os grupos continuam legíveis: cada `.marcas` é um exercício. */
 .trio-v.com-marcas {
-  display: block; -webkit-line-clamp: none; overflow: visible;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem;
+  -webkit-line-clamp: none; overflow: visible;
   font: 600 .78rem/1.35 var(--ui);
 }
-.linha-marcada {
-  display: flex; align-items: center; justify-content: space-between; gap: .55rem;
-  padding: .34rem 0;
-}
-.linha-marcada:first-child { padding-top: .1rem; }
-.linha-marcada:last-child { padding-bottom: .1rem; }
-.linha-marcada + .linha-marcada { border-top: 1px solid var(--borda-campo); }
-.linha-marcada > .nome-marcado {
-  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.linha-marcada > .marcas { flex: 0 0 auto; margin-top: 0; }
-
-/* A CATEGORIA NÃO CABE NUM TERÇO DE 390px — ela deixou de ser um rótulo e passou a ser uma LISTA
-   (04/12/2026). Medido a 390px: a caixa fica com 142px, e o «Battement jeté» sai «Batte…» — o nome
-   do exercício cortado é exactamente o que ela precisa de ler. Abaixo de 560 a fila das categorias
-   passa a uma coluna; as facetas e o exercício continuam a três, porque um rótulo curto cabe num
-   terço. É a mesma cedência do `.trio-duo` a 360px. */
-@media (max-width: 560px) { .trio.trio-com-lista { grid-template-columns: minmax(0, 1fr); } }
+.trio-v.com-marcas > .marcas { margin-top: 0; flex: 0 0 auto; }
 
 /* O BLOCO FECHADO E COMPLETO FICA COM A BORDA VERDE (04/12/2026) — «do lado de fora, quando tiver
    colapsado, centro e o corpo, e o que ela mostrou, aí você coloca uma borda no bloco todo em verde

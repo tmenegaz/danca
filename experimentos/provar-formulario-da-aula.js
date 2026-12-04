@@ -919,11 +919,13 @@ function servir() {
         const f = document.querySelector('#captura-campos [data-aluna]');
         const q = (x) => (x ? [...x.querySelectorAll(':scope > .marcas > .visto')].length : -1);
         const out = { exercicios: {}, categorias: {}, facetasPorExercicio: {} };
-        /* A ÁRVORE É DESCIDA PELA CATEGORIA — o `.trio-item` que tem a lista de exercícios por
-         * dentro (`.linha-marcada`). Descer por `.trio-painel` apanhava também os painéis das
-         * facetas, e as facetas entravam como se fossem exercícios. */
+        /* A ÁRVORE É DESCIDA PELA CATEGORIA — o `.trio-item` que tem a FILA de exercícios por
+         * dentro (`:scope > .trio-v.com-marcas > .marcas`, um grupo de vistos por exercício).
+         * Descer por `.trio-painel` apanhava também os painéis das facetas, e as facetas entravam
+         * como se fossem exercícios. */
+        const gruposDaCategoria = (x) => [...x.querySelectorAll(':scope > .trio-v.com-marcas > .marcas')];
         [...f.querySelectorAll('.trio-item')]
-          .filter((cat) => cat.querySelector('.linha-marcada'))
+          .filter((cat) => gruposDaCategoria(cat).length)
           .forEach((cat) => {
             const pc = f.querySelector(`.trio-painel[data-painel="${cat.dataset.balao}"]`);
             if (!pc) return;
@@ -941,8 +943,8 @@ function servir() {
         /* A LINHA DA CATEGORIA JÁ NÃO ESCREVE O NOME (04/12/2026) — «ali só vai aparecer os
          * desenhos». O nome vive no `data-exercicio`, que é o que a prova lê: a informação não
          * desapareceu, mudou de sítio. */
-        [...f.querySelectorAll('.linha-marcada')].forEach((l) => {
-          out.categorias[l.dataset.exercicio || ''] = q(l);
+        [...f.querySelectorAll('.trio-v.com-marcas > .marcas[data-exercicio]')].forEach((l) => {
+          out.categorias[l.dataset.exercicio || ''] = l.querySelectorAll(':scope > .visto').length;
         });
         return out;
       });
@@ -960,13 +962,33 @@ function servir() {
         { categorias: vistos.categorias });
       const sobrouNome = await pagina.evaluate(() => {
         const f = document.querySelector('#captura-campos [data-aluna]');
-        return [...f.querySelectorAll('.linha-marcada')].map((l) => ({
+        return [...f.querySelectorAll('.trio-v.com-marcas > .marcas[data-exercicio]')].map((l) => ({
           nome: l.dataset.exercicio || '',
           texto: l.innerText.replace(/\s+/g, ' ').trim(),
         })).filter((x) => x.nome && x.texto !== '');
       });
-      provar('…e a linha da categoria não repete o nome — ali só aparecem os desenhos',
+      provar('…e o grupo da categoria não repete o nome — ali só aparecem os desenhos',
         sobrouNome.length === 0, sobrouNome);
+      /* UMA FILEIRA, E NÃO UMA LISTA (04/12/2026, terceira passagem) — «não tem a necessidade de
+       * colocar em linhas porque não tem mais o texto no nicho perna […] aparece uma ao lado do
+       * outro. […] o perna você faz igual o que você fez no batman GT». Mede-se a GEOMETRIA: os
+       * grupos de uma mesma categoria partilham a linha (o mesmo `top`), e não descem um por um. */
+      const fileira = await pagina.evaluate(() => {
+        const f = document.querySelector('#captura-campos [data-aluna]');
+        const cats = [...f.querySelectorAll('.trio-item')]
+          .filter((c) => c.querySelector(':scope > .trio-v.com-marcas > .marcas'));
+        return cats.map((c) => {
+          const g = [...c.querySelectorAll(':scope > .trio-v.com-marcas > .marcas')];
+          const tops = g.map((n) => Math.round(n.getBoundingClientRect().top));
+          return { categoria: (c.querySelector('.trio-k') || {}).textContent,
+            grupos: g.length, linhas: new Set(tops).size, tops,
+            colados: g.some((n, i) => i > 0 && n.getBoundingClientRect().left
+              < g[i - 1].getBoundingClientRect().right - 1) };
+        });
+      });
+      const emFileira = fileira.filter((x) => x.grupos > 1);
+      provar('…e os grupos de uma categoria alinham na MESMA linha, lado a lado',
+        emFileira.length > 0 && emFileira.every((x) => x.linhas === 1 && !x.colados), fileira);
       provar('…e o exercício tem tantos vistos quantas as facetas que a folha declara',
         vistos.exercicios['Battement jeté'] === 3 && vistos.exercicios['Battement tendu'] === 2
         && vistos.exercicios['Plié'] === 2, vistos.exercicios);
@@ -975,13 +997,14 @@ function servir() {
        * exercício: nada marcado, parte marcada, tudo marcado. */
       const estados = await pagina.evaluate(async () => {
         const f = document.querySelector('#captura-campos [data-aluna]');
-        const cat = [...f.querySelectorAll('.trio-item')].find((x) => x.querySelector('.linha-marcada'));
+        const cat = [...f.querySelectorAll('.trio-item')]
+          .find((x) => x.querySelector(':scope > .trio-v.com-marcas > .marcas'));
         cat.click();
         const pc = f.querySelector(`.trio-painel[data-painel="${cat.dataset.balao}"]`);
         const ex = pc.querySelector(':scope > .trio > .trio-item');
         ex.click();
         const pe = pc.querySelector(`.trio-painel[data-painel="${ex.dataset.balao}"]`);
-        const linha = [...cat.querySelectorAll('.linha-marcada')][0];
+        const linha = [...cat.querySelectorAll(':scope > .trio-v.com-marcas > .marcas')][0];
         /* AS SECÇÕES ANTERIORES DESTA PROVA JÁ MARCARAM — o «nada marcado» tem de ser construído,
          * e não suposto: limpar os campos deste exercício (e pelos espelhos, que o `change`
          * iguala) é o que faz o zero ser zero. */
@@ -993,20 +1016,20 @@ function servir() {
         const cls = (x) => [...x.querySelectorAll(':scope > .visto')]
           .map((v) => (v.classList.contains('feita') ? 'feita'
             : (v.classList.contains('parcial') ? 'parcial' : 'vazia')));
-        const zero = { naLinha: cls(linha.querySelector('.marcas')), noExercicio: cls(ex.querySelector('.marcas')) };
+        const zero = { naLinha: cls(linha), noExercicio: cls(ex.querySelector('.marcas')) };
         const campos = [...pe.querySelectorAll('.trio-painel select')];
         // 1. parte: o primeiro campo só
         campos[0].value = [...campos[0].options].map((o) => o.value).filter(Boolean).pop();
         campos[0].dispatchEvent(new Event('change', { bubbles: true }));
         await new Promise((r) => setTimeout(r, 60));
-        const parte = { naLinha: cls(linha.querySelector('.marcas')), noExercicio: cls(ex.querySelector('.marcas')) };
+        const parte = { naLinha: cls(linha), noExercicio: cls(ex.querySelector('.marcas')) };
         // 2. tudo: os restantes
         campos.slice(1).forEach((c) => {
           c.value = [...c.options].map((o) => o.value).filter(Boolean).pop();
           c.dispatchEvent(new Event('change', { bubbles: true }));
         });
         await new Promise((r) => setTimeout(r, 60));
-        const tudo = { naLinha: cls(linha.querySelector('.marcas')), noExercicio: cls(ex.querySelector('.marcas')),
+        const tudo = { naLinha: cls(linha), noExercicio: cls(ex.querySelector('.marcas')),
           aria: ex.querySelector('.marcas').getAttribute('aria-label'),
           quantasFacetas: ex.querySelectorAll(':scope > .marcas > .visto').length };
         return { zero, parte, tudo };

@@ -126,7 +126,7 @@ const secao31 = (lancamentos, nn = '05') => {
   }
 
   /* ------------------------------------------------------------------------------------ B */
-  console.log('\nB. A aula diz o elenco, o número de hoje e o da aula anterior');
+  console.log('\nB. A aula diz o elenco e o número — e só isso');
   {
     /* As duas matriculadas desde o início, e o registo da Aula 04 nomeia só uma: é o caso real. */
     const dados = dadosDe(
@@ -137,17 +137,20 @@ const secao31 = (lancamentos, nn = '05') => {
         '04': aulaLancada('2026-12-16', ['vava'], '2026-12-20T10:00') });
     const s31 = secao31(dados);
     const linha = /^- \*\*Elenco\*\* — (.+)$/m.exec(s31);
-    conferir('a aula tem a linha do Elenco, com o nome e o número de hoje',
-      !!linha && new RegExp('«' + (linhaDeBase.nome || '') + '» · 2 alunas hoje').test(linha[1]),
+    /* A LINHA É O NOME E O NÚMERO, E NADA MAIS (04/12/2026, segunda passagem) — «você não tem que
+     * botar isso, tem que dizer apenas elenco, o nome de elenco e a quantidade de alunas, mais
+     * nada». A versão anterior explicava «na Aula 04 eram 2 alunas» e «o lançamento nomeou 1»:
+     * três asserções desta prova exigiam essa prosa, e são elas que se substituem. */
+    conferir('a aula diz o elenco e quantas alunas ele tem — o nome e o número, e mais nada',
+      !!linha && new RegExp('^«' + (linhaDeBase.nome || '') + '» · 2 alunas\.$').test(linha[1]),
       linha && linha[1]);
-    conferir('…e diz quantas eram na aula anterior', !!linha && /na Aula 04 eram 2 alunas/.test(linha[1]),
+    conferir('…e não repete a contagem da aula anterior nem a do lançamento',
+      !!linha && !/na Aula \d+ eram/.test(linha[1]) && !/o lançamento nomeou/.test(linha[1]),
       linha && linha[1]);
-    conferir('…e quando o registo nomeou menos, diz isso em vez de o esconder',
-      !!linha && /o lançamento nomeou 1/.test(linha[1]), linha && linha[1]);
   }
 
   /* ------------------------------------------------------------------------------------ C */
-  console.log('\nC. A presença conta contra o elenco daquele dia, e não contra quem foi nomeado');
+  console.log('\nC. A frequência conta contra o elenco daquele dia — e é só o percentual');
   {
     const dados = dadosDe(
       { mari: { entrou_em: '2026-12-01', saiu_em: '' }, vava: { entrou_em: '2026-12-01', saiu_em: '' } },
@@ -156,9 +159,14 @@ const secao31 = (lancamentos, nn = '05') => {
         '03': aulaLancada('2026-12-14', ['vava'], '2026-12-20T10:00'),
         '04': aulaLancada('2026-12-16', ['vava'], '2026-12-20T10:00') });
     const s31 = secao31(dados);
-    const linha = /^- \*\*Presença\*\* — (.+)$/m.exec(s31);
+    const linha = /^- \*\*Frequência\*\* — (.+)$/m.exec(s31);
+    /* O DENOMINADOR CONTINUA A SER O ELENCO DAQUELE DIA — o que muda é o que se escreve dele: o
+     * percentual, e só ele («Presença 100%, 90%, 20%, enfim, mais nada […] Eu prefiro que você use
+     * frequência e o percentual. Só isso.»). Uma aluna medida de duas diz 50%, e não 100%. */
     conferir('uma aluna medida de duas diz 50%, e não 100% de 1 de 1',
-      !!linha && /^50% \(1 de 2 alunas do elenco\)/.test(linha[1]), linha && linha[1]);
+      !!linha && /^0?50%$/.test(linha[1]), linha && linha[1]);
+    conferir('…e a linha é o percentual, sem a conta «x de y do elenco»',
+      !!linha && !/de \d+ alunas? do elenco/.test(linha[1]), linha && linha[1]);
   }
 
   /* ------------------------------------------------------------------------------------ D */
@@ -174,12 +182,13 @@ const secao31 = (lancamentos, nn = '05') => {
     const s31 = secao31(dados);
     conferir('a aluna que entrou depois dos lançamentos não tem faltas inventadas',
       !/^- \*\*Falta/.test(s31) && !/alunas faltaram/.test(s31), /^- \*\*Falta.*$/m.exec(s31));
-    conferir('…e a linha da frequência diz porque não há aulas contáveis para ela',
-      /Mari entrou a 04\/12\/2026, depois dos lançamentos/.test(s31), /^- \*\*Frequência.*$/m.exec(s31));
-    conferir('…e a presença conta contra quem o registo podia conhecer, dizendo-o no Elenco',
-      /100% \(1 de 1 aluna do elenco\)/.test(s31)
-      && /uma aluna entrou depois de esse lançamento ser gravado/.test(s31),
-      /^- \*\*Elenco.*$/m.exec(s31));
+    /* A aluna que entrou depois dos lançamentos não entra na conta de antes — nem como falta, nem
+     * como uma frase a explicar a ausência dela. Era essa frase («Mari entrou a 04/12/2026, depois
+     * dos lançamentos») que a linha da frequência por aluna escrevia; ela saiu. */
+    conferir('…e o registo anterior à matrícula não aparece como falta nem como nota de ausência',
+      !/entrou a 0?4\/12\/2026, depois dos lançamentos/.test(s31), /^- \*\*Frequência.*$/m.exec(s31));
+    conferir('…e a frequência do dia conta contra quem o registo podia conhecer: 100%, uma de uma',
+      /^- \*\*Frequência\*\* — 100%$/m.test(s31), /^- \*\*Frequência.*$/m.exec(s31));
   }
 
   /* ------------------------------------------------------------------------------------ E */
