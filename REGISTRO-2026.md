@@ -67662,3 +67662,49 @@ declarar uma coluna `[Peso: …]` na Barra, e a prova exige uma. Não é do form
 Controlos: `check-identidade` 0 erro · `check-pacote` 0 erro · `check-glossario` 0 aviso ·
 `check-indices` 16/16 · `check-sem-destruicao` ok · `hash-ciclo --check` íntegro. O shard de teste
 foi deployado e serve a página nova em `breu.padd.com.br`.
+
+## 04/12/2026 — O exercício em destaque, e a direção no lugar da descrição
+
+**O que ela viu.** No bloco Centro, cada parte de um exercício vinha com a descrição inteira —
+«perna quinta posição, conduz a, ao lado, fecha, atrás, quinta posição». Palavras dela: «ao invés
+de a gente colocar toda a descrição […] a gente vai colocar o battement jeté em destaque e a gente
+vai indicar a direção. Aí a gente consegue ganhar espaço e organizar melhor o que tem que ser
+medido pelo professor.»
+
+**O que passa a ler-se.** Battement jeté · «ao lado → atrás» e «ao lado → à frente»; Battement
+tendu · «ao lado» e «ao lado · 1ª»; Plié · «para baixo → para cima»; Relevé · «para cima → à
+frente» e «para baixo»; Expressão · «prep → 1ª → 2ª» e «1ª → 2ª». No Corpo e na Musicalidade o
+nome fica sozinho em destaque, porque não há mais nada a dizer.
+
+**A direção não é uma segunda lista.** É o glifo da notação, e quem lhe dá nome é o alfabeto da
+modalidade. Quem a extrai é o `validar-captura-ciclo.js` — onde o alfabeto está à mão —, e ela
+viaja no config ao lado da `leitura`. A página não guarda lista nenhuma: uma lista escrita ali
+divergiria do alfabeto no dia em que ele ganhasse uma direção, e foi exactamente o que aconteceu a
+03/12/2026, com «para baixo» e «para cima».
+
+**O critério de desempate**, que ela pediu, tem duas passagens e as duas saem do dado:
+1. as direções coincidem → entra a **posição** que distingue. É o caso do Battement tendu: as duas
+   colunas são «ao lado», e o que as separa é a segunda declarar onde fecha (`● 1ª`) e a primeira
+   não;
+2. ainda iguais → a **ordem** do config. Quando nem a direção nem a posição distinguem, o dado não
+   os distingue; numerá-los é honesto, inventar uma diferença que o documento não tem seria pior.
+
+**Sem direção, a posição.** A Expressão não tem direção de membro nenhuma — o que muda de um trecho
+para o outro é a posição do braço. Sem esta regra ela caía na descrição inteira, que é o texto que
+o pedido manda sair.
+
+**O que não se perde.** A leitura completa continua no `title` do rótulo. E um pacote anterior a
+hoje, cujo config não traz `direcoes`, cai na leitura de sempre — nenhum ciclo antigo fica sem
+rótulo.
+
+**As provas.** `provar-formulario-da-aula` **78/78**, com cinco asserções novas: as etiquetas são
+curtas, nenhuma começa pela categoria do membro, não se repetem dentro do mesmo exercício, o nome
+do exercício é maior do que a etiqueta, e a leitura completa continua acessível. As seis vizinhas
+seguem verdes e a suite filtrada dá **0 regressões**.
+
+**Uma intermitência declarada.** `provar-derivados-da-sequencia` foi dado como regressão na
+primeira passagem do commit e não é: corre em 3 s, passa 27/27 isolado e passa quatro vezes em
+paralelo. É o runner sob carga, não o diff.
+
+Controlos: `check-identidade` 0 erro · `check-pacote` 0 erro · `check-glossario` 0 aviso ·
+`check-indices` 16/16 · `hash-ciclo --check` íntegro. O shard de teste serve a página nova.
