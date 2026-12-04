@@ -67949,3 +67949,64 @@ lançamentos existentes abrem iguais. O que continua por fazer é o que a entrad
 
 **Motivo declarado — os congelados.** `tools/templates/` é congelado; o que muda é o gesto do nicho e
 a chave de dois blocos. Fórmula de hash, âncora, validadores, as 17 regras e as 22 pétreas: intactos.
+
+## 04/12/2026 — O visto de progresso, e a faceta que só aparece quando existe
+
+**O que motivou.** Depois de o aprofundamento funcionar, ela ditou o que faltava para se orientar
+dentro dele: «como eu já escolhi técnica, eu já escolhi um […] então eu vou ter um Vzinho verde.
+Quando eu marcar o outro […] o segundo Vzinho verde também. Senão ele vai ficar cinza. E a
+quantidade de V que eu tenho aqui tem a ver com a quantidade de subitens que eu tenho.» E a
+finalidade, dita por ela: «se eu der sinalização pra quando fechar já saber o que já marcou, o que
+não marcou.»
+
+**O que foi decidido.**
+
+- **Um visto por sub-item.** Cada faceta leva uma fileira de `✓`, um por campo dela; o exercício
+  leva a soma das suas facetas; e a **categoria**, fechada, deixa de dizer «3 exercícios» e passa a
+  listar **os nomes dos exercícios com os vistos de cada um** — «ao invés de você escrever aqui
+  perna, três exercícios, você vai escrever o nome dos exercícios e os Vzinhos». O mesmo sinal vai
+  para os grupos do Corpo, onde a pergunta é idêntica.
+- **O visto não julga o resultado.** «Escolheu um valor da régua, ele fica verde»: um «Bom» e um
+  «Precisa melhorar» acendem igual. O que se lê é se falta preencher.
+- **Cada visto aponta para o campo que reflecte** (`data-campo` com o `id` canónico), e é isso que
+  faz os três níveis acenderem num gesto só, sem contador guardado: a fileira da faceta, a do
+  exercício e a da categoria são o mesmo campo visto de três alturas.
+- **A faceta que não existe não aparece** — e isto reverte o que eu tinha feito na véspera. «Se não
+  tem expressão no Batman 1D, não coloca ali. Deixa sem. Só vai aparecer por demanda […] O que não
+  tem não aparece. Pra o professor não se perder achando que tem que marcar alguma coisa, tem que
+  clicar ali. Então nem aparece e economiza cliques do professor.» A frase de lacuna que eu tinha
+  escrito sai com ela: uma explicação dentro de um sítio onde não há nada a fazer é mais um clique
+  a explicar um vazio.
+
+**A conta é a dela, e o dado confirma-a.** No ciclo da `breu`, aula 05: Battement jeté **5** (técnica
+2, musicalidade 1, expressão 2), Battement tendu **3** (expressão não declarada), Relevé **3**, Plié
+**2** (técnica 1, musicalidade 1). São exactamente os números que ela disse em voz alta, e a prova
+refaz a conta a partir da tela em vez de os escrever.
+
+**A cedência do telemóvel.** A categoria deixou de ser um rótulo e passou a ser uma lista: a três
+colunas de 390px a caixa ficava com 142px, a fileira de cinco vistos comia 65, e o «Battement jeté»
+saía «Batte…» — o nome cortado é precisamente o que ela precisa de ler. Abaixo de 560px a fila das
+categorias passa a uma coluna (`.trio-com-lista`, 292px medidos, nomes inteiros); as facetas e o
+exercício continuam a três, porque um rótulo curto cabe num terço. Medido a 1280 e a 390: sem
+sobreposição de vistos e sem estouro horizontal.
+
+**As provas.** `provar-formulario-da-aula` **97/97**, com quatro asserções novas — a soma das
+facetas é a dos vistos do exercício, a categoria repete a de cada exercício, um valor escolhido
+acende exactamente um visto em cada um dos três níveis, e o rótulo diz «N de M marcados» (a cor não
+é a única informação). `provar-o-que-cada-bloco-observa` **24/24**, com a regra revista: a Técnica
+abre sempre, nenhuma faceta aparece sem campo, e a Expressão aparece **exactamente** nos exercícios
+que a folha declara. `provar-corpo-de-cada-aluna` 11/11, `provar-remocao-do-elenco` 26/26,
+`provar-janela-da-matricula` 8/8, `check-identidade` 0 erro.
+
+**O que ainda não está feito.** O visto diz que o campo foi respondido, não que a resposta foi
+revista; e a fileira do Corpo acende por aspecto, não por grupo (é o nível que existe lá). O
+relatório de frequência por aluna continua por fazer, como a entrada da janela da matrícula declara.
+
+**Com o quê.** `tools/templates/lancamento.html`, `tools/templates/ciclo.css`, `IDENTIDADE-VISUAL.md`
+(as cinco peças novas no catálogo), `experimentos/provar-formulario-da-aula.js`,
+`experimentos/provar-o-que-cada-bloco-observa.js`, as folhas de `raiz/` e dos dois scaffolds, o
+pacote do ciclo e a âncora.
+
+**Motivo declarado — os congelados.** `tools/templates/` é congelado. Fórmula de hash, âncora,
+validadores, as 17 regras e as 22 pétreas: intactos. O que muda é o desenho de uma folha e o
+significado de duas etiquetas — «3 exercícios» sai, os vistos entram.

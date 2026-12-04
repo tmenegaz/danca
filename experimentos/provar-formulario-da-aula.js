@@ -852,11 +852,26 @@ function servir() {
         .filter((e) => e.facetas.length);
       /* «Eu tenho que ter o nicho do da execução em si […] o nicho da musicalidade e […] o nicho
        * da expressão. Então são três nichos que eu tenho que ter aqui dentro.» — em TODOS os
-       * exercícios, e não só naqueles que a folha declara. */
-      provar('todo exercício tem as três facetas — Técnica, Musicalidade e Expressão',
-        comFacetas.length > 0 && comFacetas.every((e) => JSON.stringify(e.facetas.map((f) => f.k))
-          === JSON.stringify(['Técnica', 'Musicalidade', 'Expressão'])),
+       * exercícios, e não só naqueles que a folha declara.
+       *
+       * REVISTO NO DIA SEGUINTE (04/12/2026), por ela: «Expressão ainda por declarar. Se não tem
+       * expressão no Batman 1D, não coloca ali. Deixa sem. Só vai aparecer por demanda […] O que
+       * não tem não aparece. Pra o professor não se perder achando que tem que marcar alguma
+       * coisa […] e economiza cliques.» O que era «sempre três, com a lacuna escrita» passa a ser
+       * «as que a folha declara»: nenhuma faceta sem campo, e nenhuma frase a explicar o vazio —
+       * porque ela já não está lá para ser explicada. */
+      const comFacetaVazia = comFacetas.filter((e) => e.facetas.some((f) => !f.campos));
+      provar('todo exercício abre as facetas que a folha declara, e só elas',
+        comFacetas.length > 0 && comFacetaVazia.length === 0
+        && comFacetas.every((e) => e.facetas.length >= 1 && e.facetas[0].k === 'Técnica'),
         comFacetas.map((e) => e.k + ': ' + e.facetas.map((f) => f.k).join(' · ')).slice(0, 4));
+      const facetasDeclaradas = await pagina.evaluate(() => {
+        const f = document.querySelector('#captura-campos [data-aluna]');
+        return [...f.querySelectorAll('.trio-painel .fraco')]
+          .map((x) => x.textContent.replace(/\s+/g, ' ').trim().slice(0, 60));
+      });
+      provar('…e nenhuma caixa vazia fica à espera de um clique: o que não há não aparece',
+        facetasDeclaradas.length === 0, facetasDeclaradas);
 
       /* MUSICALIDADE E EXPRESSÃO NÃO SÃO BLOCOS IRMÃOS — «eles vão ser posicionados dentro». */
       const irmaos = camadas.blocos.map((b) => b.titulo)
@@ -884,6 +899,100 @@ function servir() {
       provar('…e é no valor da faceta «Técnica» que a direção se lê',
         comDirecaoTecnica.length === exercicios.length,
         exercicios.map((e) => e.k + ': ' + ((e.facetas.find((f) => f.k === 'Técnica') || {}).v)).slice(0, 4));
+
+      /* OS VISTOS DE PROGRESSO (04/12/2026) — «a quantidade de V que eu tenho aqui tem a ver com a
+       * quantidade de subitens que eu tenho».
+       *
+       * A CONTA É DELA, e a prova refaz a mesma conta a partir da tela: um visto por campo de cada
+       * faceta, e o exercício com a SOMA das suas facetas. Nesta aula (05) ela ditou os números em
+       * voz alta — «técnica tem dois, musicalidade é só um, expressão tem dois […] cinco Vs» para
+       * o Battement jeté; «três» para o tendu (que não declara expressão); e «dois» para o Plié
+       * (técnica um, musicalidade um). O que se mede é a REGRA, e os três nomes são a instância. */
+      const vistos = await pagina.evaluate(() => {
+        const f = document.querySelector('#captura-campos [data-aluna]');
+        const q = (x) => (x ? [...x.querySelectorAll('.marcas > span')].length : -1);
+        const out = { exercicios: {}, categorias: {}, facetasPorExercicio: {} };
+        /* A ÁRVORE É DESCIDA PELA CATEGORIA — o `.trio-item` que tem a lista de exercícios por
+         * dentro (`.linha-marcada`). Descer por `.trio-painel` apanhava também os painéis das
+         * facetas, e as facetas entravam como se fossem exercícios. */
+        [...f.querySelectorAll('.trio-item')]
+          .filter((cat) => cat.querySelector('.linha-marcada'))
+          .forEach((cat) => {
+            const pc = f.querySelector(`.trio-painel[data-painel="${cat.dataset.balao}"]`);
+            if (!pc) return;
+            [...pc.querySelectorAll(':scope > .trio > .trio-item')].forEach((ex) => {
+              const pe = pc.querySelector(`.trio-painel[data-painel="${ex.dataset.balao}"]`);
+              if (!pe) return;
+              const nome = (ex.querySelector('.trio-k') || {}).textContent || '';
+              out.exercicios[nome] = q(ex);
+              out.facetasPorExercicio[nome] = [...pe.children]
+                .filter((c) => c.classList && c.classList.contains('trio'))
+                .flatMap((t) => [...t.querySelectorAll(':scope > .trio-item')])
+                .map((fa) => (fa.querySelector('.trio-k') || {}).textContent + '=' + q(fa));
+            });
+          });
+        [...f.querySelectorAll('.linha-marcada')].forEach((l) => {
+          out.categorias[(l.querySelector('.nome-marcado') || {}).textContent || ''] =
+            q(l.querySelector('.marcas'));
+        });
+        return out;
+      });
+      provar('o exercício leva um visto por cada sub-item das suas facetas',
+        Object.keys(vistos.exercicios).length > 0
+        && Object.entries(vistos.exercicios).every(([, n]) => n > 0)
+        && Object.entries(vistos.exercicios).every(([nome, n]) => vistos.facetasPorExercicio[nome]
+          .reduce((t, x) => t + Number(x.split('=')[1]), 0) === n),
+        { exercicios: vistos.exercicios, facetas: vistos.facetasPorExercicio });
+      provar('…e a categoria, fechada, lista os exercícios com os vistos de cada um',
+        Object.keys(vistos.categorias).length > 0
+        && Object.entries(vistos.categorias).every(([nome, n]) => n === vistos.exercicios[nome]),
+        { categorias: vistos.categorias, exercicios: vistos.exercicios });
+      provar('…e a conta é a dela: cinco no jéte, três no tendu, dois no plié',
+        vistos.exercicios['Battement jeté'] === 5 && vistos.exercicios['Battement tendu'] === 3
+        && vistos.exercicios['Plié'] === 2, vistos.exercicios);
+
+      /* E ACENDEM NO GESTO, sem render — «na medida que for sendo marcado a régua».
+       *
+       * O CAMPO TEM DE ESTAR VAZIO para a medida valer: as secções A e C desta prova já
+       * preencheram parte da folha, e um «antes» que não é zero mediria o que já lá estava. O que
+       * se exige é o Δ: um valor escolhido acende exactamente um visto em cada um dos três
+       * níveis — a faceta, o exercício e a categoria são o mesmo campo visto de três alturas. */
+      const aceso = await pagina.evaluate(async () => {
+        const f = document.querySelector('#captura-campos [data-aluna]');
+        const conta = (r) => [...r.querySelectorAll('.marcas > span.feita')].length;
+        const vazios = [];
+        [...f.querySelectorAll('.trio-item')]
+          .filter((cat) => cat.querySelector('.linha-marcada'))
+          .forEach((cat) => {
+            const pc = f.querySelector(`.trio-painel[data-painel="${cat.dataset.balao}"]`);
+            if (!pc) return;
+            [...pc.querySelectorAll(':scope > .trio > .trio-item')].forEach((ex) => {
+              const pe = pc.querySelector(`.trio-painel[data-painel="${ex.dataset.balao}"]`);
+              if (!pe) return;
+              [...pe.querySelectorAll(':scope > .trio > .trio-item')].forEach((fa) => {
+                const pf = pe.querySelector(`.trio-painel[data-painel="${fa.dataset.balao}"]`);
+                const campo = pf && [...pf.querySelectorAll('select')]
+                  .find((s) => String(s.value).trim() === '');
+                if (campo) vazios.push({ cat, ex, fa, campo });
+              });
+            });
+          });
+        if (!vazios.length) return { semCampoVazio: true };
+        const { cat, ex, fa, campo } = vazios[0];
+        const antes = { cat: conta(cat), ex: conta(ex), fa: conta(fa) };
+        campo.value = [...campo.options].map((o) => o.value).filter(Boolean).pop();
+        campo.dispatchEvent(new Event('change', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 60));
+        return { antes, depois: { cat: conta(cat), ex: conta(ex), fa: conta(fa) },
+          aria: ex.querySelector('.marcas').getAttribute('aria-label'),
+          quantos: [...ex.querySelectorAll('.marcas > span')].length };
+      });
+      provar('escolher a régua acende um visto na faceta, no exercício e na categoria — num gesto',
+        !aceso.semCampoVazio && aceso.depois.fa === aceso.antes.fa + 1
+        && aceso.depois.ex === aceso.antes.ex + 1 && aceso.depois.cat === aceso.antes.cat + 1, aceso);
+      provar('…e o rótulo diz quantos são, e não só a cor',
+        !aceso.semCampoVazio && new RegExp(`^${aceso.depois.ex} de ${aceso.quantos} marcados$`)
+          .test(aceso.aria || ''), { aria: aceso.aria, esperado: aceso.depois.ex, de: aceso.quantos });
 
       /* AS ETIQUETAS DAS PARTES SÃO A DIREÇÃO, CURTAS E DISTINTAS — a regra de ontem, agora
        * dentro da faceta «Direção». */

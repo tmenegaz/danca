@@ -277,17 +277,30 @@ async function oQueAFolhaDiz(w, aula) {
       const semFaceta = nomesDeExercicio.filter((e) => !(exerciciosDoCentro[e] || []).length);
       conferir('…e cada exercício abre as facetas que o medem', semFaceta.length === 0, semFaceta);
       const facetas = [...new Set(nomesDeExercicio.flatMap((e) => exerciciosDoCentro[e]))].sort();
-      /* SÃO SEMPRE AS TRÊS (04/12/2026) — «Eu tenho que ter o nicho da execução em si do Batman
-       * GT. Eu tenho que ter o nicho da musicalidade e eu tenho que ter o nicho da expressão. Então
-       * são três nichos que eu tenho que ter aqui dentro.» A estrutura não muda de exercício para
-       * exercício; quando não há o que medir, o nicho DIZ-SE (a lacuna), em vez de desaparecer. */
-      conferir('…e as facetas são sempre as três: Técnica, Musicalidade e Expressão',
+      /* AS FACETAS SÃO AS QUE A FOLHA DECLARA — e só elas (04/12/2026, dia seguinte ao «são
+       * sempre três»). Palavras dela: «Expressão ainda por declarar. Se não tem expressão no Batman
+       * 1D, não coloca ali. Deixa sem. Só vai aparecer por demanda […] O que não tem não aparece.
+       * Pra o professor não se perder achando que tem que marcar alguma coisa […] e economiza
+       * cliques do professor.»
+       *
+       * O que se mede não é o número, é a REGRA: a Técnica abre sempre e é a primeira; nenhuma
+       * faceta aparece sem campo; e a Expressão aparece exactamente nos exercícios para os quais a
+       * folha declara expressão — nem num a mais, nem num a menos. */
+      conferir('…e as facetas de cada exercício são as que a folha declara, com a Técnica à frente',
         facetas.length > 0
-          && JSON.stringify(facetas) === JSON.stringify(['Expressão', 'Musicalidade', 'Técnica']),
-        facetas);
-      const faltando = nomesDeExercicio.filter((e) => (exerciciosDoCentro[e] || []).length !== 3);
-      conferir('…e todo exercício tem as três, mesmo o que a folha não declara',
-        faltando.length === 0, faltando.map((e) => [e, exerciciosDoCentro[e]]));
+          && nomesDeExercicio.every((e) => (exerciciosDoCentro[e] || [])[0] === 'Técnica')
+          && nomesDeExercicio.every((e) => (exerciciosDoCentro[e] || []).every(
+            (f) => ['Técnica', 'Musicalidade', 'Expressão'].indexOf(f) !== -1)),
+        { exercicios: exerciciosDoCentro });
+      const exerciciosDaExpressao = (config.blocos || [])
+        .filter((b) => /^express/i.test(String(b.chave || '')))
+        .flatMap((b) => (b.colunas || []).map((c) => String(c.rotulo || '').split(' · ')[0].trim()));
+      const comExpressaoNaTela = nomesDeExercicio
+        .filter((e) => (exerciciosDoCentro[e] || []).indexOf('Expressão') !== -1);
+      conferir('…e a Expressão aparece exactamente nos exercícios que a folha declara',
+        JSON.stringify(comExpressaoNaTela.slice().sort())
+          === JSON.stringify([...new Set(exerciciosDaExpressao)].sort()),
+        { naTela: comExpressaoNaTela, naFolha: exerciciosDaExpressao });
       const corpo = (nichos.Corpo || {}).nivel1 || [];
       conferir('o Corpo abre nos grupos do recorte da aluna',
         corpo.length > 0 && corpo.every((n) => !/^(Peso|Perna|Bra[çc]o|Cabe[çc]a)$/.test(n)), corpo);

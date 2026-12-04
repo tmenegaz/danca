@@ -2286,17 +2286,18 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
   /* O NICHO. A caixa fechada diz o rótulo do agrupamento e um valor curto («7 partes», «2/4»);
    * o painel por baixo abre o que se mede. Um aberto de cada vez, e o mesmo toque fecha — o gesto
    * da Produção. */
-  const nicho = (qual, rotulo, valor, dica) => `<button type="button" class="trio-item"
+  const nicho = (qual, rotulo, valor, dica, extra) => `<button type="button" class="trio-item"
       data-balao="${esc(qual)}" aria-expanded="false" aria-label="${esc(dica || rotulo)}"
       title="${esc(dica || rotulo)}"><span class="trio-k">${esc(rotulo)}</span>${
   // Sem valor, o `span` não existe — um vazio ao lado do nome lê-se como «falta aqui um número».
   valor ? `\n      <span class="trio-v">${esc(valor)}</span>` : ''
-}${'\n      '}<span class="trio-q" aria-hidden="true">?</span></button>`;
+}${extra ? `\n      ${extra}` : ''}${'\n      '}<span class="trio-q" aria-hidden="true">?</span></button>`;
 
   // A grade do nicho: três caixas por fila é a forma da casa; com uma só, o terço vazio ao lado
   // lê-se como «falta uma» (o mesmo motivo do `.trio-duo`).
-  const gradeDeNichos = (nichos) => {
-    const classe = nichos.length === 1 ? 'trio trio-um' : (nichos.length === 2 ? 'trio trio-duo' : 'trio');
+  const gradeDeNichos = (nichos, variante) => {
+    const classe = (nichos.length === 1 ? 'trio trio-um' : (nichos.length === 2 ? 'trio trio-duo' : 'trio'))
+      + (variante ? ' ' + variante : '');
     return `<div class="${classe}">${nichos.join('')}</div>`;
   };
 
@@ -2430,42 +2431,64 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     }).join('') + '</div>';
   };
 
-  /* AS TRÊS FACETAS DE UM EXERCÍCIO, E SÃO SEMPRE TRÊS (04/12/2026).
+  /* O VISTO DE PROGRESSO — um por sub-item, verde quando a régua já foi respondida (04/12/2026).
    *
-   * Palavras dela: «Eu tenho que ter o nicho do da execução em si do Batman GT. Eu tenho que ter o
-   * nicho da musicalidade e eu tenho que ter o nicho da expressão. Então são três nichos que eu
-   * tenho que ter aqui dentro.» Antes eles apareciam só quando a folha da aula declarava colunas
-   * para aquele exercício, e por isso o Battement tendu tinha dois e o Relevé um — a estrutura
-   * mudava de exercício para exercício, que é exactamente o que ela recusou.
+   * «Se eu já escolhi técnica, eu já escolhi um […] então eu vou ter um Vzinho verde. Quando eu
+   * marcar o outro […] o segundo Vzinho verde também. Senão ele vai ficar cinza.» E: «se eu der
+   * sinalização pra quando fechar já saber o que já marcou, o que não marcou.»
    *
-   * A primeira é a TÉCNICA — «a execução em si», na palavra dela: é ali que se mede a direção em
-   * que o exercício acontece. A DIREÇÃO MUDA DE SÍTIO: deixa de ser o valor do exercício (como
-   * estava) e passa a ser o valor desta faceta, porque é aqui que ela se lê e se mede.
+   * A FILEIRA É A MESMA NOS TRÊS NÍVEIS, e cada visto aponta para o CAMPO que reflecte pelo `id`
+   * canónico. Assim não há três contas para manter certas: quem os acende é `pintarMarcas`, que lê
+   * o formulário uma vez. Um contador guardado em três sítios divergiria no primeiro gesto que
+   * passasse por um deles e não pelos outros.
    *
-   * QUANDO NÃO HÁ O QUE MEDIR, o nicho DIZ-SE — não desaparece e não se inventa um campo. A
-   * musicalidade e a expressão só existem na folha quando o objetivo da aula as habilita, e a
-   * lacuna é informação: quem a lê sabe que a aula não trabalha aquilo, em vez de procurar um
-   * campo que nunca existiu. */
+   * O QUE ELE NÃO DIZ: se o resultado foi «Bom» ou «Precisa melhorar». «Escolheu um valor da
+   * régua, ele fica verde» — o visto diz que o professor já passou ali, e o que ele decidiu está
+   * no campo. */
+  const idDoCampoDaParte = (chaveDoBloco, k, chaveDaColuna) => `t-${chaveDoBloco}-${k}-${chaveDaColuna}`;
+  const respondida = (x, k) => {
+    const v = doBloco(x.bloco, k)[x.coluna.chave];
+    return v !== undefined && v !== null && String(v).trim() !== '';
+  };
+  /** A fileira, a partir de pares `{ id, cheio }` — é a mesma peça para a técnica e para o corpo. */
+  const marcasDe = (campos) => {
+    if (!campos.length) return '';
+    const vistos = campos.map((c) => `<span${c.cheio ? ' class="feita"' : ''} data-campo="${esc(c.id)}"
+        aria-hidden="true"></span>`).join('');
+    const feitas = campos.filter((c) => c.cheio).length;
+    const quantos = `${feitas} de ${campos.length} ${campos.length === 1 ? 'marcado' : 'marcados'}`;
+    return `<span class="marcas" role="img" aria-label="${esc(quantos)}" title="${esc(quantos)}"
+      >${vistos}</span>`;
+  };
+  const marcas = (itens, k) => marcasDe(itens.map((x) => ({
+    id: idDoCampoDaParte(x.bloco.chave, k, x.coluna.chave), cheio: respondida(x, k),
+  })));
+
+  /* AS FACETAS DE UM EXERCÍCIO — e SÓ as que a folha declara (04/12/2026, revista).
+   *
+   * Antes eu mostrava sempre as três, com uma frase a explicar a que faltava. Ela corrigiu com a
+   * razão do lado de quem preenche: «Expressão ainda por declarar. Se não tem expressão no Batman
+   * 1D, não coloca ali. Deixa sem. Só vai aparecer por demanda […] O que não tem não aparece. Pra o
+   * professor não se perder achando que tem que marcar alguma coisa, tem que clicar ali. Então nem
+   * aparece e economiza cliques do professor.»
+   *
+   * A TÉCNICA é sempre a primeira, e é a única que existe em todos: é dela que sai o exercício.
+   * A direção continua a ser o valor dela, e o número de vistas é o número de partes — é essa a
+   * conta que ela fez em voz alta («técnica tem dois, musicalidade é só um, expressão tem dois…
+   * cinco Vs»). */
   const facetasDoExercicio = (b, ex) => {
-    const musicais = colunasDoExercicio(blocoDeMusicalidade, ex.nome);
-    const expressivas = colunasDoExercicio(blocoDeExpressao, ex.nome);
-    return [
+    const todas = [
       { qual: 'tecnica', rotulo: 'Técnica',
         itens: ex.colunas.map((c) => ({ bloco: b, coluna: c })) },
-      { qual: 'musicalidade', rotulo: 'Musicalidade', itens: musicais,
-        vazio: !blocoDeMusicalidade ? 'A folha desta aula não declara a musicalidade — o objetivo'
-          + ' desta aula não trabalha a poiese.' : 'A folha desta aula não declara a musicalidade'
-          + ' deste exercício.' },
-      { qual: 'expressao', rotulo: 'Expressão', itens: expressivas,
-        vazio: !blocoDeExpressao ? 'A folha desta aula não declara a expressão — o objetivo desta'
-          + ' aula não trabalha a poiese.' : 'A folha desta aula não declara a expressão deste'
-          + ' exercício.' },
+      { qual: 'musicalidade', rotulo: 'Musicalidade',
+        itens: colunasDoExercicio(blocoDeMusicalidade, ex.nome) },
+      { qual: 'expressao', rotulo: 'Expressão',
+        itens: colunasDoExercicio(blocoDeExpressao, ex.nome) },
     ];
+    return todas.filter((f) => f.itens.length);
   };
 
   const valorDaFaceta = (f, nomeDoExercicio) => {
-    const n = f.itens.length;
-    if (!n) return 'por declarar';
     if (f.qual === 'tecnica') {
       const etiquetas = etiquetasDaParte(f.itens.map((x) => x.coluna)).filter(Boolean);
       if (etiquetas.length) return etiquetas.join(' · ');
@@ -2475,6 +2498,7 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
       const partes = [m.tempos ? `${m.tempos} tempos` : '', m.compasso || ''].filter(Boolean);
       if (partes.length) return partes.join(' · ');
     }
+    const n = f.itens.length;
     return `${n} ${n === 1 ? 'parte' : 'partes'}`;
   };
 
@@ -2483,40 +2507,43 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     facetas.forEach((f, i) => {
       const id = `${prefixo}-f${i}`;
       caixas.push(nicho(id, f.rotulo, valorDaFaceta(f, nomeDoExercicio),
-        `${nomeDoExercicio} — ${f.rotulo}`));
-      let corpo;
-      if (!f.itens.length) {
-        corpo = `<p class="fraco">[${esc(f.vazio || 'A folha desta aula não declara o que medir aqui.')}]</p>`;
+        `${nomeDoExercicio} — ${f.rotulo}`, marcas(f.itens, k)));
+      let rotulos;
+      if (f.qual === 'musicalidade') {
+        const m = musicalidadeDoExercicio(nomeDoExercicio);
+        const rotuloMusical = [m.tempos ? `${m.tempos} tempos` : '', m.compasso || '']
+          .filter(Boolean).join(' · ');
+        rotulos = f.itens.map(() => rotuloMusical);
       } else {
-        let rotulos;
-        if (f.qual === 'musicalidade') {
-          const m = musicalidadeDoExercicio(nomeDoExercicio);
-          const rotuloMusical = [m.tempos ? `${m.tempos} tempos` : '', m.compasso || '']
-            .filter(Boolean).join(' · ');
-          rotulos = f.itens.map(() => rotuloMusical);
-        } else {
-          rotulos = etiquetasDaParte(f.itens.map((x) => x.coluna));
-        }
-        corpo = camposDaFaceta(f.itens, k, rotulos, nomeDoExercicio, bAtual,
-          f.qual === 'tecnica' ? null : nomeDoExercicio);
+        rotulos = etiquetasDaParte(f.itens.map((x) => x.coluna));
       }
+      const corpo = camposDaFaceta(f.itens, k, rotulos, nomeDoExercicio, bAtual,
+        f.qual === 'tecnica' ? null : nomeDoExercicio);
       paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${corpo}</div>`);
     });
     return gradeDeNichos(caixas) + paineis.join('');
   };
 
-  /* O EXERCÍCIO — o nicho que diz o NOME em destaque, e mais nada (04/12/2026).
+  /* O EXERCÍCIO — o NOME em destaque, e a fileira de vistos de tudo o que se mede nele
+   * (04/12/2026).
    *
-   * Ele dizia «3 nichos», e um contador não é informação: ela já recusou os contadores no corpo
-   * («esse contador que você colocou aqui, ó, no corpo, zero de dois […] tira»). O que o exercício
-   * tem para dizer é o nome; o que se mede nele abre-se a pedido. E a direção continua onde ela a
-   * pôs: no valor da faceta «Técnica», que é o sítio onde se mede. */
+   * «Aí eu fecho e vou pra outro, eu já sei que ali eu já marquei, eu não preciso abrir pra saber
+   * onde eu marquei.» A fileira é a soma das facetas — o Battement jeté desta aula tem cinco
+   * (técnica dois, musicalidade um, expressão dois), e ela contou-os em voz alta exactamente
+   * assim. Um exercício sem expressão declarada tem três, e não aparece um quarto visto a fingir
+   * que há ali algo por preencher.
+   *
+   * O VALOR CONTINUA VAZIO: um número ao lado do nome («3 nichos») era uma contagem, e ela já
+   * tinha recusado os contadores. O que se conta são os sub-itens, e conta-se em vistos. */
+  const itensDoExercicio = (b, ex) => facetasDoExercicio(b, ex).flatMap((f) => f.itens);
+
   const nichosDoExercicio = (b, grupo, k, prefixo) => {
     const caixas = [], paineis = [];
     grupo.exercicios.forEach((ex, i) => {
       const id = `${prefixo}-x${i}`;
       const facetas = facetasDoExercicio(b, ex);
-      caixas.push(nicho(id, ex.nome, '', `${ex.nome} — abrir o que se mede`));
+      caixas.push(nicho(id, ex.nome, '', `${ex.nome} — abrir o que se mede`,
+        marcas(itensDoExercicio(b, ex), k)));
       paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${
         nichosDaFaceta(facetas, k, id, ex.nome, b)}</div>`);
     });
@@ -2533,12 +2560,23 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
     const caixas = [], paineis = [];
     grupos.forEach((g, i) => {
       const id = `b${indice}-${i}-${k}`;
-      caixas.push(nicho(id, g.nome, g.valor, `${g.nome} — abrir os exercícios`));
+      /* A CATEGORIA FECHADA DIZ O QUE TEM DENTRO (04/12/2026) — «ao invés de você escrever aqui
+       * perna, três exercícios, você vai escrever o nome dos exercícios e os Vzinhos de marcação
+       * de cada um deles». O `g.valor` («3 exercícios») sai: era uma contagem, e a contagem que
+       * interessa é quantos sub-itens de cada exercício já foram respondidos. */
+      const lista = g.exercicios.map((ex) => `<span class="linha-marcada"
+        ><span class="nome-marcado">${esc(ex.nome)}</span>${
+        marcas(itensDoExercicio(b, ex), k)}</span>`).join('');
+      caixas.push(nicho(id, g.nome, '', `${g.nome} — abrir os exercícios`,
+        `<span class="trio-v com-marcas">${lista}</span>`));
       /* TODOS OS NICHOS NASCEM FECHADOS — «o que se mede abre-se a pedido». */
       paineis.push(`<div class="trio-painel" data-painel="${esc(id)}" hidden>${
         nichosDoExercicio(b, g, k, id)}</div>`);
     });
-    return gradeDeNichos(caixas) + paineis.join('');
+    /* A CATEGORIA É UMA LISTA, e por isso a fila dela cede a uma coluna no telemóvel
+     * (`trio-com-lista`) — a três colunas de 390px o nome do exercício sai cortado, e é ele que
+     * ela precisa de ler para saber onde marcou. */
+    return gradeDeNichos(caixas, 'trio-com-lista') + paineis.join('');
   };
 
   /* AS ÓRFÃS — o exercício que só existe na musicalidade (ou na expressão) e que nenhum espaço
@@ -2589,8 +2627,16 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
             <span class="nome-do-exercicio">${esc(x.item)}</span>
               ${campo(idCampo, tipoDaColuna(b, b.colunas[0]), (lancado[x.j] || {}).marca)}</div>`;
         }).join('') + '</div></div>';
-      return { nicho: nicho(id, String(g.nome), `${g.itens.length} `
-        + (g.itens.length === 1 ? 'aspecto' : 'aspectos'), `${g.nome} — abrir`), painel };
+      /* O MESMO SINAL NO CORPO (04/12/2026) — «se eu der sinalização pra quando fechar já saber o
+       * que já marcou, o que não marcou». O grupo dizia «3 aspectos», que é uma contagem; passa a
+       * dizer quantos já têm régua, um visto por aspecto. Os vistos são os do próprio campo
+       * (`lb-<aluna>-<j>`), que é o que o envio lê. */
+      const campos = g.itens.map((x) => ({
+        id: `lb-${k}-${x.j}`,
+        cheio: Boolean(((Array.isArray((a && a[b.chave] || {})[k]) ? a[b.chave][k] : [])[x.j] || {})
+          .marca),
+      }));
+      return { nicho: nicho(id, String(g.nome), '', `${g.nome} — abrir`, marcasDe(campos)), painel };
     });
     return gradeDeNichos(finais.map((x) => x.nicho)) + finais.map((x) => x.painel).join('');
   };
@@ -2888,6 +2934,35 @@ function abrirNicho(raiz, elemento) {
   return true;
 }
 
+/* OS VISTOS ACENDEM NO MESMO GESTO (04/12/2026).
+ *
+ * «Na medida que for sendo marcado a régua» — a fileira do exercício e a da categoria têm de
+ * mudar quando a régua muda, e sem esperar por um render. Cada visto sabe qual campo reflecte
+ * (`data-campo`), e a leitura é a do formulário: não há contador guardado, há N vistos a olhar
+ * para N campos. É por isso que facetas, exercício e categoria acendem juntos — são o mesmo
+ * campo, visto de três alturas.
+ *
+ * Uma passagem por `change` no painel é suficiente: o ouvinte é delegado (o painel é reconstruído
+ * a cada render) e a lista é pequena. */
+function pintarMarcas(raiz) {
+  if (!raiz) return;
+  raiz.querySelectorAll('.marcas').forEach((m) => {
+    const vistos = [...m.children];
+    let feitas = 0;
+    vistos.forEach((v) => {
+      const campo = document.getElementById(v.getAttribute('data-campo') || '');
+      // Um `<select>` vazio devolve `''`; um campo que não existe (uma faceta noutro espaço) não
+      // conta como respondido — e é essa a informação certa: ali não há medição.
+      const cheio = !!campo && String(campo.value == null ? '' : campo.value).trim() !== '';
+      v.classList.toggle('feita', cheio);
+      if (cheio) feitas += 1;
+    });
+    const quantos = `${feitas} de ${vistos.length} ${vistos.length === 1 ? 'marcado' : 'marcados'}`;
+    m.setAttribute('aria-label', quantos);
+    m.setAttribute('title', quantos);
+  });
+}
+
 /* A PORTA DA AULA — O CAMPO DA SENHA, E DEPOIS O BOTÃO, E DEPOIS A FOLHA (03/12/2026).
  *
  * Palavras dela, na ordem em que as disse: «Primeiro preenche a senha do professor. Se a senha
@@ -3028,6 +3103,10 @@ function renderCaptura(opcoes) {
         else x.value = igual;
       });
     }
+    /* …E OS VISTOS ACENDEM COM ELES (04/12/2026). Depois de os espelhos andarem, a leitura do
+     * formulário já está completa — e é dela que sai a fileira da faceta, a do exercício e a da
+     * categoria, sem uma conta à parte para cada uma. */
+    pintarMarcas(alvo);
     if (t.name === 'captura-plano') {
       const linha = el('linha-mudou');
       if (linha) linha.hidden = t.value === 'sim';

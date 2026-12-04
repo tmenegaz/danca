@@ -2605,6 +2605,59 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
   background: var(--marca-fundo); color: var(--sobre-marca); border-color: var(--marca-fundo);
 }
 
+/* O VISTO DE PROGRESSO — quantos sub-itens de um nicho já foram medidos (04/12/2026).
+   ------------------------------------------------------------------------------------------
+   Palavras dela: «Se eu já escolhi técnica, eu já escolhi um […] então eu vou ter um Vzinho
+   verde. Quando eu marcar o outro […] eu vou ter o segundo Vzinho verde também. Senão ele vai
+   ficar cinza. E a quantidade de V que eu tenho aqui tem a ver com a quantidade de subitens que
+   eu tenho. […] Então eu vou ter a quantidade de cinco Vs acompanhando ali.»
+
+   A PEÇA É UMA FILEIRA DE VISTOS, e há um por sub-item — não um número. «Escolheu um valor da
+   régua, ele fica verde»: o visto não julga o resultado (Bom, Precisa melhorar), só diz que o
+   professor já passou por ali. É a mesma pergunta do «acende-se» da senha: o que se lê é se
+   falta preencher, e não o que foi decidido.
+
+   Cada visto sabe qual CAMPO reflecte (`data-campo`, o `id` canónico), e é isso que faz a
+   fileira inteira — facetas, exercício, categoria — acender no mesmo gesto: quem os pinta é
+   `pintarMarcas`, uma leitura do formulário, e não uma conta em três sítios. */
+.marcas {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: .1rem;
+  margin-top: .22rem; vertical-align: middle;
+}
+.marcas > span {
+  font: 700 .82rem/1 var(--ui); color: var(--borda-forte);
+}
+.marcas > span::before { content: "\2713"; }
+.marcas > span.feita { color: var(--ok); }
+
+/* A CATEGORIA DIZ O QUE TEM DENTRO, E NÃO QUANTOS SÃO (04/12/2026) — «ao invés de você escrever
+   aqui perna, três exercícios, você vai escrever o nome dos exercícios e os Vzinhos de marcação
+   de cada um deles». Fechada, ela já responde «onde é que eu já marquei»; o número de exercícios
+   era uma contagem, que é o que ela recusa desde 03/12.
+
+   O `.trio-v` tem duas linhas de tecto (`-webkit-line-clamp`) porque um valor é uma linha. Uma
+   lista de exercícios não é, e por isso a variante devolve o fluxo normal — sem ela, a categoria
+   abria com dois exercícios à vista e o terceiro cortado. */
+.trio-v.com-marcas {
+  display: block; -webkit-line-clamp: none; overflow: visible;
+}
+.linha-marcada {
+  display: flex; align-items: baseline; justify-content: space-between; gap: .5rem;
+  font: 600 .82rem/1.45 var(--ui); color: var(--texto);
+}
+.linha-marcada > .nome-marcado {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.linha-marcada > .marcas { flex: 0 0 auto; margin-top: 0; }
+/* A CATEGORIA NÃO CABE NUM TERÇO DE 390px — ela deixou de ser um rótulo e passou a ser uma LISTA
+   (04/12/2026). Medido a 390px: a caixa fica com 142px, a fileira de cinco vistos come 65 e o
+   «Battement jeté» sai «Batte…» — o nome do exercício cortado é exactamente o que ela precisa de
+   ler para saber onde marcou. Abaixo de 560 a fila das categorias passa a uma coluna; as facetas e
+   o exercício continuam a três, porque um rótulo curto cabe num terço. É a mesma cedência do
+   `.trio-duo` a 360px, e é declarada aqui porque a `.trio` é de todo o sistema e não se muda por
+   causa de um sítio. */
+@media (max-width: 560px) { .trio.trio-com-lista { grid-template-columns: minmax(0, 1fr); } }
+
 /* ============================================================================
    O PAINEL DO ATO (25/10/2026) — a caixinha do «Turma» a abrir um formulário.
    ----------------------------------------------------------------------------
