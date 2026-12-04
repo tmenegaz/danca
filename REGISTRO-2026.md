@@ -67605,3 +67605,60 @@ categorias («as cinco») e passa a medir a **relação**: técnica + expressão
 partição fecha, `Quadril` e `Costas` são da técnica, e a taxonomia do pacote concorda com o módulo,
 bloco a bloco. **20/20.** Controlos: `check-glossario` 0 aviso · `check-pacote` 0 erro ·
 `check-indices` 16/16 · `hash-ciclo --check` íntegro.
+
+## 03/12/2026 — A porta da aula, a linha do exercício e o que ela mandou tirar
+
+**O que ela viu.** «O formulário que você entregou tá diferente daquele que eu aprovei.» A revisão
+do formulário em nichos trouxe onze correções, e nenhuma delas é de gosto: são coisas que a
+pesquisadora descreveu olhando a tela.
+
+**O que entrou.**
+1. **A porta da aula.** «Primeiro preenche a senha do professor. Se a senha estiver certa, a borda
+   tem que ficar verde e vai aparecer o botão lançar aula. Aí ele clica em lançar aula e aí sim ele
+   entra no formulário.» Três estados, nesta ordem. A senha saiu da barra do «.md» — que gera
+   arquivo, e não autentica — e foi para a porta, onde as duas coisas que ela faz acontecem.
+2. **Uma linha por exercício.** «Eu pedi que você levasse cada um numa linha. Você não fez isso.»
+   O que havia era uma fileira só, e o `flex-wrap` decidia onde cada exercício começava: era isso
+   que fazia o «Battement jeté» abrir a musicalidade e o «Battement tendu» fechá-la.
+3. **O `<select>` da aluna.** «Eu tenho que ter o select aqui pra escolher a aluna.» Com uma aluna,
+   o rodapé `.paginas` esconde-se — e escondido não diz que há escolha.
+4. **A nota que se escreve ou se escolhe.** «Se eu clicar ali no espaço pra escrever, eu quero poder
+   escrever número 3 ou abrir na setinha e aí escolher.» Campo numérico com a lista da casa.
+5. **Um aberto de cada vez** entre os blocos de eixo, com «A aula», «O que ela mostrou» e «Depois da
+   aula» fora do acordeão.
+6. **A leitura deixou de ser tabela** — nichos e linhas, a mesma peça do formulário.
+7. **Saíram**, por palavra dela: «Área do Professor», «vazio quer dizer “todos”», «Período declarado
+   do ciclo», «Esta aula ainda não tem lançamento…» e todos os contadores.
+8. **As metodologias separam-se** na leitura: «francesa» e «Cecchetti» não são uma coisa só. O
+   valor gravado não se reescreve; corrige-se a leitura.
+
+**Onde este commit toca em ficheiros congelados, e porquê.** `tools/templates/lancamento.html` (a
+tela) e `tools/templates/ciclo.css` (a folha), mais as provas. O motivo está declarado no corpo do
+commit e é um só: **a decisão é dela, e é sobre o que a tela mostra**. Nenhuma regra pedagógica, de
+método ou de proveniência mudou; o `hash-ciclo --check` continua íntegro.
+
+**Duas peças mudaram de casa.** `.leitura-da-parte` tinha nascido no `<style>` da página, e um
+desenho que mora na página não se vê de fora: passou para `ciclo.css` com a `.linha-do-exercicio`, e
+entrou no catálogo. O gesto do nicho saiu de dentro de `renderCaptura` para `abrirNicho` /
+`fecharNichos`, porque a leitura passou a ser o segundo consumidor dele.
+
+**O agrupamento passou a ser um só.** `gruposDoBloco` vive no módulo e recebe o plano da aula —
+é dele que saem os tempos da musicalidade. Duas cópias (a da folha e a da leitura) divergiriam à
+primeira mudança, e o sintoma seria a folha agrupar por tempo e a leitura por categoria sobre o
+mesmo documento.
+
+**As provas.** `provar-formulario-da-aula` **73/73**, com a secção D2 a medir a porta, as linhas, o
+select, a nota e o acordeão. As vizinhas que mediam o que saiu foram corrigidas e não apagadas:
+`provar-senha-do-lancamento` (20/20, com o controlo negativo a reproduzir o defeito de 20/10),
+`provar-a-senha-do-professor-no-lancamento` (32/32), `provar-o-que-cada-bloco-observa` (20/20),
+`provar-a-poiese-no-formulario` (44/44), `provar-a-tabela-que-nao-atualizava` (31/31),
+`provar-o-plano-limpo-e-o-lancamento-com-sinal` (30/30).
+
+**Uma vermelha declarada.** `provar-o-funil-da-observacao` falha 40 ok / 2 falhas **também no
+commit anterior** (`f9f284cf`), medido nas duas árvores: o fixture do plano da `breu` deixou de
+declarar uma coluna `[Peso: …]` na Barra, e a prova exige uma. Não é do formulário. Entra na
+`provas-vermelhas.json` com a data e o motivo escritos.
+
+Controlos: `check-identidade` 0 erro · `check-pacote` 0 erro · `check-glossario` 0 aviso ·
+`check-indices` 16/16 · `check-sem-destruicao` ok · `hash-ciclo --check` íntegro. O shard de teste
+foi deployado e serve a página nova em `breu.padd.com.br`.
