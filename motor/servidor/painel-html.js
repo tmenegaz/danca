@@ -4456,9 +4456,13 @@ function blocoDoConsumoDasEscolas(consumo) {
      * palavra («espaço») e o mesmo `%` produzem a leitura errada, e é a leitura que conta. A linha
      * passa a dizer a fatia pelo nome, e a cota ao lado: quantos KB e quanto isso é do gigabyte. */
     const espaco = e.chaves != null
-      ? '<p class="painel-linha"><strong>' + numero(e.chaves) + ' chaves no KV</strong>'
+      ? '<p class="painel-linha"><strong>' + numero(e.chaves)
+        + (e.chaves === 1 ? ' chave no KV' : ' chaves no KV') + '</strong>'
         + '<span class="sub">' + (e.bytes ? kb(e.bytes) + ' KB · ' : '')
-        + (e.fracaoDoLimite != null ? pct(e.fracaoDoLimite, 4) + ' do 1 GB do plano gratuito · ' : '')
+        /* SÓ COM TAMANHO LIDO (04/12/2026): `bytes: 0` quer dizer «a analítica não respondeu», e
+         * «0,0000% do 1 GB» apresenta uma não-leitura como se fosse uma medição de zero. */
+        + (e.fracaoDoLimite != null && e.bytes > 0
+          ? pct(e.fracaoDoLimite, 4) + ' do 1 GB do plano gratuito · ' : '')
         + (e.partilhaDoEspaco != null && escolas.length > 1
           ? pct(e.partilhaDoEspaco) + ' das chaves das escolas lidas' : '')
         + (e.medido ? '' : ' · leitura sem tamanho') + '</span></p>'
@@ -4479,7 +4483,7 @@ function blocoDoConsumoDasEscolas(consumo) {
           /* A PARTILHA SÓ SE ESCREVE COM MAIS DE UMA ESCOLA (04/12/2026). «100% das aulas do
            * parque» numa escola que é o parque inteiro não é informação: é uma tautologia que se
            * lê como se ela consumisse tudo. Com uma escola lida, o número não acrescenta nada. */
-          + (e.partilhaDasAulas != null && escolas.length > 1
+          + (e.partilhaDasAulas != null && (consumo.contadas || 0) > 1
             ? ' · ' + pct(e.partilhaDasAulas) + ' das aulas do parque' : '') + '</span></p>'
         : '<p class="sub">O mês desta escola não foi contado: o consumo em aulas não se inventa. '
           + (franquia ? 'A franquia é de ' + numero(franquia) + ' aulas.' : '') + '</p>')
@@ -4502,11 +4506,14 @@ function blocoDoConsumoDasEscolas(consumo) {
     + '<p>Escolha uma escola para ver o que ela consome: as aulas do mês contra a franquia dela, e '
     + 'o espaço que ocupa no KV da casa. Soma das escolas: <strong>' + numero(consumo.totalAulas)
     + ' aulas</strong> contadas' + (consumo.contadas < consumo.escolas.length
-      ? ' (só ' + consumo.contadas + ' de ' + consumo.escolas.length + ' escolas têm contagem)'
+      ? ' (só ' + consumo.contadas + ' de ' + consumo.escolas.length + ' escolas '
+        + (consumo.contadas === 1 ? 'tem' : 'têm') + ' contagem)'
       : '')
-    + ' e <strong>' + numero(consumo.totalChaves) + ' chaves</strong> no KV'
-    + (consumo.limiteGb ? ' (o plano gratuito guarda 1 GB; estas chaves ocupam '
-      + pct(consumo.fracaoDoLimite, 4) + ' dele)' : '') + '.</p>'
+    + ' e <strong>' + numero(consumo.totalChaves)
+    + (consumo.totalChaves === 1 ? ' chave' : ' chaves') + '</strong> no KV'
+    + (consumo.limiteGb && consumo.totalBytes > 0
+      ? ' (o plano gratuito guarda 1 GB; estas chaves ocupam ' + pct(consumo.fracaoDoLimite, 4)
+        + ' dele)' : '') + '.</p>'
     + '<label class="campo-filtro" for="mo-escola"><span class="campo-rotulo">Escola</span>'
     + '<select id="mo-escola">' + escolas.map((e) => '<option value="' + esc(e.escola) + '">'
       + esc(e.nome) + (e.expurgada ? ' (expurgada)' : '') + '</option>').join('') + '</select></label>'
