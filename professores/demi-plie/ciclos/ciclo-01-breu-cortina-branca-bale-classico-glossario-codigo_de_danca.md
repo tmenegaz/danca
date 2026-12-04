@@ -13,7 +13,7 @@ title: "Glossário do código Código de dança do ciclo"
 > **Nota.** O glossário e o registro são um par: um símbolo só existe no registro
 > se tiver verbete aqui, e todo verbete aqui aponta para onde aparece.
 
-O alfabeto deste código é `ballet-classico` versão 67 — 5 categorias, 32 sinais e 5 verbetes de exercício. Um exercício novo entra no registro
+O alfabeto deste código é `ballet-classico` versão 68 — 7 categorias, 34 sinais e 5 verbetes de exercício. Um exercício novo entra no registro
 depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glossário.
 
 ## Índice de símbolos
@@ -191,6 +191,6 @@ depois de o seu verbete existir; um sinal novo, depois de ganhar linha neste glo
 | 30 | Expressão — Plié | 1 | composto |
 | 31 | Expressão — Relevé | 2 | composto |
 
-> **Declarados e não usados.** O alfabeto tem sinais que este registro não usa: `Pé` (categoria pé), `Peso` (categoria peso), `Cabeça` (categoria cabeça), `⌒` (arco), `↺` (rotação para fora), `↻` (rotação para dentro), `EI` (varredura para dentro), `3ª` (terceira · quinta (braços)), `4ª` (quarta posição), `cp` (coupé), `cdp` (sur le cou-de-pied), `D` (lado direito), `E` (lado esquerdo), `F` (lado da frente), `T` (lado de trás), `C` (lado de cima), `B` (lado de baixo). Eles só entram no glossário quando um exercício os usar — um
+> **Declarados e não usados.** O alfabeto tem sinais que este registro não usa: `Pé` (categoria pé), `Peso` (categoria peso), `Quadril` (categoria quadril), `Costas` (categoria costas), `Cabeça` (categoria cabeça), `⌒` (arco), `↺` (rotação para fora), `↻` (rotação para dentro), `EI` (varredura para dentro), `3ª` (terceira · quinta (braços)), `4ª` (quarta posição), `cp` (coupé), `cdp` (sur le cou-de-pied), `D` (lado direito), `E` (lado esquerdo), `F` (lado da frente), `T` (lado de trás), `C` (lado de cima), `B` (lado de baixo). Eles só entram no glossário quando um exercício os usar — um
 > glossário maior do que o registro é um glossário a mais.
 

@@ -61,15 +61,22 @@ console.log('A. A taxonomia, contra o alfabeto da notação');
    * categoria sem eixo seria observação sem lugar. */
   const alfabeto = ler('biblioteca/modalidades/bale-classico/notacao.json');
   const doAlfabeto = (alfabeto.categorias || []).map((c) => String(c).trim());
-  conferir('o alfabeto declara as cinco categorias',
-    doAlfabeto.length === 5, doAlfabeto.join(' · '));
+  /* O NÚMERO NÃO SE ESCREVE AQUI (03/12/2026). Era «as cinco categorias» e
+   * `técnica = Pé · Peso · Perna`, e o alfabeto ganhou `Quadril` e `Costas` a pedido dela — «tem
+   * que acrescentar aqui em categoria quadril, diz respeito à técnica […] e também categoria
+   * Costas». Uma prova que conta categorias mede o dia em que foi escrita; o que ela tem de
+   * medir é a RELAÇÃO, que é a mesma com cinco ou com sete. */
+  conferir('o alfabeto declara categorias — sem elas não há o que partir',
+    doAlfabeto.length > 0, doAlfabeto.join(' · '));
 
   const daTecnica = eixos.CATEGORIAS_DO_BLOCO.tecnica;
   const daExpressao = eixos.CATEGORIAS_DO_BLOCO.expressao;
-  conferir('técnica = Pé · Peso · Perna',
-    JSON.stringify(daTecnica) === JSON.stringify(['Pé', 'Peso', 'Perna']), JSON.stringify(daTecnica));
-  conferir('expressão = Braço · Cabeça',
-    JSON.stringify(daExpressao) === JSON.stringify(['Braço', 'Cabeça']), JSON.stringify(daExpressao));
+  conferir('técnica e expressão juntas cobrem o alfabeto (a conta está na asserção da partição)',
+    daTecnica.length + daExpressao.length === doAlfabeto.length,
+    { tecnica: daTecnica, expressao: daExpressao });
+  conferir('«Quadril» e «Costas» são da TÉCNICA — o pedido de 03/12/2026',
+    daTecnica.some((c) => eixos.semAcento(c) === 'quadril')
+    && daTecnica.some((c) => eixos.semAcento(c) === 'costas'), daTecnica);
   /* A PARTIÇÃO FECHA: as duas listas juntas são o alfabeto, cada categoria uma vez. */
   const juntas = daTecnica.concat(daExpressao).map((c) => eixos.semAcento(c)).sort();
   const esperado = doAlfabeto.map((c) => eixos.semAcento(c)).sort();
@@ -80,7 +87,7 @@ console.log('A. A taxonomia, contra o alfabeto da notação');
     && daExpressao.every((c) => eixos.eixoDaCategoria(c) === 'expressao'));
 
   /* O BLOCO É O QUE A FOLHA TEM, e é por ele que se pergunta. */
-  conferir('Solo, Barra e Centro observam Pé · Peso · Perna',
+  conferir('Solo, Barra e Centro observam as categorias da técnica',
     ['Solo', 'Barra', 'Centro'].every((b) => JSON.stringify(eixos.categoriasDoBloco(b))
       === JSON.stringify(daTecnica)));
   conferir('Expressão observa Braço · Cabeça',
@@ -246,9 +253,13 @@ async function oQueAFolhaDiz(w, aula) {
       !/'Pé', 'Peso', 'Perna'/.test(fonte) && !/"Pé", "Peso", "Perna"/.test(fonte));
     conferir('o pacote publica o `eixos.js` com a taxonomia',
       fs.readFileSync(path.join(pasta, 'assets/eixos.js'), 'utf8').includes('CATEGORIAS_DO_BLOCO'));
-    conferir('a taxonomia continua a dizer o que cada bloco observa',
-      JSON.stringify(eixos.categoriasDoBloco('Centro')) === JSON.stringify(['Pé', 'Peso', 'Perna']),
-      eixos.categoriasDoBloco('Centro'));
+    /* O PACOTE SERVE O MESMO `eixos.js` que o gerador lê, e o que se confere é que ele CONCORDA
+     * com o módulo — e não uma lista escrita aqui, que envelheceria à primeira categoria nova. */
+    const eixosDoPacote = require(path.join(pasta, 'assets/eixos.js'));
+    conferir('a taxonomia do pacote diz o mesmo que o módulo, bloco a bloco',
+      ['Solo', 'Barra', 'Centro', 'Expressão', 'Musicalidade'].every((b) => JSON.stringify(
+        eixosDoPacote.categoriasDoBloco(b)) === JSON.stringify(eixos.categoriasDoBloco(b))),
+      eixosDoPacote.categoriasDoBloco('Centro'));
   }
 
 console.log('');

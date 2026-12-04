@@ -38,7 +38,7 @@ const sequenciaDoPlano = require('./sequencia.js');
 const { musicasDosExercicios, categoriasDosExercicios } = require('./notacao.js');
 /* A TAXONOMIA DO BLOCO (03/12/2026) — `categoriasDoBloco` diz quais categorias do corpo um bloco
  * observa, e é ela que decide se um exercício PERTENCE ao bloco. A regra é uma só, a mesma que a
- * folha do lançamento imprime («Observa: Pé · Peso · Perna»). */
+ * folha do lançamento imprime («Observa: Pé · Peso · Perna · Quadril · Costas»). */
 const { categoriasDoBloco, eixoDoBloco, semAcento } = require('./eixos.js');
 /* O NOME DAS CHAVES POR AULA (03/12/2026) — `aula-5-sequencia`, e não `aula-05-sequencia`. A regra
  * mora em `aulas-do-ciclo.js`, num sítio só, e é a MESMA que o diálogo usa para gravar. */

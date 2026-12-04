@@ -95,12 +95,28 @@
     "Entram `cp` (coupé) e `cdp` (sur le cou-de-pied), com a origem declarada: o CONCEITO é",
     "técnico, a ABREVIAÇÃO é deste código. O nome fica em francês, por decisão dela — a",
     "tradução literal («sobre o colo do pé») não é o que a técnica diz, e cou-de-pied é o",
-    "peito do pé. É a regra da D-67 aplicada a um sinal novo."
+    "peito do pé. É a regra da D-67 aplicada a um sinal novo.",
+    "",
+    "O QUADRIL, AS COSTAS E O EIXO VERTICAL DO MEMBRO (03/12/2026). Pedido dela, no Estilo do",
+    "Estúdio Verdeites: «tem que acrescentar a direção de membro, que é pra baixo, para cima",
+    "[…] tem que acrescentar aqui em categoria quadril, diz respeito à técnica, e também",
+    "categoria Costas, que diz respeito também à técnica.»",
+    "",
+    "  · as categorias `Quadril` e `Costas` entram DEPOIS de `Perna` e antes de `Braço`,",
+    "    porque a ordem do array é a ordem em que o corpo se lê de baixo para cima — e ela é a",
+    "    que a folha e os documentos imprimem. As duas são do eixo TÉCNICA, como `Pé`, `Peso` e",
+    "    `Perna`: quem declara isso é `CATEGORIAS_DO_BLOCO`, em `motor/nucleo/eixos.js`, e não",
+    "    este ficheiro — aqui diz-se o que a categoria É, lá diz-se a que eixo pertence;",
+    "  · as direções `↓` para baixo e `↑` para cima entram a seguir a `×` atrás. O GLIFO é o",
+    "    mesmo que o do movimento (passo 5: `↓` cede, `↑` sobe), e é de propósito — é a regra",
+    "    que já valia para `↻`/`↺`, que são movimento e direção ao mesmo tempo: um membro que",
+    "    desce é um membro que vai para baixo. O `termo` é outro (`para-baixo`, `para-cima`), e",
+    "    é ele que a célula do verbete guarda, de modo que nenhuma leitura antiga muda."
   ],
   "id": "ballet-classico",
   "modalidade": "bale-classico",
   "nome": "Código de dança (ballet clássico)",
-  "versao": 67,
+  "versao": 68,
   "aplicaseA": [
     "codigo-de-danca"
   ],
@@ -125,6 +141,8 @@
     "Pé",
     "Peso",
     "Perna",
+    "Quadril",
+    "Costas",
     "Braço",
     "Cabeça"
   ],
@@ -145,6 +163,16 @@
         "Perna": {
           "nome": "categoria perna",
           "significado": "a flexão e a extensão do joelho — o eixo desce e sobe, e o apoio cede.",
+          "origem": "sistema"
+        },
+        "Quadril": {
+          "nome": "categoria quadril",
+          "significado": "o quadril e a bacia: o encaixe do en dehors, a inclinação e a rotação da bacia.",
+          "origem": "sistema"
+        },
+        "Costas": {
+          "nome": "categoria costas",
+          "significado": "as costas e a coluna: a extensão, a curvatura e o eixo do tronco.",
           "origem": "sistema"
         },
         "Braço": {
@@ -360,6 +388,18 @@
         "termo": "derriere",
         "nome": "atrás",
         "significado": "o membro estende-se atrás do corpo."
+      },
+      "↓": {
+        "termo": "para-baixo",
+        "nome": "para baixo",
+        "significado": "o membro desce: dirige-se para baixo do eixo do corpo (en bas).",
+        "tradicao": "en bas"
+      },
+      "↑": {
+        "termo": "para-cima",
+        "nome": "para cima",
+        "significado": "o membro sobe: dirige-se para cima do eixo do corpo (en haut).",
+        "tradicao": "en haut"
       },
       "↻": {
         "termo": "para-dentro",

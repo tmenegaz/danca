@@ -662,8 +662,8 @@ function objetivosPorBlocoDoPlano(plano) {
  * vista da escola — é o professor que as declarou ao decompor os exercícios, e é isso que entra. Um
  * ciclo cujos exercícios não tenham braço nenhum não vê «Braço» em lado nenhum; um que os tenha vê.
  *
- * A ORDEM É A DO ALFABETO (Pé · Peso · Perna · Braço · Cabeça) e não a de descoberta: o mesmo
- * conjunto tem de aparecer pela mesma ordem em todos os documentos.
+ * A ORDEM É A DO ALFABETO (Pé · Peso · Perna · Quadril · Costas · Braço · Cabeça) e não a de
+ * descoberta: o mesmo conjunto tem de aparecer pela mesma ordem em todos os documentos.
  */
 function categoriasDoCorpoDoCiclo(plano, escola) {
   const declaradas = new Set();

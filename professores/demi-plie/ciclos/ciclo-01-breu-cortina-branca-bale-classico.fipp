@@ -10,9 +10,9 @@ type: Ciclo
 professor: demi-plie
 ciclo: 01
 variante: breu-cortina-branca-bale-classico
-hash_conteudo: f3ac97d075fa51cf08de4f43b5b0f86ee98f176b31fe9367edc2bae207c57e4d
+hash_conteudo: f22f7f2ad96fc205dd4b6535f4815feb756dbdefc5b36bc8246a039cde42aaef
 parentHash: 
-hash: dff4946492563535bf0793f98fbb1be07baad47b1e3f3b81ef9414d2f47977db
+hash: ae7df38da0fe665cdf519d931d4f0d1ad0a49c680d3a4c1cb5474104e1f3bcd0
 algoritmo: SHA-256
 po: professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-po.md
 po_state: Input_PO_Validado
@@ -20,8 +20,8 @@ ancorado_em: 2026-12-03
 notacao: Código de dança
 notacao_modalidade: bale-classico
 notacao_alfabeto: ballet-classico
-notacao_versao: 67
-notacao_sha: 941894f6ef67bf9667ceb20251996a4d5b0959f576e2241a9d66b85e797777f5
+notacao_versao: 68
+notacao_sha: 016b9798daf84481659791d38f8232d711514e576ab2f75286c3f8901e865680
 notacao_vocabulario_sha: e061d8d48f595ca5c2d714cf948af9d11b02ab7f245394b15129fd8c865e8d0c
 cobertura:
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md

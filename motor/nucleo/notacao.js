@@ -137,8 +137,9 @@ function musicasDosExercicios(escola) {
  * outra escola não entra, a escola vence o catálogo, e sem escola vale o catálogo. Uma segunda
  * forma de ler o dono divergiria da primeira ao primeiro exercício novo.
  *
- * A ORDEM É A DO ALFABETO (`alfabeto.categorias`: Pé · Peso · Perna · Braço · Cabeça) e não a de
- * descoberta: duas escolas com as mesmas categorias têm de as listar pela mesma ordem.
+ * A ORDEM É A DO ALFABETO (`alfabeto.categorias`: Pé · Peso · Perna · Quadril · Costas · Braço ·
+ * Cabeça) e não a de descoberta: duas escolas com as mesmas categorias têm de as listar pela
+ * mesma ordem.
  */
 function categoriasDosExercicios(escola) {
   const mapa = new Map();
@@ -513,9 +514,9 @@ function semBaldesVazios(verbete) {
  * port de bras acontece enquanto o plié acontece. Somadas como sequência davam 12, e a gravação
  * passou a recusar o verbete por causa disso.
  *
- * A PISTA É A CATEGORIA (Pé · Peso · Perna · Braço), e não a direção: `à frente` e `atrás` são o
- * MESMO corpo em tempos diferentes, logo somam-se; `Perna` e `Braço` são corpos diferentes, logo
- * correm lado a lado. O que o exercício ocupa na música é a pista MAIS LONGA, não a soma.
+ * A PISTA É A CATEGORIA (as de `alfabeto.categorias` — Pé · Peso · Perna · Quadril · Costas ·
+ * Braço · Cabeça), e não a direção: `à frente` e `atrás` são o MESMO corpo em tempos diferentes,
+ * logo somam-se; `Perna` e `Braço` são corpos diferentes, logo correm lado a lado. O que o exercício ocupa na música é a pista MAIS LONGA, não a soma.
  *
  * Isto não é invenção: é a leitura que os próprios verbetes já tinham — o `Plié` grava os braços
  * a recomeçar em 1, e o `Battement tendu` grava as três direções a continuar. As duas coisas

@@ -90,12 +90,14 @@ const CAMPOS_DA_POIESE = ['musicalidade', 'musicalidade-e-pulsacao-ritmica'];
  * E antes: «a parte braço e cabeça diz respeito [à expressão], e a contagem diz respeito à
  * musicalidade».
  *
- * AS CINCO CATEGORIAS DO ALFABETO PARTEM-SE EM TRÊS E DOIS, sem resto — e não é coincidência: o
- * alfabeto da notação (`biblioteca/modalidades/bale-classico/notacao.json`) já declarava
- * **Pé · Peso · Perna · Braço · Cabeça**, e é essa a decomposição do corpo que os verbetes compõem.
+ * AS CATEGORIAS DO ALFABETO PARTEM-SE EM DUAS LISTAS, sem resto — e não é coincidência: o alfabeto
+ * da notação (`biblioteca/modalidades/bale-classico/notacao.json`) declara
+ * **Pé · Peso · Perna · Quadril · Costas · Braço · Cabeça**, e é essa a decomposição do corpo que
+ * os verbetes compõem.
  *
- *   · **Técnica** — Pé, Peso, Perna: o apoio, a distribuição do peso, a flexão e a extensão. É o
- *     que os blocos Solo, Barra e Centro observam do exercício.
+ *   · **Técnica** — Pé, Peso, Perna, Quadril, Costas: o apoio, a distribuição do peso, a flexão e
+ *     a extensão, o encaixe da bacia e o eixo da coluna. É o que os blocos Solo, Barra e Centro
+ *     observam do exercício.
  *   · **Expressão** — Braço, Cabeça: o caminho do braço e a cabeça com o olhar. É o que a poiese
  *     observa do MESMO exercício.
  *   · **Musicalidade** — não é uma parte do corpo: é a música. O critério dela vem do plano (o
@@ -109,7 +111,7 @@ const CAMPOS_DA_POIESE = ['musicalidade', 'musicalidade-e-pulsacao-ritmica'];
  * que a coluna faz é o que as distingue, e é isto que a diz.
  */
 const CATEGORIAS_DO_BLOCO = {
-  tecnica: ['Pé', 'Peso', 'Perna'],
+  tecnica: ['Pé', 'Peso', 'Perna', 'Quadril', 'Costas'],
   musicalidade: [],
   expressao: ['Braço', 'Cabeça'],
 };
