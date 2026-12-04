@@ -605,14 +605,14 @@
       "ciclo:demi-plie/01/breu"
     ],
     "contagens": {
-      "anamneses": 2,
+      "anamneses": 3,
       "aulas": 5,
       "ciclos": 1,
       "ciclos_com_ancora": 1,
       "planos": 9,
       "pos": 10,
       "recortes": 1,
-      "registros": 21
+      "registros": 22
     },
     "criada_em": "2026-11-27T10:03:38.469176+00:00",
     "expurgada": false,
@@ -630,6 +630,7 @@
     "registros": [
       "anamnese:anamnese-20261123-1055",
       "anamnese:anamnese-20261202-0822",
+      "anamnese:anamnese-20261204-0757",
       "plano:plano-20261202-1707",
       "plano:plano-20261202-2338",
       "plano:plano-20261203-0944",
@@ -655,10 +656,11 @@
   "filtros": {
     "anos": [
       {
-        "contagem": 21,
+        "contagem": 22,
         "ids": [
           "anamnese:anamnese-20261123-1055",
           "anamnese:anamnese-20261202-0822",
+          "anamnese:anamnese-20261204-0757",
           "plano:plano-20261202-1707",
           "plano:plano-20261202-2338",
           "plano:plano-20261203-0944",
@@ -713,10 +715,11 @@
     ],
     "professores": [
       {
-        "contagem": 22,
+        "contagem": 23,
         "ids": [
           "anamnese:anamnese-20261123-1055",
           "anamnese:anamnese-20261202-0822",
+          "anamnese:anamnese-20261204-0757",
           "ciclo:demi-plie/01/breu",
           "plano:plano-20261202-1707",
           "plano:plano-20261202-2338",
@@ -744,10 +747,11 @@
     ],
     "tipos": [
       {
-        "contagem": 2,
+        "contagem": 3,
         "ids": [
           "anamnese:anamnese-20261123-1055",
-          "anamnese:anamnese-20261202-0822"
+          "anamnese:anamnese-20261202-0822",
+          "anamnese:anamnese-20261204-0757"
         ],
         "rotulo": "Anamnese",
         "valor": "anamnese"
@@ -797,9 +801,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "57795813"
+    "commit": "8bba72a"
   },
-  "gerado_em": "2026-12-04T10:46",
+  "gerado_em": "2026-12-04T10:58",
   "nao_indexado": [
     {
       "familia": "conteudo",
@@ -869,6 +873,16 @@
       "ciclo": null,
       "data": "2026-12-02T08:22",
       "id": "anamnese:anamnese-20261202-0822",
+      "professor": "demi-plie",
+      "tipo": "anamnese"
+    },
+    {
+      "ajuste_de": null,
+      "ano": "2026",
+      "carimbo": "anamnese-20261204-0757",
+      "ciclo": null,
+      "data": "2026-12-04T07:57",
+      "id": "anamnese:anamnese-20261204-0757",
       "professor": "demi-plie",
       "tipo": "anamnese"
     },
