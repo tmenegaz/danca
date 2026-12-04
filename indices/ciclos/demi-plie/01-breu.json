@@ -1,7 +1,7 @@
 {
   "ancora": {
     "algoritmo": "SHA-256",
-    "ancorado_em": "2026-12-03",
+    "ancorado_em": "2026-12-04",
     "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.fipp",
     "cobertura": [
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md",
@@ -24,8 +24,8 @@
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf",
       "professores/demi-plie/ciclos/ciclo-01.conf"
     ],
-    "hash": "ae7df38da0fe665cdf519d931d4f0d1ad0a49c680d3a4c1cb5474104e1f3bcd0",
-    "hash_conteudo": "f22f7f2ad96fc205dd4b6535f4815feb756dbdefc5b36bc8246a039cde42aaef",
+    "hash": "23de06218f7d73794f5e2599da5042cd0cf5d27a66986044505e87232edc2e68",
+    "hash_conteudo": "6976b10ad79a50258db29d24e9a61e545356bb7fe6d7a7b3ff9b41a53e419bec",
     "id": "ciclo-01-breu-cortina-branca-bale-classico",
     "lida": true,
     "parent_hash": ""
@@ -139,9 +139,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "9a8b30dd"
+    "commit": "174eb18"
   },
-  "gerado_em": "2026-12-04T00:05",
+  "gerado_em": "2026-12-04T00:18",
   "id": "ciclo:demi-plie/01/breu",
   "professor": "demi-plie",
   "versao": 7

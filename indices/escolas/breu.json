@@ -25,7 +25,7 @@
     {
       "ancora": {
         "algoritmo": "SHA-256",
-        "ancorado_em": "2026-12-03",
+        "ancorado_em": "2026-12-04",
         "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.fipp",
         "cobertura": [
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md",
@@ -46,7 +46,7 @@
     {
       "ancora": {
         "algoritmo": "SHA-256",
-        "ancorado_em": "2026-12-03",
+        "ancorado_em": "2026-12-04",
         "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-02.fipp",
         "cobertura": [
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-02.md",
@@ -67,7 +67,7 @@
     {
       "ancora": {
         "algoritmo": "SHA-256",
-        "ancorado_em": "2026-12-03",
+        "ancorado_em": "2026-12-04",
         "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.fipp",
         "cobertura": [
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.md",
@@ -88,7 +88,7 @@
     {
       "ancora": {
         "algoritmo": "SHA-256",
-        "ancorado_em": "2026-12-03",
+        "ancorado_em": "2026-12-04",
         "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-04.fipp",
         "cobertura": [
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-04.md",
@@ -109,14 +109,14 @@
     {
       "ancora": {
         "algoritmo": "SHA-256",
-        "ancorado_em": "2026-12-03",
+        "ancorado_em": "2026-12-04",
         "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-05.fipp",
         "cobertura": [
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-05.md",
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-05.md"
         ],
-        "hash": "345dd048f8ebbc6344ea3a0a95f6a1c3130af3af862fb174c4cd4ad3eb446258",
-        "hash_conteudo": "d0bc1534e780497ccb8e15864d280195288067bea5c39e06cf10d7fcce6def02",
+        "hash": "3eeabcd0b83dbacd5faa677684de36fe26230bb8bdc80513c0ebc0534e0b3e7b",
+        "hash_conteudo": "6b9becc9c4e062b74274a0c8a7282f4e290d09deb254105f2f18d11734fa632a",
         "id": "ciclo-01-breu-cortina-branca-bale-classico-aula-05",
         "lida": true,
         "parent_hash": ""
@@ -132,7 +132,7 @@
     {
       "ancora": {
         "algoritmo": "SHA-256",
-        "ancorado_em": "2026-12-03",
+        "ancorado_em": "2026-12-04",
         "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.fipp",
         "cobertura": [
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md",
@@ -155,8 +155,8 @@
           "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.conf",
           "professores/demi-plie/ciclos/ciclo-01.conf"
         ],
-        "hash": "ae7df38da0fe665cdf519d931d4f0d1ad0a49c680d3a4c1cb5474104e1f3bcd0",
-        "hash_conteudo": "f22f7f2ad96fc205dd4b6535f4815feb756dbdefc5b36bc8246a039cde42aaef",
+        "hash": "23de06218f7d73794f5e2599da5042cd0cf5d27a66986044505e87232edc2e68",
+        "hash_conteudo": "6976b10ad79a50258db29d24e9a61e545356bb7fe6d7a7b3ff9b41a53e419bec",
         "id": "ciclo-01-breu-cortina-branca-bale-classico",
         "lida": true,
         "parent_hash": ""
@@ -165,7 +165,7 @@
         {
           "ancora": {
             "algoritmo": "SHA-256",
-            "ancorado_em": "2026-12-03",
+            "ancorado_em": "2026-12-04",
             "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.fipp",
             "cobertura": [
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md",
@@ -185,7 +185,7 @@
         {
           "ancora": {
             "algoritmo": "SHA-256",
-            "ancorado_em": "2026-12-03",
+            "ancorado_em": "2026-12-04",
             "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-02.fipp",
             "cobertura": [
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-02.md",
@@ -205,7 +205,7 @@
         {
           "ancora": {
             "algoritmo": "SHA-256",
-            "ancorado_em": "2026-12-03",
+            "ancorado_em": "2026-12-04",
             "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.fipp",
             "cobertura": [
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-03.md",
@@ -225,7 +225,7 @@
         {
           "ancora": {
             "algoritmo": "SHA-256",
-            "ancorado_em": "2026-12-03",
+            "ancorado_em": "2026-12-04",
             "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-04.fipp",
             "cobertura": [
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-04.md",
@@ -245,14 +245,14 @@
         {
           "ancora": {
             "algoritmo": "SHA-256",
-            "ancorado_em": "2026-12-03",
+            "ancorado_em": "2026-12-04",
             "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-05.fipp",
             "cobertura": [
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-05.md",
               "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-05.md"
             ],
-            "hash": "345dd048f8ebbc6344ea3a0a95f6a1c3130af3af862fb174c4cd4ad3eb446258",
-            "hash_conteudo": "d0bc1534e780497ccb8e15864d280195288067bea5c39e06cf10d7fcce6def02",
+            "hash": "3eeabcd0b83dbacd5faa677684de36fe26230bb8bdc80513c0ebc0534e0b3e7b",
+            "hash_conteudo": "6b9becc9c4e062b74274a0c8a7282f4e290d09deb254105f2f18d11734fa632a",
             "id": "ciclo-01-breu-cortina-branca-bale-classico-aula-05",
             "lida": true,
             "parent_hash": ""
@@ -609,10 +609,10 @@
       "aulas": 5,
       "ciclos": 1,
       "ciclos_com_ancora": 1,
-      "planos": 8,
-      "pos": 9,
+      "planos": 9,
+      "pos": 10,
       "recortes": 1,
-      "registros": 19
+      "registros": 21
     },
     "criada_em": "2026-11-27T10:03:38.469176+00:00",
     "expurgada": false,
@@ -638,6 +638,7 @@
       "plano:plano-20261203-1433",
       "plano:plano-20261203-1637",
       "plano:plano-20261203-2040",
+      "plano:plano-20261203-2117",
       "po:po-20261202-2312",
       "po:po-20261202-2338",
       "po:po-20261203-0944",
@@ -646,14 +647,15 @@
       "po:po-20261203-1434",
       "po:po-20261203-1638",
       "po:po-20261203-1641",
-      "po:po-20261203-2040"
+      "po:po-20261203-2040",
+      "po:po-20261203-2117"
     ],
     "slug": "breu"
   },
   "filtros": {
     "anos": [
       {
-        "contagem": 19,
+        "contagem": 21,
         "ids": [
           "anamnese:anamnese-20261123-1055",
           "anamnese:anamnese-20261202-0822",
@@ -665,6 +667,7 @@
           "plano:plano-20261203-1433",
           "plano:plano-20261203-1637",
           "plano:plano-20261203-2040",
+          "plano:plano-20261203-2117",
           "po:po-20261202-2312",
           "po:po-20261202-2338",
           "po:po-20261203-0944",
@@ -673,7 +676,8 @@
           "po:po-20261203-1434",
           "po:po-20261203-1638",
           "po:po-20261203-1641",
-          "po:po-20261203-2040"
+          "po:po-20261203-2040",
+          "po:po-20261203-2117"
         ],
         "rotulo": "2026",
         "valor": "2026"
@@ -709,7 +713,7 @@
     ],
     "professores": [
       {
-        "contagem": 20,
+        "contagem": 22,
         "ids": [
           "anamnese:anamnese-20261123-1055",
           "anamnese:anamnese-20261202-0822",
@@ -722,6 +726,7 @@
           "plano:plano-20261203-1433",
           "plano:plano-20261203-1637",
           "plano:plano-20261203-2040",
+          "plano:plano-20261203-2117",
           "po:po-20261202-2312",
           "po:po-20261202-2338",
           "po:po-20261203-0944",
@@ -730,7 +735,8 @@
           "po:po-20261203-1434",
           "po:po-20261203-1638",
           "po:po-20261203-1641",
-          "po:po-20261203-2040"
+          "po:po-20261203-2040",
+          "po:po-20261203-2117"
         ],
         "rotulo": "demi-plie",
         "valor": "demi-plie"
@@ -755,7 +761,7 @@
         "valor": "ciclo"
       },
       {
-        "contagem": 8,
+        "contagem": 9,
         "ids": [
           "plano:plano-20261202-1707",
           "plano:plano-20261202-2338",
@@ -764,13 +770,14 @@
           "plano:plano-20261203-1337",
           "plano:plano-20261203-1433",
           "plano:plano-20261203-1637",
-          "plano:plano-20261203-2040"
+          "plano:plano-20261203-2040",
+          "plano:plano-20261203-2117"
         ],
         "rotulo": "Plano de ensino",
         "valor": "plano"
       },
       {
-        "contagem": 9,
+        "contagem": 10,
         "ids": [
           "po:po-20261202-2312",
           "po:po-20261202-2338",
@@ -780,7 +787,8 @@
           "po:po-20261203-1434",
           "po:po-20261203-1638",
           "po:po-20261203-1641",
-          "po:po-20261203-2040"
+          "po:po-20261203-2040",
+          "po:po-20261203-2117"
         ],
         "rotulo": "Plano de observação",
         "valor": "po"
@@ -789,9 +797,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "9a8b30dd"
+    "commit": "174eb18"
   },
-  "gerado_em": "2026-12-04T00:05",
+  "gerado_em": "2026-12-04T00:18",
   "nao_indexado": [
     {
       "familia": "conteudo",
@@ -961,6 +969,18 @@
       "turma": "Cortina branca"
     },
     {
+      "ajuste_de": "plano-20261203-2040",
+      "ano": "2026",
+      "carimbo": "plano-20261203-2117",
+      "ciclo": "01",
+      "data": "2026-12-03T21:17",
+      "id": "plano:plano-20261203-2117",
+      "objetivo": "Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.",
+      "professor": "demi-plie",
+      "tipo": "plano",
+      "turma": "Cortina branca"
+    },
+    {
       "ajuste_de": null,
       "ano": "2026",
       "carimbo": "po-20261202-2312",
@@ -1047,6 +1067,16 @@
       "ciclo": "01",
       "data": "2026-12-03T20:40",
       "id": "po:po-20261203-2040",
+      "professor": "demi-plie",
+      "tipo": "po"
+    },
+    {
+      "ajuste_de": "po-20261203-2040",
+      "ano": "2026",
+      "carimbo": "po-20261203-2117",
+      "ciclo": "01",
+      "data": "2026-12-03T21:17",
+      "id": "po:po-20261203-2117",
       "professor": "demi-plie",
       "tipo": "po"
     }

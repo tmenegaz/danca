@@ -10,11 +10,11 @@ professor: demi-plie
 ciclo: 01
 variante: breu-cortina-branca-bale-classico
 aula: 05
-hash_conteudo: d0bc1534e780497ccb8e15864d280195288067bea5c39e06cf10d7fcce6def02
+hash_conteudo: 6b9becc9c4e062b74274a0c8a7282f4e290d09deb254105f2f18d11734fa632a
 parentHash: 
-hash: 345dd048f8ebbc6344ea3a0a95f6a1c3130af3af862fb174c4cd4ad3eb446258
+hash: 3eeabcd0b83dbacd5faa677684de36fe26230bb8bdc80513c0ebc0534e0b3e7b
 algoritmo: SHA-256
-ancorado_em: 2026-12-03
+ancorado_em: 2026-12-04
 cobertura:
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-05.md
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-05.md

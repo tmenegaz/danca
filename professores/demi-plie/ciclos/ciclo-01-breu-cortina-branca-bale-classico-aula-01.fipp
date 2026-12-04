@@ -14,7 +14,7 @@ hash_conteudo: 4e156ff53bbe515d34d564ffcdb84f1dc07cd42dae7b57a52f0136dc4d0c83d6
 parentHash: 
 hash: 4b491bae01d47537b0a7f4ca171d71e01c8d0232be975a6462ddeb03229632e9
 algoritmo: SHA-256
-ancorado_em: 2026-12-03
+ancorado_em: 2026-12-04
 cobertura:
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md
   - professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-captura-aula-01.md
