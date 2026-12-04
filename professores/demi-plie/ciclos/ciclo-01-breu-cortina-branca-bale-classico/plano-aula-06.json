@@ -1,0 +1,101 @@
+{
+  "identificacao": {
+    "professorResponsavel": "Demi Plié",
+    "sala": "Cortina branca",
+    "dataEDia": "segunda-feira, 21/12/2026",
+    "parametroDeMedicao": "6 Paços largos consecutivos — observa: Battement tendu · Plié",
+    "duracao": "45 minutos (Pré-requisito 4)",
+    "volumeAtivo": "68 tempos (faixa 60–75 da duração de 45 min — Regra 9, etapa 1)"
+  },
+  "condicoesPreliminares": "Sala com barra, espelho e aparelho de som; piso adequado.",
+  "sequenciaDaAula": "Bloco · Tempos · Fatia Solo · 20,4 · 30% Barra · 20,4 · 30% Centro · 13,6 · 20% Musicalidade · 6,8 · 10% Expressão · 6,8 · 10% **Total** · **68** · **100%**",
+  "aulaAnterior": "**Elenco** — «Tami» · 2 alunas. **Frequência** — 100% **A turma no dia** — Mari — ânimo 5/5 · interesse 5/5 · harmonia 5/5; Vavá — ânimo 5/5 · interesse 5/5 · harmonia 5/5 **Data e duração** — OK: sexta-feira, 18/12/2026, 45 min. **Sala** — Cortina branca **O plano foi seguido?** — em parte: «Em prate oexercíco com braços» **Algo surpreendeu?** — — **O que aconteceu de novo** — «Mais elaboração de braços»",
+  "blocoDeMusicalidade": [
+    "**Os compassos desta aula.** 2/4.",
+    {
+      "compasso": "2/4",
+      "exercicio": "Battement tendu",
+      "tempos": "8",
+      "contagem": "1–2"
+    },
+    {
+      "compasso": "2/4",
+      "exercicio": "Plié",
+      "tempos": "4",
+      "contagem": "1–2"
+    }
+  ],
+  "guiaDeObservacao": {
+    "Corpo": [
+      {
+        "criterio": "o tendu",
+        "oQueSeObserva": "2 de 2 em «razoável» (com a barra como apoio) — ponto de atenção",
+        "resultadoNaAula05": "não marcado na Aula 05"
+      },
+      {
+        "criterio": "Mobilidade de quadril (en dehors de origem)",
+        "oQueSeObserva": "2 de 2 em «Origem restrita (rotação forçada a partir dos joelhos/tornozelos)» — ponto de atenção",
+        "resultadoNaAula05": "2 de 2 em «Bom»"
+      },
+      {
+        "criterio": "Flexibilidade dos isquiotibiais",
+        "oQueSeObserva": "2 de 2 em «Baixa (\"dura\")» — nota do professor: «Nota de teste: observação registrada para exercitar o campo de nota.» · «Nota de teste: observação registrada para exercitar o campo de nota.» — ponto de atenção",
+        "resultadoNaAula05": "1 de 2 em «Bom» · 1 de 2 em «Precisa melhorar»"
+      },
+      {
+        "criterio": "Rotação e amplitude dos ombros",
+        "oQueSeObserva": "2 de 2 em «Completa e fluida»",
+        "resultadoNaAula05": "1 de 2 em «Bom» · 1 de 2 em «Precisa melhorar»"
+      }
+    ],
+    "Técnica": [
+      {
+        "bloco": "Barra",
+        "oQueSeObserva": "Battement tendu · [Perna: ED 1ª ○ - ●]: Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.",
+        "resultadoNaAula05": "não marcado na Aula 05"
+      },
+      {
+        "bloco": "Barra",
+        "oQueSeObserva": "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]: Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.",
+        "resultadoNaAula05": "não marcado na Aula 05"
+      },
+      {
+        "bloco": "Barra",
+        "oQueSeObserva": "Plié · [Quadril: ED 1ª ↓ ↑ ED]: Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.",
+        "resultadoNaAula05": "não marcado na Aula 05"
+      },
+      {
+        "bloco": "Centro",
+        "oQueSeObserva": "Battement tendu · [Perna: ED 1ª ○ - ●]: Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.",
+        "resultadoNaAula05": "2 de 2 em «Bom»"
+      },
+      {
+        "bloco": "Centro",
+        "oQueSeObserva": "Battement tendu · [Perna: ED 1ª ○ - ● 1ª]: Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.",
+        "resultadoNaAula05": "2 de 2 em «Bom»"
+      },
+      {
+        "bloco": "Centro",
+        "oQueSeObserva": "Plié · [Quadril: ED 1ª ↓ ↑ ED]: Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.",
+        "resultadoNaAula05": "2 de 2 em «Bom»"
+      }
+    ],
+    "Poiesis": "#### Musicalidade #### Linha de base"
+  },
+  "proveniencia": "**[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261204-1912?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho? **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261204-1911?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento. **Anamnese de cada aluna**",
+  "auditoria": [
+    {
+      "verificacao": "Objetivo específico declarado",
+      "resultado": "ok"
+    },
+    {
+      "verificacao": "Duração declarada (Pré-requisito 4)",
+      "resultado": "ok — 45 minutos"
+    },
+    {
+      "verificacao": "Volume dentro da faixa (Regra 9)",
+      "resultado": "ok — 68 tempos em 60–75"
+    }
+  ],
+  "proximoPasso": "Item · Proposta **Marco da Aula 07** · — o plano declarou apenas 6 marcos; aguarda-se o desenvolvimento do próximo marco para a elaboração da Aula 07"
+}
