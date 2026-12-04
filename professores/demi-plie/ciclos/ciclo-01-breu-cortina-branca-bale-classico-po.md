@@ -7,14 +7,14 @@ responsavel: demi-plie
 professor: demi-plie
 title: "Plano de Observação do Ciclo 01 — breu"
 state: Input_PO_Validado
-envelope: po-20261204-0800
+envelope: po-20261204-1912
 ---
 
 **Fenómeno.** A rotação externa visível na 1ª posição e no en dehors: o joelho acompanha o pé sem forçar, e o quadril não sobe quando a perna roda.
 
 ## Plano de ensino
 
-plano-20261204-0800
+plano-20261204-1911
 
 ## Horizonte
 
@@ -54,9 +54,9 @@ Calendário: 2026-12-09 → 2026-12-25 · Volume de trabalho: 3–6 séries · C
 | Corpo | **Complexo Escapulo-Umeral e Cervical** | — | Rotação e amplitude dos ombros |
 | Corpo | **Restrições** | — | sem restrições declaradas |
 | Técnica | **Solo** | Perna · Quadril | reconhecer o apoio e alinhar o eixo vertical; sustentar a transferência com musicalidade e controle do movimento |
-| Técnica | **Barra** | Perna · Quadril | reconhecer o apoio e alinhar o eixo vertical; transferir o peso entre os pés sem perder o alinhamento |
-| Técnica | **Centro** | Perna · Quadril | transferir o peso entre os pés sem perder o alinhamento; sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
-| Poiesis | **Musicalidade** | a música | sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
+| Técnica | **Barra** | Perna · Quadril | reconhecer o apoio e alinhar o eixo vertical; transferir o peso entre os pés sem perder o alinhamento; Paços largos consecutivos |
+| Técnica | **Centro** | Perna · Quadril | transferir o peso entre os pés sem perder o alinhamento; sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta; Paços largos consecutivos |
+| Poiesis | **Musicalidade** | a música | sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta; Paços largos consecutivos |
 | Poiesis | **Expressão** | Braço | Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
 
 ## Metodologia e notação

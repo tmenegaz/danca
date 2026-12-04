@@ -3,7 +3,7 @@
   "escola": "breu",
   "professor": "demi-plie",
   "criado_em": "2026-12-04",
-  "po": "po-20261204-0800",
+  "po": "po-20261204-1912",
   "apelidos": {
     "vava": "Vavá",
     "mari": "Mari"
@@ -13,12 +13,12 @@
     "vava"
   ],
   "matriculas": {
-    "vava": {
-      "entrou_em": "2026-12-02",
-      "saiu_em": ""
-    },
     "mari": {
       "entrou_em": "2026-12-04",
+      "saiu_em": ""
+    },
+    "vava": {
+      "entrou_em": "2026-12-02",
       "saiu_em": ""
     }
   },
@@ -393,5 +393,5 @@
       "ultimo_lancamento": "2026-12-04T14:06"
     }
   },
-  "_nota": "JSON de dados do ciclo: `aulas` traz as 4 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO."
+  "_nota": "JSON de dados do ciclo: `aulas` traz as 5 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO."
 }

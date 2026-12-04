@@ -695,6 +695,74 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 </tbody>
 </table>
 
+## Exercícios da Aula 06
+
+### 1. Battement tendu {#barra-battement-tendu-ob6-a06}
+
+*8 tempos, 2/4 · objetivo 6 — Paços largos consecutivos*
+
+> **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
+
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Barra</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ●]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ● 1ª]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.</td></tr>
+</tbody>
+</table>
+
+### 2. Plié {#barra-plie-ob6-a06}
+
+*4 tempos, 2/4 · objetivo 6 — Paços largos consecutivos*
+
+> **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
+
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="1">Barra</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Quadril: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+</tbody>
+</table>
+
+### 3. Battement tendu {#centro-battement-tendu-ob6-a06}
+
+*8 tempos, 2/4 · objetivo 6 — Paços largos consecutivos*
+
+> **Descrição.** Ação de estender a perna de trabalho no chão até a ponta do pé esticada ao máximo, mantendo o joelho rígido e o en dehors sem transferir o peso do corpo. Detalhe técnico: direcoes, devant,a la seconde,derriere funcao, fortalecimento do peito do pé e articulação do tornozelo.
+
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Centro</td><td rowspan="2">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ●]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha.</td></tr>
+<tr><td>3</td><td>1–2</td><td><code>[Perna: ED 1ª ○ - ● 1ª]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição.</td></tr>
+</tbody>
+</table>
+
+### 4. Plié {#centro-plie-ob6-a06}
+
+*4 tempos, 2/4 · objetivo 6 — Paços largos consecutivos*
+
+> **Descrição.** Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.
+
+<table>
+<thead>
+<tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
+<tr><th>Compasso</th><th>Contagem</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Quadril: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+</tbody>
+</table>
+
 > **Sobre os símbolos:** os sinais deste código são digitáveis e legíveis numa folha
 > impressa. Nenhum deles substitui a escrita completa do sistema — eles **apontam** para a
 > frase, e a frase é que é a aula.

@@ -84,6 +84,10 @@
         "transferir o peso entre os pés sem perder o alinhamento": {
           "chave": "transferir_o_peso_entre_os_pes_sem_perder_o_alinhamento",
           "tipo": "rubrica"
+        },
+        "Paços largos consecutivos": {
+          "chave": "pacos_largos_consecutivos",
+          "tipo": "rubrica"
         }
       }
     },
@@ -134,6 +138,10 @@
         },
         "Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta": {
           "chave": "equilibrio_em_uma_perna_com_o_pe_no_chao_e_equilibrio_em_duas_pernas_na_meia_ponta",
+          "tipo": "rubrica"
+        },
+        "Paços largos consecutivos": {
+          "chave": "pacos_largos_consecutivos",
           "tipo": "rubrica"
         }
       }
@@ -188,6 +196,10 @@
         },
         "Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta": {
           "chave": "equilibrio_em_uma_perna_com_o_pe_no_chao_e_equilibrio_em_duas_pernas_na_meia_ponta",
+          "tipo": "rubrica"
+        },
+        "Paços largos consecutivos": {
+          "chave": "pacos_largos_consecutivos",
           "tipo": "rubrica"
         }
       }
