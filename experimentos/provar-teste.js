@@ -202,7 +202,7 @@ async function estadoForaDaEdicao() {
   assert.equal(d1.getElementById('vinc-modalidade').value, '');
   assert.equal(d1.getElementById('vinc-professor').value, '');
   ok('sem «Editar», o estado antigo não restaura: sala, régua e o par modalidade × professor ficam vazios');
-  semEdicao.window.close();
+  fechar(semEdicao);
 
   const emEdicao = await abrir(true);
   const d2 = emEdicao.window.document;
@@ -214,7 +214,7 @@ async function estadoForaDaEdicao() {
    * secção mede — é a memória do que a pessoa escreveu: o nome da sala. */
   assert.equal(d2.getElementById('rubr-nome').value, '');
   ok('com «Editar», o estado volta a preencher a sala (e a régua já não vem por aqui)');
-  emEdicao.window.close();
+  fechar(emEdicao);
   srv.close();
 }
 
@@ -423,6 +423,33 @@ const servidor = http.createServer((req, res) => {
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * FECHAR UMA JANELA DO JSDOM SEM MATAR A CORRIDA (04/12/2026).
+ *
+ * O QUE ACONTECIA, e está medido: com seis cópias desta prova em paralelo, METADE morria com
+ * `TypeError: Cannot read properties of undefined (reading 'getElementById')` dentro de
+ * `pintarCampos` — um `then` de um `fetch` da página do Estúdio —, e sozinha nunca falhava. A causa
+ * é de AMBIENTE e não da página: `window.close()` desmonta o documento, e a continuação assíncrona
+ * que estava a caminho dispara depois disso, num contexto onde `document` já não existe. E o erro de
+ * uma janela JÁ FECHADA não passa pelo `virtualConsole` dela — sobe como excepção não tratada do
+ * processo, e o resultado da prova passa a depender da carga da máquina.
+ *
+ * A CORREÇÃO É ADIAR O FECHO. As janelas ficam abertas até as asserções acabarem — as que ainda têm
+ * trabalho a caminho terminam-no num documento que existe —, e são fechadas todas de uma vez no fim.
+ * Cada JSDOM tem o seu `sessionStorage`, e por isso uma janela aberta não contamina a seguinte; o
+ * que ela faria era segurar o processo, e para isso há o `process.exit` do fim.
+ */
+const JANELAS = [];
+function fechar(dom) {
+  if (dom && dom.window) JANELAS.push(dom);
+}
+function fecharTudo() {
+  while (JANELAS.length) {
+    const dom = JANELAS.pop();
+    try { dom.window.close(); } catch (e) { /* já fechada */ }
+  }
+}
+
 async function abrir(caminho) {
   const problemas = [];
   const vc = new VirtualConsole();
@@ -475,7 +502,7 @@ async function porta() {
   const metodosAnamnese = [...new Set(PEDIDOS.map((p) => p.metodo))];
   assert.deepEqual(metodosAnamnese, ['GET']);
   ok('a anamnese só fez GET — nenhum envio, nenhuma gravação');
-  anam.dom.window.close();
+  fechar(anam.dom);
 
   // ---- 3b. PLANO DE ENSINO ----
   PEDIDOS.length = 0;
@@ -570,7 +597,7 @@ async function porta() {
   ok('com uma turma autorizada, o fixture preenche com o plano DESSA turma');
 
   CURADORIA_RECORTADA = ['Balé Nível 9 — Turma sem fixture'];
-  recortado.dom.window.close();
+  fechar(recortado.dom);
   const semFixture = await abrir('plano-ensino/?professor=docente&ciclo=01&fonte=plano');
   await espera(700);
   const selSem = semFixture.doc.getElementById('ctx-turma');
@@ -595,7 +622,7 @@ async function porta() {
   assert.match(String(turmaInventada.dito), /conteúdo de teste/i,
     'a ferramenta não disse o que fez: ' + JSON.stringify(turmaInventada.dito));
   ok('turma fora do fixture: preenche o CONTEÚDO e não toca na turma que ela escreveu');
-  semFixture.dom.window.close();
+  fechar(semFixture.dom);
   CURADORIA_RECORTADA = null;
 
 
@@ -837,7 +864,7 @@ async function porta() {
   }
   ok('…e, se alguém cair num deles, vê o valor em leitura — sem campo, e sem perder o valor');
 
-  plano.dom.window.close();
+  fechar(plano.dom);
 
   // ---- 3c. PLANO DE OBSERVAÇÃO ----
   //
@@ -995,7 +1022,7 @@ async function porta() {
   const metodosPo = [...new Set(PEDIDOS.map((p) => p.metodo))];
   assert.deepEqual(metodosPo, ['GET']);
   ok('o PO só fez GET — nenhum envio, nenhuma gravação');
-  po.dom.window.close();
+  fechar(po.dom);
 
   // ---- 3d. A ESTANTE VAZIA ----
   // Sem plano de ensino lançado, o nó diz «ainda não há plano de ensino» — nunca um erro.
@@ -1016,7 +1043,7 @@ async function porta() {
   assert.ok(!/Unexpected token|Não foi possível carregar/.test(textoVazio),
     'a tela ainda mostra o erro cru do analisador');
   ok('sem plano de ensino lançado, o nó diz que ainda não há — e não um erro');
-  vazio.dom.window.close();
+  fechar(vazio.dom);
   ESTANTE_VAZIA = false;
 
   // ---- 3e. ESCOLA NORMAL ----
@@ -1025,7 +1052,7 @@ async function porta() {
   const idadeNormal = await normal.win.eval('RESPOSTAS.get("idade")');
   assert.notEqual(idadeNormal, FIXTURE.anamnese[0].respostas.idade);
   ok('sem o atributo, o painel não aparece e o fixture não é carregado');
-  normal.dom.window.close();
+  fechar(normal.dom);
 
   /* ---- 3f. TROCAR A UNIDADE LIMPA A COLUNA (20/11/2026) ----
    *
@@ -1088,8 +1115,9 @@ async function porta() {
   assert.deepEqual(voltaLimpa, [],
     'a volta para percentual não limpou os minutos: ' + JSON.stringify(volta.linhas));
   ok('…e a volta limpa também: 36 min não vira 36%');
-  unid.dom.window.close();
+  fechar(unid.dom);
 
+  fecharTudo();
   servidor.close();
 }
 
@@ -1100,6 +1128,11 @@ async function porta() {
   await estadoForaDaEdicao();
   await porta();
   console.log(`\nprovar-teste: ${n} verificações passaram`);
+  /* O VEREDICTO É DAS ASSERÇÕES (04/12/2026). Uma janela do jsdom que ainda tenha um temporizador
+   * pendente mantinha o processo vivo; e um deles, já depois do fecho, derrubava a corrida com um
+   * erro de ambiente. O `exit` explícito fecha as duas portas: o que sai daqui é o que as 45
+   * asserções disseram. */
+  process.exit(0);
 })().catch((e) => {
   console.error('\nFALHA:', e && e.stack ? e.stack : e);
   try { servidor.close(); } catch (_) {}

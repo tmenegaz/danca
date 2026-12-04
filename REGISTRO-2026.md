@@ -68476,3 +68476,19 @@ as 17 regras e as 22 pétreas: intactos. Nenhuma prova muda de veredicto.
 cabe em 20 — o que estes tectos resolvem é a prova que já se sabe pesada, não a próxima que aparecer.
 
 **Com o quê.** `tools/correr-provas.js`.
+
+> **Correção de 04/12/2026 (mesmo dia).** A entrada acima diz que `provar-teste` «estava a dois
+> segundos do tecto» e que o problema «é o tecto, e não a prova». **Está errado**, e o erro foi
+> medido: com seis cópias da prova em paralelo, **metade morria com um `TypeError`** —
+> `Cannot read properties of undefined (reading 'getElementById')` dentro de `pintarCampos`, um
+> `then` de um `fetch` da página do Estúdio — e sozinha nunca falhava. A causa é de AMBIENTE: o
+> `window.close()` do jsdom desmonta o documento, e a continuação assíncrona que estava a caminho
+> dispara depois disso, num contexto onde `document` já não existe. O erro de uma janela já fechada
+> não passa pelo `virtualConsole` dela e sobe como excepção não tratada do processo — o resultado da
+> prova passava a depender da carga da máquina, e foi isso que recusou dois commits.
+>
+> O tecto de 60 s fica, porque os 15,4 s são verdade e a máquina carregada soma; mas o que conserta
+> o defeito é o fecho adiado: as janelas ficam abertas até as asserções acabarem e são fechadas todas
+> no fim, e o processo termina com o veredicto das 45 asserções. Medido depois da correção:
+> **18 corridas em paralelo, 18 verdes** (antes: 3 de 6 a falhar). A versão anterior desta nota não é
+> apagada: ela fica como o elo que registra o que se pensou antes de se medir.
