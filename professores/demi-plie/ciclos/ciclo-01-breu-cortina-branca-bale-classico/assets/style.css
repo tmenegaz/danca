@@ -2625,19 +2625,23 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
   display: inline-flex; flex-wrap: wrap; align-items: center; gap: .12rem;
   margin-top: .22rem; vertical-align: middle;
 }
+/* O VISTO TEM DE SER VISTO (04/12/2026, segunda revisão). A primeira versão desenhava o estado
+   vazio como um aro de 11px com o filete da folha: no ecrã dela não havia nada — «continuo sem ver
+   nenhum Vzinho — nem cinza». O aro cresce, o traço engrossa e o anel fica no `--texto-suave`, que
+   se lê. E o ✓ que já está passa a ter o dobro do corpo: a 11px ele era um ponto com sorte. */
 .visto {
-  width: .68rem; height: .68rem; border-radius: 999px;
-  border: 1px solid var(--borda-forte); background: var(--superficie);
-  display: inline-block; flex: 0 0 auto;
+  display: inline-grid; place-items: center;
+  width: .8rem; height: .8rem; border-radius: 999px;
+  border: 1.5px solid var(--texto-suave); background: transparent;
+  flex: 0 0 auto; box-sizing: border-box;
 }
 /* O CHEIO É UM VISTO, e não um ponto: a forma diz «passou por aqui», a cor diz quanto falta. */
 .visto.feita, .visto.parcial {
-  border-color: transparent; display: inline-grid; place-items: center;
-  font: 700 .6rem/1 var(--ui);
+  border-color: transparent; font: 700 .78rem/1 var(--ui);
 }
-.visto.feita { background: var(--ok-fundo); color: var(--ok); }
+.visto.feita { color: var(--ok); }
 .visto.feita::before { content: "\2713"; }
-.visto.parcial { background: var(--alerta-fundo); color: var(--alerta); }
+.visto.parcial { color: var(--alerta); }
 .visto.parcial::before { content: "\2713"; }
 
 /* A CATEGORIA DIZ O QUE TEM DENTRO, E NÃO QUANTOS SÃO (04/12/2026) — «ao invés de você escrever

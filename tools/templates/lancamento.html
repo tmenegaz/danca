@@ -2587,9 +2587,14 @@ function camposCaptura(m, dados, id, captura, po, planoDoCiclo, planoDaAula) {
        * parcial deixa um Vzinho laranja, porque alguns estão marcados e outros não. Então eu já sei
        * que eu não preciso mais entrar em perna.» O visto resume os campos daquele exercício, e é o
        * mesmo verde que ele mostra dentro de si. */
+      /* ALI SÓ APARECEM OS DESENHOS (04/12/2026). Palavras dela: «deveria ter tirado os nomes do
+       * nicho perna e do nicho quadril […] ali só vai aparecer os desenhos». O nome do exercício
+       * já está à vista um nível abaixo, escrito em destaque; repeti-lo aqui empurrava a fileira
+       * para fora do terço. Fica o `title` — quem passa o ponteiro lê de quem é a linha, e o
+       * leitor de ecrã ouve o mesmo pelo `aria-label` da fileira. */
       const lista = g.exercicios.map((ex) => `<span class="linha-marcada"
-        ><span class="nome-marcado">${esc(ex.nome)}</span>${
-        fileira([idsDe(itensDoExercicio(b, ex), k)])}</span>`).join('');
+        data-exercicio="${esc(ex.nome)}" title="${esc(ex.nome)}">
+        ${fileira([idsDe(itensDoExercicio(b, ex), k)])}</span>`).join('');
       caixas.push(nicho(id, g.nome, '', `${g.nome} — abrir os exercícios`,
         `<span class="trio-v com-marcas">${lista}</span>`));
       /* TODOS OS NICHOS NASCEM FECHADOS — «o que se mede abre-se a pedido». */

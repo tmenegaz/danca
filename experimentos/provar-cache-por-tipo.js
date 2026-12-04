@@ -73,7 +73,13 @@ const cacheDe = (r) => String(r.headers.get('cache-control') || '');
     const r = comCache(doAssets('text/css'), caminho);
     provar('asset `' + caminho + '` → longo', cacheDe(r) === CACHE_DO_ASSET, cacheDe(r));
   }
-  provar('o asset guarda-se 24 h', /max-age=86400/.test(CACHE_DO_ASSET), CACHE_DO_ASSET);
+  /* CINCO MINUTOS, E NÃO UM DIA (04/12/2026). A folha e a marcação que ela desenha viajam no
+   * mesmo commit, e a página tem `max-age=60`: com o `style.css` a dia inteiro, um formulário novo
+   * chegava desenhado por uma folha de ontem — `class="visto"` sem regra é um `<span>` vazio, e
+   * foi isso que ela viu («continuo sem ver nenhum Vzinho — nem cinza»). O que se mede agora é o
+   * TECTO do erro, e não o número de horas: a folha não pode envelhecer mais do que a página. */
+  provar('o asset guarda-se 5 min — não mais do que a página pode envelhecer',
+    /max-age=300/.test(CACHE_DO_ASSET) && !/max-age=86400/.test(CACHE_DO_ASSET), CACHE_DO_ASSET);
   provar('…e usa a cópia que tem enquanto vai buscar a nova',
     /stale-while-revalidate=604800/.test(CACHE_DO_ASSET), CACHE_DO_ASSET);
 
@@ -99,7 +105,7 @@ const cacheDe = (r) => String(r.headers.get('cache-control') || '');
     });
     const r = comCache(naoExiste, 'calango/piano/aula-99.html');
     provar('um 404 fica com o que tinha (não ganha cache nenhuma)', r === naoExiste, cacheDe(r));
-    provar('…e continua sem `max-age` longo', !/max-age=86400/.test(cacheDe(r)), cacheDe(r));
+    provar('…e continua sem `max-age` longo', !/max-age=(86400|300)/.test(cacheDe(r)), cacheDe(r));
 
     const redirecionado = new Response(null, {
       status: 302, headers: { Location: '/piano/plano', 'cache-control': 'no-store, max-age=0' },

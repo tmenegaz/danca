@@ -68160,3 +68160,50 @@ se mediu foi a tela da bancada.
 (a linha do catálogo reescrita), `experimentos/provar-formulario-da-aula.js`,
 `experimentos/provar-corpo-de-cada-aluna.js`, as folhas de `raiz/` e dos dois scaffolds, o pacote do
 ciclo `ciclo-01-breu-cortina-branca-bale-classico` e os `indices/`.
+
+## 04/12/2026 — O visto que não chegava ao ecrã, e a folha que envelhecia um dia
+
+**O que motivou.** Ela abriu o lançamento e disse o que faltava, em duas linhas que apontam para o
+mesmo sítio: «continuo sem ver nenhum Vzinho — nem cinza» e «as bordas também quando estão
+concluídos […] isso não tá funcionando». As duas coisas vivem **só na folha de estilo**. O código
+estava no ar — conferido byte a byte: a página servida já trazia `class="visto"` com `data-campos` e
+`pintarMarcas` a correr no fim de cada desenho. O que não chegou foi o `style.css`.
+
+**O que foi decidido.**
+
+- **A folha não envelhece mais do que a página.** `CACHE_DO_ASSET` era `max-age=86400` e a página
+  `max-age=60`. Como a folha e a marcação que ela desenha viajam **no mesmo commit**, um formulário
+  novo podia chegar desenhado por uma folha de ontem — e `class="visto"` sem regra é um `<span>`
+  vazio, invisível. Passa a `max-age=300` com o mesmo `stale-while-revalidate`: o tecto do erro
+  deixa de ser um dia e passa a ser cinco minutos. A decisão de 24/11 partia de uma premissa que
+  este repositório desmente («a folha muda quando alguém mexe na identidade visual, que é raro»).
+- **O visto passa a ser visível de longe.** O estado vazio era um aro de 11px com o filete da folha;
+  agora é 0,8rem com 1,5px de `--texto-suave`, e o `✓` cheio tem o dobro do corpo. É a segunda vez
+  que este defeito aparece — a primeira foi o marcador que não existia à primeira pintura.
+- **A linha da categoria não escreve o nome.** «Deveria ter tirado os nomes do nicho perna e do nicho
+  quadril. Eu pedi pra tirar. Ali só vai aparecer os desenhos.» Fica a fileira; o nome vai para o
+  `data-exercicio`/`title`, e o `aria-label` da fileira continua a dizer quantos estão concluídos.
+- **A prova mede a GEOMETRIA, e não a classe.** As asserções dos vistos liam `classList` — e passavam
+  com os vistos a zero de largura no ecrã dela. Entraram duas: cada visto tem caixa >2px e está
+  visível; e nenhum antepassado com `overflow` o corta. Uma fileira dentro de um bloco recolhido mede
+  zero por estar escondida, e isso não é defeito — a prova só mede a fileira que tem caixa.
+
+**As provas.** `provar-formulario-da-aula` **108/108** (as duas asserções de geometria e a da linha
+sem nome são novas; a da categoria passou a ler o `data-exercicio`),
+`provar-cache-por-tipo` **28/28** (a asserção «o asset guarda-se 24 h» foi **reescrita** — agora mede
+o tecto do erro, e não o número de horas), `provar-corpo-de-cada-aluna` 14/14,
+`provar-o-que-cada-bloco-observa` 24/24, `check-identidade` 23/23, `check-pacote` 0 erro, âncora
+conferida com `--check` (o `.fipp` não muda: cobre as fontes, não as páginas geradas).
+
+**Motivo declarado — os congelados.** `tools/templates/` é congelado. Altera-se o desenho de uma
+peça (o visto) e a marcação de uma linha (a da categoria). Fórmula de hash, âncora, cobertura,
+validadores, as 17 regras e as 22 pétreas: intactos. `motor/servidor/producao.js` não é congelado.
+
+**O que ainda não está feito.** O visto diz que o campo foi respondido, não que a resposta foi
+revista. A categoria em estado parcial foi medida na bancada, não ao vivo. E fica por decidir se a
+linha da categoria deve mesmo ficar sem o nome — é o que ela pediu, e é reversível.
+
+**Com o quê.** `motor/servidor/producao.js` (a política de cache), `tools/templates/ciclo.css`
+(o visto), `tools/templates/lancamento.html` (a linha da categoria), `IDENTIDADE-VISUAL.md`,
+`experimentos/provar-formulario-da-aula.js`, `experimentos/provar-cache-por-tipo.js`, as folhas de
+`raiz/` e dos dois scaffolds, o pacote do ciclo e os `indices/`.

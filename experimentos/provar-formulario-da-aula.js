@@ -938,8 +938,11 @@ function servir() {
                 .map((fa) => (fa.querySelector('.trio-k') || {}).textContent + '=' + q(fa));
             });
           });
+        /* A LINHA DA CATEGORIA JÁ NÃO ESCREVE O NOME (04/12/2026) — «ali só vai aparecer os
+         * desenhos». O nome vive no `data-exercicio`, que é o que a prova lê: a informação não
+         * desapareceu, mudou de sítio. */
         [...f.querySelectorAll('.linha-marcada')].forEach((l) => {
-          out.categorias[(l.querySelector('.nome-marcado') || {}).textContent || ''] = q(l);
+          out.categorias[l.dataset.exercicio || ''] = q(l);
         });
         return out;
       });
@@ -955,6 +958,15 @@ function servir() {
         Object.keys(vistos.categorias).length > 0
         && Object.values(vistos.categorias).every((n) => n === 1),
         { categorias: vistos.categorias });
+      const sobrouNome = await pagina.evaluate(() => {
+        const f = document.querySelector('#captura-campos [data-aluna]');
+        return [...f.querySelectorAll('.linha-marcada')].map((l) => ({
+          nome: l.dataset.exercicio || '',
+          texto: l.innerText.replace(/\s+/g, ' ').trim(),
+        })).filter((x) => x.nome && x.texto !== '');
+      });
+      provar('…e a linha da categoria não repete o nome — ali só aparecem os desenhos',
+        sobrouNome.length === 0, sobrouNome);
       provar('…e o exercício tem tantos vistos quantas as facetas que a folha declara',
         vistos.exercicios['Battement jeté'] === 3 && vistos.exercicios['Battement tendu'] === 2
         && vistos.exercicios['Plié'] === 2, vistos.exercicios);
@@ -1008,6 +1020,64 @@ function servir() {
       provar('…e com tudo marcado ficam verdes, no exercício e na linha da categoria',
         estados.tudo.noExercicio.every((x) => x === 'feita') && estados.tudo.naLinha[0] === 'feita',
         estados.tudo);
+      /* MEDIR A CLASSE NÃO É MEDIR A TELA (04/12/2026). Palavras dela, depois de eu ter entregado a
+       * versão anterior: «continuo sem ver nenhum Vzinho — nem cinza». As classes estavam certas e as
+       * cores também; o que não estava era o desenho a chegar ao ecrã. A prova passa a medir a
+       * GEOMETRIA: cada visto tem de ter caixa, e nenhum antepassado pode cortá-lo (`overflow` que
+       * não seja `visible` com o visto fora do retângulo dele). É a diferença entre «o JavaScript
+       * marcou» e «a pessoa vê». */
+      const naTela = await pagina.evaluate(() => {
+        const f = document.querySelector('#captura-campos [data-aluna]');
+        const cortado = (n) => {
+          let p = n.parentElement;
+          while (p && p !== document.body) {
+            const s = getComputedStyle(p);
+            if (s.overflow !== 'visible' || s.overflowX !== 'visible' || s.overflowY !== 'visible') {
+              const a = n.getBoundingClientRect(), b = p.getBoundingClientRect();
+              if (a.width && (a.right > b.right + 1 || a.left < b.left - 1
+                || a.bottom > b.bottom + 1 || a.top < b.top - 1)) return p.className || p.tagName;
+            }
+            p = p.parentElement;
+          }
+          return null;
+        };
+        const oculto = (n) => {
+          let p = n;
+          while (p && p !== document.body) {
+            if (p.hasAttribute && p.hasAttribute('hidden')) return p.className || p.tagName;
+            p = p.parentElement;
+          }
+          return null;
+        };
+        const amostra = [...f.querySelectorAll('.marcas')].map((m) => ({
+          rotulo: (m.parentElement.querySelector('.trio-k') || {}).textContent || '',
+          oculto: oculto(m),
+          fileira: (() => { const r = m.getBoundingClientRect();
+            return { w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; })(),
+          vistos: [...m.querySelectorAll(':scope > .visto')].map((v) => {
+            const r = v.getBoundingClientRect(), s = getComputedStyle(v);
+            return { w: +r.width.toFixed(1), h: +r.height.toFixed(1),
+              visivel: s.visibility === 'visible' && s.display !== 'none' && +s.opacity > 0,
+              cortado: cortado(v) };
+          }),
+        }));
+        return { total: f.querySelectorAll('.visto').length, amostra };
+      });
+      /* A FILEIRA QUE ESTÁ À VISTA É A QUE DIZ ALGUMA COISA: uma fileira dentro de um bloco
+       * recolhido mede zero por estar escondida, e isso não é defeito. O que se mede é a fileira
+       * que TEM caixa — se ela tem caixa e os vistos dela não têm, o desenho não chegou. */
+      const visiveis = naTela.amostra.filter((m) => m.fileira && m.fileira.w > 2);
+      const semCaixa = [].concat(...visiveis.map((m) => m.vistos))
+        .filter((v) => !(v.w > 2 && v.h > 2 && v.visivel));
+      provar('o visto chega ao ecrã: tem caixa, está visível e nada o corta',
+        naTela.total > 0 && naTela.amostra.length > 0 && semCaixa.length === 0,
+        { totalNaFicha: naTela.total, fileirasAVista: visiveis.length,
+          semCaixa: semCaixa.slice(0, 4),
+          quais: visiveis.map((m) => [m.rotulo, m.vistos.map((v) => v.w)]) });
+      const cortados = [].concat(...visiveis.map((m) => m.vistos)).filter((v) => v.cortado);
+      provar('…e nenhum antepassado com `overflow` o esconde (o tecto de duas linhas do `.trio-v`)',
+        cortados.length === 0, cortados.slice(0, 4));
+
       provar('…e o rótulo diz quantos estão concluídos, para a cor não ser a única informação',
         new RegExp(`^${estados.tudo.quantasFacetas} de ${estados.tudo.quantasFacetas} concluídos$`)
           .test(estados.tudo.aria || ''), estados.tudo.aria);

@@ -127,7 +127,19 @@ function jsonCurto(objeto, status) {
  * o que faz a cache longa ser segura num sítio que muda por deploy e não por URL.
  */
 const CACHE_DA_PAGINA = 'public, max-age=60, must-revalidate';
-const CACHE_DO_ASSET = 'public, max-age=86400, stale-while-revalidate=604800';
+/* A FOLHA NÃO PODE ENVELHECER UM DIA DEPOIS DA PÁGINA (04/12/2026, medido). O raciocínio de
+ * 24/11 pressupunha que «a folha muda quando alguém mexe na identidade visual, que é raro». Não é
+ * o que acontece neste repositório: a folha e a marcação que ela desenha mudam **no mesmo commit**,
+ * e a página tem `max-age=60` enquanto o `style.css` tinha `max-age=86400`. O resultado medido foi
+ * um formulário novo desenhado por uma folha de ontem — `class="visto"` sem regra nenhuma é um
+ * `<span>` vazio, e foi isso que ela viu: «continuo sem ver nenhum Vzinho — nem cinza», e nenhuma
+ * borda verde, porque as duas coisas vivem só na folha.
+ *
+ * CINCO MINUTOS, e não um dia. Continua longo para o que não muda (as fontes, os ícones, que
+ * viajam no mesmo `assets/`) e continua a ser servido do cache enquanto o browser revalida em
+ * paralelo — o `stale-while-revalidate` mantém-se, e é ele que faz a espera não se sentir. O que
+ * muda é o tecto do erro: cinco minutos de desenho velho em vez de vinte e quatro horas. */
+const CACHE_DO_ASSET = 'public, max-age=300, stale-while-revalidate=604800';
 
 /** As extensões que uma deploy muda de uma vez por todas — o resto é página. */
 const EXTENSOES_ESTAVEIS = /\.(css|js|mjs|woff2?|ttf|otf|eot|svg|png|jpe?g|gif|webp|avif|ico)$/i;
