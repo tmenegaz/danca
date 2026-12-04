@@ -12,6 +12,16 @@
     "mari",
     "vava"
   ],
+  "matriculas": {
+    "vava": {
+      "entrou_em": "2026-12-02",
+      "saiu_em": ""
+    },
+    "mari": {
+      "entrou_em": "2026-12-04",
+      "saiu_em": ""
+    }
+  },
   "origem": {
     "mari": "Francesa/Cecchetti",
     "vava": "Francesa/Cecchetti"

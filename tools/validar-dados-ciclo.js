@@ -125,6 +125,14 @@ const SCHEMA_RAIZ = {
       description: 'Mapa apelido → nome de exibição. A lista vem do PO (P-12); os apelidos são'
         + ' ESTÁVEIS e nunca o nome completo.',
     },
+    matriculas: {
+      type: 'object',
+      description: 'A JANELA DE CADA APELIDO (04/12/2026): `{ apelido: { entrou_em, saiu_em } }`,'
+        + ' em AAAA-MM-DD. Vazio é «desde o início»/«até ao fim». É o que deixa uma aluna entrar a'
+        + ' meio do ciclo sem que os lançamentos anteriores tenham de a nomear — e o que impede a'
+        + ' falta inventada de quem ainda não era aluna. OPCIONAL: sem ele o validador não acusa,'
+        + ' e diz porquê.',
+    },
     aulas: {
       type: 'object',
       description: 'As aulas lançadas, por id de dois dígitos. OBJETO, e não array: o id é a'
@@ -337,26 +345,101 @@ function conferirPorAluna(aula, onde, presentes, erros) {
 /** Um bloco por pessoa: objeto cujos VALORES são todos objetos (as marcas de cada pessoa). */
 const ehBlocoPorPessoa = (v) => ehObjeto(v) && Object.values(v).every(ehObjeto);
 
-function conferirParticao(aula, apelidos, onde, erros) {
-  const universo = Object.keys(apelidos);
+/* A PARTIÇÃO DA TURMA — E A JANELA DA MATRÍCULA (04/12/2026).
+ *
+ * A regra era: `presentes ∪ ausentes` é o elenco INTEIRO, uma vez cada. Ela nasceu quando o elenco
+ * não mudava, e a 04/12/2026 travou TODOS os commits do ciclo da `breu` com quatro erros do mesmo
+ * nome: «aula 01: apelido que não está em presentes nem em ausentes: mari».
+ *
+ * PORQUE ESTAVA ERRADA, nas palavras da proprietária: «toda hora entra e sai aluno de uma turma […]
+ * eu não posso registrar como ausente uma aluna que fez a matrícula hoje e já ocorreu algumas
+ * semanas atrás outras aulas […] eu tenho que calcular a frequência dessa menina a partir do dia
+ * que ela começa a fazer as aulas». E: «eu não posso dizer que ela frequentou semana passada […] se
+ * ela não estava matriculada. E aí eu coloquei falta. Aí eu tenho um registro de uma pessoa que nem
+ * sequer existia na escola.»
+ *
+ * DUAS PERGUNTAS ESTAVAM JUNTAS, E SÓ UMA É DESTE VALIDADOR.
+ *
+ *   1. **A matrícula tem janela** — e é ela que se confere. O `-dados.json` declara na raiz, por
+ *      apelido, `entrou_em` e `saiu_em` (AAAA-MM-DD; vazio é «desde o início» e «até ao fim»). Para
+ *      cada aula, quem está FORA da janela daquela data não pode ser nomeada — nem em presença
+ *      nem em falta: mencioná-la é afirmar um facto sobre quem não era aluna. Isso é ERRO, e é o
+ *      falso testemunho que ela recusou nos dois sentidos.
+ *
+ *   2. **Quem não foi medido não veio.** A presença é DERIVADA do que se mediu — é a regra do
+ *      formulário desde 04/12/2026 («se eu não avaliar a aluna, não tiver nenhuma marcação da
+ *      aluna, quer dizer que ela não veio»). Logo não existe «esqueceram a aluna»: uma aluna da
+ *      janela que o lançamento não menciona é uma aluna que não esteve, e não há nada a cobrar.
+ *      O que se continua a exigir — e é erro — é o contrário: quem tem MEDIDA ou RESPOSTA tem de
+ *      estar nos `presentes` (é o `conferirBlocos` e o `conferirPorAluna`, que não mudam).
+ *
+ * A COBERTURA TOTAL SAIU POR ISSO. Ela não protegia ninguém — obrigava a escrever uma falta para
+ * provar que a aluna não foi esquecida, e inventava a falta de quem nem estava matriculada. Quem
+ * garante que uma pessoa não desaparece é o elo dela: a medida vive nos blocos por apelido, e o
+ * apelido desses blocos tem de estar nos presentes.
+ *
+ * SEM AS DATAS NÃO SE INVENTA A JANELA. Num ficheiro anterior a esta regra, o validador não tem
+ * como saber quando cada aluna entrou, e o que ele faz é DIZER isso — um aviso que pede o
+ * `matriculas`, e não uma acusação. A data da aula é o juiz; sem `aula.data` legível a janela não
+ * se aplica, e o mesmo aviso aparece. */
+const dataCurta = (v) => (/^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).slice(0, 10) : '');
+
+/** As matrículas declaradas na raiz: `{ apelido: { entrou_em, saiu_em } }`. */
+function matriculasDoDados(dados) {
+  const m = dados && dados.matriculas;
+  if (!ehObjeto(m)) return null;
+  const saida = {};
+  for (const [k, v] of Object.entries(m)) {
+    if (!ehObjeto(v)) continue;
+    saida[k] = { entrou_em: dataCurta(v.entrou_em), saiu_em: dataCurta(v.saiu_em) };
+  }
+  return saida;
+}
+
+/** Estava matriculada na data da aula? Sem janela declarada, conta como matriculada. */
+function matriculadaEm(janela, data) {
+  if (!data) return true;
+  if (!janela) return true;
+  if (janela.entrou_em && janela.entrou_em > data) return false;
+  if (janela.saiu_em && janela.saiu_em <= data) return false;
+  return true;
+}
+
+function conferirParticao(aula, apelidos, matriculas, onde, erros, avisos) {
+  const elenco = Object.keys(apelidos);
   const presentes = Array.isArray(aula.presentes) ? aula.presentes : [];
   const ausentes = Array.isArray(aula.ausentes) ? aula.ausentes : [];
   const naoTexto = [...presentes, ...ausentes].filter((p) => !ehString(p));
   if (naoTexto.length) {
     erros.push(`${onde}: presentes/ausentes com item que não é texto (${JSON.stringify(naoTexto[0])})`);
-    return;
+    return { presentes: [], ausentes: [] };
   }
   const repetidos = [...presentes, ...ausentes].filter((p, i, t) => t.indexOf(p) !== i);
   if (repetidos.length) erros.push(`${onde}: apelido repetido em presentes/ausentes: ${repetidos.join(', ')}`);
   const emDuas = presentes.filter((p) => ausentes.includes(p));
   if (emDuas.length) erros.push(`${onde}: apelido ao mesmo tempo presente e ausente: ${emDuas.join(', ')}`);
-  const inventados = [...presentes, ...ausentes].filter((p) => !universo.includes(p));
+  const inventados = [...presentes, ...ausentes].filter((p) => !elenco.includes(p));
   if (inventados.length) {
     erros.push(`${onde}: apelido que o PO não declara: ${inventados.join(', ')}`);
   }
-  const esquecidos = universo.filter((p) => !presentes.includes(p) && !ausentes.includes(p));
-  if (esquecidos.length) {
-    erros.push(`${onde}: apelido que não está em presentes nem em ausentes: ${esquecidos.join(', ')}`);
+
+  const data = dataCurta(aula.data);
+  if (!matriculas) {
+    avisos.push(`${onde}: a raiz não declara \`matriculas\` (entrou_em/saiu_em) — sem elas o`
+      + ' validador não sabe quem estava matriculada nesta data, e não acusa ninguém');
+    return { presentes, ausentes };
+  }
+  const foraDaData = [...presentes, ...ausentes]
+    .filter((k) => elenco.includes(k) && !matriculadaEm(matriculas[k], data));
+  if (foraDaData.length) {
+    const quando = (k) => {
+      const j = matriculas[k] || {};
+      return [j.entrou_em ? `entrou em ${j.entrou_em}` : '', j.saiu_em ? `saiu em ${j.saiu_em}` : '']
+        .filter(Boolean).join(', ') || 'sem data de matrícula';
+    };
+    erros.push(`${onde}: apelido que não estava matriculada nesta data (${data || 'sem data'}): `
+      + foraDaData.map((k) => `${k} — ${quando(k)}`).join('; ')
+      + ' — presença ou falta de quem ainda não era aluna é falso testemunho');
   }
   return { presentes, ausentes };
 }
@@ -626,7 +709,7 @@ function conferirItens(aula, onde, apelidos, erros, avisos, tipos) {
   });
 }
 
-function conferirAula(aula, id, apelidos, erros, avisos, provisorios, tipos) {
+function conferirAula(aula, id, apelidos, matriculas, erros, avisos, provisorios, tipos) {
   const onde = `aula ${id}`;
   const { erros: e, avisos: a, provisorios: p } = validar(aula, SCHEMA_AULA, {});
   e.forEach((x) => erros.push(`${onde}: ${x}`));
@@ -655,7 +738,9 @@ function conferirAula(aula, id, apelidos, erros, avisos, provisorios, tipos) {
   if (ehObjeto(cc)) conferirContorno(cc, onde, erros, avisos);
 
   let presentes = [];
-  if (ehObjeto(apelidos)) presentes = conferirParticao(aula, apelidos, onde, erros).presentes;
+  if (ehObjeto(apelidos)) {
+    presentes = conferirParticao(aula, apelidos, matriculas, onde, erros, avisos).presentes;
+  }
 
   conferirBlocos(aula, onde, presentes, erros, avisos, tipos);
   conferirPorAluna(aula, onde, presentes, erros);
@@ -785,6 +870,23 @@ function main() {
     });
   }
 
+  const matriculas = matriculasDoDados(dados);
+  if (matriculas && Object.keys(matriculas).length) {
+    /* A JANELA É DECLARADA, E O QUE ELA NOMEIA TEM DE EXISTIR (04/12/2026). Uma matrícula de um
+     * apelido que o PO não declara é um erro de escrita — e um que ficaria calado, porque nada
+     * mais no ficheiro a lê. */
+    const orfas = Object.keys(matriculas).filter((k) => !ehObjeto(dados.apelidos) || !(k in dados.apelidos));
+    if (orfas.length) {
+      erros.push(`matriculas: apelido que o PO não declara: ${orfas.join(', ')}`);
+    }
+    const semData = Object.entries(matriculas)
+      .filter(([, v]) => v.entrou_em && v.saiu_em && v.saiu_em < v.entrou_em)
+      .map(([k]) => k);
+    if (semData.length) {
+      erros.push(`matriculas: saiu_em anterior a entrou_em: ${semData.join(', ')}`);
+    }
+  }
+
   const aulas = dados.aulas;
   if (ehObjeto(aulas)) {
     Object.entries(aulas).forEach(([id, aula]) => {
@@ -795,7 +897,7 @@ function main() {
         erros.push(`aula ${id}: não é objeto`);
         return;
       }
-      conferirAula(aula, id, dados.apelidos, erros, avisos, provisorios,
+      conferirAula(aula, id, dados.apelidos, matriculas, erros, avisos, provisorios,
         tiposPorAula && tiposPorAula[String(id)]);
     });
   }

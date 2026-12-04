@@ -67766,3 +67766,72 @@ erros da página continuam a reprovar. Doze execuções simultâneas: doze verde
 
 Controlos: `check-identidade` 0 erro · `check-pacote` 0 erro · `check-glossario` 0 aviso ·
 `check-indices` 16/16 · `hash-ciclo --check` íntegro. O shard de teste serve a página nova.
+
+## 04/12/2026 — A janela da matrícula: a aluna entra a meio, e o registro não a cobra antes
+
+**O que motivou.** O `pre-commit` recusou todos os commits do ciclo da `breu` com quatro erros do
+mesmo nome: «aula 01: apelido que não está em presentes nem em ausentes: mari». As quatro aulas
+foram lançadas a 03/12 com `presentes: ["vava"]`, e a Mari entrou no elenco a 04/12 — está no
+`escola/breu/linhas-de-base/tami--20261204-1059.json` (`alunas: ["Mari","Vavá"]`), e a versão de
+02/12 só tinha a Vavá. A regra exigia que cada lançamento nomeasse o elenco de HOJE.
+
+**A decisão da proprietária, na letra.** «Toda hora entra e sai aluno de uma turma. Isso é um
+processo comum. E eu não posso registrar como ausente uma aluna que fez a matrícula hoje e já
+ocorreu algumas semanas atrás outras aulas. Então isso não é justo. Eu tenho que calcular a
+frequência dessa menina a partir do dia que ela começa a fazer as aulas.» E o outro sentido: «eu não
+posso dizer que ela frequentou semana passada […] se ela não estava matriculada. E aí eu coloquei
+falta. Aí eu tenho um registro de uma pessoa que nem sequer existia na escola.» Recusou as duas
+saídas fáceis: **escrever `ausentes: [mari]`** (falso testemunho) e **afrouxar a cobertura para
+aviso** (a falta inventada continuaria a passar).
+
+**O que foi decidido.**
+
+- A matrícula tem **janela**. O `-dados.json` declara na raiz `matriculas: { apelido: { entrou_em,
+  saiu_em } }`, em AAAA-MM-DD; vazio é «desde o início» e «até ao fim».
+- O validador confere, **por aula**, contra a data DA AULA, e a janela vale nos dois sentidos: quem
+  **não** estava matriculada não pode ser nomeada — nem em presença nem em falta. Isso é **erro**.
+- A **cobertura total do elenco saiu**. Ela não protegia ninguém: obrigava a escrever uma falta para
+  provar que a aluna não foi esquecida. Quem garante que ninguém desaparece é o elo da pessoa — a
+  medida vive nos blocos por apelido, e `conferirBlocos`/`conferirPorAluna` continuam a exigir que
+  esse apelido esteja nos `presentes`. Não medir é não ter estado: é a regra do formulário desde
+  04/12/2026.
+- Sem `matriculas` na raiz, o validador **não acusa ninguém** e diz o que falta declarar: não se
+  inventa janela. A data da aula é o juiz; sem ela, o mesmo aviso.
+- O formulário do lançamento filtra as fichas e o select pela janela, e usa a **data do índice do
+  ciclo** quando a aula ainda não tem lançamento — é justamente na aula nova que a aluna que entrou
+  depois não pode aparecer para ser medida.
+- O `derivarDados` passa a escrever o `matriculas`: a data de entrada de quem ainda não a tem é a da
+  versão do elenco que a incluiu pela primeira vez, e o que já está escrito é **preservado** (o
+  mesmo critério do `aulas` — o ato não se reescreve por um derivado).
+- **Nada foi escrito nas quatro aulas.** Elas continuam a dizer o que diziam; a Mari simplesmente
+  não é mencionada, e é isso que a ausência dela significa.
+
+**Onde entrou.** `tools/validar-dados-ciclo.js` — `matriculas` no schema da raiz, `matriculasDoDados`,
+`matriculadaEm`, e a partição conferida contra a janela; `motor/nucleo/derivar-ciclo.js` —
+`derivarDados` emite e preserva o mapa; `tools/templates/lancamento.html` — `matriculadaNaData` e o
+filtro de `pessoasDaAula`; `professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-dados.json`
+— o `matriculas` declarado (Vavá desde 02/12, Mari desde 04/12, tiradas as duas datas das versões do
+elenco que estão no repositório).
+
+**Motivo declarado — os congelados.** `tools/` está congelado (`CONGELAMENTO.md`) e esta é uma
+alteração de **comportamento** num validador, feita com o pedido explícito da proprietária («a
+regra foi escrita de forma errada […] a gente vai fazer a alteração da regra e vai justificar o que a
+gente fez»). **O que não muda:** a fórmula de hash e a âncora (`hash-ciclo.sh`), a cobertura dos
+outros validadores, as 17 regras de `REGRAS.md` e as 22 pétreas de `PROTOCOLO.md`. O que muda é uma
+regra que estava a exigir um fato falso; e ela muda para **mais** estrita no que pode ser afirmado —
+nomear quem não era aluna passa a ser erro, e antes era obrigatório.
+
+**Com o quê.** `tools/validar-dados-ciclo.js`, `motor/nucleo/derivar-ciclo.js`,
+`tools/templates/lancamento.html`, o `-dados.json` do ciclo, `experimentos/provar-janela-da-matricula.js`
+(nova), `experimentos/provar-formulario-da-aula.js`, `experimentos/provar-remocao-do-elenco.js`,
+`experimentos/provar-o-que-cada-bloco-observa.js`, `experimentos/provas-vermelhas.json`.
+
+**Referências.** `ARQUITETURA-AULA.md` (§4.1/§4.3/§4.6 — o lançamento por aula); as duas versões do
+elenco em `escola/breu/linhas-de-base/`; `motor/servidor/bastidores.js` (`sairDosElencos`, 18/11/2026
+— a saída já gravava o fato com data).
+
+**O que ainda não está feito.** O `entrou_em` das próximas alunas ainda **não** é escrito pelo painel
+«Bastidores → alunas» no ato da inscrição: hoje ele nasce na derivação do ciclo, com a data da versão
+do elenco que as incluiu. O `saiu_em` depende da cascata da saída gravar a data no `-dados.json`, e
+essa parte também não está ligada. A frequência por aluna («a partir do dia que ela começa») ainda
+não tem tela — a janela é o dado que a permite, não o relatório.

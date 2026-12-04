@@ -2221,3 +2221,7 @@ validacoes/**/*.jpeg
 validacoes/**/*.webp
 validacoes/**/*.gif
 validacoes/**/*.pdf
+
+# A JANELA DA MATRÍCULA (04/12/2026) — a prova que mede o que a proprietária ditou: a aluna entra a
+# meio do ciclo e não pode ser cobrada nas aulas anteriores, nem em presença nem em falta.
+!experimentos/provar-janela-da-matricula.js

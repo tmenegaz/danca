@@ -2275,6 +2275,28 @@ function derivarDados({ po, contexto, linhaDeBase, anteriores, anamneses }) {
      * pelo mapa de nomes (que é união, de propósito). Sem ela (um ficheiro anterior a esta
      * regra), o formulário lista o mapa inteiro, como sempre fez. */
     elenco: doElenco.map(([slug]) => slug),
+    /* A JANELA DA MATRÍCULA (04/12/2026) — `{ apelido: { entrou_em, saiu_em } }`, e é ela que
+     * deixa uma aluna entrar a meio do ciclo sem que os lançamentos anteriores tenham de a nomear.
+     * A data de entrada de quem ainda não a tem é a DESTA versão do elenco (é a versão que a
+     * incluiu pela primeira vez); o que já estava escrito é PRESERVADO, pelo mesmo critério do
+     * `aulas` — o acto não se reescreve por um derivado. Quem saiu guarda o `saiu_em` que a
+     * cascata da saída escreveu; sem ele, a janela fica aberta até ao fim do ciclo, e o validador
+     * não acusa ninguém por isso. */
+    matriculas: (() => {
+      const antes = anteriores && typeof anteriores.matriculas === 'object'
+        && anteriores.matriculas ? anteriores.matriculas : {};
+      const quando = String((linhaDeBase
+        && (linhaDeBase.enviada_em || linhaDeBase.atualizada_em || linhaDeBase.em)) || '').slice(0, 10);
+      const mapa = {};
+      for (const [slug] of doElenco) {
+        const j = antes[slug] && typeof antes[slug] === 'object' ? antes[slug] : {};
+        mapa[slug] = {
+          entrou_em: j.entrou_em ? String(j.entrou_em).slice(0, 10) : quando,
+          saiu_em: j.saiu_em ? String(j.saiu_em).slice(0, 10) : '',
+        };
+      }
+      return mapa;
+    })(),
     /* A ORIGEM METODOLÓGICA DE CADA ALUNA (18/11/2026) — o item 50 da anamnese, por chave, para o
      * formulário da aula a poder mostrar sem abrir envelope nenhum. É a MESMA leitura da §6 do
      * guia (o `anamneses` que quem chama resolve), e por isso as duas não divergem.

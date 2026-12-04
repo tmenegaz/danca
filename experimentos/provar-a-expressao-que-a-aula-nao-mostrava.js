@@ -191,7 +191,11 @@ async function principal() {
     /^.*Origem metodológica.*$/m.exec(comMetodo));
   const noDisco = fs.readFileSync(path.join(PASTA, VARIANTE + '-captura-aula-05.md'), 'utf8');
   provar('…e o ficheiro regerado NÃO perdeu a declaração que já lá estava',
-    /\*\*Origem metodológica \(anamnese\):\*\* Vavá — Francesa\/Cecchetti/.test(noDisco),
+    /* A ORDEM NÃO É DA PROVA (04/12/2026). A linha lista a origem por aluna na ordem do elenco, e
+     * a Mari entrou na turma a 04/12: o nome dela passou para a frente e a asserção, que exigia o
+     * «Vavá» colado ao rótulo, passou a reprovar sobre uma declaração que está lá. O que importa é
+     * que a declaração dela não se perdeu — e é isso que se mede. */
+    /^\*\*Origem metodológica \(anamnese\):\*\* .*Vavá — Francesa\/Cecchetti/m.test(noDisco),
     /^.*Origem metodológica.*$/m.exec(noDisco));
 
   /* ------------------------------------------------------------------------------------
