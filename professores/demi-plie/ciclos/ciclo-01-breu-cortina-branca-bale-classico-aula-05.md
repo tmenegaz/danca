@@ -95,8 +95,10 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 
 | Critério | O que se observa | Resultado na Aula 04 |
 |:--|:--|:--|
-| o tendu | 1 de 1 em «razoável» (com a barra como apoio) — ponto de atenção | 1 de 1 em «Recomeçar» |
-| Flexibilidade dos isquiotibiais | 1 de 1 em «Baixa ("dura")» — nota do professor: «Nota de teste: observação registrada para exercitar o campo de nota.» — ponto de atenção | 1 de 1 em «Recomeçar» |
+| o tendu | 2 de 2 em «razoável» (com a barra como apoio) — ponto de atenção | 1 de 1 em «Recomeçar» |
+| Mobilidade de quadril (en dehors de origem) | 2 de 2 em «Origem restrita (rotação forçada a partir dos joelhos/tornozelos)» — ponto de atenção | não marcado na Aula 04 |
+| Flexibilidade dos isquiotibiais | 2 de 2 em «Baixa ("dura")» — nota do professor: «Nota de teste: observação registrada para exercitar o campo de nota.» · «Nota de teste: observação registrada para exercitar o campo de nota.» — ponto de atenção | 1 de 1 em «Recomeçar» |
+| Rotação e amplitude dos ombros | 2 de 2 em «Completa e fluida» | não marcado na Aula 04 |
 
 > **Sem restrições físicas declaradas** no Plano de Observação.
 
@@ -108,7 +110,7 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 | Centro | Battement jeté · [Perna: 5ª → - ● + 5ª]: Lê-se: Perna, quinta posição, conduz a, ao lado, fecha, à frente, quinta posição. | não marcado na Aula 04 |
 | Centro | Battement tendu · [Perna: ED 1ª ○ - ●]: Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha. | não marcado na Aula 04 |
 | Centro | Battement tendu · [Perna: ED 1ª ○ - ● 1ª]: Lê-se: Perna, varredura para fora, primeira posição, abre, ao lado, fecha, primeira posição. | não marcado na Aula 04 |
-| Centro | Plié · [Perna: ED 1ª ↓ ↑ ED]: Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora. | não marcado na Aula 04 |
+| Centro | Plié · [Quadril: ED 1ª ↓ ↑ ED]: Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora. | não marcado na Aula 04 |
 | Centro | Relevé · [Perna: 5ª ↑ → + ED]: Lê-se: Perna, quinta posição, sobe, conduz a, à frente, varredura para fora. | não marcado na Aula 04 |
 | Centro | Relevé · [Perna: ED → ↓ 5ª]: Lê-se: Perna, varredura para fora, conduz a, cede, quinta posição. | não marcado na Aula 04 |
 
@@ -129,21 +131,23 @@ o guia diz o que observar, e este diz o que aconteceu ao plano.</p>
 
 | Critério | O que se observa | Resultado na Aula 04 |
 |:--|:--|:--|
-| a musicalidade | 1 de 1 em «Domínio parcial» — ponto de atenção | não marcado na Aula 04 |
-| Musicalidade e pulsação rítmica | 1 de 1 em «Domina» | não marcado na Aula 04 |
+| a musicalidade | 2 de 2 em «Domínio parcial» — ponto de atenção | não marcado na Aula 04 |
+| Musicalidade e pulsação rítmica | 2 de 2 em «Domina» | não marcado na Aula 04 |
 
 ## 6. Proveniência consolidada
 
-- **[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261203-2117?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho?
-- **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261203-2117?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.
+- **[Plano de Observação](/plano-observacao/api/po-preenchido.po-20261204-0800?formato=html)** — O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho?
+- **[Plano de ensino](/plano-ensino/api/plano-preenchido.plano-20261204-0800?formato=html)** — Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.
 
 **Anamnese de cada aluna**
 
 ```{=html}
 <select id="prov-seletor" aria-label="Aluna cuja anamnese se quer abrir">
 <option value="">— escolha a aluna —</option>
+<option value="Mari">Mari · por demi-plie em 04/12/2026</option>
 <option value="Vavá">Vavá · por demi-plie em 02/12/2026</option>
 </select>
+<div class="acoes-da-aluna" data-prov-par="Mari"><a class="acao secundario pequena" href="/anamnese/?professor=demi-plie&amp;ciclo=01&amp;editar=anamnese-20261204-0757&amp;aluna=Mari">editar</a> <a class="acao secundario pequena" href="/anamnese/api/ficha-preenchida.anamnese-20261204-0757?formato=html">imprimir</a><span class="origem-da-aluna">anamnese por demi-plie em 04/12/2026 · origem metodológica declarada: <strong>Francesa/Cecchetti</strong></span></div>
 <div class="acoes-da-aluna" data-prov-par="Vavá"><a class="acao secundario pequena" href="/anamnese/?professor=demi-plie&amp;ciclo=01&amp;novo=anamnese-20261202-0822&amp;aluna=Vav%C3%A1">novo registo</a> <a class="acao secundario pequena" href="/anamnese/api/ficha-preenchida.anamnese-20261202-0822?formato=html">imprimir</a><span class="origem-da-aluna">anamnese por demi-plie em 02/12/2026 · origem metodológica declarada: <strong>Francesa/Cecchetti</strong></span></div>
 <script>(function(){
 var s=document.getElementById("prov-seletor");if(!s)return;

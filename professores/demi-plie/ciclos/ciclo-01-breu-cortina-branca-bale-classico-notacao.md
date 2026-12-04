@@ -22,7 +22,7 @@ exercícios deste ciclo podem ser lidos de volta sem depender da memória de que
 | Item | Valor |
 |:--|:--|
 | Código | `ballet-classico` — Código de dança (ballet clássico) |
-| Versão | 69 |
+| Versão | 70 |
 | Categorias | 7 |
 | Sinais | 34 |
 | Verbetes (exercícios) | 5 |
@@ -95,7 +95,7 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="1">Solo</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+<tr><td rowspan="1">Solo</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Quadril: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
 </tbody>
 </table>
 
@@ -217,7 +217,7 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="1">Barra</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+<tr><td rowspan="1">Barra</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Quadril: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
 </tbody>
 </table>
 
@@ -286,7 +286,7 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="1">Barra</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+<tr><td rowspan="1">Barra</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Quadril: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
 </tbody>
 </table>
 
@@ -355,7 +355,7 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Quadril: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
 </tbody>
 </table>
 
@@ -441,7 +441,7 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Quadril: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
 </tbody>
 </table>
 
@@ -493,7 +493,7 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Quadril: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
 </tbody>
 </table>
 
@@ -602,7 +602,7 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="1">Barra</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+<tr><td rowspan="1">Barra</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Quadril: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
 </tbody>
 </table>
 
@@ -620,7 +620,7 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Quadril: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
 </tbody>
 </table>
 
@@ -674,7 +674,7 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 <tr><th>Compasso</th><th>Contagem</th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Perna: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
+<tr><td rowspan="1">Centro</td><td rowspan="1">Técnica</td><td>1</td><td>1–2</td><td><code>[Quadril: ED 1ª ↓ ↑ ED]</code></td><td>Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.</td></tr>
 </tbody>
 </table>
 

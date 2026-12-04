@@ -22,8 +22,8 @@
           "chave": "battement_tendu_perna_ed_1_1",
           "tipo": "rubrica"
         },
-        "Plié · [Perna: ED 1ª ↓ ↑ ED]": {
-          "chave": "plie_perna_ed_1_ed",
+        "Plié · [Quadril: ED 1ª ↓ ↑ ED]": {
+          "chave": "plie_quadril_ed_1_ed",
           "tipo": "rubrica"
         },
         "Relevé · [Perna: 5ª ↑ → + ED]": {
@@ -65,8 +65,8 @@
           "chave": "battement_tendu_perna_ed_1_1",
           "tipo": "rubrica"
         },
-        "Plié · [Perna: ED 1ª ↓ ↑ ED]": {
-          "chave": "plie_perna_ed_1_ed",
+        "Plié · [Quadril: ED 1ª ↓ ↑ ED]": {
+          "chave": "plie_quadril_ed_1_ed",
           "tipo": "rubrica"
         },
         "Relevé · [Perna: 5ª ↑ → + ED]": {
@@ -108,8 +108,8 @@
           "chave": "battement_tendu_perna_ed_1_1",
           "tipo": "rubrica"
         },
-        "Plié · [Perna: ED 1ª ↓ ↑ ED]": {
-          "chave": "plie_perna_ed_1_ed",
+        "Plié · [Quadril: ED 1ª ↓ ↑ ED]": {
+          "chave": "plie_quadril_ed_1_ed",
           "tipo": "rubrica"
         },
         "Relevé · [Perna: 5ª ↑ → + ED]": {

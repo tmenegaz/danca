@@ -13,9 +13,9 @@ subtitle: "Folha de marcação para uso durante a aula"
 > O critério que ainda não foi alcançado fica em branco, e em branco também fica o que
 > não se observou: vazio = não observei, e não é o mesmo que o nível mais baixo.
 
-**Data:** `___/___/____` · **Presentes:** ☐ Vavá · **Início:** `__:__` · **Fim:** `__:__` · **Duração efetiva:** `___ min`
+**Data:** `___/___/____` · **Presentes:** ☐ Mari ☐ Vavá · **Início:** `__:__` · **Fim:** `__:__` · **Duração efetiva:** `___ min`
 
-**Origem metodológica (anamnese):** Vavá — Francesa/Cecchetti
+**Origem metodológica (anamnese):** Mari — Francesa/Cecchetti · Vavá — Francesa/Cecchetti
 
 ## Condições de contorno
 
@@ -27,25 +27,33 @@ subtitle: "Folha de marcação para uso durante a aula"
 
 > **Objetivo desta aula neste bloco:** 3 — sustentar a transferência com musicalidade e controle do movimento
 
-| Critério | Vavá |
+| Aluna(o) | Plié · [Quadril: ED 1ª ↓ ↑ ED] |
 |:--|:--:|
-| Plié · [Perna: ED 1ª ↓ ↑ ED] |   |
+| Mari |   |
+| Vavá |   |
 
-*O que cada critério pede:* **Plié · [Perna: ED 1ª ↓ ↑ ED]** — Lê-se: Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora.
+*O que cada critério pede:* **Plié · [Quadril: ED 1ª ↓ ↑ ED]** — Lê-se: Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora.
 
 ## Bloco 4 — Musicalidade
 
 > **Objetivo desta aula neste bloco:** sustentar a transferência com musicalidade e controle do movimento
 
-| Critério | Vavá |
+| Aluna(o) | Plié |
 |:--|:--:|
-| Plié |   |
+| Mari |   |
+| Vavá |   |
 
 ## Linha de base revisitada
 
 > O ponto de partida de cada aluna está na **linha de base do Corpo** (a leitura do
 > passo 3 e o recorte do passo 4). Não se reescreve aqui: aqui anota-se o que a aula
 > mostrou.
+
+### Mari
+
+| O que a aula mostrou | Observado na aula |
+|:--|:--:|
+| | |
 
 ### Vavá
 
