@@ -5855,7 +5855,12 @@ async function dadosDaEscolaParaAProducao(env, kv, escola) {
   let contagem = null;
   let ciclosDaEscola = null;
   try {
-    const feito = await contadorDaEscola.reconciliar({ curadorias: await curadorias(kv, escola) });
+    /* AS SALAS, E NÃO AS CURADORIAS (04/12/2026). `curadorias` e `turmas` são DUAS chaves, e é a
+     * segunda que declara as Salas com as suas faixas e a sua modalidade — que é o que decide a
+     * pasta publicada (§9.6 do PLANO-DE-OCUPACAO). A reconciliação lia a primeira, e quando ela não
+     * tem as salas o contador ficava sem ciclo nenhum: o painel das salas dizia «5 de 8 aulas» e a
+     * barra da franquia dizia «ainda não é contado», sobre o mesmo pacote, no mesmo instante. */
+    const feito = await contadorDaEscola.reconciliar({ curadorias: await turmas(kv, escola) });
     contagem = feito.contagem;
     ciclosDaEscola = feito.ciclos;
   } catch (erro) {

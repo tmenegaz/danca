@@ -55,15 +55,22 @@ if (!temArvore) {
   process.exit(2);
 }
 
-/** O ASSETS falso: lê a árvore publicada, e é o mesmo caminho que o Worker percorre. */
+/* O ASSETS falso: lê a árvore publicada, e é o mesmo caminho que o Worker percorre.
+ *
+ * Ele responde `text()` E `json()` porque os dois leitores existem: o painel das salas pede o JSON,
+ * e o contador (`lerCiclosDaEscola`) pede o TEXTO e faz o `JSON.parse` ele mesmo. Um ASSETS de
+ * bancada com só uma das duas metades não mede o segundo leitor — devolvia 200 sem corpo, e o
+ * contador concluía «esta turma não tem pacote». Foi assim que esta prova passou a medir a
+ * franquia: com a metade que faltava. */
 const ASSETS = {
   fetch: async (url) => {
     const u = new URL(url);
     const alvo = path.join(PUB, decodeURIComponent(u.pathname));
     if (!alvo.startsWith(PUB) || !fs.existsSync(alvo)) {
-      return { ok: false, status: 404, json: async () => ({}) };
+      return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
     }
-    return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(alvo, 'utf8')) };
+    const corpo = fs.readFileSync(alvo, 'utf8');
+    return { ok: true, status: 200, json: async () => JSON.parse(corpo), text: async () => corpo };
   },
 };
 const env = { PACOTE_PARTILHADO: 'sim', ESCOLA_SLUG: 'breu', ASSETS };
@@ -272,6 +279,43 @@ const painelDe = (sala) => b.painelDoEstudio({
   const html3 = b.painelInicial(semDadas);
   conferir('…e escreve-se quando não há nenhuma: é aí que o zero precisa de explicação',
     /zero de 8 é o número certo/.test(html3), null);
+
+  /* E. A FRANQUIA QUE NÃO CONTAVA, COM O MESMO PACOTE À FRENTE (04/12/2026).
+   *
+   * Ela viu as duas telas discordarem sobre a MESMA escola no MESMO instante: o painel das salas
+   * dizia «5 de 8 aulas», e a barra da franquia, no contrato logo abaixo, dizia «o consumo deste mês
+   * ainda não é contado». Não eram duas contas — era uma só a ler a chave errada. `curadorias` e
+   * `turmas` são chaves diferentes, e é a segunda que declara a Sala com as suas faixas e a sua
+   * modalidade; sem ela a reconciliação não achava ciclo nenhum e a contagem saía `null`.
+   *
+   * Mede-se com o KV de memória onde as salas vivem SÓ em `turmas` e `curadorias` está ausente — que
+   * é a forma do KV a sério. Sem a correcção, este caso reprova com `processadas: null`. */
+  {
+    const mapa = new Map();
+    mapa.set('bastidores/breu/turmas', JSON.stringify([SALA]));
+    mapa.set('bastidores/breu/cadastro', JSON.stringify({ escolaNome: 'Breu' }));
+    mapa.set('bastidores/breu/comercial', JSON.stringify({ plano: 'basico' }));
+    const kvDeMemoria = {
+      get: async (k) => (mapa.has(k) ? mapa.get(k) : null),
+      put: async (k, v) => { mapa.set(k, v); },
+    };
+    const dados = await b.dadosDaEscolaParaAProducao(env, kvDeMemoria, 'breu');
+    const c = dados && dados.situacao && dados.situacao.contadorDoMes;
+    conferir('as salas vivem em `turmas`: a contagem do mês passa a existir',
+      Boolean(c) && c.processadas != null, c && { processadas: c.processadas, franquia: c.franquia });
+    const dadas = Number(p.salas[0] && p.salas[0].dadas) || 0;
+    conferir('…e o número é o MESMO que o painel das salas mostrou',
+      Boolean(c) && dadas > 0 && c.processadas === dadas, { contador: c && c.processadas, painel: dadas });
+    conferir('…com a franquia do plano base, a percentagem e a renovação',
+      Boolean(c) && c.franquia === 130 && c.percentagem != null && Boolean(c.renovaEm),
+      c && { franquia: c.franquia, percentagem: c.percentagem, renovaEm: c.renovaEm });
+    const barra = require(path.join(RAIZ, 'motor/servidor/franquia-do-mes.js'))
+      .blocoDaFranquiaDoMes(dados.situacao);
+    conferir('…e a barra DESENHA, em vez de dizer que não é contado',
+      /<progress class="cota"/.test(barra) && !/ainda não é contado/.test(barra), null);
+    conferir('…e a cópia de factos fica gravada para o financeiro da raiz ler',
+      Boolean(mapa.get('bastidores/breu/aulas-processadas')), null);
+  }
 
   console.log(falhas
     ? `\nFALHOU — ${total - falhas} ok, ${falhas} falha(s).`
