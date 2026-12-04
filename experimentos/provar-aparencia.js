@@ -385,6 +385,32 @@ async function api(kv, caminho, metodo, corpo) {
 
     const semModo = await comAparencia(corpo('<html><body>x</body></html>'), { modo: 'clara', paleta: 'bordo' });
     provar('clara também se publica (não é ausência)', /data-modo="clara"/.test(await semModo.text()), true);
+
+    /* O CARIMBO NA URL DA FOLHA E DOS SCRIPTS (04/12/2026). A página e a folha mudam no mesmo
+     * commit, mas são recursos diferentes: sem carimbo, o browser que já tem a folha velha não a
+     * pede outra vez, e uma página nova desenhada por folha velha não mostra nada do que é novo
+     * (`class="visto"` sem regra é um `<span>` vazio). O carimbo é o da PÁGINA — o par viaja
+     * junto. */
+    const paginaComAssets = corpo('<html><head><link rel="stylesheet" href="assets/style.css">'
+      + '</head><body><script src="assets/nav.js"></script></body></html>');
+    const carimbada = await (await comAparencia(paginaComAssets, { modo: 'clara', paleta: 'bordo' })).text();
+    const marcas = [...carimbada.matchAll(/(?:href|src)="([^"]*assets\/[^"]*)"/g)].map((m) => m[1]);
+    provar('a folha e os scripts levam carimbo na URL',
+      marcas.length === 2 && marcas.every((u) => /\?v=[0-9a-f]{8}$/.test(u)), true);
+    provar('…e é o MESMO carimbo nos dois — é o da página, não o de cada recurso',
+      new Set(marcas.map((u) => u.split('?v=')[1])).size, 1);
+    const outra = await (await comAparencia(corpo('<html><body><h1>outra</h1>'
+      + '<link rel="stylesheet" href="assets/style.css"></body></html>'), { modo: 'clara' })).text();
+    provar('…e uma página diferente leva outro carimbo',
+      outra.match(/\?v=([0-9a-f]{8})/)[1] !== marcas[0].split('?v=')[1], true);
+    const duasVezes = await (await comAparencia(new Response(carimbada,
+      { headers: { 'content-type': 'text/html; charset=utf-8' } }), { modo: 'clara' })).text();
+    provar('…e passar de novo não duplica o `?v=`',
+      (duasVezes.match(/\?v=/g) || []).length, 2);
+    const externo = await (await comAparencia(corpo('<html><body>'
+      + '<link rel="stylesheet" href="https://cdn.exemplo/assets/x.css"></body></html>'), { modo: 'clara' })).text();
+    provar('…e um recurso de outro domínio não é versionado por nós',
+      !/cdn\.exemplo\/assets\/x\.css\?v=/.test(externo), true);
   }
 
   console.log('\nprovar-aparencia: ' + passou + ' de ' + (passou + falhou) + ' passaram');

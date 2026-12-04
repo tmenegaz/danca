@@ -34,7 +34,7 @@
 const path = require('node:path');
 
 const RAIZ = path.resolve(__dirname, '..');
-const { comCache, CACHE_DA_PAGINA, CACHE_DO_ASSET } =
+const { comCache, CACHE_DA_PAGINA, CACHE_DO_ASSET, CACHE_DO_ASSET_ESTAVEL } =
   require(path.join(RAIZ, 'motor/servidor/producao.js'));
 
 let total = 0;
@@ -66,22 +66,41 @@ const cacheDe = (r) => String(r.headers.get('cache-control') || '');
   provar('…e revalida (nunca serve uma versão velha sem perguntar)', /must-revalidate/.test(CACHE_DA_PAGINA));
 
   /* ======================================================================================== */
-  console.log('\nB · O ASSET é longo, e revalida em segundo plano');
+  console.log('\nB · O CÓDIGO revalida sempre; a fonte fica em cache');
   /* ======================================================================================== */
   for (const caminho of ['calango/piano/assets/style.css', 'calango/piano/assets/nav.js',
-    'assets/style.css', 'calango/piano/assets/fontes/open-sans-variavel.woff2']) {
+    'assets/style.css']) {
     const r = comCache(doAssets('text/css'), caminho);
-    provar('asset `' + caminho + '` → longo', cacheDe(r) === CACHE_DO_ASSET, cacheDe(r));
+    provar('asset `' + caminho + '` → revalida sempre', cacheDe(r) === CACHE_DO_ASSET, cacheDe(r));
+  }
+  {
+    const r = comCache(doAssets('font/woff2'), 'calango/piano/assets/fontes/open-sans-variavel.woff2');
+    provar('asset `…/fontes/open-sans-variavel.woff2` → longo', cacheDe(r) === CACHE_DO_ASSET_ESTAVEL, cacheDe(r));
   }
   /* CINCO MINUTOS, E NÃO UM DIA (04/12/2026). A folha e a marcação que ela desenha viajam no
    * mesmo commit, e a página tem `max-age=60`: com o `style.css` a dia inteiro, um formulário novo
    * chegava desenhado por uma folha de ontem — `class="visto"` sem regra é um `<span>` vazio, e
    * foi isso que ela viu («continuo sem ver nenhum Vzinho — nem cinza»). O que se mede agora é o
    * TECTO do erro, e não o número de horas: a folha não pode envelhecer mais do que a página. */
-  provar('o asset guarda-se 5 min — não mais do que a página pode envelhecer',
-    /max-age=300/.test(CACHE_DO_ASSET) && !/max-age=86400/.test(CACHE_DO_ASSET), CACHE_DO_ASSET);
-  provar('…e usa a cópia que tem enquanto vai buscar a nova',
-    /stale-while-revalidate=604800/.test(CACHE_DO_ASSET), CACHE_DO_ASSET);
+  /* O CÓDIGO PERGUNTA SEMPRE; A PEÇA ESTÁVEL FICA. (04/12/2026, terceira vez.) Um `style.css`
+   * guardado a dia inteiro conviveu com uma página a 60 s, e uma página nova desenhada por uma
+   * folha velha não mostra nada do que é novo — `class="visto"` sem regra é um `<span>` vazio. A
+   * validade curta não alcança a cópia que o browser já tem (ela continua fresca até expirar), e é
+   * por isso que a URL passou a levar carimbo em `comAparencia`; esta política é a outra metade,
+   * para a folha que mudasse sozinha. */
+  provar('a folha e os scripts perguntam sempre ao servidor',
+    /max-age=0/.test(CACHE_DO_ASSET) && /must-revalidate/.test(CACHE_DO_ASSET), CACHE_DO_ASSET);
+  provar('…e as fontes e imagens continuam com cache longo, porque não desenham comportamento',
+    /max-age=31536000/.test(CACHE_DO_ASSET_ESTAVEL), CACHE_DO_ASSET_ESTAVEL);
+  {
+    const fonte = cacheDe(comCache(doAssets('font/woff2'), 'assets/fontes/open-sans.woff2'));
+    const folha = cacheDe(comCache(doAssets('text/css'), 'assets/style.css'));
+    const script = cacheDe(comCache(doAssets('text/javascript'), 'assets/nav.js'));
+    provar('…e cada um recebe a política da sua família', fonte === CACHE_DO_ASSET_ESTAVEL
+      && folha === CACHE_DO_ASSET && script === CACHE_DO_ASSET, { fonte, folha, script });
+  }
+  provar('…e a peça estável usa a cópia que tem enquanto vai buscar a nova',
+    /stale-while-revalidate=604800/.test(CACHE_DO_ASSET_ESTAVEL), CACHE_DO_ASSET_ESTAVEL);
 
   /* ======================================================================================== */
   console.log('\nC · NUNCA `immutable` — os nomes não têm hash');

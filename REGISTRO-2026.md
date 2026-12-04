@@ -68207,3 +68207,57 @@ linha da categoria deve mesmo ficar sem o nome — é o que ela pediu, e é reve
 (o visto), `tools/templates/lancamento.html` (a linha da categoria), `IDENTIDADE-VISUAL.md`,
 `experimentos/provar-formulario-da-aula.js`, `experimentos/provar-cache-por-tipo.js`, as folhas de
 `raiz/` e dos dois scaffolds, o pacote do ciclo e os `indices/`.
+
+## 04/12/2026 — O carimbo na URL, e o fim do desenho velho
+
+**O que motivou.** O mesmo defeito pela terceira vez, e o diagnóstico finalmente medido de ponta a
+ponta. Ela disse «Não marcou» e mandou a captura: **zero pixels verdes** na imagem (medido com o
+`sharp`, contando os pixéis do `--ok` — o mesmo método que reprovou a primeira versão invisível).
+Ao vivo, no mesmo minuto, o formulário marcava certo: ao escolher a régua da Técnica do Battement
+jeté, a faceta ficava `feita`, o exercício `feita`, a linha da categoria `parcial`, e o `✓` saía em
+`rgb(29, 107, 47)`. A diferença entre os dois ecrãs não era código: era **a folha de estilo**.
+
+**A causa, e porque é que encurtar o `max-age` não a resolvia.** A página era servida com
+`max-age=60` e o `style.css` com `max-age=86400`. Uma visita antes do deploy guardava a folha velha
+**por um dia**, e uma página nova desenhada por folha velha não mostra nada do que é novo:
+`class="visto"` sem regra é um `<span>` vazio, invisível, e a borda verde do bloco também não existe
+— as duas coisas vivem só na folha. Reduzir a validade no servidor **não alcança a cópia que o
+browser já tem**: ela continua fresca até expirar. Só a URL pode mudar.
+
+**O que foi decidido.**
+
+- **O carimbo na URL dos assets** (`comAparencia`). A página passa a referir
+  `assets/style.css?v=4381dc4a` (e o mesmo para os scripts). O carimbo é um **FNV-1a do texto da
+  página que se está a servir** — não o da folha: não obriga a ir buscá-la ao ASSETS em cada pedido,
+  e é o acoplamento certo, porque a folha e a marcação mudam **no mesmo commit**, e é o par que tem
+  de viajar junto. É idempotente (um `?v=` que já exista é substituído, não duplicado) e não toca em
+  recursos de outro domínio.
+- **O cache separa código de peça.** `.css`/`.js` passam a `public, max-age=0, must-revalidate`
+  (guardam, mas perguntam sempre — a resposta é um 304 pequeno); as **fontes e imagens** mantêm o
+  cache longo (`max-age=31536000`), porque não desenham comportamento e obrigá-las a revalidar
+  seria pagar por nada em cada navegação. É a segunda metade da correção: o carimbo cobre o que
+  muda junto com a página, o `must-revalidate` cobre a folha que mudasse sozinha.
+
+**As provas.** `provar-aparencia` **81/82**, com cinco asserções novas: a folha e os scripts levam
+carimbo; é o MESMO carimbo nos dois (é o da página); uma página diferente leva outro; passar de novo
+não duplica; e um recurso de outro domínio não é versionado. (A única falha é a da marca — o slot
+`<span class="marca">` vazio —, que já estava vermelha na linha de base e não é desta mudança:
+medida com `git stash`, dá o mesmo.) `provar-cache-por-tipo` **30/30**, com a asserção «o asset
+guarda-se 24 h» **reescrita** duas vezes no mesmo dia: primeiro para cinco minutos, agora para a
+separação código/peça. `check-identidade` 23/23.
+
+**Medido ao vivo, depois do deploy:** a página serve `…/style.css?v=4381dc4a` (200, 207 KB) com
+`cache-control: public, max-age=0, must-revalidate`; a folha servida já traz
+`1.5px solid var(--texto-suave)`; e no formulário, com a régua preenchida, o `✓` da Técnica sai
+`feita` em `rgb(29, 107, 47)` — e na captura contam-se os pixels verdes, que na dela eram zero.
+
+**Motivo declarado — os congelados.** `tools/templates/` continua congelado e **não** foi tocado
+nesta entrada. `motor/servidor/producao.js` não é congelado.
+
+**O que ainda não está feito.** O carimbo é o da página, não o do recurso: uma folha que mudasse
+sem a marcação mudar não muda de URL — fica coberta pelo `must-revalidate`, que faz o browser
+perguntar (e não é o caso deste repositório). E a conta de pixels na captura é um método grosseiro,
+mas é o único que respondeu à pergunta certa: «o que ela vê na tela?».
+
+**Com o quê.** `motor/servidor/producao.js` (o carimbo e a separação de cache),
+`experimentos/provar-aparencia.js`, `experimentos/provar-cache-por-tipo.js`.

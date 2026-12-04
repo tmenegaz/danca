@@ -127,19 +127,28 @@ function jsonCurto(objeto, status) {
  * o que faz a cache longa ser segura num sítio que muda por deploy e não por URL.
  */
 const CACHE_DA_PAGINA = 'public, max-age=60, must-revalidate';
-/* A FOLHA NÃO PODE ENVELHECER UM DIA DEPOIS DA PÁGINA (04/12/2026, medido). O raciocínio de
- * 24/11 pressupunha que «a folha muda quando alguém mexe na identidade visual, que é raro». Não é
- * o que acontece neste repositório: a folha e a marcação que ela desenha mudam **no mesmo commit**,
- * e a página tem `max-age=60` enquanto o `style.css` tinha `max-age=86400`. O resultado medido foi
- * um formulário novo desenhado por uma folha de ontem — `class="visto"` sem regra nenhuma é um
- * `<span>` vazio, e foi isso que ela viu: «continuo sem ver nenhum Vzinho — nem cinza», e nenhuma
- * borda verde, porque as duas coisas vivem só na folha.
+/* O CÓDIGO E A FOLHA NÃO PODEM ENVELHECER DEPOIS DA PÁGINA (04/12/2026, medido duas vezes).
  *
- * CINCO MINUTOS, e não um dia. Continua longo para o que não muda (as fontes, os ícones, que
- * viajam no mesmo `assets/`) e continua a ser servido do cache enquanto o browser revalida em
- * paralelo — o `stale-while-revalidate` mantém-se, e é ele que faz a espera não se sentir. O que
- * muda é o tecto do erro: cinco minutos de desenho velho em vez de vinte e quatro horas. */
-const CACHE_DO_ASSET = 'public, max-age=300, stale-while-revalidate=604800';
+ * O raciocínio de 24/11 pressupunha que «a folha muda quando alguém mexe na identidade visual, que
+ * é raro». Não é o que acontece neste repositório: a folha, os scripts e a marcação que eles
+ * desenham mudam **no mesmo commit**. Com a página em `max-age=60` e o `style.css` a um dia, o
+ * resultado medido foi um formulário novo desenhado por uma folha de ontem — `class="visto"` sem
+ * regra nenhuma é um `<span>` vazio, invisível, e a borda verde do bloco também não existe.
+ *
+ * CINCO MINUTOS ainda era tempo a mais (ela viu o defeito outra vez dentro dos cinco). O que
+ * resolve é a combinação de duas coisas: o **carimbo na URL** (ver `comAparencia`), que muda o
+ * nome do recurso quando o conteúdo muda, e este `max-age=0, must-revalidate` para o que é
+ * CÓDIGO — o browser guarda, mas pergunta sempre, e a resposta é um 304 pequeno quando nada mudou.
+ *
+ * AS FONTES E AS IMAGENS NÃO ENTRAM AQUI. Elas não desenham comportamento, não mudam com o código
+ * e são as peças grandes: continuam com o cache longo, porque obrigá-las a revalidar seria pagar
+ * por nada em cada navegação. */
+const CACHE_DO_ASSET = 'public, max-age=0, must-revalidate';
+const CACHE_DO_ASSET_ESTAVEL = 'public, max-age=31536000, stale-while-revalidate=604800';
+
+/** O que é código (folha, script) e o que é peça estável (fonte, imagem) — a distinção que decide
+ * o cache. Um `.css`/`.js` muda com a marcação; uma fonte não muda nunca. */
+const EXTENSOES_DE_CODIGO = /\.(css|js|mjs)$/i;
 
 /** As extensões que uma deploy muda de uma vez por todas — o resto é página. */
 const EXTENSOES_ESTAVEIS = /\.(css|js|mjs|woff2?|ttf|otf|eot|svg|png|jpe?g|gif|webp|avif|ico)$/i;
@@ -161,7 +170,7 @@ function comCache(resposta, caminho) {
   const emAssets = /(^|\/)assets\//.test(p);
   const estavel = EXTENSOES_ESTAVEIS.test(p);
   let politica = CACHE_DA_PAGINA;
-  if (emAssets && estavel) politica = CACHE_DO_ASSET;
+  if (emAssets && estavel) politica = EXTENSOES_DE_CODIGO.test(p) ? CACHE_DO_ASSET : CACHE_DO_ASSET_ESTAVEL;
   // Um JSON nunca ganha cache longo, mesmo debaixo de `assets/`: é dado, e é lido por código.
   if (/\.json$/i.test(p) || tipo.indexOf('application/json') === 0) politica = CACHE_DA_PAGINA;
   const cabecalhos = new Headers(resposta.headers);
@@ -324,6 +333,46 @@ async function comAparencia(resposta, aparencia, extras) {
       return MARCA_NA_BARRA.trim().replace('<span aria-hidden="true">' + MARCA + '</span>',
         '<span aria-hidden="true">' + desenho + '</span>');
     });
+  /* O CARIMBO DA FOLHA NA URL (04/12/2026) — a terceira vez que o mesmo defeito aparece, e a
+   * primeira em que se corta a causa.
+   *
+   * O QUE ACONTECEU, medido. A folha e a marcação que ela desenha mudam no MESMO commit, mas a
+   * página era servida com `max-age=60` e o `style.css` com `max-age=86400`. Bastava uma visita
+   * antes do deploy para o browser guardar a folha velha por um dia — e uma página nova com a
+   * folha de ontem não desenha nada do que é novo: `class="visto"` sem regra é um `<span>` vazio,
+   * invisível, e não há borda verde porque a borda também vive só na folha. Foi exactamente o que
+   * ela viu duas vezes («continuo sem ver nenhum Vzinho», «Não marcou»), sempre com o código novo
+   * no ar — eu conferia a página, e a página estava certa.
+   *
+   * NENHUM `max-age` RESOLVE ISSO SOZINHO. Encurtar a validade não alcança a cópia que o browser
+   * já guardou com a validade antiga: ela continua fresca até expirar. O que alcança é a URL
+   * mudar, e o carimbo é isso — o mesmo recurso, com um nome diferente quando o conteúdo muda.
+   *
+   * O CARIMBO É O DA PRÓPRIA PÁGINA (um FNV-1a do texto que se está a servir), e não o da folha.
+   * Duas razões: não obriga a ir buscar a folha ao ASSETS em cada pedido, e é o acoplamento certo
+   * — quem muda a folha muda a marcação no mesmo commit, e é o par que tem de viajar junto. Uma
+   * folha que mudasse sozinha continua coberta pelo `must-revalidate` de `comCache`, que faz o
+   * browser perguntar em vez de confiar.
+   *
+   * É IDEMPOTENTE: um `?v=` que já exista é substituído, e não duplicado. E só toca em caminhos
+   * relativos (`assets/…`, `./assets/…`, `/…/assets/…`): um `https://…/assets/x.css` de outro
+   * domínio fica como está, que não é nosso para versionar. */
+  const carimbo = (t) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < t.length; i += 1) {
+      h ^= t.charCodeAt(i);
+      h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+    }
+    return h.toString(16).padStart(8, '0');
+  };
+  const versao = carimbo(texto);
+  texto = texto.replace(
+    /(\b(?:href|src)=["'])([^"'>]*?assets\/[^"'>?#]+\.(?:css|js))(?:\?v=[0-9a-f]*)?(["'])/g,
+    (tudo, abre, url, fecha) => {
+      if (/^[a-z]+:\/\//i.test(url)) return tudo;
+      return abre + url + '?v=' + versao + fecha;
+    });
+
   const cabecalhos = new Headers(resposta.headers);
   cabecalhos.delete('content-length');
   cabecalhos.delete('content-encoding');
@@ -1545,7 +1594,7 @@ module.exports = {
   /* A POLÍTICA DE CACHE DO PACOTE (24/11/2026) — exportada para a prova medir a DECISÃO
    * (caminho → política) sem um Worker à frente. Uma prova que reconstruísse a regra mediria a
    * prova, e esta regra é exactamente o que se está a decidir. */
-  comCache, CACHE_DA_PAGINA, CACHE_DO_ASSET,
+  comCache, CACHE_DA_PAGINA, CACHE_DO_ASSET, CACHE_DO_ASSET_ESTAVEL,
   /* O ESTADO COMERCIAL E A FRONTEIRA «ler × escrever» (25/11/2026), exportadas porque são a REGRA
    * que a prova mede sem um Worker à frente: um estado errado aqui abre ou fecha a escola inteira. */
   comercialDaEscola, ehEscrita, POSTS_QUE_SO_LEEM,
