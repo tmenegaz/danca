@@ -145,6 +145,12 @@
       "tipo": "ancorada_por"
     },
     {
+      "chave": "aula.marco",
+      "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/06",
+      "para": "marco:demi-plie/01/breu-cortina-branca-bale-classico/06",
+      "tipo": "persegue"
+    },
+    {
       "chave": "aula.ciclo_id",
       "de": "aula:demi-plie/01/breu-cortina-branca-bale-classico/06",
       "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
@@ -190,6 +196,12 @@
       "chave": "indice.aulas[].config",
       "de": "captura:demi-plie/01/breu-cortina-branca-bale-classico/05",
       "para": "aula:demi-plie/01/breu-cortina-branca-bale-classico/05",
+      "tipo": "declara_o_que_se_observa"
+    },
+    {
+      "chave": "indice.aulas[].config",
+      "de": "captura:demi-plie/01/breu-cortina-branca-bale-classico/06",
+      "para": "aula:demi-plie/01/breu-cortina-branca-bale-classico/06",
       "tipo": "declara_o_que_se_observa"
     },
     {
@@ -445,6 +457,12 @@
       "tipo": "esta_em"
     },
     {
+      "chave": "plano.marcosPorAula[]",
+      "de": "marco:demi-plie/01/breu-cortina-branca-bale-classico/06",
+      "para": "documento:demi-plie/01/breu-cortina-branca-bale-classico/plano",
+      "tipo": "esta_em"
+    },
+    {
       "chave": "plano.contexto-turma",
       "de": "turma:breu/cortina-branca",
       "para": "ciclo:demi-plie/01/breu-cortina-branca-bale-classico",
@@ -453,18 +471,18 @@
   ],
   "ciclo": "demi-plie/01/breu-cortina-branca-bale-classico",
   "contagens": {
-    "arestas": 74,
+    "arestas": 77,
     "marcas": 0,
-    "nos": 56,
+    "nos": 59,
     "porTipo": {
       "ancora": 7,
-      "aspecto": 9,
+      "aspecto": 10,
       "aula": 8,
-      "captura": 5,
+      "captura": 6,
       "ciclo": 1,
       "documento": 18,
       "escola": 1,
-      "marco": 5,
+      "marco": 6,
       "professor": 1,
       "turma": 1
     }
@@ -538,6 +556,12 @@
       "eixo": "Corpo",
       "id": "aspecto:o_tendu",
       "rotulo": "o tendu",
+      "tipo": "aspecto"
+    },
+    {
+      "eixo": "Técnica",
+      "id": "aspecto:pacos_largos_consecutivos",
+      "rotulo": "Paços largos consecutivos",
       "tipo": "aspecto"
     },
     {
@@ -639,6 +663,12 @@
     {
       "id": "captura:demi-plie/01/breu-cortina-branca-bale-classico/05",
       "rotulo": "captura-aula-05.json",
+      "tipo": "captura",
+      "tipoDocumento": "captura"
+    },
+    {
+      "id": "captura:demi-plie/01/breu-cortina-branca-bale-classico/06",
+      "rotulo": "captura-aula-06.json",
       "tipo": "captura",
       "tipoDocumento": "captura"
     },
@@ -783,6 +813,11 @@
     {
       "id": "marco:demi-plie/01/breu-cortina-branca-bale-classico/05",
       "rotulo": "Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-pon",
+      "tipo": "marco"
+    },
+    {
+      "id": "marco:demi-plie/01/breu-cortina-branca-bale-classico/06",
+      "rotulo": "Paços largos consecutivos",
       "tipo": "marco"
     },
     {
