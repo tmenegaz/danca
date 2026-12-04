@@ -122,6 +122,15 @@ const TECTOS_DECLARADOS = new Map(Object.entries({
   // de 20 s é a corrida a seis em paralelo. Declarar 60 s devolve-lhe o que ela mede; ela continua
   // a falhar quando falha.
   'provar-excluir-travado.js': 60,
+  // A anamnese da aluna certa, em jsdom: 8,1 s sozinha e 20/20 (medido a 04/12/2026), e estoura os
+  // 20 s quando corre com 219 provas na fila a seis em paralelo numa máquina carregada. Não
+  // pendura — e é o mesmo caso dos dois de cima.
+  'provar-anamnese-da-aluna-certa.js': 60,
+  // A prova da porta e do preenchimento das escolas de teste: 15,4 s sozinha e 45/45 (medido a
+  // 04/12/2026), a dois segundos do tecto — e a dois segundos do tecto ela não cabe quando corre a
+  // seis em paralelo com 182 provas na fila. Duas corridas seguidas a estourar e três sozinha a
+  // passar: é o tecto, e não a prova.
+  'provar-teste.js': 60,
 }));
 
 /** O tecto de UMA prova: o maior entre o da corrida e o que ela declara. */

@@ -68370,3 +68370,109 @@ cabe em 20 — o que este tecto declarado resolve é a prova que já se sabe pes
 aparecer.
 
 **Com o quê.** `tools/correr-provas.js`.
+
+## 04/12/2026 — A barra da franquia, o consumo de cada escola, e o custo de estar ligado
+
+**O que motivou.** Quatro pedidos numa mensagem, e o primeiro com o ecrã à frente: «eu tenho um nicho
+que se chama contrato, plano base […] a franquia de aulas são 130 aulas por mês. Você precisa colocar
+aqui abaixo disso, abaixo das duas colunas, uma linha que mostre a evolução do uso da franquia. […]
+quantos por cento da franquia já foi usado […] você vai dizer o prazo e quanto tempo se renova, né?
+Porque isso é mês. Então ela se renova, mas não acumula.» Depois: a mesma barra no financeiro da raiz,
+por escola; um selector no Monitoramento para ver o consumo de cada uma sem a lista ficar gigantesca;
+e o custo mensal dos planos pagos — mais a pergunta sobre o consumo da DeepSeek.
+
+**O que foi decidido.**
+
+- **A barra da franquia, e ela é uma peça só.** `motor/servidor/franquia-do-mes.js` desenha a barra
+  `.cota` com a percentagem, «N de M aulas», a data da renovação e o **«não acumula»** dito por
+  palavras. É a MESMA função no painel do contrato (Estúdio → a escola, abaixo das duas colunas dos
+  pares) e no cartão de cada escola no financeiro da raiz — duas cópias do desenho divergiriam, e a
+  que ficasse a valer seria a que ela abrisse primeiro.
+- **A conta mora no contador.** `contador-de-aulas.resumo` passa a devolver `fraccao`, `percentagem`,
+  `renovaEm` (o primeiro dia do mês seguinte, derivado da competência) e `acumula: false`. A barra
+  **corta em 100%** e o número ao lado não: passar da franquia é um facto, e o excedente é o que se
+  paga. **Sem contagem não se desenha barra** — `processadas: null` é «não se contou», e um zero
+  diria «esta escola não deu aula nenhuma».
+- **O Monitoramento ganhou o detalhe por escola, num selector.** «Eu não posso fazer essa lista ficar
+  gigantesca aqui. Então se coloca um select.» Uma ficha por escola (as aulas do mês contra a
+  franquia, e o **espaço no KV** com a partilha do parque), todas na mesma resposta e o cliente a
+  esconder as que não estão escolhidas: nenhum pedido por troca, e o painel não passa a gastar a cota
+  que ele mede.
+- **A frase «as cotas acima são do fornecedor» saiu.** «Não tem nenhuma cota acima, tá tudo abaixo.»
+  Ela apontava para uma posição no ecrã que dependia da ordem dos blocos, e uma posição não é um nome:
+  agora a frase **nomeia** as cotas (os minutos do GitHub, os e-mails do Resend, a ocupação do
+  Cloudflare).
+- **O custo fixo dos planos pagos, com fonte e data.** Quatro linhas — Cloudflare Workers pago ($5,
+  com o KV dentro), Resend Pro 50 mil ($20), GitHub Team ($4 por pessoa) e DeepSeek (sem mensalidade)
+  —, cada uma com a `fonte` e o `lidoEm` do `COTAS`. Total **$29/mês**, e em reais só com câmbio
+  declarado: sem `CAMBIO_USD_BRL` a tabela fica em dólares e diz porquê.
+- **A DeepSeek: mede-se o SALDO, e diz-se que não é consumo.** A API dela tem **um** endereço de
+  conta, `GET /user/balance` — conferido na documentação a 04/12/2026; não há endpoint de uso. O
+  painel lê o saldo, guarda **um ponto por dia** em `monitor/deepseek` (cache de uma hora, série podada
+  a 62 dias) e o gasto do mês é a diferença entre o primeiro e o último. **Uma recarga anula a
+  leitura** e a frase di-lo: o saldo sobe e o gasto deixa de ser calculável. O bloco declara, por
+  palavras, que aquilo não é fatura.
+
+**A sonda que respondeu à pergunta dela, e não a uma suposição.** `GET /user/balance` com a chave do
+`.dev.vars` respondeu **200** com `{"is_available":true,"balance_infos":[{"currency":"USD",
+"total_balance":"12.87",…}]}`. É esse número que o bloco mostra.
+
+**As provas.** `provar-a-franquia-e-o-consumo` (nova) **40/40** — a conta, a barra, o «não acumula»,
+a renovação, o caso sem contagem, a MESMA peça nos dois ecrãs (byte a byte), o selector, o custo com
+fonte e data, o câmbio ausente, o saldo e a recarga. `provar-o-contador` 46/46 (as asserções antigas
+continuam a passar com os campos novos), `provar-a-cota-em-aulas` 27/27, `provar-o-painel-do-estudio`
+37/37, `provar-o-painel-das-salas` 19/19, `provar-o-elenco-e-a-frequencia` 16/16. `check-identidade`
+23/23, `check-pacote` 0 erro, `check-indices` 16/16, âncora conferida com `--check`.
+
+**Medido na bancada, com navegador:** o selector mostra «Breu» e esconde as outras; trocar para
+«Clablun» esconde a Breu e mostra a Clablun; o custo fixo diz `Total: $29,00/mês — R$ 174,00 ao câmbio
+declarado de R$ 6,00 por dólar`; e a barra do contrato, a 5 de 130, sai a 4% com o aro verde e a linha
+do «não acumula» em baixo.
+
+**Motivo declarado — os congelados.** `tools/templates/` é congelado: nasce UMA peça,
+`.franquia-do-mes`, que é um contentor para o ar acima de uma barra que já existe (`.cota`) e usa o
+`.painel-rotulo`/`.painel-linha` da casa. Fórmula de hash, âncora, cobertura, validadores, as 17 regras
+e as 22 pétreas: intactos.
+
+**O que ainda não está feito.** (a) O custo dos planos pagos é **preço de tabela**, não fatura: o
+excedente de aulas, de e-mails e de minutos entra por cima. (b) O gasto da DeepSeek é a queda do saldo,
+e uma recarga no mês apaga-o — a API não dá outra coisa. (c) O espaço por escola só se lê para as
+primeiras 8 escolas por abertura (`TECTO_DE_ESCOLAS`), e as outras dizem que não foram lidas. (d) O
+`CAMBIO_USD_BRL` existe no Worker de produção (`5.40`, em `wrangler.danca.jsonc`) e não no shard de
+teste — no shard o total fica em dólares, e é a verdade do que lá está.
+
+**Com o quê.** `motor/nucleo/contador-de-aulas.js`, `motor/nucleo/monitoramento.js`,
+`motor/servidor/franquia-do-mes.js` (novo), `motor/servidor/bastidores.js`,
+`motor/servidor/painel-html.js`, `motor/servidor/raiz.js`, `motor/servidor/leitura-do-monitor.js`,
+`tools/templates/ciclo.css`, `IDENTIDADE-VISUAL.md`, `experimentos/provar-a-franquia-e-o-consumo.js`
+(nova), as folhas dos scaffolds e da raiz, o pacote do ciclo e os `indices/`.
+
+## 04/12/2026 — Dois tectos declarados, e a prova que estava a dois segundos do limite
+
+**O que motivou.** `provar-anamnese-da-aluna-certa` (8,1 s sozinha, 20/20) e `provar-teste` (15,4 s
+sozinha, 45/45) estouraram o tecto de 20 s do `pre-commit` quando correram a seis em paralelo com
+182 provas na fila, numa máquina com carga 13. As duas passam sozinhas, e ambas passaram em recortes
+mais pequenos — foi medido, e não suposto: `provar-teste` correu três vezes sozinha (45/45 em todas)
+e uma vez no recorte de um só caminho (0 regressões).
+
+**O que foi decidido.** As duas entram em `TECTOS_DECLARADOS` com **60 s**, pelo mesmo motivo e com
+o mesmo número dos três casos que já lá estavam. O tecto é uma guarda contra PENDURAR, e não uma
+política de desempenho — uma prova que abre um jsdom grande não pendura: demora. **A prova continua a
+falhar quando falha**: o que muda é o tempo que se lhe dá para dizer que falhou. E o número fica dito,
+porque `provar-teste` está a dois segundos do tecto de 20: no dia em que ela passar dos 60, o
+problema é dela e não da fila.
+
+**O que NÃO se fez.** Não se baixou o tecto do hook, não se correu `--no-verify` (saltaria também a
+âncora e o guarda da destruição) e não se mexeu no paralelismo.
+
+**As provas.** Os dois recortes que reprovaram os commits, refeitos: **0 regressões** nas duas
+corridas seguintes, com as duas provas verdes dentro dos 60 s.
+
+**Motivo declarado — os congelados.** `tools/correr-provas.js` é congelado. Mudam **duas linhas** de
+uma tabela de tempos, cada uma com o motivo ao lado. Fórmula de hash, âncora, cobertura, validadores,
+as 17 regras e as 22 pétreas: intactos. Nenhuma prova muda de veredicto.
+
+**O que ainda não está feito.** A carga da máquina continua a ser o que decide se uma prova de 15 s
+cabe em 20 — o que estes tectos resolvem é a prova que já se sabe pesada, não a próxima que aparecer.
+
+**Com o quê.** `tools/correr-provas.js`.
