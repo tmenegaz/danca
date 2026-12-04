@@ -4538,7 +4538,11 @@ function blocoDoCustoFixo(planos) {
   return '<div class="caixa" id="monitor-custo-fixo">'
     + '<h2>O custo fixo dos planos pagos</h2>'
     + '<p>Quanto custa o sistema <strong>ligado</strong>, um mês, no plano mais básico <em>pago</em> '
-    + 'de cada fornecedor — antes de qualquer uso. Hoje os quatro correm em plano gratuito.</p>'
+    /* «HOJE OS QUATRO CORREM EM PLANO GRATUITO» DEIXOU DE SER VERDADE (04/12/2026): a DeepSeek é
+     * paga por recarga, e é a linha que ela declarou. A frase passa a distinguir o que é gratuito do
+     * que já se paga — uma projecção que se apresenta como estado engana sobre o estado. */
+    + 'de cada fornecedor — antes de qualquer uso. Os três primeiros correm hoje em plano gratuito; '
+    + 'a DeepSeek já é paga por recarga.</p>'
     + '<div class="rolagem-caixa"><table><thead><tr><th>Serviço</th><th>Por mês</th>'
     + '<th>O que inclui</th><th>Fonte</th></tr></thead><tbody>'
     + planos.linhas.map((l) => '<tr><td><strong>' + esc(l.servico) + '</strong>'
