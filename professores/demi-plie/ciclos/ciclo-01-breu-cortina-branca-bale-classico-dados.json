@@ -462,17 +462,17 @@
           {
             "chave": "mobilidade_de_quadril_en_dehors_de_origem",
             "item": "Mobilidade de quadril (en dehors de origem)",
-            "marca": ""
+            "marca": "Precisa melhorar"
           },
           {
             "chave": "flexibilidade_dos_isquiotibiais",
             "item": "Flexibilidade dos isquiotibiais",
-            "marca": ""
+            "marca": "Precisa melhorar"
           },
           {
             "chave": "rotacao_e_amplitude_dos_ombros",
             "item": "Rotação e amplitude dos ombros",
-            "marca": ""
+            "marca": "Precisa melhorar"
           }
         ],
         "vava": [
@@ -498,8 +498,15 @@
         "surpresas": "",
         "ajustes": ""
       },
-      "ultimo_lancamento": "2026-12-04T19:23"
+      "ultimo_lancamento": "2026-12-04T19:25"
     }
   },
-  "_nota": "JSON de dados do ciclo: `aulas` traz as 5 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO."
+  "_nota": "JSON de dados do ciclo: `aulas` traz as 5 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO.",
+  "ajustes": [
+    "aula 06.linha_de_base.mari: [object Object],[object Object],[object Object] → [object Object],[object Object],[object Object]"
+  ],
+  "motivo": "Teste",
+  "ajustado_por": "Eu",
+  "ajustado_em": "2026-12-04T19:25",
+  "ajuste_de": "ciclo-01-breu-cortina-branca-bale-classico-dados-2026-12-04T1923.json"
 }
