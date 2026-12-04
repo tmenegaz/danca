@@ -7,14 +7,14 @@ responsavel: demi-plie
 professor: demi-plie
 title: "Plano de Observação do Ciclo 01 — breu"
 state: Input_PO_Validado
-envelope: po-20261203-2040
+envelope: po-20261203-2117
 ---
 
 **Fenómeno.** A rotação externa visível na 1ª posição e no en dehors: o joelho acompanha o pé sem forçar, e o quadril não sobe quando a perna roda.
 
 ## Plano de ensino
 
-plano-20261203-2040
+plano-20261203-2117
 
 ## Horizonte
 
@@ -51,9 +51,9 @@ Calendário: 2026-12-09 → 2026-12-25 · Volume de trabalho: 3–6 séries · C
 | Corpo | **Os elementos basilares** | — | o tendu |
 | Corpo | **Flexibilidade e Amplitude Articular** | — | Flexibilidade dos isquiotibiais |
 | Corpo | **Restrições** | — | sem restrições declaradas |
-| Técnica | **Solo** | Perna | reconhecer o apoio e alinhar o eixo vertical; sustentar a transferência com musicalidade e controle do movimento |
-| Técnica | **Barra** | Perna | reconhecer o apoio e alinhar o eixo vertical; transferir o peso entre os pés sem perder o alinhamento |
-| Técnica | **Centro** | Perna | transferir o peso entre os pés sem perder o alinhamento; sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
+| Técnica | **Solo** | Perna · Quadril | reconhecer o apoio e alinhar o eixo vertical; sustentar a transferência com musicalidade e controle do movimento |
+| Técnica | **Barra** | Perna · Quadril | reconhecer o apoio e alinhar o eixo vertical; transferir o peso entre os pés sem perder o alinhamento |
+| Técnica | **Centro** | Perna · Quadril | transferir o peso entre os pés sem perder o alinhamento; sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
 | Poiesis | **Musicalidade** | a música | sustentar a transferência com musicalidade e controle do movimento; dobra e estica; Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
 | Poiesis | **Expressão** | Braço | Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta |
 

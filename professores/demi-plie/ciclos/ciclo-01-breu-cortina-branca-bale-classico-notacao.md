@@ -22,7 +22,7 @@ exercícios deste ciclo podem ser lidos de volta sem depender da memória de que
 | Item | Valor |
 |:--|:--|
 | Código | `ballet-classico` — Código de dança (ballet clássico) |
-| Versão | 68 |
+| Versão | 69 |
 | Categorias | 7 |
 | Sinais | 34 |
 | Verbetes (exercícios) | 5 |
