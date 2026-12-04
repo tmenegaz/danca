@@ -91,10 +91,10 @@
           ]
         },
         {
-          "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
-          "chave": "plie_perna_ed_1_ed",
+          "rotulo": "Plié · [Quadril: ED 1ª ↓ ↑ ED]",
+          "chave": "plie_quadril_ed_1_ed",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora",
+          "leitura": "Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora",
           "direcoes": [
             "para baixo",
             "para cima"
@@ -134,6 +134,7 @@
         }
       ],
       "linhas": [
+        "Mari",
         "Vavá"
       ]
     },
@@ -200,10 +201,10 @@
           ]
         },
         {
-          "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
-          "chave": "plie_perna_ed_1_ed",
+          "rotulo": "Plié · [Quadril: ED 1ª ↓ ↑ ED]",
+          "chave": "plie_quadril_ed_1_ed",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora",
+          "leitura": "Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora",
           "direcoes": [
             "para baixo",
             "para cima"
@@ -243,6 +244,7 @@
         }
       ],
       "linhas": [
+        "Mari",
         "Vavá"
       ]
     },
@@ -309,10 +311,10 @@
           ]
         },
         {
-          "rotulo": "Plié · [Perna: ED 1ª ↓ ↑ ED]",
-          "chave": "plie_perna_ed_1_ed",
+          "rotulo": "Plié · [Quadril: ED 1ª ↓ ↑ ED]",
+          "chave": "plie_quadril_ed_1_ed",
           "tipo": "rubrica",
-          "leitura": "Perna, varredura para fora, primeira posição, cede, sobe, varredura para fora",
+          "leitura": "Quadril, varredura para fora, primeira posição, cede, sobe, varredura para fora",
           "direcoes": [
             "para baixo",
             "para cima"
@@ -352,6 +354,7 @@
         }
       ],
       "linhas": [
+        "Mari",
         "Vavá"
       ]
     },
@@ -385,6 +388,7 @@
         }
       ],
       "linhas": [
+        "Mari",
         "Vavá"
       ]
     },
@@ -403,6 +407,7 @@
       ],
       "linhas": [],
       "secoes": [
+        "Mari",
         "Vavá"
       ]
     }

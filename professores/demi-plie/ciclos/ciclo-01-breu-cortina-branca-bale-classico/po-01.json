@@ -1,5 +1,5 @@
 {
-  "planoDeEnsino": "plano-20261203-2117",
+  "planoDeEnsino": "plano-20261204-0800",
   "horizonte": "Ao fim do ano, a turma do Nível 1 deve sustentar o en dehors a partir do quadril e responder ao pulso sem contar a música em voz alta.",
   "question": "O que exatamente se observa, aula a aula, para saber se o en dehors está a sair do quadril e não do joelho?",
   "phenomenon": [
@@ -23,9 +23,21 @@
     },
     {
       "eixo": "Corpo",
+      "dimensao": "Estrutura Óssea e Alinhamento Global (Membros Inferiores)",
+      "noCorpo": "—",
+      "itens": "Mobilidade de quadril (en dehors de origem)"
+    },
+    {
+      "eixo": "Corpo",
       "dimensao": "Flexibilidade e Amplitude Articular",
       "noCorpo": "—",
       "itens": "Flexibilidade dos isquiotibiais"
+    },
+    {
+      "eixo": "Corpo",
+      "dimensao": "Complexo Escapulo-Umeral e Cervical",
+      "noCorpo": "—",
+      "itens": "Rotação e amplitude dos ombros"
     },
     {
       "eixo": "Corpo",
@@ -66,6 +78,7 @@
   ],
   "metodologiaENotacao": "Metodologia de referência: Francesa · Notação de dança: Código de dança",
   "subjects": [
+    "Mari",
     "Vavá"
   ],
   "norma": "[Preencher: padrão — descreva o padrão de referência contra o qual a execução deste ciclo será confrontada]",
@@ -75,8 +88,16 @@
       "aspectosObservados": "o tendu"
     },
     {
+      "grupo": "Estrutura Óssea e Alinhamento Global (Membros Inferiores)",
+      "aspectosObservados": "Mobilidade de quadril (en dehors de origem)"
+    },
+    {
       "grupo": "Flexibilidade e Amplitude Articular",
       "aspectosObservados": "Flexibilidade dos isquiotibiais"
+    },
+    {
+      "grupo": "Complexo Escapulo-Umeral e Cervical",
+      "aspectosObservados": "Rotação e amplitude dos ombros"
     }
   ],
   "restricoes": [
@@ -84,7 +105,9 @@
   ],
   "inclusionCriteria": [
     "Os elementos basilares: o tendu",
-    "Flexibilidade e Amplitude Articular: Flexibilidade dos isquiotibiais"
+    "Estrutura Óssea e Alinhamento Global (Membros Inferiores): Mobilidade de quadril (en dehors de origem)",
+    "Flexibilidade e Amplitude Articular: Flexibilidade dos isquiotibiais",
+    "Complexo Escapulo-Umeral e Cervical: Rotação e amplitude dos ombros"
   ],
   "exclusionCriteria": [
     "Os aspectos do corpo que o recorte do passo 4 não selecionou — a ausência é declarada, e não é esquecimento: o que fica de fora está nomeado no índice do recorte"
