@@ -2,7 +2,7 @@
   "_nota": "As provas que JÁ FALHAM nesta árvore, medidas a 24/11/2026. O `tools/correr-provas.js` usa esta lista para distinguir «falha conhecida» de «REGRESSÃO»: só a segunda recusa um commit. Uma prova que aqui está e passa é DITA em cada corrida — apague-a, senão a próxima regressão dela passa em silêncio.",
   "_medido_em": "2026-11-27",
   "_medido_com": "node tools/correr-provas.js --paralelo=3 --tecto=180 — 303 provas, 203 verdes, 100 falhas, 2 conhecidas novas, 0 regressões, 282,9 s",
-  "_o_que_nao_e": "Não é tolerância com defeito: é a diferença entre «esta prova mede um ecrã que mudou» e «este commit quebrou alguma coisa». As 92 são dívida de manutenção, declarada no REGISTRO-2026.md. A lista TINHA 96 e duas provas sararam sem sair dela — `provar-notacao` (25/11) e `provar-sinais-da-modalidade` (corrigida em f2c10da5, ficou aqui até 25/11). Um número escrito à mão numa nota envelhece; a lista é que manda.",
+  "_o_que_nao_e": "Não é tolerância com defeito: é a diferença entre «esta prova mede um ecrã que mudou» e «este commit quebrou alguma coisa». São dívida de manutenção, declarada no REGISTRO-2026.md. A lista TINHA 96 e três provas sararam sem sair dela — `provar-notacao` (25/11), `provar-sinais-da-modalidade` (corrigida em f2c10da5, ficou aqui até 25/11) e `provar-ar-das-paginas` (saiu a 04/12/2026, quando a regeneração do pacote da cortina-branca lhe devolveu o que ela mede). Um número escrito à mão numa nota envelhece; a lista é que manda.",
   "falham": [
     "provar-a-aula-que-vem",
     "provar-a-carencia-nao-se-burla",
@@ -14,7 +14,6 @@
     "provar-acordeoes",
     "provar-anamnese-por-aluna",
     "provar-aparencia",
-    "provar-ar-das-paginas",
     "provar-ato-e-barra",
     "provar-aula-e-plano-legiveis",
     "provar-bancada-do-veu",

@@ -11105,11 +11105,25 @@ async function iniciar() {
             // natural era «não gravou». O que se mostra é o endereço que existe, com link.
             const caminho = noAcervo.caminho || '';
             const arquivo = caminho ? caminho.split('/').pop() : (dados.id || '');
+            // SEM O ENDEREÇO DO REPOSITÓRIO (04/12/2026) — PLANO-AMBIENTES, secção 4.
+            //
+            // O CAMINHO CONTINUA, E É O QUE IMPORTA. Ele foi posto aqui a 20/10/2026 por uma
+            // razão que continua verdadeira: a mensagem mostrava um NOME (o carimbo da anamnese)
+            // e não um endereço, e quem procurava não achava o ficheiro. O CAMINHO é a informação
+            // — onde a anamnese foi parar dentro do acervo.
+            //
+            // O QUE SAIU FOI O LINK, e por duas razões que se somam: o endereço completo do
+            // ficheiro no GitHub ficava no código desta página, que é PÚBLICA, e o link dava 404
+            // a quem quer que o abrisse — porque o repositório é privado. Um link que não abre e
+            // que nomeia a casa não é uma ajuda; é uma fuga.
+            //
+            // Nota para quem procurar o endereço: ele não está escrito aqui, nem no comentário.
+            // A prova `provar-nao-revela-a-origem` varre esta página à procura de três marcas, e
+            // um comentário que as escrevesse para explicar que saíram seria a própria fuga.
             $('gravacao').innerHTML += '<p class="ok">gravada no acervo da escola — ' +
               '<code>' + escapar(arquivo) + '</code></p>' +
               (caminho
-                ? '<p class="sub">no repositório: <a href="https://github.com/tmenegaz/danca/blob/main/' +
-                  escapar(caminho) + '" target="_blank" rel="noopener">' + escapar(caminho) + '</a></p>'
+                ? '<p class="sub">no acervo: <code>' + escapar(caminho) + '</code></p>'
                 : '');
           } else {
             $('gravacao').innerHTML += '<p class="aviso">a anamnese <b>não</b> foi gravada no acervo' +

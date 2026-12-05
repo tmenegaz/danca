@@ -277,7 +277,17 @@ async function oEstado() {
     assert.equal(estado.fase, esperada, 'fase esperada ' + esperada + ', veio ' + estado.fase);
     if (typeof confere === 'function') confere(estado);
     if (esperada === 'concluida' || esperada === 'falhou') {
-      assert.ok(estado.run && estado.run.html_url, 'o estado final traz o link da execução');
+      /* O ENDEREÇO DO REPOSITÓRIO NÃO SAI DAQUI (04/12/2026). A asserção era o contrário — «o
+       * estado final traz o link da execução» —, e o link era
+       * `https://github.com/<dono>/<repo>/actions/runs/<id>`. Esta rota é servida à PORTA, que é
+       * uma página pública da escola: o dono e o nome do repositório viajavam para o navegador de
+       * qualquer visitante. O fixture do GitHub CONTINUA a devolver o `html_url` de propósito —
+       * é assim que se prova que a resposta o descarta, e não que ele nunca existiu. */
+      assert.ok(estado.run, 'o estado final traz o run');
+      assert.equal(estado.run.html_url, undefined, 'a resposta ainda carrega o endereço do GitHub');
+      assert.equal(estado.run.id, undefined, 'a resposta ainda carrega o id da execução');
+      const json = JSON.stringify(estado);
+      assert.doesNotMatch(json, /github\.com/i, 'a resposta ainda nomeia o github');
     }
   }
   ok('as fases contam a história: fila → a correr (com o passo) → concluída, ou falhou (com o passo)');
@@ -531,8 +541,13 @@ async function oCartao() {
   assert.match(p1.querySelector('.geracao-sub').textContent, /turma balé nível 1 teste 1/);
   assert.match(p1.querySelector('.geracao-docs').textContent, /Plano de ensino · Aula 01/);
   assert.match(p1.querySelector('.geracao-passo').textContent, /Gerar e validar o pacote/);
-  assert.equal(p1.querySelector('.geracao-link a').getAttribute('href'),
-    'https://github.com/tmenegaz/danca/actions/runs/9');
+  /* O CARTÃO NÃO TEM LINK PARA O GITHUB (04/12/2026). Ele tinha, e o `href` vinha do
+   * `run.html_url` — ou, quando a instância não conseguia consultar o estado, de uma constante
+   * com o endereço do repositório escrita no próprio script servido ao navegador. As duas saídas
+   * estão fechadas: aqui exige-se que NÃO exista âncora nenhuma no cartão. O fixture continua a
+   * trazer `html_url`, para provar que o cliente o ignora em vez de o receber por acaso. */
+  assert.equal(p1.querySelector('.geracao-link'), null, 'o cartão ainda tem o lugar do link');
+  assert.equal(p1.querySelectorAll('a').length, 0, 'o cartão ainda desenha uma âncora');
   assert.match(emAndamento.pedidos[0], /api\/geracao\?professor=sapo-bailarino&ciclo=01/);
   ok('a correr: giro, turma, documentos, passo actual e o link da execução');
   emAndamento.dom.window.close();

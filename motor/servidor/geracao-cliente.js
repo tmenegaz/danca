@@ -46,10 +46,15 @@ const SCRIPT = String.raw`(function () {
     var FONTE = (p.get('fonte') || '').trim();
     if (!PROFESSOR || !CICLO) return;
 
-    // O endereço das execuções: o cartão oferece-o SEMPRE, inclusive quando esta
-    // instância não consegue consultar o estado. É a saída de emergência de quem
-    // quer ver com os próprios olhos.
-    var ACOES = 'https://github.com/tmenegaz/danca/actions/workflows/gerar-ciclo.yml';
+    // O ENDEREÇO DO REPOSITÓRIO SAIU DESTE SCRIPT (04/12/2026) — PLANO-AMBIENTES, secção 4.
+    // Ele era a «saída de emergência» de quem queria ver as execuções com os próprios olhos, e
+    // estava aqui por uma boa razão. Mas este ficheiro é SERVIDO AO NAVEGADOR DA ESCOLA
+    // (scripts/geracao.js), e o endereço do repositório privado não serve a ninguém que o
+    // recebe: dá 404 a quem não tem acesso e revela o nome da casa a quem tem o hábito de ler o
+    // código-fonte. O cartão passa a nomear o ESTADO, e o estado já se lê no painel.
+    //
+    // ATENÇÃO A QUEM VOLTAR A ESTE FICHEIRO: o SCRIPT é um template literal, e um acento grave
+    // aqui dentro fecha-o a meio. É por isso que este comentário não tem nenhum.
 
     var ESPERA_MS = 5000;      // entre perguntas, com a geração a correr
     var ESPERA_CURTA = 2000;   // logo depois do «Guardar»: o registro ainda vai nascer
@@ -111,15 +116,13 @@ const SCRIPT = String.raw`(function () {
         '#geracao-painel .geracao-docs { font-size: .88em; }',
         '#geracao-painel .geracao-fim { font-weight: 600; }',
         '#geracao-painel .ok { color: var(--ok, #1d6b2f); }',
-        '#geracao-painel .falha { color: var(--falha, #9b1c1c); }',
-        '#geracao-painel .geracao-link { font-size: .85em; }',
-        '#geracao-painel .geracao-link a { color: var(--gold-texto, #7a5c31); }'
+        '#geracao-painel .falha { color: var(--falha, #9b1c1c); }'
       ].join('\n');
       document.head.appendChild(css);
     }
 
     var painel = null;
-    var titulo, sub, docs, passo, tempo, link, giro;
+    var titulo, sub, docs, passo, tempo, giro;
     var relogio = null;
     var timer = null;
     var inicio = 0;
@@ -148,15 +151,13 @@ const SCRIPT = String.raw`(function () {
         '<p class="geracao-docs"></p>' +
         '<p class="geracao-passo"></p>' +
         '<p class="geracao-fim"></p>' +
-        '<p class="geracao-tempo"></p>' +
-        '<p class="geracao-link"></p>';
+        '<p class="geracao-tempo"></p>';
       document.body.appendChild(painel);
       titulo = painel.querySelector('.geracao-titulo');
       sub = painel.querySelector('.geracao-sub');
       docs = painel.querySelector('.geracao-docs');
       passo = painel.querySelector('.geracao-passo');
       tempo = painel.querySelector('.geracao-tempo');
-      link = painel.querySelector('.geracao-link');
       giro = painel.querySelector('.geracao-giro');
       return painel;
     }
@@ -228,7 +229,7 @@ const SCRIPT = String.raw`(function () {
       // UM DESFECHO ANTIGO NÃO FICA NO ECRÃ. O registro é do último disparo da
       // variante, e pode ter dias: mostrar «falhou» de anteontem a quem abre a
       // porta hoje seria ruído, não informação. Duas horas é o que cobre a sessão
-      // de quem gerou — e depois disso só o link das ações fica.
+      // de quem gerou — e depois disso o cartão desaparece por inteiro.
       if (final && registro && registro.em) {
         var idade = Date.now() - (Date.parse(registro.em) || 0);
         if (idade > 2 * 60 * 60 * 1000) { painel.hidden = true; parar(); return; }
@@ -253,8 +254,12 @@ const SCRIPT = String.raw`(function () {
       } else if (fase === 'enfileirada') {
         passo.textContent = 'O pedido está na fila; começa em instantes.';
       } else if (fase === 'sem-consulta') {
+        /* SEM «VEJA NO GITHUB» (04/12/2026). A frase mandava a pessoa para uma página que ela
+         * não tem como abrir — o repositório é privado — e o endereço ia no código da página.
+         * O que se diz é o que se sabe: o pedido saiu, esta instância não lê o estado, e o
+         * motivo quando ele vem. */
         passo.textContent = 'O pedido saiu. Esta instância não consegue ler o estado' +
-          (dados.erro ? ' (' + dados.erro + ')' : '') + ' — o link abaixo mostra a execução.';
+          (dados.erro ? ' (' + dados.erro + ')' : '') + '.';
       } else if (fase === 'falhou-no-disparo') {
         passo.textContent = dados.erro ? 'Motivo: ' + dados.erro : '';
       } else if (fase === 'falhou') {
@@ -276,7 +281,7 @@ const SCRIPT = String.raw`(function () {
         // documentos foram gerados», sem prometer que o site os mostrava —, porque o Worker da
         // escola publicava o pacote-zero e o pacote gerado ficava só no repositório. A publicação
         // montada (publicacao/<escola>/) passou a servir o pacote da turma, e por isso a frase
-        // pode dizer o que é: os documentos estão no site, e o link abaixo é o da execução.
+        // pode dizer o que é: os documentos estão no site.
         fim.textContent = 'Pronto — os documentos do ciclo foram gerados e já estão no site. ' +
           (registro && registro.variante
             ? 'A turma é «' + registro.variante + '».'
@@ -290,10 +295,6 @@ const SCRIPT = String.raw`(function () {
       }
 
       desenharTempo();
-
-      var alvo = (dados.run && dados.run.html_url) || ACOES;
-      link.innerHTML = '<a href="' + esc(alvo) + '" target="_blank" rel="noopener">' +
-        (dados.run ? 'Ver a execução no GitHub' : 'Ver o workflow no GitHub') + '</a>';
 
       if (!final) {
         comRelogio(true);
@@ -345,7 +346,8 @@ const SCRIPT = String.raw`(function () {
       if (timer) clearTimeout(timer);
       if (inicio && Date.now() - inicio > LIMITE_MS) {
         parar();
-        if (passo) passo.textContent = 'A consulta parou depois de 30 minutos. O link mostra o estado real.';
+        if (passo) passo.textContent = 'A consulta parou depois de 30 minutos. O pedido já saiu e '
+          + 'continua a ser processado; recarregue esta página para voltar a acompanhar.';
         return;
       }
       timer = setTimeout(perguntar, ms);

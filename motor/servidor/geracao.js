@@ -336,14 +336,22 @@ function criarGeracao({ kv, escola, token, dono, repo, fetchImpl, agora } = {}) 
       (anonimas.length === 1 ? anonimas[0] : null);
     if (!execucao) return { ok: true, fase: 'enfileirada', registro };
 
+    /* O QUE VAI PARA O NAVEGADOR DA ESCOLA (04/12/2026) — PLANO-AMBIENTES, secção 4.
+     *
+     * O `html_url` SAIU. Ele era o endereço da execução no GitHub
+     * (`https://github.com/<dono>/<repo>/actions/runs/<id>`), servido por esta rota a quem abrisse
+     * a porta — e a porta é uma página pública da escola. O dono e o nome do repositório viajavam
+     * para o navegador de qualquer visitante, e não serviam para nada: o repositório é privado, e o
+     * link dá 404 a quem não tem acesso.
+     *
+     * O que fica é o ESTADO — o que a tela desenha —, e nada que identifique a casa. O `id` da
+     * execução também sai: é o último pedaço do mesmo endereço, e nenhum consumidor o lia. */
     const resposta = {
       ok: true,
       registro,
       run: {
-        id: execucao.id,
         status: execucao.status,
         conclusion: execucao.conclusion,
-        html_url: execucao.html_url,
         created_at: execucao.created_at,
         updated_at: execucao.updated_at,
       },

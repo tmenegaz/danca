@@ -193,9 +193,19 @@ async function principal() {
       !/fetch\(\s*['"`]api\/anamnese['"`]/.test(html));
     checar('o cliente não carrega o `lib-cifra.js` (quem cifra é o servidor)',
       !/src="\/assets\/lib-cifra\.js"/.test(html));
-    checar('e a mensagem de gravação mostra o caminho do repositório',
+    /* O CAMINHO FICA, O ENDEREÇO NÃO (04/12/2026). A asserção era «mostra o caminho do
+     * repositório» e exigia o `github.com/tmenegaz/danca/blob/main/` no HTML — que é a PORTA, uma
+     * página pública, copiada para todos os pacotes. Ela media, sem o saber, a fuga que o
+     * `PLANO-AMBIENTES` §4 mandou fechar.
+     *
+     * O que se exige agora são as duas metades da decisão de 20/10/2026, e nenhuma a mais: o
+     * CAMINHO continua a aparecer (era o que faltava quando a mensagem mostrava só o carimbo), e
+     * o ENDEREÇO do repositório não aparece em lado nenhum. */
+    checar('e a mensagem de gravação mostra o caminho no acervo — sem o endereço do repositório',
       html.indexOf('gravada no acervo da escola') !== -1
-        && html.indexOf('github.com/tmenegaz/danca/blob/main/') !== -1);
+        && html.indexOf('no acervo: <code>') !== -1
+        && html.indexOf('github.com/tmenegaz') === -1
+        && html.indexOf('/blob/main/') === -1);
   }
 
   console.log('\n' + (falhas === 0
