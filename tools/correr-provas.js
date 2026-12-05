@@ -133,6 +133,12 @@ const TECTOS_DECLARADOS = new Map(Object.entries({
   // `experimentos/provar-teste.js`. O tecto fica pelos 15,4 s, que são verdade; a causa era outra, e
   // está no REGISTRO para quem voltar a ver a prova vermelha sem demorar.
   'provar-teste.js': 60,
+  // A prova do isolamento DOS AMBIENTES fala com a API do Cloudflare: 31 asserções e ~30 pedidos, com uma espera
+  // de 1,5 s por tentativa na limpeza (a listagem do KV é eventualmente consistente). Medido a
+  // 05/12/2026: 9,3 s sozinha, com a rede a responder bem. O tecto de 20 s é da corrida a seis em
+  // paralelo e de uma rede lenta — não do que a prova faz. Sem os tokens no `.env` ela diz «NÃO
+  // EXECUTADO» e sai, em vez de esperar.
+  'provar-isolamento-dos-ambientes.js': 60,
 }));
 
 /** O tecto de UMA prova: o maior entre o da corrida e o que ela declara. */
