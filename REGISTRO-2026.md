@@ -68895,3 +68895,92 @@ construiu a **separação**.
 os três `professores/**/plano-observacao/index.html` (regenerados),
 `experimentos/provar-nao-revela-a-origem.js` (novo), `experimentos/provar-geracao.js`,
 `experimentos/provar-anamnese-sem-cofre.js`, `experimentos/provas-vermelhas.json`.
+
+## 05/12/2026 — As contas existem, e o token da prod alcança mais do que o plano dizia
+
+**O que motivou.** Os passos 3 e 4 do `PLANO-AMBIENTES.md`: criar as contas Cloudflare da leaf e do
+beta e os três namespaces de KV. Ela pediu «verifica antes de continuar» — e a verificação mudou a
+conclusão do plano numa linha.
+
+**O que se verifica, e o que a verificação encontrou.**
+
+- **As duas contas existem e chamam-se o que deviam:** `lastro-leaf` (`9c82e9d6…`) e `lastro-beta`
+  (`f75eead6…`), ambas vazias. Tokens activos, um por conta, ambos com 53 caracteres e nenhuma
+  conta a mais no `/accounts`.
+- **Os três namespaces** — `leaf`, `beta` e `prod` (`4ec87401…`, `5252f15e…`, `b81d2a66…`) — foram
+  criados e provados por escrita, leitura e limpeza. Os ids ficam no `PLANO-AMBIENTES` §3.1, porque
+  um id perdido é uma conta que ninguém sabe ligar ao ambiente.
+- **A matriz de isolamento, medida por tentativa e não por leitura da documentação:** o token da
+  leaf e o do beta são **recusados** (403, código 10000) em qualquer API da outra conta e da prod;
+  e o namespace alheio responde **404 `namespace not found`** — não um 200 vazio.
+
+**A correção, e é o achado que importa.** O §14 do plano afirmava que «o token da prod **não**
+alcançaria as outras contas». **É falso, e mediu-se:** o `CLOUDFLARE_API_TOKEN` é *user-owned com
+«All accounts»*, e por isso **escreve e apaga** no KV da leaf e do beta quando lhe é dado o par
+(conta, namespace) certo — `PUT` 200, `DELETE` 200, contra uma chave do namespace da leaf.
+
+**O que isso muda, e o que não muda.** O que **não** muda é a direcção que protege a escola: a leaf
+e o beta não alcançam a prod, e isso está agora medido por asserção. O que **muda** é a outra
+direcção, e o efeito é concreto: **enquanto o repositório da leaf tiver esse token nos segredos, a
+separação está preparada e não é efectiva** — um workflow da leaf pode escrever na produção. Hoje é
+assim, porque a leaf ainda publica o shard de teste **e** a raiz na conta A. **A condição para a
+garantia valer passa a ser um passo declarado:** no passo 6, o `CLOUDFLARE_API_TOKEN` sai dos
+segredos da leaf e fica só no repositório da prod.
+
+**A prova nova — `provar-isolamento-dos-ambientes.js`, 31/31.** Mede as quatro coisas que uma frase
+como «os ambientes estão separados» pode querer dizer: o `/accounts` de cada token, a recusa
+cruzada (erro e **não** lista vazia — a diferença entre «não há nada» e «não posso ver»), o 404 do
+namespace alheio, e uma chave de prova escrita, lida e apagada em cada um. A secção E mede a
+direcção **aberta** e imprime-a como aviso — um «TUDO CERTO» que escondesse isto seria o pior
+resultado possível.
+
+**Duas lições de instrumento, e as duas são do mesmo tipo — a prova a afirmar o desenho em vez de
+medir o estado:**
+
+1. **A asserção do `/accounts` exigia «uma conta só» para os três** — e reprovou, porque a da prod
+   vê as três. A prova estava a afirmar o que eu queria, não o que é. Passou a exigir o facto
+   (a prod vê três) e a nomeá-lo como a razão do risco.
+2. **A secção E usava a conta da prod com o namespace da leaf** — um par incoerente, que dá 404 e
+   não mede nada. O caso perigoso é o token da prod a pedir a API da leaf **com a conta e o
+   namespace da leaf**, e é esse que agora se mede.
+
+**E um terceiro, que é um defeito meu no passo anterior.** A prova `provar-nao-revela-a-origem.js`
+foi **citada** no commit `c6c22078` e nesta mesma entrada de ontem — e **nunca foi versionada**: o
+`.gitignore` de `experimentos/` só versiona as provas com uma linha `!experimentos/…` própria, e a
+linha não existia. Quem clonasse o repositório não a tinha, e o rodapé `Auditoria:` apontava para um
+ficheiro ausente. **Corrigido no mesmo dia:** as duas excepções entraram no `.gitignore`, e as duas
+provas vão neste commit. É a razão pela qual esta casa exige que o rodapé cite ficheiros — uma
+citação não se verifica sozinha.
+
+**A prova mudou de nome por isso.** Chamava-se `provar-isolamento.js` e passou a
+`provar-isolamento-dos-ambientes.js`: já existe `provar-isolamento-entre-escolas.js`, que mede outra
+coisa (que o dado de uma escola não é alcançável por outra, dentro do mesmo KV). As duas são
+necessárias; nenhuma substitui a outra, e o nome tinha de o dizer.
+
+**Um tecto declarado, com o motivo.** `provar-isolamento-dos-ambientes.js` fala com a API do
+Cloudflare: ~30 pedidos e uma espera de 1,5 s por tentativa na limpeza, porque a **listagem do KV é
+eventualmente consistente** (medido: o beta ainda mostrava a chave logo após o `DELETE` 200, e a
+mesma listagem vinha vazia três segundos depois). Sozinha leva **9,3 s**; o tecto de 60 s cobre a
+corrida a seis em paralelo e uma rede lenta. Sem os tokens no `.env`, diz «NÃO EXECUTADO» e sai.
+
+**Motivo declarado — os congelados.** `tools/correr-provas.js` é congelado (`CONGELAMENTO.md`), e
+esta mudança é **uma linha na tabela `TECTOS_DECLARADOS`**: `provar-isolamento-dos-ambientes.js: 60`,
+com o motivo ao lado. Não muda **nada** do que a ferramenta faz — a fórmula do tecto continua a ser
+«o maior entre o da corrida e o que a prova declara», nenhuma prova muda de veredicto, e a lista não
+passa a tolerar falha nenhuma: uma prova que falhe continua a falhar. O que a linha evita é um falso
+«REGRESSÃO por tecto» numa máquina carregada, que é o mesmo motivo das cinco declarações que lá estão
+desde 03/12 e 04/12. Vai em **commit próprio**, como o congelamento exige.
+
+**Medido.** `provar-isolamento-dos-ambientes` **31/31** (9,3 s) · `provar-nao-revela-a-origem`
+**24/24** · `check-identidade` 23 ok, 0 erros. As três chaves de prova foram apagadas: os três
+namespaces estão com a lista de chaves em `[]`.
+
+**O que ainda não está feito.** Os passos 5 a 10: não há organizações, nem repositórios de beta e
+prod, nem runner próprio, nem `promover.js`, nem a mudança de rota. E o `.env` guarda os ids e os
+tokens — **não versionado**, e o `pre-push` confere-o. O token «All accounts» continua na leaf, e é
+o passo 6 que o tira.
+
+**Com o quê.** `PLANO-AMBIENTES.md` (§3.1 com os ids e a matriz; §13 com os passos 3 e 4 fechados;
+§14 com o risco 2 medido), `experimentos/provar-isolamento-dos-ambientes.js` (novo),
+`experimentos/provar-nao-revela-a-origem.js` (versionado agora), `.gitignore`,
+`tools/correr-provas.js` (o tecto declarado).

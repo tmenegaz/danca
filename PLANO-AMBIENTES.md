@@ -1,7 +1,11 @@
 # Plano — os três ambientes: leaf, beta e prod
 
-> **Status.** **Documento de decisão, 04/12/2026.** A proprietária aprovou o desenho e a separação
-> de consumo; **nada foi construído**. Este documento fixa o que foi decidido, mede o que custa e
+> **Status.** **Documento de decisão, 04/12/2026; passos 2 a 4 feitos a 05/12/2026.** A
+> proprietária aprovou o desenho e a separação de consumo. **Feito:** o link do repositório saiu do
+> que a escola descarrega (passo 2, `provar-nao-revela-a-origem` 24/24), as duas contas Cloudflare
+> existem e os três namespaces de KV também (passos 3 e 4 — §3.1, com a matriz de isolamento
+> medida). **Por construir:** os repositórios do beta e da prod, o runner próprio, `promover.js`, e
+> a mudança de rota. Este documento fixa o que foi decidido, mede o que custa e
 > declara o que fica em aberto. Ele **revê duas decisões anteriores**: a do
 > [`PLANO-SHARD.md`](./PLANO-SHARD.md) §3 (que punha as escolas de teste e as reais na mesma conta) e
 > a do [`PLANEJAMENTO-LASTRO.md`](./PLANEJAMENTO-LASTRO.md) §L9e (a rotação público/privado do
@@ -101,6 +105,55 @@ existem hoje (Breu, Clablun) **não são migradas** — §9 —, portanto não h
 
 **O custo do plano pago é por CONTA, não por Worker.** É o que torna o desenho barato: só a conta da
 prod precisa de sair do gratuito, e só no dia em que a escola real estiver a usar.
+
+### 3.1 O que se mediu a 05/12/2026 — as contas e os namespaces existem
+
+As duas contas foram criadas e os três namespaces também. **Os identificadores ficam aqui porque não
+são segredo** — são o que os `wrangler.<ambiente>.jsonc` vão carregar, e um id perdido é uma conta
+que ninguém sabe ligar ao ambiente.
+
+| ambiente | conta | id da conta | namespace de KV | id do namespace |
+|:--|:--|:--|:--|:--|
+| **leaf** | `lastro-leaf` | `9c82e9d60b4a58454f283ccf5efae047` | `leaf` | `4ec87401017545b1bcbc421f6993fafb` |
+| **beta** | `lastro-beta` | `f75eead63ea8f4d43a218d928a6a5f54` | `beta` | `5252f15ea2944d2392884565a2819c9d` |
+| **prod** | a de hoje (`Tmenegaz77@gmail.com's Account`) | `2628f36f9f72bd539b417dcb173d1f12` | `prod` | `b81d2a66b1b24ce191a7ee4bd0b842f8` |
+
+A conta da prod já tinha três namespaces (`ciclos-escolas`, `ciclos-escolas-plano-b`,
+`ciclos-escolas-maria`); o `prod` nasce ao lado deles, e **nada lhes é copiado** — as escolas de
+teste não migram (§9).
+
+**A matriz de isolamento, medida por tentativa e não por leitura da documentação.** Cada linha é um
+pedido real ao `/accounts/<id>/…` com o token da coluna:
+
+| token usado | conta de destino | resposta |
+|:--|:--|:--|
+| LEAF | BETA | **recusa 10000** |
+| BETA | LEAF | **recusa 10000** |
+| LEAF | prod | **recusa 10000** |
+| BETA | prod | **recusa 10000** |
+| LEAF | namespace do beta (id alheio) | **404 `namespace not found`** |
+| BETA | namespace da leaf (id alheio) | **404 `namespace not found`** |
+| prod | namespace da leaf (id alheio) | **404 `namespace not found`** |
+
+E as três chaves de prova (`__prova-de-isolamento`), escritas e lidas com o token de cada conta,
+foram apagadas no fim. Nos três namespaces, a lista de chaves acabou em `[]`.
+
+> **Correção de 05/12/2026 (mesmo dia seguinte).** A primeira redação deste plano dizia, no §14, que
+> «o token da prod **não** alcançaria as outras contas». **Está errado**, e a sonda mostrou-o: o
+> `CLOUDFLARE_API_TOKEN` do `.env` é **user-owned com «All accounts»**, e por isso **lê e escreve**
+> no KV da leaf e do beta quando lhe é dado o par (conta, namespace) certo. Medido: `PUT` → 200 e
+> `DELETE` → 200 numa chave do namespace da leaf.
+>
+> **O que isto muda, e o que não muda.** O que **não** muda é a direcção que protege a escola: a leaf
+> e o beta **não** alcançam a prod — é o que a matriz acima mede, e é a garantia que interessa. O que
+> **muda** é a outra direcção, e o efeito prático é este: **enquanto o repositório da leaf tiver o
+> token «All accounts» nos segredos, a separação não é efectiva** — um workflow da leaf pode escrever
+> na produção. Hoje é assim, porque a leaf ainda publica o shard de teste **e** a raiz na conta A.
+>
+> **A condição para a garantia valer**, e ela é um passo e não uma promessa: no passo 6, quando a
+> leaf deixar de publicar na conta A, o `CLOUDFLARE_API_TOKEN` sai dos segredos do repositório da
+> leaf e fica **só** no repositório da prod. A partir daí, o pior que um erro meu na leaf pode fazer
+> é estragar a leaf.
 
 ---
 
@@ -348,7 +401,7 @@ $20/mês, com gasto real muito abaixo.
 |:--|:--|
 | `provar-promocao.js` | a árvore promovida tem os caminhos obrigatórios e **nenhum** dos excluídos; `motor/` é byte-a-byte igual à leaf |
 | `provar-guarda-da-promocao.js` | um commit sem o marcador é **recusado**; com o marcador, aceite — e o guarda já se viu recusar |
-| `provar-isolamento.js` | o Worker do beta, com o token do beta, **não** lê uma chave do namespace da prod (404, não vazio) |
+| `provar-isolamento.js` | o token do beta **não** lê nem escreve uma chave do namespace da prod (404, e não vazio); e o da leaf idem. A sonda manual de 05/12/2026 (§3.1) é o desenho desta prova |
 | `provar-nao-revela-a-origem.js` | a árvore publicada e o bundle **não contêm** `github.com/tmenegaz`, o nome do repositório nem o endereço `workers.dev` |
 | `provar-arvore-publicada.js` | o que o deploy empacota é `motor/` + assets, e nenhum `.md` de planeamento viaja |
 
@@ -379,12 +432,16 @@ prova — é uma formalidade.
 2. **Corrigir o achado da §4** — o link do repositório sai do HTML publicado, e
    `provar-nao-revela-a-origem.js` nasce vermelha e passa a verde. *É o único passo que não toca em
    conta nenhuma, e o primeiro por isso.*
-3. Criar as contas Cloudflare **B** (leaf) e **C** (beta) — mesmo login. *Reversível.*
-4. Criar os namespaces de KV de cada conta. *Reversível.*
+3. ~~Criar as contas Cloudflare **B** (leaf) e **C** (beta) — mesmo login.~~ **FEITO a 05/12/2026**
+   — §3.1. *Reversível, e as duas estão vazias.*
+4. ~~Criar os namespaces de KV de cada conta.~~ **FEITO a 05/12/2026** — `leaf`, `beta` e `prod`,
+   com os ids na §3.1, e a matriz de isolamento medida por tentativa.
 5. Criar as organizações `lastro-beta` (Free) e `lastro-prod` (**Team, $4**) e os dois repositórios
    **vazios e privados**. *Criar é reversível; apagar nunca é, e não é coisa que um agente faça.*
 6. Migrar o CI da leaf para **runner próprio** e **retirar a rotação do §L9e** (incluindo o lembrete
-   do dia 1.º no painel). A entrada no `REGISTRO` regista as duas decisões revistas.
+   do dia 1.º no painel). A entrada no `REGISTRO` regista as duas decisões revistas. **E retirar o
+   `CLOUDFLARE_API_TOKEN` «All accounts» dos segredos do repositório da leaf** — é a condição sem a
+   qual a separação não vale (§3.1, correção de 05/12/2026).
 7. `tools/promover.js` + as provas da §11. **Antes de qualquer push para o beta.**
 8. Beta no ar, com **duas** escolas de cenário, e um ciclo completo de ponta a ponta. Se não passar, a
    prod não sobe.
@@ -398,13 +455,19 @@ prova — é uma formalidade.
 
 1. **A zona `padd.com.br` fica na conta A, que é a da prod** — e a rota `*.padd.com.br/*` hoje aponta
    ao shard de teste. A mudança de rota é o passo 10, e é o único irreversível em termos de endereço.
-2. **O runner próprio na máquina que guarda o `.dev.vars`** — só em repositório privado. O risco é
+2. **O token «All accounts» da prod alcança o KV da leaf e do beta — e a leaf ainda o tem.** Medido a
+   05/12/2026 (§3.1): `PUT` e `DELETE` numa chave do namespace da leaf devolvem **200**. A garantia
+   que protege a escola (a leaf não toca na prod) é a que está de pé, mas **não** a recíproca — e a
+   recíproca é a que importa para o raciocínio «um erro meu na leaf é inofensivo». **Enquanto o
+   repositório da leaf tiver esse token, a separação está preparada e não é efectiva.** Fecha no
+   passo 6, quando ele sair de lá.
+3. **O runner próprio na máquina que guarda o `.dev.vars`** — só em repositório privado. O risco é
    aceite com um autor; deixa de o ser com dois.
-3. **Três cópias do `motor/`** — mitigado pelo guarda e pelo manifesto. Se o guarda for contornado
+4. **Três cópias do `motor/`** — mitigado pelo guarda e pelo manifesto. Se o guarda for contornado
    uma vez, a divergência é silenciosa e cara.
-4. **A leaf deixa de ser o que está no ar** — o ciclo passa a ter três passos, e isso custa tempo.
+5. **A leaf deixa de ser o que está no ar** — o ciclo passa a ter três passos, e isso custa tempo.
    É a factura real deste plano, e é em tempo, não em dinheiro.
-5. **O painel de controlo é uma instância por ambiente** — três `PADD_KV`, três lugares onde olhar.
-6. **A pasta `experimentos/` na leaf é a única cópia dos protótipos.** Não há cópia em lado nenhum, e
+6. **O painel de controlo é uma instância por ambiente** — três `PADD_KV`, três lugares onde olhar.
+7. **A pasta `experimentos/` na leaf é a única cópia dos protótipos.** Não há cópia em lado nenhum, e
    o GitHub não é backup. Fica dito: é um risco que já existe hoje, e este plano não o aumenta nem o
    resolve.

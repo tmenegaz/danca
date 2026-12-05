@@ -1251,6 +1251,12 @@ experimentos/modelo-formulario/*
 # pesquisadora temia (apagar o professor de uma escola), o alcance do expurgo, e o slug que é prefixo
 # de outro (`cala` × `calango`). CONTROLE NEGATIVO: tirar o namespaçamento do adaptador reprova 5.
 !experimentos/provar-isolamento-entre-escolas.js
+# As duas de 05/12/2026 — o que a escola descarrega não nomeia a casa, e um ambiente não
+# alcança o dado do outro. A primeira nasceu VERMELHA (o endereço do repositório estava no HTML
+# publicado); a segunda mede o isolamento das contas Cloudflare. Sem estas linhas as duas ficam
+# no disco e não no clone — foi o que aconteceu à primeira, citada num commit e ausente dele.
+!experimentos/provar-nao-revela-a-origem.js
+!experimentos/provar-isolamento-dos-ambientes.js
 
 # A ESCOLA VEM DO DADO, E NÃO DO DEPLOY (13/11/2026). A escola de um pedido deixou de vir da `vars`
 # `ESCOLA_SLUG` do wrangler e passou a vir do mapa `escolas/por-host`, em KV, com cache de isolate —
