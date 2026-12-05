@@ -68810,3 +68810,88 @@ abertos: o correio da leaf e do beta (não enviar, ou uma segunda conta Resend);
 prod; a organização dos projectos-satélite; e a máquina do runner próprio.
 
 **Com o quê.** `PLANO-AMBIENTES.md` (novo). Mais nada — este marco é uma decisão, não uma alteração.
+
+## 04/12/2026 — O endereço do repositório saía no que a escola descarrega
+
+**O que motivou.** O passo 2 do `PLANO-AMBIENTES.md`. Ela pediu o passo e o plano dizia «corrigir o
+achado da §4», e o achado era este: **o endereço do repositório estava em texto limpo no que o
+navegador da escola descarrega.** O medo que trouxe o assunto era o dela — *«vão caçar o repositório
+no GitHub»* — e não era preciso caçar nada.
+
+**O que se mediu antes de mexer, em três sítios — as três portas do mesmo defeito:**
+
+| onde | o quê | como chegava à escola |
+|:--|:--|:--|
+| `motor/servidor/geracao-cliente.js:52` | `var ACOES = 'https://github.com/tmenegaz/danca/actions/workflows/gerar-ciclo.yml'` | no `SCRIPT` servido em `/scripts/geracao.js`, a cada visita |
+| `motor/servidor/geracao.js:346` | `html_url: execucao.html_url` | na resposta de `/api/geracao` — a aba **Rede** |
+| `porta/index.html:11062` | `<a href="…/blob/main/…">` na mensagem «no repositório:» | no `plano-observacao/index.html` de **todos** os pacotes |
+
+**O que foi decidido.**
+
+- **O cartão da geração passa a nomear o ESTADO.** A constante saiu com o comentário que a
+  justificava — era a «saída de emergência» de quem queria ver as execuções, e a razão era boa; o
+  destinatário é que não. O `<p class="geracao-link">`, o CSS dele e as três frases que mandavam
+  «ver o link» saíram com ela. O repositório é privado: o link dava 404 a quem o recebesse, e
+  nomeava a casa a quem tivesse o hábito de ler o código-fonte.
+- **A resposta de `/api/geracao` perde o `html_url` e o `id`.** O `id` é o último pedaço do mesmo
+  endereço e nenhum consumidor o lia.
+- **A porta mantém o CAMINHO e perde o LINK.** O caminho foi posto ali a 20/10/2026 por uma razão que
+  continua verdadeira — a mensagem mostrava um *carimbo* (um nome) e não um endereço, e quem
+  procurava não achava o ficheiro. O que saiu foi o endereço do ficheiro no GitHub; o caminho no
+  acervo ficou, em `<code>`.
+
+**A prova nova, `experimentos/provar-nao-revela-a-origem.js` (24/24)**, mede em três camadas porque
+o defeito tinha três: a **árvore publicada** (os pacotes versionados, `porta/` e `publicacao/` quando
+montada), os **scripts emitidos** (lidos do `SCRIPT`, não do ficheiro — um comentário não chega ao
+navegador, uma constante sim) e a **resposta da API** (com um GitHub falso que devolve o `html_url`
+de propósito, para medir o descarte). A secção D exercita a própria marca contra cinco textos que
+**têm** o nome e quatro que **não têm** — uma prova que nunca se viu vermelha não é uma prova.
+
+**Ela nasceu vermelha, e mediu-se.** Com a mesma marca aplicada aos ficheiros de `HEAD`, os três
+davam `["tmenegaz","github.com/tmenegaz/danca"]`. E, já depois das correcções, a primeira corrida
+ainda reprovou — sobre o `publicacao/` montado antes delas. É a demonstração de que ela olha para o
+**artefacto**, e não para a intenção.
+
+**Duas lições de método, e são as que fizeram este passo demorar mais do que parecia:**
+
+1. **Um acento grave dentro do `SCRIPT` fecha-o a meio.** O `SCRIPT` do `geracao-cliente.js` é um
+   *template literal*; o meu primeiro comentário trazia `` `scripts/geracao.js` `` e partiu o ficheiro
+   com `SyntaxError: Unexpected identifier`. O comentário ficou, com um aviso a quem voltar lá.
+2. **Um comentário que escreve o endereço proibido faz a prova reprovar — e faz bem.** A asserção de
+   `provar-anamnese-sem-cofre` proíbe `/blob/main/` no ficheiro da porta, e o meu comentário
+   explicativo citava-o. A explicação foi reescrita sem o literal: a regra fica no comentário, o
+   endereço não.
+
+**Uma asserção invertida, e não apagada.** `provar-anamnese-sem-cofre` exigia
+`html.indexOf('github.com/tmenegaz/danca/blob/main/') !== -1` — «a mensagem mostra o caminho do
+repositório». Ela media, sem o saber, exactamente a fuga que este passo fecha. Passou a exigir as
+duas metades da decisão de 20/10/2026: o caminho **aparece**, o endereço **não**.
+
+**As saídas geradas foram REGENERADAS, não editadas.** `porta/index.html` mudou, e com ele o
+`plano-observacao/` de todos os pacotes — que é comparado byte a byte pelo `check-identidade` («o
+Circuito»). O pacote da cortina-branca foi refeito por `tools/gerar-ciclo.sh`; os dois pacotes-zero
+(Breu e Clablun) por `tools/criar-escola.sh --somente-porta`, que existe precisamente para isto e não
+toca em índice, manifesto nem Worker. Depois, `montar-publicacao` para os dois. As três âncoras
+`.fipp` continuam íntegras (`--check`), porque a cadeia cobre as fontes do ciclo, não o HTML.
+
+**Uma prova que sarou, e a lista que a guardava.** `provar-ar-das-paginas` estava em
+`experimentos/provas-vermelhas.json` e **passou** — a regeneração do pacote devolveu-lhe o que ela
+mede (16 páginas com o mesmo vão). Saiu da lista, como o próprio ficheiro manda: *«apague-a, senão a
+próxima regressão dela passa em silêncio»*. A nota do ficheiro passou de «duas provas sararam» para
+três, com a data de cada uma.
+
+**Medido.** `provar-nao-revela-a-origem` **24/24** · `provar-geracao` **54/54** (duas asserções
+invertidas: a resposta não traz o `html_url`, e o cartão não desenha âncora nenhuma) ·
+`provar-anamnese-sem-cofre` **13/13** · `check-identidade` **23 ok, 0 erros** · `check-pacote` do
+pacote da cortina: **0 erros** · provas filtradas pelos caminhos mudados: **70/103 verdes, 0
+regressões** · `provar-aparencia` 81/82 (a vermelha conhecida, anterior a este trabalho).
+
+**O que ainda não está feito.** Os passos 3 a 10 do `PLANO-AMBIENTES.md`: não há contas B nem C, nem
+organizações, nem repositórios de beta e prod, nem `tools/promover.js`. O `padd.com.br` continua a
+apontar ao shard de teste, e a rotação do §L9e continua em vigor. Este passo fechou **a fuga**, não
+construiu a **separação**.
+
+**Com o quê.** `motor/servidor/geracao-cliente.js`, `motor/servidor/geracao.js`, `porta/index.html`,
+os três `professores/**/plano-observacao/index.html` (regenerados),
+`experimentos/provar-nao-revela-a-origem.js` (novo), `experimentos/provar-geracao.js`,
+`experimentos/provar-anamnese-sem-cofre.js`, `experimentos/provas-vermelhas.json`.
