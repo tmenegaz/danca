@@ -1,0 +1,210 @@
+#!/usr/bin/env node
+'use strict';
+
+/*
+ * provar-promocao.js — a árvore que sobe é a que se quis, e o que não devia subir não subiu.
+ *
+ * O QUE ELA MEDE, e são cinco coisas que falham de maneiras diferentes:
+ *
+ *   1. O QUE É PRECISO ESTÁ LÁ. Uma lista de inclusão falha por omissão, e a omissão é silenciosa
+ *      até ao deploy — que é o sítio mais caro desta casa. A prova confirma os caminhos que o CI
+ *      chama (`tools/montar-publicacao.js`, `tools/lib-shard.sh`, `porta/`, `modelo/`, `teste/`)
+ *      e o que o motor lê em execução.
+ *
+ *   2. O QUE NÃO PODE SUBIR NÃO SUBIU. `experimentos/`, o `REGISTRO`, os `PLANO-*.md`, os agentes.
+ *      A mesma pergunta pelo lado negativo — é ela que apanha uma pasta acrescentada à lista por
+ *      engano.
+ *
+ *   3. O `motor/` É BYTE A BYTE O DA LEAF. É a afirmação central da §8: se os bytes são os mesmos,
+ *      repetir a suite no destino não dá informação nenhuma. Mede-se pelo `sha256`, ficheiro a
+ *      ficheiro, contra o `git` da origem — não contra a árvore que o próprio instrumento escreveu
+ *      (isso seria o instrumento a medir-se a si).
+ *
+ *   4. A CONFIGURAÇÃO É A DO DESTINO, e este é o ponto onde a promoção pode fazer mais estrago do
+ *      que o silêncio. O `wrangler.*.jsonc` traz o namespace de KV e os endereços da casa de
+ *      ORIGEM. Se o namespace da leaf viajasse, o beta escreveria na casa da leaf e ninguém notava
+ *      até os dados de dois ambientes se misturarem.
+ *
+ *   5. O MANIFESTO DESCREVE A ÁRVORE. Cada `sha256` do manifesto é recalculado do ficheiro escrito.
+ *      Um manifesto que não bate é pior do que não haver manifesto: é uma garantia falsa.
+ *
+ * E a árvore é EXERCITADA: ela corre o `montar-publicacao` do próprio CI. Uma árvore que tem todos
+ * os ficheiros e não monta não está pronta — e descobri-lo aqui custa segundos, no deploy custa um
+ * ciclo.
+ *
+ *   node experimentos/provar-promocao.js
+ */
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const { execFileSync } = require('child_process');
+
+const RAIZ = path.join(__dirname, '..');
+const PROMOVER = path.join(RAIZ, 'tools/promover.js');
+
+let ok = 0;
+let ko = 0;
+const provar = (rotulo, condicao, detalhe) => {
+  if (condicao) { ok += 1; console.log('  ok    ' + rotulo); }
+  else {
+    ko += 1;
+    console.log('  FALHA ' + rotulo + (detalhe === undefined ? '' : '  → '
+      + JSON.stringify(detalhe).slice(0, 300)));
+  }
+};
+
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+const git = (args) => execFileSync('git', args, { cwd: RAIZ, encoding: 'utf8' }).trim();
+
+/** O `.env` da raiz — só para saber se há com que exercer o cenário do beta. */
+function lerEnv() {
+  const mapa = {};
+  const f = path.join(RAIZ, '.env');
+  if (fs.existsSync(f)) {
+    for (const linha of fs.readFileSync(f, 'utf8').split('\n')) {
+      const m = /^([A-Z][A-Z0-9_]*)\s*=\s*(.*)$/.exec(linha.trim());
+      if (m) mapa[m[1]] = m[2].replace(/^["']|["']$/g, '').trim();
+    }
+  }
+  return mapa;
+}
+
+/** Corre o promotor para uma árvore nova, e devolve o caminho. */
+function promover(escolas, extra) {
+  const destino = fs.mkdtempSync(path.join(os.tmpdir(), 'promo-'));
+  fs.rmdirSync(destino);
+  const env = Object.assign({}, process.env, extra || {});
+  const saida = execFileSync(process.execPath, [PROMOVER, '--para', 'beta',
+    '--escolas', escolas, '--destino', destino], { cwd: RAIZ, encoding: 'utf8', env });
+  return { destino, saida };
+}
+
+/** Os ficheiros de uma pasta na árvore, em caminhos relativos POSIX. */
+function andar(dir, base) {
+  const out = [];
+  const visitar = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.name === 'node_modules' || e.name === '.git') continue;
+      const abs = path.join(d, e.name);
+      if (e.isDirectory()) visitar(abs);
+      else out.push(path.relative(base, abs).split(path.sep).join('/'));
+    }
+  };
+  if (!fs.existsSync(dir)) return out;
+  visitar(dir);
+  return out;
+}
+
+(async () => {
+  const env = lerEnv();
+  const temTudo = env.CLOUDFLARE_KV_ID_LEAF && env.CLOUDFLARE_KV_ID_BETA;
+  if (!temTudo) {
+    console.log('  NÃO EXECUTADO  faltam no `.env` os namespaces da leaf e do beta');
+    process.exit(2);
+  }
+
+  /* A lista de escolas sai da origem, e não de um nome escrito à mão: a prova mede o instrumento
+   * com o dado de hoje, e não com o dado do dia em que foi escrita. */
+  const escolas = git(['ls-files', 'escola'])
+    .split('\n').filter((f) => f.startsWith('escola/') && f.split('/').length > 2)
+    .map((f) => f.split('/')[1]);
+  const escolhidas = [...new Set(escolas)].sort().slice(0, 2).join(',');
+  if (!escolhidas) {
+    console.log('  NÃO EXECUTADO  não há escola nenhuma na origem para promover');
+    process.exit(2);
+  }
+
+  console.log('\n1 · a árvore promovida tem o que é preciso');
+  const { destino, saida } = promover(escolhidas, { LASTRO_BETA_SUBDOMINIO: 'lastro-beta' });
+  const existe = (rel) => fs.existsSync(path.join(destino, rel));
+  provar('o motor viaja', existe('motor/servidor/producao.js'));
+  provar('a porta viaja (é lida pelo montar-publicacao)', existe('porta/index.html'));
+  provar('o modelo viaja (é lido pelo check-schemas)', existe('modelo'));
+  provar('o teste viaja (o motor lê-o em execução)', existe('teste'));
+  provar('os índices viajam', existe('indices/acervo.json') && existe('indices/esquema'));
+  provar('a biblioteca viaja', existe('biblioteca'));
+  provar('o `tools/` que o CI chama viaja',
+    existe('tools/montar-publicacao.js') && existe('tools/lib-shard.sh')
+    && existe('tools/check-identidade.js') && existe('tools/escolas-para-publicar.js'));
+  provar('os workflows do ambiente viajam',
+    existe('.github/workflows/publicar.yml') && existe('.github/workflows/derivados.yml'));
+  provar('as actions que o CI usa viajam', existe('.github/actions/preparar-node/action.yml'));
+  provar('o `package.json` viaja (o `npm ci` depende dele)', existe('package.json'));
+  provar('o manifesto é escrito', existe('MANIFESTO-DA-PROMOCAO.json'));
+  provar('e o promotor DIZ o que ficou de fora', /ficou de fora:/.test(saida), saida.split('\n')[3]);
+
+  console.log('\n2 · o que não pode subir não subiu');
+  const tudo = andar(destino, destino);
+  provar('nenhum ficheiro de `experimentos/`', !tudo.some((f) => f.startsWith('experimentos/')));
+  provar('nenhum `README.md` de planeamento na raiz', !existe('README.md'));
+  provar('nenhum `PLANO-*.md`, `REGISTRO*`, `AGENTS.md`',
+    !tudo.some((f) => /^(PLANO-|REGISTRO|AGENTS|HANDOFF|ESTADO-ATUAL|CONGELAMENTO|METODO|REGRAS|PROTOCOLO|IDEIA-|ARQUITETURA-|PLANEJAMENTO-|TRANSFERENCIA-IA)/.test(f)));
+  provar('nenhum `apresentacoes/`', !tudo.some((f) => f.startsWith('apresentacoes/')));
+  provar('nenhum agente, skill ou instruction', !tudo.some((f) => /^\.github\/(skills|agents|instructions)\//.test(f)));
+  provar('nenhum `.dev.vars`, `.env` ou `.senhas-locais`',
+    !tudo.some((f) => /(^|\/)(\.dev\.vars|\.env|\.senhas-locais|\.escolas-teste)$/.test(f)));
+  provar('nenhuma `publicacao/` — o CI reconstrói-a (e o plano dizia o contrário)',
+    !tudo.some((f) => f.startsWith('publicacao/')));
+
+  console.log('\n3 · o `motor/` é byte a byte o da leaf');
+  const doMotor = andar(path.join(destino, 'motor'), destino);
+  const naOrigem = git(['ls-files', 'motor']).split('\n').filter(Boolean);
+  provar('o `motor/` tem os mesmos ficheiros', doMotor.length === naOrigem.length,
+    { destino: doMotor.length, origem: naOrigem.length });
+  const divergentes = [];
+  for (const rel of naOrigem) {
+    const a = fs.readFileSync(path.join(RAIZ, rel));
+    const b = fs.existsSync(path.join(destino, rel)) ? fs.readFileSync(path.join(destino, rel)) : null;
+    if (!b || sha256(a) !== sha256(b)) divergentes.push(rel);
+  }
+  provar('e todos com o mesmo `sha256`', divergentes.length === 0, divergentes.slice(0, 4));
+
+  console.log('\n4 · a configuração é a do destino, e não a da origem');
+  const conf = fs.readFileSync(path.join(destino, 'wrangler.danca.jsonc'), 'utf8');
+  const confShard = fs.readFileSync(path.join(destino, 'wrangler.lastro-teste.jsonc'), 'utf8');
+  provar('o KV é o do BETA', conf.indexOf(env.CLOUDFLARE_KV_ID_BETA) !== -1);
+  provar('e o da LEAF não aparece em config nenhuma',
+    conf.indexOf(env.CLOUDFLARE_KV_ID_LEAF) === -1 && confShard.indexOf(env.CLOUDFLARE_KV_ID_LEAF) === -1);
+  provar('os endereços do painel são os do beta',
+    conf.indexOf('danca.lastro-beta.workers.dev') !== -1
+    && conf.indexOf('lastro-leaf.workers.dev') === -1);
+  /* O COMENTÁRIO NÃO PODE MENTIR: o valor é do beta, e a prosa não pode dizer «leaf». */
+  provar('e o comentário do namespace fala em «esta casa», não numa casa que já não é a dele',
+    conf.indexOf('NAMESPACE **DESTA CASA**') !== -1);
+
+  console.log('\n5 · o manifesto descreve a árvore que foi escrita');
+  const manifesto = JSON.parse(fs.readFileSync(path.join(destino, 'MANIFESTO-DA-PROMOCAO.json'), 'utf8'));
+  const nomes = Object.keys(manifesto.ficheiros);
+  provar('o manifesto tem a origem e a sha', manifesto.origem === 'tmenegaz/danca'
+    && /^[0-9a-f]{40}$/.test(manifesto.sha), { origem: manifesto.origem, sha: manifesto.sha.slice(0, 8) });
+  provar('lista os ficheiros todos que a árvore tem',
+    nomes.length >= tudo.length - 1, { manifesto: nomes.length, arvore: tudo.length });
+  const mentem = nomes.filter((rel) => {
+    const abs = path.join(destino, rel);
+    return !fs.existsSync(abs) || sha256(fs.readFileSync(abs)) !== manifesto.ficheiros[rel].sha256;
+  });
+  provar('e cada `sha256` do manifesto bate com o ficheiro', mentem.length === 0, mentem.slice(0, 4));
+
+  console.log('\n6 · a árvore MONTA — o teste que o deploy faria');
+  let montou = '';
+  try {
+    montou = execFileSync(process.execPath,
+      [path.join(destino, 'tools/montar-publicacao.js'), '--shard', 'lastro-teste'],
+      { cwd: destino, encoding: 'utf8', stdio: 'pipe',
+        env: Object.assign({}, process.env, { NODE_PATH: path.join(RAIZ, 'node_modules') }) });
+  } catch (e) {
+    montou = 'ERRO: ' + String(e.stderr || e.message).slice(0, 400);
+  }
+  provar('o `montar-publicacao --shard` do CI corre na árvore promovida', /escola\(s\)/.test(montou),
+    montou.slice(-300));
+  provar('e o resultado não fica versionado na árvore (o `.gitignore` viajou)',
+    fs.readFileSync(path.join(destino, '.gitignore'), 'utf8').indexOf('publicacao') !== -1
+    || !fs.existsSync(path.join(destino, 'publicacao')));
+
+  fs.rmSync(destino, { recursive: true, force: true });
+
+  console.log('\n' + ok + ' ok, ' + ko + ' falha(s)');
+  process.exit(ko === 0 ? 0 : 1);
+})();

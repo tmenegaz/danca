@@ -394,6 +394,15 @@ planos, guia do professor) · `professores/` (só as escolas **daquele** ambient
 `ARQUITETURA-*.md` · `TRANSFERENCIA-IA.md` · `experimentos/` · `apresentacoes/` · `img/` ·
 `.github/skills/` · `.github/agents/` · `.github/instructions/`
 
+**Uma correcção, medida a 06/12/2026.** Esta lista tinha `publicacao/` e **não devia**: ela não é
+versionada na leaf (0 ficheiros no `git ls-files`) e o `publicar.yml` reconstrói-a antes de cada
+deploy. Promover o artefacto quando o destino o sabe construir é levar a possibilidade de os dois
+discordarem. Ficou de fora, e o `tools/promover.js` é quem a monta na origem.
+
+**E cinco pastas que faltavam à lista, pela mesma medição:** `porta/` (lida pelo
+`montar-publicacao`), `modelo/` (`check-schemas`), `teste/` (o motor lê-a em execução), `indices/`
+(`check-indices`) e `escola/<slug>/` (os envelopes).
+
 **Dois cuidados, e cada um já custou alguma coisa nesta casa:**
 
 1. **`tools/` não sai todo.** O [`publicar.yml`](./.github/workflows/publicar.yml) chama
@@ -553,6 +562,15 @@ prova — é uma formalidade.
 ---
 
 ## 12. O que fica por decidir
+
+**Os nove ficheiros servidos que nomeiam a bancada (medido a 06/12/2026).** O que a montagem publica
+tem nove ficheiros que citam `experimentos/` numa descrição ou num comentário: o `nav.js`, o
+`lib-vistas.js`, o `elicitacao-schema.json` e as cópias de cada pacote. O `style.css` já foi
+corrigido. Os outros ficam — são dez ficheiros congelados (`tools/templates/`, `porta/`) e mexer
+neles é um commit próprio, não uma nota de rodapé do passo 7. **O que decide a altura é a
+visibilidade**: hoje o repositório é público por decisão dela, e nesse dia a citação não revela nada
+que o `git clone` já não dê. Quando ele for privado, estes nove são os primeiros a corrigir.
+
 
 1. **O correio da leaf e do beta** — não enviar (§1, recomendado) ou uma segunda conta Resend.
 2. **O domínio de marca da prod**, e a data a partir da qual o `padd.com.br` deixa de ser domínio de

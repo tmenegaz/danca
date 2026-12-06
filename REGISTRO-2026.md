@@ -69450,3 +69450,94 @@ lista. A varredura foi testada contra texto não prefixado: acha 2, e 0 depois.
 
 **Com o quê.** `motor/servidor/producao.js` (`RAIZES_DO_APP`, `comPrefixoDosCaminhos`, os dois
 scripts), `experimentos/provar-escola-por-caminho.js`.
+
+## 06/12/2026 — O passo 7: a promoção, o guarda, e o que a árvore promovida não leva
+
+**O que se construiu.** `tools/promover.js` — monta a árvore do ambiente seguinte por lista de
+**inclusão**, ajusta a configuração ao destino, escreve um manifesto `sha256` por ficheiro e cria o
+commit com o marcador `Promovido-de:`. E `tools/conferir-promocao.js` — o guarda do destino, que
+recusa o que não diz de onde vem. Os dois são `tools/`, e portanto congelados: vão em commit próprio
+com motivo declarado (este).
+
+**A lista de inclusão nasceu da MEDIÇÃO, e corrigiu o plano em três pontos.**
+
+1. **`professores/` não tem a escola na pasta.** A escola está no NOME do ficheiro
+   (`ciclo-01-breu-cortina-branca-…`). A primeira versão filtrava pelo primeiro segmento e **excluiu
+   os 304 ficheiros** — a árvore ia sem conteúdo nenhum, e o deploy passava. O filtro passou a
+   token (`-breu-`, `.breu.`, `/breu/`), e mediu-se: `breu` apanha 176, `clablun` 18, e os três
+   slugs sem escola apanham zero.
+2. **Cinco pastas que o plano não listava são precisas:** `porta/` (lida pelo `montar-publicacao`),
+   `modelo/` (`check-schemas`), `teste/` (o motor lê-a em execução), `indices/` (`check-indices`) e
+   `escola/<slug>/` (os envelopes). Sem elas o deploy quebra no sítio onde é mais caro.
+3. **`publicacao/` SAIU da lista, contra o que o plano dizia.** Medido: não é versionada na leaf (0
+   ficheiros no `git ls-files`) e o `publicar.yml` reconstrói-a **antes** de cada deploy. Levar o
+   artefacto quando o destino o sabe construir é levar a possibilidade de os dois discordarem. O
+   §6 do plano foi corrigido.
+
+**Dois ficheiros de base que o filtro quase levou.** `ciclo-01.conf` é o manifesto BASE do ciclo, e
+a variante de cada escola sobrescreve-o; sem ele a variante não gera. E `ciclo-01-schema.json` não
+casa no padrão `ciclo-NN-<algo>-schema`. Os dois foram apanhados a medir a lista de excluídos, e não
+em produção — que é a diferença entre cinco minutos e um ciclo que não regenera.
+
+**A configuração do destino não é a da leaf.** O `wrangler.*.jsonc` traz o namespace de KV e os
+endereços da casa de origem. O promotor troca-os, e **recusa** quando falta o facto — é o caso do
+subdomínio do beta, que a §1.1 dá como PENDENTE: inventá-lo daria um endereço que responde 404 e
+parece um defeito do produto. E os **comentários** dos dois `wrangler.*.jsonc` passaram a dizer «o
+namespace **desta casa**» em vez de «da leaf»: um comentário que diga «leaf» na árvore do beta é uma
+mentira escrita no ficheiro de configuração.
+
+**O guarda, ligado ao DEPLOY e não ao pull request.** Em beta e prod a promoção entra por push
+directo ao `main`, e o `conferir.yml` corre em `pull_request` — nunca veria esse commit. A regra
+vive no `publicar.yml`, condicionada a `vars.AMBIENTE`, que a leaf não define. O que a torna
+verdadeira não é «a proposta foi conferida»: é «este ambiente não publica o que não sabe de onde
+vem».
+
+**Medido.** `provar-promocao` **30/30** (a árvore tem o que é preciso, não tem o que não pode, o
+`motor/` é byte a byte o da leaf, a configuração é a do destino, o manifesto bate ficheiro a
+ficheiro, e **a árvore monta** — corre o `montar-publicacao --shard` do próprio CI) ·
+`provar-guarda-da-promocao` **13/13** (recusa sem marcador, recusa marcador malformado, recusa
+origem errada, e o commit que o promotor escreve **passa** no guarda) · `provar-arvore-publicada`
+**11/11**, nascida vermelha · e as duas que o plano pedia e já existiam continuam verdes
+(`provar-nao-revela-a-origem` 24/24, `provar-isolamento-dos-ambientes` 32/32 — esta última é o
+`provar-isolamento.js` da §11, com outro nome).
+
+**Uma prova que nasceu vermelha, e a decisão que ela obrigou.** A varredura de conteúdo do
+`provar-arvore-publicada` reprovou o `style.css` publicado: um comentário nomeava `tools/` e
+`experimentos/` — e um CSS é o ficheiro mais lido do produto. Corrigido na fonte e nas quatro
+cópias.
+
+**E um achado que NÃO se corrigiu, de propósito.** Medido: **nove ficheiros servidos** ainda nomeiam
+`experimentos/` numa descrição ou num comentário — o `nav.js`, o `lib-vistas.js`, o
+`elicitacao-schema.json` e as cópias de cada pacote. Não é segredo hoje (o repositório é público por
+decisão dela) e é exactamente o que deixa de poder estar lá no dia em que ele for privado. Não se
+corrigiu agora porque são dez ficheiros congelados (`tools/templates/`) e o passo 7 não é o sítio; o
+que **não** se fez foi estreitar a prova para os esconder. A lista está aqui, e a §12 do plano
+recebe-a.
+
+**Um caso que parece o mesmo e não é.** O `elicitacao-schema.json` cita `(AGENTS.md)` ao atribuir o
+princípio «nenhum ciclo é igual a outro» — que é uma frase do PRODUTO. Uma citação não é o documento
+a viajar, e é por isso que o `AGENTS.md` ficou **de fora** da varredura: incluí-lo faria a prova
+reprovar uma citação legítima, e a correcção seria alargar as exclusões até passar — que é como uma
+prova morre.
+
+**O que ainda não está feito, e é o passo 8.** O beta não tem endereço (a conta C não tem subdomínio
+`.workers.dev`) nem escolas — a promoção real exige os dois. E o push que a §7 desenha (a leaf
+empurra para o beta com um PAT fino) não está ligado: o promotor cria o commit e **para**, porque
+guardar a credencial do destino na origem é o contrário da regra que ela fixou.
+
+**Uma prova que ENVELHECE, encontrada ao commitar.** `provar-formulario-da-aula` escolhe a aula
+pelo **calendário** («a primeira que o índice declara como DADA e ainda sem lançamento») e foi
+escrita a olhar para uma aula concreta — a que tem o `Battement jeté`, dois grupos por categoria e
+as facetas contadas. A 04/12 saiu da linha de base por estar verde; a **06/12 quebra**, com
+`Cannot read properties of undefined` e mais duas asserções de contagem. Mesmo código, dois dias
+diferentes, porque a aula que o calendário escolhe já não é a mesma. A asserção que exigia o
+`Battement jeté` foi corrigida para afirmar o **invariante** («nenhuma faceta fica a zero, e há
+facetas de dois campos») em vez de um nome; as outras três continuam vermelhas, e a correcção certa
+é a prova escolher a aula de forma **determinística** — não é trabalho de cinco minutos e não é
+deste passo. Fica declarada na linha de base com este motivo, para não ser lida como regressão deste
+commit — e sai de lá no dia em que for corrigida.
+
+**Com o quê.** `tools/promover.js`, `tools/conferir-promocao.js`, `.github/workflows/publicar.yml`
+(o passo da procedência), `tools/templates/ciclo.css` + as cópias, `experimentos/provar-promocao.js`,
+`experimentos/provar-guarda-da-promocao.js`, `experimentos/provar-arvore-publicada.js`,
+`PLANO-AMBIENTES.md` §6 (corrigida) e §12 (o achado dos nove ficheiros).

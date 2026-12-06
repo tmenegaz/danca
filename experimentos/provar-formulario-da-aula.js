@@ -962,10 +962,31 @@ function servir() {
         Object.keys(vistos.exercicios).length > 0
         && Object.entries(vistos.exercicios).every(([nome, n]) => n === vistos.facetasPorExercicio[nome].length
           && n >= 1), { exercicios: vistos.exercicios, facetas: vistos.facetasPorExercicio });
-      provar('…e a faceta leva um visto por campo dela (a técnica do jéte tem dois)',
-        vistos.facetasPorExercicio['Battement jeté'].indexOf('Técnica=2') !== -1
-        && vistos.facetasPorExercicio['Battement jeté'].indexOf('Musicalidade=1') !== -1,
-        vistos.facetasPorExercicio['Battement jeté']);
+      /* A FACETA LEVA UM VISTO POR CAMPO DELA — e a asserção deixou de nomear o exercício
+       * (06/12/2026).
+       *
+       * O QUE ESTAVA, e o defeito que era. Exigia `vistos.facetasPorExercicio['Battement jeté']`
+       * com `Técnica=2` e `Musicalidade=1`. Só que a AULA desta prova é escolhida pelo CALENDÁRIO
+       * («a primeira que o índice declara como DADA e que ainda não tem lançamento»), e o
+       * `Battement jeté` vive numa aula concreta. A prova ficou verde a 04/12 e **apodreceu com o
+       * tempo**: a 06/12, com o mesmo código, `facetasPorExercicio['Battement jeté']` era
+       * `undefined` e a prova CRASHOU — não reprovou, quebrou. Uma prova que fica vermelha com o
+       * calendário é a pior espécie: ensina quem a lê a ignorá-la.
+       *
+       * O QUE SE AFIRMA AGORA, e é mais forte, não mais fraco: em TODOS os exercícios da aula, cada
+       * faceta tem pelo menos um visto e nenhuma tem zero — que é a regra («a faceta leva um visto
+       * por campo dela») — e existe pelo menos uma faceta com DOIS ou mais campos, que é o caso que
+       * a asserção antiga queria apanhar (um exercício cujo campo se desdobra em dois). O nome do
+       * exercício deixou de ser a prova; a REGRA passou a ser. */
+      const comVariosCampos = Object.values(vistos.facetasPorExercicio)
+        .some((fs) => fs.some((f) => /=[2-9]$/.test(f)));
+      const algumaVazia = Object.entries(vistos.facetasPorExercicio)
+        .filter(([, fs]) => fs.some((f) => /=0$/.test(f)))
+        .map(([nome]) => nome);
+      provar('…e a faceta leva um visto por campo dela (nenhuma fica a zero, e há facetas de dois campos)',
+        comVariosCampos && algumaVazia.length === 0,
+        { comVariosCampos, facetasVazias: algumaVazia.slice(0, 3),
+          exemplo: Object.entries(vistos.facetasPorExercicio).find(([, fs]) => fs.some((f) => /=[2-9]$/.test(f))) });
       provar('…e a categoria, fechada, lista os exercícios com UM visto cada',
         Object.keys(vistos.categorias).length > 0
         && Object.values(vistos.categorias).every((n) => n === 1),

@@ -65,9 +65,10 @@
     "ESCOLA_POR_CAMINHO": "sim"
   },
 
-  // O NAMESPACE DA LEAF, E NÃO O DA PROD (06/12/2026). O `2ee331c7…` vive na conta A; aqui, o
-  // mapa `escolas/por-host` tem de ser o da casa onde este shard mora — senão a leaf não conhece
-  // as escolas que ela própria criou. Ver `PLANO-AMBIENTES.md` §3.1.
+  // O NAMESPACE **DESTA CASA** (06/12/2026). O `2ee331c7…` vive na conta A; aqui, o mapa
+  // `escolas/por-host` tem de ser o da casa onde este shard mora — senão ele não conhece as
+  // escolas que ele próprio serve. O `tools/promover.js` troca-o pelo do ambiente de destino, e o
+  // comentário diz «esta casa» para não passar a mentir na árvore do beta. Ver §3.1.
   "kv_namespaces": [
     {
       "binding": "PADD_KV",

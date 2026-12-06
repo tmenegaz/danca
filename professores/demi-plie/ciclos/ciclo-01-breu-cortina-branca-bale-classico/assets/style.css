@@ -1427,9 +1427,16 @@ header.doc, main, .rodape { max-width: 900px; margin: 0 auto; padding: 0 24px; }
  *
  * Vale para o `header.doc` (documentos pandoc) e para o `.titulo-fixo` (o lançamento, que
  * não é documento mas pede o mesmo mecanismo) — um mecanismo, uma regra. Quem confere são
- * duas coisas: a checagem «Respiro» do `tools/check-identidade.js`, que lê esta declaração e
- * resolve o token, e a `experimentos/provar-titulo-e-barra.js`, que mede a geometria num
- * navegador. Uma garante que a linha existe; a outra, que ela produz o número. */
+ * duas coisas: a checagem «Respiro» da identidade visual, que lê esta declaração e resolve o
+ * token, e a prova da geometria do título, que a mede num navegador. Uma garante que a linha
+ * existe; a outra, que ela produz o número.
+ *
+ * OS CAMINHOS INTERNOS SAÍRAM DAQUI (06/12/2026), e o motivo não é estética: este ficheiro é
+ * SERVIDO à escola. Um comentário que nomeie `tools/` e `experimentos/` — e o nome de uma prova —
+ * conta a quem inspeccione o CSS como esta casa se organiza. Não é segredo hoje (o repositório é
+ * público por decisão dela), e é exactamente o que deixa de poder estar lá no dia em que ele for
+ * privado. A prova que o apanhou é `provar-arvore-publicada.js`, e ela varre o CONTEÚDO, não só o
+ * nome dos ficheiros. */
 header.doc, .titulo-fixo { padding-top: var(--esp-3); padding-bottom: var(--esp-3); }
 header.doc h1 {
   color: var(--marca); font-size: 31px; line-height: 1.2; margin: 0 0 8px;

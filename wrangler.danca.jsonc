@@ -40,10 +40,15 @@
   "kv_namespaces": [
     {
       "binding": "PADD_KV",
-      // O NAMESPACE DA LEAF, E NÃO O DA PROD (06/12/2026). Era `2ee331c7…`, que vive na conta A —
-      // a conta da produção. Enquanto o config apontasse para lá, a leaf escrevia o dado dela no
-      // KV onde a produção vai viver: medido, é a parte do defeito 2b que uma mudança de conta
-      // corrige sem custar nada. Este id é o `leaf` da conta B (ver PLANO-AMBIENTES §3.1).
+      // O NAMESPACE **DESTA CASA**, e não o de outra (06/12/2026). Era `2ee331c7…`, que vive na
+      // conta A — a da produção. Enquanto o config apontasse para lá, esta casa escrevia o dado
+      // dela no KV onde a produção vai viver: medido, é a parte do defeito 2b que uma mudança de
+      // conta corrige sem custar nada.
+      //
+      // O VALOR É DESTA CASA E É AJUSTADO NA PROMOÇÃO. O `tools/promover.js` troca este id pelo
+      // namespace do ambiente de destino — é a única troca que, se falhasse em silêncio, punha os
+      // dados de dois ambientes a misturar-se. Por isso o comentário não diz «leaf»: diz «esta
+      // casa», para não passar a mentir na árvore do beta.
       "id": "4ec87401017545b1bcbc421f6993fafb"
     }
   ],

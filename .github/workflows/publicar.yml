@@ -127,6 +127,21 @@ jobs:
 
       - uses: ./.github/actions/preparar-node
 
+      # ── A PROCEDÊNCIA, ANTES DE TUDO ───────────────────────────────────────────────────────
+      # Nos ambientes de DESTINO (o beta e a prod), nada sobe sem o commit dizer de onde veio.
+      #
+      # PORQUE É AQUI E NÃO NO `conferir.yml`: a promoção entra por PUSH directo ao `main` daquele
+      # repositório, e não por pull request — o `conferir.yml` corre em `pull_request`, portanto
+      # nunca veria este commit. O sítio onde a regra vale é o que a torna verdadeira: não é «a
+      # proposta foi conferida», é «este ambiente não publica o que não sabe de onde vem».
+      #
+      # NA LEAF NÃO CORRE, e não é uma excepção: `vars.AMBIENTE` não está definida lá, e a leaf não
+      # é destino de promoção nenhuma — o trabalho dela chega por commit próprio de quem a edita.
+      - name: A procedência do commit
+        if: vars.AMBIENTE == 'beta' || vars.AMBIENTE == 'prod'
+        shell: bash
+        run: node tools/conferir-promocao.js --ambiente "${{ vars.AMBIENTE }}"
+
       # ── A RAIZ SOBE PRIMEIRO ───────────────────────────────────────────────────────────────
       # É a porta de entrada do sistema (a página «Sistema Lastro», o «Criar nova escola», o
       # cron do expurgo), e é a que serve as páginas que a proprietária usa enquanto trabalha.

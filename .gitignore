@@ -2250,3 +2250,10 @@ validacoes/**/*.pdf
 # `experimentos/*` aparece: o instrumento nasceu ignorado. Ele copia o KV de uma escola de um
 # ambiente para outro — e é o que faz o beta do passo 8 ter escolas a sério.
 !experimentos/clonar-escola.js
+
+# O PASSO 7 — A PROMOÇÃO (06/12/2026). Décima oitava vez que a armadilha do `experimentos/*`
+# aparece: as três provas nasceram ignoradas, e o `git add -A` não avisa. A primeira mede a árvore
+# que sobe; a segunda, que o guarda recusa; a terceira, que o que se publica não leva planeamento.
+!experimentos/provar-promocao.js
+!experimentos/provar-guarda-da-promocao.js
+!experimentos/provar-arvore-publicada.js
