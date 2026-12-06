@@ -2,7 +2,7 @@
   "_nota": "As provas que JÁ FALHAM nesta árvore, medidas a 24/11/2026. O `tools/correr-provas.js` usa esta lista para distinguir «falha conhecida» de «REGRESSÃO»: só a segunda recusa um commit. Uma prova que aqui está e passa é DITA em cada corrida — apague-a, senão a próxima regressão dela passa em silêncio.",
   "_medido_em": "2026-11-27",
   "_medido_com": "node tools/correr-provas.js --paralelo=3 --tecto=180 — 303 provas, 203 verdes, 100 falhas, 2 conhecidas novas, 0 regressões, 282,9 s",
-  "_o_que_nao_e": "Não é tolerância com defeito: é a diferença entre «esta prova mede um ecrã que mudou» e «este commit quebrou alguma coisa». São dívida de manutenção, declarada no REGISTRO-2026.md. A lista TINHA 96 e três provas sararam sem sair dela — `provar-notacao` (25/11), `provar-sinais-da-modalidade` (corrigida em f2c10da5, ficou aqui até 25/11) e `provar-ar-das-paginas` (saiu a 04/12/2026, quando a regeneração do pacote da cortina-branca lhe devolveu o que ela mede). **Entrou a 06/12/2026 `provar-isolamento-dos-ambientes`**, e não por manutenção — por um defeito declarado: a §E dela mede que o token da prod não escreve no KV da leaf nem do beta, e escreve. Fecha quando o `CLOUDFLARE_API_TOKEN` for substituído por um Account API Token da conta A (`PLANO-AMBIENTES` §3.2) — e nesse dia a prova passa e esta linha sai. Um número escrito à mão numa nota envelhece; a lista é que manda.",
+  "_o_que_nao_e": "Não é tolerância com defeito: é a diferença entre «esta prova mede um ecrã que mudou» e «este commit quebrou alguma coisa». São dívida de manutenção, declarada no REGISTRO-2026.md. A lista TINHA 96 e três provas sararam sem sair dela — `provar-notacao` (25/11), `provar-sinais-da-modalidade` (corrigida em f2c10da5, ficou aqui até 25/11) e `provar-ar-das-paginas` (saiu a 04/12/2026, quando a regeneração do pacote da cortina-branca lhe devolveu o que ela mede). **`provar-isolamento-dos-ambientes` entrou e saiu no mesmo dia (06/12/2026)**: entrou por um defeito declarado — a §E dela mede que o token da prod não escreve no KV da leaf nem do beta, e escrevia —, e saiu quando a proprietária substituiu o `CLOUDFLARE_API_TOKEN` por um Account API Token da conta A. É o ciclo que esta lista existe para permitir: a prova fica vermelha enquanto o defeito existe, e volta a verde no dia em que ele se fecha. A lista TINHA 96 quando nasceu; é um número que só o ficheiro sabe, e o ficheiro é que manda. Um número escrito à mão numa nota envelhece; a lista é que manda.",
   "falham": [
     "provar-a-aula-que-vem",
     "provar-a-carencia-nao-se-burla",
@@ -49,7 +49,6 @@
     "provar-forca-e-flexibilidade",
     "provar-gestos-do-shard",
     "provar-iphone",
-    "provar-isolamento-dos-ambientes",
     "provar-isolamento-entre-escolas",
     "provar-largura-da-lista",
     "provar-linha-de-base",

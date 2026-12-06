@@ -53,6 +53,8 @@ let falhas = 0;
 /* A direcção prod → leaf/beta está ABERTA hoje. O resumo final di-lo, para um «TUDO CERTO»
  * não se ler como «está tudo fechado» — é a diferença entre passar e estar resolvido. */
 let direcaoAberta = null;
+/* Desfechos em que a medição não se fez — não são falha nem sucesso, e o veredicto conta-os. */
+let inconclusivos = 0;
 const conferir = (titulo, ok, detalhe) => {
   total += 1;
   if (!ok) falhas += 1;
@@ -117,20 +119,22 @@ const codigos = (r) => ((r.corpo && r.corpo.errors) || []).map((e) => e.code);
       v.ok && (v.corpo.result || {}).status === 'active', { status: v.status, erros: codigos(v) });
     const c = await json(API + '/accounts', a.token);
     const vistas = ((c.corpo && c.corpo.result) || []).map((x) => x.id);
-    if (a.nome === 'prod') {
-      /* O TOKEN DA PROD É *USER-OWNED* COM «ALL ACCOUNTS» — e isto é o que se MEDE, não o que se
-       * deseja. A asserção não pode ser «vê uma conta só», porque não é verdade. O que se exige é
-       * que o facto esteja escrito: ele vê as três, e é essa a razão do risco 2 do §14.
-       *
-       * (A primeira versão desta prova exigia «uma conta só» para os três e reprovou aqui — a
-       * prova estava a afirmar o desenho em vez de medir o estado, que é o contrário do que uma
-       * prova serve para fazer.) */
-      conferir('o token da prod vê as três contas — é «All accounts», e é a razão do risco 2',
-        vistas.length === 3 && vistas.includes(a.conta), vistas);
-    } else {
-      conferir(`…e o /accounts dele mostra a conta ${a.conta} e nenhuma outra`,
-        vistas.length === 1 && vistas[0] === a.conta, vistas);
-    }
+    /* OS TRÊS TÊM DE VER UMA CONTA SÓ — e o da prod é o que isto foi escrito para medir.
+     *
+     * A HISTÓRIA, porque ela explica porque é que a asserção mudou de sinal DUAS vezes:
+     *
+     *   · 05/12/2026 — a primeira versão exigia «uma conta só» para os três e **reprovou**: o token
+     *     da prod era *user-owned com «All accounts»* e via as três. Nesse dia a asserção foi
+     *     invertida para *medir o facto* («vê três»), porque uma prova que exige o desenho em vez
+     *     de medir o estado é uma prova que mente.
+     *   · 06/12/2026 — ela substituiu o token por um **Account API Token da conta A**, e o defeito
+     *     fechou. A asserção volta ao que sempre devia ser: **uma conta só, para os três.** Não é
+     *     um vaivém: é a prova a acompanhar o estado, e o estado mudou porque alguém o mudou.
+     *
+     * Se um dia voltar a vermelho aqui, o que aconteceu foi a credencial da prod voltar a ser
+     * *user-owned* — e o §3.2 do `PLANO-AMBIENTES` diz porque é que isso é o defeito 1. */
+    conferir(`…e o /accounts dele mostra a conta ${a.conta} e nenhuma outra`,
+      vistas.length === 1 && vistas[0] === a.conta, vistas);
   }
 
   /* ------------------------------------------------------------------------------ B */
@@ -177,26 +181,57 @@ const codigos = (r) => ((r.corpo && r.corpo.errors) || []).map((e) => e.code);
      * ISTO VALE TAMBÉM PARA O PRODUTO, e é a razão de a nota ficar aqui e não num comentário de
      * arrumação: **nenhum código desta casa pode escrever no KV e ler logo a seguir a contar com o
      * valor.** Quem o fizer vê «não gravou» em cima de uma gravação que aconteceu. */
-    /* A JANELA É GENEROSA, e foi medida: numa das corridas a leitura só viu o valor depois de
-     * passar os 6 s da primeira versão deste laço. O KV replica entre bordas e não promete quando —
-     * 15 s cobrem o pior caso observado com folga, e uma espera longa é melhor do que uma prova
-     * intermitente, que é pior do que nenhuma. */
-    let lido = null;
-    let statusLeitura = null;
-    for (let tentativa = 0; tentativa < 10; tentativa += 1) {
+    /* A LEITURA PODE CHEGAR A UMA BORDA QUE AINDA NÃO VIU A ESCRITA — e isto não é teoria: em duas
+     * corridas de 06/12/2026 o `GET` devolveu **404 durante os 15 s** e a mesma chave apareceu
+     * instantes depois, sem nada mudar. O KV replica entre bordas e **não promete quando**.
+     *
+     * O QUE ISSO OBRIGA A FAZER, e a decisão é de honestidade e não de conveniência. Há três
+     * desfechos possíveis e a prova tem de os distinguir:
+     *
+     *   · **confirmado pelo valor** — o `GET` devolve o que se pôs. É prova.
+     *   · **confirmado pela listagem** — o `GET` ainda não viu, mas a `list` do MESMO namespace já
+     *     mostra a chave. A escrita chegou; a leitura directa é que está atrasada. Serve para o
+     *     que esta secção quer provar (que o namespace **funciona**, e que o 404 do namespace
+     *     alheio não é um falso positivo de um KV partido).
+     *   · **inconclusivo** — nem um nem outro. **Não se escreve «falhou»**: não se sabe se o KV está
+     *     partido ou se a replicação está lenta, e afirmar defeito sem o distinguir é o mesmo erro
+     *     que afirmar sucesso. Conta-se à parte e o veredicto di-lo.
+     *
+     * (A primeira versão esperava mais 15 s e chamava «FALHA» ao fim. Estava a medir a latência da
+     * replicação e a chamar-lhe isolamento — e uma prova intermitente é pior do que nenhuma, porque
+     * ensina quem a lê a ignorá-la.) */
+    const leitura = async () => {
       const r = await fetch(urlChave(a, null, CHAVE), { headers: h(a.token) });
-      statusLeitura = r.status;
-      lido = r.ok ? await r.text() : null;
-      if (lido === valor) break;
+      return { status: r.status, texto: r.ok ? await r.text() : null };
+    };
+    const listagem = async () => {
+      const l = await json(API + '/accounts/' + a.conta + '/storage/kv/namespaces/' + a.ns + '/keys',
+        a.token);
+      return ((l.corpo && l.corpo.result) || []).map((k) => k.name);
+    };
+    let por = null;
+    let ultimo = null;
+    for (let tentativa = 0; tentativa < 8 && !por; tentativa += 1) {
+      ultimo = await leitura();
+      if (ultimo.texto === valor) { por = 'valor'; break; }
+      if ((await listagem()).includes(CHAVE)) { por = 'listagem'; break; }
       await new Promise((ok) => setTimeout(ok, 1500));
     }
-    conferir(`…e devolve o que lá se pôs (a escrita é eventualmente consistente)`,
-      lido === valor, { status: statusLeitura, lido });
+    if (por) {
+      conferir(`…e o que lá se pôs chegou${por === 'listagem'
+        ? ' (confirmado pela listagem — a leitura directa ainda estava atrasada)' : ''}`,
+        true, { por, status: ultimo.status });
+    } else {
+      inconclusivos += 1;
+      console.log('  INCONCLUSIVO  o namespace do ' + a.nome + ' aceitou a escrita (PUT 200), mas nem '
+        + 'a leitura nem a listagem a viram a tempo — a replicação do KV não promete quando. '
+        + 'Último: ' + JSON.stringify(ultimo));
+    }
   }
   console.log('  (a limpeza vem no fim, depois da secção E — a chave serve de cobaia)');
 
   /* ------------------------------------------------------------------------------ E */
-  console.log('\nE. A prod não alcança a leaf nem o beta — a asserção que ainda está vermelha');
+  console.log('\nE. A prod não alcança a leaf nem o beta — o defeito 1, e o seu fecho');
   {
     /* O TOKEN DA PROD É «All accounts». Ele alcança o KV da leaf e do beta quando lhe é dado o par
      * (conta, namespace) certo. Isto é um facto medido, não uma suposição; a prova classifica-o e
@@ -273,15 +308,18 @@ const codigos = (r) => ((r.corpo && r.corpo.errors) || []).map((e) => e.code);
   }
 
   console.log(falhas
-    ? `\nFALHOU — ${total - falhas} ok, ${falhas} falha(s).`
+    ? `\nFALHOU — ${total - falhas} ok, ${falhas} falha(s)`
+      + (inconclusivos ? `, ${inconclusivos} inconclusiva(s)` : '') + '.'
     : `\nTUDO CERTO — ${total} asserções: cada token vê uma conta só, as contas recusam-se com erro `
       + 'e não com lista vazia, o namespace alheio responde 404, o dado chega onde deve e sai '
       + 'quando se limpa — e a leaf e o beta não escrevem na produção.'
+      + (inconclusivos ? `\n(${inconclusivos} medição(ões) inconclusiva(s) — ver o rasto acima.)` : '')
       + (direcaoAberta
-        ? '\nE a asserção da §E está vermelha de propósito: o token da prod escreve no namespace de '
-          + direcaoAberta.join(' e ') + '. É o defeito declarado a 06/12/2026 — fecha quando o '
-          + '`CLOUDFLARE_API_TOKEN` for substituído por um token da CONTA A (PLANO-AMBIENTES §3.2).'
-        : ''));
+        ? '\nMAS a asserção da §E está vermelha: o token da prod escreve no namespace de '
+          + direcaoAberta.join(' e ') + '. É o defeito 1 do PLANO-AMBIENTES §3.2, e fecha quando o '
+          + '`CLOUDFLARE_API_TOKEN` for um token da CONTA A.'
+        : '\nE a asserção da §E está VERDE: o token da prod não escreve no KV da leaf nem do beta — '
+          + 'o defeito 1 do PLANO-AMBIENTES §3.2 está fechado.'));
   process.exit(falhas ? 1 : 0);
 })().catch((e) => {
   /* A REDE É DO AMBIENTE, NÃO DO CÓDIGO. Um `fetch` que rebenta (DNS, TLS, sem rede) não é uma

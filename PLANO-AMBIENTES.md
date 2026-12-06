@@ -1,11 +1,12 @@
 # Plano — os três ambientes: leaf, beta e prod
 
-> **Status.** **Documento de decisão, 04/12/2026; passos 2 a 4 feitos a 05/12/2026.** A
+> **Status.** **Documento de decisão, 04/12/2026; passos 2 a 4 e a credencial da prod, 05–06/12/2026.** A
 > proprietária aprovou o desenho e a separação de consumo. **Feito:** o link do repositório saiu do
 > que a escola descarrega (passo 2, `provar-nao-revela-a-origem` 24/24), as duas contas Cloudflare
 > existem e os três namespaces de KV também (passos 3 e 4 — §3.1, com a matriz de isolamento
-> medida). **Por construir:** os repositórios do beta e da prod, o runner próprio, `promover.js`, e
-> a mudança de rota. Este documento fixa o que foi decidido, mede o que custa e
+> medida), e o token da prod deixou de alcançar a leaf e o beta — o defeito 1 está fechado e a §3.3
+> registou as três permissões que a substituição partiu. **Por construir:** os repositórios do beta e
+> da prod, o runner próprio, `promover.js`, e a mudança de rota. Este documento fixa o que foi decidido, mede o que custa e
 > declara o que fica em aberto. Ele **revê duas decisões anteriores**: a do
 > [`PLANO-SHARD.md`](./PLANO-SHARD.md) §3 (que punha as escolas de teste e as reais na mesma conta) e
 > a do [`PLANEJAMENTO-LASTRO.md`](./PLANEJAMENTO-LASTRO.md) §L9e (a rotação público/privado do
@@ -191,6 +192,35 @@ leaf **deixar de publicar na conta A** (passo 6). A diferença entre os dois:
 
 **E o que fica fora de dúvida:** a direcção que protege a escola — a leaf e o beta **não** alcançam a
 prod — já está medida e verde, e é a que a §14 risco 2 não pode deixar cair.
+
+### 3.3 O mínimo do token, medido — e o que a substituição partiu
+
+A substituição do token da prod (06/12/2026) fechou o defeito 1 e **partiu três coisas em silêncio**.
+Nenhuma delas apareceu em prova nenhuma, porque as provas medem o motor e não as permissões da
+credencial; apareceram à primeira sonda. Fica a lista, medida, para a próxima vez que alguém criar um
+token:
+
+| permissão | para quê | com o token novo (06/12) | antes |
+|:--|:--|:--|:--|
+| **Account · Workers Scripts · Edit** | o `wrangler deploy`, os segredos | **tem** | tinha |
+| **Account · Workers KV Storage · Edit** | os namespaces | **tem** | tinha |
+| **Zone · Workers Routes · Edit** | a rota `<escola>.padd.com.br` | **FALTA** — `No access to the specified resource` | tinha |
+| **Zone · DNS · Edit** | o registo `A` da escola | **FALTA** — `10000` | **já faltava desde 13/11/2026** (`PLANO-SHARD` §1.0) |
+| **Account Analytics · Read** | o painel do Monitoramento (GraphQL) | **FALTA** — `not authorized for that account` | tinha |
+
+**O que cada falta parte, e como se nota:**
+
+- **Workers Routes**: uma escola nova **nasce na mesma** e fica com «Endereço próprio: PENDENTE» — o
+  `dominio-da-escola.js` já sabe dizer o que falta, e não perde a criação.
+- **DNS**: idem, e é a falta mais antiga — está documentada desde 13/11/2026 e **nunca foi
+  acrescentada**. Vale a pena acrescentar as duas na mesma ida ao dashboard.
+- **Analytics**: o painel deixa de medir pedidos e operações de KV e diz «não medido». Não parte
+  nada; cega uma parte do painel.
+
+**A lição, e não é sobre tokens.** Um token com o âmbito **certo para o objectivo** (deixar de alcançar
+a leaf) e **estreito para o resto** é o resultado natural de o criar a olhar para uma permissão só. O
+que teria apanhado isto é uma prova que **exercesse o deploy de ponta a ponta** com o token em uso —
+que é o passo 8 do §13, e uma razão a mais para ele existir.
 
 ---
 
@@ -508,11 +538,11 @@ prova — é uma formalidade.
 
 1. **A zona `padd.com.br` fica na conta A, que é a da prod** — e a rota `*.padd.com.br/*` hoje aponta
    ao shard de teste. A mudança de rota é o passo 10, e é o único irreversível em termos de endereço.
-2. **O token da prod alcança a leaf e o beta.** Medido a 05/12/2026 (§3.1): `PUT` e `DELETE` numa
-   chave do namespace da leaf devolvem **200**. É o defeito que ela mandou corrigir a 06/12/2026, e a
-   correcção é **hoje e não no passo 6**: substituir o `CLOUDFLARE_API_TOKEN` *user-owned* por um
-   **Account API Token da conta A** (§3.2). A prova `provar-isolamento-dos-ambientes` §E fica
-   **vermelha** até isso acontecer, e é de propósito — a árvore diz o que ainda não está resolvido.
+2. ~~**O token da prod alcança a leaf e o beta.**~~ **FECHADO a 06/12/2026.** Medido a 05/12: `PUT` e
+   `DELETE` no KV da leaf devolviam **200**. A correcção foi a substituição por um **Account API
+   Token da conta A** (§3.2), e a prova mede-a: o `/accounts` do token da prod mostra **uma conta
+   só**, e a §E diz «não escreve no namespace da leaf nem no do beta». A prova passou a 32/32 e saiu
+   da linha de base. **Partiu três permissões no caminho** — ver a §3.3, que é a parte que fica.
 2b. **O token da leaf alcança a conta da prod.** Defeito **diferente** do anterior, e não se fecha
    com âmbito: a leaf publica `danca` e `lastro-teste` na conta A, que é a conta da prod. Enquanto o
    fizer, um erro na leaf pode tocar no que a prod vai ser. Fecha no **passo 6**, quando a leaf

@@ -69061,3 +69061,66 @@ construir.
 promoção invertida; §13 passo 6; §14 riscos 2 e 2b),
 `experimentos/provar-isolamento-dos-ambientes.js` (a asserção dura, a janela de 15 s, a rede como «não
 executado»), `experimentos/provas-vermelhas.json`.
+
+## 06/12/2026 — O token da prod deixou de alcançar a leaf, e partiu três permissões no caminho
+
+**O que motivou.** Ela substituiu o `CLOUDFLARE_API_TOKEN` por um *Account API Token* da conta A — o
+gesto que fecha o defeito 1 da entrada anterior. E fez a pergunta certa a seguir: **«o que eu faço com
+os outros tokens? Eu posso apagar?»** — que é a pergunta que, respondida mal, parte uma coisa que
+ninguém está a olhar.
+
+**O que a substituição fechou, medido.** O token da prod passou a ver **uma conta só** no
+`/accounts` (antes via as três), e a §E da prova — «o token da prod NÃO escreve no namespace da leaf
+nem no do beta» — passou de **vermelha a verde**. `provar-isolamento-dos-ambientes` está **32/32** e
+saiu de `experimentos/provas-vermelhas.json`. O ciclo que aquela lista existe para permitir
+funcionou: entrou vermelha por um defeito, saiu verde quando o defeito se fechou.
+
+**O que a substituição partiu, e é o achado do dia.** Três permissões que o token antigo tinha (ou que
+o motor usava) não vieram no novo. Nenhuma apareceu em prova nenhuma — as provas medem o motor e não
+as permissões da credencial — e as três apareceram à primeira sonda:
+
+| permissão | o que parte | medido |
+|:--|:--|:--|
+| **Zone · Workers Routes · Edit** | a rota `<escola>.padd.com.br` | `No access to the specified resource` |
+| **Zone · DNS · Edit** | o registo `A` da escola | `10000` — **e já faltava desde 13/11/2026** (`PLANO-SHARD` §1.0) |
+| **Account Analytics · Read** | o painel do Monitoramento (GraphQL) | `not authorized for that account` |
+
+**Nada disto perde trabalho.** Uma escola nova **nasce na mesma** e fica com «Endereço próprio:
+PENDENTE»; o `dominio-da-escola.js` já sabe dizer qual das duas permissões falta, e é por isso que a
+mensagem existe desde 13/11. O painel do Monitoramento deixa de medir pedidos e operações de KV e
+**diz** que não mediu. A §3.3 do `PLANO-AMBIENTES` passa a ter a tabela para a próxima vez.
+
+**A lição, e não é sobre tokens.** Um token com o âmbito **certo para o objectivo** — deixar de
+alcançar a leaf — e **estreito para o resto** é o resultado natural de o criar a olhar para uma
+permissão só. O que teria apanhado isto é uma prova que **exercite o deploy de ponta a ponta** com o
+token em uso; é o passo 8 do plano, e passou a ter uma razão a mais para existir.
+
+**Um terceiro defeito, no instrumento, e a decisão foi não o esconder atrás de mais espera.** A
+asserção «o namespace devolve o que lá se pôs» falhou em duas corridas de oito e passou nas outras
+seis, com o mesmo código. Medido: um `PUT` 200 seguido de `GET` **404 durante os 15 s do laço**, e a
+chave a aparecer instantes depois — o KV replica entre bordas e **não promete quando**. A primeira
+reacção foi esperar mais; é a reacção errada, porque **uma prova intermitente ensina quem a lê a
+ignorá-la**. A prova passou a distinguir três desfechos: confirmado **pelo valor**, confirmado **pela
+listagem** (a escrita chegou; a leitura directa é que está atrasada), e **inconclusivo** — que não é
+falha nem sucesso, conta-se à parte e o veredicto di-lo. Afirmar defeito sem o distinguir de uma
+replicação lenta é o mesmo erro que afirmar sucesso.
+
+**Uma asserção que mudou de sinal duas vezes, e não é vaivém.** A §A exigia «uma conta só» para os
+três tokens; a 05/12 **reprovou**, porque a da prod via as três, e foi invertida para medir o facto.
+A 06/12 voltou ao que sempre devia ser, porque o facto mudou — **e o comentário no código conta as
+duas voltas**, para quem o ler daqui a um mês não achar que a prova anda a mudar de opinião.
+
+**Medido.** `provar-isolamento-dos-ambientes` **32/32** em três corridas seguidas · `token prod →
+/accounts` mostra **1** conta · `PUT` no KV da leaf com o token da prod → **recusado** · os três
+namespaces com a lista de chaves em `[]` no fim.
+
+**O que ainda não está feito.** As três permissões da §3.3 são para acrescentar no dashboard. O
+**segredo do GitHub** (`CLOUDFLARE_API_TOKEN` do repositório `danca`) é write-only — não se lê daqui,
+e **enquanto não for substituído o CI continua a usar o token antigo**: a prova mede o `.env`, o CI
+usa o segredo, e trocar só um dos dois deixa a leaf com a credencial velha. E os passos 5 a 10 do
+plano continuam por construir.
+
+**Com o quê.** `PLANO-AMBIENTES.md` (§3.3 nova; §14 risco 2 fechado; cabeçalho de estado),
+`experimentos/provar-isolamento-dos-ambientes.js` (a §A de volta a «uma conta só» com a história das
+duas voltas, os três desfechos da §D, o título da §E, o resumo que conta os inconclusivos),
+`experimentos/provas-vermelhas.json`.
