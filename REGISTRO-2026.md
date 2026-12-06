@@ -69360,3 +69360,45 @@ expurgo por carência. Na leaf ele **passou a correr**. Numa escola de teste com
 
 **Com o quê.** `wrangler.danca.jsonc`, `wrangler.lastro-teste.jsonc`, os três workflows,
 `PLANO-AMBIENTES.md` §13 passo 6b e §14 (o risco novo da paridade das chaves).
+
+## 06/12/2026 — «A senha não funciona» era o KV vazio, e os endereços ficaram escritos
+
+**O que ela reportou.** O painel da leaf abria com a senha; o `breu.padd.com.br` abria com a `123`;
+e `lastro-teste.lastro-leaf.workers.dev/breu/…` **não abria** com a `123`. E perguntou, com razão,
+qual é o endereço do ambiente de desenvolvimento — e porque é que o `lastro-teste` é «meu».
+
+**Não era a senha. Era a casa estar vazia.** A árvore publicada vem do repositório; o que faz uma
+escola ser **aquela** escola — o dono, as alunas, as turmas, o plano, a chave PIX — vive no **KV**,
+e o KV da leaf nasceu vazio, com uma chave só (o mapa de escolas que eu semeei). Medido: o seletor
+de professor do Estúdio vinha **vazio**, e sem professor escolhido a rota responde «escolha o
+professor» — que se lê como senha errada. No KV da produção há **122 chaves**, 25 delas do `breu`.
+
+**O instrumento.** `experimentos/clonar-escola.js` — copia o DADO de uma escola entre ambientes,
+com quatro recusas declaradas: não copia a árvore do git (73 chaves de cache), **não copia
+`escolas/por-host`** (os endereços de uma casa não valem na outra), não escreve na produção sem
+`--forcar`, e **avisa** se o estado comercial não for `ativa` — porque o cron do painel expurga por
+carência, e a carência de teste é de 5 minutos. O beta vai precisar dele no passo 8, e é por isso
+que ele fica e não é um script de ocasião.
+
+**Medido, depois de copiar as 25 chaves.** `POST /breu/api/bastidores/validar-producao` com `123`
+→ `ok: true` **nos dois** ambientes. `POST /breu/api/bastidores/validar-senha` com `2805` →
+`ok: true` e «Demi Plié» **nos dois**. A lista de aulas serve «Demi Plié». A mesma escola, os mesmos
+dados, os mesmos endereços relativos — que é o que o espelho tinha de ser.
+
+**Uma distinção que a confusão dela revelou, e que agora está escrita.** São **duas senhas** e duas
+portas: a **da direção** (`123`) entra na Produção; a **do professor** (`2805`) entra no Estúdio. A
+mesma senha na porta errada dá «não reconhecida», e não há nada no ecrã a dizer que a porta é outra.
+
+**E uma correcção no plano.** A tabela da §1 dizia que os Workers da leaf seriam `lastro-leaf` e
+`lastro-painel-leaf`, e que o endereço da escola seria `<escola>.lastro-leaf.workers.dev`. **Nenhuma
+das duas é verdade** — o que existe é `danca` e `lastro-teste`, e a escola vem no **caminho**. A
+tabela foi corrigida com o que se mediu, e a §1.1 nova tem os endereços todos, com a hora da
+medição. O `lastro-teste` é o nome do **shard**, não de um ambiente; o nome limpo é `escolas`, e a
+mudança é do **passo 10**, porque o mesmo script serve as rotas da produção.
+
+**O que continua pendente.** O **beta não tem endereço**: a conta C não tem subdomínio `.workers.dev`
+(medido, erro 10007). O nome `lastro-beta` é convenção, não facto — fica PENDENTE com o comando ao
+lado, em vez de inventado.
+
+**Com o quê.** `experimentos/clonar-escola.js`, `PLANO-AMBIENTES.md` §1 (tabela corrigida) e §1.1
+nova (os endereços, medidos).

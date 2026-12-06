@@ -2245,3 +2245,8 @@ validacoes/**/*.pdf
 # aparece: a prova nasceu ignorada. Ela mede a terceira origem da escola — a que dispensa zona —
 # e, do outro lado, que a prod não sente nada.
 !experimentos/provar-escola-por-caminho.js
+
+# O DADO DE UMA ESCOLA ENTRE AMBIENTES (06/12/2026). Décima sétima vez que a armadilha do
+# `experimentos/*` aparece: o instrumento nasceu ignorado. Ele copia o KV de uma escola de um
+# ambiente para outro — e é o que faz o beta do passo 8 ter escolas a sério.
+!experimentos/clonar-escola.js

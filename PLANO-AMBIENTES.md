@@ -33,8 +33,8 @@
 | **plano GitHub** | **Pro $4** — o mesmo plano dos três | Pro $4 | Pro $4 |
 | **conta Cloudflare** | **B** (nova) | **C** (nova) | **A** (a de hoje — é a que tem a zona) |
 | **namespace de KV** | `leaf` | `beta` (nasce vazio) | `prod` |
-| **Workers** | `lastro-leaf` + `lastro-painel-leaf` | `lastro-beta` + `lastro-painel-beta` | `lastro-prod` + `lastro-painel` |
-| **endereço** | `<escola>.lastro-leaf.workers.dev` | `<escola>.lastro-beta.workers.dev` | `<escola>.padd.com.br` |
+| **Workers** (medido a 06/12) | `danca` (o painel) + `lastro-teste` (o shard) | `danca` + o shard, quando nascer | `danca` (o painel) + `lastro-teste` (o shard de hoje) |
+| **endereço da escola** | `lastro-teste.lastro-leaf.workers.dev/<escola>/` — **a escola vem no CAMINHO** | idem, na conta C | `<escola>.padd.com.br` — **por HOST** |
 | **correio** | desligado | desligado | domínio verificado |
 | **DeepSeek** | a chave vive aqui | sem chave | sem chave |
 | **escolas** | as que fizerem falta ao desenvolvimento | **duas**, e não mais | as que contratarem |
@@ -57,6 +57,50 @@ prod. Duas saídas: (a) a leaf e o beta simplesmente **não enviam** — a pági
 quando a chave falta; ou (b) uma segunda conta Resend gratuita, se for preciso ensaiar um e-mail. O
 recomendado é **(a)**: o correio é o menos crítico dos quatro, e ensaiá-lo não ensina nada que o
 painel do Resend já não diga. Fica como decisão aberta (§12).
+
+---
+
+## 1.1 Os endereços, para não se adivinhar nenhum
+
+**Medido a 06/12/2026, às 18:50.** Os três primeiros são os que existem; o resto é o que falta.
+
+### Hoje
+
+| o quê | **leaf** (desenvolvimento) | **prod** (o que é real) |
+|:--|:--|:--|
+| **o painel** — a área de ajustes, só dela | `danca.lastro-leaf.workers.dev` · **200** com senha, **401** sem | `danca.padd.com.br` · **200** com senha, **401** sem |
+| **a página pública** | **não existe na leaf** — e não se inventa uma | `lastro.padd.com.br` · **200** sem senha |
+| **a escola** (o `breu`) | `lastro-teste.lastro-leaf.workers.dev/breu/` | `breu.padd.com.br` |
+| o Estúdio | `…/breu/bastidores/estudio` | `breu.padd.com.br/bastidores/estudio` |
+| a anamnese | `…/breu/area-do-professor/anamnese/` | `breu.padd.com.br/area-do-professor/anamnese/` |
+| as aulas | `…/breu/aulas/` | `breu.padd.com.br/aulas/` |
+| **senha da direção** | `123` | `123` |
+| **senha do professor** | `2805` | `2805` |
+
+**O `lastro-teste` não é o nome de um ambiente.** É o nome do **shard** — o Worker que serve as
+escolas de teste, uma pasta por escola. Ele nasceu quando esse era o único shard que havia, e o
+nome ficou. O ambiente é a **leaf**, e o painel dela é o `danca.lastro-leaf.workers.dev`. Quem
+guarda o endereço de casa guarda o **painel**; o shard é onde as escolas moram.
+
+**O nome limpo é `escolas`, e a mudança é do passo 10 — não de hoje.** `escolas.lastro-leaf.workers.dev/breu/aulas/`
+lê-se sem tropeçar, e é o que devia estar lá. Não se muda agora porque **o mesmo script serve a
+produção**: as rotas de `*.padd.com.br` apontam a `lastro-teste` na conta A, e mudar-lhe o nome
+deixaria as escolas reais sem endereço. O passo 10 já repõe a rota para o `lastro-prod`; é aí que
+os três nomes se limpam de uma vez, e não em três gestos separados.
+
+### O que falta, e o que já se sabe do endereço
+
+| | endereço | estado |
+|:--|:--|:--|
+| **beta** | `lastro-<shard>.lastro-beta.workers.dev/<escola>/` | **PENDENTE** — a conta C **não tem subdomínio `.workers.dev`** (medido: erro 10007). O nome `lastro-beta` é a convenção, não um facto; cria-se no passo 8. |
+| **prod, depois do passo 10** | `lastro-prod` como shard | PENDENTE |
+
+```bash
+# criar o subdomínio da conta C quando chegar o passo 8 (o mesmo gesto que criou o lastro-leaf)
+curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID_BETA/workers/subdomain" \
+  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN_BETA" -H 'Content-Type: application/json' \
+  --data '{"subdomain":"lastro-beta"}'
+```
 
 ---
 
