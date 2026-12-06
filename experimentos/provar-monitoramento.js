@@ -190,7 +190,7 @@ function conferir(titulo, condicao, dado) {
       /Regerar os índices<\/strong><br><span class="sub">sem execuções nas últimas 24 h/.test(html), null);
   }
 
-  console.log('\nA3. A ROTAÇÃO: público enquanto o crédito aperta, privado no dia 1.º');
+  console.log('\nA3. A VISIBILIDADE: uma decisão dela, e não um ciclo');
   {
     /* A POLÍTICA DECLARADA A 17/11/2026: em desenvolvimento, quando o crédito do mês aperta, o
      * repositório passa a público — os minutos de Actions em repositório público são gratuitos e
@@ -219,14 +219,21 @@ function conferir(titulo, condicao, dado) {
       retrato: monitor.retrato({ github: g, correio: co, cloudflare: cf, receita: r, cambio: 5.4, agora: '2026-11-17T12:00:00Z' }),
       cambio: 5.4,
     });
-    /* O LEMBRETE QUE A POLÍTICA PRECISA — e é assimétrico de propósito: esquecer de tornar público
-     * dói no bolso e nota-se; esquecer de tornar PRIVADO no dia 1.º não dói em lado nenhum. */
-    conferir('…e o ecrã diz que está público E que no dia 1.º volta a privado',
+    /* A ASSERÇÃO INVERTEU-SE A 06/12/2026, e não por conveniência. Ela exigia o aviso «no dia 1.º
+     * ele volta a privado», que era o lembrete da rotação do §L9e. **A rotação foi revogada** — «a
+     * decisão de tornar privado o repositório, ela é minha» —, e o aviso passou a ser um pedido para
+     * fazer a coisa errada. O que se exige agora é o contrário: que o ecrã **não** anuncie nenhuma
+     * data, e que diga que a visibilidade não roda sozinha.
+     *
+     * Uma asserção que exige o defeito é pior do que não ter asserção: ela prende o erro no sítio. */
+    conferir('…e o ecrã diz que está público SEM prometer nenhuma data de retorno',
       /O repositório está público/.test(html(pub))
-        && /No dia 1\.º ele volta a privado/.test(html(pub)), null);
-    conferir('…e no estado privado diz a política, para não depender da memória de ninguém',
+        && /não roda sozinha/.test(html(pub))
+        && !/dia 1\.º/.test(html(pub)), null);
+    conferir('…e no estado privado diz que é decisão dela, e não uma metade de ciclo',
       /Repositório <strong>privado<\/strong>/.test(html(priv))
-        && /torná-lo público até ao dia 1\.º/.test(html(priv)), null);
+        && /nada o torna público sozinho/.test(html(priv))
+        && !/até ao dia 1\.º/.test(html(priv)), null);
   }
 
   console.log('\nA4. O botão de migrar — o que faz, e o que recusa fazer');

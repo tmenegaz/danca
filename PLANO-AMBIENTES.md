@@ -538,11 +538,16 @@ prova — é uma formalidade.
    há organizações (cenário B). Os repositórios **`tmenegaz/danca-beta`** e **`tmenegaz/danca-prod`**
    foram criados **vazios e privados** na conta pessoal. Falta **subscrever o Pro ($4)** — sem ele,
    um repositório privado não configura o portão de aprovação da prod.
-6. **Retirar a rotação do §L9e** (incluindo o lembrete do dia 1.º no painel) — já decidido, ver a
-   §5.1 — e **tirar a leaf da conta A**: `danca` e `lastro-teste` passam para a conta B. É este passo
-   que fecha o **defeito 2** da §3.2 (o token da leaf alcançar a conta da prod). **O runner próprio
-   NÃO se constrói** (§5.1): com o repositório público, os minutos já são gratuitos, e um runner na
-   máquina do `.dev.vars` executa código do repositório nessa máquina.
+6. **Retirar a rotação do §L9e** — ~~incluindo o lembrete do dia 1.º no painel~~ **FEITO a
+   06/12/2026**, em quatro sítios: o aviso, a célula e a caixa da migração em `painel-html.js`, a
+   linha `github-free` em `monitoramento.js`, dois docblocks em `leitura-do-monitor.js` e um
+   comentário em `raiz.js`. E a prova **inverteu-se**: exigia o texto «no dia 1.º ele volta a
+   privado» — uma asserção que prende o defeito no sítio — e passa a proibir qualquer data.
+   **A segunda metade — tirar a leaf da conta A — está BLOQUEADA por uma regra da Cloudflare**,
+   medida também a 06/12: **o Worker de uma rota tem de estar na conta dona da zona**, e
+   `padd.com.br` é da conta A. Ver a **§14 risco 2b**, e a escolha que isso deixa em aberto.
+   **O runner próprio NÃO se constrói** (§5.1): com o repositório público, os minutos já são
+   gratuitos, e um runner na máquina do `.dev.vars` executa código do repositório nessa máquina.
    *O defeito 1 — o token da prod alcançar a leaf — já fechou a 06/12/2026.*
 7. `tools/promover.js` + as provas da §11. **Antes de qualquer push para o beta.**
 8. Beta no ar, com **duas** escolas de cenário, e um ciclo completo de ponta a ponta. Se não passar, a
@@ -567,6 +572,28 @@ prova — é uma formalidade.
    fizer, um erro na leaf pode tocar no que a prod vai ser. Fecha no **passo 6**, quando a leaf
    deixar de publicar na conta A. A direcção contrária — a leaf e o beta não alcançam a prod — já
    está medida e verde.
+
+   **E o mecanismo é o CI, não só o Workers — medido a 06/12/2026.** O `CLOUDFLARE_ACCOUNT_ID`
+   `2628f36f…` está **escrito à mão em sete sítios** de três workflows (`publicar` 2, `criar-escola`
+   4, `gerar-ciclo` 1), e os sete usam `secrets.CLOUDFLARE_API_TOKEN` — que desde 05/12 é o token
+   **da prod**. Ou seja: o CI do repositório `danca` (a leaf) publica a leaf **dentro da conta da
+   prod**, com a credencial da prod. Isto não veio do desenho; veio da substituição de token de
+   05/12, e é o que faz do passo 6 mais do que uma arrumação.
+
+   **A lei que o bloqueia, e não é contornável no plano gratuito.** O Worker de uma rota tem de
+   estar **na conta dona da zona**. `padd.com.br` está na conta A; a conta B não tem zona nem
+   Workers (medido: `kv namespace list` do token da leaf devolve **um** namespace, o `leaf`). O
+   *subdomain setup* — um subdomínio configurado como zona própria noutra conta — é **Enterprise**,
+   portanto não serve. Restam duas formas, e a escolha é dela:
+
+   | | o que se faz | o que se perde |
+   |:--|:--|:--|
+   | **(i) a leaf muda de endereço** | `danca` e `lastro-teste` vão para a conta B e passam a viver em `*.workers.dev`, com a zona `leaf` no `PADD_KV` | o **shard deixa de servir escola nenhuma** em `workers.dev` («a escola não se inventa», `mapa-de-escolas.js`) — a saída é **`ESCOLA_SLUG`**, um Worker por escola de teste (linha 141); e o endereço próprio de uma escola nova nasce **PENDENTE** sem zona (`dominio-da-escola.js`) |
+   | **(ii) a leaf fica na conta A** | nada muda hoje | o defeito 2b continua aberto até ao passo 10, e a leaf e a prod partilham conta |
+
+   **O que a escolha não muda:** o `PADD_KV` dos dois configs é o `2ee331c7…`, **da conta A** — a
+   leaf escreve hoje no KV da conta da prod, e é essa a parte que uma mudança de endereço corrige de
+   graça.
 3. ~~**O runner próprio na máquina que guarda o `.dev.vars`**~~ — **não se constrói** (§5.1). Com o
    repositório público os minutos já são gratuitos, e um runner na máquina do `.dev.vars` executa
    código do repositório nessa máquina. O risco deixa de existir por não existir a peça.

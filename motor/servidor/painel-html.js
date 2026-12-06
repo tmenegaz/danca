@@ -4218,26 +4218,29 @@ function blocoDoGithub(g) {
    * permite agir hoje. A ordem em que aparecem é essa — do que assusta ao que decide. */
   const dinheiro = (v) => usd(Number(v) || 0);
 
-  /* ── A METADE DO CICLO EM QUE O REPOSITÓRIO ESTÁ ─────────────────────────────────────────────
+  /* ── A VISIBILIDADE É UMA DECISÃO DELA, E NÃO UMA METADE DE CICLO (06/12/2026) ───────────────
    *
-   * A POLÍTICA DECLARADA (17/11/2026): em desenvolvimento, quando o crédito do mês aperta, o
-   * repositório passa a público — os minutos de Actions em repositório público são gratuitos e
-   * ilimitados — e no dia 1.º de cada mês volta a privado.
+   * A POLÍTICA ANTERIOR (17/11/2026) mandava rodar: público quando o crédito aperta, privado no dia
+   * 1.º. **Foi revogada com estas palavras:** «a decisão de tornar privado o repositório, ela é
+   * minha. Ela não pode ser uma decisão automática baseada em data ou em qualquer outra medida que
+   * automatize.»
    *
-   * O PERIGO DESTA POLÍTICA É O ESQUECIMENTO, e é de um tipo específico: não é esquecer de o tornar
-   * público (isso dói no bolso e nota-se), é esquecer de o tornar PRIVADO no dia 1.º — e isso não
-   * dói em lado nenhum: fica público sem ninguém dar por isso. Uma política que depende de memória
-   * tem de ter um lembrete no sítio onde ela olha, e é este. */
+   * O QUE ISTO OBRIGA A RETIRAR DO ECRÃ, e é o ponto: o aviso que dizia «no dia 1.º ele volta a
+   * privado» **pedia um gesto que já não deve ser feito**. Um aviso assim é pior do que nenhum —
+   * manda fazer a coisa errada, com a autoridade de quem parece saber. O que fica é o FACTO, dito
+   * sem prazo: está público, e é uma decisão dela.
+   *
+   * O que se mantém, porque continua verdade: em repositório público os minutos de Actions são
+   * gratuitos e ilimitados, e enquanto estiver público o código está legível por quem o procurar. */
   const publico = g.repositorioPublico === true;
   const avisoDeCiclo = (g.repositorioPublico === true
-    ? '<p class="aviso"><strong>O repositório está público.</strong> Os minutos de Actions em ' +
-      'repositório público são <strong>gratuitos e ilimitados</strong> — é por isso que esta metade ' +
-      'do ciclo não custa nada. <strong>No dia 1.º ele volta a privado</strong>, e é essa a metade ' +
-      'que se esquece: enquanto estiver público, o código está aberto a quem o procurar.</p>'
+    ? '<p class="aviso"><strong>O repositório está público</strong> — por decisão da proprietária, '
+      + 'até ela decidir o contrário. Os minutos de Actions em repositório público são '
+      + '<strong>gratuitos e ilimitados</strong>, e o código está legível por quem o procurar. '
+      + 'Não há data para isto mudar: a visibilidade não roda sozinha.</p>'
     : (g.repositorioPublico === false
-      ? '<p class="sub">Repositório <strong>privado</strong>: os minutos contam para o incluído. ' +
-        'Quando o crédito estiver a cinco dias do fim, a política é torná-lo público até ao dia 1.º ' +
-        'e voltar a privado no dia 1.º.</p>'
+      ? '<p class="sub">Repositório <strong>privado</strong>: os minutos contam para o incluído. '
+        + 'É a decisão dela, e não uma metade de ciclo — nada o torna público sozinho.</p>'
       : '')) +
     (publico
       ? '<p class="sub">As linhas de dinheiro abaixo são o <strong>registo da fatura</strong> — o ' +
@@ -5113,7 +5116,9 @@ function celulaDeMigracao(c, visibilidade) {
     return '<span class="sub">' + esc(mg.motivo || 'sem caminho por API') + '</span>' +
       (mg.ligacao ? '<br><a class="sub" href="' + esc(mg.ligacao) + '">abrir o sítio da mudança</a>' : '');
   }
-  /* O ÚNICO DEGRAU ACCIONÁVEL: a visibilidade do repositório (a rotação do §L9e). */
+  /* O ÚNICO DEGRAU ACCIONÁVEL: a visibilidade do repositório. **Já não é «a rotação do §L9e»**
+   * — essa política foi revogada a 06/12/2026, e a visibilidade é uma decisão da proprietária.
+   * O botão fica porque é por aqui que ela a toma; o que saiu foi a sugestão de calendário. */
   if (mg.accao === 'visibilidade') {
     const agoraPublico = visibilidade && visibilidade.publico === true;
     const agoraPrivado = visibilidade && visibilidade.publico === false;
@@ -5132,7 +5137,11 @@ function celulaDeMigracao(c, visibilidade) {
       '<p class="sub">' + (paraPublico
         ? 'Em público os minutos de Actions não são cobrados. O código fica legível e clonável por '
           + 'qualquer pessoa, e isso não se desfaz.'
-        : 'Em privado os minutos voltam a contar para o incluído. É o estado normal do dia 1.º.') +
+        /* «O ESTADO NORMAL DO DIA 1.º» MORREU A 06/12/2026 — com a rotação do §L9e. O botão FICA,
+         * porque a decisão continua a ser dela e é por aqui que a toma; o que sai é a sugestão de que
+         * haja um dia em que isto deve ser feito. */
+        : 'Em privado os minutos contam para o incluído. É uma decisão sua, não uma metade de '
+          + 'ciclo — nada o torna público sozinho.') +
       '</p></form></details>';
   }
   return '<span class="sub">sem caminho por API</span>';
@@ -5169,9 +5178,10 @@ function blocoDaMigracao(m, visibilidade, recado) {
     '<th>Diferença</th><th>Da receita</th><th>Migrar</th></tr></thead><tbody>' + linhas +
     '</tbody></table></div>' +
     '<p class="sub">Só o <strong>GitHub Free</strong> se muda por aqui: a migração dele é a ' +
-    'visibilidade do repositório, e é a rotação do §L9e. Os outros planos são subscrições de ' +
-    'pagamento, e nenhum dos três fornecedores expõe essa alteração na API — a coluna diz onde se ' +
-    'faz à mão, em vez de oferecer um botão que não cumpre.</p>' +
+    'visibilidade do repositório — uma decisão da proprietária, e não uma metade de ciclo. Os ' +
+    'outros planos são subscrições de pagamento, e nenhum dos três fornecedores expõe essa ' +
+    'alteração na API — a coluna diz onde se faz à mão, em vez de oferecer um botão que não ' +
+    'cumpre.</p>' +
     '<p class="sub">A coluna «da receita» é a que decide: o mesmo ' + usd(5) + ' sobre uma receita ' +
     'pequena pesa mais do que sobre uma grande. O custo é em dólar e a receita em real, e o câmbio ' +
     'usado está na aba da receita.</p>' +

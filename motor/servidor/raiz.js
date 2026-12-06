@@ -5519,10 +5519,12 @@ async function fetch(request, env) {
 
       /* A VISIBILIDADE — porque ela decide se os minutos são cobrados (17/11/2026).
        *
-       * Num repositório público, «standard GitHub-hosted runners» são gratuitos e ilimitados. A
-       * política declarada é rodar: quando o crédito aperta, o repositório passa a público até ao
-       * dia 1.º, e no dia 1.º volta a privado. O painel tem de saber em que metade do ciclo está,
-       * ou mostra uma conta a pagar sobre minutos que o fornecedor não cobra.
+       * Num repositório público, «standard GitHub-hosted runners» são gratuitos e ilimitados. **A
+       * política de rotação que aqui estava — público quando o crédito aperta, privado no dia 1.º —
+       * foi REVOGADA a 06/12/2026:** «a decisão de tornar privado o repositório, ela é minha. Ela
+       * não pode ser uma decisão automática baseada em data ou em qualquer outra medida que
+       * automatize.» O painel continua a ler a visibilidade, porque precisa de saber se os minutos
+       * são cobrados — mas já não há metade de ciclo nenhuma, e nada roda sozinho.
        *
        * Mesma cache da factura (1 hora): é um pedido, e não vale a pena repeti-lo a cada abertura. */
       /* A VISIBILIDADE TEM CACHE PRÓPRIA, E CURTA (17/11/2026) — cinco minutos, e não a hora da

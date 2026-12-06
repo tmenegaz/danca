@@ -69194,3 +69194,46 @@ da conta A, o `promover.js`, o beta com duas escolas, a prod com tag e aprovaç�
 **Com o quê.** `PLANO-AMBIENTES.md` (§1 com o cenário B; §5.1 reescrita — a visibilidade como decisão
 humana; §5.2 Pro em vez de Team; §7 com os repositórios concretos; §10 com o custo medido; §13 passos
 5 e 6; §14 riscos 2, 3 e 3b; §12 item 5 resolvido).
+
+## 06/12/2026 — A rotação saiu do código, e o passo 6 parou numa zona de DNS
+
+**O que motivou.** A decisão dela, já registada na §5.1: a visibilidade do repositório é **decisão
+humana**, nunca uma data. O código ainda prometia o contrário — e uma promessa no ecrã é um
+compromisso, não um comentário.
+
+> «a decisão de tornar privado o repositório, ela é minha. Ela não pode ser uma decisão automática
+> baseada em data.»
+
+**O que se mudou, e foram quatro ficheiros.** O aviso do painel, a célula da migração e a caixa da
+migração em `painel-html.js`; a linha `github-free` do cenário em `monitoramento.js`; dois docblocks
+em `leitura-do-monitor.js`; o comentário da visibilidade em `raiz.js`. Em todos, «no dia 1.º ele volta
+a privado» passou a «por decisão da proprietária, e não roda sozinha».
+
+**E a prova exigia o defeito.** Duas asserções de `provar-monitoramento.js` **pediam** o texto «No dia
+1.º ele volta a privado» — uma prova que prende o erro no sítio é pior do que não ter prova, porque
+dá por validado o que se quer remover. Inverteram-se: passam a **proibir** qualquer data.
+`107/107`.
+
+**O bloqueio, e é uma regra da Cloudflare.** O Worker de uma rota tem de estar **na conta dona da
+zona**. `danca` e `lastro-teste` vivem na conta A, e `padd.com.br` também; a conta B não tem Workers
+(medido). Pôr a leaf em `workers.dev` é possível — mas o subdomain setup é **Enterprise**, e sem zona
+o shard **não serve escola nenhuma** (§14 risco 2b, com as duas saídas e o que cada uma custa).
+
+**Um terceiro achado, e este é do CI.** O `CLOUDFLARE_ACCOUNT_ID` da conta A está escrito à mão em
+**sete sítios** de três workflows, e todos usam o segredo que desde ontem é o token **da prod**. Isto
+é: o CI do repositório da leaf publica a leaf **dentro da conta da prod**. Não veio do desenho — veio
+da substituição de token, e é a razão por que o passo 6 não é arrumação.
+
+**Um quarto, e é o que decide o desenho.** Os dois `wrangler.*.jsonc` amarram o `PADD_KV`
+`2ee331c7…`, que é **da conta A**: a leaf escreve hoje no KV da conta da prod. É a parte que uma
+mudança de endereço corrige sem custar nada.
+
+**Medido.** `provar-monitoramento` **107/107** · `provar-isolamento-dos-ambientes` **32/32** ·
+`provar-nao-revela-a-origem` **24/24**.
+
+**O que fica à espera dela.** Qual das duas saídas da §14 risco 2b — a leaf muda de endereço para
+`workers.dev` (isolamento completo, e o shard passa a um Worker por escola via `ESCOLA_SLUG`), ou a
+leaf fica na conta A e o defeito fica declarado até ao passo 10.
+
+**Com o quê.** `PLANO-AMBIENTES.md` (§13 passo 6, feito na metade da rotação e bloqueado na outra;
+§14 risco 2b com a lei da zona, o mecanismo do CI e as duas saídas).

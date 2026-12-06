@@ -936,7 +936,8 @@ function impactoDaMigracao({ receita: r, cambio, custosAtuaisUsd } = {}) {
    * O QUE É POSSÍVEL, MEDIDO E NÃO SUPOSTO:
    *   · **GitHub Free** — a migração não é de plano, é de VISIBILIDADE: repositório público não
    *     consome o compute incluído. É a única mudança que uma API faz por nós
-   *     (`PATCH /repos/{dono}/{repo}` com `private`), e é a política de rotação do §L9e.
+   *     (`PATCH /repos/{dono}/{repo}` com `private`). **E é uma decisão da proprietária, não uma
+   *     política de calendário** — a rotação do §L9e foi revogada a 06/12/2026.
    *   · **GitHub Pro/Team/Enterprise** — mudar de plano é uma SUBSCRIÇÃO DE PAGAMENTO. Não há
    *     endpoint: o GitHub não expõe a alteração de plano na API, só a leitura do consumo.
    *   · **Cloudflare Workers Paid** — a subscrição muda no painel, com perfil de facturação; o
@@ -960,12 +961,16 @@ function impactoDaMigracao({ receita: r, cambio, custosAtuaisUsd } = {}) {
   /* AS ESCADAS, e o gatilho de cada degrau — os números que decidem, e não os nomes.
    *
    * O PRIMEIRO DEGRAU DO GITHUB É O GRÁTIS, e a migração dele não é de plano: é de visibilidade.
-   * Está nesta tabela porque é o degrau que se muda todos os meses, e porque a pergunta «e o
-   * grátis?» não tinha onde ser respondida. */
-  linha('github-free', 'GitHub Free', 'o plano de hoje — a migração é torná-lo público ou privado',
+   * Está nesta tabela porque é o degrau que ela muda por decisão própria — e porque a pergunta «e o
+   * grátis?» não tinha onde ser respondida.
+   *
+   * «TODOS OS MESES» SAIU A 06/12/2026. A rotação do §L9e — público quando o crédito aperta,
+   * privado no dia 1.º — foi revogada: a visibilidade é dela, e não uma data. O degrau e o botão
+   * ficam; o que sai é a ideia de que haja um ciclo. */
+  linha('github-free', 'GitHub Free', 'o plano de hoje — a visibilidade é uma decisão dela',
     0,
     'o plano gratuito dá $12 de compute. Em repositório PÚBLICO os minutos de Actions não são '
-    + 'cobrados nem consomem o incluído — é a rotação do §L9e.',
+    + 'cobrados nem consomem o incluído — e é ela quem decide quando isso muda.',
     fazer(true, 'visibilidade', null, null));
   linha('github-team', 'GitHub Team', 'acima de 2.000 min facturados no mês',
     COTAS.github.planos[1].porPessoaUsd,

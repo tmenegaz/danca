@@ -274,9 +274,14 @@ async function consumoFacturadoDoGithub({ token, dono, ano, mes, fetchImpl, pagi
  * A VISIBILIDADE DO REPOSITÓRIO — porque ela muda a FACTURA (17/11/2026).
  *
  * «Standard GitHub-hosted runners in public repositories» são **gratuitos e ilimitados**, e não
- * consomem o compute incluído. É a única forma de ter CI/CD sem os 2.000 minutos, e é a que a
- * proprietária decidiu usar enquanto o produto está em desenvolvimento: quando o crédito do mês
- * está a acabar, o repositório passa a público até ao dia 1.º, e no dia 1.º volta a privado.
+ * consomem o compute incluído — é por isso que a visibilidade muda a factura, e é por isso que o
+ * painel a lê.
+ *
+ * **A ROTAÇÃO QUE AQUI ESTAVA FOI REVOGADA A 06/12/2026.** Dizia: «quando o crédito do mês está a
+ * acabar, o repositório passa a público até ao dia 1.º, e no dia 1.º volta a privado». A
+ * proprietária decidiu que **a visibilidade é dela**, e não uma data: *«Ela não pode ser uma
+ * decisão automática baseada em data ou em qualquer outra medida que automatize.»* A leitura fica
+ * (o painel precisa de saber se os minutos são cobrados); o calendário sai.
  *
  * O PAINEL TEM DE SABER ISTO, ou mente. Um painel a dizer «US$ 8,91 a pagar» sobre minutos que o
  * fornecedor não cobra é a mesma família de erro da amostra de 500 executuções: um número que
@@ -308,9 +313,9 @@ async function visibilidadeDoRepo({ token, dono, repo, fetchImpl } = {}) {
 /**
  * MUDAR A VISIBILIDADE — a única migração que uma API faz por nós (17/11/2026).
  *
- * `PATCH /repos/{dono}/{repo}` com `{"private": false}`. É a metade accionável da política de
- * rotação do §L9e: em repositório público os minutos de Actions não são cobrados nem consomem o
- * compute incluído, e no dia 1.º volta a privado.
+ * `PATCH /repos/{dono}/{repo}` com `{"private": false}`. Em repositório público os minutos de
+ * Actions não são cobrados nem consomem o compute incluído — e **é a proprietária quem decide
+ * quando isso muda**, pela mão dela ou por este botão. Não há metade de ciclo, e nada roda sozinho.
  *
  * ── O QUE ESTA FUNÇÃO NÃO FAZ: ADIVINHAR ────────────────────────────────────────────────────────
  * Se o token não tiver `administration=write`, o GitHub responde 403 e — isto é o que importa —
