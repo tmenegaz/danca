@@ -1,0 +1,348 @@
+#!/usr/bin/env node
+'use strict';
+
+/*
+ * promover.js — a árvore que sobe de um ambiente para o seguinte (06/12/2026).
+ *
+ * O QUE ELE FAZ. Lê a leaf, escreve uma árvore NOVA por lista de INCLUSÃO, ajusta a configuração
+ * ao ambiente de destino, calcula um manifesto `sha256` por ficheiro, e — só com `--empurrar` —
+ * transforma-a num commit com o marcador `Promovido-de:`.
+ *
+ * PORQUE É QUE A LISTA É DE INCLUSÃO. Uma lista de exclusões envelhece: nasce um ficheiro e ele
+ * passa por omissão. Uma de inclusão falha fechada — o que não está lá não viaja. É a diferença
+ * entre «esqueci-me de excluir o REGISTRO» e «esqueci-me de incluir o motor», e só a primeira é
+ * silenciosa.
+ *
+ * A DIREÇÃO É A DA §7, e a prod não guarda credencial. Quem empurra é a ORIGEM, com um PAT fino que
+ * só escreve no repositório do destino. A prod não tem nada apontado para trás — «a prod não pode
+ * ter acesso a leaf e a beta» é a decisão dela, e ler é acesso.
+ *
+ * O QUE ELE NÃO LEVA, E PORQUÊ (medido, não suposto):
+ *   · `experimentos/` — 353 ficheiros de bancada; é a estante da leaf (§9);
+ *   · `apresentacoes/`, os `PLANO-*.md`, `REGISTRO*`, `AGENTS.md`, `CONGELAMENTO.md`,
+ *     `PROTOCOLO.md`, `METODO.md`, `REGRAS.md`, `IDEIA-*.md`, `ARQUITETURA-*.md` — planeamento;
+ *   · `.github/skills`, `agents`, `instructions` — os agentes são da leaf;
+ *   · **`publicacao/`** — e aqui ele corrige o `PLANO-AMBIENTES` §6, que a listava. Medido a
+ *     06/12/2026: `publicacao/` **não é versionada na leaf** (0 ficheiros no `git ls-files`) e o
+ *     `publicar.yml` reconstrói-a com o `montar-publicacao.js` **antes** de cada deploy. Promovê-la
+ *     levaria uma cópia que o CI deitaria fora — ou, pior, uma cópia velha que só não é servida
+ *     porque a montagem correu. Levar o artefacto quando o destino o sabe construir é levar a
+ *     possibilidade de os dois discordarem.
+ *
+ * O QUE ELE LEVA ALÉM DO QUE O PLANO DIZIA, e a medição é que o disse: `porta/` (lida pelo
+ * `montar-publicacao.js`), `modelo/` (lida pelo `check-schemas`), `teste/` (lida pelo motor em
+ * execução, `teste-fixtures.js`), `indices/` (lida pelo `check-indices` e pelo `gerar-relacoes`) e
+ * `escola/<slug>/` (o índice e os envelopes — é o dado pedagógico). Um plano que não inclua estas
+ * cinco quebra o deploy no sítio onde ele é mais caro.
+ *
+ * A CONFIGURAÇÃO DO DESTINO NÃO É A DA LEAF, e é o ponto onde uma promoção pode fazer mais estrago
+ * do que o silêncio: o `wrangler.*.jsonc` traz o NOME do Worker, o namespace de KV e os endereços
+ * da casa de ORIGEM. Copiá-lo tal e qual poria o beta a escrever no KV da leaf. Os valores do
+ * destino vêm do `.env` (nunca do repositório) e, quando faltam, este comando **recusa** em vez de
+ * inventar — é o caso do subdomínio do beta, que a §1.1 dá como PENDENTE.
+ *
+ * USO
+ *   node tools/promover.js --para beta --escolas breu,clablun --seco
+ *   node tools/promover.js --para beta --escolas breu,clablun --destino /tmp/danca-beta
+ *   node tools/promover.js --para prod --escolas du --tag prod-2026-12-10.1 --destino /tmp/danca-prod
+ */
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { execFileSync } = require('child_process');
+
+const RAIZ = path.resolve(__dirname, '..');
+
+/* ── A LISTA DE INCLUSÃO ───────────────────────────────────────────────────────────────────────
+ * `{ pasta, porEscola? }` — `pasta` é relativa à raiz; `porEscola` diz que a pasta leva só as
+ * escolas daquele ambiente, e existe para `professores/` e `escola/`. */
+/**
+ * O TOKEN DA ESCOLA NUM CAMINHO. Uma escola aparece no NOME do ficheiro, não numa pasta:
+ * `professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md`. O slug vale
+ * como TOKEN — entre `-`, `.`, `/` ou as pontas — e não como pedaço de palavra: sem isso, `duo`
+ * apanharia `duodécimo` e `breu` apanharia qualquer coisa que o contenha.
+ *
+ * Medido a 06/12/2026: com o token, `breu` apanha 176 ficheiros e `clablun` 18, e os três slugs
+ * que não têm escola nenhuma (batata, calango, duo) apanham zero. Sem o token, `professores/`
+ * ficava todo de fora — e a árvore promovida ia sem conteúdo, com o deploy a passar.
+ */
+function temOEscola(rel, escolas) {
+  const tokens = rel.split(/[-./]/);
+  return tokens.some((t) => escolas.includes(t));
+}
+
+/**
+ * OS FICHEIROS DE UM PROFESSOR QUE NÃO SÃO DE UMA ESCOLA, e são precisos na mesma.
+ *
+ * O `ciclo-NN.conf` é o MANIFESTO BASE do ciclo: a variante de cada escola
+ * (`ciclo-NN-<escola>.conf`) sobrescreve-o, e o `gerar-ciclo.sh` junta os dois (Pré-requisito 5).
+ * Sem o base, a variante não gera — e o sintoma aparece só quando alguém tenta regenerar o ciclo
+ * daquela escola, que é o gesto mais caro desta casa.
+ *
+ * O `perfil.json` é do professor; os `*-schema.json` são os validadores do ciclo. Medido a
+ * 06/12/2026: são estes cinco formatos e mais nada — 18 × 5 schemas, 17 perfis, 2 bases e o
+ * `README.md`. Se aparecer um sexto, esta lista é o sítio onde o dizer.
+ */
+const GENERICOS_DE_PROFESSOR = new RegExp('(^|/)(perfil\\.json|README\\.md'
+  + '|ciclo-\\d+\\.conf|ciclo-\\d+(-[a-z]+)?-schema\\.json)$');
+
+const PASTAS = [
+  { pasta: 'motor' },
+  { pasta: 'workers' },
+  { pasta: 'tools' },
+  { pasta: 'porta' },
+  { pasta: 'modelo' },
+  { pasta: 'teste' },
+  { pasta: 'biblioteca' },
+  { pasta: 'prompts' },
+  { pasta: 'raiz' },
+  /* `professores/`: a escola está no nome do ficheiro — ver `temOEscola`. */
+  { pasta: 'professores', filtro: (rel, escolas) => rel === 'professores/README.md'
+    || GENERICOS_DE_PROFESSOR.test(rel) || temOEscola(rel, escolas) },
+  /* `escola/`: aqui a escola É a pasta (`escola/breu/envelopes/…`). */
+  { pasta: 'escola', filtro: (rel, escolas) => escolas.includes(escolaDoCaminho(rel)) },
+  /* `indices/`: derivados, e os que são de uma escola levam-na no nome. Os genéricos (o esquema e
+   * o acervo) ficam sempre — um índice que nomeie uma escola ausente é uma mentira na árvore, mas
+   * um esquema sem índices é um validador sem dados. */
+  { pasta: 'indices', filtro: (rel, escolas) => rel === 'indices/acervo.json'
+    || rel.startsWith('indices/esquema/') || temOEscola(rel, escolas) },
+];
+
+/** Os ficheiros soltos da raiz que são do produto e não do planeamento. */
+const FICHEIROS = ['package.json', 'package-lock.json', '.gitignore', 'LICENSE.md'];
+
+/** Os workflows que o destino precisa — e só esses. */
+const WORKFLOWS = ['derivados.yml', 'gerar-ciclo.yml', 'publicar.yml', 'conferir.yml'];
+
+/** O `<slug>` de uma escola num caminho `professores/<slug>/…` ou `escola/<slug>/…`. */
+function escolaDoCaminho(rel) {
+  const resto = rel.slice(rel.indexOf('/') + 1);
+  return resto.split('/')[0] || '';
+}
+
+function opcao(nome, omissao) {
+  const i = process.argv.indexOf('--' + nome);
+  if (i === -1) return omissao;
+  const seguinte = process.argv[i + 1];
+  return seguinte && !seguinte.startsWith('--') ? seguinte : true;
+}
+
+/**
+ * O `.env` da raiz, lido como TEXTO e nunca impresso. Não versionado.
+ *
+ * O AMBIENTE EXPLÍCITO GANHA ao ficheiro, e não é comodidade: é o que permite às provas exercerem
+ * os dois desfechos — com subdomínio e sem ele — sem escrever no `.env` de ninguém. Um instrumento
+ * que só se pode testar editando o ficheiro de segredos é um instrumento que não se testa.
+ */
+function lerEnv() {
+  const mapa = {};
+  const f = path.join(RAIZ, '.env');
+  if (fs.existsSync(f)) {
+    for (const linha of fs.readFileSync(f, 'utf8').split('\n')) {
+      const m = /^([A-Z][A-Z0-9_]*)\s*=\s*(.*)$/.exec(linha.trim());
+      if (m) mapa[m[1]] = m[2].replace(/^["']|["']$/g, '').trim();
+    }
+  }
+  for (const chave of ['CLOUDFLARE_KV_ID_LEAF', 'CLOUDFLARE_KV_ID_BETA', 'CLOUDFLARE_KV_ID_PROD',
+    'LASTRO_BETA_SUBDOMINIO']) {
+    if (process.env[chave]) mapa[chave] = process.env[chave];
+  }
+  return mapa;
+}
+
+/**
+ * A CONFIGURAÇÃO, AJUSTADA AO DESTINO.
+ *
+ * O que muda entre ambientes é pouco e é tudo o que faz estrago se ficar igual: o namespace de KV
+ * (o dado de um ambiente no outro) e os endereços do painel. O nome do Worker mantém-se — `danca` e
+ * `lastro-teste` em contas diferentes não colidem, e um nome trocado só acrescentaria uma variável
+ * sem mudar comportamento.
+ *
+ * LANÇA quando falta um facto. Um valor inventado aqui não falha na promoção: falha em produção,
+ * semanas depois, como «o dado desapareceu» ou «o painel mostra outra escola».
+ */
+function ajustarConfiguracao(texto, para, factos) {
+  let out = String(texto);
+  const troca = (de, por) => { out = out.split(de).join(por); };
+
+  if (para === 'beta') {
+    if (!factos.kvBeta) throw new Error('falta o namespace do beta no `.env` (CLOUDFLARE_KV_ID_BETA)');
+    if (!factos.subdominioBeta) {
+      throw new Error('falta o subdomínio do beta. A §1.1 do PLANO-AMBIENTES dá-o como PENDENTE:'
+        + ' crie-o na conta C e ponha-o no `.env` como LASTRO_BETA_SUBDOMINIO. Não se inventa um'
+        + ' endereço — um endereço inventado responde 404 e parece um defeito do produto.');
+    }
+    /* O namespace da leaf sai e entra o do beta. É a troca que impede o beta de escrever na casa
+     * da leaf — a única que, se falhar em silêncio, ninguém nota até ao dia em que os dados de dois
+     * ambientes se misturam. */
+    if (!factos.kvLeaf) throw new Error('falta o namespace da leaf no `.env` (CLOUDFLARE_KV_ID_LEAF)');
+    troca(factos.kvLeaf, factos.kvBeta);
+    troca('danca.lastro-leaf.workers.dev', 'danca.' + factos.subdominioBeta + '.workers.dev');
+  }
+
+  if (para === 'prod') {
+    if (!factos.kvProd) throw new Error('falta o namespace da prod no `.env` (CLOUDFLARE_KV_ID_PROD)');
+    if (!factos.kvLeaf) throw new Error('falta o namespace da leaf no `.env` (CLOUDFLARE_KV_ID_LEAF)');
+    troca(factos.kvLeaf, factos.kvProd);
+    /* A PROD SAI DO `.workers.dev`, e isso não é cosmética: `ehPaginaPublica` trata qualquer
+     * `*.workers.dev` como o lado do painel, atrás de senha. Deixar os endereços da leaf seria
+     * deixar a prod a negar-se a si própria a página pública. */
+    troca('danca.lastro-leaf.workers.dev', 'danca.padd.com.br');
+    troca('lastro-teste.lastro-leaf.workers.dev', 'lastro.padd.com.br');
+    /* NA PROD A ESCOLA VEM PELO HOST, e não pelo caminho: a zona é dela. A `var` sai — não fica a
+     * «sim» nem a «não»: não fica. Uma `var` que não se usa é uma promessa de que alguém a lê. */
+    out = out.replace(/,?\s*\n\s*"ESCOLA_POR_CAMINHO"\s*:\s*"sim"/, '');
+  }
+
+  return out;
+}
+
+function git(args) {
+  return execFileSync('git', args, { cwd: RAIZ, encoding: 'utf8' }).trim();
+}
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+
+function main() {
+  const para = String(opcao('para', '') || '').trim().toLowerCase();
+  const seco = opcao('seco', false) === true;
+  const empurrar = opcao('empurrar', false) === true;
+  const tag = String(opcao('tag', '') || '').trim();
+  const escolas = String(opcao('escolas', '') || '').split(',').map((e) => e.trim()).filter(Boolean);
+  const destinoPedido = String(opcao('destino', '') || '').trim();
+
+  if (!['beta', 'prod'].includes(para)) {
+    throw new Error('--para tem de ser beta ou prod (a leaf não é destino de promoção)');
+  }
+  /* A PROD EXIGE TAG. Não é cerimónia: é o que permite responder «que versão está no ar?» com um
+   * nome em vez de uma sha, e é o que o rollback usa («recuar é promover a sha anterior»). */
+  if (para === 'prod' && !tag) throw new Error('--para prod exige --tag (ex.: prod-2026-12-10.1)');
+  if (tag && !/^prod-\d{4}-\d{2}-\d{2}\.\d+$/.test(tag)) {
+    throw new Error('a tag tem a forma prod-AAAA-MM-DD.N — recebi «' + tag + '»');
+  }
+  if (!escolas.length) throw new Error('informe --escolas (as escolas daquele ambiente)');
+
+  const env = lerEnv();
+  const factos = {
+    kvLeaf: env.CLOUDFLARE_KV_ID_LEAF, kvBeta: env.CLOUDFLARE_KV_ID_BETA,
+    kvProd: env.CLOUDFLARE_KV_ID_PROD, subdominioBeta: env.LASTRO_BETA_SUBDOMINIO,
+  };
+
+  const shaDaOrigem = git(['rev-parse', 'HEAD']);
+  const origem = git(['config', '--get', 'remote.origin.url'])
+    .replace(/^git@github\.com:/, '').replace(/^https:\/\/github\.com\//, '').replace(/\.git$/, '');
+  if (!/^[^/]+\/[^/]+$/.test(origem)) throw new Error('não consegui ler o repositório de origem');
+
+  const destino = destinoPedido ? path.resolve(destinoPedido) : path.resolve(RAIZ, '..', 'danca-' + para);
+  if (fs.existsSync(destino) && fs.readdirSync(destino).length) {
+    throw new Error('o destino «' + destino + '» já existe e não está vazio');
+  }
+
+  const todos = git(['ls-files']).split('\n').filter(Boolean);
+
+  /* AS ESCOLAS TÊM DE EXISTIR NA ORIGEM. Promover uma escola que não está lá daria um ambiente com
+   * metade de uma escola — e o `montar-publicacao` falharia só no fim, a gerar. */
+  const existentes = new Set(todos.filter((f) => f.startsWith('escola/') && f.split('/').length > 2)
+    .map((f) => f.split('/')[1]));
+  const faltam = escolas.filter((e) => !existentes.has(e));
+  if (faltam.length) {
+    throw new Error('estas escolas não existem na origem: ' + faltam.join(', ')
+      + ' (existem: ' + [...existentes].sort().join(', ') + ')');
+  }
+
+  const aceites = new Set();
+  for (const f of todos) {
+    for (const { pasta, filtro } of PASTAS) {
+      if (!f.startsWith(pasta + '/')) continue;
+      if (filtro && !filtro(f, escolas)) break;
+      aceites.add(f);
+      break;
+    }
+  }
+  for (const f of FICHEIROS) if (todos.includes(f)) aceites.add(f);
+  for (const w of WORKFLOWS) if (todos.includes('.github/workflows/' + w)) aceites.add('.github/workflows/' + w);
+  for (const f of todos) if (f.startsWith('.github/actions/')) aceites.add(f);
+
+  const configuracoes = todos.filter((f) => /^wrangler\.[a-z0-9-]+\.jsonc$/.test(f));
+  for (const c of configuracoes) aceites.add(c);
+
+  const lista = [...aceites].sort();
+  const manifesto = { origem, sha: shaDaOrigem, para, tag: tag || null,
+    escolas: escolas.slice().sort(), gerado_em: new Date().toISOString(), ficheiros: {} };
+
+  let bytes = 0;
+  for (const rel of lista) {
+    let conteudo = fs.readFileSync(path.join(RAIZ, rel));
+    if (/^wrangler\.[a-z0-9-]+\.jsonc$/.test(rel)) {
+      conteudo = Buffer.from(ajustarConfiguracao(conteudo.toString('utf8'), para, factos), 'utf8');
+    }
+    bytes += conteudo.length;
+    manifesto.ficheiros[rel.split(path.sep).join('/')] = { sha256: sha256(conteudo), bytes: conteudo.length };
+    if (seco) continue;
+    const abs = path.join(destino, rel);
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    fs.writeFileSync(abs, conteudo);
+  }
+
+  if (!seco) {
+    fs.writeFileSync(path.join(destino, 'MANIFESTO-DA-PROMOCAO.json'),
+      JSON.stringify(manifesto, null, 2) + '\n');
+  }
+
+  /* O QUE FICOU DE FORA, DITO. Uma promoção que só diga o que levou não se confere; a lista do que
+   * ficou é o que permite ver, num relance, que o `experimentos/` não foi por engano. */
+  const fora = {};
+  for (const f of todos) {
+    if (aceites.has(f)) continue;
+    const topo = f.split('/')[0];
+    fora[topo] = (fora[topo] || 0) + 1;
+  }
+
+  console.log('promover: ' + origem + '@' + shaDaOrigem.slice(0, 8) + ' → ' + para
+    + (seco ? '  (SECO: nada escrito)' : '  → ' + destino));
+  console.log('  escolas: ' + escolas.join(', '));
+  console.log('  ficheiros: ' + lista.length + ' · ' + (bytes / 1024 / 1024).toFixed(1) + ' MB');
+  console.log('  configurações: ' + configuracoes.join(', '));
+  console.log('  ficou de fora: ' + Object.entries(fora).sort((a, b) => b[1] - a[1])
+    .map(([d, n]) => d + ' (' + n + ')').join(', '));
+
+  if (seco) return;
+
+  if (!empurrar) {
+    console.log('\n  Árvore escrita. Para a transformar num commit com o marcador:');
+    console.log('    node tools/promover.js --para ' + para + ' --escolas ' + escolas.join(',')
+      + (tag ? ' --tag ' + tag : '') + ' --destino ' + destino + ' --empurrar');
+    return;
+  }
+
+  /* ── O COMMIT E O MARCADOR ────────────────────────────────────────────────────────────────
+   * `git init` numa árvore nova dá história linear de um commit por promoção, que é o que a §7
+   * pede («recuar é promover a sha anterior»). O marcador `Promovido-de:` é o que o guarda do
+   * destino exige, e a sha é a da ORIGEM — é ela que responde «de onde veio isto?».
+   *
+   * O PUSH NÃO ESTÁ AQUI, e é de propósito: exigiria guardar neste sítio a credencial do destino.
+   * Quem empurra é o workflow da leaf, com o PAT que só escreve naquele repositório. */
+  const r = (args) => execFileSync('git', args, { cwd: destino, encoding: 'utf8', stdio: 'pipe' });
+  r(['init', '-q', '-b', 'main']);
+  r(['add', '-A']);
+  r(['-c', 'user.name=promover', '-c', 'user.email=promover@localhost', 'commit', '-q', '-m',
+    'promover(' + para + '): ' + origem + '@' + shaDaOrigem.slice(0, 8) + '\n\n'
+    + 'Promovido-de: ' + origem + '@' + shaDaOrigem + '\n'
+    + (tag ? 'Tag: ' + tag + '\n' : '')
+    + 'Escolas: ' + escolas.join(', ') + '\n'
+    + 'Ficheiros: ' + lista.length + '\n\n'
+    + 'Gerado por tools/promover.js. O MANIFESTO-DA-PROMOCAO.json tem o sha256 de cada ficheiro.\n']);
+  console.log('\n  commit criado em ' + destino + ', com o marcador «Promovido-de:».');
+  console.log('  O push é do workflow da leaf — a credencial do destino não se guarda aqui.');
+}
+
+if (require.main === module) {
+  try {
+    main();
+  } catch (e) {
+    console.error('promover: ' + e.message);
+    process.exit(1);
+  }
+}
+
+module.exports = { ajustarConfiguracao, escolaDoCaminho, temOEscola, PASTAS, FICHEIROS, WORKFLOWS };
