@@ -69124,3 +69124,73 @@ plano continuam por construir.
 `experimentos/provar-isolamento-dos-ambientes.js` (a §A de volta a «uma conta só» com a história das
 duas voltas, os três desfechos da §D, o título da §E, o resumo que conta os inconclusivos),
 `experimentos/provas-vermelhas.json`.
+
+## 06/12/2026 — A visibilidade é dela, o cenário é o B, e os três repositórios existem
+
+**O que motivou.** Três perguntas dela em sequência, cada uma a corrigir uma coisa minha:
+
+> «a decisão de tornar privado o repositório, ela é minha. Ela não pode ser uma decisão automática
+> baseada em data ou em qualquer outra medida que automatize.» · «é possível então a gente ter esse
+> cenário? Todos são independentes?» · «se alguém se interessar e quiser acessar o repositório no
+> GitHub, essa pessoa não tem como chegar […] e aí ter acesso ao código-fonte?»
+
+E uma quarta, que era uma correcção de facto e não de desenho:
+
+> «quando em prod, uma escola cria um ciclo ou cria uma aula […] isso não consome lá no GitHub, nos
+> actions? Eu tenho a impressão que sim.»
+
+**O erro que ela apanhou, e era grande.** A resposta anterior afirmava que «escolas não gastam minutos
+de GitHub» — que o CI só corre quando *eu* faço push. **É falso.** Em produção, cada aula lançada
+faz commit em `professores/**` e dispara **`Fechar os derivados`** e **`Publicar o sistema`**; cada
+ciclo dispara **`Gerar o ciclo`**, que compila os documentos. A geração de documentos **é** GitHub
+Actions. O número já estava medido neste repositório (`motor/nucleo/monitoramento.js`,
+`MINUTOS_POR_AULA = 2.0`, medido a 25/11 sobre 395 execuções): **1 min de derivados + 1 min de
+geração = 2 minutos por aula** — e é 2 e não 51 s porque **o GitHub arredonda cada job ao minuto
+inteiro**, que é a razão pela qual o `publicar.yml` foi fundido num job só.
+
+**As quatro decisões.**
+
+1. **A visibilidade é uma decisão humana, e nunca mais uma data.** Isto **revoga a rotação do
+   §L9e**. O repositório fica **público** até ela decidir tornar tudo privado — o gatilho declarado é
+   o anúncio da venda, depois dos testes do beta e da prod. Registado no `PLANO-AMBIENTES` §5.1 e
+   §14 (3b), com a ordem explícita à próxima sessão: **não automatizar**.
+2. **Cenário B — uma conta pessoal com Pro ($4) e três repositórios.** Recusadas as três organizações
+   ($12): a diferença de $8/mês compra **1 333 minutos** de excedente, e a independência de franquias
+   que elas dariam protege uma franquia que quase não se gasta. **A leaf, sendo pública, tem minutos
+   ilimitados e não gasta franquia nenhuma** — na prática os $18 incluídos ficam para o beta e a prod.
+3. **O runner próprio não se constrói.** Com o repositório público não há minutos a poupar, e um
+   runner na máquina do `.dev.vars` executa código do repositório nessa máquina. O passo 6 passa a ser
+   só: retirar a rotação (já decidido) e **tirar a leaf da conta A**.
+4. **Os repositórios `tmenegaz/danca-beta` e `tmenegaz/danca-prod` existem, vazios e privados.** No
+   cenário B os três ficam no mesmo owner e não podem chamar-se todos `danca`.
+
+**O que se mediu, e como.** O CI foi medido, não estimado: **15 execuções em 3 dias = 6,3 minutos**
+(a mais longa 56 s, a mediana ~25 s). Com 2 min por aula, a franquia do Pro (3 000 min) paga **1 500
+aulas/mês**; uma escola do plano base (130 aulas) custa **$1,56 ≈ R$ 8,42** de CI contra os R$ 69,90
+que paga — **12% da receita**, e nunca a linha que decide.
+
+**E a resposta à pergunta do código-fonte, que mudou o cenário.** Sim: **quem quiser encontra.** O
+repositório da leaf está público e indexado (medido: o README responde **200** a um pedido anónimo), e
+o código da produção é uma cópia do da leaf — **tornar a prod privada não protege nada**. Foi isso que
+pôs os três cenários na mesa (A: leaf pública, $4; B: tudo privado num owner com Pro, **$4**; C: três
+organizações Team, $12), e o que fez cair o argumento de «manter público para controlar custos»: o
+privado custa **o mesmo $4**, e o uso real é ~2% da franquia que esses $4 incluem.
+
+**A criação dos repositórios, e a sonda que a prova.** O `POST /user/repos` devolveu **201** duas
+vezes; o token do `.env` é fino e de repositórios seleccionados, por isso **não os consegue reler**
+(404 — a selecção do token não os inclui). A prova não foi a leitura: foi **repetir a criação** e
+receber **422 «name already exists on this account»** nos dois. É a segunda vida da lição de 18/10 —
+a pergunta «está aqui?» e a pergunta «existe?» não são a mesma pergunta, e a resposta a esta veio de
+uma tentativa que **falhou**.
+
+**O que não se faz, e fica escrito para a próxima sessão.** Não tornar o repositório privado
+automaticamente. Não construir o runner próprio. Não criar organizações. Não apagar as contas
+Cloudflare B e C nem os namespaces — são o isolamento que o passo 6 vai usar.
+
+**O que ainda não está feito.** **Subscrever o Pro ($4)** — sem ele, um repositório privado não
+configura o portão de aprovação da prod, e é a única razão do plano. E os passos 6 a 10: a leaf sair
+da conta A, o `promover.js`, o beta com duas escolas, a prod com tag e aprovação, e a mudança de rota.
+
+**Com o quê.** `PLANO-AMBIENTES.md` (§1 com o cenário B; §5.1 reescrita — a visibilidade como decisão
+humana; §5.2 Pro em vez de Team; §7 com os repositórios concretos; §10 com o custo medido; §13 passos
+5 e 6; §14 riscos 2, 3 e 3b; §12 item 5 resolvido).

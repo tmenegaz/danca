@@ -1,12 +1,12 @@
 # Plano — os três ambientes: leaf, beta e prod
 
-> **Status.** **Documento de decisão, 04/12/2026; passos 2 a 4 e a credencial da prod, 05–06/12/2026.** A
+> **Status.** **Documento de decisão, 04/12/2026; passos 2 a 5 e a credencial da prod, 05–06/12/2026.** A
 > proprietária aprovou o desenho e a separação de consumo. **Feito:** o link do repositório saiu do
 > que a escola descarrega (passo 2, `provar-nao-revela-a-origem` 24/24), as duas contas Cloudflare
 > existem e os três namespaces de KV também (passos 3 e 4 — §3.1, com a matriz de isolamento
 > medida), e o token da prod deixou de alcançar a leaf e o beta — o defeito 1 está fechado e a §3.3
 > registou as três permissões que a substituição partiu. **Por construir:** os repositórios do beta e
-> da prod, o runner próprio, `promover.js`, e a mudança de rota. Este documento fixa o que foi decidido, mede o que custa e
+> a subscrição do Pro, `promover.js`, a mudança de rota, e o passo 6 (a leaf sair da conta A). Este documento fixa o que foi decidido, mede o que custa e
 > declara o que fica em aberto. Ele **revê duas decisões anteriores**: a do
 > [`PLANO-SHARD.md`](./PLANO-SHARD.md) §3 (que punha as escolas de teste e as reais na mesma conta) e
 > a do [`PLANEJAMENTO-LASTRO.md`](./PLANEJAMENTO-LASTRO.md) §L9e (a rotação público/privado do
@@ -27,9 +27,10 @@
 |:--|:--|:--|:--|
 | **o que é** | desenvolvimento: erra, corrige, refaz | ensaio de cenário: testa o que a prod vai receber | a escola a usar a sério |
 | **quem escreve** | a proprietária e os agentes | **só a promoção automática** | **só a promoção com tag e aprovação** |
-| **repositório** | `tmenegaz/danca` | organização `lastro-beta` | organização `lastro-prod` |
-| **visibilidade** | **privado** | **privado** | **privado** |
-| **plano GitHub** | Free | Free (organização) | **Team $4** |
+| **repositório** | `tmenegaz/danca` | `tmenegaz/danca-beta` | `tmenegaz/danca-prod` |
+| **visibilidade** | **público** até ao anúncio — decisão da proprietária (§5.1) | **privado** | **privado** |
+| **owner (a franquia de minutos)** | a conta pessoal | a conta pessoal | a conta pessoal |
+| **plano GitHub** | **Pro $4** — o mesmo plano dos três | Pro $4 | Pro $4 |
 | **conta Cloudflare** | **B** (nova) | **C** (nova) | **A** (a de hoje — é a que tem a zona) |
 | **namespace de KV** | `leaf` | `beta` (nasce vazio) | `prod` |
 | **Workers** | `lastro-leaf` + `lastro-painel-leaf` | `lastro-beta` + `lastro-painel-beta` | `lastro-prod` + `lastro-painel` |
@@ -37,6 +38,13 @@
 | **correio** | desligado | desligado | domínio verificado |
 | **DeepSeek** | a chave vive aqui | sem chave | sem chave |
 | **escolas** | as que fizerem falta ao desenvolvimento | **duas**, e não mais | as que contratarem |
+
+**O CENÁRIO DECIDIDO a 06/12/2026 é o «B»: uma conta pessoal com Pro ($4), três repositórios.**
+Não há organizações. A franquia de minutos do GitHub é **uma só** — mas a leaf, sendo **pública**,
+tem minutos **ilimitados e gratuitos**, e por isso não gasta a franquia de ninguém: na prática, os
+$18 incluídos ficam inteiros para o beta e a prod. Foi esta a razão de recusar as três organizações
+(«C», $12): a diferença de $8 por mês compra 1 333 minutos de excedente, e a independência que ela
+daria protege uma franquia que quase não se gasta.
 
 **Nenhum recurso é partilhado entre a leaf e o beta.** Contas diferentes, namespaces diferentes,
 Workers diferentes, planos diferentes. É o que permite medir o consumo de cada um — e é o que ela
@@ -273,29 +281,30 @@ Medido na documentação a 04/12/2026
 E a linha que decide o resto: *«usage is charged to the repository owner, not the person who triggered
 the workflow runs»*.
 
-### 5.1 A decisão: a leaf corre o CI num runner próprio
+### 5.1 A visibilidade é uma DECISÃO HUMANA — e nunca mais uma data
 
-| | com runner do GitHub | com runner próprio |
-|:--|:--|:--|
-| a leaf precisa ser **pública** para não pagar | **sim** (era o §L9e) | **não** — fica privada desde o primeiro dia |
-| o código fica exposto | **sim, no fim de cada mês** | **não** |
-| custo | $0 (público) | **$0** |
-| a rotação público/privado | obrigatória | **desaparece** |
+**A regra, decidida por ela a 06/12/2026, com estas palavras:** *«a decisão de tornar privado o
+repositório, ela é minha. Ela não pode ser uma decisão automática baseada em data ou em qualquer
+outra medida que automatize.»*
 
-**As condições, e não são recomendação solta:** o runner próprio só se instala num repositório
-**privado** com escritores de confiança. Num repositório público, um *pull request* de fora passaria a
-executar código na máquina onde vive o `.dev.vars`. E o CI só corre quando a máquina está ligada — o
-que, para uma equipa de uma pessoa, é uma limitação aceitável e conhecida.
+Isto **revoga a rotação do §L9e** — a política de «público no fim do mês, privado no dia 1.º» —, e
+não por ter sido substituída por outra automação: por **não haver automação nenhuma**. O repositório
+`tmenegaz/danca` está **público hoje** (medido a 06/12/2026: `private: false`, e o README responde
+**200** a um pedido anónimo), e fica público **até ela decidir** — o gatilho declarado é o dia em que
+os testes do beta e da prod estiverem feitos e ela for anunciar a venda.
 
-**O ganho escondido.** O runner desta máquina já tem Chrome, Puppeteer, `pdflatex` e `pandoc`
-instalados. As provas deixam de pagar a instalação em cada execução — foi isso que fez o
-`provar-teste` e o `provar-as-telas` estourarem tectos que existiam só por causa do ambiente.
+**O que isto custa, e não é segredo para ninguém:** enquanto o repositório for público, **o código
+está exposto** — `motor/`, `tools/`, os planos, os preços. Tornar a prod privada não protege nada,
+porque o código da produção é uma cópia do da leaf. A §5.1 anterior afirmava o contrário (que o
+runner próprio permitiria uma leaf privada sem custo); **o runner próprio não vai ser construído**: com
+o repositório público, os minutos já são ilimitados e gratuitos, e instalar um runner na máquina onde
+vive o `.dev.vars` executa código do repositório nessa máquina — um risco que não se compra sem
+necessidade.
 
-**O que se aposenta com isto.** A rotação do §L9e existe para não pagar minutos. Num repositório
-privado com runner próprio, os minutos são gratuitos e o código fica fechado: a política deixa de ter
-razão de existir, e o **lembrete do dia 1.º** no painel deve ser retirado ao mesmo tempo.
+> **A consequência para o painel:** o lembrete do dia 1.º que o Monitoramento mostrava **sai**. Um
+> aviso que pede um gesto que já não deve ser feito é pior do que nenhum.
 
-### 5.2 O que os $4 do Team compram — e não é sigilo
+### 5.2 O que os $4 compram — e não é sigilo
 
 Não é para esconder: repositório privado é gratuito. É por isto:
 
@@ -306,7 +315,8 @@ Não é para esconder: repositório privado é gratuito. É por isto:
 
 O portão de aprovação da produção **só existe** em repositório privado com Pro ($4) ou Team ($4). É a
 única razão do plano, e é uma razão boa: um deploy que toca numa escola a pagar deve exigir um gesto
-consciente.
+consciente. **O cenário decidido usa Pro** — a mesma capacidade, na conta pessoal, com uma fatura em
+vez de três.
 
 ### 5.3 A armadilha que isto evita
 
@@ -366,8 +376,8 @@ e o destino não tem nada apontado para trás.
 
 | | quem guarda o quê |
 |:--|:--|
-| leaf → beta | a leaf guarda um PAT fino com `contents:write` **só no repositório do beta** |
-| beta → prod | o beta guarda um PAT fino com `contents:write` **só no repositório da prod** |
+| leaf → beta | a leaf guarda um PAT fino com `contents:write` **só em `tmenegaz/danca-beta`** |
+| beta → prod | o beta guarda um PAT fino com `contents:write` **só em `tmenegaz/danca-prod`** |
 | **prod** | **nada.** Nenhum token, nenhum PAT, nenhuma chave que aponte para outro repositório ou outra conta |
 | o que trava a prod | o **environment** com *required reviewers* — é para isto que existem os $4 do Team |
 
@@ -461,10 +471,15 @@ de menu e de formulário). São processos em desenvolvimento e vão ser usados m
 |:--|--:|--:|
 | Cloudflare — 3 contas Free | $0 | **$5** (só a conta da prod) |
 | Resend — só a prod envia | $0 | **$20** (só acima de 3.000/mês) |
-| GitHub — leaf e beta (Free) | $0 | $0 |
-| GitHub — Team da prod | $0 | **$4** |
+| GitHub — **Pro**, os três repositórios | $0 (ainda Free) | **$4** |
+| GitHub — minutos | $0 (leaf pública = ilimitado; franquia de $18 cobre o resto) | $0 até 1 500 aulas/mês |
 | DeepSeek — recarga, variável | **$20** | $20 |
 | **total** | **$20 ≈ R$ 108** | **$49 ≈ R$ 264,60** |
+
+**O custo do GitHub com o crescimento, medido** (2 min por aula, $0,006/min): a franquia do Pro são
+3 000 min = **1 500 aulas/mês**. Além disso, **$0,012 por aula** — e uma escola do plano base são 130
+aulas, isto é **$1,56 ≈ R$ 8,42 por mês**, contra os R$ 69,90 que ela paga. O CI é 12% da receita
+dessa escola, e nunca é a linha que decide.
 
 **A meta de equilíbrio muda com isto, e o painel tem de dizer as duas.** O bloco «Quantas escolas
 pagam este custo» (04/12/2026) calcula com os $49, porque projecta o dia em que a prod for paga. Com
@@ -503,8 +518,9 @@ prova — é uma formalidade.
    própria, não como parte deste plano.
 4. **A máquina do runner próprio** — esta, ou uma dedicada. Enquanto for esta, o CI depende de ela
    estar ligada.
-5. **O nome do repositório em cada organização** — `lastro-beta/<repo>` e `lastro-prod/<repo>`
-   precisam de um nome; o mais simples é o mesmo nos dois.
+5. ~~**O nome do repositório em cada organização**~~ — **resolvido a 06/12/2026**: no cenário B os
+   três ficam no mesmo owner e não podem chamar-se todos `danca`; são `danca`, `danca-beta` e
+   `danca-prod`. Renomear é um clique, e nenhum workflow depende do nome ainda.
 
 ---
 
@@ -518,13 +534,16 @@ prova — é uma formalidade.
    — §3.1. *Reversível, e as duas estão vazias.*
 4. ~~Criar os namespaces de KV de cada conta.~~ **FEITO a 05/12/2026** — `leaf`, `beta` e `prod`,
    com os ids na §3.1, e a matriz de isolamento medida por tentativa.
-5. Criar as organizações `lastro-beta` (Free) e `lastro-prod` (**Team, $4**) e os dois repositórios
-   **vazios e privados**. *Criar é reversível; apagar nunca é, e não é coisa que um agente faça.*
-6. Migrar o CI da leaf para **runner próprio**, **retirar a rotação do §L9e** (incluindo o lembrete
-   do dia 1.º no painel), e **tirar a leaf da conta A** — `danca` e `lastro-teste` passam para a conta
-   B. É este passo que fecha o **defeito 2** da §3.2 (o token da leaf alcançar a conta da prod).
-   *O defeito 1 — o token da prod alcançar a leaf — não espera por este passo: fecha quando o
-   `CLOUDFLARE_API_TOKEN` for substituído por um token da conta A.*
+5. ~~Criar as organizações e os dois repositórios.~~ **FEITO a 06/12/2026, com outra forma:** não
+   há organizações (cenário B). Os repositórios **`tmenegaz/danca-beta`** e **`tmenegaz/danca-prod`**
+   foram criados **vazios e privados** na conta pessoal. Falta **subscrever o Pro ($4)** — sem ele,
+   um repositório privado não configura o portão de aprovação da prod.
+6. **Retirar a rotação do §L9e** (incluindo o lembrete do dia 1.º no painel) — já decidido, ver a
+   §5.1 — e **tirar a leaf da conta A**: `danca` e `lastro-teste` passam para a conta B. É este passo
+   que fecha o **defeito 2** da §3.2 (o token da leaf alcançar a conta da prod). **O runner próprio
+   NÃO se constrói** (§5.1): com o repositório público, os minutos já são gratuitos, e um runner na
+   máquina do `.dev.vars` executa código do repositório nessa máquina.
+   *O defeito 1 — o token da prod alcançar a leaf — já fechou a 06/12/2026.*
 7. `tools/promover.js` + as provas da §11. **Antes de qualquer push para o beta.**
 8. Beta no ar, com **duas** escolas de cenário, e um ciclo completo de ponta a ponta. Se não passar, a
    prod não sobe.
@@ -548,8 +567,15 @@ prova — é uma formalidade.
    fizer, um erro na leaf pode tocar no que a prod vai ser. Fecha no **passo 6**, quando a leaf
    deixar de publicar na conta A. A direcção contrária — a leaf e o beta não alcançam a prod — já
    está medida e verde.
-3. **O runner próprio na máquina que guarda o `.dev.vars`** — só em repositório privado. O risco é
-   aceite com um autor; deixa de o ser com dois.
+3. ~~**O runner próprio na máquina que guarda o `.dev.vars`**~~ — **não se constrói** (§5.1). Com o
+   repositório público os minutos já são gratuitos, e um runner na máquina do `.dev.vars` executa
+   código do repositório nessa máquina. O risco deixa de existir por não existir a peça.
+3b. **O código está público, por decisão dela, até ao anúncio da venda.** Medido a 06/12/2026: o
+   README responde **200** a um pedido anónimo. `motor/`, `tools/`, os planos e a tabela de preços são
+   legíveis por qualquer pessoa. **Isto não é um defeito a corrigir** — é uma decisão declarada, com
+   gatilho («quando os testes do beta e da prod estiverem feitos e eu for anunciar»). O que se pede à
+   próxima sessão é só isto: **não a tornar privada automaticamente, por data ou por qualquer outra
+   regra**.
 4. **Três cópias do `motor/`** — mitigado pelo guarda e pelo manifesto. Se o guarda for contornado
    uma vez, a divergência é silenciosa e cara.
 5. **A leaf deixa de ser o que está no ar** — o ciclo passa a ter três passos, e isso custa tempo.
