@@ -34,7 +34,7 @@
 | **conta Cloudflare** | **B** (nova) | **C** (nova) | **A** (a de hoje — é a que tem a zona) |
 | **namespace de KV** | `leaf` | `beta` (nasce vazio) | `prod` |
 | **Workers** (medido a 06/12) | `danca` (o painel) + `lastro-teste` (o shard) | `danca` + o shard, quando nascer | `danca` (o painel) + `lastro-teste` (o shard de hoje) |
-| **endereço da escola** | `lastro-teste.lastro-leaf.workers.dev/<escola>/` — **a escola vem no CAMINHO** | idem, na conta C | `<escola>.padd.com.br` — **por HOST** |
+| **endereço da escola** | `lastro-teste.lastro-leaf.workers.dev/<escola>/` — **a escola vem no CAMINHO** | `lastro-teste.lastro-beta.workers.dev/<escola>/` — idem | `<escola>.padd.com.br` — **por HOST** |
 | **correio** | desligado | desligado | domínio verificado |
 | **DeepSeek** | a chave vive aqui | sem chave | sem chave |
 | **escolas** | as que fizerem falta ao desenvolvimento | **duas**, e não mais | as que contratarem |
@@ -92,7 +92,7 @@ os três nomes se limpam de uma vez, e não em três gestos separados.
 
 | | endereço | estado |
 |:--|:--|:--|
-| **beta** | `lastro-<shard>.lastro-beta.workers.dev/<escola>/` | **PENDENTE** — a conta C **não tem subdomínio `.workers.dev`** (medido: erro 10007). O nome `lastro-beta` é a convenção, não um facto; cria-se no passo 8. |
+| **beta** | `lastro-teste.lastro-beta.workers.dev/<escola>/` | **FEITO a 06/12/2026** — o subdomínio `lastro-beta` foi criado no painel da conta C, e medido pela API. O painel é `danca.lastro-beta.workers.dev`. |
 | **prod, depois do passo 10** | `lastro-prod` como shard | PENDENTE |
 
 ```bash
@@ -624,8 +624,23 @@ que o `git clone` já não dê. Quando ele for privado, estes nove são os prime
    O que está versionado, e agora no ar: `PADD_KV` no namespace `leaf` (`4ec87401…`), a `var`
    `ESCOLA_POR_CAMINHO` no shard, o `HOST_DONO`/`HOST_PUBLICO` do painel em `…workers.dev`, e os
    **sete** `CLOUDFLARE_ACCOUNT_ID` dos três workflows a virem de `secrets.CLOUDFLARE_ACCOUNT_ID`.
-8. Beta no ar, com **duas** escolas de cenário, e um ciclo completo de ponta a ponta. Se não passar, a
-   prod não sobe.
+8. **Beta no ar, com duas escolas de cenário — FEITO a 06/12/2026.** O subdomínio `lastro-beta`
+   criado no painel da conta C; os dois Workers (`danca` e `lastro-teste`) publicados lá; os
+   segredos postos; o mapa semeado; e as duas escolas (`breu`, `clablun`) clonadas do prod com o
+   `experimentos/clonar-escola.js`. Medido: `/breu/api/saude` e `/clablun/api/saude` **200** com
+   `origem: "caminho"`, o Estúdio do `breu` **200**, as duas senhas aceites (`2805` professor,
+   `123` direção), e a **mestra igual à dos outros dois** (`impressao: 62960bc8` nos três — a
+   cifra é compatível entre ambientes).
+
+   **O «ciclo completo de ponta a ponta» NÃO passou, e não é do beta:** é o **risco 9** — o
+   repositório do GitHub está escrito à mão em 42 sítios, e no beta aponta para a leaf. Até ser
+   corrigido, o beta não gera (o `GITHUB_TOKEN` foi removido de propósito: falhar é melhor do que
+   escrever no sítio errado).
+
+8b. **O repositório por ambiente.** Uma função única (`donoDoGitHub(env)` / `repoDoGitHub(env)`) e
+   os 42 sítios do risco 9 a usá-la; as duas `var` `GITHUB_DONO`/`GITHUB_REPO` no `wrangler` de cada
+   ambiente; e uma prova que **falhe** se voltar a aparecer um literal. É o que fecha o passo 8, e
+   é pré-requisito do 9 — a prod tem de escrever no repositório dela, não no da leaf.
 9. Prod com tag e aprovação, e a segunda instância do painel.
 10. Repontar `*.padd.com.br/*` do `lastro-teste` para o `lastro-prod`, e **só então** expurgar as
     escolas de teste antigas. *É o único passo com janela de indisponibilidade.*
@@ -703,3 +718,25 @@ que o `git clone` já não dê. Quando ele for privado, estes nove são os prime
    forem apagadas sem a ler primeiro, perde-se a chave que cifra todos os acompanhamentos. A
    recuperação é `POST /api/cofre` com o `Basic` do painel — a rota existe desde 25/11 e devolve a
    chave e a impressão digital, de propósito, «para comparar num relatório sem mostrar a chave».
+
+9. **O repositório do GitHub está escrito à mão em 42 sítios do `motor/` — e no beta isso aponta para
+   a leaf.** Medido a 06/12/2026: `grep "dono: 'tmenegaz'"` dá **42** ocorrências em sete ficheiros
+   (`bastidores.js` 28, `cloudflare.js` 6, `node.js` 4, e um em cada um de `produtos.js`,
+   `producao.js`, `disparar.js` e `raiz.js`). O padrão certo **existe** — `env.GITHUB_DONO ||
+   'tmenegaz'` e `env.GITHUB_REPO || 'danca'`, em `bastidores.js:29075` e
+   `linhas-de-base-repo.js:588` — mas foi aplicado em **dois** sítios de quarenta e dois.
+
+   **Provado, sem escrever nada no GitHub.** Trocar o parâmetro muda o alvo:
+   `repo: 'danca'` → `POST api.github.com/repos/tmenegaz/danca/actions/workflows/gerar-ciclo.yml/dispatches`;
+   `repo: 'danca-beta'` → o mesmo, com `danca-beta`. O `motor/` não é congelado, portanto a
+   correcção não precisa de motivo declarado — precisa de uma função única e de um commit que mexa
+   nos sete ficheiros de uma vez.
+
+   **A consequência, no beta de hoje.** Um professor que gerasse um ciclo no beta dispararia o
+   workflow **no repositório da leaf**, com o token da leaf. É a mesma família do
+   `CLOUDFLARE_ACCOUNT_ID` escrito à mão (que se corrigiu a 06/12): a identidade do ambiente no
+   código, a funcionar por acidente enquanto só há um ambiente.
+
+   **Mitigado até ser corrigido:** o `GITHUB_TOKEN` foi **removido** do beta a 06/12/2026. Sem ele o
+   motor não escreve — falha e di-lo, em vez de escrever no sítio errado. O beta serve páginas, e
+   não gera. É *fail-closed* e é o que se quer até o passo 8b.

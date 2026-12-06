@@ -69541,3 +69541,49 @@ commit — e sai de lá no dia em que for corrigida.
 (o passo da procedência), `tools/templates/ciclo.css` + as cópias, `experimentos/provar-promocao.js`,
 `experimentos/provar-guarda-da-promocao.js`, `experimentos/provar-arvore-publicada.js`,
 `PLANO-AMBIENTES.md` §6 (corrigida) e §12 (o achado dos nove ficheiros).
+
+## 06/12/2026 — O beta está no ar, e o repositório estava escrito à mão em 42 sítios
+
+**O que ela fez.** Pediu o passo a passo do subdomínio — e a confusão das letras era minha: **A** é a
+conta de sempre (`tmenegaz77`, a produção), **B** é a `lastro-leaf`, **C** é a `lastro-beta`. Ela
+criou o subdomínio `lastro-beta` no painel, como lhe expliquei. Medido pela API: existe.
+
+**O beta foi posto no ar, e com o quê.** Os dois Workers publicados **na conta C** com o token do
+beta: `danca.lastro-beta.workers.dev` (o painel) e `lastro-teste.lastro-beta.workers.dev` (o shard).
+Segredos postos nos dois; o mapa `escolas/por-host` semeado com as duas escolas; e as duas escolas
+**clonadas do prod** com o `experimentos/clonar-escola.js` (25 chaves do `breu`, 4 do `clablun`).
+
+**Medido, e é o que o passo 8 pedia.** `/breu/api/saude` e `/clablun/api/saude` → **200** com
+`origem: "caminho"` · o Estúdio do `breu` → **200** · `2805` (professor) e `123` (direção) aceites
+nos dois ambientes · a anamnese, o plano de ensino, o PO, as aulas e os ciclos → **200** · e a
+**mestra é a mesma nos três ambientes**: `/api/cofre` devolve `impressao: 62960bc8` na prod, na leaf
+e no beta. A cifra é compatível entre ambientes, que é o que o risco 8 pedia.
+
+**O achado, e é grande.** O «ciclo completo de ponta a ponta» **não passou**, e não é do beta. O
+repositório do GitHub está escrito à mão em **42 sítios** do `motor/` (`grep "dono: 'tmenegaz'"`:
+`bastidores.js` 28, `cloudflare.js` 6, `node.js` 4, e um em cada um de `produtos.js`, `producao.js`,
+`disparar.js` e `raiz.js`). O padrão certo **já existe** — `env.GITHUB_DONO || 'tmenegaz'` e
+`env.GITHUB_REPO || 'danca'` — mas está em **dois** sítios de quarenta e dois.
+
+**Provado sem escrever nada no GitHub.** Com o `fetch` global substituído: `repo: 'danca'` chama
+`POST api.github.com/repos/tmenegaz/danca/actions/workflows/gerar-ciclo.yml/dispatches`, e
+`repo: 'danca-beta'` chama o mesmo com `danca-beta`. O mecanismo está certo; o que está errado é o
+valor que os chamadores lhe passam.
+
+**A consequência, se ficasse assim.** Um professor que gerasse um ciclo **no beta** dispararia o
+workflow **no repositório da leaf**, com o token da leaf — e o PO e o lançamento seriam escritos lá.
+É a mesma família do `CLOUDFLARE_ACCOUNT_ID` escrito à mão, que se corrigiu hoje de manhã: a
+identidade do ambiente no código, a funcionar por acidente enquanto só há um ambiente.
+
+**Mitigado, e é *fail-closed*.** O `GITHUB_TOKEN` foi **removido do beta**. Sem ele o motor não
+escreve — falha e di-lo, em vez de escrever no sítio errado. O beta serve páginas e não gera, e é
+isso que se quer até o passo 8b. Isto não é a correcção: é o travão.
+
+**O que fica por fazer, e é o 8b.** Uma função única (`donoDoGitHub(env)` / `repoDoGitHub(env)`), os
+42 sítios a usarem-na, as duas `var` no `wrangler` de cada ambiente, e **uma prova que falhe** se
+voltar a aparecer um literal. `motor/` não é congelado, portanto não precisa de motivo declarado —
+precisa de um commit que mexa nos sete ficheiros de uma vez, e de uma prova que o impeça de voltar.
+
+**Com o quê.** `PLANO-AMBIENTES.md` §1.1 (o endereço do beta, medido), §13 passo 8 (feito) e 8b
+(o repositório por ambiente), §14 risco 9; `.env` (`LASTRO_BETA_SUBDOMINIO=lastro-beta`, não
+versionado).
