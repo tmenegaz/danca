@@ -69322,19 +69322,34 @@ o lado errado. Apanhado porque conferi os comprimentos depois de postar, corrigi
 segredos afectados. `SENHA_RAIZ` era a única sem aspas — e foi por isso que ela funcionou à primeira
 e as outras não.
 
-**Um achado que não é meu, e tem de ficar escrito.** A `SENHA_RAIZ` do ficheiro **entra na leaf e é
-recusada na produção** (a prod responde 401 no `Basic`, com o mesmo utilizador). Ou seja: o ficheiro
-guarda as senhas da leaf e do teste, **não** a da produção. A consequência que importa: não consigo
-certificar que a `SENHA_MESTRA` da leaf é a mesma da prod, porque a única forma de a comparar é a
-impressão digital que o `/api/cofre` devolve — e o `/api/cofre` da prod está atrás dessa senha. Se as
-duas mestras divergirem, **um acompanhamento cifrado num ambiente não se lê no outro** — e é a
-promoção (passo 7) que vai precisar disso. Fica na §14 do plano, com a verificação concreta.
+**Um achado que parecia outra coisa, e a correcção dele.**
 
-**Duas notas de ficheiro.** `SENHA_MESTRA` aparece **duas vezes** no `.senhas-locais` (66 e 5
-caracteres, ambas com aspas); usei a que está rotulada «A chave mestra» — 64 caracteres depois de
-tiradas as aspas — e confirmei-a no ar: o `/api/cofre` devolve `impressao: 62960bc8`, que é o
-prefixo dela. E **`SENHA_ADMIN` não está no ficheiro**: no shard ela é reserva e cai para
-`SENHA_PROFESSOR`, que está.
+> **Correcção datada, 06/12/2026, 18:35.** O parágrafo que aqui esteve dizia que a `SENHA_RAIZ` do
+> ficheiro «entra na leaf e é recusada na produção». **Isso era verdade às 18:12 e deixou de ser às
+> 18:22**: nesse intervalo ela editou o `.senhas-locais` e pôs lá a senha real do painel. Medido
+> depois: a senha do ficheiro responde **200** na prod e **401** na leaf. A afirmação não foi
+> apagada porque o erro que a produziu é o que interessa: medi o ficheiro uma vez e escrevi-o como
+> se fosse um facto do sistema — quando era um retrato do ficheiro, e o ficheiro estava a mudar por
+> baixo. É a mesma família do «o worktree não sabe que o remoto mudou».
+
+O que ficou por medir, e agora está medido: **as duas mestras são a mesma.** `/api/cofre` na prod e
+na leaf, com a senha real, devolvem ambos `impressao: 62960bc8`. O risco 8 da §14 do plano fecha-se
+sem trabalho nenhum — e fechou-se porque a pergunta certa («são a mesma chave?») tinha uma sonda
+pronta, escrita de propósito para «comparar num relatório sem mostrar a chave».
+
+**Duas notas de ficheiro.** `SENHA_ADMIN` **não está** no ficheiro: no shard ela é reserva e cai
+para `SENHA_PROFESSOR`, que está. E as linhas do `.senhas-locais` têm de ser lidas **sem as aspas**:
+as do `PIX_CHAVE`, `SENHA_MESTRA` e `SENHA_PROFESSOR` vinham entre `"`, e as do `LOGIN_PAINEL` e
+`SENHA_RAIZ` não. Um `cut -d= -f2-` cru leva as aspas para dentro do segredo.
+
+**O que eu quebrei, e como se recupera — porque a recuperação é o que fica.** Ao tirar a linha
+duplicada da `SENHA_MESTRA`, o meu script leu o ficheiro já editado por ela (que tinha removido a
+duplicada) e **apagou a única linha que restava — a chave mestra verdadeira**. O ficheiro não é
+versionado: não havia de onde restaurar. A chave estava **no Worker**, e o `/api/cofre` devolve-a:
+recuperada com 64 caracteres e `impressao: 62960bc8`, e reposta no sítio onde estava. A lição não é
+«ter cuidado com scripts» — é que **o segredo que só existe num ficheiro local não tem cópia**, e o
+Worker é hoje a única que existe. Quem apagar o `danca` da conta A sem ler o `/api/cofre` primeiro
+perde a chave que cifra todos os acompanhamentos.
 
 **O que fica armado e é preciso saber.** O `wrangler.danca.jsonc` traz um cron `*/5 * * * *` — o
 expurgo por carência. Na leaf ele **passou a correr**. Numa escola de teste com estado comercial

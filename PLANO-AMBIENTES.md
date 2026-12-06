@@ -624,18 +624,20 @@ prova — é uma formalidade.
 7. **A pasta `experimentos/` na leaf é a única cópia dos protótipos.** Não há cópia em lado nenhum, e
    o GitHub não é backup. Fica dito: é um risco que já existe hoje, e este plano não o aumenta nem o
    resolve.
-8. **A `SENHA_MESTRA` pode não ser a mesma nos três ambientes — e isso só importa na promoção.**
-   Medido a 06/12/2026: a `SENHA_RAIZ` de `tools/.senhas-locais` **entra na leaf e é recusada na
-   produção** (401 no `Basic`, com o mesmo utilizador). O ficheiro guarda as senhas da leaf e do
-   teste, não a da produção. Sem essa senha, o `/api/cofre` da prod não responde — e é ele a única
-   forma de comparar as mestras pela impressão digital.
+8. ~~**A `SENHA_MESTRA` pode não ser a mesma nos três ambientes.**~~ **FECHADO a 06/12/2026, com
+   medida: é a mesma.** O `/api/cofre` da prod e o da leaf devolvem ambos `impressao: 62960bc8`. A
+   chave de cada escola é **derivada** da mestra, e com a mesma mestra a promoção não corre o risco
+   de cifrar num ambiente e não abrir no outro.
 
-   **A verificação concreta, quando houver a senha da prod:** `POST /api/cofre` nos dois (com o
-   `Basic` de cada um) e comparar o campo `impressao` — os primeiros 8 caracteres, que é o que a
-   própria rota diz servir para «comparar num relatório sem mostrar a chave». Hoje: **leaf =
-   `62960bc8`**, prod = **não medido**.
+   **O que se pensava, e porque estava errado — fica escrito porque o erro é reutilizável.** Às
+   18:12 medi que a `SENHA_RAIZ` de `tools/.senhas-locais` era recusada pela produção, e escrevi
+   isso como um facto do sistema. Era um retrato do **ficheiro**, e o ficheiro estava a mudar por
+   baixo dela: às 18:22 lá estava a senha real, e a mesma linha passou a responder **200** na prod.
+   É a família do «o worktree não sabe que o remoto mudou» — a pergunta «o que o ficheiro diz?» e a
+   pergunta «o que o sistema tem?» não são a mesma pergunta.
 
-   **Porque é que isto é um risco e não um detalhe.** A chave de cada escola é **derivada** da
-   mestra. Se as duas divergirem, um `-dados.json` cifrado na leaf **não abre** na prod, e o mesmo
-   ao contrário — o que aparece na promoção como «a anamnese está corrompida». Tem de estar
-   resolvido **antes do passo 7**, e não depois de um professor já ter respondido em produção.
+   **O que se guarda disto, e é operacional.** A mestra existe em **dois sítios**: o
+   `.senhas-locais` (local, fora do Git) e o segredo dos Workers. Não há terceiro. Se as duas contas
+   forem apagadas sem a ler primeiro, perde-se a chave que cifra todos os acompanhamentos. A
+   recuperação é `POST /api/cofre` com o `Basic` do painel — a rota existe desde 25/11 e devolve a
+   chave e a impressão digital, de propósito, «para comparar num relatório sem mostrar a chave».
