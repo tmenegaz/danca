@@ -17,8 +17,9 @@
  * injeta é a ponte (node.js/cloudflare.js), a partir de `env.GITHUB_TOKEN` — a
  * chave não toca o núcleo nem é registrada em lugar nenhum.
  *
+ *   const { dono, repo } = doGitHub(env);          // ver `ambiente-do-github.js`
  *   const r = await dispararGeracao({
- *     token, dono: 'tmenegaz', repo: 'danca', workflow: 'gerar-ciclo.yml',
+ *     token, dono, repo, workflow: 'gerar-ciclo.yml',
  *     professor: 'tiago', ciclo: '01', escola: 'maria',
  *   });
  */

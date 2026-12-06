@@ -2257,3 +2257,8 @@ validacoes/**/*.pdf
 !experimentos/provar-promocao.js
 !experimentos/provar-guarda-da-promocao.js
 !experimentos/provar-arvore-publicada.js
+
+# O REPOSITÓRIO POR AMBIENTE (06/12/2026). Décima nona vez que a armadilha do `experimentos/*`
+# aparece. Ela é a que impede o literal de voltar — e a que se viu falhar (§5), porque uma
+# varredura que só se viu passar não guarda nada.
+!experimentos/provar-repo-por-ambiente.js

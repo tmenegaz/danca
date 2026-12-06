@@ -196,6 +196,10 @@ const enquadramento = require('../nucleo/enquadramento.js');
 /* O PREFIXO DA ÁRVORE DE ASSETS (22/11/2026) — a regra de `producao.js`, num módulo neutro para os
  * dois a poderem ler sem fechar o ciclo de `require` entre eles. */
 const { prefixoDaArvore } = require('../nucleo/arvore-de-assets.js');
+/* QUE REPOSITÓRIO É ESTE (06/12/2026) — eram 28 sítios com o nome escrito à mão, e no beta
+ * todos apontavam para a leaf. O padrão já existia em DOIS (ver `equipeDosCiclos`, mais abaixo);
+ * este módulo é esse padrão num sítio só. */
+const { doGitHub } = require('./ambiente-do-github.js');
 /* A TRANSFERÊNCIA DE UMA ALUNA ENTRE ELENCOS e o DESLIGAMENTO DE UM PROFESSOR (08/11/2026). As
  * duas regras são puras — recebem as listas e devolvem as versões novas, ou os motivos da recusa —,
  * e vivem no núcleo pela mesma razão das outras: a rota escreve, o núcleo decide. */
@@ -2294,7 +2298,7 @@ async function gerarOsCiclosDasTurmas(env, escola, turmas, recados) {
   }
 
   const disparar = criarDisparador({
-    token: (env && env.GITHUB_TOKEN) || null, dono: 'tmenegaz', repo: 'danca', workflow: 'gerar-ciclo.yml',
+    token: (env && env.GITHUB_TOKEN) || null, ...doGitHub(env), workflow: 'gerar-ciclo.yml',
     /* O TETO DE CICLOS DA CONSULTORIA (25/11/2026) — no DISPARADOR, e não numa rota.
      *
      * «No máximo dois ciclos.» A conta é de ciclos DISTINTOS desta escola: regerar o mesmo ciclo não
@@ -2580,7 +2584,7 @@ async function dicionarioDoCiclo(env, { professor, ciclo, variante }) {
   try {
     const { lerArquivoRemoto } = require('./escrever-ciclo.js');
     const lido = await lerArquivoRemoto({
-      token, dono: 'tmenegaz', repo: 'danca', ref: 'main', caminho,
+      token, ...doGitHub(env), ref: 'main', caminho,
       fetchImpl: (u, o) => globalThis.fetch(u, o),
     });
     if (!lido || !lido.existe) return null;
@@ -4303,7 +4307,7 @@ async function recusaPorHabilitacao(env, professor, modalidade) {
     const { lerPerfil } = require('./perfil-professor.js');
     const lido = await lerPerfil({
       f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-      dono: 'tmenegaz', repo: 'danca', ref: 'main', slug,
+      ...doGitHub(env), ref: 'main', slug,
     });
     if (!lido || !lido.ok || !lido.existe) return null;
     if (perfilNucleo.estadoDaHabilitacao(lido.perfil, modalidade) !== 'perdeu') return null;
@@ -4804,10 +4808,10 @@ async function gravarAFichaDoProfessor({ env, kv, escola, slug, nome, cpf, cnpj,
     const { lerPerfil, gravarPerfil, caminhoDoPerfil } = require('./perfil-professor.js');
     const f = (u, o) => globalThis.fetch(u, o);
     const token = env && env.GITHUB_TOKEN;
-    const atual = await lerPerfil({ f, token, dono: 'tmenegaz', repo: 'danca', ref: 'main', slug });
+    const atual = await lerPerfil({ f, token, ...doGitHub(env), ref: 'main', slug });
     if (!atual.ok) return { ok: false, status: atual.status || 502, erro: atual.erro };
     const gravado = await gravarPerfil({
-      f, token, dono: 'tmenegaz', repo: 'danca', ref: 'main', slug,
+      f, token, ...doGitHub(env), ref: 'main', slug,
       sha: atual.sha || undefined,
       perfil: Object.assign({}, atual.perfil || {}, {
         slug, nome, modalidades: [modalidade],
@@ -25568,7 +25572,7 @@ async function fetch(request, env, extras) {
     const { lerPerfil } = require('./perfil-professor.js');
     const lido = await lerPerfil({
       f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-      dono: 'tmenegaz', repo: 'danca', ref: 'main', slug: alvo,
+      ...doGitHub(env), ref: 'main', slug: alvo,
     });
     if (!lido.ok) return json(lido.status || 502, { ok: false, erro: lido.erro });
     // AS TURMAS QUE FICARAM SEM QUEM AS ENSINE — derivadas, não guardadas. A tela mostra-as para
@@ -25629,11 +25633,11 @@ async function fetch(request, env, extras) {
     const { lerPerfil, gravarPerfil, caminhoDoPerfil } = require('./perfil-professor.js');
     const f = (u, o) => globalThis.fetch(u, o);
     const token = env && env.GITHUB_TOKEN;
-    const atual = await lerPerfil({ f, token, dono: 'tmenegaz', repo: 'danca', ref: 'main', slug: alvo });
+    const atual = await lerPerfil({ f, token, ...doGitHub(env), ref: 'main', slug: alvo });
     if (!atual.ok) return json(atual.status || 502, { ok: false, erro: atual.erro });
     const nome = String(corpo.nome || (atual.perfil && atual.perfil.nome) || alvo).trim();
     const gravado = await gravarPerfil({
-      f, token, dono: 'tmenegaz', repo: 'danca', ref: 'main', slug: alvo,
+      f, token, ...doGitHub(env), ref: 'main', slug: alvo,
       sha: atual.sha || undefined,
       perfil: Object.assign({}, atual.perfil || {}, {
         slug: alvo, nome, modalidades: corpo.modalidades,
@@ -25787,7 +25791,7 @@ async function fetch(request, env, extras) {
       const { lerPerfil } = require('./perfil-professor.js');
       const perfil = await lerPerfil({
         f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-        dono: 'tmenegaz', repo: 'danca', ref: 'main', slug: alvo,
+        ...doGitHub(env), ref: 'main', slug: alvo,
       });
       const modalidades = (perfil && perfil.ok && perfil.perfil && perfil.perfil.modalidades) || [];
       ficha.modalidade = String(modalidades[0] || '');
@@ -25995,8 +25999,7 @@ async function fetch(request, env, extras) {
     const { garantirEstruturaDoProfessor } = require('./schemas-do-ciclo.js');
     const estrutura = await garantirEstruturaDoProfessor({
       token: env && env.GITHUB_TOKEN,
-      dono: 'tmenegaz',
-      repo: 'danca',
+      ...doGitHub(env),
       ref: 'main',
       professor: slug,
       escola,
@@ -26021,8 +26024,7 @@ async function fetch(request, env, extras) {
     try {
       vinculo = await registrarProfessorNaEscola({
         token: env && env.GITHUB_TOKEN,
-        dono: 'tmenegaz',
-        repo: 'danca',
+        ...doGitHub(env),
         ref: 'main',
         slug: escola,
         professor: slug,
@@ -26630,7 +26632,7 @@ async function fetch(request, env, extras) {
         try {
           const lido = await lerPerfil({
             f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-            dono: 'tmenegaz', repo: 'danca', ref: 'main', slug,
+            ...doGitHub(env), ref: 'main', slug,
           });
           habilitacoes[slug] = lido && lido.ok
             ? (require('../nucleo/perfil-do-professor.js').modalidadesDoPerfil(lido.perfil) || [])
@@ -27076,8 +27078,7 @@ async function fetch(request, env, extras) {
     try {
       exclusao = await apagarProfessorDoRepo({
         token: env && env.GITHUB_TOKEN,
-        dono: 'tmenegaz',
-        repo: 'danca',
+        ...doGitHub(env),
         ref: 'main',
         escola,
         professor: slugDoProfessor(removido) || slugificar(removido.nome),
@@ -27266,8 +27267,7 @@ async function fetch(request, env, extras) {
     try {
       noRepo = await registrarNomeDoProfessor({
         token: env && env.GITHUB_TOKEN,
-        dono: 'tmenegaz',
-        repo: 'danca',
+        ...doGitHub(env),
         ref: 'main',
         escola,
         professor: slug,
@@ -28090,8 +28090,7 @@ async function fetch(request, env, extras) {
     try {
       r = await apagarCicloDoRepo({
         token: env && env.GITHUB_TOKEN,
-        dono: 'tmenegaz',
-        repo: 'danca',
+        ...doGitHub(env),
         ref: 'main',
         escola,
         professor: String(corpo.professor || '').trim(),
@@ -28878,7 +28877,7 @@ function parDaFaixa(sala, id) {
       try {
         const { lerPerfil } = require('./perfil-professor.js');
         const r = await lerPerfil({ f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-          dono: 'tmenegaz', repo: 'danca', ref: 'main', slug: alvo });
+          ...doGitHub(env), ref: 'main', slug: alvo });
         corpo = r && r.ok ? (r.perfil || null) : null;
       } catch (erro) { corpo = null; }
       perfisLidos.set(alvo, corpo);
@@ -28899,7 +28898,7 @@ function parDaFaixa(sala, id) {
         const { idDaModalidade } = require('../nucleo/perfil-do-professor.js');
         const r = await impressaoDoDicionario({
           f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-          dono: 'tmenegaz', repo: 'danca', ref: 'main',
+          ...doGitHub(env), ref: 'main',
           modalidade: idDaModalidade(alvo) || alvo,
         });
         retrato = r && r.ok ? { versao: r.versao, notacaoSha: r.notacaoSha,
@@ -29072,8 +29071,7 @@ function parDaFaixa(sala, id) {
     try {
       const sonda = await githubApi.sondar({
         token: env.GITHUB_TOKEN,
-        dono: env.GITHUB_DONO || 'tmenegaz',
-        repo: env.GITHUB_REPO || 'danca',
+        ...doGitHub(env),
         ref: env.GITHUB_REF || 'main',
         escola,
         caminhos: alvos,
@@ -30221,7 +30219,7 @@ function parDaFaixa(sala, id) {
     const { lerModalidade, listarVerbetes } = require('./verbete.js');
     const lido = await lerModalidade({
       f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-      dono: 'tmenegaz', repo: 'danca', ref: 'main', modalidade,
+      ...doGitHub(env), ref: 'main', modalidade,
     });
     if (!lido.ok) return json(404, { ok: false, erro: lido.erro });
     // AS CATEGORIAS QUE PODEM SER EXERCÍCIO (28/10/2026). Um exercício de aula é um passo, um
@@ -30384,7 +30382,7 @@ function parDaFaixa(sala, id) {
     const { gravarVerbete } = require('./verbete.js');
     const r = await gravarVerbete({
       f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-      dono: 'tmenegaz', repo: 'danca', ref: 'main',
+      ...doGitHub(env), ref: 'main',
       modalidade: String(corpo.modalidade || modalidadeDoCatalogo()),
       nome: corpo.nome,
       musica: corpo.musica,
@@ -30499,7 +30497,7 @@ function parDaFaixa(sala, id) {
     const { apagarVerbete } = require('./verbete.js');
     const r = await apagarVerbete({
       f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-      dono: 'tmenegaz', repo: 'danca', ref: 'main',
+      ...doGitHub(env), ref: 'main',
       modalidade: String(corpo.modalidade || modalidadeDoCatalogo()),
       nome: nome,
       // APAGA-SE O QUE É DESTA ESCOLA (03/11/2026). O apagar do catálogo passa pelo mesmo caminho,
@@ -30558,7 +30556,7 @@ function parDaFaixa(sala, id) {
     const r = await criarTermo({
       f: (u, o) => globalThis.fetch(u, o),
       token: env && env.GITHUB_TOKEN,
-      dono: 'tmenegaz', repo: 'danca', ref: 'main',
+      ...doGitHub(env), ref: 'main',
       corpo: {
         termo: novo.termo, categoria: novo.categoria, tradicao: novo.tradicao,
         membro: String(corpo.membro || '').trim(),
@@ -30658,7 +30656,7 @@ function parDaFaixa(sala, id) {
       const r = await editarTermo({
         f: (u, o) => globalThis.fetch(u, o),
         token: env && env.GITHUB_TOKEN,
-        dono: 'tmenegaz', repo: 'danca', ref: 'main',
+        ...doGitHub(env), ref: 'main',
         idAntigo,
         corpo: {
           termo: String(corpo.nome || corpo.termo || corpo.novoNome || '').trim(),
@@ -30689,7 +30687,7 @@ function parDaFaixa(sala, id) {
     const r = await editarNomeDoTermo({
       f: (u, o) => globalThis.fetch(u, o),
       token: env && env.GITHUB_TOKEN,
-      dono: 'tmenegaz', repo: 'danca', ref: 'main',
+      ...doGitHub(env), ref: 'main',
       idAntigo, novoNome,
       escola: escolaDe(env, url),
     });
@@ -30736,7 +30734,7 @@ function parDaFaixa(sala, id) {
     const { ler: lerVocabulario, escrever: escreverVocabulario } = require('./termo-repo.js');
     const lido = await lerVocabulario({
       f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-      dono: 'tmenegaz', repo: 'danca', ref: 'main',
+      ...doGitHub(env), ref: 'main',
     });
     if (!lido.ok) return json(lido.status || 502, { ok: false, erro: lido.erro });
     /* APAGA-SE A CÓPIA DA ESCOLA, E SÓ A DELA (19/11/2026). O ficheiro guarda duas cópias de um
@@ -30756,7 +30754,7 @@ function parDaFaixa(sala, id) {
     lido.termos.splice(idxNoRepo, 1);
     const escrito = await escreverVocabulario({
       f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-      dono: 'tmenegaz', repo: 'danca', ref: 'main', termos: lido.termos, sha: lido.sha,
+      ...doGitHub(env), ref: 'main', termos: lido.termos, sha: lido.sha,
       mensagem: 'chore(biblioteca): remover «' + lista[idx].termo
         + '» do vocabulário do balé clássico\n\nRemovido pela Produção (Sistema Lastro).\n',
     });
@@ -30957,7 +30955,7 @@ function parDaFaixa(sala, id) {
     const { ler: lerVocabulario, escrever: escreverVocabulario } = require('./termo-repo.js');
     const lido = await lerVocabulario({
       f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-      dono: 'tmenegaz', repo: 'danca', ref: 'main',
+      ...doGitHub(env), ref: 'main',
     });
     if (!lido.ok) return json(lido.status || 502, { ok: false, erro: lido.erro });
 
@@ -30992,7 +30990,7 @@ function parDaFaixa(sala, id) {
 
     const escrito = await escreverVocabulario({
       f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-      dono: 'tmenegaz', repo: 'danca', ref: 'main', termos: lido.termos, sha: lido.sha,
+      ...doGitHub(env), ref: 'main', termos: lido.termos, sha: lido.sha,
       mensagem: 'feat(biblioteca): os verbetes iniciais do dicionário da escola ' + alvo + '\n\n'
         + 'Carregados pela Produção (Sistema Lastro): ' + acrescentados.length
         + ' exercício(s) da progressão de referência passam a ser da escola.\n',
@@ -31132,7 +31130,7 @@ function parDaFaixa(sala, id) {
         const { lerPerfil } = require('./perfil-professor.js');
         const lido = await lerPerfil({
           f: (u, o) => globalThis.fetch(u, o), token: env && env.GITHUB_TOKEN,
-          dono: 'tmenegaz', repo: 'danca', ref: 'main', slug: professor,
+          ...doGitHub(env), ref: 'main', slug: professor,
         });
         if (lido && lido.ok && lido.perfil) {
           const idMod = perfilNucleo.idDaModalidade ? perfilNucleo.idDaModalidade(modalidade) : modalidade;

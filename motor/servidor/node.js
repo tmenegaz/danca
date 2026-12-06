@@ -19,6 +19,8 @@ const fs = require('node:fs');
 const { criarRotas } = require('./rotas.js');
 const { criarNode } = require('../adaptadores/node.js');
 const { criarDisparador } = require('./disparar.js');
+/* QUE REPOSITÓRIO É ESTE (06/12/2026) — esta ponte corre em Node e lê `process.env`. */
+const { doProcesso } = require('./ambiente-do-github.js');
 const { criarEscritorDePO } = require('./escrever-po.js');
 const { criarEscritorDePlano } = require('./escrever-plano.js');
 const { criarEscritorDeCiclo } = require('./escrever-ciclo.js');
@@ -76,8 +78,7 @@ function montar() {
   // continua intacta). Com o token, o PO concluído dispara o workflow.
   const disparar = criarDisparador({
     token: process.env.GITHUB_TOKEN || null,
-    dono: 'tmenegaz',
-    repo: 'danca',
+    ...doProcesso(process.env),
     workflow: 'gerar-ciclo.yml',
     /* A COTA DE CICLOS — E A PONTE DE NODE É DECLARADA (25/11/2026).
      *
@@ -90,15 +91,13 @@ function montar() {
   });
   const escreverPO = criarEscritorDePO({
     token: process.env.GITHUB_TOKEN || null,
-    dono: 'tmenegaz',
-    repo: 'danca',
+    ...doProcesso(process.env),
     ref: 'main',
     derivarPO,
   });
   const escreverPlano = criarEscritorDePlano({
     token: process.env.GITHUB_TOKEN || null,
-    dono: 'tmenegaz',
-    repo: 'danca',
+    ...doProcesso(process.env),
     ref: 'main',
     // O CADASTRO DA TURMA no servidor local: o mesmo armazenamento que a Produção usa, e a mesma
     // chave do `bastidores.js` (`bastidores/<escola>/turmas`). Sem esta leitura, eliciar um plano
@@ -116,8 +115,7 @@ function montar() {
   });
   const escreverCiclo = criarEscritorDeCiclo({
     token: process.env.GITHUB_TOKEN || null,
-    dono: 'tmenegaz',
-    repo: 'danca',
+    ...doProcesso(process.env),
     ref: 'main',
   });
   // O servidor de desenvolvimento NÃO é uma escola: sem `ESCOLA_SLUG` no ambiente, a escola

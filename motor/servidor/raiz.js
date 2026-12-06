@@ -47,6 +47,9 @@ const analiticaDoCf = require('./analitica-cloudflare.js');
  * para criar o registo e a rota. É de propósito: o diagnóstico não pode ter uma segunda opinião
  * sobre o que é «ter endereço». */
 const dominioDaEscola = require('./dominio-da-escola.js');
+/* QUE REPOSITÓRIO É ESTE (06/12/2026) — a criação de escola dispara o workflow, e o
+ * `danca` é o da leaf: no beta tem de ser o do beta. */
+const { doGitHub } = require('./ambiente-do-github.js');
 const { excluirEscola, apagarChavesDeEscola, prefixosDaEscola } = require('./expurgar-escola.js');
 const {
   listarEscolas, listarEscolasPeloIndice, listarProfessores, listarProfessoresPeloIndice,
@@ -1291,8 +1294,7 @@ async function responderCriacao(request, env, opcoes) {
     const disparo = env && env.GITHUB_TOKEN
       ? await dispararCriacao({
           token: env.GITHUB_TOKEN,
-          dono: 'tmenegaz',
-          repo: 'danca',
+          ...doGitHub(env),
           ref: 'main',
           inputs: {
             professor,

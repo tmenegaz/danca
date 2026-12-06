@@ -637,10 +637,16 @@ que o `git clone` já não dê. Quando ele for privado, estes nove são os prime
    corrigido, o beta não gera (o `GITHUB_TOKEN` foi removido de propósito: falhar é melhor do que
    escrever no sítio errado).
 
-8b. **O repositório por ambiente.** Uma função única (`donoDoGitHub(env)` / `repoDoGitHub(env)`) e
-   os 42 sítios do risco 9 a usá-la; as duas `var` `GITHUB_DONO`/`GITHUB_REPO` no `wrangler` de cada
-   ambiente; e uma prova que **falhe** se voltar a aparecer um literal. É o que fecha o passo 8, e
-   é pré-requisito do 9 — a prod tem de escrever no repositório dela, não no da leaf.
+8b. ~~**O repositório por ambiente.**~~ **FEITO a 06/12/2026, medido.** `motor/servidor/ambiente-do-github.js`
+   (`donoDoGitHub`/`repoDoGitHub`/`doGitHub`, e `doProcesso` para as duas pontes de Node); os **41
+   sítios** substituídos em sete ficheiros; as duas `var` `GITHUB_DONO`/`GITHUB_REPO` nos dois
+   `wrangler.*.jsonc`; e o `tools/promover.js` a trocá-las por ambiente (`danca-beta`, `danca-prod`).
+   `provar-repo-por-ambiente` **12/12** — e a §3 dela substitui o `fetch` global e lê a URL que sai,
+   em vez de confiar na função.
+
+   **O que continua em falta, e é dela.** O `GITHUB_TOKEN` do beta: um PAT fino com
+   `contents: write` **só** em `tmenegaz/danca-beta`. Sem ele o beta serve páginas e não gera —
+   *fail-closed*, e é o estado actual.
 9. Prod com tag e aprovação, e a segunda instância do painel.
 10. Repontar `*.padd.com.br/*` do `lastro-teste` para o `lastro-prod`, e **só então** expurgar as
     escolas de teste antigas. *É o único passo com janela de indisponibilidade.*

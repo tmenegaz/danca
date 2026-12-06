@@ -49,6 +49,8 @@ const listasDoAcervo = require('./listas-do-acervo.js');
 /* A ESCOLA VEM DO DADO (13/11/2026) — o mapa `escolas/por-host` em KV, com cache de isolate.
  * Ver `mapa-de-escolas.js`: é o que deixa de prender a identidade da escola ao deploy. */
 const mapaDeEscolas = require('./mapa-de-escolas.js');
+/* QUE REPOSITÓRIO É ESTE (06/12/2026) — o beta dispararia o workflow da leaf. */
+const { doGitHub } = require('./ambiente-do-github.js');
 /* UMA CHAVE POR ESCOLA, DERIVADA DE UMA MESTRA (15/11/2026) — num shard há um `env` para N
  * escolas, e a `SENHA_CRIPTO` deixou de poder viver lá com um valor por Worker. */
 const chaveMestra = require('../nucleo/chave-mestra.js');
@@ -816,7 +818,7 @@ async function montarCadeia(env, escola, fetchImpl) {
       if (!alvo) return null;
       const { lerPerfil } = require('./perfil-professor.js');
       const r = await lerPerfil({ f: fetchImpl, token: (env && env.GITHUB_TOKEN) || null,
-        dono: 'tmenegaz', repo: 'danca', ref: 'main', slug: alvo });
+        ...doGitHub(env), ref: 'main', slug: alvo });
       const perfil = r && r.ok ? r.perfil : null;
       if (!perfil || !perfil.tradicoes) return null;
       const chave = require('../nucleo/perfil-do-professor.js').idDaModalidade(modalidade);

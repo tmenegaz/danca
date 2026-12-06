@@ -23,6 +23,9 @@
 
 const fs = require('fs');
 const { MODALIDADE_PADRAO } = require('./nucleo/perfil-do-professor.js');
+/* QUE REPOSITÓRIO É ESTE (06/12/2026) — ISTO CORRE EM NODE, e o caminho do módulo é o do
+ * servidor: o `produtos.js` vive na raiz do `motor/`, um nível acima. */
+const { doProcesso } = require('./servidor/ambiente-do-github.js');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
@@ -212,7 +215,7 @@ async function main(argv) {
     }
     produto = await produtos.gerarDoRepo({
       tipo: opts.tipo, f: (u, o) => fetch(u, o), token,
-      dono: 'tmenegaz', repo: 'danca', ref: 'main',
+      ...doProcesso(process.env), ref: 'main',
       modalidade: opts.modalidade, opcoes: comuns,
     });
   } else {

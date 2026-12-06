@@ -69587,3 +69587,52 @@ precisa de um commit que mexa nos sete ficheiros de uma vez, e de uma prova que 
 **Com o quê.** `PLANO-AMBIENTES.md` §1.1 (o endereço do beta, medido), §13 passo 8 (feito) e 8b
 (o repositório por ambiente), §14 risco 9; `.env` (`LASTRO_BETA_SUBDOMINIO=lastro-beta`, não
 versionado).
+
+## 06/12/2026 — O repositório passou a ser do ambiente, e não uma frase feita no código
+
+**O que motivou.** O passo 8 pôs o beta no ar e a prova que faltava **não passou**: um ciclo gerado
+no beta teria disparado os workflows **no repositório da leaf**. O diagnóstico foi medido sem tocar
+no GitHub, trocando o parâmetro (`repo: 'danca'` e `repo: 'danca-beta'` produzem URLs diferentes) —
+o mecanismo sempre esteve certo, o **valor** é que não.
+
+**O que se fez.** `motor/servidor/ambiente-do-github.js`: `donoDoGitHub(env)`, `repoDoGitHub(env)`,
+`doGitHub(env)`, e as gémeas `doProcesso` para as duas pontes que correm em Node (`node.js`,
+`produtos.js`, que não têm `env` — têm `process.env`). Depois, os **41 sítios** substituídos em
+**sete** ficheiros: `bastidores.js` (28 + o que já era bom), `cloudflare.js` (6), `node.js` (4), e um
+em cada um de `produtos.js`, `producao.js` e `raiz.js`. O comentário do `disparar.js` deixou de
+ensinar o padrão antigo.
+
+**A omissão é deliberada, e é a leaf.** Uma omissão que lançasse partiria a leaf a cada `env` sem as
+duas `var` — e a leaf é onde o trabalho acontece. A omissão é `tmenegaz/danca` porque **a leaf é a
+origem**: um `env` sem configuração é o ambiente onde nada foi configurado ainda. O que impede a
+omissão de mentir é a prova, que exige as duas `var` em **cada** `wrangler.*.jsonc`.
+
+**O promotor também troca o nome, e sem isso o resto era inútil.** O `ajustarConfiguracao` do
+`tools/promover.js` passou a trocar `"GITHUB_REPO": "danca"` por `danca-beta` (para o beta) e por
+`danca-prod` (para a prod). Uma config do beta que chegasse lá a dizer `danca` anulava a correcção
+inteira — a mesma mentira, escrita no ficheiro de configuração em vez do código.
+
+**Medido.** `provar-repo-por-ambiente` **12/12**, e a §5 é a que importa: a varredura **encontra** o
+literal num texto que o tem e **não** o encontra dentro de um comentário — é essa distinção que
+permite ao módulo documentar o defeito que veio corrigir, sem que a prova o acuse. A §3 não verifica
+a função: **substitui o `fetch` global** e lê a URL que sai
+(`/repos/tmenegaz/danca-beta/` para o beta).
+
+**Um falso positivo do `check-github-headers`, e o que ele ensinou.** O módulo novo não faz pedido
+nenhum, mas o docblock citava o endereço da API — e o verificador decide quem faz pedidos pelo
+**texto** do ficheiro. Reescreveu-se a citação para «o disparo vai para /repos/…», e a razão ficou
+escrita no próprio módulo: um guarda que se engana ensina a ignorá-lo, e este já custou três
+defeitos. **Não se mexeu no verificador** — ele é `tools/`, congelado, e a culpa era da citação.
+
+**O que não mudou, e é de propósito.** `provar-produtos` continua com 2 falhas (contagem de termos do
+dicionário: 94/93/102) — já estava na linha de base e não tem relação com o repositório.
+
+**Estado do beta depois disto.** O código e a configuração do beta já podem ser publicados, e o
+`GITHUB_REPO` dele diz `danca-beta`. O que continua em falta é o **token**: o beta não tem
+`GITHUB_TOKEN` desde que o tirei para travar o sangramento, e o token que lhe serve é um PAT fino com
+`contents: write` **só** em `tmenegaz/danca-beta`, que só a proprietária pode criar. Até ele existir,
+o beta serve páginas e não gera — *fail-closed*, e é o que se quer.
+
+**Com o quê.** `motor/servidor/ambiente-do-github.js` (novo), os sete ficheiros com os 41 sítios, os
+dois `wrangler.*.jsonc` (`GITHUB_DONO`/`GITHUB_REPO`), `tools/promover.js` (commit próprio — é
+congelado), `experimentos/provar-repo-por-ambiente.js`, `PLANO-AMBIENTES.md` §13 passo 8b.

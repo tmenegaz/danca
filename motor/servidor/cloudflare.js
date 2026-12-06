@@ -21,6 +21,9 @@
 const { criarRotas } = require('./rotas.js');
 const { criarCloudflare } = require('../adaptadores/cloudflare.js');
 const { criarDisparador } = require('./disparar.js');
+/* QUE REPOSITÓRIO É ESTE (06/12/2026) — o dono e o nome estavam escritos à mão em SEIS sítios
+ * deste ficheiro, e o beta dispararia o workflow da leaf. Ver `ambiente-do-github.js`. */
+const { doGitHub } = require('./ambiente-do-github.js');
 const { criarEscritorDePO } = require('./escrever-po.js');
 const { criarEscritorDePlano } = require('./escrever-plano.js');
 const { criarEscritorDeCiclo } = require('./escrever-ciclo.js');
@@ -483,7 +486,7 @@ function passosDeGeracao(env, fetchImpl) {
    * módulo era a leitura que faltava: cada um julgava-se dentro do limite enquanto o conjunto já
    * o tinha passado. */
   const disparar = criarDisparador({
-    token, dono: 'tmenegaz', repo: 'danca', workflow: 'gerar-ciclo.yml',
+    token, ...doGitHub(env), workflow: 'gerar-ciclo.yml',
     /* A COTA DE CICLOS TAMBÉM NESTA PONTE (25/11/2026). Esta é a ponte da CADEIA, e o que ela faz
      * quase sempre é REGERAR um pacote que já existe — e regerar não consome vaga. A pergunta é
      * portanto «esta variante já está publicada?», e é a mesma das outras pontes: a regra é uma, e
@@ -499,11 +502,10 @@ function passosDeGeracao(env, fetchImpl) {
       return lido;
     },
   });
-  const escreverPO = criarEscritorDePO({ token, dono: 'tmenegaz', repo: 'danca', ref: 'main', derivarPO, fetchImpl });
+  const escreverPO = criarEscritorDePO({ token, ...doGitHub(env), ref: 'main', derivarPO, fetchImpl });
   const escreverPlano = criarEscritorDePlano({
     token,
-    dono: 'tmenegaz',
-    repo: 'danca',
+    ...doGitHub(env),
     ref: 'main',
     fetchImpl,
     // O CADASTRO DA TURMA — sem ele o manifesto da variante não pode ser derivado
@@ -527,8 +529,7 @@ function passosDeGeracao(env, fetchImpl) {
   });
   const escreverCiclo = criarEscritorDeCiclo({
     token,
-    dono: 'tmenegaz',
-    repo: 'danca',
+    ...doGitHub(env),
     ref: 'main',
     senhaCripto: (env && env.SENHA_CRIPTO) || null,
     fetchImpl,
@@ -540,8 +541,7 @@ function passosDeGeracao(env, fetchImpl) {
     kv: (env && env.PADD_KV) || null,
     escola: (env && env.ESCOLA_SLUG) || '',
     token,
-    dono: 'tmenegaz',
-    repo: 'danca',
+    ...doGitHub(env),
   });
   /* A CASCATA DO CICLO — a MESMA rotina da Produção, em modo «só o produto» (05/11/2026).
    *
@@ -557,7 +557,7 @@ function passosDeGeracao(env, fetchImpl) {
    * envelope sai na mesma. */
   const apagarCiclo = token
     ? ({ escola, professor, ciclo, variante }) => repoEscola.apagarCicloDoRepo({
-      token, dono: 'tmenegaz', repo: 'danca', ref: 'main',
+      token, ...doGitHub(env), ref: 'main',
       escola, professor, variante, ciclo, soOProduto: true,
     })
     : null;

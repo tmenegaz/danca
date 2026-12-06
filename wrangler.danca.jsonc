@@ -59,6 +59,15 @@
   "vars": {
     "SHARD_SCRIPT": "lastro-teste",
 
+    // QUE REPOSITÓRIO DO GITHUB É ESTE (06/12/2026). Sem estas duas `var`, o motor usa
+    // `tmenegaz/danca` — que é o repositório da LEAF. Numa school do beta isso dispararia os
+    // workflows no repositório errado e escreveria lá o PO e o lançamento de um professor que
+    // estava a ensaiar. A omissão existe para a leaf funcionar sem configuração (é a origem);
+    // o que a impede de mentir é a prova `provar-repo-por-ambiente`, que exige as duas `var` em
+    // cada `wrangler.*.jsonc` deste repo.
+    "GITHUB_DONO": "tmenegaz",
+    "GITHUB_REPO": "danca",
+
     // OS DOIS ENDEREÇOS DESTA PÁGINA (25/11/2026).
     //
     // A MESMA página serve os dois nomes, e o que os separa é o HOST: `danca.padd.com.br` é o

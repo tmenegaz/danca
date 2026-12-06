@@ -114,14 +114,31 @@ function planoComAulas(n) {
   const docs = (/^DOCS="([^"]*)"/m.exec(conf) || [, ''])[1].trim().split(/\s+/).filter(Boolean);
   const aulas = docs.map((d) => (/^aula-(\d+)$/.exec(d) || [])[1]).filter(Boolean);
   const capturas = docs.map((d) => (/^captura-aula-(\d+)$/.exec(d) || [])[1]).filter(Boolean);
-  provar('o manifesto da `breu` declara as cinco aulas', aulas.length === 5, aulas);
-  provar('…e uma folha por aula', capturas.length === 5, capturas);
-  const contadas = aulas.length + capturas.length
-    + 2 /* referências, harmonização */ + 1 /* dados */
+  /* AS CONTAS SÃO DERIVADAS DO MANIFESTO, e não fixas (06/12/2026).
+   *
+   * O QUE ESTAVA, e o defeito que era. Esta secção exigia `=== 5` aulas, `=== 5` folhas,
+   * `=== 16` fontes e `=== 27` chamadas. Era o retrato do ciclo da `breu` no dia em que foi
+   * escrito — com CINCO aulas. A 06/12 o manifesto declara **seis**, e a prova reprovou três
+   * asserções sem que nada estivesse errado: o ciclo cresceu, que é o que um ciclo faz.
+   *
+   * É a mesma família de `provar-formulario-da-aula`, no mesmo dia, e a correcção é a mesma
+   * ideia: medir a RELAÇÃO em vez do número. O que a prova quer dizer é «uma folha por aula», «o
+   * total é o das fontes por aula mais as seis fixas», e «o escritor anuncia o que o manifesto
+   * pede» — e nenhuma dessas três frases depende de o ciclo ter cinco, seis ou vinte aulas.
+   *
+   * O que se perde com isto: nada. Um defeito na conta (a constante `fontesPrevistas = 7`, que
+   * este ficheiro existe para impedir) continua a reprovar — é isso que a §B mede, e mede-o com
+   * um número que ela própria constrói. */
+  const n = aulas.length;
+  provar('o manifesto da `breu` declara aulas', n > 0, aulas);
+  provar('…e uma folha por aula', capturas.length === n, { aulas: n, folhas: capturas.length });
+  const fixas = 2 /* referências, harmonização */ + 1 /* dados */
     + 2 /* notação, glossário */ + 1 /* -po.md */;
-  provar('…e as fontes do ciclo somam as 16 que o escritor contou', contadas === 16, contadas);
-  provar('…que, com as onze chamadas fixas do commit, são os 27 da mensagem',
-    16 + 11 === 27, 16 + 11);
+  const contadas = n + capturas.length + fixas;
+  provar('…e as fontes do ciclo são as das aulas mais as seis fixas',
+    contadas === 2 * n + fixas, { contadas, esperado: 2 * n + fixas });
+  provar('…e o escritor anuncia exactamente essas, mais o `-po.md`',
+    custo(n) + 1 === contadas + 11, { anunciado: custo(n) + 1, derivado: contadas + 11, n });
 }
 
 /* --------------------------------------------------------------------------------------
