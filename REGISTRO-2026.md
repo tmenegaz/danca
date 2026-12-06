@@ -69636,3 +69636,59 @@ o beta serve páginas e não gera — *fail-closed*, e é o que se quer.
 **Com o quê.** `motor/servidor/ambiente-do-github.js` (novo), os sete ficheiros com os 41 sítios, os
 dois `wrangler.*.jsonc` (`GITHUB_DONO`/`GITHUB_REPO`), `tools/promover.js` (commit próprio — é
 congelado), `experimentos/provar-repo-por-ambiente.js`, `PLANO-AMBIENTES.md` §13 passo 8b.
+
+## 06/12/2026 — O beta ganhou repositório, e o Worker lê o que a `var` diz (provado)
+
+**O que ela perguntou.** «O `GITHUB_TOKEN` está em `.dev.vars`. Pode testar. Não precisa incluir o
+`tmenegaz/danca-prod`?» — e as duas metades têm respostas diferentes.
+
+**A resposta à segunda, primeiro.** Não, **não neste token**: o `danca-prod` tem de ter o dele, e
+por uma razão de desenho, não de conveniência. O token que está no `.dev.vars` serve o **motor da
+beta** — e o motor da beta escreve no repositório da beta. O da prod escreve no da prod. Um token
+com os três seria a mesma credencial a servir três casas: um vazamento na beta poderia escrever na
+produção, que é exactamente a direção que ela proibiu.
+
+| token | quem o usa | para quê |
+|:--|:--|:--|
+| o do `.dev.vars` (medido: `danca` + `danca-beta`) | o **motor da beta** e o **CI da leaf** | ler/escrever o `danca-beta` |
+| o do **`danca-prod`** (por criar) | o **motor da prod** e o **CI da beta** | ler/escrever o `danca-prod` |
+
+**O que se mediu no token do `.dev.vars`.** `GET /repos/tmenegaz/<r>` com o campo `permissions`:
+`danca` → push **true**; `danca-beta` → push **true**; `danca-prod` → **404** (o token não o vê). A
+leitura das permissões foi feita **sem escrever nada** — a lição do teste anterior, que criou um
+ficheiro e deixou dois commits de ruído no `main`.
+
+**O que se fez, e faltava.** O `tmenegaz/danca-beta` estava **vazio** — a árvore tinha sido
+promovida para o disco, mas nunca empurrada. Sem isso o motor do beta lia um repositório sem
+ficheiros e falhava em tudo o que vem do `git`. Empurrou-se a árvore promovida
+(`promover --para beta --empurrar`, commit `2955b526`, 612 ficheiros, com o marcador
+`Promovido-de: tmenegaz/danca@cf60adf2…`), e instalou-se o `GITHUB_TOKEN` nos dois Workers da
+conta C.
+
+**A prova de que o Worker lê o que a `var` diz — e a primeira tentativa NÃO valeu.** A rota
+`/breu/api/bastidores/verbete` respondeu **200 com o mesmo conteúdo** antes e depois de se instalar
+o token, e isso não distinguia nada: os dois repositórios têm o mesmo conteúdo (o beta é a cópia
+promovida). Fez-se então a contraprova: `GITHUB_REPO` trocado para `danca-nao-existe` →
+a rota **falha**; reposto `danca-beta` → **200**. É a única forma de mostrar que a leitura passa
+mesmo pelo repositório da `var`, e não por uma cache ou pelos assets.
+
+**E a primeira tentativa dessa contraprova também não valeu, e é o que interessa guardar.** O
+`wrangler deploy` falhou com `assets.directory does not exist` — a árvore tinha sido re-feita e a
+`publicacao/` não estava montada —, e a versão antiga do Worker continuou a responder. A rota deu
+200 e eu quase escrevi «o repo não influencia nada». **Um deploy que falha não é um deploy que não
+mudou nada: é um deploy que não aconteceu**, e o sintoma é indistinguível de um resultado. Foi o
+`ERROR` na saída do `wrangler` que o desmentiu; a lição é ler o fim da saída do deploy antes de ler
+a resposta do Worker.
+
+**O que isto deixa mal, e está dito.** O token do `.dev.vars` escreve em `danca` **e** em
+`danca-beta`, e foi instalado no Worker da beta. Isso dá à beta poder de escrita na **leaf** — a
+direção contrária à que ela proibiu, mas da mesma família. O estado correcto é um token que só
+conheça o `danca-beta`; enquanto ele não existir, a beta funciona e a folga está declarada.
+
+**O que ainda falta para a beta publicar sozinha** (e é dela): os segredos `CLOUDFLARE_API_TOKEN` e
+`CLOUDFLARE_ACCOUNT_ID` no repositório `danca-beta`, e a variável de repositório `AMBIENTE=beta`
+(sem ela o passo da procedência não corre, porque o `if` compara com `vars.AMBIENTE`).
+
+**Com o quê.** Nenhum ficheiro versionado — é configuração e medição. `tmenegaz/danca-beta` com o
+commit `2955b526`; os dois Workers da conta C com o `GITHUB_TOKEN`; `wrangler.lastro-teste.jsonc` do
+beta com `GITHUB_REPO="danca-beta"` (medido no deploy).
