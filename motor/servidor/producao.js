@@ -181,26 +181,59 @@ function comCache(resposta, caminho) {
 }
 
 /**
+ * AS RAÍZES DE CAMINHO QUE SÃO DESTA APLICAÇÃO — e a lista é FECHADA, não uma heurística.
+ *
+ * PORQUE É QUE NÃO BASTA «prefixar tudo o que começa por barra» (06/12/2026). Foi o que eu tentei
+ * primeiro, e o que me travou foi medir: dentro do JavaScript dos Bastidores há **expressões
+ * regulares** literais — `/g`, `/\s+/`, `/^f([0-9]+/`, `/[\u0300-\u036f]/`. Prefixá-las não
+ * estragaria um link: estragaria o CÓDIGO, em sítios que nenhuma prova de página vê. Uma lista
+ * fechada erra por omissão (um caminho novo fica por prefixar e dá 404 — visível) em vez de errar
+ * por excesso (uma regex partida — silenciosa e longe da causa).
+ *
+ * A LISTA FOI TIRADA DO QUE EXISTE, a 06/12/2026, varrendo as páginas servidas: `api` (71),
+ * `anamnese`, `area-do-professor`, `plano-ensino`, `plano-observacao`, `aulas`, `ciclos`,
+ * `scripts`, `assets`, `bastidores`, `estudio`. Quem acrescentar uma rota de topo nova acrescenta-a
+ * aqui — e a prova `provar-escola-por-caminho` reprova enquanto não o fizer, porque ela varre a
+ * página servida à procura de literais absolutos que tenham ficado sem o prefixo.
+ */
+const RAIZES_DO_APP = [
+  'api', 'anamnese', 'area-do-professor', 'plano-ensino', 'plano-observacao',
+  'aulas', 'ciclos', 'scripts', 'assets', 'bastidores', 'estudio', 'financeiro',
+];
+const RAIZES_DO_APP_RE = new RegExp(
+  // o que vem ANTES da barra: `=`, aspas, parêntese de `url(`, ou o início de uma string
+  '([="\'`(]\\s*)/(?!\\/)(' + RAIZES_DO_APP.join('|') + ')(?=[/"\'`?\\s)]|$)',
+  'g');
+
+/**
  * OS CAMINHOS ABSOLUTOS, COM A ESCOLA À FRENTE (06/12/2026).
  *
  * Existe por causa da terceira origem da escola (`mapa-de-escolas.js`): quando a escola vem no
  * primeiro segmento do caminho, a página mora em `/breu/aulas/` e os links que a montagem escreve
  * — sempre absolutos e sempre sem a escola — apontariam para fora do prefixo ao primeiro clique.
  *
- * É a operação que qualquer proxy faz quando serve uma aplicação debaixo de uma sub-marche:
- * prefixar o que começa por uma barra e não é `//`. Duas linhas, e a segunda cobre o `url(/…)`
- * escrito dentro de um `style` — que é um pedido de recurso como outro qualquer.
+ * A PRIMEIRA REDAÇÃO DESTA FUNÇÃO ESTAVA INCOMPLETA, E O DEFEITO APARECEU NA TELA DELA. Ela
+ * prefixava `href`, `src`, `action` e `url(…)` — os endereços escritos como ATRIBUTOS. Mas os
+ * Bastidores falam com o servidor por `fetch("/api/bastidores/…")`, escrito **dentro do
+ * JavaScript**, e são 64 chamadas numa só página. O sintoma: a página abria, o Estúdio abria, e
+ * **tudo** o que ele tentava carregar dava 404 — foi o que ela reportou com «tem vários erros
+ * aparecendo no Inspecionar rede». Medido: `…/api/bastidores/professores` → **404** na leaf e
+ * **200** na produção; com o prefixo, **200** na leaf.
+ *
+ * O QUE ELA PREFIXA, agora: um caminho absoluto que comece por uma das `RAIZES_DO_APP`, venha ele
+ * de um atributo, de um `url(…)` ou de um literal de string em JavaScript (aspas simples, duplas
+ * ou cravo).
  *
  * NÃO PREFIXA O QUE NÃO É NOSSO: `//cdn.exemplo/x` (protocolo relativo) e `https://…` ficam como
- * estão; o primeiro é apanhado pela negativa `(?!\/)`, o segundo nem chega a casar (não começa por
- * barra). Exportada para a prova medir a decisão, e não uma reconstrução dela.
+ * estão — o primeiro pela negativa `(?!\/)`, o segundo nem chega a casar. E não prefixa duas
+ * vezes: `/breu/api/…` tem `breu` como primeiro segmento, que não está na lista.
+ *
+ * Exportada para a prova medir a decisão, e não uma reconstrução dela.
  */
 function comPrefixoDosCaminhos(texto, prefixo) {
   const p = String(prefixo || '');
   if (!p) return texto;
-  return String(texto)
-    .replace(/(\s(?:href|src|action)=["'])\/(?!\/)/gi, '$1' + p + '/')
-    .replace(/(url\(\s*["']?)\/(?!\/)/gi, '$1' + p + '/');
+  return String(texto).replace(RAIZES_DO_APP_RE, (tudo, antes, raiz) => antes + p + '/' + raiz);
 }
 
 async function comAparencia(resposta, aparencia, extras) {
@@ -1219,7 +1252,11 @@ async function fetch(request, env) {
    * ilimitado»). Esses dois scripts são a exceção: são GERADOS aqui, não existem no disco, e com
    * aquela regra davam 404. Mudaram para `/scripts/`, que nenhuma regra declara como asset. */
   if (path === '/scripts/teste-preenchimento.js') {
-    return new Response(SCRIPT_DO_TESTE, {
+    /* O SCRIPT TAMBÉM LEVA O PREFIXO (06/12/2026). Ele é servido como `text/javascript`, e por
+     * isso não passa pelo `comAparencia` (que só toca em HTML) — mas ele chama `/api/…` como
+     * qualquer outro, e sem o prefixo as chamadas dele davam 404 na leaf. Um script é corpo
+     * servido, e a mesma regra dos caminhos vale para ele. */
+    return new Response(comPrefixoDosCaminhos(SCRIPT_DO_TESTE, prefixoDaEscola), {
       status: 200,
       headers: {
         'Content-Type': 'text/javascript;charset=utf-8',
@@ -1230,7 +1267,7 @@ async function fetch(request, env) {
   // O `no-store` não é preciosismo: o aviso muda com o produto, e um script em cache
   // no navegador de quem já abriu a porta mostraria o cartão da versão anterior.
   if (path === '/scripts/geracao.js') {
-    return new Response(SCRIPT_DA_GERACAO, {
+    return new Response(comPrefixoDosCaminhos(SCRIPT_DA_GERACAO, prefixoDaEscola), {
       status: 200,
       headers: {
         'Content-Type': 'text/javascript;charset=utf-8',

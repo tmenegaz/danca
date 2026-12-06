@@ -73,12 +73,23 @@ function criarAssets(escolaDoPacote, pedidos) {
         return new Response('x', { status: 200, headers: { 'content-type': 'text/plain' } });
       }
       /* TODA a página deste ASSETS traz o MESMO link absoluto, sem a escola — é assim que a
-       * montagem escreve, e é o que a §5 mede. Traz também os dois casos que NÃO se tocam. */
+       * montagem escreve, e é o que a §5 mede. Traz também os dois casos que NÃO se tocam.
+       *
+       * E traz o que os Bastidores fazem de verdade: `fetch("/api/…")` DENTRO do JavaScript. Foi
+       * o que faltou na primeira redação do prefixador, e o defeito apareceu na tela dela — 64
+       * chamadas a 404 numa página que abria. Traz também uma EXPRESSÃO REGULAR literal, que é o
+       * que impede a lista de ser substituída por «prefixa tudo». */
       return new Response('<!doctype html><html><head><title>t</title></head><body>'
         + '<a href="/aulas/">aulas</a>'
         + '<img src="//cdn.exemplo/x.png" alt="">'
         + '<a href="https://outro.exemplo/y">fora</a>'
         + '<div style="background:url(/assets/fundo.svg)"></div>'
+        + '<script>'
+        + 'fetch("/api/bastidores/professores");'
+        + "fetch('/api/bastidores/alunas', {method:'POST'});"
+        + 'location.href = `/area-do-professor/anamnese/`;'
+        + 'var re = /g; var outra = /\s+/;'
+        + '</script>'
         + '</body></html>', { status: 200, headers: { 'content-type': 'text/html;charset=utf-8' } });
     },
   };
@@ -220,6 +231,30 @@ async function saude(env, host, caminho) {
       String(servida.corpo).slice(0, 200));
     provar('e continua a não tocar no endereço de outro dono',
       String(servida.corpo).indexOf('src="//cdn.exemplo/x.png"') !== -1);
+
+    /* O DEFEITO QUE ELA VIU, MEDIDO AQUI. ------------------------------- */
+    const corpo = String(servida.corpo);
+    provar('`fetch("/api/…")` DENTRO do JavaScript leva o prefixo (era 404 na tela dela)',
+      corpo.indexOf('fetch("/breu/api/bastidores/professores")') !== -1,
+      corpo.slice(corpo.indexOf('<script>'), corpo.indexOf('<script>') + 180));
+    provar('aspas simples também, e com opções',
+      corpo.indexOf("fetch('/breu/api/bastidores/alunas'") !== -1);
+    provar('cravo de template literal também',
+      corpo.indexOf('`/breu/area-do-professor/anamnese/`') !== -1);
+
+    /* E A CONTRAPROVA: uma expressão regular NÃO é um caminho. */
+    provar('a expressão regular /g continua /g (não virou /breu/g)',
+      corpo.indexOf('/breu/g') === -1, corpo.match(/var re = [^;]*;/));
+    provar('a expressão regular /\s+/ continua intacta',
+      corpo.indexOf('/breu/\\s+') === -1 && corpo.indexOf('/\s+/') !== -1);
+
+    /* A VARREDURA, que é o que protege o futuro: nenhum literal absoluto de uma raiz conhecida
+     * pode sobrar sem o prefixo. Uma rota de topo nova que ninguém acrescente à lista cai aqui. */
+    const RAIZES = ['api', 'anamnese', 'area-do-professor', 'plano-ensino', 'plano-observacao',
+      'aulas', 'ciclos', 'scripts', 'assets', 'bastidores', 'estudio', 'financeiro'];
+    const escapadas = (corpo.match(new RegExp('[="\'`(]\\s*/(?!\\/)(' + RAIZES.join('|') + ')(?=[/"\'`?\\s)]|$)', 'g')) || []);
+    provar('nenhum caminho absoluto de raiz conhecida ficou sem o prefixo (varredura da página)',
+      escapadas.length === 0, escapadas.slice(0, 5));
   }
 
   console.log('\n' + ok + ' ok, ' + ko + ' falha(s)');

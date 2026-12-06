@@ -69402,3 +69402,51 @@ lado, em vez de inventado.
 
 **Com o quê.** `experimentos/clonar-escola.js`, `PLANO-AMBIENTES.md` §1 (tabela corrigida) e §1.1
 nova (os endereços, medidos).
+
+## 06/12/2026 — O prefixo não chegava ao JavaScript, e o Estúdio da leaf dava 404 em tudo
+
+**O que ela reportou.** No `…/breu/bastidores/estudio` da leaf, com a senha `123`, «não funcionou.
+Erro 404», e «tem vários erros aparecendo no Inspecionar rede».
+
+**Eram duas coisas, e nenhuma era a senha.**
+
+1. **A porta.** O Estúdio pede a senha do **professor** (`2805`), não a da **direção** (`123`). As
+   duas existem, em portas diferentes, e a mesma senha na porta errada diz «não reconhecida» — sem
+   nada no ecrã a dizer que a porta é outra.
+2. **O defeito, e era meu.** O prefixador de caminhos que eu escrevi à tarde tratava de `href`,
+   `src`, `action` e `url(…)` — os endereços escritos como **atributos**. Mas os Bastidores falam
+   com o servidor por `fetch("/api/bastidores/…")`, escrito **dentro do JavaScript**: **64 chamadas
+   numa só página**, e mais 7 na porta (anamnese, plano de ensino, PO). A página abria, o Estúdio
+   abria, e **tudo o que ele tentava carregar dava 404**. Medido: `…/api/bastidores/professores` →
+   **404** na leaf, **200** na produção; com o prefixo, **200** na leaf.
+
+**A correcção, e o que ela teve de respeitar.** O prefixo passou a entrar também nos literais de
+string (aspas simples, duplas e cravo), e nos dois scripts servidos (`/scripts/geracao.js`,
+`/scripts/teste-preenchimento.js`), que não passam pelo `comAparencia` porque não são HTML.
+
+**E a lista de raízes é FECHADA, por uma razão medida.** A tentação era «prefixar tudo o que começa
+por barra». Medido: dentro do JavaScript há **expressões regulares literais** — `/g`, `/\s+/`,
+`/^f([0-9]+/`, `/[\u0300-\u036f]/`. Prefixá-las não estragaria um link: **estragaria o código**, em
+sítios que nenhuma prova de página vê. A lista fechada erra por omissão (um caminho novo dá 404, e
+vê-se) em vez de errar por excesso (uma regex partida, silenciosa e longe da causa).
+
+**Medido, depois.** A varredura da página servida: **0 literais absolutos sem prefixo** em cinco
+páginas (Estúdio, anamnese, aulas, ciclos, índice) — eram 64 + 7. E os **74 caminhos distintos** que
+as páginas referenciam foram pedidos um a um: **nenhum 404 que a produção também não dê**. As rotas
+só de POST respondem 400/401 ao POST (existem); os três `/api/planos`, `/api/bastidores/` e
+`/anamnese/…` dão 404 **também na produção** — são concatenações e um literal «…» no texto, não
+rotas.
+
+**Um soluço que parecia cache, e não era.** A primeira medição depois do deploy ainda deu o corpo
+antigo, com o mesmo tamanho byte a byte. O `cache-control` é `no-store`: não havia cache. Era
+**propagação da versão** do Worker, de poucos segundos. Fica dito porque a leitura errada («é
+cache») teria levado a «limpa o cache do navegador» — que não resolveria nada.
+
+**A prova cresceu com o defeito.** `provar-escola-por-caminho` passou a **27/27**, e as novas
+asserções medem o que faltava: `fetch("/api/…")` dentro do script, aspas simples, cravo de template,
+**a regex `/g` que continua `/g`** (a contraprova), e uma **varredura** que reprova enquanto restar
+um literal absoluto de raiz conhecida — é ela que apanha a rota de topo que ninguém acrescente à
+lista. A varredura foi testada contra texto não prefixado: acha 2, e 0 depois.
+
+**Com o quê.** `motor/servidor/producao.js` (`RAIZES_DO_APP`, `comPrefixoDosCaminhos`, os dois
+scripts), `experimentos/provar-escola-por-caminho.js`.
