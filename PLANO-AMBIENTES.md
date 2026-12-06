@@ -552,24 +552,16 @@ prova — é uma formalidade.
 7. `tools/promover.js` + as provas da §11. **Antes de qualquer push para o beta.**
 
 6b. **A LEAF E O BETA SAEM DA CONTA A — e é aqui que o passo 6 se completa.** A escolha é a
-   **(iii)** da §14 risco 2b: a escola vem no caminho. O código já está feito e medido
-   (`provar-escola-por-caminho`, 21/21); o que falta é a viragem, e ela exige **quatro coisas que
-   só a proprietária faz**, porque são credenciais que não se leem daqui:
+   **(iii)** da §14 risco 2b: a escola vem no caminho. **EXECUTADO a 06/12/2026** — o código
+   (`provar-escola-por-caminho`, 21/21) e a viragem: os dois Workers da leaf publicados **na conta
+   B**, medidos ao vivo. Ver o `REGISTRO-2026.md` para os números.
 
-   | | o quê | onde |
-   |:--|:--|:--|
-   | 1 | criar o *workers.dev subdomain* da conta B — **FEITO a 06/12/2026: `lastro-leaf`** | API, feito |
-   | 2 | pôr o **token da leaf** no segredo `CLOUDFLARE_API_TOKEN` do repositório `danca` | GitHub → Settings → Secrets |
-   | 3 | criar o segredo `CLOUDFLARE_ACCOUNT_ID` com `9c82e9d6…` | idem |
-   | 4 | pôr o `SENHA_RAIZ` no Worker novo — **sem ele o painel não abre (500), e isso é o desenho** | `wrangler secret put SENHA_RAIZ -c wrangler.danca.jsonc` |
-
-   **Só depois dos quatro** se muda o que está versionado: o `PADD_KV` dos dois `wrangler.*.jsonc`
-   para o namespace `leaf` (`4ec87401…`), a `var` `ESCOLA_POR_CAMINHO` no shard, o `HOST_DONO` e o
-   `HOST_PUBLICO` do painel para `lastro-leaf.workers.dev`, e os **sete** `CLOUDFLARE_ACCOUNT_ID`
-   escritos à mão nos três workflows para `${{ secrets.CLOUDFLARE_ACCOUNT_ID }}`.
-
-   **A ordem não é preferência, é segurança.** Ao contrário, o primeiro push poria no ar uma leaf
-   com o KV da prod (namespace inexistente → deploy falha) ou um painel sem `SENHA_RAIZ`.
+   O *workers.dev subdomain* da conta B é **`lastro-leaf`**. Os quatro gestos que eram dela foram
+   feitos: os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no repositório, e a
+   `SENHA_RAIZ` no Worker novo — sem ela o painel responde **500** (*fail-closed*, medido).
+   O que está versionado, e agora no ar: `PADD_KV` no namespace `leaf` (`4ec87401…`), a `var`
+   `ESCOLA_POR_CAMINHO` no shard, o `HOST_DONO`/`HOST_PUBLICO` do painel em `…workers.dev`, e os
+   **sete** `CLOUDFLARE_ACCOUNT_ID` dos três workflows a virem de `secrets.CLOUDFLARE_ACCOUNT_ID`.
 8. Beta no ar, com **duas** escolas de cenário, e um ciclo completo de ponta a ponta. Se não passar, a
    prod não sobe.
 9. Prod com tag e aprovação, e a segunda instância do painel.
@@ -632,3 +624,18 @@ prova — é uma formalidade.
 7. **A pasta `experimentos/` na leaf é a única cópia dos protótipos.** Não há cópia em lado nenhum, e
    o GitHub não é backup. Fica dito: é um risco que já existe hoje, e este plano não o aumenta nem o
    resolve.
+8. **A `SENHA_MESTRA` pode não ser a mesma nos três ambientes — e isso só importa na promoção.**
+   Medido a 06/12/2026: a `SENHA_RAIZ` de `tools/.senhas-locais` **entra na leaf e é recusada na
+   produção** (401 no `Basic`, com o mesmo utilizador). O ficheiro guarda as senhas da leaf e do
+   teste, não a da produção. Sem essa senha, o `/api/cofre` da prod não responde — e é ele a única
+   forma de comparar as mestras pela impressão digital.
+
+   **A verificação concreta, quando houver a senha da prod:** `POST /api/cofre` nos dois (com o
+   `Basic` de cada um) e comparar o campo `impressao` — os primeiros 8 caracteres, que é o que a
+   própria rota diz servir para «comparar num relatório sem mostrar a chave». Hoje: **leaf =
+   `62960bc8`**, prod = **não medido**.
+
+   **Porque é que isto é um risco e não um detalhe.** A chave de cada escola é **derivada** da
+   mestra. Se as duas divergirem, um `-dados.json` cifrado na leaf **não abre** na prod, e o mesmo
+   ao contrário — o que aparece na promoção como «a anamnese está corrompida». Tem de estar
+   resolvido **antes do passo 7**, e não depois de um professor já ter respondido em produção.

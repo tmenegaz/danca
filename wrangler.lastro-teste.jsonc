@@ -55,13 +55,23 @@
     // `/escola.json` (que aqui não existe), desiste da conferência de identidade em silêncio e
     // serve `/aulas/` a partir da raiz — que no shard é uma pasta de escolas, não um site. É a
     // única diferença entre este Worker e o de uma escola, e é declarada, não adivinhada.
-    "PACOTE_PARTILHADO": "sim"
+    "PACOTE_PARTILHADO": "sim",
+
+    // A ESCOLA VEM NO CAMINHO, E NÃO SÓ NO HOST (06/12/2026). `padd.com.br` é da conta A e serve
+    // só a produção; a leaf e o beta vivem no `.workers.dev` da conta deles, onde há UM host para
+    // servir N escolas — e um shard de uma escola só não é um shard. Com esta `var`, `…/breu/aulas/`
+    // diz a escola no próprio pedido. A resolução por host continua a ser tentada primeiro, e por
+    // isso a produção não muda nem um pedido (ver `mapa-de-escolas.js` e a §14 risco 2b).
+    "ESCOLA_POR_CAMINHO": "sim"
   },
 
+  // O NAMESPACE DA LEAF, E NÃO O DA PROD (06/12/2026). O `2ee331c7…` vive na conta A; aqui, o
+  // mapa `escolas/por-host` tem de ser o da casa onde este shard mora — senão a leaf não conhece
+  // as escolas que ela própria criou. Ver `PLANO-AMBIENTES.md` §3.1.
   "kv_namespaces": [
     {
       "binding": "PADD_KV",
-      "id": "2ee331c7a5bc446ca86c8f2cb039ec16"
+      "id": "4ec87401017545b1bcbc421f6993fafb"
     }
   ]
 }

@@ -40,7 +40,11 @@
   "kv_namespaces": [
     {
       "binding": "PADD_KV",
-      "id": "2ee331c7a5bc446ca86c8f2cb039ec16"
+      // O NAMESPACE DA LEAF, E NÃO O DA PROD (06/12/2026). Era `2ee331c7…`, que vive na conta A —
+      // a conta da produção. Enquanto o config apontasse para lá, a leaf escrevia o dado dela no
+      // KV onde a produção vai viver: medido, é a parte do defeito 2b que uma mudança de conta
+      // corrige sem custar nada. Este id é o `leaf` da conta B (ver PLANO-AMBIENTES §3.1).
+      "id": "4ec87401017545b1bcbc421f6993fafb"
     }
   ],
 
@@ -61,8 +65,13 @@
     // `HOST_DONO` é o critério; `HOST_PUBLICO` é o que se MOSTRA e anuncia. São duas `var` e não
     // uma porque respondem a perguntas diferentes: uma decide quem vê o painel, a outra escreve
     // um endereço na tela. O `.workers.dev` conta sempre como o lado do painel, atrás da senha.
-    "HOST_DONO": "danca.padd.com.br",
-    "HOST_PUBLICO": "lastro.padd.com.br",
+    //
+    // NA LEAF NÃO HÁ DOMÍNIO (06/12/2026). `padd.com.br` fica na conta A e passa a servir só o que
+    // é real; a leaf e o beta vivem no `.workers.dev` da conta deles. Os dois valores são, por
+    // isso, o mesmo endereço — e é a regra do `.workers.dev` em `ehPaginaPublica` que garante que
+    // esta página continua atrás da senha. Não há página pública na leaf, e não se inventa uma.
+    "HOST_DONO": "danca.lastro-leaf.workers.dev",
+    "HOST_PUBLICO": "danca.lastro-leaf.workers.dev",
 
     // O REMETENTE DO CORREIO (25/11/2026). O domínio tem de estar verificado no provedor
     // (Resend) para este endereço poder enviar. O TOKEN NÃO ESTÁ AQUI: é o secret

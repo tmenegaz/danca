@@ -513,5 +513,12 @@ jobs:
           echo "motor: $alvo"
           ./node_modules/.bin/wrangler deploy -c "$alvo"
         env:
+          # A CONTA VEM DO SEGREDO, E NÃO DO FICHEIRO (06/12/2026). Estava aqui escrita à mão —
+          # `2628f36f…`, a conta A — em SETE sítios de três workflows. Com ela escrita, o CI
+          # deste repositório publicava sempre na mesma conta, fosse qual fosse o ambiente; e a
+          # leaf, que é este repositório, passou a escrever dentro da conta da produção. Cada
+          # repositório (danca, danca-beta, danca-prod) leva agora a credencial do SEU ambiente,
+          # com os mesmos nomes — é o que permite ao promover.js copiar os ficheiros sem os
+          # reescrever. Ver PLANO-AMBIENTES.md §13 passos 6b e 7.
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: 2628f36f9f72bd539b417dcb173d1f12
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

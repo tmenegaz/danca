@@ -69291,3 +69291,57 @@ espelhos completos sem uma linha de código mudar.
 `motor/servidor/producao.js` (`comPrefixoDosCaminhos`, o prefixo na porta, os cinco sítios do
 `comAparencia`), `experimentos/provar-escola-por-caminho.js`, `PLANO-AMBIENTES.md` (§14 risco 2b com
 a terceira saída, §13 passo 6b com os quatro gestos dela).
+
+## 06/12/2026 — A leaf saiu da conta A, e o shard serve escolas por caminho
+
+**O que motivou.** O passo 6 estava bloqueado numa regra da Cloudflare (o Worker de uma rota tem de
+estar na conta dona da zona), e a saída escolhida foi a terceira origem da escola — o caminho. O
+código já estava feito e medido; faltava a **viragem**: os dois Workers da leaf a mudarem de conta.
+
+**O que mudou, e são cinco ficheiros.** O `PADD_KV` dos dois `wrangler.*.jsonc` passou do
+`2ee331c7…` (conta A, a da produção) para o `4ec87401…` (conta B, a leaf). O `HOST_DONO` e o
+`HOST_PUBLICO` do painel passaram a `danca.lastro-leaf.workers.dev` — na leaf não há domínio, e não
+se inventa uma página pública que não existe. O shard ganhou `ESCOLA_POR_CAMINHO: "sim"`. E os
+**sete** `CLOUDFLARE_ACCOUNT_ID` escritos à mão em três workflows passaram a
+`${{ secrets.CLOUDFLARE_ACCOUNT_ID }}`: era isso que fazia o CI deste repositório publicar sempre na
+mesma conta, fosse qual fosse o ambiente.
+
+**Medido ao vivo, e é o que se afirma.** `danca.lastro-leaf.workers.dev` **200** (`tipo: raiz`) ·
+`lastro-teste.lastro-leaf.workers.dev/breu/api/saude` **200** com `origem: "caminho"` e
+`por: "/breu/"` · `/breu/area-do-professor/anamnese/` **200**, 85 KB · `/clablun/api/saude`
+**200** — **o mesmo shard a servir duas escolas**, que é a razão de ele existir · `/maria/api/saude`
+**404** (a escola continua a não se inventar) · os `href` da página servida saem com o prefixo
+(`/breu/aulas/`, `/breu/assets/style.css?v=ebdc5858`). E a produção não sentiu nada:
+`breu.padd.com.br/api/saude` e `danca.padd.com.br/api/saude` continuam **200** com
+`origem: "mapa"`.
+
+**Um defeito meu, apanhado por medir.** Os valores de `tools/.senhas-locais` estão **entre aspas**.
+Postei três segredos com as aspas dentro — `PIX_CHAVE` ia ficar com 38 caracteres em vez de 36, e a
+chave mostrada no ecrã de pagamento seria a errada. Não é um detalhe de forma: é dinheiro a ir para
+o lado errado. Apanhado porque conferi os comprimentos depois de postar, corrigido nos quatro
+segredos afectados. `SENHA_RAIZ` era a única sem aspas — e foi por isso que ela funcionou à primeira
+e as outras não.
+
+**Um achado que não é meu, e tem de ficar escrito.** A `SENHA_RAIZ` do ficheiro **entra na leaf e é
+recusada na produção** (a prod responde 401 no `Basic`, com o mesmo utilizador). Ou seja: o ficheiro
+guarda as senhas da leaf e do teste, **não** a da produção. A consequência que importa: não consigo
+certificar que a `SENHA_MESTRA` da leaf é a mesma da prod, porque a única forma de a comparar é a
+impressão digital que o `/api/cofre` devolve — e o `/api/cofre` da prod está atrás dessa senha. Se as
+duas mestras divergirem, **um acompanhamento cifrado num ambiente não se lê no outro** — e é a
+promoção (passo 7) que vai precisar disso. Fica na §14 do plano, com a verificação concreta.
+
+**Duas notas de ficheiro.** `SENHA_MESTRA` aparece **duas vezes** no `.senhas-locais` (66 e 5
+caracteres, ambas com aspas); usei a que está rotulada «A chave mestra» — 64 caracteres depois de
+tiradas as aspas — e confirmei-a no ar: o `/api/cofre` devolve `impressao: 62960bc8`, que é o
+prefixo dela. E **`SENHA_ADMIN` não está no ficheiro**: no shard ela é reserva e cai para
+`SENHA_PROFESSOR`, que está.
+
+**O que fica armado e é preciso saber.** O `wrangler.danca.jsonc` traz um cron `*/5 * * * *` — o
+expurgo por carência. Na leaf ele **passou a correr**. Numa escola de teste com estado comercial
+`suspenso` e carência vencida, ele apaga — e a carência em teste é de **5 minutos**.
+
+**O que ainda não está feito.** O `main` fica com esta configuração, e é a partir daqui que o
+`promover.js` (passo 7) copia. O beta (passo 8) ainda não existe.
+
+**Com o quê.** `wrangler.danca.jsonc`, `wrangler.lastro-teste.jsonc`, os três workflows,
+`PLANO-AMBIENTES.md` §13 passo 6b e §14 (o risco novo da paridade das chaves).
