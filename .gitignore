@@ -2240,3 +2240,8 @@ validacoes/**/*.pdf
 # O ELENCO E A FREQUÊNCIA (04/12/2026) — a prova do nome do elenco, do número de alunas, da
 # presença contada contra o elenco daquele dia e da falta que não se inventa.
 !experimentos/provar-o-elenco-e-a-frequencia.js
+
+# A ESCOLA PELO CAMINHO (06/12/2026). Décima sexta vez que a armadilha do `experimentos/*`
+# aparece: a prova nasceu ignorada. Ela mede a terceira origem da escola — a que dispensa zona —
+# e, do outro lado, que a prod não sente nada.
+!experimentos/provar-escola-por-caminho.js

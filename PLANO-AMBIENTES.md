@@ -550,6 +550,26 @@ prova — é uma formalidade.
    gratuitos, e um runner na máquina do `.dev.vars` executa código do repositório nessa máquina.
    *O defeito 1 — o token da prod alcançar a leaf — já fechou a 06/12/2026.*
 7. `tools/promover.js` + as provas da §11. **Antes de qualquer push para o beta.**
+
+6b. **A LEAF E O BETA SAEM DA CONTA A — e é aqui que o passo 6 se completa.** A escolha é a
+   **(iii)** da §14 risco 2b: a escola vem no caminho. O código já está feito e medido
+   (`provar-escola-por-caminho`, 21/21); o que falta é a viragem, e ela exige **quatro coisas que
+   só a proprietária faz**, porque são credenciais que não se leem daqui:
+
+   | | o quê | onde |
+   |:--|:--|:--|
+   | 1 | criar o *workers.dev subdomain* da conta B — **FEITO a 06/12/2026: `lastro-leaf`** | API, feito |
+   | 2 | pôr o **token da leaf** no segredo `CLOUDFLARE_API_TOKEN` do repositório `danca` | GitHub → Settings → Secrets |
+   | 3 | criar o segredo `CLOUDFLARE_ACCOUNT_ID` com `9c82e9d6…` | idem |
+   | 4 | pôr o `SENHA_RAIZ` no Worker novo — **sem ele o painel não abre (500), e isso é o desenho** | `wrangler secret put SENHA_RAIZ -c wrangler.danca.jsonc` |
+
+   **Só depois dos quatro** se muda o que está versionado: o `PADD_KV` dos dois `wrangler.*.jsonc`
+   para o namespace `leaf` (`4ec87401…`), a `var` `ESCOLA_POR_CAMINHO` no shard, o `HOST_DONO` e o
+   `HOST_PUBLICO` do painel para `lastro-leaf.workers.dev`, e os **sete** `CLOUDFLARE_ACCOUNT_ID`
+   escritos à mão nos três workflows para `${{ secrets.CLOUDFLARE_ACCOUNT_ID }}`.
+
+   **A ordem não é preferência, é segurança.** Ao contrário, o primeiro push poria no ar uma leaf
+   com o KV da prod (namespace inexistente → deploy falha) ou um painel sem `SENHA_RAIZ`.
 8. Beta no ar, com **duas** escolas de cenário, e um ciclo completo de ponta a ponta. Se não passar, a
    prod não sobe.
 9. Prod com tag e aprovação, e a segunda instância do painel.
@@ -590,6 +610,7 @@ prova — é uma formalidade.
    |:--|:--|:--|
    | **(i) a leaf muda de endereço** | `danca` e `lastro-teste` vão para a conta B e passam a viver em `*.workers.dev`, com a zona `leaf` no `PADD_KV` | o **shard deixa de servir escola nenhuma** em `workers.dev` («a escola não se inventa», `mapa-de-escolas.js`) — a saída é **`ESCOLA_SLUG`**, um Worker por escola de teste (linha 141); e o endereço próprio de uma escola nova nasce **PENDENTE** sem zona (`dominio-da-escola.js`) |
    | **(ii) a leaf fica na conta A** | nada muda hoje | o defeito 2b continua aberto até ao passo 10, e a leaf e a prod partilham conta |
+   | **(iii) a escola vem no CAMINHO** — **A ESCOLHA DELA, a 06/12/2026** | a leaf e o beta vão para as contas deles e o shard serve cada escola em `…/<escola>/…`, com `ESCOLA_POR_CAMINHO=sim`; ver a §13 passo 6b | **nada que se use.** O shard é o mesmo nos três («eu não vejo muito sentido em a gente ter um ambiente de produção que não é o espelho do ambiente de desenvolvimento») e o consumo medido na leaf passa a prever o da prod | o endereço da escola muda de forma; a separação público/painel por HOST só é vivida na prod. **E a prod não sente nada:** a origem nova só entra quando o host não resolveu e a `var` a autoriza |
 
    **O que a escolha não muda:** o `PADD_KV` dos dois configs é o `2ee331c7…`, **da conta A** — a
    leaf escreve hoje no KV da conta da prod, e é essa a parte que uma mudança de endereço corrige de

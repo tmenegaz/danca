@@ -180,6 +180,29 @@ function comCache(resposta, caminho) {
   });
 }
 
+/**
+ * OS CAMINHOS ABSOLUTOS, COM A ESCOLA À FRENTE (06/12/2026).
+ *
+ * Existe por causa da terceira origem da escola (`mapa-de-escolas.js`): quando a escola vem no
+ * primeiro segmento do caminho, a página mora em `/breu/aulas/` e os links que a montagem escreve
+ * — sempre absolutos e sempre sem a escola — apontariam para fora do prefixo ao primeiro clique.
+ *
+ * É a operação que qualquer proxy faz quando serve uma aplicação debaixo de uma sub-marche:
+ * prefixar o que começa por uma barra e não é `//`. Duas linhas, e a segunda cobre o `url(/…)`
+ * escrito dentro de um `style` — que é um pedido de recurso como outro qualquer.
+ *
+ * NÃO PREFIXA O QUE NÃO É NOSSO: `//cdn.exemplo/x` (protocolo relativo) e `https://…` ficam como
+ * estão; o primeiro é apanhado pela negativa `(?!\/)`, o segundo nem chega a casar (não começa por
+ * barra). Exportada para a prova medir a decisão, e não uma reconstrução dela.
+ */
+function comPrefixoDosCaminhos(texto, prefixo) {
+  const p = String(prefixo || '');
+  if (!p) return texto;
+  return String(texto)
+    .replace(/(\s(?:href|src|action)=["'])\/(?!\/)/gi, '$1' + p + '/')
+    .replace(/(url\(\s*["']?)\/(?!\/)/gi, '$1' + p + '/');
+}
+
 async function comAparencia(resposta, aparencia, extras) {
   const menu = (extras && extras.menu) || null;
   const ap = aparencia || {};
@@ -333,6 +356,25 @@ async function comAparencia(resposta, aparencia, extras) {
       return MARCA_NA_BARRA.trim().replace('<span aria-hidden="true">' + MARCA + '</span>',
         '<span aria-hidden="true">' + desenho + '</span>');
     });
+
+  /* A ESCOLA À FRENTE DOS CAMINHOS ABSOLUTOS (06/12/2026).
+   *
+   * A montagem escreve os links SEM a escola (`/aulas/`, `/anamnese/`, `/assets/…`) — é o que a
+   * reescrita da árvore assume, e é o que faz a mesma página servir em qualquer sítio. Num shard
+   * com HOST por escola, o browser pede `/aulas/` e o Worker reescreve para `/breu/aulas/`.
+   *
+   * Com a escola no CAMINHO isso deixa de fechar: a página mora em `/breu/aulas/` e o link
+   * absoluto manda o browser para `/aulas/`, que já não diz de que escola é. O prefixo entra,
+   * portanto, na RESPOSTA — e é a última transformação do HTML, depois da moldura (que também
+   * escreve `href` absolutos) e antes do carimbo.
+   *
+   * O QUE **NÃO** SE TOCA: `//` (protocolo relativo ao host) e qualquer `esquema://`. Prefixar um
+   * endereço de outro dono seria roubá-lo. E a passagem é idempotente — o prefixo que já lá está
+   * seria prefixado outra vez, mas o `path` que chega aqui já foi despido, e uma página servida
+   * por este caminho nunca traz o prefixo. */
+  const prefixoDoCaminho = String((extras && extras.prefixo) || '');
+  if (prefixoDoCaminho) texto = comPrefixoDosCaminhos(texto, prefixoDoCaminho);
+
   /* O CARIMBO DA FOLHA NA URL (04/12/2026) — a terceira vez que o mesmo defeito aparece, e a
    * primeira em que se corta a causa.
    *
@@ -875,8 +917,8 @@ function ehEscrita(request, path) {
 }
 
 async function fetch(request, env) {
-  const url = new URL(request.url);
-  const path = url.pathname;
+  let url = new URL(request.url);
+  let path = url.pathname;
 
   // O subdomínio do pedido — a identidade de rede do Worker. Numa escola é
   // `<escola>.tmenegaz77.workers.dev`; na raiz é `danca.tmenegaz77.workers.dev`.
@@ -896,8 +938,33 @@ async function fetch(request, env) {
    *     antes (`origem: 'vars'`);
    *   · sem mapa e sem `vars` → não se serve nada.
    */
-  const resolucao = await mapaDeEscolas.resolver(env, url.hostname);
+  const resolucao = await mapaDeEscolas.resolver(env, url.hostname, path);
   const escolaResolvida = resolucao.escola;
+
+  /* A ESCOLA VEM NO CAMINHO, E O CAMINHO SAI DA FRENTE (06/12/2026).
+   *
+   * Quando a escola foi resolvida pelo primeiro segmento (`/breu/aulas/`), esse segmento é
+   * ENDEREÇO e não conteúdo: tudo o que vem depois dele é o caminho de sempre. Tirá-lo aqui, uma
+   * vez, é o que faz o resto do ficheiro — os ramos `/api/…`, a porta, a reescrita da árvore, o
+   * 302 do endereço colado — continuar a ver os mesmos caminhos que via antes, sem uma linha
+   * mudar. É a razão de a mudança ser pequena: o prefixo entra e sai na porta.
+   *
+   * O `request` é reconstruído (e não só o `path`), porque há ramos que voltam a fazer
+   * `new URL(request.url)` — a porta e o `portaFetch`, entre outros. Corrigir só a variável
+   * deixaria esses ramos a servir o caminho do browser.
+   *
+   * E `prefixoDaEscola` não é cosmética: é ele que `comAparencia` usa para devolver os `href` e
+   * `src` ABSOLUTOS com o segmento à frente. Sem isso, a primeira página abre e o primeiro clique
+   * sai do prefixo. */
+  let prefixoDaEscola = '';
+  if (resolucao.origem === 'caminho') {
+    prefixoDaEscola = '/' + escolaResolvida;
+    const semPrefixo = path.slice(prefixoDaEscola.length);
+    const alvo = semPrefixo.charAt(0) === '/' ? semPrefixo : '/' + semPrefixo;
+    request = new Request(new URL(alvo + url.search, request.url), request);
+    url = new URL(request.url);
+    path = url.pathname;
+  }
   if (escolaResolvida && escolaResolvida !== env.ESCOLA_SLUG) {
     /* A CÓPIA, E NÃO A MUTAÇÃO. O `env` do Worker é partilhado pela invocação inteira; escrever
      * nele deixaria o valor resolvido para o pedido seguinte se o runtime o reutilizasse. A cópia
@@ -1213,7 +1280,7 @@ async function fetch(request, env) {
   const bast = await bastidores.fetch(request, env, { cadeia, fetchImpl: fetchDoPedido });
   if (bast) {
     return comAparencia(bast, await aparenciaDoEnv(env),
-      { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path });
+      { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola });
   }
 
   /* 0.15 AS AULAS DADAS (06/11/2026) — a lista que faltava, e o índice que ela e o formulário
@@ -1241,7 +1308,8 @@ async function fetch(request, env) {
         headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store, max-age=0' },
       });
       return comAparencia(resposta, await aparenciaDoEnv(env),
-        { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: '/area-do-professor/aulas-dadas/' });
+        { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: '/area-do-professor/aulas-dadas/',
+          prefixo: prefixoDaEscola });
     }
   }
 
@@ -1364,7 +1432,7 @@ async function fetch(request, env) {
         headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store, max-age=0' },
       });
       return comAparencia(resposta, await aparenciaDoEnv(env),
-        { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path });
+        { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola });
     }
   }
 
@@ -1471,7 +1539,7 @@ async function fetch(request, env) {
     return comAparencia(await portaFetch(alvo, env, { prefixo: prefixoDosAssetsDaPorta(env) }),
       await aparenciaDoEnv(env),
       { teste: numeroDoTeste(env.ESCOLA_SLUG), menu,
-        pedido: listasDoAcervo.listaDaPorta(path) || path });
+        pedido: listasDoAcervo.listaDaPorta(path) || path, prefixo: prefixoDaEscola });
   }
 
   // 2. O lançamento do pacote (o `lancamento.html` POSTa em /api/receber), na
@@ -1578,7 +1646,7 @@ async function fetch(request, env) {
     /* O CACHE ENTRA AQUI, no funil por onde passa TUDO o que a escola serve do pacote
      * (`comAparencia` só trata do que é HTML — ver `comCache`). */
     return comCache(await comAparencia(respostaDoAsset, await aparenciaDoEnv(env),
-      { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path }), caminhoNoAsset);
+      { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola }), caminhoNoAsset);
   }
   return new Response(JSON.stringify({ ok: false, erro: 'nao encontrado' }), {
     status: 404,
@@ -1605,6 +1673,9 @@ module.exports = {
   /* O ENDEREÇO COM A ESCOLA COLADA (20/11/2026) — exportado para a prova medir a decisão do
    * caminho, e não o `fetch` inteiro: é ela que decide se há 302 ou 404. */
   caminhoSemAEscola,
+  /* OS CAMINHOS ABSOLUTOS COM A ESCOLA À FRENTE (06/12/2026) — exportada pela mesma razão que
+   * `caminhoNaArvore`: a prova mede a decisão, e reconstruí-la mediria a prova. */
+  comPrefixoDosCaminhos,
   /* A MONTAGEM DA CADEIA, exportada para a prova (09/11/2026). A prova mede a MESMA função que
    * a ponte usa — reconstruí-la na bancada mediria a bancada, não a ligação. */
   montarCadeia,

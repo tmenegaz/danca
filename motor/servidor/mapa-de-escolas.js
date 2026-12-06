@@ -119,9 +119,44 @@ function doMapa(mapa, host) {
   return null;
 }
 
-/** O subdomínio — a primeira etiqueta do host. É o que a trava antiga comparava. */
+/** O subdomínio — a primeira etiqueta do host. É o que a trava antiga compara. */
 function subdominioDe(host) {
   return normalizarHost(host).split('.')[0] || '';
+}
+
+/**
+ * A ESCOLA PELO CAMINHO — a TERCEIRA origem, e a que dispensa uma zona (06/12/2026).
+ *
+ * PORQUE É QUE ISTO EXISTE, E NÃO É UMA COMODIDADE. As duas primeiras origens precisam de um
+ * HOST por escola: o mapa (um registo DNS + uma rota por escola) ou a `vars` (um Worker por
+ * escola, com o seu próprio subdomínio). As duas vivem de uma zona — e uma zona pertence a UMA
+ * conta. Com três ambientes em três contas, só um deles podia ter `padd.com.br`; os outros dois
+ * ficariam sem shard, ou com um Worker por escola, que é outra arquitectura e outro consumo.
+ *
+ * A escolha dela foi a de manter o shard nos três («eu não vejo muito sentido em a gente ter um
+ * ambiente de produção que não é o espelho do ambiente de desenvolvimento»). O caminho é o que
+ * torna isso possível sem comprar domínio nenhum: `…/breu/aulas/` diz a escola no próprio
+ * pedido, e nenhum DNS é preciso.
+ *
+ * O QUE **NÃO** SE PERDE. A resolução por host continua a ser tentada primeiro, e por isso a
+ * prod não muda nem um pedido: um host no mapa resolve antes de o caminho ser olhado. Esta
+ * origem só entra quando o host não resolveu nada e não há `ESCOLA_SLUG` — e só quando a `var`
+ * `ESCOLA_POR_CAMINHO` diz `sim`, que é o que impede a prod de passar a servir uma escola por um
+ * caminho que nunca foi desenhado para ela.
+ *
+ * A ESCOLA NÃO SE INVENTA, AQUI COMO NO RESTO. O primeiro segmento do caminho só vale se for o
+ * slug de uma escola que o MAPA já conhece. Sem essa conferência, qualquer coisa serviria
+ * qualquer escola — e o dado iria para o sítio errado, que é o desfecho que este módulo existe
+ * para impedir.
+ */
+function escolaDoCaminho(mapa, path) {
+  if (!mapa) return null;
+  const primeiro = String(path || '').split('?')[0].split('/').filter(Boolean)[0] || '';
+  if (!primeiro) return null;
+  for (const escola of Object.values(mapa)) {
+    if (escola === primeiro) return primeiro;
+  }
+  return null;
 }
 
 /**
@@ -130,13 +165,14 @@ function subdominioDe(host) {
  * Devolve `{ escola, origem, por, esperada, conflito }`:
  *
  *   · `origem` — `'mapa'` (o dado mandou), `'vars'` (não há entrada no mapa; vale a var, o caminho
- *     de antes), ou `'nada'` (ninguém sabe que escola é esta);
+ *     de antes), `'caminho'` (o primeiro segmento do caminho nomeia a escola, ver
+ *     `escolaDoCaminho`) ou `'nada'` (ninguém sabe que escola é esta);
  *   · `esperada` — a `vars`, quando existe. É a expectativa que se confere;
  *   · `conflito` — `true` quando mapa e var dizem escolas diferentes. Quem chama RECUSA servir:
  *     servir a escola do mapa um bundle que se acha outra é o deploy trocado que a trava existe
  *     para apanhar.
  */
-async function resolver(env, host) {
+async function resolver(env, host, path) {
   const kv = env && env.PADD_KV;
   const esperada = String((env && env.ESCOLA_SLUG) || '').trim() || null;
 
@@ -158,6 +194,16 @@ async function resolver(env, host) {
   }
   if (esperada) {
     return { escola: esperada, origem: 'vars', por: null, esperada, conflito: false };
+  }
+  /* A TERCEIRA ORIGEM, E A ÚLTIMA A SER TENTADA (06/12/2026). Depois do mapa e depois da `vars`,
+   * e nunca antes: um Worker de escola (que tem `vars`) serve a escola dele e mais nenhuma, e um
+   * host no mapa é uma afirmação mais forte do que um segmento de caminho. Só quando nenhuma das
+   * duas respondeu é que o caminho é perguntado — e só se a `var` o autorizar. */
+  if (String((env && env.ESCOLA_POR_CAMINHO) || '').trim().toLowerCase() === 'sim') {
+    const porCaminho = escolaDoCaminho(await mapaEmCache(kv, false), path);
+    if (porCaminho) {
+      return { escola: porCaminho, origem: 'caminho', por: '/' + porCaminho + '/', esperada, conflito: false };
+    }
   }
   return { escola: null, origem: 'nada', por: null, esperada: null, conflito: false };
 }
@@ -228,6 +274,7 @@ module.exports = {
   TTL,
   normalizarHost,
   subdominioDe,
+  escolaDoCaminho,
   comoMapa,
   lerMapa,
   mapaEmCache,

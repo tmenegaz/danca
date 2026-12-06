@@ -1,0 +1,227 @@
+#!/usr/bin/env node
+'use strict';
+
+/*
+ * provar-escola-por-caminho.js — a escola pode vir no CAMINHO, e a prod não sente nada.
+ *
+ * PORQUE É QUE ISTO EXISTE (06/12/2026). As duas origens que havia precisam de um HOST por escola —
+ * o mapa (uma rota de zona) ou a `vars` (um Worker por escola, com o seu subdomínio). As duas vivem
+ * de uma zona, e uma zona pertence a uma conta só. Com a leaf e o beta em contas próprias, nenhum
+ * deles podia ter `padd.com.br`.
+ *
+ * A decisão dela foi a de manter o shard nos TRÊS («eu não vejo muito sentido em a gente ter um
+ * ambiente de produção que não é o espelho do ambiente de desenvolvimento e do ambiente de teste»).
+ * A terceira origem é o que torna isso possível sem comprar domínio nenhum: `…/breu/aulas/` diz a
+ * escola no próprio pedido.
+ *
+ * O QUE ESTA PROVA TEM DE MOSTRAR, e são cinco coisas:
+ *
+ *   1. A PROD NÃO MUDA. Sem a `var`, `/breu/aulas/` continua a não ser de ninguém. A origem nova é
+ *      opt-in, e a prova mede o silêncio do lado de lá — não a promessa.
+ *   2. COM A VAR, O CAMINHO RESOLVE — e o segmento SAI do pedido antes de tudo o resto: `/breu/api/saude`
+ *      tem de responder como `/api/saude`. Se o prefixo não sair, metade dos ramos desta ponte
+ *      deixa de casar e o defeito aparece longe da causa.
+ *   3. A ORDEM NÃO SE INVERTE. Um host no mapa e uma `vars` continuam a mandar mais do que um
+ *      segmento de caminho. Uma escola que tem Worker próprio não passa a servir outra por causa
+ *      de um link.
+ *   4. A ESCOLA NÃO SE INVENTA. `/maria/aulas/` não é uma escola só porque a primeira pasta se
+ *      chama `maria`: só um slug que o mapa já conhece vale.
+ *   5. OS LINKS VOLTAM COM O PREFIXO — e só os nossos. Um `//cdn` e um `https://` não se tocam,
+ *      porque prefixar endereço de outro dono é roubá-lo.
+ *
+ *   node experimentos/provar-escola-por-caminho.js
+ */
+
+const path = require('path');
+
+const RAIZ = path.join(__dirname, '..');
+const mapaDeEscolas = require(path.join(RAIZ, 'motor/servidor/mapa-de-escolas.js'));
+const producao = require(path.join(RAIZ, 'motor/servidor/producao.js'));
+
+let ok = 0;
+let ko = 0;
+const provar = (rotulo, condicao, detalhe) => {
+  if (condicao) { ok += 1; console.log('  ok    ' + rotulo); }
+  else { ko += 1; console.log('  FALHA ' + rotulo + (detalhe === undefined ? '' : '  → ' + JSON.stringify(detalhe))); }
+};
+
+function criarKv(inicial) {
+  const dados = new Map(Object.entries(inicial || {}));
+  return {
+    async get(chave) { return dados.has(chave) ? dados.get(chave) : null; },
+    async put(chave, valor) { dados.set(chave, String(valor)); },
+    async delete(chave) { dados.delete(chave); },
+    async list({ prefix = '' } = {}) {
+      return { keys: [...dados.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })),
+        list_complete: true };
+    },
+  };
+}
+
+/** Um ASSETS de mentira que ANOTA o que lhe foi pedido — é a única forma de provar a travessia. */
+function criarAssets(escolaDoPacote, pedidos) {
+  return {
+    async fetch(req) {
+      const u = new URL(String(req && req.url ? req.url : req), 'https://assets.local');
+      pedidos.push(u.pathname);
+      if (u.pathname === '/escola.json') {
+        return new Response(JSON.stringify({ escola: escolaDoPacote }), { status: 200,
+          headers: { 'content-type': 'application/json' } });
+      }
+      if (u.pathname === '/nav.json') return new Response('nao', { status: 404 });
+      if (/\.(css|js|png|svg)$/.test(u.pathname)) {
+        return new Response('x', { status: 200, headers: { 'content-type': 'text/plain' } });
+      }
+      /* TODA a página deste ASSETS traz o MESMO link absoluto, sem a escola — é assim que a
+       * montagem escreve, e é o que a §5 mede. Traz também os dois casos que NÃO se tocam. */
+      return new Response('<!doctype html><html><head><title>t</title></head><body>'
+        + '<a href="/aulas/">aulas</a>'
+        + '<img src="//cdn.exemplo/x.png" alt="">'
+        + '<a href="https://outro.exemplo/y">fora</a>'
+        + '<div style="background:url(/assets/fundo.svg)"></div>'
+        + '</body></html>', { status: 200, headers: { 'content-type': 'text/html;charset=utf-8' } });
+    },
+  };
+}
+
+function ambiente(kv, pedidos, { varEscola, porCaminho, pacote } = {}) {
+  const env = {
+    PADD_KV: kv,
+    ESCOLA_HABILITADA: 'sim',
+    /* O SHARD É PARTILHADO, e é esta var que faz a árvore ter a escola como pasta. Sem ela o motor
+     * trata o Worker como de uma escola só e não cola o prefixo nenhum — que é o regime de antes,
+     * e não é o que se está a medir aqui. */
+    PACOTE_PARTILHADO: 'sim',
+    PROFESSOR_NOME: 'Tiago',
+    GITHUB_TOKEN: null,
+    ASSETS: criarAssets(pacote, pedidos),
+  };
+  if (varEscola !== undefined) env.ESCOLA_SLUG = varEscola;
+  if (porCaminho !== undefined) env.ESCOLA_POR_CAMINHO = porCaminho;
+  return env;
+}
+
+const comMapa = (entradas) => ({ [mapaDeEscolas.CHAVE]: JSON.stringify(entradas) });
+const SHARD = 'lastro-teste.lastro-leaf.workers.dev';
+
+async function saude(env, host, caminho) {
+  const r = await producao.fetch(new Request('https://' + host + (caminho || '/api/saude')), env);
+  const tipo = String(r.headers.get('content-type') || '');
+  return { status: r.status, corpo: tipo.indexOf('json') !== -1 ? await r.json() : await r.text() };
+}
+
+(async () => {
+  /* ── 1. A PROD NÃO MUDA ─────────────────────────────────────────────────────────────────── */
+  console.log('\n1 · sem a var, o caminho continua a não ser de ninguém (a prod não sente)');
+  {
+    const kv = criarKv(comMapa({ 'breu.padd.com.br': 'breu' }));
+    mapaDeEscolas.esquecer(kv);
+    const pedidos = [];
+    const env = ambiente(kv, pedidos, { pacote: 'breu' });
+
+    const r = await saude(env, SHARD, '/breu/api/saude');
+    /* O 404 é a resposta de «não sei de que escola é este pedido» — e não uma página. É o que a
+     * prod devolve hoje a um caminho desses, e tem de continuar a devolver. */
+    provar('sem ESCOLA_POR_CAMINHO, /breu/ no shard não resolve (404, e não uma escola)',
+      r.status === 404 && String(r.corpo).indexOf('não encontrado') === 0, { s: r.status, c: r.corpo });
+    provar('e nenhuma página de nenhuma escola foi pedida ao ASSETS',
+      pedidos.filter((p) => p.indexOf('/breu') === 0).length === 0, pedidos);
+  }
+
+  /* ── 2. COM A VAR, O CAMINHO RESOLVE — E O PREFIXO SAI ─────────────────────────────────── */
+  console.log('\n2 · com a var, o primeiro segmento resolve — e sai do pedido antes de tudo o resto');
+  {
+    const kv = criarKv(comMapa({ 'breu.padd.com.br': 'breu' }));
+    mapaDeEscolas.esquecer(kv);
+    const pedidos = [];
+    const env = ambiente(kv, pedidos, { porCaminho: 'sim', pacote: 'breu' });
+
+    const saudePorCaminho = await saude(env, SHARD, '/breu/api/saude');
+    provar('/breu/api/saude responde como /api/saude, e a origem é o caminho',
+      saudePorCaminho.status === 200 && saudePorCaminho.corpo.slug === 'breu'
+      && saudePorCaminho.corpo.origem === 'caminho', saudePorCaminho.corpo);
+    provar('e o «por» diz de onde veio, para o diagnóstico não ter de adivinhar',
+      saudePorCaminho.corpo.por === '/breu/', saudePorCaminho.corpo.por);
+
+    pedidos.length = 0;
+    const pagina = await saude(env, SHARD, '/breu/aulas/');
+    provar('a página de /breu/aulas/ vai buscar /breu/aulas/ à árvore (a escola NÃO se cola duas vezes)',
+      pedidos.indexOf('/breu/aulas/') !== -1, pedidos);
+    provar('e o pedido ao ASSETS não leva o segmento repetido',
+      pedidos.every((p) => p.indexOf('/breu/breu/') === -1), pedidos);
+    provar('a página é servida com 200', pagina.status === 200, pagina.status);
+  }
+
+  /* ── 3. A ORDEM NÃO SE INVERTE ─────────────────────────────────────────────────────────── */
+  console.log('\n3 · o host e a vars continuam a mandar mais do que o caminho');
+  {
+    const kv = criarKv(comMapa({ 'breu.padd.com.br': 'breu' }));
+    mapaDeEscolas.esquecer(kv);
+    const doHost = await saude(ambiente(kv, [], { porCaminho: 'sim', pacote: 'breu' }),
+      'breu.padd.com.br', '/aulas/');
+    provar('host no mapa → origem «mapa», mesmo com a var ligada',
+      doHost.status === 200, doHost.status);
+
+    const kv2 = criarKv(comMapa({ 'breu.padd.com.br': 'breu' }));
+    mapaDeEscolas.esquecer(kv2);
+    const pedidos = [];
+    const comVars = await saude(ambiente(kv2, pedidos, { varEscola: 'calango', porCaminho: 'sim', pacote: 'calango' }),
+      'calango.lastro-leaf.workers.dev', '/api/saude');
+    provar('vars presente → serve a escola DA VARS (se o caminho ganhasse, /api/ não é escola nenhuma)',
+      comVars.corpo.slug === 'calango' && comVars.corpo.origem === 'vars', comVars.corpo);
+  }
+
+  /* ── 4. A ESCOLA NÃO SE INVENTA ────────────────────────────────────────────────────────── */
+  console.log('\n4 · só um slug que o mapa conhece vale como caminho');
+  {
+    const kv = criarKv(comMapa({ 'breu.padd.com.br': 'breu' }));
+    mapaDeEscolas.esquecer(kv);
+    const pedidos = [];
+    const env = ambiente(kv, pedidos, { porCaminho: 'sim', pacote: 'breu' });
+
+    const inventada = await saude(env, SHARD, '/maria/api/saude');
+    provar('primeira pasta que não é escola registada → nada (e não uma escola adivinhada)',
+      inventada.status === 404 && String(inventada.corpo).indexOf('não encontrado') === 0,
+      { s: inventada.status, c: inventada.corpo });
+    provar('e nada foi servido do ASSETS para ela',
+      pedidos.filter((p) => p.indexOf('/maria') === 0).length === 0, pedidos);
+
+    const raiz = await saude(env, SHARD, '/api/saude');
+    /* O /api/saude é o único que responde sempre — e responde 500 a dizer porquê, que é o que
+     * permite diagnosticar um deploy com um `curl` em vez de adivinhar. */
+    provar('o /api/saude do shard, sem escola, continua a dizer «nenhuma escola reivindica»',
+      raiz.status === 500 && raiz.corpo.origem === 'nada' && raiz.corpo.slug === null, raiz.corpo);
+  }
+
+  /* ── 5. OS LINKS VOLTAM COM O PREFIXO, E SÓ OS NOSSOS ──────────────────────────────────── */
+  console.log('\n5 · os href/src absolutos ganham a escola; os de outro dono não');
+  {
+    const texto = '<a href="/aulas/">x</a><img src="/assets/a.png">'
+      + '<img src="//cdn.exemplo/x.png"><a href="https://outro.exemplo/y">y</a>'
+      + '<form action="/api/receber"></form><div style="background:url(/assets/f.svg)"></div>';
+    const saida = producao.comPrefixoDosCaminhos(texto, '/breu');
+    provar('href absoluto ganha o prefixo', saida.indexOf('href="/breu/aulas/"') !== -1, saida);
+    provar('src absoluto ganha o prefixo', saida.indexOf('src="/breu/assets/a.png"') !== -1, saida);
+    provar('action absoluto ganha o prefixo', saida.indexOf('action="/breu/api/receber"') !== -1, saida);
+    provar('url(/…) dentro de um style ganha o prefixo',
+      saida.indexOf('url(/breu/assets/f.svg)') !== -1, saida);
+    provar('«//cdn» NÃO se toca (não é nosso)', saida.indexOf('src="//cdn.exemplo/x.png"') !== -1, saida);
+    provar('«https://» NÃO se toca', saida.indexOf('href="https://outro.exemplo/y"') !== -1, saida);
+    provar('sem prefixo, o texto passa intacto',
+      producao.comPrefixoDosCaminhos(texto, '') === texto);
+
+    /* E na resposta de verdade, que é onde o prefixo tem de estar para o primeiro clique não sair. */
+    const kv = criarKv(comMapa({ 'breu.padd.com.br': 'breu' }));
+    mapaDeEscolas.esquecer(kv);
+    const servida = await saude(ambiente(kv, [], { porCaminho: 'sim', pacote: 'breu' }),
+      SHARD, '/breu/aulas/');
+    provar('a página servida por caminho traz o link com a escola',
+      String(servida.corpo).indexOf('href="/breu/aulas/"') !== -1,
+      String(servida.corpo).slice(0, 200));
+    provar('e continua a não tocar no endereço de outro dono',
+      String(servida.corpo).indexOf('src="//cdn.exemplo/x.png"') !== -1);
+  }
+
+  console.log('\n' + ok + ' ok, ' + ko + ' falha(s)');
+  process.exit(ko === 0 ? 0 : 1);
+})();

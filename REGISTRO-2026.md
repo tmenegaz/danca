@@ -69237,3 +69237,57 @@ leaf fica na conta A e o defeito fica declarado até ao passo 10.
 
 **Com o quê.** `PLANO-AMBIENTES.md` (§13 passo 6, feito na metade da rotação e bloqueado na outra;
 §14 risco 2b com a lei da zona, o mecanismo do CI e as duas saídas).
+
+## 06/12/2026 — A escola passou a poder vir no caminho, e a prod não sente nada
+
+**O que motivou, e foi uma correcção minha.** Eu tinha proposto tirar o shard da leaf e do beta —
+um Worker por escola, em `workers.dev` — porque sem zona o shard só consegue servir uma escola. Ela
+recusou, e com razão:
+
+> «eu não vejo muito sentido em a gente ter um ambiente de produção que não é o espelho do ambiente
+> de desenvolvimento e do ambiente de teste […] eu acho que o shard tem que existir nos três.»
+
+**Porque é que ela tinha razão.** O shard não é um dispositivo para poupar Workers: é a
+arquitectura. Com um Worker por escola, o consumo que se mede na leaf **não é** o da prod — mudam os
+deploys, o número de Workers, a leitura do mapa e a partilha de isolate. E uma correcção no shard
+ficaria por exercitar na leaf e só apareceria na prod, que é o contrário do que uma leaf serve para
+fazer. Eu tinha mudado a arquitectura para caber na restrição; o que devia mudar era a restrição.
+
+**A restrição, medida.** O Worker de uma rota tem de estar na conta dona da zona; uma zona pertence a
+uma conta; e *subdomain setup* — um subdomínio como zona própria noutra conta — é **Enterprise**.
+Logo: só um ambiente pode ter `padd.com.br`, e o shard precisa de um host por escola.
+
+**A saída que ela escolheu: a escola vem no CAMINHO.** `…/breu/aulas/` diz a escola no próprio
+pedido, e nenhum DNS é preciso. O shard fica igual nos três, e o consumo da leaf volta a prever o da
+prod.
+
+**O que se construiu, e em dois sítios.** Em `mapa-de-escolas.js`, uma terceira origem — `'caminho'`
+—, tentada **depois** do mapa e da `vars`, e só quando `ESCOLA_POR_CAMINHO` diz `sim`. Um slug só
+vale se o mapa já o conhecer: a escola continua a não se inventar. Em `producao.js`, o prefixo entra
+e sai na porta — sai do `request` (o resto do ficheiro vê os mesmos caminhos de sempre) e entra nos
+`href`/`src`/`action` absolutos da resposta, porque a montagem escreve os links **sem** a escola.
+
+**A ordem é o que protege a prod.** O host manda, a `vars` manda, e só então o caminho. Sem a `var`,
+`/breu/aulas/` num shard continua a responder 404 — medido, e é a primeira asserção da prova.
+
+**Medido.** `provar-escola-por-caminho` **21/21**, nascida com o código. E as vizinhas não se
+mexeram: `provar-escola-por-host` 21/21, `provar-arvore-do-shard` 30/30, `provar-pagina-publica`
+80/80. As duas do shard que estão vermelhas (`provar-gestos-do-shard`, `provar-bateria-do-shard`)
+**já estavam** na lista dos `provas-vermelhas.json` — não é regressão, é dívida antiga.
+
+**O que fica bloqueado, e não é código.** A viragem da leaf para a conta B exige quatro coisas que só
+ela faz: o *subdomain* da conta B (**feito: `lastro-leaf`**), o token da leaf no segredo
+`CLOUDFLARE_API_TOKEN` do repositório, o segredo `CLOUDFLARE_ACCOUNT_ID`, e o `SENHA_RAIZ` no Worker
+novo. Medido: **sem `SENHA_RAIZ` o painel responde 500 e não abre** — é *fail-closed*, e é o que
+torna a ordem segura. Ao contrário, o primeiro push poria no ar um painel sem senha ou um shard com
+um namespace de KV que não existe naquela conta.
+
+**Uma honestidade sobre o «espelho».** Com esta saída, «zona em todos» é verdade na **estrutura** — o
+código é o mesmo e a resolução por HOST é tentada primeiro nos três — e não é verdade no **facto**:
+só a prod tem zona hoje. Se um dia os domínios da leaf e do beta existirem, os três passam a
+espelhos completos sem uma linha de código mudar.
+
+**Com o quê.** `motor/servidor/mapa-de-escolas.js` (`escolaDoCaminho`, `resolver(env, host, path)`),
+`motor/servidor/producao.js` (`comPrefixoDosCaminhos`, o prefixo na porta, os cinco sítios do
+`comAparencia`), `experimentos/provar-escola-por-caminho.js`, `PLANO-AMBIENTES.md` (§14 risco 2b com
+a terceira saída, §13 passo 6b com os quatro gestos dela).
