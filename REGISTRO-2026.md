@@ -68984,3 +68984,80 @@ o passo 6 que o tira.
 §14 com o risco 2 medido), `experimentos/provar-isolamento-dos-ambientes.js` (novo),
 `experimentos/provar-nao-revela-a-origem.js` (versionado agora), `.gitignore`,
 `tools/correr-provas.js` (o tecto declarado).
+
+## 06/12/2026 — A prod não alcança ninguém, e a leaf alcança o beta de propósito
+
+**O que motivou.** Ela leu o risco 2 da entrada de ontem e respondeu com duas regras, uma delas a
+corrigir-me:
+
+> «eu preciso corrigir esse defeito, afinal de contas o prod ele não pode ter acesso a leaf e a beta.
+> […] a leaf eu acho que ela vai ter que ter acesso a beta. E a prod não […] isso é uma violação?»
+
+**A resposta à pergunta, em duas metades.**
+
+- **A leaf alcançar o beta não é violação — é o desenho.** A leaf é onde se erra; o beta é o sítio
+  onde se vê se o erro passou. O que a promoção exige da leaf é **acesso git ao repositório do
+  beta**, e não acesso ao Cloudflare do beta: o deploy na conta do beta é feito pelo workflow **do
+  repositório do beta**, com o token do beta guardado **lá**. Confundir as duas coisas é o que leva a
+  dar uma credencial de nuvem quando bastava uma de repositório — e a §3.2 do plano passa a fixar a
+  matriz inteira.
+- **A prod não alcançar ninguém é a regra, e ela obrigou a inverter o plano.** O §7 dizia «push para
+  o beta, **pull** para a prod», com a prod a guardar um token `contents:read` da leaf para
+  descarregar um Release. **Ler é acesso** — a regra que ela fixou proíbe-o, e a primeira redação
+  estava errada. A correcção é a direcção: **quem empurra é a origem**, e a prod **não guarda
+  credencial nenhuma**. O que trava a produção passa a ser o **environment com required reviewers** —
+  que é exactamente o que os $4 do Team compram.
+
+**O que isso custa, e fica escrito em vez de escondido.** O beta passa a poder escrever na prod. É a
+consequência inevitável de a prod não ter acesso a nada: alguém tem de empurrar. O que segura o risco
+não é o âmbito da credencial, é o **portão de aprovação**: um beta comprometido escreve um commit; não
+põe código no ar. E o portão é **humano** — um humano aprova coisas sem ler, e é por isso que o
+`guarda` do marcador `Promovido-de:` existe ao lado dele.
+
+**Os dois defeitos, que são diferentes e têm fechos diferentes.** A confusão entre eles é o que faz
+uma correcção parecer completa quando não é:
+
+| # | defeito | o que é | quando fecha |
+|:--|:--|:--|:--|
+| **1** | o token da prod escreve no KV da leaf e do beta | uma credencial *user-owned com «All accounts»* | **substituir por um Account API Token da conta A** — é já, e não no passo 6 |
+| **2** | o token da leaf alcança a conta da prod | a leaf publica `danca` e `lastro-teste` na conta A | **a leaf sair da conta A** — passo 6 |
+
+O defeito 1 não se resolve com âmbito de permissões: um token *user-owned* existe **fora** de qualquer
+conta e é aceite em todas as que o utilizador tem. Um **token de conta** só existe dentro da conta que
+o emitiu — é a definição, não uma configuração. O defeito 2 também não: enquanto a leaf publicar na
+conta A, o token dela tem de poder escrever lá.
+
+**O que foi feito agora, e o que fica pendente de um gesto no dashboard.** A asserção da §E da prova
+`provar-isolamento-dos-ambientes` deixou de ser um **aviso** e passou a ser **dura**: *«o token da prod
+NÃO escreve no namespace da leaf nem no do beta»*. Corre agora e **reprova** — 31 ok, **1 falha**,
+`escreveuEm: ["leaf","beta"]`. A prova entrou em `experimentos/provas-vermelhas.json` com a nota do
+motivo, e sai de lá no dia em que a substituição for feita. A árvore passa a dizer o que ainda não
+está resolvido, em vez de o sussurrar.
+
+**Um terceiro achado, no instrumento, e vale para o produto.** A asserção «o namespace devolve o que
+lá se pôs» reprovou numa corrida e passou em três seguidas, com o mesmo código: **o KV é eventualmente
+consistente**, e uma leitura imediatamente a seguir a uma escrita pode chegar a uma borda que ainda não
+a viu — medido num `PUT` 200 seguido de `GET` 404, e do mesmo `GET` a devolver o valor instantes
+depois. O laço passou de 6 s para 15 s (10 tentativas × 1,5 s). **E a lição fica escrita no código,
+porque é do produto e não da prova: nenhum código desta casa pode escrever no KV e ler logo a seguir a
+contar com o valor.** Quem o fizer vê «não gravou» em cima de uma gravação que aconteceu. É a mesma
+família do `list()` que devolveu a chave já apagada, a 05/12.
+
+**Duas robustezas que a prova ganhou por medição, não por zelo.** A rede em baixo passou a dar **«NÃO
+EXECUTADO»** (saída 2) em vez de falha: um `fetch failed` é uma medição que não se fez, e transformá-lo
+em regressão manda alguém procurar um defeito que não existe. Um 4xx/5xx da API continua a ser medido
+como facto.
+
+**Medido.** `provar-isolamento-dos-ambientes` **31 ok, 1 falha** — e a falha é a declarada. As três
+direcções que protegem a escola continuam verdes: `token leaf → conta beta/prod` 403/10000, `token beta
+→ conta leaf/prod` 403/10000, e `leaf`/`beta` a escrever no namespace da prod → 401. Os três
+namespaces ficaram com a lista de chaves em `[]` no fim.
+
+**O que ainda não está feito.** A substituição do token é no dashboard e não foi feita — é o gesto que
+fecha o defeito 1. O defeito 2 espera pelo passo 6. E os passos 5 a 10 do plano continuam por
+construir.
+
+**Com o quê.** `PLANO-AMBIENTES.md` (§3.2 nova — a matriz de credenciais e os dois defeitos; §7 com a
+promoção invertida; §13 passo 6; §14 riscos 2 e 2b),
+`experimentos/provar-isolamento-dos-ambientes.js` (a asserção dura, a janela de 15 s, a rede como «não
+executado»), `experimentos/provas-vermelhas.json`.

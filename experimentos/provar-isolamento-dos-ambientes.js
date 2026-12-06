@@ -169,14 +169,34 @@ const codigos = (r) => ((r.corpo && r.corpo.errors) || []).map((e) => e.code);
     const valor = 'namespace-' + a.nome;
     const p = await json(urlChave(a, null, CHAVE), a.token, { method: 'PUT', body: valor });
     conferir(`o namespace do ${a.nome} aceita escrita`, p.status === 200, { status: p.status });
-    const r = await fetch(urlChave(a, null, CHAVE), { headers: h(a.token) });
-    const lido = r.ok ? await r.text() : null;
-    conferir(`…e devolve o que lá se pôs`, lido === valor, { status: r.status, lido });
+    /* A LEITURA LOGO A SEGUIR À ESCRITA PODE DAR 404 — e não é o isolamento a falhar, é o KV a ser
+     * eventualmente consistente. Medido a 06/12/2026: num `PUT` 200 no namespace da prod, a leitura
+     * imediata devolveu 404; a mesma leitura, um instante depois, devolveu o valor. Insistir é medir
+     * o que acontece; reprovar à primeira seria medir a latência da borda e chamar-lhe isolamento.
+     *
+     * ISTO VALE TAMBÉM PARA O PRODUTO, e é a razão de a nota ficar aqui e não num comentário de
+     * arrumação: **nenhum código desta casa pode escrever no KV e ler logo a seguir a contar com o
+     * valor.** Quem o fizer vê «não gravou» em cima de uma gravação que aconteceu. */
+    /* A JANELA É GENEROSA, e foi medida: numa das corridas a leitura só viu o valor depois de
+     * passar os 6 s da primeira versão deste laço. O KV replica entre bordas e não promete quando —
+     * 15 s cobrem o pior caso observado com folga, e uma espera longa é melhor do que uma prova
+     * intermitente, que é pior do que nenhuma. */
+    let lido = null;
+    let statusLeitura = null;
+    for (let tentativa = 0; tentativa < 10; tentativa += 1) {
+      const r = await fetch(urlChave(a, null, CHAVE), { headers: h(a.token) });
+      statusLeitura = r.status;
+      lido = r.ok ? await r.text() : null;
+      if (lido === valor) break;
+      await new Promise((ok) => setTimeout(ok, 1500));
+    }
+    conferir(`…e devolve o que lá se pôs (a escrita é eventualmente consistente)`,
+      lido === valor, { status: statusLeitura, lido });
   }
   console.log('  (a limpeza vem no fim, depois da secção E — a chave serve de cobaia)');
 
   /* ------------------------------------------------------------------------------ E */
-  console.log('\nE. A direcção que ainda NÃO está garantida — declarada, e não escondida');
+  console.log('\nE. A prod não alcança a leaf nem o beta — a asserção que ainda está vermelha');
   {
     /* O TOKEN DA PROD É «All accounts». Ele alcança o KV da leaf e do beta quando lhe é dado o par
      * (conta, namespace) certo. Isto é um facto medido, não uma suposição; a prova classifica-o e
@@ -196,11 +216,26 @@ const codigos = (r) => ((r.corpo && r.corpo.errors) || []).map((e) => e.code);
       resultados.push({ ambiente: b.nome, status: r.status });
     }
     const alcanca = resultados.filter((x) => x.status === 200).map((x) => x.ambiente);
-    if (alcanca.length) {
-      direcaoAberta = alcanca;
-      console.log('  AVISO  o token «All accounts» da prod ESCREVE no namespace de: '
-        + alcanca.join(', ') + '  → fecha no passo 6, quando ele sair da leaf');
-    }
+    if (alcanca.length) direcaoAberta = alcanca;
+    /* ESTA É A ASSERÇÃO QUE ELA PEDIU (06/12/2026), e ela é DURA — não um aviso.
+     *
+     * Palavras dela: «eu preciso corrigir esse defeito, afinal de contas o prod ele não pode ter
+     * acesso a leaf e a beta». E tem razão: a prod é a única peça que serve uma escola a pagar, e
+     * uma credencial com âmbito a mais não é arrumação — é o que transforma «um erro na leaf» em
+     * «um erro na escola». Enquanto o token da prod for *user-owned com «All accounts»*, ele
+     * escreve no KV da leaf e do beta, e esta linha REPROVA.
+     *
+     * O QUE A FECHA, e é no dashboard: substituir o `CLOUDFLARE_API_TOKEN` por um token **da conta
+     * A** (Account API Token, não User API Token) com Workers Scripts: Edit e Workers KV Storage:
+     * Edit. Um token de conta só existe dentro da conta que o emitiu — é a definição, não uma
+     * promessa de âmbito. Ver o `PLANO-AMBIENTES` §3.2.
+     *
+     * O QUE FICA ABERTO MESMO DEPOIS DISSO, dito para não se ler a mais: a leaf continua a
+     * publicar `danca` e `lastro-teste` na conta A hoje, e por isso o token DELA alcança a conta da
+     * prod. Isso não se resolve com âmbito — resolve-se quando a leaf deixar de publicar na conta A
+     * (passo 6). São dois defeitos diferentes, com dois fechos diferentes. */
+    conferir('o token da prod NÃO escreve no namespace da leaf nem no do beta',
+      alcanca.length === 0, alcanca.length ? { escreveuEm: alcanca } : null);
     /* A OUTRA DIREÇÃO — a que protege a escola — medida aqui, e não só na secção B: com a conta E o
      * namespace da PROD, o token da leaf e o do beta têm de ser recusados. É a asserção que sustenta
      * a frase «um erro meu na leaf não alcança a escola». */
@@ -243,11 +278,21 @@ const codigos = (r) => ((r.corpo && r.corpo.errors) || []).map((e) => e.code);
       + 'e não com lista vazia, o namespace alheio responde 404, o dado chega onde deve e sai '
       + 'quando se limpa — e a leaf e o beta não escrevem na produção.'
       + (direcaoAberta
-        ? '\nEM ABERTO, e é um facto medido: o token «All accounts» da prod escreve no namespace de '
-          + direcaoAberta.join(' e ') + '. Fecha no passo 6, quando ele sair da leaf (§14, risco 2).'
+        ? '\nE a asserção da §E está vermelha de propósito: o token da prod escreve no namespace de '
+          + direcaoAberta.join(' e ') + '. É o defeito declarado a 06/12/2026 — fecha quando o '
+          + '`CLOUDFLARE_API_TOKEN` for substituído por um token da CONTA A (PLANO-AMBIENTES §3.2).'
         : ''));
   process.exit(falhas ? 1 : 0);
 })().catch((e) => {
-  console.error('provar-isolamento quebrou: ' + (e && e.stack ? e.stack : e));
+  /* A REDE É DO AMBIENTE, NÃO DO CÓDIGO. Um `fetch` que rebenta (DNS, TLS, sem rede) não é uma
+   * violação de isolamento — é uma medição que não se fez. Sai com 2, como as outras provas que
+   * dependem de ambiente, em vez de virar uma regressão que manda alguém procurar um defeito que
+   * não existe. Um 4xx/5xx da API continua a ser medido como facto, e não cai aqui. */
+  const msg = String((e && e.message) || e);
+  if (/fetch failed|ENOTFOUND|ECONNREFUSED|EAI_AGAIN|network|socket/i.test(msg)) {
+    console.log('  NÃO EXECUTADO  a API do Cloudflare não respondeu: ' + msg);
+    process.exit(2);
+  }
+  console.error('provar-isolamento-dos-ambientes quebrou: ' + (e && e.stack ? e.stack : e));
   process.exit(1);
 });

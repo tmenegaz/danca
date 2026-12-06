@@ -155,6 +155,43 @@ foram apagadas no fim. Nos três namespaces, a lista de chaves acabou em `[]`.
 > leaf e fica **só** no repositório da prod. A partir daí, o pior que um erro meu na leaf pode fazer
 > é estragar a leaf.
 
+### 3.2 A matriz de credenciais — quem guarda o quê, e o que a prod NÃO guarda
+
+**A regra, decidida a 06/12/2026:** *«o prod ele não pode ter acesso a leaf e a beta»*. E a segunda
+metade, que é dela também: a leaf **pode e deve** alcançar o beta — é para lá que ela promove.
+
+**A precisão que faz a regra caber no orçamento:** a leaf não precisa de acesso ao **Cloudflare** do
+beta. O deploy na conta do beta é feito pelo workflow **do repositório do beta**, com o token do beta
+guardado **lá**. A leaf só precisa de **git** para o repositório do beta. São duas coisas diferentes, e
+confundi-las é o que leva a dar uma credencial de nuvem quando bastava uma de repositório.
+
+| | Cloudflare | GitHub | o que **não** tem |
+|:--|:--|:--|:--|
+| **leaf** | token da conta **B** (leaf), Workers + KV | PAT com escrita **só no repo do beta** | o token «All accounts» (retirado) |
+| **beta** | token da conta **C** (beta), Workers + KV | PAT com escrita **só no repo da prod** | nada apontado para a leaf |
+| **prod** | token da conta **A** (prod), Workers + KV | **nada** | **nenhuma credencial que aponte para fora** |
+
+**A natureza do token da prod é a peça central, e é uma escolha e não um detalhe.** O token de hoje é
+**user-owned com «All accounts»**: existe fora de qualquer conta e é aceite em todas as contas a que o
+utilizador tem acesso — foi por isso que ele escreveu no namespace da leaf a 05/12/2026. O que fecha
+o defeito é substituí-lo por um **Account API Token da conta A**: um token de conta **só existe dentro
+da conta que o emitiu**, por definição e não por configuração. A prova
+`provar-isolamento-dos-ambientes.js` §E mede exactamente isso, e está **vermelha** até a substituição
+ser feita.
+
+**O que a matriz ainda não garante, e é o segundo defeito — diferente do primeiro.** A leaf publica
+hoje `danca` e `lastro-teste` **na conta A**, que é a conta da prod. Enquanto o fizer, o token de
+deploy da leaf alcança a conta onde a prod vai viver. Nenhum âmbito de token resolve isto: é preciso a
+leaf **deixar de publicar na conta A** (passo 6). A diferença entre os dois:
+
+| defeito | o que é | como fecha |
+|:--|:--|:--|
+| **1. o token da prod alcança a leaf e o beta** | uma credencial com âmbito a mais | **substituir por um token da conta A** — hoje |
+| **2. o token da leaf alcança a conta da prod** | a leaf publica na conta A | **a leaf sair da conta A** — passo 6 |
+
+**E o que fica fora de dúvida:** a direcção que protege a escola — a leaf e o beta **não** alcançam a
+prod — já está medida e verde, e é a que a §14 risco 2 não pode deixar cair.
+
 ---
 
 ## 4. O achado que muda a conversa sobre segredo
@@ -288,18 +325,33 @@ planos, guia do professor) · `professores/` (só as escolas **daquele** ambient
 ## 7. A promoção
 
 ```
-leaf ──(push: PAT só no repo do beta)──▶ beta ──(Release + sha256, pull)──▶ prod
+leaf ──(push: PAT com escrita só no repo do beta)──▶ beta ──(push: PAT com escrita só no repo da prod)──▶ prod
 ```
 
-**Push para o beta, pull para a prod.** A assimetria é deliberada: a leaf é onde se erra, e não deve
-ter o poder de escrever na produção. O que não está na mão não se faz por acidente — é a mesma lógica
-da trava do repositório.
+**Push nos dois saltos — e a prod não guarda credencial nenhuma.** A primeira redação dizia «push
+para o beta, **pull** para a prod», e a prod guardava um token `contents:read` da leaf para
+descarregar um Release. Isso **contradiz a regra que ela fixou a 06/12/2026** — *«a prod não pode ter
+acesso a leaf e a beta»* —, porque ler é acesso. A correcção é a direcção: quem empurra é a origem,
+e o destino não tem nada apontado para trás.
 
 | | quem guarda o quê |
 |:--|:--|
 | leaf → beta | a leaf guarda um PAT fino com `contents:write` **só no repositório do beta** |
-| beta → prod | a prod guarda um token `contents:read` **só da leaf**; descarrega um Release |
-| prod | o token da prod **não existe** em nenhum outro repositório |
+| beta → prod | o beta guarda um PAT fino com `contents:write` **só no repositório da prod** |
+| **prod** | **nada.** Nenhum token, nenhum PAT, nenhuma chave que aponte para outro repositório ou outra conta |
+| o que trava a prod | o **environment** com *required reviewers* — é para isto que existem os $4 do Team |
+
+**O que isto custa, e não se esconde.** O beta passa a poder escrever na prod. É a consequência
+inevitável de a prod não ter acesso a nada: alguém tem de empurrar. O que segura o risco não é o
+âmbito da credencial — é o **portão de aprovação**: o commit chega ao repositório da prod e o
+*deploy* espera por uma pessoa. Um beta comprometido escreve um commit; não põe código no ar.
+
+**O manifesto dá integridade, não autoria — e a diferença importa.** Como a promoção viaja num
+commit, o manifesto `sha256` por ficheiro prova que a árvore que a prod vai publicar é a que o
+manifesto descreve (ninguém editou nada pelo caminho). **Não** prova que foi o beta que a aprovou:
+quem prova isso é o marcador `Promovido-de:` mais a aprovação humana. Se um dia for preciso provar
+autoria por criptografia, o caminho é assinar o commit da promoção e a prod verificar a assinatura —
+fica dito como a evolução possível, e não como o que existe.
 
 **O guarda nos dois destinos** recusa commits sem o marcador `Promovido-de: <owner/repo>@<sha>`. É a
 lição do `pastaDaTurma` duplicado aplicada **antes de acontecer**: uma segunda cópia editável do
@@ -438,10 +490,11 @@ prova — é uma formalidade.
    com os ids na §3.1, e a matriz de isolamento medida por tentativa.
 5. Criar as organizações `lastro-beta` (Free) e `lastro-prod` (**Team, $4**) e os dois repositórios
    **vazios e privados**. *Criar é reversível; apagar nunca é, e não é coisa que um agente faça.*
-6. Migrar o CI da leaf para **runner próprio** e **retirar a rotação do §L9e** (incluindo o lembrete
-   do dia 1.º no painel). A entrada no `REGISTRO` regista as duas decisões revistas. **E retirar o
-   `CLOUDFLARE_API_TOKEN` «All accounts» dos segredos do repositório da leaf** — é a condição sem a
-   qual a separação não vale (§3.1, correção de 05/12/2026).
+6. Migrar o CI da leaf para **runner próprio**, **retirar a rotação do §L9e** (incluindo o lembrete
+   do dia 1.º no painel), e **tirar a leaf da conta A** — `danca` e `lastro-teste` passam para a conta
+   B. É este passo que fecha o **defeito 2** da §3.2 (o token da leaf alcançar a conta da prod).
+   *O defeito 1 — o token da prod alcançar a leaf — não espera por este passo: fecha quando o
+   `CLOUDFLARE_API_TOKEN` for substituído por um token da conta A.*
 7. `tools/promover.js` + as provas da §11. **Antes de qualquer push para o beta.**
 8. Beta no ar, com **duas** escolas de cenário, e um ciclo completo de ponta a ponta. Se não passar, a
    prod não sobe.
@@ -455,12 +508,16 @@ prova — é uma formalidade.
 
 1. **A zona `padd.com.br` fica na conta A, que é a da prod** — e a rota `*.padd.com.br/*` hoje aponta
    ao shard de teste. A mudança de rota é o passo 10, e é o único irreversível em termos de endereço.
-2. **O token «All accounts» da prod alcança o KV da leaf e do beta — e a leaf ainda o tem.** Medido a
-   05/12/2026 (§3.1): `PUT` e `DELETE` numa chave do namespace da leaf devolvem **200**. A garantia
-   que protege a escola (a leaf não toca na prod) é a que está de pé, mas **não** a recíproca — e a
-   recíproca é a que importa para o raciocínio «um erro meu na leaf é inofensivo». **Enquanto o
-   repositório da leaf tiver esse token, a separação está preparada e não é efectiva.** Fecha no
-   passo 6, quando ele sair de lá.
+2. **O token da prod alcança a leaf e o beta.** Medido a 05/12/2026 (§3.1): `PUT` e `DELETE` numa
+   chave do namespace da leaf devolvem **200**. É o defeito que ela mandou corrigir a 06/12/2026, e a
+   correcção é **hoje e não no passo 6**: substituir o `CLOUDFLARE_API_TOKEN` *user-owned* por um
+   **Account API Token da conta A** (§3.2). A prova `provar-isolamento-dos-ambientes` §E fica
+   **vermelha** até isso acontecer, e é de propósito — a árvore diz o que ainda não está resolvido.
+2b. **O token da leaf alcança a conta da prod.** Defeito **diferente** do anterior, e não se fecha
+   com âmbito: a leaf publica `danca` e `lastro-teste` na conta A, que é a conta da prod. Enquanto o
+   fizer, um erro na leaf pode tocar no que a prod vai ser. Fecha no **passo 6**, quando a leaf
+   deixar de publicar na conta A. A direcção contrária — a leaf e o beta não alcançam a prod — já
+   está medida e verde.
 3. **O runner próprio na máquina que guarda o `.dev.vars`** — só em repositório privado. O risco é
    aceite com um autor; deixa de o ser com dois.
 4. **Três cópias do `motor/`** — mitigado pelo guarda e pelo manifesto. Se o guarda for contornado
