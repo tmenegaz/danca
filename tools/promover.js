@@ -179,6 +179,14 @@ function ajustarConfiguracao(texto, para, factos) {
     if (!factos.kvLeaf) throw new Error('falta o namespace da leaf no `.env` (CLOUDFLARE_KV_ID_LEAF)');
     troca(factos.kvLeaf, factos.kvBeta);
     troca('danca.lastro-leaf.workers.dev', 'danca.' + factos.subdominioBeta + '.workers.dev');
+    /* O REPOSITÓRIO DO GITHUB TAMBÉM MUDA, e esquecê-lo anularia tudo o resto (06/12/2026).
+     *
+     * O `motor/` lia o repositório de `env.GITHUB_REPO`, com `danca` por omissão. Se a config do
+     * beta chegasse lá a dizer `danca`, o motor do beta dispararia os workflows **no repositório da
+     * leaf** — e escreveria lá o PO e o lançamento de um professor que estava a ensaiar. Foi por
+     * isso que os 41 literais foram substituídos; deixá-los aqui escrito na config seria a mesma
+     * coisa com outro nome. */
+    troca('"GITHUB_REPO": "danca"', '"GITHUB_REPO": "danca-beta"');
   }
 
   if (para === 'prod') {
@@ -190,6 +198,8 @@ function ajustarConfiguracao(texto, para, factos) {
      * deixar a prod a negar-se a si própria a página pública. */
     troca('danca.lastro-leaf.workers.dev', 'danca.padd.com.br');
     troca('lastro-teste.lastro-leaf.workers.dev', 'lastro.padd.com.br');
+    /* E O REPOSITÓRIO: a prod escreve no repositório dela, não no da leaf nem no do beta. */
+    troca('"GITHUB_REPO": "danca"', '"GITHUB_REPO": "danca-prod"');
     /* NA PROD A ESCOLA VEM PELO HOST, e não pelo caminho: a zona é dela. A `var` sai — não fica a
      * «sim» nem a «não»: não fica. Uma `var` que não se usa é uma promessa de que alguém a lê. */
     out = out.replace(/,?\s*\n\s*"ESCOLA_POR_CAMINHO"\s*:\s*"sim"/, '');
