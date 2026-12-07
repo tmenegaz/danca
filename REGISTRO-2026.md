@@ -70083,3 +70083,63 @@ substituição textual atinge mais sítios do que o previsto — e a segunda em 
 propagação em quatro sítios), `wrangler.danca.jsonc` (o comentário do cron), cinco provas de
 `experimentos/`, e as promoções `e27183e` (beta) e `9ad123d` (prod, tag `prod-2026-12-07.2`).
 `pre-commit`: 39/45 verdes, **0 regressões**, 6 já conhecidas.
+
+## 07/12/2026 — O painel da leaf media a conta da produção, e a da produção lia o repositório da leaf
+
+**O sintoma, que veio de uma pergunta dela.** «Não entendi o que você quer dizer com o Worker da leaf
+não ter o Cloudflare API token. O tempo inteiro ele tinha.» Tinha razão sobre **dois** dos três
+sítios, e a confusão foi minha por não os ter separado:
+
+| sítio | o que é | estado |
+|:--|:--|:--|
+| `.env` da máquina | os scripts locais | tinha (`_LEAF`) |
+| segredo do **repositório** GitHub | o CI publica | tinha — e a prova é o deploy verde às 17:49 |
+| segredo do **Worker** | o motor mede cotas, KV e pedidos | **não tinha** na leaf nem no beta |
+
+Instalaram-se os dois que faltavam (Worker `danca` da conta B e da conta C, cada um com o token da
+sua conta). Cinco de seis: o `lastro-teste` não precisa — **medido**, `producao.js` não lê
+`CLOUDFLARE_API_TOKEN`; só `raiz.js` o lê, e só o Worker `danca` corre `raiz.js`. Os dois que eu
+tinha instalado por engano nos shards foram removidos.
+
+**E instalar o segredo não bastou — o erro mudou de forma.** O painel passou de «falta o
+CLOUDFLARE_API_TOKEN no Worker» para «o GraphQL respondeu com erro: not authorized for that
+account». A medição decisiva: as **três** queries de analítica funcionam com os três tokens
+(leaf 290, beta 311, prod 977 pedidos na janela). O token estava certo; a **conta perguntada** era a
+da produção.
+
+**A causa, e são dois restos do passo 8b.** `motor/servidor/raiz.js` tinha `ACCOUNT_ID =
+'2628f36f…'` — a conta da produção — em oito usos, e `DONO`/`REPO` em vinte e nove referências. O
+segundo é o mais grave: com ele, o painel da **produção** lia o repositório da **leaf**. Funcionava
+porque o repositório é público — funcionava por acidente, e o acidente é o que a decisão dela proíbe
+(«a prod não pode ter acesso a leaf e a beta», e ler é acesso).
+
+**A correção.** `contaDoCloudflare(env)` lê a `var` `CLOUDFLARE_ACCOUNT_ID`; os oito usos passam por
+ela; os vinte e cinco pares `dono: DONO, repo: REPO` passam a `...doGitHub(env)`; as constantes saem.
+As duas `var` entram nos dois `wrangler.*.jsonc`, e o `tools/promover.js` **troca-as por destino** —
+uma `var` que viaja levaria o id da leaf para a produção, o mesmo dano do namespace.
+
+**Medido ao vivo, nos três, depois.**
+
+```
+PROD  · medido ok · chaves 26 · repo privado, runs 0     ← lê o danca-prod
+BETA  · medido ok · chaves 26
+LEAF  · medido ok · chaves 23 · repo público, runs 269   ← lê o danca
+```
+
+Os números diferentes por ambiente **são** a prova: cada painel mede a sua conta e o seu repositório.
+O `repositorioPublico` do painel da produção passou a `false` — antes lia o público da leaf e diria
+`true`.
+
+**Três erros meus no caminho, e o `pre-commit` apanhou os três.** (a) `provar-promocao` e
+`provar-repo-por-ambiente` construíam os `factos` sem as contas, e o promotor passou a recusar — o
+comportamento certo. (b) A substituição mecânica de `dono: DONO, repo: REPO` por `...doGitHub(env)`
+atingiu **seis sítios em funções que não recebem `env`** (`acervoDoIndice`, `eloDaEscola`,
+`moradaDaEscola` ×3, `expurgoInterrompido`) → sete regressões com `ReferenceError: env is not
+defined`. Corrigido passando o `env` por parâmetro nas seis e nos seus chamadores. É a **terceira**
+vez hoje que uma substituição textual atinge mais sítios do que o previsto — e a terceira em que é a
+suite a dizê-lo antes de mim.
+
+**Com o quê.** `motor/servidor/raiz.js`, os dois `wrangler.*.jsonc`, `tools/promover.js` (congelado,
+commit `0a2e37c6`), `experimentos/provar-repo-por-ambiente.js` (19/19, e a varredura passou a apanhar
+`accountId:` com literal de 32 hex — vista a falhar com o literal antigo). Promoções: beta `b137a794`,
+prod `6f07bf5` (tag `prod-2026-12-07.3`).
