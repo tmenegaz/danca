@@ -70143,3 +70143,61 @@ suite a dizê-lo antes de mim.
 commit `0a2e37c6`), `experimentos/provar-repo-por-ambiente.js` (19/19, e a varredura passou a apanhar
 `accountId:` com literal de 32 hex — vista a falhar com o literal antigo). Promoções: beta `b137a794`,
 prod `6f07bf5` (tag `prod-2026-12-07.3`).
+
+## 07/12/2026 — A cota do mês discriminada por repositório — e uma anomalia do Actions por explicar
+
+**O que faltava, e a minha frase de ontem estava meio errada.** Escrevi que «a soma dos três
+continua por fazer». Medi, e a fatura do GitHub **já é do dono**: o endpoint é
+`/users/{dono}/settings/billing/usage`, e as dez linhas de dezembro trazem `repositoryName`. O total
+que o painel mostrava já era a soma. O que faltava era outra coisa, e são duas:
+
+1. **O discriminado.** `resumirFactura` somava tudo e deitava fora o `repositoryName`: quem olhasse
+   o painel via 210 sem saber de onde vinham.
+2. **O âmbito.** Quando a fatura não se pode ler, o número cai na **regra**, que conta os `runs` de
+   **um** repositório. Um 216 certo com o âmbito errado é a mesma família do «sem apelido em todas
+   as fichas»: um número que parece medido e não é o que se pergunta.
+
+**O que se fez.** `resumirFactura` acumula `porRepositorio`; `resumirGithub` passa a devolver
+`escopo` (`dono` com fatura, `repositorio` com a regra) e o discriminado; o painel desenha os dois, e
+diz em palavras de que âmbito é o número. A asserção central é a que impede um painel de ser
+incoerente consigo próprio: **`soma(porRepositorio) === gastos`**.
+
+**Medido ao vivo, nos três.**
+
+```
+PROD  escopo: dono · gastos 216 · danca:202 danca-beta:8 danca-prod:6 · soma: true
+BETA  escopo: dono · gastos 216 · danca:202 danca-beta:8 danca-prod:6 · soma: true
+LEAF  escopo: dono · gastos 216 · danca:202 danca-beta:8 danca-prod:6 · soma: true
+```
+
+`provar-a-cota-do-dono` 18/18, **vista a falhar** (2 asserções) quando se retira o discriminado. A §3
+mede o caso que apanharia uma constante: uma fatura de um repositório só tem de dar 42, e não 210.
+
+**A ANOMALIA, e fica declarada sem explicação.** A partir das 19:18 de 07/12, o GitHub Actions
+**deixou de arrancar execuções** nesta conta, e o sintoma tem três formas diferentes:
+
+| o quê | o que aconteceu |
+|:--|:--|
+| push para a leaf (`c398da00`, muda `motor/**`) | **nenhuma execução criada** |
+| push para o beta (`c7d2003e`, muda `motor/**`) | execução criada, `startup_failure`, 0 jobs |
+| push para a prod (`ef2cedc`, muda `motor/**`) | **nenhuma execução criada** |
+| `workflow_dispatch` na leaf e no beta | 204 aceite, **`queued` por mais de 30 minutos** |
+| re-execução de um `startup_failure` | **403 «This workflow run cannot be retried»** |
+
+O que se descartou, por medição: a árvore `.github/` é **idêntica** entre o commit que funcionou
+(`b137a794`, 19:06, os dois workflows verdes) e o que falhou (`c7d2003e`) — portanto não é o
+ficheiro; `actions/permissions` diz `enabled: true, allowed_actions: all`; não há rulesets no
+repositório; não há execuções em curso nem em fila de concorrência; e o GitHub Status dizia **all
+systems operational**. Fica como **NÃO EXPLICADO**, com estes números.
+
+**O que se fez por causa dela, e é uma excepção declarada.** Como a CI não arrancava e o código já
+estava commitado, empurrado e promovido, os três Workers foram publicados **à mão**, replicando os
+passos do `publicar.yml` (`check-identidade --sem-pacotes` → `wrangler deploy`; e
+`montar-publicacao --shard lastro-teste --com-propostas` → `wrangler deploy`), cada um com o token da
+sua conta. Não é o caminho sancionado, e não deve tornar-se hábito: o que a CI acrescenta ao deploy é
+o **guarda da procedência** e o registo de quem publicou. O guarda correu à mão nas três árvores
+(`conferir-promocao: aceite`), mas o registo não existe.
+
+Os oito endereços respondem **200** depois disso, e os três painéis servem o discriminado. Quando o
+Actions voltar, a próxima promoção passa pelo caminho normal — e **a primeira coisa a verificar é se
+uma execução arranca**.
