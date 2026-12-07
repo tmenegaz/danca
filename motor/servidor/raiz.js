@@ -388,7 +388,7 @@ function comercialDaLista(comercial, opcoes) {
   };
 }
 
-async function escolasDoIndiceComComercial({ token, kv }) {
+async function escolasDoIndiceComComercial({ token, kv, env }) {
   const [escolas, professores] = await escolasDoIndice({ token });
   /* A JANELA DO CI FECHA-SE AQUI: o que existe no Cloudflare e ainda não está no índice entra na
    * lista, marcado — ver `escolasANascer`. */
@@ -403,12 +403,13 @@ async function escolasDoIndiceComComercial({ token, kv }) {
   for (const d of descontos) porEscola.set(d.escola, d);
   /* A RÉGUA DE TESTE, uma leitura só para a página inteira. Sem ela, o veredicto da linha e o da
    * lista de apagar mediriam com prazos diferentes no mesmo minuto. */
-  const regimeDesde = await regimeDeTeste(kv);
+  const minutos = reguaDoExpurgo(env);
+  const regimeDesde = await regimeDeTeste(kv, undefined, minutos);
   const comEstado = [];
   for (const e of escolas) {
     const comercial = await lerComercial(kv, e.slug);
     comEstado.push(Object.assign({}, e, {
-      comercial: comercialDaLista(comercial, { regimeDesde, desconto: porEscola.get(e.slug) || null }),
+      comercial: comercialDaLista(comercial, { regimeDesde, minutos, desconto: porEscola.get(e.slug) || null }),
     }));
   }
   return [comEstado, professores];
@@ -851,12 +852,13 @@ async function expurgar(env, deps) {
    * O valor por omissão é o verdadeiro: um chamador que não passe nada — o Cron — não muda. */
   const auditar = (deps && deps.auditar) || auditarProvenienciaDaEscola;
   const excluir = (deps && deps.excluir) || excluirEscola;
+  const minutos = reguaDoExpurgo(env, deps);
   const agora = Date.now();
   const conhecidas = await escolasConhecidas(env);
   const relatorio = {
     agora: new Date(agora).toISOString(),
     fontes: { mapa: conhecidas.mapa, indice: conhecidas.indice },
-    carencia: descricaoDaCarencia(),
+    carencia: descricaoDaCarencia(minutos),
     expurgadas: [],
     puladas: [],
     semToken: !token,
@@ -869,7 +871,7 @@ async function expurgar(env, deps) {
 
   const kv = env && env.PADD_KV;
   /* O REGIME DE TESTE, lido uma vez para a varredura inteira — e gravado na primeira leitura. */
-  const regimeDesde = await regimeDeTeste(kv, agora);
+  const regimeDesde = await regimeDeTeste(kv, agora, minutos);
   if (regimeDesde) relatorio.regimeDeTesteDesde = regimeDesde;
 
   for (const slug of conhecidas.slugs) {
@@ -877,7 +879,7 @@ async function expurgar(env, deps) {
     /* A DECISÃO É DA REGRA, e não deste laço (16/11/2026) — ver `estadoDoExpurgo`. O que fica aqui
      * é o que a varredura sabe e a regra não: a proveniência e as duas metades que falam com o
      * mundo. Uma verificação a mais neste `for` seria uma segunda opinião sobre a carência. */
-    const veredicto = estadoDoExpurgo(comercial, { agora, regimeDesde });
+    const veredicto = estadoDoExpurgo(comercial, { agora, regimeDesde, minutos });
     if (!veredicto.pode) {
       /* UMA ESCOLA ATIVA NÃO ENTRA NO RELATÓRIO, e é de propósito: a varredura passa de cinco em
        * cinco minutos, e listar todas as escolas que pagam seria um relatório a crescer sozinho
@@ -1620,26 +1622,33 @@ const ESTADOS_COMERCIAL = ['aguardando', 'ativa', 'suspensa'];
 const MESES_DE_CARENCIA = 3;
 
 /**
- * O REGIME DE TESTE — **1 MINUTO**, POR DECISÃO DELA (22/11/2026; eram 5 desde 16/11/2026).
+ * O REGIME DE TESTE — **DESLIGADO A 07/12/2026, NO DIA EM QUE A PRODUÇÃO PASSOU A SER PRODUÇÃO**.
  *
- * «a regra para poder expurgar uma escola era somente a questão dela estar desabilitada e
- * respeitando o prazo de três meses. Mas como a gente ainda está em teste, eu coloquei esse prazo
- * bem menor. Vamos mudar esse prazo para um minuto apenas, tá?»
+ * A HISTÓRIA, porque ela explica o valor: 5 minutos desde 16/11/2026, **1 minuto** desde
+ * 22/11/2026, e `null` desde 07/12/2026. As três frases dela: *«para fim de teste coloca
+ * desabilitadaEm + 5 minutos. depois a gente muda para 3 meses quando for produção de verdade, com
+ * escolas de verdade»* (16/11), *«Vamos mudar esse prazo para um minuto apenas, tá?»* (22/11), e a
+ * ordem de virar, dada a 07/12 — o mesmo dia em que o passo 9 pôs a produção a ser publicada pelo
+ * repositório de produção.
  *
- * A FRASE ANTERIOR, de 16/11/2026, fica como registo do que mudou: «para fim de teste coloca
- * `desabilitadaEm` + 5 minutos. depois a gente muda para 3 meses quando for produção de verdade,
- * com escolas de verdade.»
+ * PORQUE É QUE O VALOR MUDA AGORA, e não antes. Enquanto a produção era um ensaio, um prazo curto
+ * era uma conveniência: apagar uma escola de teste ao fim de um minuto é o que torna o expurgo
+ * ensaiável. Com escolas a sério, o mesmo prazo transforma um gesto reversível — suspender — num
+ * apagamento com um minuto de aviso. O comentário antigo já o dizia: «com uma escola de verdade no
+ * sistema, `null` primeiro».
  *
  * UM INTERRUPTOR, e não uma data condicional espalhada: enquanto ele tiver minutos, a carência é
- * essa (`carenciaAte`); quando for `null`, voltam os três meses. É o MESMO número que a lista das
- * vivas mostra na coluna da carência e que a varredura do expurgo usa — de propósito, porque dois
- * prazos para a mesma pergunta é a escola a ser apagada numa data que a tela não anunciou.
+ * essa (`carenciaAte`); sendo `null`, voltam os três meses de calendário. É o MESMO número que a
+ * lista das vivas mostra na coluna da carência e que a varredura do expurgo usa — de propósito,
+ * porque dois prazos para a mesma pergunta é a escola a ser apagada numa data que a tela não
+ * anunciou.
  *
- * O QUE ESTE REGIME CUSTA, e é bom que esteja escrito: uma escola suspensa por engano é apagada
- * cinco minutos depois. Com uma escola de verdade no sistema, `null` primeiro — a suspensão deixa
- * de ser reversível no instante em que o prazo é curto.
+ * O QUE MAIS MUDA QUANDO ELE É `null`, e está medido no código: `regimeDeTeste()` devolve `null`, e
+ * com isso o «poupado por ser anterior ao regime» deixa de se aplicar — que é o correcto em
+ * produção («uma escola desligada há dois anos tem de poder ser apagada no primeiro dia»). A chave
+ * `expurgo/regime-de-teste-desde`, se existir no KV, fica como marco histórico e deixa de ser lida.
  */
-const CARENCIA_DE_TESTE_MINUTOS = 1;
+const CARENCIA_DE_TESTE_MINUTOS = null;
 
 /**
  * O RELÓGIO DA RÉGUA DE TESTE — e a razão de ele existir (16/11/2026).
@@ -1675,6 +1684,31 @@ function carenciaEmMs(minutos) {
   const n = Number(escolhido);
   if (!Number.isFinite(n) || n <= 0) return null;
   return Math.round(n * 60 * 1000);
+}
+
+/**
+ * A RÉGUA QUE VALE AGORA — `deps.minutos`, ou a `var` do `env`, ou a constante da casa.
+ *
+ * PORQUE É QUE ISTO EXISTE (07/12/2026). Com a constante em `null`, quatro provas passaram a medir
+ * o regime errado: duas já estavam vermelhas e duas ficaram (regressão). Elas usam o regime curto
+ * como ATALHO — suspender há 6 minutos e ver a escola apagada —, e com a régua de meses todos os
+ * cenários ficam «em carência». Sem uma forma de injectar a régua, essas provas só saberiam medir
+ * o regime que o código tem hoje, e deixariam de saber dizer se o outro está certo.
+ *
+ * É o que o comentário do `carenciaEmMs` já prometia («a régua é um parâmetro»), levado até ao
+ * caminho que o expurgo percorre. E é a razão de a `var` se chamar o que se chama: quem a define
+ * está a dizer, por escrito, que quer o regime de teste.
+ */
+function reguaDoExpurgo(env, deps) {
+  if (deps && deps.minutos !== undefined) return deps.minutos;
+  const doEnv = env && env.CARENCIA_DE_TESTE_MINUTOS;
+  if (doEnv !== undefined && doEnv !== null && String(doEnv).trim() !== '') {
+    const s = String(doEnv).trim().toLowerCase();
+    if (s === 'null' || s === 'off') return null;
+    const n = Number(s);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+  return CARENCIA_DE_TESTE_MINUTOS;
 }
 
 /** A carência em texto, para o relatório do expurgo dizer com que régua mediu. */
@@ -1738,8 +1772,8 @@ function carenciaAte(desabilitadaEm, opcoes) {
  * agendada, a lista do botão «Apagar escola», a rota que apaga à mão e a lista das vivas — que
  * mostra a mesma resposta no mesmo minuto, e por isso tem de medir com a mesma régua.
  */
-async function regimeDeTeste(kv, agora) {
-  if (carenciaEmMs() === null) return null;
+async function regimeDeTeste(kv, agora, minutos) {
+  if (carenciaEmMs(minutos) === null) return null;
   if (!kv || typeof kv.get !== 'function') return null;
   try {
     const guardado = await kv.get(CHAVE_DO_REGIME);
@@ -1852,11 +1886,12 @@ async function expurgoInterrompido({ kv, token, slug }) {
  * Devolve o veredicto da regra acrescido de `interrompido` (booleano) e `porque` (a razão de a
  * retomada não ter valido, quando foi tentada).
  */
-async function podeExpurgar({ env, slug, agora }) {
+async function podeExpurgar({ env, slug, agora, minutos }) {
   const kv = env && env.PADD_KV;
   const comercial = await lerComercial(kv, slug);
-  const regimeDesde = await regimeDeTeste(kv);
-  const veredicto = estadoDoExpurgo(comercial, { regimeDesde, agora });
+  const regua = reguaDoExpurgo(env, minutos === undefined ? undefined : { minutos });
+  const regimeDesde = await regimeDeTeste(kv, agora, regua);
+  const veredicto = estadoDoExpurgo(comercial, { regimeDesde, agora, minutos: regua });
   if (veredicto.pode) return Object.assign({}, veredicto, { interrompido: false });
   /* SÓ SE PERGUNTA PELA RETOMADA QUANDO A REGRA RECUSOU POR NÃO HAVER REGISTO — e foi o próprio
    * expurgo que o apagou. Perguntar noutro caso seria uma segunda opinião sobre a carência: a
@@ -1952,7 +1987,7 @@ function estadoDoExpurgo(comercial, opcoes) {
   const desabilitadaEm = c.desabilitadaEm || null;
   const base = {
     pode: false, estado, desabilitadaEm, semCadastro,
-    carenciaAte: carenciaAte(desabilitadaEm), restanteMs: null,
+    carenciaAte: carenciaAte(desabilitadaEm, { minutos: opcoes && opcoes.minutos }), restanteMs: null,
     regimeDesde,
   };
   /* SEM CADASTRO NÃO SE AFIRMA ESTADO (22/11/2026). Antes, a ausência de registo comercial caía no
@@ -5023,7 +5058,7 @@ async function fetch(request, env) {
           escolas, ordem, professores, catalogo: comercial.catalogoDaPagina(),
         }));
       }
-      const [escolas, professores] = await escolasDoIndiceComComercial({ token, kv: env && env.PADD_KV });
+      const [escolas, professores] = await escolasDoIndiceComComercial({ token, kv: env && env.PADD_KV, env });
       const ordem = url.searchParams.get('ordem');
       return painel.resposta(painel.paginaDasVivas({ escolas, ordem, professores }));
     } catch (err) {
@@ -6298,18 +6333,19 @@ async function fetch(request, env) {
        * rota de apagar usa. É esta a razão de o campo existir: a lista deixa de ter opinião
        * própria sobre quem pode ser apagado, e passa a mostrar o que o servidor faria. Quando os
        * dois eram separados, a lista oferecia a escola em carência e a rota a apagava. */
-      const regimeDaLista = await regimeDeTeste(env && env.PADD_KV);
+      const reguaDaLista = reguaDoExpurgo(env);
+      const regimeDaLista = await regimeDeTeste(env && env.PADD_KV, undefined, reguaDaLista);
       return responderJson({
         ok: true,
         fonte: r.doIndice ? (r.doCache ? 'indice-cache' : 'indice') : 'arvore',
         custo: r.custo,
-        carencia: descricaoDaCarencia(),
+        carencia: descricaoDaCarencia(reguaDaLista),
         /* QUE HORAS SÃO NA ESCOLA (16/11/2026). A página desenha a data da carência no fuso de quem
          * a abre, a menos que lhe digam qual é o da casa. Vai no corpo da resposta, e não numa
          * segunda chamada: é uma string, e a lista já está a ser servida. */
         fuso: { id: fuso.FUSO_PADRAO, rotulo: fuso.ROTULO_DO_FUSO, etiqueta: fuso.etiquetaDoFuso(new Date()) },
         escolas: escolasComComercial.map(({ e, c }) => {
-          const veredicto = estadoDoExpurgo(c, { regimeDesde: regimeDaLista });
+          const veredicto = estadoDoExpurgo(c, { regimeDesde: regimeDaLista, minutos: reguaDaLista });
           return {
             slug: e.slug,
             professor: e.professor,

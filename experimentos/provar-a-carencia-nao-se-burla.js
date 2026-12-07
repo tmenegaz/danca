@@ -79,6 +79,9 @@ function envCom(kv, contadores) {
   return {
     SENHA_RAIZ: SENHA,
     PADD_KV: kv,
+    /* O REGIME VAI EXPLÍCITO (07/12/2026): a régua de produção é de três meses, e esta prova mede
+     * a de 1 minuto — a que ela fixou a 22/11. Ver `reguaDoExpurgo` no `raiz.js`. */
+    CARENCIA_DE_TESTE_MINUTOS: '1',
     CLOUDFLARE_API_TOKEN: 'cf-de-mentira',
     GITHUB_TOKEN: 'gh-de-mentira',
     ASSETS: {

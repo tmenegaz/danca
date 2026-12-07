@@ -124,6 +124,10 @@ const CONTRATO = {
 };
 
 const REGIME = '2026-11-16T12:29:36.744Z';
+/* A RÉGUA VAI EXPLÍCITA (07/12/2026). A de produção é de três meses desde que a constante virou
+ * `null`; esta prova mede a de 1 minuto, que é a que ela fixou a 22/11 — e sem a declarar os
+ * cenários de 61 segundos deixam de fazer sentido. Ver `reguaDoExpurgo` no `raiz.js`. */
+const REGUA = 1;
 
 (async () => {
   /* ═══════════ A · A IDA E VOLTA — desabilitar não pode apagar o contrato ═══════════ */
@@ -164,7 +168,7 @@ const REGIME = '2026-11-16T12:29:36.744Z';
     provar('…e sem `motivo` (a frase da leitura não é dado)', g.motivo === undefined, g.motivo);
     /* O EFEITO, que é o que importa: a escola passa a poder ser expurgada quando a carência vence. */
     const agora = Date.parse(g.desabilitadaEm) + 61 * 1000;
-    const v = raiz.estadoDoExpurgo(g, { agora, regimeDesde: REGIME });
+    const v = raiz.estadoDoExpurgo(g, { agora, regimeDesde: REGIME, minutos: REGUA });
     provar('…e um minuto depois ela PODE ser apagada', v.pode === true, v.motivo);
   }
 
@@ -181,7 +185,7 @@ const REGIME = '2026-11-16T12:29:36.744Z';
       historico: [{ em: '2026-11-23T00:42:55.867Z', para: 'suspensa', por: 'proprietario', valor: null, nota: null }],
     };
     const agora = Date.parse('2026-11-23T01:00:00Z');
-    const v1 = raiz.estadoDoExpurgo(envenenado, { agora, regimeDesde: REGIME });
+    const v1 = raiz.estadoDoExpurgo(envenenado, { agora, regimeDesde: REGIME, minutos: REGUA });
     provar('o registo que ela viu (suspensa + data + semRegisto) PODE ser apagado', v1.pode === true,
       v1.motivo);
     provar('…e o motivo não fala de cadastro nenhum — fala da carência', !/cadastro/i.test(v1.motivo || ''),
@@ -191,14 +195,14 @@ const REGIME = '2026-11-16T12:29:36.744Z';
 
     /* O VAZIO DE VERDADE — nenhum campo, só o esboço. A frase honesta continua a ser a resposta. */
     const vazio = { estado: 'ativa', motivo: 'sem registo comercial', semRegisto: true, plano: null, valor: null };
-    const v2 = raiz.estadoDoExpurgo(vazio, { agora, regimeDesde: REGIME });
+    const v2 = raiz.estadoDoExpurgo(vazio, { agora, regimeDesde: REGIME, minutos: REGUA });
     provar('sem registo nenhum, continua a recusar com a frase honesta',
       v2.pode === false && /Não há cadastro comercial/.test(v2.motivo || ''), v2.motivo);
     provar('…e diz que não há como saber se está suspensa', /sem cadastro não há como saber/.test(v2.motivo || ''),
       v2.motivo);
 
     /* A HABILITADA — o motivo certo, e não o do cadastro. */
-    const v3 = raiz.estadoDoExpurgo(CONTRATO, { agora, regimeDesde: REGIME });
+    const v3 = raiz.estadoDoExpurgo(CONTRATO, { agora, regimeDesde: REGIME, minutos: REGUA });
     provar('a escola habilitada recusa por estar habilitada, e não por cadastro',
       v3.pode === false && /está habilitada/.test(v3.motivo || '') && v3.semCadastro === false, v3.motivo);
 
@@ -206,12 +210,12 @@ const REGIME = '2026-11-16T12:29:36.744Z';
     const recente = Object.assign({}, CONTRATO, {
       estado: 'suspensa', desabilitadaEm: new Date(agora - 20 * 1000).toISOString(),
     });
-    const v4 = raiz.estadoDoExpurgo(recente, { agora, regimeDesde: REGIME });
+    const v4 = raiz.estadoDoExpurgo(recente, { agora, regimeDesde: REGIME, minutos: REGUA });
     provar('suspensa há 20 segundos, a carência de 1 minuto ainda não venceu', v4.pode === false,
       v4.motivo);
     provar('…e o tempo que falta é dito em segundos', v4.restanteMs > 0 && v4.restanteMs <= 60 * 1000,
       v4.restanteMs);
-    const v5 = raiz.estadoDoExpurgo(recente, { agora: agora + 45 * 1000, regimeDesde: REGIME });
+    const v5 = raiz.estadoDoExpurgo(recente, { agora: agora + 45 * 1000, regimeDesde: REGIME, minutos: REGUA });
     provar('…e 65 segundos depois de desabilitada, ela já pode', v5.pode === true, v5.motivo);
   }
 
@@ -220,14 +224,15 @@ const REGIME = '2026-11-16T12:29:36.744Z';
   console.log('\nD · O PRAZO — a carência de teste é de 1 minuto');
   {
     const base = '2026-11-23T00:00:00.000Z';
-    const ate = raiz.carenciaAte ? raiz.carenciaAte(base) : null;
+    /* A RÉGUA EXPLÍCITA: a omissão é a de produção (três meses) desde 07/12/2026. */
+    const ate = raiz.carenciaAte ? raiz.carenciaAte(base, { minutos: REGUA }) : null;
     /* `carenciaAte` não é exportada; mede-se pelo veredicto, que é o que a tela lê. */
     const v = raiz.estadoDoExpurgo(
       Object.assign({}, CONTRATO, { estado: 'suspensa', desabilitadaEm: base }),
-      { agora: Date.parse(base) + 59 * 1000, regimeDesde: REGIME });
+      { agora: Date.parse(base) + 59 * 1000, regimeDesde: REGIME, minutos: REGUA });
     const w = raiz.estadoDoExpurgo(
       Object.assign({}, CONTRATO, { estado: 'suspensa', desabilitadaEm: base }),
-      { agora: Date.parse(base) + 61 * 1000, regimeDesde: REGIME });
+      { agora: Date.parse(base) + 61 * 1000, regimeDesde: REGIME, minutos: REGUA });
     provar('aos 59 segundos ainda não pode', v.pode === false, v.motivo);
     provar('…e aos 61 segundos pode — a régua é de um minuto, e não de cinco', w.pode === true, w.motivo);
     /* A FRASE DIZ O INSTANTE, não a duração («o prazo vence 22/11/2026 às 21:01»), e é assim que
@@ -265,9 +270,9 @@ const REGIME = '2026-11-16T12:29:36.744Z';
     const g = LER(kv, 'breu');
 
     const antes = raiz.estadoDoExpurgo(g, {
-      agora: Date.parse(g.desabilitadaEm) + 30 * 1000, regimeDesde: REGIME });
+      agora: Date.parse(g.desabilitadaEm) + 30 * 1000, regimeDesde: REGIME, minutos: REGUA });
     const depois = raiz.estadoDoExpurgo(g, {
-      agora: Date.parse(g.desabilitadaEm) + 61 * 1000, regimeDesde: REGIME });
+      agora: Date.parse(g.desabilitadaEm) + 61 * 1000, regimeDesde: REGIME, minutos: REGUA });
     provar('aos 30 segundos: ainda nao, e o motivo e a carencia', antes.pode === false
       && /carência/.test(antes.motivo || ''), antes.motivo);
     provar('aos 61 segundos: PODE - o caminho a partir de uma escola sem registo funciona',

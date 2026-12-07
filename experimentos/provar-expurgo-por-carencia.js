@@ -65,9 +65,15 @@ function kvCom(pares) {
   };
 }
 
-/** O `env` da raiz: o KV e os dois tokens que a varredura exige. */
+/** O `env` da raiz: o KV e os dois tokens que a varredura exige.
+ *
+ * O REGIME VAI EXPLÍCITO (07/12/2026). A régua de produção passou a três meses (a constante é
+ * `null`), e esta prova mede o REGIME CURTO — é com ele que se montam cenários em minutos. Sem
+ * o declarar no `env`, ela mediria o regime de meses e todos os cenários ficariam «em carência»:
+ * foi o que aconteceu quando a constante virou, e é a razão de o código ler a `var`. */
 function envCom(kv) {
-  return { PADD_KV: kv, CLOUDFLARE_API_TOKEN: 'cf-de-mentira', GITHUB_TOKEN: 'gh-de-mentira', SHARD_SCRIPT: 'lastro-teste' };
+  return { PADD_KV: kv, CLOUDFLARE_API_TOKEN: 'cf-de-mentira', GITHUB_TOKEN: 'gh-de-mentira',
+    SHARD_SCRIPT: 'lastro-teste', CARENCIA_DE_TESTE_MINUTOS: '5' };
 }
 
 /**
@@ -161,8 +167,10 @@ function bancada({ proveniencia = () => ({ ok: true, problemas: [], ancoras: [],
     conferir('…e a poupança diz que faltam quatro minutos (5 − 1)',
       r.puladas.length === 1 && r.puladas[0].restanteMs > 3 * MINUTO && r.puladas[0].restanteMs <= 4 * MINUTO,
       r.puladas);
+    /* A RÉGUA VAI EXPLÍCITA, e é a mesma que o `env` desta bancada declara: sem ela, a asserção
+     * media a omissão do código (hoje três meses) e falhava com o cenário certo. */
     conferir('…e diz até quando a carência vai', !!r.puladas[0] && r.puladas[0].carenciaAte
-      === raiz.carenciaAte(iso(agora - 1 * MINUTO)), r.puladas[0]);
+      === raiz.carenciaAte(iso(agora - 1 * MINUTO), { minutos: 5 }), r.puladas[0]);
   }
 
   console.log('\nD. Proveniência quebrada POUPA a escola — e a varredura não tem `forcar`');
@@ -189,17 +197,24 @@ function bancada({ proveniencia = () => ({ ok: true, problemas: [], ancoras: [],
 
   console.log('\nE. As duas réguas existem — a de teste está ligada, a de produção não se perdeu');
   {
-    conferir('a régua ligada é a de TESTE, de 5 minutos',
-      raiz.CARENCIA_DE_TESTE_MINUTOS === 5, raiz.CARENCIA_DE_TESTE_MINUTOS);
+    /* A AFIRMAÇÃO CENTRAL DA SECÇÃO, reescrita a 07/12/2026. Antes ela prendia o VALOR da
+     * constante (`=== 5`), e o valor mudou por decisão da proprietária — a asserção passou a medir
+     * o que já não importa. O que importa é a PROPRIEDADE: a régua é um parâmetro, e a de teste
+     * continua a existir quando se pede. A régua de produção é a omissão. */
+    conferir('a régua de teste continua a existir quando se pede, e a de produção é a omissão',
+      raiz.descricaoDaCarencia(5) === '5 minutos (regime de teste)'
+      && raiz.descricaoDaCarencia() === raiz.descricaoDaCarencia(null),
+      [raiz.descricaoDaCarencia(5), raiz.descricaoDaCarencia(), raiz.CARENCIA_DE_TESTE_MINUTOS]);
     const referencia = '2027-01-12T00:00:00.000Z';
     conferir('de teste: 12/01/2027 00:00 → 00:05',
-      raiz.carenciaAte(referencia) === '2027-01-12T00:05:00.000Z', raiz.carenciaAte(referencia));
+      raiz.carenciaAte(referencia, { minutos: 5 }) === '2027-01-12T00:05:00.000Z',
+      raiz.carenciaAte(referencia, { minutos: 5 }));
     conferir('de produção: 12/01/2027 + 3 meses = 12/04/2027 — o exemplo dela',
       raiz.carenciaAte(referencia, { minutos: null }) === '2027-04-12T00:00:00.000Z',
       raiz.carenciaAte(referencia, { minutos: null }));
     conferir('…e o texto diz qual delas está a valer',
-      /5 minutos/.test(raiz.descricaoDaCarencia()) && /3 meses/.test(raiz.descricaoDaCarencia(null)),
-      [raiz.descricaoDaCarencia(), raiz.descricaoDaCarencia(null)]);
+      /5 minutos/.test(raiz.descricaoDaCarencia(5)) && /3 meses/.test(raiz.descricaoDaCarencia(null)),
+      [raiz.descricaoDaCarencia(5), raiz.descricaoDaCarencia(null)]);
     /* A PRODUÇÃO É UM `null` NUMA CONSTANTE, e não uma edição espalhada: a prova afirma que a
      * régua de meses volta quando o interruptor sai. */
     const comMeses = raiz.carenciaAte(referencia, { minutos: null });

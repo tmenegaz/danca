@@ -175,6 +175,8 @@ async function expurgar(ctx) {
       }),
     }), {
       SENHA_RAIZ: 'segredo', PADD_KV: ctx.kv, GITHUB_TOKEN: 'gh', CLOUDFLARE_API_TOKEN: 'cf', ASSETS: null,
+      /* O REGIME VAI EXPLÍCITO (07/12/2026) — ver `reguaDoExpurgo` no `raiz.js`. */
+      CARENCIA_DE_TESTE_MINUTOS: '1',
     });
     return { status: res.status, corpo: await res.json().catch(() => ({})) };
   } finally { globalThis.fetch = original; }

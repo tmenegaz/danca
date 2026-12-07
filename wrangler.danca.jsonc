@@ -4,7 +4,7 @@
 // (a MESMA do ciclo, renderizada de biblioteca/apresentacao.md) + o botão «Criar nova
 // escola», atrás de senha (o secret `SENHA_RAIZ`). O conteúdo vive em `raiz/` (ASSETS).
 //
-// O «Criar nova escola» usa o `CLOUDFLARE_API_TOKEN` (secret) para criar o Worker e o
+// O «Criar nova escola» usa o `CLOUDFLARE_API_TOKEN_PROD` (secret) para criar o Worker e o
 // subdomínio da escola nova no Cloudflare, por dentro do próprio Worker — e devolve o URL.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -134,8 +134,12 @@
   // de cada escola conhecida (`bastidores/<escola>/comercial`, no KV) e apaga as que estão
   // `suspensa` com a carência vencida — contada do `desabilitadaEm` que o sistema gravou.
   // O andaime `raiz/escolas-habilitadas.json` e o prazo de 3 minutos saíram a 16/11/2026: a data
-  // deixou de ser escrita à mão. A carência hoje é de TESTE (5 minutos) — ver
-  // `CARENCIA_DE_TESTE_MINUTOS` em `motor/servidor/raiz.js`; em produção volta a 3 meses.
+  // deixou de ser escrita à mão.
+  //
+  // A CARÊNCIA É DE TRÊS MESES DESDE 07/12/2026, e é a régua de produção: o interruptor de teste
+  // (`CARENCIA_DE_TESTE_MINUTOS` em `motor/servidor/raiz.js`) passou a `null` no dia em que o
+  // passo 9 pôs a produção a ser publicada pelo repositório de produção. Enquanto ele tiver
+  // minutos, a carência é essa — e suspender passa a ser apagar.
   "triggers": {
     "crons": [
       "*/5 * * * *"
