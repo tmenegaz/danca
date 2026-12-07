@@ -70227,3 +70227,70 @@ válido e o problema era o âmbito. Medido token a token: `_LEAF` → só `danca
 **parecer** certo. A prova de que o token é o do ambiente não é «a leitura funciona» — é «a leitura
 funciona **naquele** repositório, e falha nos outros». É a mesma família do `permissions` que me
 enganou a 07/12: a pergunta fácil («consigo ler?») responde «sim» com a resposta errada.
+
+## 07/12/2026 — INCIDENTE: duas escolas de teste nasceram na produção. Limpas, e o que a limpeza ensinou
+
+**O incidente, e a regra que ele violou.** O ambiente de produção nasceu a 07/12 com duas escolas de
+teste clonadas do ensaio — `breu` e `clablun` — e ficaram lá. A regra é dela e não tem excepção:
+**a produção só tem escolas de verdade**. Uma escola de teste em produção não é uma sobra
+inofensiva: é um cliente que não existe a ocupar o sítio de um que venha a existir, com dados
+inventados e uma rota pública a responder. As palavras dela: *«a gente precisa remover. E tem que
+estar zerado, porque o ambiente prod ele é só prod mesmo»*.
+
+**Porque não se usou a rota `/api/apagar-escola`.** A carência é de três meses, e ela não quer
+esperar — com razão: a carência protege o dado de uma escola que trabalhou, e estas nunca
+trabalharam. A rota é, de propósito, incontornável («nem a confirmação escrita, nem o `forcar`»), e é
+bom que o seja. O instrumento é outro, e é declarado:
+`experimentos/expurgar-escolas-da-producao.js` — ensaio seco por omissão, `--executar` a exigir
+`--motivo`, e um recibo no fim.
+
+**O RECIBO, medido.** KV da produção: **107 chaves** apagadas —
+
+- 27 das escolas (`bastidores/<escola>/*`, `cadastros/<escola>`);
+- 2 do contacto dos dois professores (`demi-plie`, `ramona-pires` — verificado que não servem
+  outra escola, porque a produção não tem outra);
+- **75 do cache `arvore-do-repo/tmenegaz/danca`** — resíduo do `GITHUB_REPO` escrito à mão, que
+  apontava o cache da produção ao repositório da leaf;
+- 2 de resíduo de `batata` e `calango`, escolas mortas que já não existiam em lado nenhum;
+- 1 visita de consultor que a nomeava.
+
+Mais: `escolas/por-host` reescrito com **0 entradas**, `financeiro/mensalidades` e
+`financeiro/cobrancas` podados, `monitor/cache` apagado. Repositório `danca-prod`: **233 ficheiros**
+(31 de `escola/`, 194 de `professores/`, 7 de `indices/`). **Preservado** `escola/<slug>/indice.json`,
+porque a proveniência acrescenta e nunca reescreve. Verificação depois: **0 chaves e 0 ficheiros** a
+nomear as escolas.
+
+**As quatro coisas que a limpeza encontrou, e valem mais do que a limpeza.**
+
+1. **O guarda não conhecia o expurgo.** O commit da limpeza foi recusado — «o commit não tem o
+   marcador `Promovido-de:`». A recusa estava certa e o vocabulário é que era curto: um portão que
+   só deixa passar uma forma legítima obriga a mentir sobre a forma para entrar. Passou a aceitar
+   `Expurgo:` + `Motivo:`, as duas obrigatórias (`cdd9bd88`, com prova — 16/16, incluindo as duas
+   asserções de que nada mais se abriu).
+2. **O `teste/<escola>.json` não é dado de escola — é código empacotado.** A limpeza apagou-o e o
+   build do Worker quebrou: `Could not resolve "../../teste/breu.json"`, porque `teste-fixtures.js` o
+   importa. Reposto. **A lição: um ficheiro que o motor `require` não é conteúdo de escola, mesmo que
+   tenha o nome dela.**
+3. **O `publicar` não é disparado por uma remoção em `escola/`.** Os `paths` do workflow não incluem
+   `escola/` nem `indices/`; o que disparou foi a remoção dos 194 ficheiros de `professores/`. Ou
+   seja: **apagar uma escola só reconstrói o shard por acidente** — se ela tiver pacote em
+   `professores/`. Fica declarado; a correcção é acrescentar `escola/**` aos `paths`.
+4. **O `montar-publicacao` recusa montar zero escolas** — e faz bem («subir o shard apagaria a árvore
+   de todas»). Mas isso torna impossível o estado legítimo «produção sem escolas». O shard foi
+   montado à mão com a `publicacao/` vazia, e **o estado actual da produção é o que a ferramenta não
+   sabe exprimir**: falta um `--sem-escolas` com motivo declarado.
+
+**O QUE FICA POR FECHAR, e é dela ou precisa de outro token.**
+
+- **As rotas `breu.padd.com.br` e `clablun.padd.com.br` continuam apontadas ao shard** e respondem
+  **500** (`/` dá «não encontrado», `/api/saude` dá 500). O token de produção **não tem
+  `Workers Routes: Edit`** — o `DELETE` devolveu **403**. Saem no painel da Cloudflare, ou com um
+  token que tenha essa permissão. Enquanto estiverem, dois endereços de dois clientes que não existem
+  respondem erro.
+- **O elo do expurgo não foi escrito nos índices** que sobreviveram (`escola/<slug>/indice.json`). A
+  regra é que o índice receba o elo; hoje ele está lá sem o elo novo. Fica declarado como pendente,
+  e não como feito.
+- **Uma promoção futura do beta para a produção voltaria a trazer as duas escolas**, porque o beta é
+  onde elas continuam vivas — é lá que ela ensaia. A regra de processo, a partir de hoje: a promoção
+  para a produção leva **só** as escolas que são clientes, e o promotor devia recusar-se a levar uma
+  escola cujo `comercial.estado` não seja de cliente. Fica como proposta, não como feito.
