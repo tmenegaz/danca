@@ -7307,8 +7307,16 @@ desligado, oito asserções caem.
 | `node experimentos/provar-identidade-ao-lado.js` | 33/33 |
 | `node tools/check-identidade.js` | **0 problemas** (depois de uma correção: a peça do painel chamava-se `numero`, e a `porta` já usa `.numero` para o número do degrau — a checagem 8 reprovou, com razão) |
 | `node tools/check-pacote.js professores/demi-plie/ciclos/ciclo-01-breu-rosa` | **0 erros**, 1 aviso (o PDF, por desenho) |
-| O KV das escolas mortas, com o `CLOUDFLARE_API_TOKEN` do `.env` | `calango` **6 chaves → 0** (`apagadas: 6, restantes: 0`), `batata` **0**, `duo` **0**; `breu` 23 (viva) |
+| O KV das escolas mortas, com o `CLOUDFLARE_API_TOKEN_PROD` do `.env` | `calango` **6 chaves → 0** (`apagadas: 6, restantes: 0`), `batata` **0**, `duo` **0**; `breu` 23 (viva) |
 | `pendenciaDoKv` nos quatro elos | `calango`/`batata`/`duo` → pendência com `porque`; **`breu` → nada pendente** (recriada depois do expurgo) |
+
+> **O NOME DO TOKEN TEM DUAS FORMAS, E NÃO SÃO A MESMA COISA (07/12/2026).** No **`.env`** da
+> máquina é `CLOUDFLARE_API_TOKEN_PROD` (com sufixo, porque os três tokens coabitam o ficheiro). No
+> **segredo do Worker** e no **segredo do repositório** é `CLOUDFLARE_API_TOKEN`, **sem sufixo** —
+> medido: o `motor/` lê `env.CLOUDFLARE_API_TOKEN` em **8 sítios** e `env.CLOUDFLARE_API_TOKEN_PROD`
+> em **zero**; os workflows usam `secrets.CLOUDFLARE_API_TOKEN` em **7**; e a lista de segredos do
+> Worker `danca` da conta A devolve `CLOUDFLARE_API_TOKEN`. Escrever `_PROD` nos documentos levaria
+> a criar o segredo com o nome errado — e a analítica ficaria sem medir, em silêncio.
 
 ### Executado na fotografia anterior (22/11/2026 — o estúdio, e o modelo do painel)
 

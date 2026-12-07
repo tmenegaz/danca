@@ -89,7 +89,8 @@ function árvore(estado, slug) {
 }
 
 /* O AMBIENTE VAI EXPLÍCITO, e limpo das duas chaves do Cloudflare. Sem isto a prova mediria o
- * token de quem a corre: numa máquina com `CLOUDFLARE_API_TOKEN` exportado a secção do KV ia à rede
+ * token de quem a corre: numa máquina com `CLOUDFLARE_API_TOKEN_PROD` exportado (o nome do `.env`;
+ * o do segredo do Worker é sem sufixo) a secção do KV ia à rede
  * e o resultado passava a depender da conta. Um dos piores defeitos possíveis numa prova: verde
  * numa máquina, vermelho noutra, e nenhum dos dois a dizer nada sobre o código. */
 const ambienteLimpo = () => {
