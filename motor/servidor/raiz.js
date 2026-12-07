@@ -93,9 +93,28 @@ const contatoDoSite = require('./contato-do-site.js');
 const consultores = require('../nucleo/consultores.js');
 const consultoresDaCasa = require('./consultores-da-casa.js');
 
-const ACCOUNT_ID = '2628f36f9f72bd539b417dcb173d1f12';
-const DONO = 'tmenegaz';
-const REPO = 'danca';
+/* A CONTA E O REPOSITÓRIO SÃO DO AMBIENTE, E NÃO UMA FRASE FEITA NO CÓDIGO (07/12/2026).
+ *
+ * Esta constante era `2628f36f…` — a conta da PRODUÇÃO — e o valor era usado em oito sítios
+ * independentemente do ambiente em que o Worker corria. O sintoma apareceu no painel da leaf e do
+ * beta, medido: «o GraphQL respondeu com erro: not authorized for that account». O token instalado
+ * era o da conta certa; a conta PERGUNTADA era a da produção. Nada falhava alto — o painel abria e
+ * dizia que não mediu.
+ *
+ * O MESMO defeito, do mesmo passo (8b), ficou no `DONO`/`REPO`: vinte e nove referências literais,
+ * e com elas o painel da PRODUÇÃO lia o repositório da LEAF. Funcionava porque o repositório é
+ * público — ou seja, funcionava por acidente, e o acidente é exactamente o que a decisão dela
+ * proíbe: «a prod não pode ter acesso a leaf e a beta», e ler é acesso.
+ *
+ * Os três passam a vir do `env`, com estes valores como omissão para o ambiente que não os declara.
+ */
+const CONTA_PADRAO = '2628f36f9f72bd539b417dcb173d1f12';
+
+/** A conta do Cloudflare deste ambiente — a `var` quando existe, a omissão quando não. */
+function contaDoCloudflare(env) {
+  const daVar = String((env && env.CLOUDFLARE_ACCOUNT_ID) || '').trim();
+  return daVar || CONTA_PADRAO;
+}
 const REF = 'main';
 
 /* O PRAZO DE EXPURGO MUDOU DE CASA E DE FONTE (16/11/2026).
@@ -187,9 +206,9 @@ function responderJson(objeto, status) {
  * escola, `criada_em`, `expurgada` e `expurgada_em`. Uma requisição, e o dado é o mesmo que a
  * derivação produz — não uma segunda opinião.
  */
-async function acervoDoIndice({ token }) {
+async function acervoDoIndice({ token, env }) {
   const texto = await lerArquivo({
-    token, dono: DONO, repo: REPO, ref: REF, caminho: 'indices/acervo.json',
+    token, ...doGitHub(env), ref: REF, caminho: 'indices/acervo.json',
   });
   if (!texto) throw new Error('indices/acervo.json não existe no repositório');
   let acervo;
@@ -201,8 +220,8 @@ async function acervoDoIndice({ token }) {
 }
 
 /** As escolas, já normalizadas para a tela — o recorte do acervo que as listas usam. */
-async function escolasDoIndice({ token }) {
-  const acervo = await acervoDoIndice({ token });
+async function escolasDoIndice({ token, env }) {
+  const acervo = await acervoDoIndice({ token, env });
   const escolas = acervo.escolas.map((e) => ({
     slug: e.slug,
     nome: e.nome || e.slug,
@@ -389,7 +408,7 @@ function comercialDaLista(comercial, opcoes) {
 }
 
 async function escolasDoIndiceComComercial({ token, kv, env }) {
-  const [escolas, professores] = await escolasDoIndice({ token });
+  const [escolas, professores] = await escolasDoIndice({ token, env });
   /* A JANELA DO CI FECHA-SE AQUI: o que existe no Cloudflare e ainda não está no índice entra na
    * lista, marcado — ver `escolasANascer`. */
   const aNascer = await escolasANascer({ kv, conhecidas: escolas });
@@ -422,10 +441,10 @@ async function escolasDoIndiceComComercial({ token, kv, env }) {
  * slug com `/` ou `..` leria outro arquivo. A forma vem da mesma regra dos slugs de escola em
  * todo o repositório (`[a-z0-9-]`), e o roteador já a aplica — esta é a segunda barreira.
  */
-async function eloDaEscola({ token, slug, fetchImpl }) {
+async function eloDaEscola({ token, slug, fetchImpl, env }) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(String(slug || ''))) return null;
   const texto = await lerArquivo({
-    token, dono: DONO, repo: REPO, ref: REF, caminho: 'escola/' + slug + '/indice.json', fetchImpl,
+    token, ...doGitHub(env), ref: REF, caminho: 'escola/' + slug + '/indice.json', fetchImpl,
   });
   if (!texto) return null;
   try { return JSON.parse(texto); } catch { return null; }
@@ -680,9 +699,9 @@ function desfechoDoKvParaOElo({ cloudflare, morada, slug }) {
   };
 }
 
-async function moradaDaEscola({ token, slug, fetchImpl }) {
+async function moradaDaEscola({ token, slug, fetchImpl, env }) {
   const caminho = 'wrangler.' + slug + '.jsonc';
-  const texto = await lerArquivo({ token, dono: DONO, repo: REPO, ref: REF, caminho, fetchImpl });
+  const texto = await lerArquivo({ token, ...doGitHub(env), ref: REF, caminho, fetchImpl });
   /* A ESCOLA DE UM SHARD NÃO TEM CONFIG PRÓPRIA (15/11/2026) — e é o ÍNDICE que diz isso.
    *
    * Num shard, `wrangler.<escola>.jsonc` não existe: seria ela que faria o `deploy-escolas` subir
@@ -697,7 +716,7 @@ async function moradaDaEscola({ token, slug, fetchImpl }) {
    * diferente do `slug` como «não apagues este script, ele não é uma escola». */
   if (!texto) {
     const doIndice = await lerArquivo({
-      token, dono: DONO, repo: REPO, ref: REF, caminho: 'escola/' + slug + '/indice.json', fetchImpl,
+      token, ...doGitHub(env), ref: REF, caminho: 'escola/' + slug + '/indice.json', fetchImpl,
     });
     let shard = '';
     try { shard = String((JSON.parse(doIndice) || {}).shard || '').trim(); } catch (erro) { shard = ''; }
@@ -724,7 +743,7 @@ async function moradaDaEscola({ token, slug, fetchImpl }) {
     let namespaceDoShard = null;
     try {
       const doShard = await lerArquivo({
-        token, dono: DONO, repo: REPO, ref: REF, caminho: 'wrangler.' + shard + '.jsonc', fetchImpl,
+        token, ...doGitHub(env), ref: REF, caminho: 'wrangler.' + shard + '.jsonc', fetchImpl,
       });
       const cfgShard = doShard ? lerJsonc(doShard) : null;
       const bloco = cfgShard && Array.isArray(cfgShard.kv_namespaces) ? cfgShard.kv_namespaces[0] : null;
@@ -787,7 +806,7 @@ async function escolasConhecidas(env) {
   let indice = false;
   if (env && env.GITHUB_TOKEN) {
     try {
-      const acervo = await acervoDoIndice({ token: env.GITHUB_TOKEN });
+      const acervo = await acervoDoIndice({ token: env.GITHUB_TOKEN, env });
       for (const e of acervo.escolas || []) {
         const slug = String((e && e.slug) || '').trim();
         /* A ESCOLA EXPURGADA FICA NO ÍNDICE, E NÃO É UMA ESCOLA (16/11/2026).
@@ -902,7 +921,7 @@ async function expurgar(env, deps) {
     }
     try {
       const auditoria = await auditar({
-        token: ghToken, dono: DONO, repo: REPO, ref: REF, slug,
+        token: ghToken, ...doGitHub(env), ref: REF, slug,
         shards: scriptsDeConfianca(env),
       });
       if (!auditoria.ok) {
@@ -924,14 +943,14 @@ async function expurgar(env, deps) {
      * ficaria no ar a apontar ao shard, e a escola continuaria a responder num endereço que devia
      * estar morto. */
     let morada = null;
-    try { morada = await moradaDaEscola({ token: ghToken, slug }); } catch (erro) { morada = null; }
+    try { morada = await moradaDaEscola({ token: ghToken, slug, env }); } catch (erro) { morada = null; }
     const worker = (morada && morada.worker) || undefined;
     const kvDaEscola = morada && morada.kvNamespaceId
       ? { namespaceId: morada.kvNamespaceId, prefixos: prefixosDaEscola(slug) }
       : undefined;
     try {
       relatorio.expurgadas.push(await excluir({
-        token, accountId: ACCOUNT_ID, slug, worker, kv: kvDaEscola,
+        token, accountId: contaDoCloudflare(env), slug, worker, kv: kvDaEscola,
         scripts: scriptsDeConfianca(env), mapaKv: env && env.PADD_KV,
       }));
     } catch (erro) {
@@ -1138,9 +1157,9 @@ async function responderCriacao(request, env, opcoes) {
      * resposta. Quando o índice não responde, a varredura responde — e aí degrada-se para o
      * slug, como antes. */
     const existentes = await listarProfessoresPeloIndice({
-      token: env && env.GITHUB_TOKEN, dono: DONO, repo: REPO, ref: REF,
+      token: env && env.GITHUB_TOKEN, ...doGitHub(env), ref: REF,
       kv: env && env.PADD_KV,
-    }).then((r) => r.professores).catch(() => listarProfessores({ token: env && env.GITHUB_TOKEN, dono: DONO, repo: REPO, ref: REF }));
+    }).then((r) => r.professores).catch(() => listarProfessores({ token: env && env.GITHUB_TOKEN, ...doGitHub(env), ref: REF }));
     let professor = null;
     let nomeDeExibicao = professorNome;
     if (professorExistente) {
@@ -1248,7 +1267,7 @@ async function responderCriacao(request, env, opcoes) {
       let pendente = null;
       try {
         pendente = await pendenciaDoKv({
-          token: env && env.GITHUB_TOKEN, dono: DONO, repo: REPO, ref: REF, slug: slugPedido,
+          token: env && env.GITHUB_TOKEN, ...doGitHub(env), ref: REF, slug: slugPedido,
         });
       } catch (err) { pendente = null; }
       if (pendente) {
@@ -1273,7 +1292,7 @@ async function responderCriacao(request, env, opcoes) {
       nome,
       senhaAdmin,
       token,
-      accountId: ACCOUNT_ID,
+      accountId: contaDoCloudflare(env),
       githubToken: env && env.GITHUB_TOKEN,
       professorNome: nomeDeExibicao,
       // A PASTA vai declarada, não derivada do nome (17/10/2026): é ela que o motor usa em
@@ -1337,7 +1356,7 @@ async function responderCriacao(request, env, opcoes) {
     if (!disparo.ok) {
       const desfeito = await desfazerPlaceholder({
         token,
-        accountId: ACCOUNT_ID,
+        accountId: contaDoCloudflare(env),
         escola: escola.escola,
         nome,
       });
@@ -1823,7 +1842,7 @@ async function regimeDeTeste(kv, agora, minutos) {
  * Devolve `{ interrompido, motivo, porque }` — `porque` diz qual das três condições falhou, para que
  * uma recusa futura não volte a ser um silêncio.
  */
-async function expurgoInterrompido({ kv, token, slug }) {
+async function expurgoInterrompido({ kv, token, slug, env }) {
   const e = String(slug || '').trim();
   if (!e) return { interrompido: false, porque: 'sem escola' };
   if (!kv || typeof kv.get !== 'function' || typeof kv.list !== 'function') {
@@ -1832,7 +1851,7 @@ async function expurgoInterrompido({ kv, token, slug }) {
   let shard = '';
   try {
     const doIndice = await lerArquivo({
-      token, dono: DONO, repo: REPO, ref: REF, caminho: 'escola/' + e + '/indice.json',
+      token, ...doGitHub(env), ref: REF, caminho: 'escola/' + e + '/indice.json',
     });
     shard = String((JSON.parse(doIndice) || {}).shard || '').trim();
   } catch (erro) { shard = ''; }
@@ -1901,7 +1920,7 @@ async function podeExpurgar({ env, slug, agora, minutos }) {
   }
   let medido = null;
   try {
-    medido = await expurgoInterrompido({ kv, token: env.GITHUB_TOKEN, slug });
+    medido = await expurgoInterrompido({ kv, token: env.GITHUB_TOKEN, slug, env });
   } catch (erro) { medido = null; }
   if (!medido || !medido.interrompido) {
     return Object.assign({}, veredicto, {
@@ -2590,7 +2609,7 @@ async function gravarComercial(kv, escola, mudanca, quem, opcoes) {
 async function lerRetratoDaEscola({ env, escola, token, elo, fetchImpl }) {
   const slug = String(escola || '').trim();
   if (!token || !slug) return { ok: false, motivo: 'sem token ou sem escola' };
-  const inventario = elo || await eloDaEscola({ token, slug, fetchImpl });
+  const inventario = elo || await eloDaEscola({ token, slug, fetchImpl, env });
   if (!inventario) return { ok: false, motivo: 'a escola não tem elo' };
 
   let commit = null;
@@ -2603,7 +2622,7 @@ async function lerRetratoDaEscola({ env, escola, token, elo, fetchImpl }) {
   if (!commit) {
     try {
       const doGit = await commitDoRetratoDaEscola({
-        token, dono: DONO, repo: REPO, ref: REF, slug, fetchImpl,
+        token, ...doGitHub(env), ref: REF, slug, fetchImpl,
       });
       if (doGit && doGit.commit) { commit = doGit.commit; origem = 'git'; }
     } catch (erro) { commit = null; }
@@ -2613,7 +2632,7 @@ async function lerRetratoDaEscola({ env, escola, token, elo, fetchImpl }) {
   let indice = null;
   try {
     const texto = await lerArquivo({
-      token, dono: DONO, repo: REPO, ref: commit,
+      token, ...doGitHub(env), ref: commit,
       caminho: 'escola/' + slug + '/envelopes/.indice.json', fetchImpl,
     });
     indice = texto ? JSON.parse(texto) : null;
@@ -2663,7 +2682,7 @@ async function criarConvite({ env, escola, por }) {
   const ghToken = env && env.GITHUB_TOKEN;
   if (!ghToken) return { ok: false, status: 500, erro: 'GITHUB_TOKEN ausente no Worker' };
 
-  const elo = await eloDaEscola({ token: ghToken, slug });
+  const elo = await eloDaEscola({ token: ghToken, slug, env });
   if (!elo) {
     return {
       ok: false, status: 404,
@@ -3356,7 +3375,7 @@ async function recriarEscola({ env, escola, plano, lotesProfessores, lotesAlunos
 
   /* 1. O ELO. Sem ele não há proveniência, e «recriar» seria inventar uma escola com um nome que
    * já existiu — que é o oposto do que este botão faz. */
-  const elo = await eloDaEscola({ token: ghToken, slug });
+  const elo = await eloDaEscola({ token: ghToken, slug, env });
   if (!elo) {
     return {
       ok: false, status: 404,
@@ -3531,7 +3550,7 @@ async function recriarEscola({ env, escola, plano, lotesProfessores, lotesAlunos
       senhaAdmin: senhaDaDirecao || '',
       senhaProfessor: senhaDoProfessor || '',
       token: cfToken,
-      accountId: ACCOUNT_ID,
+      accountId: contaDoCloudflare(env),
       githubToken: ghToken,
       professorNome,
       professorSlug: quem.slug,
@@ -3552,7 +3571,7 @@ async function recriarEscola({ env, escola, plano, lotesProfessores, lotesAlunos
   /* 7. O MOTOR. Sem o disparo não há scaffold nem deploy — e a escola ficaria a responder num
    * endereço vazio. É a mesma regra da criação: falhando o disparo, desfaz-se e diz-se. */
   const disparo = await dispararCriacao({
-    token: ghToken, dono: DONO, repo: REPO, ref: REF,
+    token: ghToken, ...doGitHub(env), ref: REF,
     inputs: {
       professor: quem.slug,
       'professor-nome': professorNome,
@@ -3588,7 +3607,7 @@ async function recriarEscola({ env, escola, plano, lotesProfessores, lotesAlunos
   });
   if (!disparo.ok) {
     const desfeito = await desfazerPlaceholder({
-      token: cfToken, accountId: ACCOUNT_ID, escola: criada.escola, nome,
+      token: cfToken, accountId: contaDoCloudflare(env), escola: criada.escola, nome,
     });
     return {
       ok: false, status: 502,
@@ -4927,7 +4946,7 @@ async function fetch(request, env) {
     try {
       // UMA leitura do acervo, e dele saem as duas partes: a lista de professores (que o índice
       // deriva das escolas e dos ciclos) e as escolas, para saber quais estão vivas.
-      const acervo = await acervoDoIndice({ token });
+      const acervo = await acervoDoIndice({ token, env });
       /* AS FICHAS DA PESSOA VÊM DO KV (23/11/2026). O índice não as pode guardar (o
        * `check-indices` proíbe e-mail e telefone lá), e é nelas que estão o documento e os
        * contactos que a página passou a mostrar. Um `get` por professor, em paralelo — nunca um
@@ -5073,7 +5092,7 @@ async function fetch(request, env) {
     if (!token) return painel.resposta(painel.paginaSemToken(), 500);
     const slug = mRegistro[1];
     try {
-      const indice = await eloDaEscola({ token, slug });
+      const indice = await eloDaEscola({ token, slug, env });
       // SEM ELO, SEM REGISTO. Uma página de «registo» para uma escola que nunca existiu é pior
       // do que um 404 — e o 404 custa UMA requisição, não a construção do acervo inteiro.
       if (!indice) return painel.resposta(painel.paginaDasApagadas({ escolas: [] }), 404);
@@ -5120,7 +5139,7 @@ async function fetch(request, env) {
       // PELO ÍNDICE — a lista de professores era a varredura mais cara da raiz: a árvore inteira
       // mais uma leitura do inventário de cada escola do professor, a cada abertura da página.
       const r = await listarProfessoresPeloIndice({
-        token, dono: DONO, repo: REPO, ref: REF,
+        token, ...doGitHub(env), ref: REF,
         kv: env && env.PADD_KV,
         reconstruir: url.searchParams.get('reconstruir') === '1',
       });
@@ -5450,7 +5469,7 @@ async function fetch(request, env) {
       let janelaDaCache = Boolean(janela) && !janelaVelha;
       if (janelaVelha) {
         janela = await leituraDoMonitor.runsDoGithub({
-          token, dono: DONO, repo: REPO, desdeIso: primeiroDoMes + 'T00:00:00Z',
+          token, ...doGitHub(env), desdeIso: primeiroDoMes + 'T00:00:00Z',
           agora: agoraIso, paginas: 10,
         });
         janelaDaCache = false;
@@ -5495,7 +5514,7 @@ async function fetch(request, env) {
         .slice(0, TECTO_DE_MEDICOES);
       for (const r of porMedir) {
         const jobs = await leituraDoMonitor.minutosDoRunNoGithub({
-          token, dono: DONO, repo: REPO, id: r.id,
+          token, ...doGitHub(env), id: r.id,
         });
         if (jobs) { cache.medidos[r.id] = jobs; medidosAgora += 1; }
       }
@@ -5517,7 +5536,7 @@ async function fetch(request, env) {
         const alvo = janela.runs.find((r) => cache.medidos[r.id] && r.estado === 'completed');
         if (alvo) {
           const fact = await leituraDoMonitor.facturavelDoRunNoGithub({
-            token, dono: DONO, repo: REPO, id: alvo.id,
+            token, ...doGitHub(env), id: alvo.id,
           });
           if (fact) {
             conferencia = {
@@ -5551,7 +5570,7 @@ async function fetch(request, env) {
         (cache.facturado && (cache.facturado.ano !== hoje.slice(0, 4) || cache.facturado.mes !== String(Number(hoje.slice(5, 7)))));
       if (facturaVelha) {
         facturado = await leituraDoMonitor.consumoFacturadoDoGithub({
-          token, dono: DONO, ano: hoje.slice(0, 4), mes: String(Number(hoje.slice(5, 7))),
+          token, ...doGitHub(env), ano: hoje.slice(0, 4), mes: String(Number(hoje.slice(5, 7))),
         });
         cache.facturado = facturado;
         cache.facturadoEm = agoraIso;
@@ -5580,7 +5599,7 @@ async function fetch(request, env) {
       const visibilidadeVelha = !cache.visibilidadeEm ||
         (Date.now() - Date.parse(cache.visibilidadeEm)) > 5 * 60 * 1000;
       if (visibilidadeVelha) {
-        visibilidade = await leituraDoMonitor.visibilidadeDoRepo({ token, dono: DONO, repo: REPO });
+        visibilidade = await leituraDoMonitor.visibilidadeDoRepo({ token, ...doGitHub(env) });
         cache.visibilidade = visibilidade;
         cache.visibilidadeEm = agoraIso;
       }
@@ -5631,7 +5650,7 @@ async function fetch(request, env) {
       if (!analitica || !cache.analiticaEm ||
           (Date.now() - Date.parse(cache.analiticaEm)) > CACHE_DA_ANALITICA_MS) {
         analitica = await analiticaDoCf.analiticaDoCloudflare({
-          token: cfToken, accountId: ACCOUNT_ID, agora: agoraIso, dias: 7,
+          token: cfToken, accountId: contaDoCloudflare(env), agora: agoraIso, dias: 7,
         });
         /* SÓ SE GUARDA O QUE SE LEU. Uma falha guardada faria o painel dizer «não medido» durante
          * quinze minutos depois de uma falha de rede de dois segundos. */
@@ -5874,7 +5893,7 @@ async function fetch(request, env) {
     }
     const querPublico = pedido === 'sim';
     const feito = await leituraDoMonitor.definirVisibilidadeDoRepo({
-      token: env && env.GITHUB_TOKEN, dono: DONO, repo: REPO, publico: querPublico,
+      token: env && env.GITHUB_TOKEN, ...doGitHub(env), publico: querPublico,
     });
     if (feito.ok) {
       /* A CACHE DO MONITOR É INVALIDADA AGORA, e não daqui a uma hora: quem carrega no botão vai
@@ -6305,7 +6324,7 @@ async function fetch(request, env) {
     if (!token) return responderJson({ ok: false, erro: 'GITHUB_TOKEN ausente no Worker' }, 500);
     try {
       const r = await listarEscolasPeloIndice({
-        token, dono: DONO, repo: REPO, ref: REF,
+        token, ...doGitHub(env), ref: REF,
         kv: env && env.PADD_KV,
         reconstruir: url.searchParams.get('reconstruir') === '1',
       });
@@ -6507,7 +6526,7 @@ async function fetch(request, env) {
      */
     try {
       const auditoria = await auditarProvenienciaDaEscola({
-        token: ghToken, dono: DONO, repo: REPO, ref: REF, slug,
+        token: ghToken, ...doGitHub(env), ref: REF, slug,
         /* A LISTA DE SCRIPTS DE CONFIANÇA VAI JUNTO (15/11/2026): é ela que distingue «uma escola»
          * de «o shard que serve várias» — a mesma que o `excluirEscola` usa para não apagar o
          * script do shard. A pergunta é a mesma, e a resposta não pode sair de dois sítios. */
@@ -6568,7 +6587,7 @@ async function fetch(request, env) {
     let paraAsCartas = null;
     let nomeDaEscola = null;
     try {
-      eloDoExpurgo = await eloDaEscola({ token: ghToken, slug });
+      eloDoExpurgo = await eloDaEscola({ token: ghToken, slug, env });
       const quem = eloDoExpurgo ? responsavelDoInventario(eloDoExpurgo) : { slug: '' };
       const cadastroDaVez = await lerCadastroDaEscola(env, slug);
       const paraOMail = await cadastroParaOMail({
@@ -6662,7 +6681,7 @@ async function fetch(request, env) {
     // não existir mesmo, a escola não está no registro e não há o que expurgar.)
     let morada = null;
     try {
-      morada = await moradaDaEscola({ token: ghToken, slug });
+      morada = await moradaDaEscola({ token: ghToken, slug, env });
     } catch (err) {
       return responderJson(Object.assign(relatorio, {
         ok: false,
@@ -6698,7 +6717,7 @@ async function fetch(request, env) {
     try {
       relatorio.cloudflare = await excluirEscola({
         token: cfToken,
-        accountId: ACCOUNT_ID,
+        accountId: contaDoCloudflare(env),
         slug,
         worker: morada.worker || slug,
         kv: {
@@ -6737,7 +6756,7 @@ async function fetch(request, env) {
     const desfechoKv = desfechoDoKvParaOElo({ cloudflare: relatorio.cloudflare, morada, slug });
     try {
       relatorio.repositorio = await apagarEscolaDoRepo({
-        token: ghToken, dono: DONO, repo: REPO, ref: REF, slug, confirmacao, motivo,
+        token: ghToken, ...doGitHub(env), ref: REF, slug, confirmacao, motivo,
         kv: desfechoKv,
         // A PROVENIÊNCIA VAI PARA O ELO. É o que sobra das âncoras depois de apagadas: o que
         // existia, com que hashes, e a impressão do conjunto — ver `comElo`.
@@ -6837,7 +6856,7 @@ async function fetch(request, env) {
 
     let pendencia = null;
     try {
-      pendencia = await pendenciaDoKv({ token: ghToken, dono: DONO, repo: REPO, ref: REF, slug });
+      pendencia = await pendenciaDoKv({ token: ghToken, ...doGitHub(env), ref: REF, slug });
     } catch (err) {
       return responderJson({ ok: false, erro: 'não consegui ler o índice da escola: ' + ((err && err.message) || String(err)) }, 500);
     }
@@ -6859,7 +6878,7 @@ async function fetch(request, env) {
     let namespaceDoKv = pendencia.namespaceId;
     if (!namespaceDoKv) {
       let morada = null;
-      try { morada = await moradaDaEscola({ token: ghToken, slug }); } catch (err) { morada = null; }
+      try { morada = await moradaDaEscola({ token: ghToken, slug, env }); } catch (err) { morada = null; }
       namespaceDoKv = (morada && morada.kvNamespaceId) || null;
     }
     if (!namespaceDoKv) {
@@ -6874,7 +6893,7 @@ async function fetch(request, env) {
     try {
       kv = await apagarChavesDeEscola({
         token: cfToken,
-        accountId: ACCOUNT_ID,
+        accountId: contaDoCloudflare(env),
         namespaceId: namespaceDoKv,
         prefixos: pendencia.prefixos || prefixosDaEscola(slug),
         prefixo: null,
@@ -6895,10 +6914,10 @@ async function fetch(request, env) {
     let registro = null;
     if (kv && kv.ok === true) {
       try {
-        const indiceAtual = await lerArquivo({ token: ghToken, dono: DONO, repo: REPO, ref: REF, caminho: 'escola/' + slug + '/indice.json' });
+        const indiceAtual = await lerArquivo({ token: ghToken, ...doGitHub(env), ref: REF, caminho: 'escola/' + slug + '/indice.json' });
         const novo = comResolucaoDoKv(indiceAtual, { resultado: kv });
         registro = await atualizarIndiceDaEscola({
-          token: ghToken, dono: DONO, repo: REPO, ref: REF, slug, conteudo: novo,
+          token: ghToken, ...doGitHub(env), ref: REF, slug, conteudo: novo,
         });
       } catch (err) {
         registro = { ok: false, erro: (err && err.message) || String(err) };

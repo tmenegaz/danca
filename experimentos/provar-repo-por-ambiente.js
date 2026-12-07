@@ -103,7 +103,10 @@ function semComentarios(texto) {
 }
 
 /** A varredura, numa função — é ela que a §5 exercita contra um texto que TEM o defeito. */
-const LITERAL = /dono:\s*'tmenegaz'|repo:\s*'danca'/;
+/* A VARRE DURA TRÊS COISAS, e a terceira entrou a 07/12/2026: a CONTA do Cloudflare. Ela estava
+ * escrita à mão em `raiz.js` — a da produção — e por isso o painel da leaf respondia «not
+ * authorized for that account», com o token certo nas mãos. Mesma família, mesma cura. */
+const LITERAL = /dono:\s*'tmenegaz'|repo:\s*'danca'|accountId:\s*'[0-9a-f]{32}'/;
 function varrer(texto) {
   return semComentarios(texto).split('\n')
     .map((l, i) => ({ linha: i + 1, texto: l.trim() }))
@@ -173,14 +176,45 @@ function varrer(texto) {
      * chave — que é o do namespace. */
     const idReal = (/"kv_namespaces"[\s\S]*?"id":\s*"([0-9a-f]{32})"/.exec(bruto) || [])[1];
     provar('o id do KV da leaf lê-se do `wrangler.danca.jsonc`', Boolean(idReal), idReal);
-    const base = bruto.split(idReal).join('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
+    /* E A CONTA REAL TAMBÉM, pelo mesmo motivo: a fixture tem de ser coerente com ela própria. O
+     * id da conta lê-se do ficheiro (escrevê-lo à mão seria a mesma armadilha por outra porta). */
+    const contaReal = (/"CLOUDFLARE_ACCOUNT_ID":\s*"([0-9a-f]{32})"/.exec(bruto) || [])[1];
+    provar('o id da conta lê-se do `wrangler.danca.jsonc`', Boolean(contaReal), contaReal);
+    const base = bruto.split(idReal).join('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+      .split(contaReal).join('dddddddddddddddddddddddddddddddd');
+    /* AS CONTAS TAMBÉM, e inventadas como os namespaces: o promotor recusa quando faltam, e é o
+     * comportamento certo — a asserção da §4 é sobre o REPOSITÓRIO, e as contas existem só para a
+     * configuração poder ser ajustada. */
     const factos = { kvLeaf: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', kvBeta: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-      kvProd: 'cccccccccccccccccccccccccccccccc', subdominioBeta: 'lastro-beta' };
+      kvProd: 'cccccccccccccccccccccccccccccccc', subdominioBeta: 'lastro-beta',
+      contaLeaf: 'dddddddddddddddddddddddddddddddd', contaBeta: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+      contaProd: 'ffffffffffffffffffffffffffffffff' };
     const doBeta = ajustarConfiguracao(base, 'beta', factos);
     const daProd = ajustarConfiguracao(base, 'prod', factos);
     const repoDe = (t) => (t.match(/"GITHUB_REPO"\s*:\s*"([a-z-]+)"/) || [])[1];
     provar('a config do beta diz `danca-beta`', repoDe(doBeta) === 'danca-beta', repoDe(doBeta));
     provar('a config da prod diz `danca-prod`', repoDe(daProd) === 'danca-prod', repoDe(daProd));
+
+    /* ── 4b. A CONTA DO CLOUDFLARE TAMBÉM É DO AMBIENTE ─────────────────────────────────────
+     * Medido a 07/12/2026, e o sintoma foi «o GraphQL respondeu com erro: not authorized for that
+     * account» no painel da leaf — com o token certo instalado no Worker. A conta PERGUNTADA era a
+     * da produção, escrita à mão em `raiz.js`. Nada falhava alto: o painel abria e dizia que não
+     * mediu. */
+    console.log('\n4b · a conta do Cloudflare é do ambiente, e o promotor troca-a');
+    const fonte = fs.readFileSync(path.join(RAIZ, 'motor/servidor/raiz.js'), 'utf8');
+    provar('o `raiz.js` lê a conta do `env`',
+      /contaDoCloudflare\s*\(env\)/.test(fonte));
+    const daConta = (t) => (t.match(/"CLOUDFLARE_ACCOUNT_ID":\s*"([0-9a-f]{32})"/) || [])[1];
+    const contaDoBeta = daConta(ajustarConfiguracao(base, 'beta', factos));
+    const contaDaProd = daConta(ajustarConfiguracao(base, 'prod', factos));
+    provar('o beta leva a conta do beta', contaDoBeta === factos.contaBeta, contaDoBeta);
+    provar('a prod leva a conta da prod', contaDaProd === factos.contaProd, contaDaProd);
+    provar('e as duas são diferentes (a troca não é cosmética)', contaDoBeta !== contaDaProd);
+    let recusaConta = false;
+    try {
+      ajustarConfiguracao(base, 'prod', Object.assign({}, factos, { contaProd: '' }));
+    } catch (e) { recusaConta = /falta o id da conta/.test(e.message); }
+    provar('sem o id da conta no `.env` o promotor RECUSA, em vez de adivinhar', recusaConta);
 
     console.log('\n5 · a sonda vê o defeito quando ele lá está (senão a §1 não mede nada)');
     const comDefeito = 'function f(env) {\n'

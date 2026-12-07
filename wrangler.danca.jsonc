@@ -67,6 +67,12 @@
     // cada `wrangler.*.jsonc` deste repo.
     "GITHUB_DONO": "tmenegaz",
     "GITHUB_REPO": "danca",
+    // A CONTA DO CLOUDFLARE **DESTA CASA**, e não uma frase feita no código (07/12/2026).
+    // O `motor/servidor/raiz.js` perguntava sempre à conta `2628f36f…` — a da produção — e por
+    // isso o painel da leaf respondia «not authorized for that account», com o token certo nas
+    // mãos. O VALOR É DESTA CASA E É AJUSTADO NA PROMOÇÃO, como o namespace do KV: é o
+    // `tools/promover.js` que o troca pelo do destino.
+    "CLOUDFLARE_ACCOUNT_ID": "9c82e9d60b4a58454f283ccf5efae047",
 
     // OS DOIS ENDEREÇOS DESTA PÁGINA (25/11/2026).
     //
