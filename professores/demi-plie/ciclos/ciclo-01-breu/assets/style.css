@@ -82,6 +82,25 @@
   --alerta: #8f5a12;  /* parcial (>=4,92:1) */
   --falha: #9b1c1c;   /* erro / não aconteceu (>=6,95:1) */
 
+  /* ── AS TRÊS CASAS, E A COR DE CADA UMA (07/12/2026) ────────────────────────────────────────
+   *
+   * O painel é o MESMO código em três ambientes, e até hoje era o mesmo HTML byte a byte — nada
+   * no ecrã dizia onde se estava. Quem abre três separadores edita naquele que acha que é a leaf
+   * e está no da produção, e não há aviso nenhum. É a mesma classe de engano que o `por: "host"`
+   * resolveu para as escolas.
+   *
+   * AS TRÊS SÃO CORES QUE JÁ EXISTEM na casa, e não tons novos: o verde é o `--ok` (o «aconteceu»),
+   * o turquesa é o `--marca` escurecido da Cortina, e o bordô é o `--burgundy` da identidade. Escolha
+   * dela: «a cor do ambiente Leaf vai ser verde… a do beta vai ser o azul turquesa… o bordô vai ser
+   * a cor que a gente vai usar no prod».
+   *
+   * O TEXTO É BRANCO SOBRE OS TRÊS, e foi medido: 6,57:1 no verde, 5,68:1 no turquesa e 11,29:1 no
+   * bordô. Todos passam AA para texto pequeno — e este é pequeno. */
+  --casa-leaf: #1d6b2f;   /* o mesmo valor do `--ok` */
+  --casa-beta: #00708c;   /* o `--marca` da Cortina (o turquesa cheio dá 2,52:1, não serve) */
+  --casa-prod: #6b1f2e;   /* o `--burgundy` da casa */
+  --casa-texto: #ffffff;  /* branco: medido sobre as três, o pior é 5,68:1 */
+
   /* --- Fundos de estado -----------------------------------------------------------
      O resultado do registro tem fundo próprio: a faixa que diz «aconteceu», «parcial»
      ou «não aconteceu» é lida de longe, e pintá-la com o tom do papel a apagaria. Os
@@ -3071,6 +3090,32 @@ section.caixa.preenchido[data-dobra="fechada"] > h2 { color: var(--ok); }
 .res.ok { display: block; background: var(--ok-fundo); border: 1px solid var(--ok); color: var(--ok); }
 .res.erro { display: block; background: var(--falha-fundo); border: 1px solid var(--falha); color: var(--falha); }
 .res.aviso { display: block; background: var(--alerta-fundo); border: 1px solid var(--alerta); color: var(--alerta); }
+
+/* ---------- A CASA EM QUE SE ESTÁ — o distintivo do ambiente (07/12/2026) ----------
+   Antes da logomarca, e pequeno: isto não é um título, é uma etiqueta de contexto. Ocupa o lugar
+   que a vista procura primeiro (o canto donde se lê a página) sem competir com a assinatura.
+
+   O `data-casa` é o que escolhe a cor, e o valor vem da `var` do Worker — nunca de uma classe
+   escrita à mão no HTML, que seria uma segunda fonte e divergiria no primeiro deploy trocado. */
+.casa {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 2px var(--esp-2);
+  margin-right: var(--esp-2);
+  border-radius: 999px;
+  font: 700 0.62rem/1.6 var(--ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--casa-texto);
+  background: var(--casa-cor, var(--soft));
+  white-space: nowrap;
+}
+.casa[data-casa="leaf"] { --casa-cor: var(--casa-leaf); }
+.casa[data-casa="beta"] { --casa-cor: var(--casa-beta); }
+.casa[data-casa="prod"] { --casa-cor: var(--casa-prod); }
+/* Uma casa desconhecida NÃO fica sem cor nem inventa uma: fica com o neutro do `--soft` e diz o
+ * que recebeu. É a mesma disciplina do `conferir-promocao` — não se adivinha, mostra-se. */
 .res.ok a { color: inherit; }
 
 /* ---------- o aviso do gesto — a pilha do canto (19/11/2026) -----------------

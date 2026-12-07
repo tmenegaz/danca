@@ -205,6 +205,7 @@ function tabelaDosAmbientes(factos) {
   const subBeta = factos.subdominioBeta;
   return {
     leaf: {
+      casa: 'leaf',
       kv: factos.kvLeaf,
       conta: factos.contaLeaf,
       hostDono: 'danca.lastro-leaf.workers.dev',
@@ -212,6 +213,7 @@ function tabelaDosAmbientes(factos) {
       repo: 'danca',
     },
     beta: {
+      casa: 'beta',
       kv: factos.kvBeta,
       conta: factos.contaBeta,
       hostDono: subBeta ? 'danca.' + subBeta + '.workers.dev' : '',
@@ -219,6 +221,7 @@ function tabelaDosAmbientes(factos) {
       repo: 'danca-beta',
     },
     prod: {
+      casa: 'prod',
       kv: factos.kvProd,
       conta: factos.contaProd,
       hostDono: 'danca.padd.com.br',
@@ -302,6 +305,11 @@ function ajustarConfiguracao(texto, para, factos) {
   }
   if (tabela[de].conta) troca('"CLOUDFLARE_ACCOUNT_ID": "' + tabela[de].conta + '"',
     '"CLOUDFLARE_ACCOUNT_ID": "' + tabela[para].conta + '"');
+
+  /* E A CASA EM QUE SE ESTÁ, que o painel desenha no cabeçalho (07/12/2026). Sem esta troca, o
+   * painel do beta — promovido da leaf — continuaria a dizer «Leaf», e o distintivo passaria a
+   * afirmar o contrário do que serve: pior do que não existir. */
+  troca('"AMBIENTE": "' + tabela[de].casa + '"', '"AMBIENTE": "' + tabela[para].casa + '"');
 
   /* OS ENDEREÇOS DO PAINEL. Na prod o `.workers.dev` SAI, e isso não é cosmética: a
    * `ehPaginaPublica` trata qualquer `*.workers.dev` como o lado do painel, atrás de senha; deixar
