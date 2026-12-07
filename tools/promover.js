@@ -290,6 +290,64 @@ function main() {
     throw new Error('o destino «' + destino + '» já existe e não está vazio');
   }
 
+  /* ── A ÁRVORE ASSENTA EM CIMA DO DESTINO, E NÃO NUMA HISTÓRIA NOVA (07/12/2026) ────────────
+   *
+   * O QUE ESTAVA ERRADO, e foi medido com três pushes no `danca-beta`:
+   *   · o primeiro push, para um repositório VAZIO, disparou o CI;
+   *   · um force-push sobre história NÃO RELACIONADA não disparou nada;
+   *   · um commit NORMAL disparou — e o `conferir-promocao.js` RECUSOU-O, porque não tinha o
+   *     marcador `Promovido-de:`.
+   *
+   * Juntas as três: o destino só pode publicar o que chegou por force-push, e é o force-push que
+   * não dispara o CI. O único caminho que o portão aceita era o único em que o portão não corria.
+   * Uma promoção aterrava sem deploy e sem guarda, e o sintoma — repositório mudado, ambiente a
+   * servir a versão anterior — é indistinguível de sucesso.
+   *
+   * A CORREÇÃO. Em vez de `git init` e história nova, a árvore do destino é reconstruída em cima
+   * do `main` que lá está: fetch, reset, apagar o que estava, escrever o que viaja, commit. O push
+   * passa a FAST-FORWARD, portanto o CI dispara como em qualquer commit e o marcador continua a
+   * existir para o portão. Ganha-se ainda o encadeamento: passa a ver-se a sequência de promoções,
+   * que se perdia a cada `git init`.
+   *
+   * A CREDENCIAL NÃO SE GUARDA AQUI. O URL do destino vem do ambiente (`DESTINO_REMOTO`), posto
+   * por quem chama — o workflow da leaf, com o PAT que só escreve naquele repositório. Este
+   * ficheiro nunca lê o `.env` para uma credencial de escrita, e o push continua a ser do chamador
+   * (`git push destino main`), agora sem `--force`.
+   */
+  if (empurrar && !seco) {
+    const remoto = String(process.env.DESTINO_REMOTO || '').trim();
+    if (!remoto) {
+      throw new Error('para --empurrar é preciso DESTINO_REMOTO (o URL do repositório do destino,'
+        + ' com a credencial no ambiente): a árvore assenta em cima do `main` que lá está, e isso'
+        + ' exige um fetch. Sem ele o push seria de história nova e o CI do destino não correria.');
+    }
+    fs.mkdirSync(destino, { recursive: true });
+    const d = (args, tolerante) => {
+      try {
+        return execFileSync('git', args, { cwd: destino, encoding: 'utf8', stdio: 'pipe' }).trim();
+      } catch (e) {
+        if (tolerante) return '';
+        throw e;
+      }
+    };
+    d(['init', '-q', '-b', 'main']);
+    d(['remote', 'add', 'destino', remoto]);
+    /* Um repositório VAZIO não tem `main` para buscar, e isso não é erro: é o primeiro push. */
+    const buscou = d(['fetch', '-q', 'destino', 'main'], true);
+    const temAnterior = d(['rev-parse', '--verify', '-q', 'FETCH_HEAD'], true) !== '';
+    if (temAnterior) {
+      d(['reset', '-q', '--hard', 'FETCH_HEAD']);
+      /* O QUE ESTAVA E JÁ NÃO VIAJA TEM DE SAIR. `git rm -r .` apaga do disco e do índice, e é o
+       * que faz a árvore do destino ser IGUAL à promoção em vez de «a promoção por cima de
+       * sobras». Sem isto, um ficheiro retirado da lista de inclusão ficaria lá para sempre. */
+      d(['rm', '-r', '-q', '--ignore-unmatch', '.']);
+      console.log('  assenta em cima de ' + d(['rev-parse', '--short', 'FETCH_HEAD'])
+        + ' (o `main` do destino) — o push será fast-forward, e o CI dispara');
+    } else {
+      console.log('  o destino está vazio: este será o primeiro commit');
+    }
+  }
+
   const todos = git(['ls-files']).split('\n').filter(Boolean);
 
   /* AS ESCOLAS TÊM DE EXISTIR NA ORIGEM. Promover uma escola que não está lá daria um ambiente com
@@ -409,10 +467,10 @@ function main() {
    * pede («recuar é promover a sha anterior»). O marcador `Promovido-de:` é o que o guarda do
    * destino exige, e a sha é a da ORIGEM — é ela que responde «de onde veio isto?».
    *
-   * O PUSH NÃO ESTÁ AQUI, e é de propósito: exigiria guardar neste sítio a credencial do destino.
-   * Quem empurra é o workflow da leaf, com o PAT que só escreve naquele repositório. */
+   * O PUSH CONTINUA A SER DO CHAMADOR — `git push destino main`, agora sem `--force`, porque o
+   * commit assenta em cima do que lá estava. A credencial chegou por `DESTINO_REMOTO` e não fica
+   * guardada em ficheiro nenhum deste repositório. */
   const r = (args) => execFileSync('git', args, { cwd: destino, encoding: 'utf8', stdio: 'pipe' });
-  r(['init', '-q', '-b', 'main']);
   r(['add', '-A']);
   /* O `git add` só regista o bit se `core.fileMode` o deixar, e o silêncio dele é o mesmo do
    * `writeFileSync`. Confere-se no ÍNDICE, que é o que vai para o commit. */
@@ -430,7 +488,7 @@ function main() {
     + 'Ficheiros: ' + lista.length + '\n\n'
     + 'Gerado por tools/promover.js. O MANIFESTO-DA-PROMOCAO.json tem o sha256 de cada ficheiro.\n']);
   console.log('\n  commit criado em ' + destino + ', com o marcador «Promovido-de:».');
-  console.log('  O push é do workflow da leaf — a credencial do destino não se guarda aqui.');
+  console.log('  Para publicar:  git -C ' + destino + ' push destino main   (fast-forward, sem --force)');
 }
 
 if (require.main === module) {

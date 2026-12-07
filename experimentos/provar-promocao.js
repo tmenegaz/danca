@@ -46,6 +46,7 @@ const PROMOVER = path.join(RAIZ, 'tools/promover.js');
 
 let ok = 0;
 let ko = 0;
+let naoExecutado = 0;
 const provar = (rotulo, condicao, detalhe) => {
   if (condicao) { ok += 1; console.log('  ok    ' + rotulo); }
   else {
@@ -289,8 +290,78 @@ function andar(dir, base) {
   provar('e o `hash-ciclo.sh --check` do `derivados` corre e diz a âncora íntegra',
     /âncora íntegra|íntegro/.test(ancora), ancora.slice(-240));
 
+  /* ESTA SECÇÃO SÓ CORRE COM A ÁRVORE LIMPA, e não é uma limitação da prova: é o guarda do
+   * marcador a funcionar. `--empurrar` recusa quando um ficheiro que viaja está por commitar,
+   * porque o `Promovido-de:` afirmaria uma sha que não tem esse conteúdo. Num `pre-commit` a árvore
+   * está suja por construção — portanto aqui diz-se «não executado», e não se finge um verde. */
+  const sujosAgora = git(['status', '--porcelain', '--untracked-files=no']).split('\n').filter(Boolean);
+  if (sujosAgora.length) {
+    naoExecutado += 1;
+    console.log('\n9 · a árvore assenta em cima do destino');
+    console.log('  NÃO EXECUTADO  a árvore tem ' + sujosAgora.length + ' ficheiro(s) por commitar:'
+      + ' `--empurrar` recusa (o marcador afirmaria uma sha que não tem esse conteúdo).'
+      + ' Corre com a árvore limpa.');
+  } else {
+    /* ── 9. A ÁRVORE ASSENTA EM CIMA DO DESTINO ───────────────────────────────────────────────
+     * O defeito que isto prende, medido a 07/12/2026 com três pushes no `danca-beta`: o force-push
+     * de história nova NÃO dispara o CI do destino, e o commit normal — que dispara — é recusado
+     * pelo `conferir-promocao.js`, que exige o marcador. O único caminho que o portão aceita era o
+     * único em que o portão não corria.
+     *
+     * Mede-se com um repositório BARE local: nada toca no ar. Três coisas, e a terceira é a que
+     * costuma passar despercebida — um ficheiro que sai da lista de inclusão tem de SAIR do destino,
+     * senão fica lá para sempre e a árvore deixa de ser a promoção. */
+    console.log('\n9 · a árvore assenta em cima do destino, e o push é fast-forward');
+    const bare = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'destino-')), 'destino.git');
+    execFileSync('git', ['init', '-q', '--bare', bare]);
+    const noBare = (args) => execFileSync('git', ['--git-dir', bare].concat(args),
+      { encoding: 'utf8' }).trim();
+    const promoverEmpurrando = () => {
+      const d = fs.mkdtempSync(path.join(os.tmpdir(), 'promo-push-'));
+      fs.rmSync(d, { recursive: true, force: true });
+      execFileSync(process.execPath, [PROMOVER, '--para', 'beta', '--escolas', escolhidas,
+        '--destino', d, '--empurrar'], { cwd: RAIZ, encoding: 'utf8', stdio: 'pipe',
+        env: Object.assign({}, process.env, {
+          DESTINO_REMOTO: bare, LASTRO_BETA_SUBDOMINIO: 'lastro-beta' }) });
+      execFileSync('git', ['push', '-q', 'destino', 'main'], { cwd: d, encoding: 'utf8', stdio: 'pipe' });
+      return d;
+    };
+
+    const d1 = promoverEmpurrando();
+    provar('o primeiro push, num destino vazio, entra e é fast-forward',
+      noBare(['rev-list', '--count', 'main']) === '1', noBare(['rev-list', '--count', 'main']));
+
+    /* UMA SOBRA NO DESTINO: um ficheiro que lá estava e não viaja. É semeado à mão para que a
+     * asserção seguinte meça a LIMPEZA e não a ausência. */
+    const semear = fs.mkdtempSync(path.join(os.tmpdir(), 'semear-'));
+    execFileSync('git', ['clone', '-q', bare, semear], { encoding: 'utf8' });
+    fs.writeFileSync(path.join(semear, 'sobra.txt'), 'estava no destino e não viaja\n');
+    execFileSync('git', ['add', '-A'], { cwd: semear });
+    execFileSync('git', ['-c', 'user.name=s', '-c', 'user.email=s@l', 'commit', '-q', '-m', 'sobra'],
+      { cwd: semear });
+    execFileSync('git', ['push', '-q', 'origin', 'main'], { cwd: semear });
+
+    const antes = noBare(['rev-parse', 'main']);
+    const d2 = promoverEmpurrando();
+    const depois = noBare(['rev-parse', 'main']);
+    provar('a promoção seguinte assenta em cima da anterior (o pai é o commit que lá estava)',
+      noBare(['rev-parse', 'main^']) === antes, { antes: antes.slice(0, 8), depois: depois.slice(0, 8) });
+    provar('e a história cresce em vez de ser refeita (2 commits de promoção + a sobra)',
+      Number(noBare(['rev-list', '--count', 'main'])) >= 3);
+    let sobrou = true;
+    try { noBare(['cat-file', '-e', 'main:sobra.txt']); } catch (e) { sobrou = false; }
+    provar('e o que estava no destino e já não viaja é APAGADO', sobrou === false);
+    provar('o marcador continua a existir para o portão',
+      /Promovido-de: /.test(noBare(['log', '-1', '--format=%b', 'main'])));
+
+    for (const d of [d1, d2, semear, path.dirname(bare)]) {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  }
+
   fs.rmSync(destino, { recursive: true, force: true });
 
-  console.log('\n' + ok + ' ok, ' + ko + ' falha(s)');
+  console.log('\n' + ok + ' ok, ' + ko + ' falha(s)'
+    + (naoExecutado ? ', ' + naoExecutado + ' não executada(s)' : ''));
   process.exit(ko === 0 ? 0 : 1);
 })();
