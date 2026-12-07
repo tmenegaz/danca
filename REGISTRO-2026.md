@@ -70201,3 +70201,29 @@ o **guarda da procedência** e o registo de quem publicou. O guarda correu à m�
 Os oito endereços respondem **200** depois disso, e os três painéis servem o discriminado. Quando o
 Actions voltar, a próxima promoção passa pelo caminho normal — e **a primeira coisa a verificar é se
 uma execução arranca**.
+
+## 07/12/2026 — O repositório público escondia o `GITHUB_TOKEN` errado em dois Workers
+
+**O que se viu.** A pergunta dela era sobre endereços. Ao medir os painéis para responder, o da
+produção e o do beta respondiam **500**: `não li a árvore do repositório: HTTP 404`.
+
+**A causa é uma regressão minha, de hoje, e o mecanismo vale guardar.** Enquanto o `GITHUB_REPO` era
+`danca` nos três ambientes, todos liam o **mesmo repositório público** — e um repositório público
+responde 200 a qualquer token válido. O token errado dentro do Worker era **invisível**. Hoje o
+`raiz.js` passou a ler o repositório do ambiente (`danca-beta`, `danca-prod`), os dois são
+**privados**, e o token que estava lá não os alcança.
+
+**A medição que separou as duas causas**, e é reutilizável: um token **inválido** dá **401**; um
+token **válido sem acesso àquele repositório** dá **404**. O erro era 404, portanto o token era
+válido e o problema era o âmbito. Medido token a token: `_LEAF` → só `danca`; `_BETA` → `danca` e
+`danca-beta`; `_PROD` → `danca` e `danca-prod`. Os três alcançam `danca` — e é por isso que o
+`GITHUB_REPO: "danca"` de ontem funcionava com qualquer um deles.
+
+**Corrigido.** Instalado o token de cada ambiente no Worker `danca` da respetiva conta
+(`GITHUB_TOKEN_LEAF`, `_BETA`, `_PROD`). Medido depois: os três painéis respondem 200 e listam
+`breu,clablun` com `fonte: indice`, e `/api/monitoramento` responde 200 nos três.
+
+**A lição, e é a mesma de sempre neste repositório.** Um repositório público faz um token errado
+**parecer** certo. A prova de que o token é o do ambiente não é «a leitura funciona» — é «a leitura
+funciona **naquele** repositório, e falha nos outros». É a mesma família do `permissions` que me
+enganou a 07/12: a pergunta fácil («consigo ler?») responde «sim» com a resposta errada.
