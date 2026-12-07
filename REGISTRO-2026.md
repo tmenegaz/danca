@@ -69881,3 +69881,42 @@ Os dois Workers da conta C têm `modified_on` de 16:44 e os da conta A continuam
 beta subiu onde devia e a produção não foi tocada. `lastro-teste.lastro-beta.workers.dev/breu/api/saude`
 e `danca.lastro-beta.workers.dev/api/saude` respondem 200. A cadeia fecha-se: promoção → CI do
 destino → deploy, com o guarda da procedência a correr a caminho.
+
+## 07/12/2026 — O CI do destino cala-se no force-push, e o guarda recusa o commit normal
+
+**Um defeito de desenho, encontrado ao fechar o passo 7 — e ele põe a nu a cadeia inteira.** A
+promoção é um `git push --force` de uma história nova (`git init` → um commit com o marcador
+`Promovido-de:`). Medido, com três pushes no `danca-beta`:
+
+| o que se empurrou | o CI do destino correu? |
+|:--|:--|
+| primeiro push, para um repositório **vazio** (`2955b526`) | **sim** (os dois workflows) |
+| force-push sobre história **não relacionada** (`aef1a8b8`, `fdefb3f6`) | **não** |
+| commit **normal** em cima do `main` (`d2175632`, sonda) | **sim** — e foi **RECUSADO** |
+
+**As duas metades, juntas, fecham o círculo.** O `conferir-promocao.js` recusa um commit sem o
+marcador («Este ambiente só aceita commits que digam de onde vieram»). Portanto o destino só pode
+publicar o que chegou por force-push — e é precisamente o force-push que não dispara o CI. O único
+caminho que o portão aceita é o único em que o portão não corre.
+
+**O que isso custa, e é grave no passo 9.** Uma promoção pode aterrar sem deploy e sem o guarda da
+procedência, e o sintoma é indistinguível de sucesso: o repositório do destino muda, e o ambiente
+continua a servir a versão anterior. Hoje o beta só está no ar porque o `publicar` foi **disparado à
+mão** (`workflow_dispatch`, que passa o mesmo portão, porque o commit tem o marcador).
+
+**A correção certa, e é uma escolha de desenho.** A promoção deixa de ser história nova: constrói-se
+**em cima do `main` do destino** (fetch, reset sobre o que lá está, escrever a árvore, commit), e o
+push passa a fast-forward — o CI dispara como em qualquer commit, e o marcador continua a existir
+para o portão. Ganha-se ainda o encadeamento: passa a ver-se a sequência de promoções, que hoje se
+perde a cada `git init`. A alternativa, mais fraca, é disparar o `publicar` por API depois do force —
+funciona, mas deixa a história sem cadeia e a correção dependente de quem empurra se lembrar.
+
+**Fica declarado, não corrigido nesta entrada.** O `tools/promover.js` é congelado e a mudança mexe
+no fluxo que a §7 do `PLANO-AMBIENTES` descreve.
+
+**O que se fez, entretanto, e está medido.** Commits `d95816a2` (os `tools/`, com motivo declarado)
+e `865df86b` (o resto) empurrados; o CI da leaf correu **verde** nos dois workflows sobre `865df86b`.
+O beta foi repromovido a partir do commit **limpo** (`fdefb3f6`, 633 ficheiros, 17 executáveis,
+`conferir-promocao: aceite — vem de tmenegaz/danca@865df86b`), e o `publicar` disparado à mão subiu os
+dois Workers da conta C às 17:0x. O marcador falso de `aef1a8b8` deixou de existir com o force-push.
+E a sonda do commit normal foi apagada com outro force-push: o `main` do beta voltou a `fdefb3f6`.
