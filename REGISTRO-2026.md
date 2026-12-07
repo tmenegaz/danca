@@ -70032,3 +70032,54 @@ ambiente: o que existe é a constante, que se muda à mão. As duas escolas de p
 porque a produção agora serve escolas a sério. A decisão é dela: virar a constante para `null`
 (três meses) antes de suspender a primeira escola, ou manter o regime de teste e saber que suspender
 é apagar.
+
+## 07/12/2026 — A carência do expurgo é de três meses nos três ambientes
+
+**A ordem dela: «muda».** O interruptor `CARENCIA_DE_TESTE_MINUTOS` passou de `1` para `null`, e o
+comentário que o acompanha conta a história inteira do valor — 5 minutos (16/11), 1 minuto (22/11),
+`null` (hoje) — com as três frases dela, porque a próxima pessoa que ali chegar tem de saber que
+aquilo já foi três coisas.
+
+**Porquê agora, e não antes.** Enquanto a produção era ensaio, o prazo curto era conveniência:
+apagar uma escola de teste ao fim de um minuto é o que torna o expurgo ensaiável. Com escolas a
+sério, o mesmo prazo transforma um gesto reversível — suspender — num apagamento com um minuto de
+aviso. O comentário antigo já o dizia: «com uma escola de verdade, `null` primeiro».
+
+**O que se mediu ao vivo.** Antes: `GET /api/escolas` respondia `carencia: "1 minutos (regime de
+teste)"`, e o comentário do `wrangler.danca.jsonc` dizia «5 minutos» — errado desde 22/11. Depois, nos
+três ambientes: `PROD`, `BETA` e `LEAF` dizem todos **«3 meses»**.
+
+**E o caminho do deploy fechou a dúvida do CI.** A promoção do beta (`e27183e`) mudava `motor/`, e
+o CI do destino **correu e passou** — os dois workflows. A promoção anterior não disparara nada
+porque os dois únicos ficheiros que mudavam (`MANIFESTO-DA-PROMOCAO.json`, `tools/promover.js`) não
+estão nos `paths` do `publicar.yml`. Fica assim explicado o único caso que estava em aberto.
+
+**Quatro provas partiram, e foi isso que obrigou a completar o desenho.** O comentário do
+`carenciaEmMs` já prometia «a régua é um parâmetro», mas o caminho do expurgo não a recebia. Com o
+interruptor em `null`, duas provas que eram VERDES ficaram vermelhas (`provar-o-expurgo-parcial`,
+`provar-o-cadastro-comercial-nao-se-perde`) — regressões reais. A correção foi `reguaDoExpurgo(env,
+deps)`, que tira a régua de `deps.minutos`, ou da `var` `CARENCIA_DE_TESTE_MINUTOS` do `env`, ou da
+constante — e a leva a `descricaoDaCarencia`, `regimeDeTeste`, `estadoDoExpurgo` e à lista das vivas.
+
+O resultado, prova a prova: as duas regressões voltaram a verde (16/16 e 29/29);
+`provar-expurgo-por-carencia`, **vermelha na linha de base desde 27/11** por prender o valor «5
+minutos» quando o valor era 1 desde 22/11, passou a **34/34** — as asserções medem agora a
+propriedade (a régua é parâmetro; a de produção é a omissão) em vez do número; e
+`provar-a-carencia-nao-se-burla` subiu de 38 para 45 ok em 58, com o que falta declarado (cenários
+que dependem do relógio real numa carência de 1 minuto).
+
+**E uma regressão que vinha do rename dela, não de hoje:** `provar-expurgo-raiz` estourava com
+«Cannot read properties of null» desde que o `.dev.vars` passou a `GITHUB_TOKEN_LEAF` — a leitura
+estava escrita para o nome exato. Passa a aceitar o sufixo. É a mesma família do
+`credenciais-do-ambiente.js`: um nome de credencial errado não dá erro, dá uma funcionalidade a menos
+— ou, aqui, um estouro que parece a prova partida.
+
+**Um erro meu, que a suite apanhou.** A substituição de `descricaoDaCarencia()` atingiu duas linhas,
+e a segunda ficou a ler uma variável que não existia naquele escopo: a lista de escolas respondia
+**500**. Corrigido com `reguaDaLista`, lida uma vez por pedido. É a segunda vez hoje que uma
+substituição textual atinge mais sítios do que o previsto — e a segunda em que é a prova a dizê-lo.
+
+**Com o quê.** `motor/servidor/raiz.js` (`CARENCIA_DE_TESTE_MINUTOS = null`, `reguaDoExpurgo`, a
+propagação em quatro sítios), `wrangler.danca.jsonc` (o comentário do cron), cinco provas de
+`experimentos/`, e as promoções `e27183e` (beta) e `9ad123d` (prod, tag `prod-2026-12-07.2`).
+`pre-commit`: 39/45 verdes, **0 regressões**, 6 já conhecidas.
