@@ -206,18 +206,21 @@ function tabelaDosAmbientes(factos) {
   return {
     leaf: {
       kv: factos.kvLeaf,
+      conta: factos.contaLeaf,
       hostDono: 'danca.lastro-leaf.workers.dev',
       hostShard: 'lastro-teste.lastro-leaf.workers.dev',
       repo: 'danca',
     },
     beta: {
       kv: factos.kvBeta,
+      conta: factos.contaBeta,
       hostDono: subBeta ? 'danca.' + subBeta + '.workers.dev' : '',
       hostShard: subBeta ? 'lastro-teste.' + subBeta + '.workers.dev' : '',
       repo: 'danca-beta',
     },
     prod: {
       kv: factos.kvProd,
+      conta: factos.contaProd,
       hostDono: 'danca.padd.com.br',
       hostShard: 'lastro.padd.com.br',
       repo: 'danca-prod',
@@ -290,6 +293,16 @@ function ajustarConfiguracao(texto, para, factos) {
   /* O NAMESPACE PRIMEIRO, e é a troca que impede um ambiente de escrever na casa do outro. */
   troca(tabela[de].kv, tabela[para].kv);
 
+  /* E A CONTA DO CLOUDFLARE, pela mesma razão e com o mesmo dano se falhar: a `var` que o motor lê
+   * para perguntar cotas. Deixá-la na da leaf poria o painel do beta e da produção a medir a conta
+   * errada — «not authorized for that account», medido a 07/12/2026 no painel da leaf. */
+  if (!tabela[para].conta) {
+    throw new Error('falta o id da conta de ' + para + ' no `.env` (CLOUDFLARE_ACCOUNT_ID_'
+      + para.toUpperCase() + ')');
+  }
+  if (tabela[de].conta) troca('"CLOUDFLARE_ACCOUNT_ID": "' + tabela[de].conta + '"',
+    '"CLOUDFLARE_ACCOUNT_ID": "' + tabela[para].conta + '"');
+
   /* OS ENDEREÇOS DO PAINEL. Na prod o `.workers.dev` SAI, e isso não é cosmética: a
    * `ehPaginaPublica` trata qualquer `*.workers.dev` como o lado do painel, atrás de senha; deixar
    * os endereços de origem seria deixar a prod a negar-se a si própria a página pública. */
@@ -358,6 +371,8 @@ function main() {
   const factos = {
     kvLeaf: env.CLOUDFLARE_KV_ID_LEAF, kvBeta: env.CLOUDFLARE_KV_ID_BETA,
     kvProd: env.CLOUDFLARE_KV_ID_PROD, subdominioBeta: env.LASTRO_BETA_SUBDOMINIO,
+    contaLeaf: env.CLOUDFLARE_ACCOUNT_ID_LEAF, contaBeta: env.CLOUDFLARE_ACCOUNT_ID_BETA,
+    contaProd: env.CLOUDFLARE_ACCOUNT_ID_PROD,
   };
 
   const shaDaOrigem = git(['rev-parse', 'HEAD']);

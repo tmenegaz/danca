@@ -383,6 +383,10 @@ function andar(dir, base) {
   const factos = {
     kvLeaf: env.CLOUDFLARE_KV_ID_LEAF, kvBeta: env.CLOUDFLARE_KV_ID_BETA,
     kvProd: env.CLOUDFLARE_KV_ID_PROD, subdominioBeta: env.LASTRO_BETA_SUBDOMINIO,
+    /* AS TRÊS CONTAS (07/12/2026): a `var` `CLOUDFLARE_ACCOUNT_ID` passou a ser trocada pelo
+     * promotor, e ele recusa quando falta — a §10 mede a configuração da produção. */
+    contaLeaf: env.CLOUDFLARE_ACCOUNT_ID_LEAF, contaBeta: env.CLOUDFLARE_ACCOUNT_ID_BETA,
+    contaProd: env.CLOUDFLARE_ACCOUNT_ID_PROD,
   };
   /* A árvore de beta é construída aqui outra vez: a da §1 já foi apagada no fim da §9, e uma prova
    * que dependesse de ordem seria uma prova frágil. */
@@ -448,7 +452,8 @@ function andar(dir, base) {
      * origem não consegue ler — e recusar é o comportamento certo. Aqui ele é um valor inventado,
      * porque o que se mede é a remoção e não a leitura do ambiente. */
     const out = ajustarConfiguracao('{\n  "kv": { "id": "aaaa" },\n  "vars": {\n    ' + corpo + '\n  }\n}',
-      'prod', { kvLeaf: 'aaaa', kvBeta: 'bbbb', kvProd: 'cccc', subdominioBeta: 'lastro-beta' });
+      'prod', { kvLeaf: 'aaaa', kvBeta: 'bbbb', kvProd: 'cccc', subdominioBeta: 'lastro-beta',
+        contaLeaf: 'dddd', contaBeta: 'eeee', contaProd: 'ffff' });
     if (/"CARENCIA_DE_TESTE_MINUTOS"\s*:/.test(out)) sobra.push(nome);
   }
   provar('as três formas do valor são removidas (texto, número e null)', sobra.length === 0, sobra);
