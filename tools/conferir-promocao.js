@@ -41,7 +41,24 @@ const ORIGEM_ESPERADA = {
   prod: 'tmenegaz/danca-beta',
 };
 
+/* DUAS PROCEDÊNCIAS, E SÓ DUAS (07/12/2026).
+ *
+ * O guarda nasceu a conhecer uma: `Promovido-de:`, escrita pelo `tools/promover.js`. Faltava-lhe a
+ * outra, e a falta viu-se no dia em que a produção precisou de ser limpa: o expurgo é um commit
+ * DIRETO — não vem de ambiente nenhum, é uma remoção feita dentro da casa —, e o guarda recusou-o.
+ * A recusa estava certa e o vocabulário é que era curto: um portão que só deixa passar uma forma
+ * legítima obriga a mentir sobre a forma para entrar.
+ *
+ * O EXPURGO DIZ O QUE TIROU E PORQUÊ, e é isso que se exige: `Expurgo: <slug>[,<slug>]` e
+ * `Motivo: <razão>`. Sem as duas linhas não passa — uma remoção sem razão escrita é uma remoção
+ * sem recibo, e o que este repositório guarda é o recibo.
+ *
+ * O QUE **NÃO** SE ABRE: um commit sem marcador nenhum continua recusado; um `Promovido-de:` de
+ * outra origem continua recusado; e o expurgo nunca é aceito como promoção nem o contrário. São
+ * duas portas, cada uma com a sua chave. */
 const MARCADOR = /^Promovido-de:\s*([^\s@]+)\/([^\s@]+)@([0-9a-f]{40})\s*$/m;
+const MARCADOR_DE_EXPURGO = /^Expurgo:\s*([a-z0-9][a-z0-9-]*(?:\s*,\s*[a-z0-9][a-z0-9-]*)*)\s*$/m;
+const MOTIVO_DO_EXPURGO = /^Motivo:\s*(\S.{9,})\s*$/m;
 
 function opcao(nome, omissao) {
   const i = process.argv.indexOf('--' + nome);
@@ -63,12 +80,28 @@ function conferir(mensagem, ambiente, origemEsperada) {
 
   const texto = String(mensagem || '');
   const achado = MARCADOR.exec(texto);
+
+  /* O EXPURGO, ANTES DA PROMOÇÃO — e sem se confundirem. Se o commit traz `Expurgo:`, é um expurgo:
+   * exige o motivo, e não passa pela tabela das origens (não vem de lado nenhum). */
+  const expurgo = MARCADOR_DE_EXPURGO.exec(texto);
+  if (expurgo) {
+    const motivo = MOTIVO_DO_EXPURGO.exec(texto);
+    if (!motivo) {
+      return { ok: false, expurgo: expurgo[1],
+        motivo: 'o commit diz `Expurgo:` e não diz `Motivo:`. Uma remoção sem razão escrita é uma'
+          + ' remoção sem recibo — e o recibo é o que este repositório guarda.' };
+    }
+    return { ok: true, expurgo: expurgo[1].split(',').map((s) => s.trim()), motivo: motivo[1],
+      de: null, sha: null };
+  }
+
   if (!achado) {
     /* A mensagem do erro diz o que fazer, e não só o que falta: um guarda que só diz «recusado»
      * manda a pessoa ler o código dele. */
     return { ok: false, motivo: 'o commit não tem o marcador «Promovido-de: <owner/repo>@<sha40>».'
       + ' Este ambiente só aceita commits que digam de onde vieram, e o marcador é escrito por'
-      + ' tools/promover.js — não à mão.' };
+      + ' tools/promover.js — não à mão. A outra procedência aceita é o expurgo, declarado com'
+      + ' `Expurgo: <slug>` e `Motivo: <razão>`.' };
   }
 
   const de = achado[1] + '/' + achado[2];

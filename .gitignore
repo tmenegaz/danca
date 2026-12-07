@@ -2281,3 +2281,4 @@ validacoes/**/*.pdf
 # painel de mentir sobre onde está; a segunda separa uma decisão da casa de uma avaria.
 !experimentos/provar-a-casa-do-painel.js
 !experimentos/provar-o-molho-do-estado.js
+!experimentos/expurgar-escolas-da-producao.js

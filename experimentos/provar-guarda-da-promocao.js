@@ -120,6 +120,37 @@ const msgs = {
     }
   }
 
-  console.log('\n' + ok + ' ok, ' + ko + ' falha(s)');
+  /* A SEGUNDA PROCEDÊNCIA: O EXPURGO (07/12/2026).
+ *
+ * O guarda nasceu a conhecer uma só — `Promovido-de:` —, e a falta viu-se quando a produção teve de
+ * ser limpa: o expurgo é um commit DIRETO, não vem de ambiente nenhum, e o guarda recusou-o. A
+ * recusa estava certa e o vocabulário é que era curto: um portão que só deixa passar uma forma
+ * legítima obriga a mentir sobre a forma para entrar.
+ *
+ * O que NÃO se abriu, e é o que estas asserções guardam: sem marcador nenhum continua recusado, o
+ * expurgo sem motivo continua recusado, e as duas portas não se confundem. */
+{
+  const { conferir } = require(path.join(RAIZ, 'tools/conferir-promocao.js'));
+  const vinte = 'a'.repeat(40);
+
+  const comExpurgo = conferir('chore(expurgo): as escolas de teste saem\n\n'
+    + 'Expurgo: breu,clablun\nMotivo: escolas de teste em produção\n', 'prod');
+  provar('um expurgo com motivo é ACEITE', comExpurgo.ok === true, comExpurgo.motivo);
+  provar('…e as escolas ficam nomeadas no veredicto',
+    Array.isArray(comExpurgo.expurgo) && comExpurgo.expurgo.join(',') === 'breu,clablun',
+    comExpurgo.expurgo);
+
+  const semMotivo = conferir('chore(expurgo): x\n\nExpurgo: breu\n', 'prod');
+  provar('um expurgo SEM motivo é recusado', semMotivo.ok === false, semMotivo.motivo);
+
+  const semNada = conferir('chore(qualquer): sem marcador\n', 'prod');
+  provar('sem marcador nenhum continua recusado', semNada.ok === false);
+
+  const promocao = conferir('x\n\nPromovido-de: tmenegaz/danca-beta@' + vinte + '\n', 'prod');
+  provar('e a promoção continua a passar pela tabela das origens', promocao.ok === true,
+    promocao.motivo);
+}
+
+console.log('\n' + ok + ' ok, ' + ko + ' falha(s)');
   process.exit(ko === 0 ? 0 : 1);
 })();
