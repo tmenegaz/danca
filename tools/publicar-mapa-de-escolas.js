@@ -39,11 +39,14 @@
  *                                                     #   configs dizem (entrada a mais conta)
  *   node tools/publicar-mapa-de-escolas.js --dry-run  # mostra o que faria
  *
- * Precisa de `CLOUDFLARE_API_TOKEN`. A conta resolve-se sozinha (`/accounts`); o namespace sai das
+ * Precisa de `CLOUDFLARE_API_TOKEN_PROD`. A conta resolve-se sozinha (`/accounts`); o namespace sai das
  * configurações, porque é o mesmo de todas as escolas (`PADD_KV`).
  */
 
 const fs = require('fs');
+/* O NOME PODE VIR COM O SUFIXO DO AMBIENTE (07/12/2026): o `.env` tem `CLOUDFLARE_API_TOKEN_PROD`
+ * e o CI tem o nome sem sufixo. A regra é uma só, e vive no motor. */
+const { nomeDaCredencial } = require('../motor/servidor/credenciais-do-ambiente.js');
 const path = require('path');
 
 /* A ÁRVORE PODE SER OUTRA, e isso é para a prova (15/11/2026). Este script era o único do
@@ -159,7 +162,7 @@ function namespaceDasConfiguracoes() {
 }
 
 function precisaDeToken() {
-  const token = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
+  const token = String(process.env[nomeDaCredencial(process.env, 'CLOUDFLARE_API_TOKEN', 'PROD')] || '').trim();
   if (!token) {
     console.error('falta CLOUDFLARE_API_TOKEN (é o mesmo que o deploy usa)');
     process.exit(2);
@@ -175,7 +178,7 @@ async function pedir(token, url, init) {
 }
 
 async function conta(token) {
-  const doAmbiente = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
+  const doAmbiente = String(process.env[nomeDaCredencial(process.env, 'CLOUDFLARE_ACCOUNT_ID', 'PROD')] || '').trim();
   if (doAmbiente) return doAmbiente;
   const res = await pedir(token, 'https://api.cloudflare.com/client/v4/accounts');
   if (!res.ok) throw new Error('não li as contas: HTTP ' + res.status);

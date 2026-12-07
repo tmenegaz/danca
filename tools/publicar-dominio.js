@@ -26,12 +26,15 @@
  *   node tools/publicar-dominio.js calango        # só uma
  *   node tools/publicar-dominio.js --dry-run      # mostra o que faria, sem tocar em nada
  *
- * Precisa de `CLOUDFLARE_API_TOKEN` com **Zone → DNS → Edit** e **Zone → Workers Routes → Edit**
+ * Precisa de `CLOUDFLARE_API_TOKEN_PROD` com **Zone → DNS → Edit** e **Zone → Workers Routes → Edit**
  * na zona. Sem a do DNS, o comando para no registo e diz isso — e a escola fica sem endereço, como
  * fica hoje a `calango`.
  */
 
 const fs = require('fs');
+/* O NOME PODE VIR COM O SUFIXO DO AMBIENTE (07/12/2026): o `.env` tem `CLOUDFLARE_API_TOKEN_PROD`
+ * e o CI tem o nome sem sufixo. A regra é uma só, e vive no motor. */
+const { nomeDaCredencial } = require('../motor/servidor/credenciais-do-ambiente.js');
 const path = require('path');
 
 const RAIZ = path.join(__dirname, '..');
@@ -73,7 +76,7 @@ const simbolo = (estado) => ({
     process.exit(2);
   }
 
-  const token = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
+  const token = String(process.env[nomeDaCredencial(process.env, 'CLOUDFLARE_API_TOKEN', 'PROD')] || '').trim();
   if (!token && !seco) {
     console.error('falta CLOUDFLARE_API_TOKEN (o mesmo que o deploy usa)');
     process.exit(2);

@@ -19,11 +19,14 @@
  *
  *   uso:  node tools/ligar-pagina-publica.js [--host lastro.padd.com.br] [--script danca] [--zona padd.com.br]
  *
- *   — o token vem de `CLOUDFLARE_API_TOKEN` (o `.env` da casa), e sem ele a ferramenta RECUSA
+ *   — o token vem de `CLOUDFLARE_API_TOKEN_PROD` (o `.env` da casa), e sem ele a ferramenta RECUSA
  *     em vez de tentar.
  */
 
 const fs = require('fs');
+/* O NOME PODE VIR COM O SUFIXO DO AMBIENTE (07/12/2026): o `.env` tem `CLOUDFLARE_API_TOKEN_PROD`
+ * e o CI tem o nome sem sufixo. A regra é uma só, e vive no motor. */
+const { nomeDaCredencial } = require('../motor/servidor/credenciais-do-ambiente.js');
 const path = require('path');
 
 const RAIZ = path.resolve(__dirname, '..');
@@ -37,7 +40,8 @@ function argumento(nome, def) {
 
 /** O token do `.env` da casa — o mesmo que o `wrangler` lê para publicar. */
 function tokenDoAmbiente() {
-  if (process.env.CLOUDFLARE_API_TOKEN) return process.env.CLOUDFLARE_API_TOKEN.trim();
+  const doToken = process.env[nomeDaCredencial(process.env, 'CLOUDFLARE_API_TOKEN', 'PROD')];
+  if (doToken) return doToken.trim();
   const arq = path.join(RAIZ, '.env');
   if (!fs.existsSync(arq)) return '';
   const m = /^\s*CLOUDFLARE_API_TOKEN\s*=\s*['"]?([^'"\r\n]+)['"]?\s*$/m.exec(fs.readFileSync(arq, 'utf8'));

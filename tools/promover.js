@@ -17,11 +17,30 @@
  * só escreve no repositório do destino. A prod não tem nada apontado para trás — «a prod não pode
  * ter acesso a leaf e a beta» é a decisão dela, e ler é acesso.
  *
+ * A REGRA QUE DECIDE O QUE VIAJA, e ela não é «o que o CI CHAMA» — é **o que um gate LÊ**. As duas
+ * perguntas parecem a mesma e não são, e a diferença custou três deploys falhados no beta a
+ * 06/12/2026, todos da mesma família:
+ *
+ *   · o `publicar` parou em «Identidade: consumidor declarado não existe:
+ *     apresentacoes/apresentacao-01-rizoma/apresentacao-ballet.md» — um gate LÊ o deck;
+ *   · o `derivados` parou em «hash-ciclo.sh: Permission denied» — o bit de execução é conteúdo, e
+ *     uma árvore escrita ficheiro a ficheiro perdia-o em todos os 20 executáveis da origem;
+ *   · e, atrás desse, o `derivados` ainda ia bater em `.github/scripts/*.sh`, que os workflows
+ *     LEVADOS chamam e que ninguém levava.
+ *
+ * Por isso o que aqui se leva é decidido por três perguntas, e a terceira é a nova: o que o CI
+ * **chama**, o que o motor **lê em execução**, e o que um **gate lê**.
+ *
  * O QUE ELE NÃO LEVA, E PORQUÊ (medido, não suposto):
  *   · `experimentos/` — 353 ficheiros de bancada; é a estante da leaf (§9);
- *   · `apresentacoes/`, os `PLANO-*.md`, `REGISTRO*`, `AGENTS.md`, `CONGELAMENTO.md`,
- *     `PROTOCOLO.md`, `METODO.md`, `REGRAS.md`, `IDEIA-*.md`, `ARQUITETURA-*.md` — planeamento;
+ *   · os `PLANO-*.md`, `REGISTRO*`, `AGENTS.md`, `CONGELAMENTO.md`, `PROTOCOLO.md`, `METODO.md`,
+ *     `REGRAS.md`, `IDEIA-*.md`, `ARQUITETURA-*.md` — planeamento;
  *   · `.github/skills`, `agents`, `instructions` — os agentes são da leaf;
+ *
+ * E O `apresentacoes/` PASSOU A VIAJAR, contra o que esta lista dizia: 9 ficheiros, 312K, e o
+ * `check-identidade` recusa-se a correr sem o deck. Levar o FONTE não é servir o deck — o
+ * `publicar.yml` não o monta. A alternativa era o gate ficar mais fraco no destino do que na
+ * origem, e um portão mais fraco no ambiente que ensaia a produção é a pior troca possível.
  *   · **`publicacao/`** — e aqui ele corrige o `PLANO-AMBIENTES` §6, que a listava. Medido a
  *     06/12/2026: `publicacao/` **não é versionada na leaf** (0 ficheiros no `git ls-files`) e o
  *     `publicar.yml` reconstrói-a com o `montar-publicacao.js` **antes** de cada deploy. Promovê-la
@@ -97,11 +116,25 @@ const PASTAS = [
   { pasta: 'biblioteca' },
   { pasta: 'prompts' },
   { pasta: 'raiz' },
+  /* `apresentacoes/`: viaja o FONTE, porque um gate o lê (`check-identidade`, que o declara
+   * consumidor dos tokens e recusa correr sem ele). Ver a nota do cabeçalho. */
+  { pasta: 'apresentacoes' },
   /* `professores/`: a escola está no nome do ficheiro — ver `temOEscola`. */
   { pasta: 'professores', filtro: (rel, escolas) => rel === 'professores/README.md'
     || GENERICOS_DE_PROFESSOR.test(rel) || temOEscola(rel, escolas) },
-  /* `escola/`: aqui a escola É a pasta (`escola/breu/envelopes/…`). */
-  { pasta: 'escola', filtro: (rel, escolas) => escolas.includes(escolaDoCaminho(rel)) },
+  /* `escola/`: aqui a escola É a pasta (`escola/breu/envelopes/…`) — e os ficheiros SOLTOS na raiz
+   * dela (sem pasta de escola) viajam sempre: `expurgar.js`, `conferir-kv.js` e `conferir-expurgo.js`
+   * são do motor, não de uma escola. Medido a 06/12/2026: o `construir.js` das bancadas exige
+   * `experimentos/lib-pacote.js`, que exige `escola/expurgar.js` — e o filtro antigo, ao exigir um
+   * segmento de escola, deixava-o de fora em silêncio. */
+  { pasta: 'escola', filtro: (rel, escolas) => rel.split('/').length === 2
+    || escolas.includes(escolaDoCaminho(rel)) },
+  /* `experimentos/propostas/`: viaja só esta pasta, e é a excepção que o `publicar.yml` obriga — ele
+   * EXECUTA `construir.js`, `propor-linha-de-base.js` e `propor-escola.js` para montar as bancadas de
+   * layout. Um job levado que chama um ficheiro ausente morre com «Cannot find module», e foi a
+   * quarta omissão da mesma família. O resto do `experimentos/` continua a não viajar. */
+  { pasta: 'experimentos/propostas' },
+
   /* `indices/`: derivados, e os que são de uma escola levam-na no nome. Os genéricos (o esquema e
    * o acervo) ficam sempre — um índice que nomeie uma escola ausente é uma mentira na árvore, mas
    * um esquema sem índices é um validador sem dados. */
@@ -110,10 +143,19 @@ const PASTAS = [
 ];
 
 /** Os ficheiros soltos da raiz que são do produto e não do planeamento. */
-const FICHEIROS = ['package.json', 'package-lock.json', '.gitignore', 'LICENSE.md'];
+const FICHEIROS = ['package.json', 'package-lock.json', '.gitignore', 'LICENSE.md',
+  /* A CLAUSURA DAS BANCADAS QUE O `publicar.yml` EXECUTA. `propostas/construir.js` exige
+   * `experimentos/lib-pacote.js`; sem ele o passo morre com «Cannot find module» — medido na árvore
+   * promovida, depois de as bancadas já viajarem. É a lista FECHADA a dizer o que é preciso, e é a
+   * prova (que EXERCITA a árvore) a garantir que ela está completa. */
+  'experimentos/lib-pacote.js'];
 
 /** Os workflows que o destino precisa — e só esses. */
 const WORKFLOWS = ['derivados.yml', 'gerar-ciclo.yml', 'publicar.yml', 'conferir.yml'];
+
+/** As pastas do `.github/` que os workflows LEVADOS executam. Sem elas um job morre no `bash` com
+ *  «No such file or directory», que é o mesmo defeito do bit de execução por outra porta. */
+const SCRIPTS = ['.github/scripts/'];
 
 /** O `<slug>` de uma escola num caminho `professores/<slug>/…` ou `escola/<slug>/…`. */
 function escolaDoCaminho(rel) {
@@ -272,11 +314,46 @@ function main() {
   for (const f of FICHEIROS) if (todos.includes(f)) aceites.add(f);
   for (const w of WORKFLOWS) if (todos.includes('.github/workflows/' + w)) aceites.add('.github/workflows/' + w);
   for (const f of todos) if (f.startsWith('.github/actions/')) aceites.add(f);
+  for (const f of todos) if (SCRIPTS.some((p) => f.startsWith(p))) aceites.add(f);
 
   const configuracoes = todos.filter((f) => /^wrangler\.[a-z0-9-]+\.jsonc$/.test(f));
   for (const c of configuracoes) aceites.add(c);
 
   const lista = [...aceites].sort();
+  /* O MARCADOR NÃO PODE AFIRMAR UMA PROCEDÊNCIA FALSA, e é só com `--empurrar` que ele é escrito.
+   *
+   * Este comando lê o DISCO e o commit do destino diz `Promovido-de: …@<sha do HEAD>`. Com um
+   * ficheiro por commitar, o destino recebe conteúdo que não está em `sha` nenhuma — e o marcador
+   * passa a afirmar uma proveniência que não tem esse conteúdo, que é o pior defeito que esta casa
+   * admite. Aconteceu a 07/12/2026: 20 ficheiros com alterações por commitar viajaram rotulados com
+   * a sha `db880ceb`, onde não existem.
+   *
+   * A RECUSA VIVE AQUI E NÃO NO INÍCIO, por uma razão medida: sem `--empurrar` não há marcador
+   * nenhum — a árvore é um ensaio, e as provas precisam de a construir com o worktree sujo (é o que
+   * um `pre-commit` é). Recusar mais cedo tornava esta ferramenta inutilizável no sítio onde ela é
+   * chamada. O que se confere é a AFIRMAÇÃO, e ela só existe com `--empurrar`.
+   */
+  if (empurrar) {
+    const sujos = new Set(git(['status', '--porcelain', '--untracked-files=no'])
+      .split('\n').filter((l) => l.trim()).map((l) => l.slice(2).trim()));
+    const naoVersionados = new Set(git(['ls-files', '--others', '--exclude-standard'])
+      .split('\n').filter(Boolean));
+    const viajamSujos = lista.filter((f) => sujos.has(f) || naoVersionados.has(f));
+    if (viajamSujos.length) {
+      throw new Error('a árvore tem ' + viajamSujos.length + ' ficheiro(s) que viajam por commitar: '
+        + viajamSujos.slice(0, 4).join(', ')
+        + ' — o marcador afirmaria a sha do HEAD, que não tem esse conteúdo; commite primeiro');
+    }
+  }
+
+  /* O MODO FAZ PARTE DA ÁRVORE. `git ls-files -s` é a única fonte que sabe o que é executável, e
+   * sem ele o `writeFileSync` escreve 0644 em tudo. Medido no beta: 20 executáveis na origem, 0 no
+   * destino, e o `derivados` parou em «tools/hash-ciclo.sh: Permission denied». */
+  const modos = new Map();
+  for (const l of git(['ls-files', '-s']).split('\n').filter(Boolean)) {
+    const m = /^(\d{6}) [0-9a-f]+ \d+\t(.+)$/.exec(l);
+    if (m) modos.set(m[2], m[1]);
+  }
   const manifesto = { origem, sha: shaDaOrigem, para, tag: tag || null,
     escolas: escolas.slice().sort(), gerado_em: new Date().toISOString(), ficheiros: {} };
 
@@ -287,11 +364,13 @@ function main() {
       conteudo = Buffer.from(ajustarConfiguracao(conteudo.toString('utf8'), para, factos), 'utf8');
     }
     bytes += conteudo.length;
-    manifesto.ficheiros[rel.split(path.sep).join('/')] = { sha256: sha256(conteudo), bytes: conteudo.length };
+    const modo = modos.get(rel) || '100644';
+    manifesto.ficheiros[rel.split(path.sep).join('/')] = { sha256: sha256(conteudo), bytes: conteudo.length, modo };
     if (seco) continue;
     const abs = path.join(destino, rel);
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, conteudo);
+    if (modo === '100755') fs.chmodSync(abs, 0o755);
   }
 
   if (!seco) {
@@ -335,6 +414,14 @@ function main() {
   const r = (args) => execFileSync('git', args, { cwd: destino, encoding: 'utf8', stdio: 'pipe' });
   r(['init', '-q', '-b', 'main']);
   r(['add', '-A']);
+  /* O `git add` só regista o bit se `core.fileMode` o deixar, e o silêncio dele é o mesmo do
+   * `writeFileSync`. Confere-se no ÍNDICE, que é o que vai para o commit. */
+  const esperados = lista.filter((rel) => (modos.get(rel) || '') === '100755').length;
+  const noIndice = r(['ls-files', '-s']).split('\n').filter((l) => l.startsWith('100755 ')).length;
+  if (esperados !== noIndice) {
+    throw new Error('o índice do destino tem ' + noIndice + ' executáveis e a origem tem '
+      + esperados + ' — o bit de execução perdeu-se (core.fileMode?)');
+  }
   r(['-c', 'user.name=promover', '-c', 'user.email=promover@localhost', 'commit', '-q', '-m',
     'promover(' + para + '): ' + origem + '@' + shaDaOrigem.slice(0, 8) + '\n\n'
     + 'Promovido-de: ' + origem + '@' + shaDaOrigem + '\n'
@@ -355,4 +442,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { ajustarConfiguracao, escolaDoCaminho, temOEscola, PASTAS, FICHEIROS, WORKFLOWS };
+module.exports = { ajustarConfiguracao, escolaDoCaminho, temOEscola, PASTAS, FICHEIROS, WORKFLOWS, SCRIPTS };

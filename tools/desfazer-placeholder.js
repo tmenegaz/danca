@@ -6,7 +6,7 @@
  *
  *   uso: node tools/desfazer-placeholder.js --escola <slug> [--nome <nome de exibição>]
  *
- * Precisa de `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no ambiente.
+ * Precisa de `CLOUDFLARE_API_TOKEN_PROD` e `CLOUDFLARE_ACCOUNT_ID` no ambiente.
  *
  * PORQUE EXISTE. O «Criar nova escola» da página `danca` cria o Worker «zero» no Cloudflare
  * (Worker + subdomínio + segredos) e SÓ DEPOIS dispara o `criar-escola.yml`, que monta o
@@ -33,6 +33,9 @@
  */
 
 const path = require('path');
+/* O NOME PODE VIR COM O SUFIXO DO AMBIENTE (07/12/2026): o `.env` tem `CLOUDFLARE_API_TOKEN_PROD`
+ * e o CI tem o nome sem sufixo. A regra é uma só, e vive no motor. */
+const { nomeDaCredencial } = require('../motor/servidor/credenciais-do-ambiente.js');
 
 const RAIZ = path.resolve(__dirname, '..');
 const { desfazerPlaceholder, lerCodigoDoWorker } = require(path.join(RAIZ, 'motor/servidor/provisionar-escola.js'));
@@ -61,8 +64,8 @@ async function main() {
     console.error('uso: node tools/desfazer-placeholder.js --escola <slug> [--nome <nome>]');
     process.exit(2);
   }
-  const token = process.env.CLOUDFLARE_API_TOKEN;
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const token = process.env[nomeDaCredencial(process.env, 'CLOUDFLARE_API_TOKEN', 'PROD')];
+  const accountId = process.env[nomeDaCredencial(process.env, 'CLOUDFLARE_ACCOUNT_ID', 'PROD')];
   if (!token || !accountId) {
     console.error('erro: faltam CLOUDFLARE_API_TOKEN e/ou CLOUDFLARE_ACCOUNT_ID no ambiente');
     process.exit(2);
