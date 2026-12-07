@@ -410,6 +410,49 @@ function andar(dir, base) {
   const daLeaf = ajustarConfiguracao(configDaLeaf, 'prod', factos);
   provar('e da LEAF para a prod dá exactamente a mesma configuração', daLeaf === comoProd);
 
+  /* O REGIME DE TESTE NÃO VIAJA PARA A PROD (07/12/2026). A `raiz.js` passou a ler
+   * `CARENCIA_DE_TESTE_MINUTOS` do `env` — é o que permite ensaiar o expurgo com minutos sem
+   * tocar no código. Mas uma `var` escrita no `wrangler.*.jsonc` VIAJA, e chegaria à produção.
+   *
+   * Mede-se nos dois sentidos, e o segundo é o que se esquece: a prod tem de a REMOVER, e o beta
+   * tem de a MANTER — senão a correção tira o ensaio a quem precisa dele. E mede-se o texto
+   * resultante como JSON: uma remoção que deixe uma vírgula órfã parte o ficheiro, e o `wrangler`
+   * falha com uma mensagem que não nomeia a causa. */
+  console.log('\n11 · o regime de teste não viaja para a prod, e continua a poder ensaiar-se no beta');
+  const comRegime = configDaLeaf.replace(/"HOST_DONO":\s*"[^"]*"/,
+    '"HOST_DONO": "danca.lastro-leaf.workers.dev",\n    "CARENCIA_DE_TESTE_MINUTOS": "5"');
+  const prodComRegime = ajustarConfiguracao(comRegime, 'prod', factos);
+  const betaComRegime = ajustarConfiguracao(comRegime, 'beta', factos);
+  /* MEDE-SE A CHAVE, e não o texto: o `wrangler.danca.jsonc` CITA o nome num comentário (a nota do
+   * regime), e um `indexOf` sobre o ficheiro inteiro reprovaria uma remoção que funcionou. É a
+   * diferença entre «o nome aparece» e «a chave existe» — e é a assinatura de uma asserção que
+   * mede a prosa em vez do código. */
+  const temAChave = (t) => /"CARENCIA_DE_TESTE_MINUTOS"\s*:/.test(t);
+  provar('a config da prod NÃO leva a chave `CARENCIA_DE_TESTE_MINUTOS`', !temAChave(prodComRegime));
+  provar('…e a do beta leva-a (senão tirava-se o ensaio a quem precisa dele)', temAChave(betaComRegime));
+  let jsonOk = true;
+  try { JSON.parse(prodComRegime.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')); }
+  catch (e) { jsonOk = false; }
+  provar('…e a remoção deixa o JSON válido (uma vírgula órfã partiria o deploy)', jsonOk);
+
+  /* E AS TRÊS FORMAS DO VALOR, mais o caso em que a var ABRE o bloco — que é o que deixa a vírgula
+   * órfã se a remoção só olhar para trás. */
+  const formas = {
+    texto: '"HOST_DONO": "x",\n    "CARENCIA_DE_TESTE_MINUTOS": "5"',
+    numero: '"HOST_DONO": "x",\n    "CARENCIA_DE_TESTE_MINUTOS": 5',
+    nulo: '"HOST_DONO": "x",\n    "CARENCIA_DE_TESTE_MINUTOS": null',
+  };
+  const sobra = [];
+  for (const [nome, corpo] of Object.entries(formas)) {
+    /* O NAMESPACE DA LEAF VAI NO TEXTO, e é obrigatório: o promotor recusa uma configuração cuja
+     * origem não consegue ler — e recusar é o comportamento certo. Aqui ele é um valor inventado,
+     * porque o que se mede é a remoção e não a leitura do ambiente. */
+    const out = ajustarConfiguracao('{\n  "kv": { "id": "aaaa" },\n  "vars": {\n    ' + corpo + '\n  }\n}',
+      'prod', { kvLeaf: 'aaaa', kvBeta: 'bbbb', kvProd: 'cccc', subdominioBeta: 'lastro-beta' });
+    if (/"CARENCIA_DE_TESTE_MINUTOS"\s*:/.test(out)) sobra.push(nome);
+  }
+  provar('as três formas do valor são removidas (texto, número e null)', sobra.length === 0, sobra);
+
   /* E UMA CONFIGURAÇÃO QUE NÃO SE RECONHECE NÃO SE ADIVINHA. */
   let recusou = false;
   try { ajustarConfiguracao('namespace "id": "nao-e-de-ninguem"', 'prod', factos); }

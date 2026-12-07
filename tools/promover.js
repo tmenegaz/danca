@@ -301,7 +301,29 @@ function ajustarConfiguracao(texto, para, factos) {
 
   /* A ESCOLA VEM PELO HOST NA PROD, e pelo caminho nas outras duas. A `var` sai — não fica a «sim»
    * nem a «não»: não fica. Uma `var` que não se usa é uma promessa de que alguém a lê. */
+  /* NA PROD O REGIME DE TESTE SAI, e é uma REMOÇÃO e não um valor (07/12/2026).
+   *
+   * A `raiz.js` passou a ler `CARENCIA_DE_TESTE_MINUTOS` do `env` antes de cair na constante — é
+   * isso que permite ensaiar o expurgo com um prazo de minutos sem tocar no código. Mas uma `var`
+   * escrita no `wrangler.lastro-teste.jsonc` VIAJA: o promotor ajusta os valores que conhece e
+   * deixa passar o resto. Escrita ali, ela chegaria à produção — e o regime de teste ficaria ligado
+   * exactamente no sítio de onde acabámos de o tirar, a apagar escolas com um minuto de aviso.
+   *
+   * A armadilha é legítima e é nossa: quem ler «há uma var para o regime de teste» vai pô-la no
+   * ficheiro versionado, que é o sítio que parece mais arrumado, e é o errado. O sítio certo é o
+   * painel do Cloudflare, que o deploy seguinte apaga sozinho. Este `replace` fecha a porta.
+   */
   if (para === 'prod') {
+    /* DUAS PASSAGENS, e não uma: a var pode ser a PRIMEIRA do bloco ou estar no meio, e uma única
+     * regex com `,?` no início deixa uma vírgula órfã no primeiro caso — o JSON parte-se e o
+     * `wrangler deploy` falha com uma mensagem que não nomeia a causa. Medido: com `"vars": {
+     * "CARENCIA_DE_TESTE_MINUTOS": "5", "HOST_DONO": … }`, a remoção deixava `{ , "HOST_DONO"…`.
+     *
+     * (a) leva a vírgula ANTERIOR quando a var está no meio; (b) leva a vírgula SEGUINTE quando a
+     * var abre o bloco. Aplicadas por esta ordem, e a segunda só actua se a primeira não casar —
+     * é o próprio texto que decide, e não uma condição que eu escreva à mão. */
+    out = out.replace(/,\s*\n\s*"CARENCIA_DE_TESTE_MINUTOS"\s*:\s*[^,\n}]*/g, '');
+    out = out.replace(/"CARENCIA_DE_TESTE_MINUTOS"\s*:\s*[^,\n}]*,\s*\n\s*/g, '');
     out = out.replace(/,?\s*\n\s*"ESCOLA_POR_CAMINHO"\s*:\s*"sim"/, '');
   }
 
