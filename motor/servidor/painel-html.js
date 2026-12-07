@@ -4248,9 +4248,32 @@ function blocoDoGithub(g) {
         dinheiro(g.cobravelUsd) + '</strong>.</p>'
       : '');
 
+  /* ── «USADO NO MÊS» É DO DONO, E NÃO DESTE REPOSITÓRIO (07/12/2026) ─────────────────────────
+   *
+   * A fatura do GitHub é do DONO e cobre os três repositórios numa conta só — medido: 196 no
+   * `danca`, 8 no `danca-beta`, 6 no `danca-prod`, todos na mesma fatura. O painel mostra um número
+   * só, portanto o número do mês é a soma dos três, e a soma tem de estar à vista: sem ela, quem
+   * olha o painel da leaf lê 196 e conclui que o mês custou 196.
+   *
+   * E QUANDO CAI PARA A REGRA, o âmbito muda e o ecrã tem de dizer: a regra conta os `runs` que
+   * ESTE Worker leu, num repositório só. É a mesma família do «sem apelido em todas as fichas» —
+   * um número certo com o âmbito errado.
+   */
+  const porRepo = Array.isArray(g.porRepositorio) ? g.porRepositorio : [];
+  const notaDoAmbito = (g.escopo === 'dono'
+    ? (porRepo.length
+      ? '<p class="sub">O mês é <strong>do dono</strong> e cobre os repositórios todos: '
+        + porRepo.map((r) => esc(r.repositorio) + ' <strong>' + r.minutos + ' min</strong>').join(' · ')
+        + ' — a soma é o «usado no mês» acima.</p>'
+      : '<p class="sub">O mês é <strong>do dono</strong>: a fatura cobre os repositórios todos.</p>')
+    : '<p class="sub">Sem a fatura, o número vem da <strong>regra</strong> e conta só '
+      + '<strong>este repositório</strong> — o mês é a soma dos três, e este painel não a vê '
+      + 'sozinho.</p>');
+
   return '<div class="caixa" id="monitor-github">' +
     '<h2>GitHub — o CI/CD</h2>' +
     avisoDeCiclo +
+    notaDoAmbito +
     '<p>A franquia do plano <strong>' + esc(c.plano) + '</strong> é de <strong>' + dinheiro(c.computeIncluidoUsd) +
     ' por mês</strong> — o que dá ' + g.incluido + ' minutos a ' + usdFino(c.precoMinutoUsd) + '. Ela não aparece ' +
     'na fatura como um tecto: aparece como um <strong>desconto igual ao valor usado</strong>. Por isso ' +

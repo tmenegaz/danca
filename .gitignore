@@ -2270,3 +2270,8 @@ validacoes/**/*.pdf
 # A PERMISSÃO DOS TOKENS, MEDIDA POR ESCRITA (07/12/2026). Vigésima primeira vez que a armadilha do
 # `experimentos/*` aparece. É o instrumento que desmentiu uma afirmação minha — e que se viu recusar.
 !experimentos/medir-permissao-dos-tokens.js
+
+# A COTA DO DONO (07/12/2026). Vigésima segunda vez que a armadilha do `experimentos/*` aparece:
+# esta prova nasceu ignorada, e é ela que impede um painel de mostrar um total que não é a soma
+# das partes que ele próprio desenha.
+!experimentos/provar-a-cota-do-dono.js

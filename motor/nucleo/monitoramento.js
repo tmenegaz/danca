@@ -184,6 +184,11 @@ function resumirFactura({ linhas, creditoUsd } = {}) {
   let liquido = 0;
   let precoMinuto = 0;
   const porDia = new Map();
+  /* POR REPOSITÓRIO, porque a fatura é do DONO e o painel mostra um número só (07/12/2026).
+   * O GitHub devolve `repositoryName` em cada linha; sem esta soma, o painel de um ambiente não
+   * consegue dizer que parte do mês é dele. Medido: 196 no `danca`, 8 no `danca-beta`, 6 no
+   * `danca-prod`, todos na MESMA fatura. */
+  const porRepo = new Map();
   const skus = new Set();
   for (const l of ls) {
     const q = Math.max(0, Number(l.quantidade) || 0);
@@ -194,6 +199,14 @@ function resumirFactura({ linhas, creditoUsd } = {}) {
     /* O preço unitário vem na linha: não se escreve à mão um preço que o fornecedor declara. */
     if (q > 0 && Number(l.precoUnitario) > 0) precoMinuto = Number(l.precoUnitario);
     if (l.sku) skus.add(String(l.sku));
+    const repo = l.repositorio ? String(l.repositorio) : null;
+    if (repo) {
+      const r = porRepo.get(repo) || { repositorio: repo, minutos: 0, bruto: 0, liquido: 0 };
+      r.minutos += q;
+      r.bruto += Math.max(0, Number(l.bruto) || 0);
+      r.liquido += Math.max(0, Number(l.liquido) || 0);
+      porRepo.set(repo, r);
+    }
     const dia = String(l.quando || '').slice(0, 10);
     if (!dia) continue;
     const a = porDia.get(dia) || { dia, minutos: 0, bruto: 0, desconto: 0, liquido: 0 };
@@ -225,6 +238,14 @@ function resumirFactura({ linhas, creditoUsd } = {}) {
     creditoUsadoFraccao: fracao(desconto, credito),
     diasComUso: serie.length,
     seriePorDia: serie,
+    /* A SOMA DESTA LISTA É `minutos` ACIMA — e há uma prova a afirmá-lo. Sem essa igualdade, um
+     * painel mostraria um total que não é a soma das partes que ele próprio desenha. */
+    porRepositorio: [...porRepo.values()].sort((a, b) => b.minutos - a.minutos)
+      .map((r) => Object.assign({}, r, {
+        minutos: Math.round(r.minutos),
+        brutoUsd: Math.round(r.bruto * 100) / 100,
+        liquidoUsd: Math.round(r.liquido * 100) / 100,
+      })),
     diaEmQueAcabou,
     skus: [...skus],
   };
@@ -498,6 +519,18 @@ function resumirGithub({ runs, jobsPorRun, plano, desde, conferencia, facturado,
     gastos,
     incluido,
     fonteDoGasto: daFactura ? 'factura' : 'regra',
+    /* DE QUE ÂMBITO É O NÚMERO (07/12/2026). E a distinção não é cosmética:
+     *   · `dono`        — a fatura é do DONO, e cobre os TRÊS repositórios (`danca`,
+     *                     `danca-beta`, `danca-prod`). É o número do mês;
+     *   · `repositorio` — a regra conta os `runs` que ESTE Worker leu, num repositório só.
+     * Sem isto, um painel que caiu para a regra mostra 196 e lê-se como «o mês custou 196»,
+     * quando os três repositórios somam 210. Um número certo com o âmbito errado é a mesma
+     * família de erro do «sem apelido em todas as fichas». */
+    escopo: daFactura ? 'dono' : 'repositorio',
+    /* E a soma por repositório, que só a fatura sabe: ela traz `repositoryName` em cada linha.
+     * Vazia quando o número é da regra — nesse caso o âmbito é um repositório só e não há o que
+     * discriminar. */
+    porRepositorio: daFactura ? fatura.porRepositorio : [],
     /* AS TRÊS RESPOSTAS A «QUANTO VOU PAGAR ESTE MÊS», e elas não são a mesma pergunta:
      *   · `repositorioPublico` — o que torna os minutos gratuitos;
      *   · `cobravel` — o que sai da conta, já com a visibilidade aplicada;
