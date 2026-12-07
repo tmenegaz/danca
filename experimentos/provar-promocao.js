@@ -366,6 +366,58 @@ function andar(dir, base) {
 
   fs.rmSync(destino, { recursive: true, force: true });
 
+  /* ── 10. A PROMOÇÃO DO BETA PARA A PROD ────────────────────────────────────────────────────
+   * O guarda da prod só aceita commits que venham do BETA (`ORIGEM_ESPERADA`), portanto é a única
+   * promoção que a prod recebe — e era a única que o ajuste de configuração não sabia fazer.
+   *
+   * O DEFEITO, medido a 07/12/2026: o código presumia que a configuração vinha sempre da leaf, e
+   * fazia `troca(kvLeaf, kvDestino)`. Com uma configuração de BETA à entrada, a troca não fazia
+   * nada e a produção ficava com o KV do beta, `GITHUB_REPO: "danca-beta"` e o HOST do painel em
+   * `…lastro-beta.workers.dev`. Nada disso falha alto: a produção abriria, com o dado do beta, e
+   * «as alunas não estão lá» lê-se como perda de dados.
+   *
+   * AQUI MEDE-SE A FUNÇÃO, com uma configuração de beta à entrada — não o fluxo inteiro (esse é a
+   * §9, e o fluxo real foi exercitado à parte). A função é o que tinha o defeito. */
+  console.log('\n10 · a promoção do beta para a prod põe a prod na config, e não o beta');
+  const { ajustarConfiguracao } = require(path.join(RAIZ, 'tools/promover.js'));
+  const factos = {
+    kvLeaf: env.CLOUDFLARE_KV_ID_LEAF, kvBeta: env.CLOUDFLARE_KV_ID_BETA,
+    kvProd: env.CLOUDFLARE_KV_ID_PROD, subdominioBeta: env.LASTRO_BETA_SUBDOMINIO,
+  };
+  /* A árvore de beta é construída aqui outra vez: a da §1 já foi apagada no fim da §9, e uma prova
+   * que dependesse de ordem seria uma prova frágil. */
+  const arvoreBeta = promover(escolhidas, { LASTRO_BETA_SUBDOMINIO: env.LASTRO_BETA_SUBDOMINIO || 'lastro-beta' });
+  const configDoBeta = fs.readFileSync(path.join(arvoreBeta.destino, 'wrangler.danca.jsonc'), 'utf8');
+  provar('o ponto de partida é mesmo uma configuração de BETA',
+    configDoBeta.indexOf(factos.kvBeta) !== -1, factos.kvBeta);
+
+  const comoProd = ajustarConfiguracao(configDoBeta, 'prod', factos);
+  provar('a prod fica com o SEU namespace', comoProd.indexOf(factos.kvProd) !== -1);
+  provar('e o namespace do beta não aparece', comoProd.indexOf(factos.kvBeta) === -1);
+  provar('e o da leaf também não', comoProd.indexOf(factos.kvLeaf) === -1);
+  provar('o repositório do GitHub é o da prod', /"GITHUB_REPO":\s*"danca-prod"/.test(comoProd));
+  provar('e o repositório do beta não fica lá', comoProd.indexOf('"danca-beta"') === -1);
+  provar('o painel aponta ao domínio da prod',
+    /"HOST_DONO":\s*"danca\.padd\.com\.br"/.test(comoProd)
+    && /"HOST_PUBLICO":\s*"danca\.padd\.com\.br"/.test(comoProd));
+  provar('e não a um `workers.dev` de outro ambiente', comoProd.indexOf('lastro-beta.workers.dev') === -1);
+  provar('a escola deixa de vir pelo caminho (na prod vem pelo host)',
+    !/"ESCOLA_POR_CAMINHO"/.test(comoProd));
+
+  /* A MESMA CONFIGURAÇÃO A PARTIR DA LEAF TEM DE DAR O MESMO RESULTADO. É a asserção que impede a
+   * correção de ter trocado um pressuposto por outro: o destino manda, não a origem. */
+  const configDaLeaf = fs.readFileSync(path.join(RAIZ, 'wrangler.danca.jsonc'), 'utf8');
+  const daLeaf = ajustarConfiguracao(configDaLeaf, 'prod', factos);
+  provar('e da LEAF para a prod dá exactamente a mesma configuração', daLeaf === comoProd);
+
+  /* E UMA CONFIGURAÇÃO QUE NÃO SE RECONHECE NÃO SE ADIVINHA. */
+  let recusou = false;
+  try { ajustarConfiguracao('namespace "id": "nao-e-de-ninguem"', 'prod', factos); }
+  catch (e) { recusou = /não sei de que ambiente/.test(e.message); }
+  provar('uma configuração de origem desconhecida é RECUSADA, e não adivinhada', recusou);
+
+  fs.rmSync(arvoreBeta.destino, { recursive: true, force: true });
+
   console.log('\n' + ok + ' ok, ' + ko + ' falha(s)'
     + (naoExecutado ? ', ' + naoExecutado + ' não executada(s)' : ''));
   process.exit(ko === 0 ? 0 : 1);

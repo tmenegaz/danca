@@ -162,7 +162,18 @@ function varrer(texto) {
 
     console.log('\n4 · o promotor troca o repositório ao promover');
     const { ajustarConfiguracao } = require(path.join(RAIZ, 'tools/promover.js'));
-    const base = fs.readFileSync(path.join(RAIZ, 'wrangler.danca.jsonc'), 'utf8');
+    /* A FIXTURE TEM DE SER COERENTE (07/12/2026). O promotor passou a LER de que ambiente é a
+     * configuração, pelo namespace que lá está — e com a config real e ids inventados ele recusa,
+     * com razão («não sei de que ambiente é esta configuração»). Aqui o id real é trocado pelo
+     * inventado, para a prova continuar hermética (não depende do `.env`) e coerente. O id real
+     * lê-se do próprio ficheiro; escrevê-lo à mão seria a mesma armadilha por outra porta. */
+    const bruto = fs.readFileSync(path.join(RAIZ, 'wrangler.danca.jsonc'), 'utf8');
+    /* Sem tecto de distância: o bloco do `PADD_KV` tem onze linhas de comentário pelo meio, e um
+     * `{0,400}` media o comentário em vez do id. O `*?` preguiçoso pára no primeiro `id` depois da
+     * chave — que é o do namespace. */
+    const idReal = (/"kv_namespaces"[\s\S]*?"id":\s*"([0-9a-f]{32})"/.exec(bruto) || [])[1];
+    provar('o id do KV da leaf lê-se do `wrangler.danca.jsonc`', Boolean(idReal), idReal);
+    const base = bruto.split(idReal).join('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
     const factos = { kvLeaf: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', kvBeta: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
       kvProd: 'cccccccccccccccccccccccccccccccc', subdominioBeta: 'lastro-beta' };
     const doBeta = ajustarConfiguracao(base, 'beta', factos);

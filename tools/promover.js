@@ -194,12 +194,68 @@ function lerEnv() {
 }
 
 /**
+ * OS TRÊS AMBIENTES, COM O QUE MUDA ENTRE ELES — e é uma tabela, não um `if` por destino.
+ *
+ * `kv` é o namespace; `host` são os dois endereços do painel e o do shard; `repo` é o repositório do
+ * GitHub que o motor usa. Tudo o resto da configuração é igual nos três, de propósito: o nome do
+ * Worker não muda (contas diferentes não colidem), e um nome trocado só acrescentaria uma variável
+ * sem mudar comportamento.
+ */
+function tabelaDosAmbientes(factos) {
+  const subBeta = factos.subdominioBeta;
+  return {
+    leaf: {
+      kv: factos.kvLeaf,
+      hostDono: 'danca.lastro-leaf.workers.dev',
+      hostShard: 'lastro-teste.lastro-leaf.workers.dev',
+      repo: 'danca',
+    },
+    beta: {
+      kv: factos.kvBeta,
+      hostDono: subBeta ? 'danca.' + subBeta + '.workers.dev' : '',
+      hostShard: subBeta ? 'lastro-teste.' + subBeta + '.workers.dev' : '',
+      repo: 'danca-beta',
+    },
+    prod: {
+      kv: factos.kvProd,
+      hostDono: 'danca.padd.com.br',
+      hostShard: 'lastro.padd.com.br',
+      repo: 'danca-prod',
+    },
+  };
+}
+
+/**
+ * DE QUE AMBIENTE É ESTA CONFIGURAÇÃO? Lê-se do namespace, que é o único valor que não se repete.
+ *
+ * ISTO SUBSTITUI UM PRESSUPOSTO, e o pressuposto ia partir a produção. O código anterior fazia
+ * `troca(kvLeaf, kvDestino)` — ou seja, presumia que a configuração vinha SEMPRE da leaf. Isso é
+ * verdade na promoção `leaf → beta`, e é FALSO na `beta → prod`, que é a única que o guarda aceita
+ * para a prod (`ORIGEM_ESPERADA` no `conferir-promocao.js`). Medido a 07/12/2026, a promoção do
+ * beta para a prod produzia uma configuração de produção com:
+ *
+ *   · o KV do BETA (`5252f15e…`) — a produção iria ao ar a mostrar o dado do beta;
+ *   · `GITHUB_REPO: "danca-beta"` — a produção a escrever no repositório de ensaio;
+ *   · o HOST do painel em `…lastro-beta.workers.dev` — o painel da produção a apontar-se ao beta.
+ *
+ * Nenhuma dessas falha alto: a produção abriria, com o dado errado, e o sintoma («as alunas não
+ * estão lá») parece perda de dados. É a mesma família do namespace da leaf a viajar para o beta —
+ * a troca que, se falhar em silêncio, ninguém nota até os dados de dois ambientes se misturarem.
+ */
+function ambienteDaConfiguracao(texto, factos) {
+  const t = String(texto);
+  for (const [nome, amb] of Object.entries(tabelaDosAmbientes(factos))) {
+    if (amb.kv && t.includes(amb.kv)) return nome;
+  }
+  return '';
+}
+
+/**
  * A CONFIGURAÇÃO, AJUSTADA AO DESTINO.
  *
  * O que muda entre ambientes é pouco e é tudo o que faz estrago se ficar igual: o namespace de KV
  * (o dado de um ambiente no outro) e os endereços do painel. O nome do Worker mantém-se — `danca` e
- * `lastro-teste` em contas diferentes não colidem, e um nome trocado só acrescentaria uma variável
- * sem mudar comportamento.
+ * `lastro-teste` em contas diferentes não colidem.
  *
  * LANÇA quando falta um facto. Um valor inventado aqui não falha na promoção: falha em produção,
  * semanas depois, como «o dado desapareceu» ou «o painel mostra outra escola».
@@ -207,43 +263,45 @@ function lerEnv() {
 function ajustarConfiguracao(texto, para, factos) {
   let out = String(texto);
   const troca = (de, por) => { out = out.split(de).join(por); };
+  const tabela = tabelaDosAmbientes(factos);
 
-  if (para === 'beta') {
-    if (!factos.kvBeta) throw new Error('falta o namespace do beta no `.env` (CLOUDFLARE_KV_ID_BETA)');
-    if (!factos.subdominioBeta) {
+  if (para !== 'leaf') {
+    if (!tabela[para].kv) {
+      throw new Error('falta o namespace de ' + para + ' no `.env` (CLOUDFLARE_KV_ID_'
+        + para.toUpperCase() + ')');
+    }
+    /* O BETA PRECISA DO SUBDOMÍNIO, e não se inventa: um endereço inventado responde 404 e parece
+     * um defeito do produto. A §1.1 do PLANO-AMBIENTES dá-o como decidido (`lastro-beta`). */
+    if (para === 'beta' && !tabela.beta.hostDono) {
       throw new Error('falta o subdomínio do beta. A §1.1 do PLANO-AMBIENTES dá-o como PENDENTE:'
         + ' crie-o na conta C e ponha-o no `.env` como LASTRO_BETA_SUBDOMINIO. Não se inventa um'
         + ' endereço — um endereço inventado responde 404 e parece um defeito do produto.');
     }
-    /* O namespace da leaf sai e entra o do beta. É a troca que impede o beta de escrever na casa
-     * da leaf — a única que, se falhar em silêncio, ninguém nota até ao dia em que os dados de dois
-     * ambientes se misturam. */
-    if (!factos.kvLeaf) throw new Error('falta o namespace da leaf no `.env` (CLOUDFLARE_KV_ID_LEAF)');
-    troca(factos.kvLeaf, factos.kvBeta);
-    troca('danca.lastro-leaf.workers.dev', 'danca.' + factos.subdominioBeta + '.workers.dev');
-    /* O REPOSITÓRIO DO GITHUB TAMBÉM MUDA, e esquecê-lo anularia tudo o resto (06/12/2026).
-     *
-     * O `motor/` lia o repositório de `env.GITHUB_REPO`, com `danca` por omissão. Se a config do
-     * beta chegasse lá a dizer `danca`, o motor do beta dispararia os workflows **no repositório da
-     * leaf** — e escreveria lá o PO e o lançamento de um professor que estava a ensaiar. Foi por
-     * isso que os 41 literais foram substituídos; deixá-los aqui escrito na config seria a mesma
-     * coisa com outro nome. */
-    troca('"GITHUB_REPO": "danca"', '"GITHUB_REPO": "danca-beta"');
   }
 
+  const de = ambienteDaConfiguracao(out, factos);
+  if (!de) {
+    throw new Error('não sei de que ambiente é esta configuração: o namespace de KV não é o da'
+      + ' leaf, nem o do beta, nem o da prod. Sem isso, ajustar o destino seria adivinhar — e o'
+      + ' engano põe o dado de um ambiente no outro.');
+  }
+  if (de === para) return out;
+
+  /* O NAMESPACE PRIMEIRO, e é a troca que impede um ambiente de escrever na casa do outro. */
+  troca(tabela[de].kv, tabela[para].kv);
+
+  /* OS ENDEREÇOS DO PAINEL. Na prod o `.workers.dev` SAI, e isso não é cosmética: a
+   * `ehPaginaPublica` trata qualquer `*.workers.dev` como o lado do painel, atrás de senha; deixar
+   * os endereços de origem seria deixar a prod a negar-se a si própria a página pública. */
+  if (tabela[de].hostDono) troca(tabela[de].hostDono, tabela[para].hostDono);
+  if (tabela[de].hostShard) troca(tabela[de].hostShard, tabela[para].hostShard);
+
+  /* E O REPOSITÓRIO DO GITHUB, que é o que faz o motor escrever na casa certa. */
+  troca('"GITHUB_REPO": "' + tabela[de].repo + '"', '"GITHUB_REPO": "' + tabela[para].repo + '"');
+
+  /* A ESCOLA VEM PELO HOST NA PROD, e pelo caminho nas outras duas. A `var` sai — não fica a «sim»
+   * nem a «não»: não fica. Uma `var` que não se usa é uma promessa de que alguém a lê. */
   if (para === 'prod') {
-    if (!factos.kvProd) throw new Error('falta o namespace da prod no `.env` (CLOUDFLARE_KV_ID_PROD)');
-    if (!factos.kvLeaf) throw new Error('falta o namespace da leaf no `.env` (CLOUDFLARE_KV_ID_LEAF)');
-    troca(factos.kvLeaf, factos.kvProd);
-    /* A PROD SAI DO `.workers.dev`, e isso não é cosmética: `ehPaginaPublica` trata qualquer
-     * `*.workers.dev` como o lado do painel, atrás de senha. Deixar os endereços da leaf seria
-     * deixar a prod a negar-se a si própria a página pública. */
-    troca('danca.lastro-leaf.workers.dev', 'danca.padd.com.br');
-    troca('lastro-teste.lastro-leaf.workers.dev', 'lastro.padd.com.br');
-    /* E O REPOSITÓRIO: a prod escreve no repositório dela, não no da leaf nem no do beta. */
-    troca('"GITHUB_REPO": "danca"', '"GITHUB_REPO": "danca-prod"');
-    /* NA PROD A ESCOLA VEM PELO HOST, e não pelo caminho: a zona é dela. A `var` sai — não fica a
-     * «sim» nem a «não»: não fica. Uma `var` que não se usa é uma promessa de que alguém a lê. */
     out = out.replace(/,?\s*\n\s*"ESCOLA_POR_CAMINHO"\s*:\s*"sim"/, '');
   }
 

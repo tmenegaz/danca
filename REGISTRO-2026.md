@@ -69950,3 +69950,43 @@ próxima promoção que traga uma alteração de `motor/`, `wrangler.*.jsonc` ou
 conta C servem a árvore de `fdefb3f6`. A diferença entre as duas é o manifesto e o promotor, que o
 runtime não usa — portanto não há desvio de produção, mas **também não houve deploy**, e é assim que
 se distingue «não precisava» de «não aconteceu».
+
+## 07/12/2026 — A promoção do beta para a prod ia pôr o BETA na produção
+
+**O passo 9a, feito em seco, e o que ele encontrou.** Ela pediu a preparação sem tocar em nada ao
+vivo. Construiu-se a árvore da produção a partir de um **clone do `danca-beta`** — porque é de lá que
+o guarda deixa a prod receber (`ORIGEM_ESPERADA: { prod: 'tmenegaz/danca-beta' }`, e a promoção a
+partir da leaf seria **recusada**). E a árvore saiu errada, em três coisas de uma vez:
+
+| o que a config da prod dizia | o que devia dizer |
+|:--|:--|
+| namespace de KV `5252f15e…` (o do **beta**) | `2ee331c7…` (o da produção, 124 chaves) |
+| `GITHUB_REPO: "danca-beta"` | `"danca-prod"` |
+| `HOST_DONO/PUBLICO: danca.lastro-beta.workers.dev` | `danca.padd.com.br` |
+
+**A causa, e é a mesma família de sempre: um pressuposto no lugar de uma leitura.**
+`ajustarConfiguracao` fazia `troca(kvLeaf, kvDestino)` — presumia que a configuração vinha SEMPRE da
+leaf. Verdadeiro em `leaf → beta`; **falso em `beta → prod`**, que é a única promoção que a prod
+aceita. Com uma config de beta à entrada a troca não fazia nada, e o resultado passava ao lado de
+todas as asserções da prova, porque essas construíam a árvore de destino a partir da **leaf**.
+
+**Porque é que isto não é um detalhe.** Nenhuma das três falha alto: a produção abriria, a servir o
+dado do beta, com o painel a apontar a `…lastro-beta.workers.dev`, e «as alunas não estão lá» lê-se
+como perda de dados — não como deploy errado. É exactamente o modo de falha que a §6 do
+`PLANO-AMBIENTES` existe para evitar, e ele estava no único sítio que faltava exercitar.
+
+**A correção.** `tabelaDosAmbientes(factos)` — uma tabela com `kv`, `hostDono`, `hostShard` e `repo`
+por ambiente — e `ambienteDaConfiguracao(texto)` a ler o ambiente **do namespace que lá está**, que é
+o único valor que não se repete. Uma configuração que não se reconhece é **recusada**, e não
+adivinhada. O destino passou a mandar, e não a origem.
+
+**O que se mediu.** Mediado no clone do beta, a árvore da prod passou a sair certa (KV da prod,
+`danca-prod`, `danca.padd.com.br`, sem `ESCOLA_POR_CAMINHO`), o `montar-publicacao --shard` montou as
+duas escolas, e o guarda **aceitou**: `conferir-promocao: aceite — vem de tmenegaz/danca-beta@…`, com
+o marcador `Promovido-de: tmenegaz/danca-beta@…` e a tag `prod-2026-12-07.1` no corpo do commit.
+`provar-promocao.js` passou a ter a **§10** (11 asserções, **48 ok**) e a §10 foi **vista a falhar
+com 8 asserções** contra o código anterior — um verde que nunca se viu vermelho não guarda nada.
+
+**O que NÃO se fez, e é a decisão dela.** Nada foi empurrado para o `danca-prod` e nada foi publicado
+na conta A. A árvore foi construída em `/tmp`, contra um repositório bare local. O passo 9b — o
+primeiro deploy da produção a partir do repositório de produção — continua por decidir.
