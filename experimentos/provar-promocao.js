@@ -314,6 +314,11 @@ function andar(dir, base) {
     console.log('\n9 · a árvore assenta em cima do destino, e o push é fast-forward');
     const bare = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'destino-')), 'destino.git');
     execFileSync('git', ['init', '-q', '--bare', bare]);
+  /* O BARE NASCE COM `HEAD` EM `master`, e a promoção empurra `main`. Sem esta linha o `clone` do
+   * passo seguinte traria um ramo por nascer chamado `master` e o `push origin main` falharia com
+   * «failed to push some refs» — medido a 07/12/2026, e é o tipo de detalhe que faz uma prova
+   * parecer um defeito do código que ela mede. */
+  execFileSync('git', ['--git-dir', bare, 'symbolic-ref', 'HEAD', 'refs/heads/main']);
     const noBare = (args) => execFileSync('git', ['--git-dir', bare].concat(args),
       { encoding: 'utf8' }).trim();
     const promoverEmpurrando = () => {
