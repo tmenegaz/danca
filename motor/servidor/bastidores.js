@@ -16813,7 +16813,20 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '      liberar();' +
     /* UM ESTADO DE CADEIA SEM ETAPAS EM FALTA É UMA PARAGEM SEM LINHA ONDE A LER (03/12/2026).
      * Não se pinta «ok» sobre uma travessia que não fechou: diz-se o motivo que veio. */
-    '      if (!d.ok) { recado("erro", "Erro: " + (d.erro || "desconhecido")); return; }' +
+    '      if (!d.ok) {' +
+    /* UM ESTADO NÃO É UMA AVARIA (07/12/2026).
+     *
+     * Medido por ela: com a escola suspensa, mudar a paleta respondeu «Erro: O acesso desta conta
+     * está suspenso…». A frase estava certa e o MOLHO estava errado — a suspensão é um estado
+     * deliberado da casa, não uma falha do sistema. Pintada de vermelho, diz «algo se partiu»; a
+     * pessoa procura o defeito em vez de ler o que lhe é dito. E o prefixo «Erro:» fazia o resto:
+     * uma decisão de negócio anunciada como avaria.
+     *
+     * O SERVIDOR JÁ DIZ QUANDO É ESTADO — `suspensa: true` ou `expirada: true` no corpo do 402 (ver
+     * `producao.js`). É esse o sinal que se lê, e não a frase: procurar «suspenso» no texto ligaria
+     * o molho a uma cadeia de caracteres, que é como uma mensagem reescrita parte o ecrã. */
+    '        if (d.suspensa || d.expirada) { recado("aviso", d.erro || "O acesso está suspenso."); return; }' +
+    '        recado("erro", "Erro: " + (d.erro || "desconhecido")); return; }' +
     '      res.className = "res ok"; res.textContent = "ok (" + (d.turmasNovas != null ? d.turmasNovas + " turmas, " + d.termosNovos + " termos, " + d.associacoes + " associações" : "feito") + ")";' +
     '    }' +
     /* O SERVIDOR PERGUNTOU ANTES DE GRAVAR (20/11/2026) — e a pergunta tem números, não uma

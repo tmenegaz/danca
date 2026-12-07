@@ -110,6 +110,32 @@ const consultoresDaCasa = require('./consultores-da-casa.js');
  */
 const CONTA_PADRAO = '2628f36f9f72bd539b417dcb173d1f12';
 
+/**
+ * A CASA EM QUE SE ESTÁ — `leaf`, `beta` ou `prod`, lida da `var` do Worker (07/12/2026).
+ *
+ * O painel é o MESMO código nos três ambientes, e até hoje era o mesmo HTML **byte a byte**: nada
+ * no ecrã dizia onde se estava. Medido: os três serviam 134 537 bytes idênticos. Quem abre três
+ * separadores edita naquele que acha que é a leaf e está no da produção — e não há aviso nenhum.
+ *
+ * O VALOR VEM DA `var`, e não de uma classe no HTML: uma etiqueta escrita à mão seria uma segunda
+ * fonte de verdade, e no primeiro deploy trocado mentiria com toda a confiança. Sem a `var`, NÃO SE
+ * DESENHA NADA — uma casa inventada é pior do que casa nenhuma.
+ *
+ * Devolve `'leaf'`, `'beta'`, `'prod'` ou `''`.
+ */
+function casaDoAmbiente(env) {
+  const v = String((env && env.AMBIENTE) || '').trim().toLowerCase();
+  return ['leaf', 'beta', 'prod'].includes(v) ? v : '';
+}
+
+/** O distintivo, para quem o quiser compor à mão. Texto vindo do `env`, e portanto escapado. */
+function distintivoDaCasa(casa) {
+  if (!casa) return '';
+  const nome = { leaf: 'Leaf', beta: 'Beta', prod: 'Prod' }[casa] || casa;
+  return '<span class="casa" data-casa="' + casa + '" title="Ambiente: ' + nome
+    + '">' + nome + '</span>';
+}
+
 /** A conta do Cloudflare deste ambiente — a `var` quando existe, a omissão quando não. */
 function contaDoCloudflare(env) {
   const daVar = String((env && env.CLOUDFLARE_ACCOUNT_ID) || '').trim();
@@ -4376,6 +4402,22 @@ async function servirAPagina(request, env, { modo }) {
   let html = await respostaDoAsset.text();
 
   html = marcarPagina(html, publico);
+
+  /* A CASA, ANTES DA LOGOMARCA — e só no painel. A página pública não é um painel: quem a abre não
+   * tem de saber em que ambiente o sistema está a correr, e dizê-lo ali seria informação da casa
+   * dada a quem passa. */
+  if (!publico) {
+    const casa = casaDoAmbiente(env);
+    if (casa) {
+      const marca = distintivoDaCasa(casa);
+      for (const alvoDaMarca of ['<span class="topo-marca"', '<a class="marca"']) {
+        if (html.indexOf(alvoDaMarca) !== -1) {
+          html = html.replace(alvoDaMarca, marca + alvoDaMarca);
+          break;
+        }
+      }
+    }
+  }
 
   /* NO MODO PÚBLICO O PAINEL NÃO É COMPOSTO. O bloco das escolas e o índice desta página são do
    * painel: compô-los para os esconder seria trabalho a fingir, e uma peça escondida é uma peça

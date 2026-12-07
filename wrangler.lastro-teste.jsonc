@@ -60,6 +60,10 @@
     // cada `wrangler.*.jsonc` deste repo.
     "GITHUB_DONO": "tmenegaz",
     "GITHUB_REPO": "danca",
+    // A CASA EM QUE ESTE WORKER CORRE (07/12/2026) — `leaf`, `beta` ou `prod`. O painel lê-a e
+    // desenha o distintivo; sem ela NÃO DESENHA NADA, porque uma casa inventada é pior do que
+    // casa nenhuma. O valor é ajustado na promoção, como o namespace e a conta.
+    "AMBIENTE": "leaf",
     // A CONTA DO CLOUDFLARE **DESTA CASA**, e não uma frase feita no código (07/12/2026).
     // O `motor/servidor/raiz.js` perguntava sempre à conta `2628f36f…` — a da produção — e por
     // isso o painel da leaf respondia «not authorized for that account», com o token certo nas
