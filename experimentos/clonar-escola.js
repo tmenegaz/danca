@@ -70,7 +70,7 @@ const AMBIENTES = {
     ns: env.CLOUDFLARE_KV_ID_LEAF },
   beta: { token: env.CLOUDFLARE_API_TOKEN_BETA, conta: env.CLOUDFLARE_ACCOUNT_ID_BETA,
     ns: env.CLOUDFLARE_KV_ID_BETA },
-  prod: { token: env.CLOUDFLARE_API_TOKEN, conta: env.CLOUDFLARE_ACCOUNT_ID_PROD,
+  prod: { token: env.CLOUDFLARE_API_TOKEN_PROD, conta: env.CLOUDFLARE_ACCOUNT_ID_PROD,
     ns: NS_DA_PROD_DE_VERDADE },
 };
 

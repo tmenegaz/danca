@@ -51,6 +51,8 @@ const listasDoAcervo = require('./listas-do-acervo.js');
 const mapaDeEscolas = require('./mapa-de-escolas.js');
 /* QUE REPOSITÓRIO É ESTE (06/12/2026) — o beta dispararia o workflow da leaf. */
 const { doGitHub } = require('./ambiente-do-github.js');
+/* O NOME DO SEGREDO PODE VIR COM O SUFIXO DO AMBIENTE (07/12/2026) — ver o módulo. */
+const { credenciaisDoAmbiente } = require('./credenciais-do-ambiente.js');
 /* UMA CHAVE POR ESCOLA, DERIVADA DE UMA MESTRA (15/11/2026) — num shard há um `env` para N
  * escolas, e a `SENHA_CRIPTO` deixou de poder viver lá com um valor por Worker. */
 const chaveMestra = require('../nucleo/chave-mestra.js');
@@ -952,6 +954,7 @@ function ehEscrita(request, path) {
 }
 
 async function fetch(request, env) {
+  env = credenciaisDoAmbiente(env);
   let url = new URL(request.url);
   let path = url.pathname;
 

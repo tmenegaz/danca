@@ -135,8 +135,11 @@ jobs:
       # nunca veria este commit. O sítio onde a regra vale é o que a torna verdadeira: não é «a
       # proposta foi conferida», é «este ambiente não publica o que não sabe de onde vem».
       #
-      # NA LEAF NÃO CORRE, e não é uma excepção: `vars.AMBIENTE` não está definida lá, e a leaf não
-      # é destino de promoção nenhuma — o trabalho dela chega por commit próprio de quem a edita.
+      # NA LEAF NÃO CORRE, e não é uma excepção: a leaf declara `vars.AMBIENTE=leaf` (07/12/2026) e
+      # não é destino de promoção nenhuma — o trabalho dela chega por commit próprio de quem a edita.
+      # A condição nominal (e não `!= 'leaf'`) é de propósito: um `AMBIENTE` novo, escrito por engano,
+      # salta o passo em silêncio — e é o `conferir-promocao.js` que recusa o valor desconhecido
+      # («ambiente desconhecido: leaf»), não a ausência do passo.
       - name: A procedência do commit
         if: vars.AMBIENTE == 'beta' || vars.AMBIENTE == 'prod'
         shell: bash

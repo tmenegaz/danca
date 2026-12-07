@@ -15,7 +15,7 @@
  * desenho, não uma garantia do fornecedor. Quem a pode quebrar é uma linha de configuração: um
  * namespace colado no `wrangler` errado, um `binding` trocado, um token com âmbito a mais.
  *
- * E HOJE JÁ SE SABE QUE HÁ UM CASO: o `CLOUDFLARE_API_TOKEN` da prod é *user-owned com «All
+ * E HOJE JÁ SE SABE QUE HÁ UM CASO: o `CLOUDFLARE_API_TOKEN_PROD` da prod é *user-owned com «All
  * accounts»* e **escreve e apaga** no namespace da leaf quando lhe é dado o par (conta, namespace)
  * certo. Foi medido a 05/12/2026 — `PUT` 200, `DELETE` 200. É por isso que esta prova existe: ela
  * fixa o estado actual em vez de o deixar na memória de uma sessão.
@@ -87,7 +87,7 @@ const AMBIENTES = [
   { nome: 'beta', token: env.CLOUDFLARE_API_TOKEN_BETA, conta: env.CLOUDFLARE_ACCOUNT_ID_BETA,
     ns: env.CLOUDFLARE_KV_ID_BETA },
   /* A prod usa o token «All accounts» — é o único que existe para ela, e é o que a secção E mede. */
-  { nome: 'prod', token: env.CLOUDFLARE_API_TOKEN, conta: env.CLOUDFLARE_ACCOUNT_ID_PROD,
+  { nome: 'prod', token: env.CLOUDFLARE_API_TOKEN_PROD, conta: env.CLOUDFLARE_ACCOUNT_ID_PROD,
     ns: env.CLOUDFLARE_KV_ID_PROD },
 ];
 
@@ -260,7 +260,7 @@ const codigos = (r) => ((r.corpo && r.corpo.errors) || []).map((e) => e.code);
      * «um erro na escola». Enquanto o token da prod for *user-owned com «All accounts»*, ele
      * escreve no KV da leaf e do beta, e esta linha REPROVA.
      *
-     * O QUE A FECHA, e é no dashboard: substituir o `CLOUDFLARE_API_TOKEN` por um token **da conta
+     * O QUE A FECHA, e é no dashboard: substituir o `CLOUDFLARE_API_TOKEN_PROD` por um token **da conta
      * A** (Account API Token, não User API Token) com Workers Scripts: Edit e Workers KV Storage:
      * Edit. Um token de conta só existe dentro da conta que o emitiu — é a definição, não uma
      * promessa de âmbito. Ver o `PLANO-AMBIENTES` §3.2.
@@ -317,7 +317,7 @@ const codigos = (r) => ((r.corpo && r.corpo.errors) || []).map((e) => e.code);
       + (direcaoAberta
         ? '\nMAS a asserção da §E está vermelha: o token da prod escreve no namespace de '
           + direcaoAberta.join(' e ') + '. É o defeito 1 do PLANO-AMBIENTES §3.2, e fecha quando o '
-          + '`CLOUDFLARE_API_TOKEN` for um token da CONTA A.'
+          + '`CLOUDFLARE_API_TOKEN_PROD` for um token da CONTA A.'
         : '\nE a asserção da §E está VERDE: o token da prod não escreve no KV da leaf nem do beta — '
           + 'o defeito 1 do PLANO-AMBIENTES §3.2 está fechado.'));
   process.exit(falhas ? 1 : 0);

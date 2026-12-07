@@ -23,7 +23,7 @@
  * AS DUAS METADES, E O QUE CADA UMA RESPONDE (22/11/2026). O repositório lê-se daqui. O KV, o
  * Worker, o subdomínio e a rota vivem no Cloudflare e só se leem com token — e a chave que ela deu
  * para os medir não autentica (`HTTP 401`, `Authentication error`), por isso a ausência de token
- * tem de ser DITA e não confundida com «está limpo». Com `CLOUDFLARE_API_TOKEN` e
+ * tem de ser DITA e não confundida com «está limpo». Com `CLOUDFLARE_API_TOKEN_PROD` e
  * `CLOUDFLARE_ACCOUNT_ID` no ambiente, este comando consulta o KV pelo MESMO leitor que o
  * `escola/conferir-kv.js` usa (`chavesDaEscola`) e responde a pergunta que importa antes de criar a
  * escola de novo: **o nome novo herda chaves do nome velho?**
@@ -36,6 +36,9 @@
  */
 
 const fs = require('fs');
+/* O NOME PODE VIR COM O SUFIXO DO AMBIENTE (07/12/2026): o `.env` tem
+ * `CLOUDFLARE_API_TOKEN_PROD` e o CI tem o nome sem sufixo. A regra é uma só, e vive no motor. */
+const { nomeDaCredencial, ambienteDoNamespace } = require('../motor/servidor/credenciais-do-ambiente.js');
 const path = require('path');
 
 /* A RAIZ É A DO REPOSITÓRIO, e pode apontar-se a outra (`--raiz=<dir>`). Não é conveniência: é o
@@ -273,7 +276,7 @@ if (colisoesDaTurma.length) {
  * sobre dados que ninguém viu. Aqui ela passa a ser uma LEITURA, com a disciplina de sempre: sem
  * leitura não se diz «limpo», diz-se «não medi» e porquê. */
 /* ------------------------------------------------------------------------------------------ */
-const { chavesDaEscola } = require(path.join(__dirname, 'conferir-kv.js'));
+const { chavesDaEscola, namespaceDaEscola } = require(path.join(__dirname, 'conferir-kv.js'));
 
 (async () => {
   console.log('\n5. O KV — o que uma escola nova com o mesmo nome HERDA');
@@ -286,10 +289,13 @@ const { chavesDaEscola } = require(path.join(__dirname, 'conferir-kv.js'));
       leitura = { conferido: false, chaves: [], erro: 'não li ' + gravada + ': ' + erro.message };
     }
   } else {
+    /* A credencial é a do ambiente que a configuração no disco descreve — ver `conferir-kv.js`. */
+    const alvoNs = namespaceDaEscola(slug, RAIZ);
+    const amb = ambienteDoNamespace(alvoNs && alvoNs.ok ? alvoNs.namespaceId : '', process.env);
     leitura = await chavesDaEscola({
       slug,
-      token: process.env.CLOUDFLARE_API_TOKEN,
-      accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+      token: process.env[nomeDaCredencial(process.env, 'CLOUDFLARE_API_TOKEN', amb)],
+      accountId: process.env[nomeDaCredencial(process.env, 'CLOUDFLARE_ACCOUNT_ID', amb)],
       raiz: RAIZ,
     });
   }

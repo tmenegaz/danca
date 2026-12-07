@@ -29,7 +29,7 @@
  *
  *   node escola/conferir-kv.js --escola batata
  *
- * Precisa de `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no ambiente (é o que o workflow
+ * Precisa de `CLOUDFLARE_API_TOKEN_PROD` e `CLOUDFLARE_ACCOUNT_ID` no ambiente (é o que o workflow
  * já tem para o `wrangler deploy`). Sem eles, diz que não conferiu — e «não conferi» nunca é
  * impresso como «está limpo».
  *
@@ -41,6 +41,9 @@
  */
 
 const fs = require('fs');
+/* O NOME PODE VIR COM O SUFIXO DO AMBIENTE (07/12/2026): o `.env` tem
+ * `CLOUDFLARE_API_TOKEN_PROD` e o CI tem o nome sem sufixo. A regra é uma só, e vive no motor. */
+const { nomeDaCredencial, ambienteDoNamespace } = require('../motor/servidor/credenciais-do-ambiente.js');
 const path = require('path');
 
 /* AS DUAS PEÇAS DO EXPURGO, e é o ponto: os prefixos e o listador são os MESMOS. Uma segunda
@@ -215,10 +218,16 @@ async function principal(argv) {
     console.error('uso: node escola/conferir-kv.js --escola <slug>');
     return 0;
   }
+  /* A CREDENCIAL É A DO AMBIENTE QUE A CONFIGURAÇÃO NO DISCO DESCREVE. Ler o namespace do
+   * `wrangler.<escola>.jsonc` local com a credencial de outra conta dá «namespace not found», que se
+   * lê como «a escola não tem dados». O namespace decide o ambiente; o `.env` diz a que é que ele
+   * pertence. Sem correspondência, não se adivinha (e a ferramenta diz que não conferiu). */
+  const alvoNs = namespaceDaEscola(slug);
+  const amb = ambienteDoNamespace(alvoNs && alvoNs.ok ? alvoNs.namespaceId : '', process.env);
   const resultado = await chavesDaEscola({
     slug,
-    token: process.env.CLOUDFLARE_API_TOKEN,
-    accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+    token: process.env[nomeDaCredencial(process.env, 'CLOUDFLARE_API_TOKEN', amb)],
+    accountId: process.env[nomeDaCredencial(process.env, 'CLOUDFLARE_ACCOUNT_ID', amb)],
   });
   const saida = recado(resultado, slug);
   for (const l of saida.linhas) console.log(l);

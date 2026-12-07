@@ -50,6 +50,8 @@ const dominioDaEscola = require('./dominio-da-escola.js');
 /* QUE REPOSITÓRIO É ESTE (06/12/2026) — a criação de escola dispara o workflow, e o
  * `danca` é o da leaf: no beta tem de ser o do beta. */
 const { doGitHub } = require('./ambiente-do-github.js');
+/* O NOME DO SEGREDO PODE VIR COM O SUFIXO DO AMBIENTE (07/12/2026) — ver o módulo. */
+const { credenciaisDoAmbiente } = require('./credenciais-do-ambiente.js');
 const { excluirEscola, apagarChavesDeEscola, prefixosDaEscola } = require('./expurgar-escola.js');
 const {
   listarEscolas, listarEscolasPeloIndice, listarProfessores, listarProfessoresPeloIndice,
@@ -4569,6 +4571,7 @@ async function dadosDasEscolas({ env, escolas }) {
 }
 
 async function fetch(request, env) {
+  env = credenciaisDoAmbiente(env);
   const url = new URL(request.url);
 
   // A SAÚDE da raiz: identifica o Worker sem autenticação — o que revela é

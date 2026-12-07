@@ -76,9 +76,21 @@ function promover(escolas, extra) {
   const destino = fs.mkdtempSync(path.join(os.tmpdir(), 'promo-'));
   fs.rmdirSync(destino);
   const env = Object.assign({}, process.env, extra || {});
-  const saida = execFileSync(process.execPath, [PROMOVER, '--para', 'beta',
-    '--escolas', escolas, '--destino', destino], { cwd: RAIZ, encoding: 'utf8', env });
-  return { destino, saida };
+  try {
+    const saida = execFileSync(process.execPath, [PROMOVER, '--para', 'beta',
+      '--escolas', escolas, '--destino', destino], { cwd: RAIZ, encoding: 'utf8', env });
+    return { destino, saida };
+  } catch (e) {
+    /* A RECUSA É UMA RESPOSTA. O promotor não promove com a árvore por commitar (o marcador
+     * afirmaria uma sha que não tem esse conteúdo), e aqui isso não é uma falha da promoção: é
+     * uma medição que não se pode fazer hoje. Dizê-lo é diferente de dizer «falhou». */
+    const msg = String(e.stderr || e.message);
+    if (/por commitar/.test(msg)) {
+      console.log('  NÃO EXECUTADO  ' + msg.split('\n')[0].replace(/^promover: /, ''));
+      process.exit(2);
+    }
+    throw e;
+  }
 }
 
 /** Os ficheiros de uma pasta na árvore, em caminhos relativos POSIX. */
@@ -133,22 +145,64 @@ function andar(dir, base) {
   provar('as actions que o CI usa viajam', existe('.github/actions/preparar-node/action.yml'));
   provar('o `package.json` viaja (o `npm ci` depende dele)', existe('package.json'));
   provar('o manifesto é escrito', existe('MANIFESTO-DA-PROMOCAO.json'));
+  /* O DECK VIAJA PORQUE UM GATE O LÊ. O `check-identidade` declara-o como consumidor dos tokens e
+   * recusa-se a correr quando ele falta — medido no beta, run 47713900806: o `publicar` parou em
+   * «consumidor declarado não existe». A regra que isto ensina é mais larga do que o deck: o que um
+   * gate LÊ tem de viajar, ou o gate não corre no destino e o destino fica com um portão a menos. */
+  provar('o deck viaja (o `check-identidade` lê-o como consumidor)',
+    existe('apresentacoes/apresentacao-01-rizoma/apresentacao-ballet.md'));
+  /* O BIT DE EXECUÇÃO É CONTEÚDO. `hash-ciclo.sh` sem ele dá «Permission denied» — medido no beta,
+   * run 47713900828, no `derivados`. Confere-se a invariante inteira e não um exemplo, e só sobre os
+   * que a promoção ACEITA: um executável da bancada (`experimentos/`) não viaja, e exigi-lo aqui
+   * seria a prova a pedir o que o instrumento recusa de propósito. */
+  const executaveis = git(['ls-files', '-s'])
+    .split('\n').filter((l) => l.startsWith('100755 '))
+    .map((l) => l.slice(l.indexOf('\t') + 1))
+    .filter(existe);
+  const semBit = executaveis.filter((rel) => (fs.statSync(path.join(destino, rel)).mode & 0o111) === 0);
+  provar('todo o ficheiro executável que viaja chega executável (' + executaveis.length + ')',
+    executaveis.length > 0 && semBit.length === 0, semBit.slice(0, 6));
   provar('e o promotor DIZ o que ficou de fora', /ficou de fora:/.test(saida), saida.split('\n')[3]);
 
   console.log('\n2 · o que não pode subir não subiu');
   const tudo = andar(destino, destino);
-  provar('nenhum ficheiro de `experimentos/`', !tudo.some((f) => f.startsWith('experimentos/')));
-  provar('nenhum `README.md` de planeamento na raiz', !existe('README.md'));
+  provar('de `experimentos/` só viaja o que as bancadas do `publicar` exigem',
+    !tudo.some((f) => f.startsWith('experimentos/')
+      && !f.startsWith('experimentos/propostas/') && f !== 'experimentos/lib-pacote.js'));  provar('nenhum `README.md` de planeamento na raiz', !existe('README.md'));
   provar('nenhum `PLANO-*.md`, `REGISTRO*`, `AGENTS.md`',
     !tudo.some((f) => /^(PLANO-|REGISTRO|AGENTS|HANDOFF|ESTADO-ATUAL|CONGELAMENTO|METODO|REGRAS|PROTOCOLO|IDEIA-|ARQUITETURA-|PLANEJAMENTO-|TRANSFERENCIA-IA)/.test(f)));
-  provar('nenhum `apresentacoes/`', !tudo.some((f) => f.startsWith('apresentacoes/')));
+  provar('o deck não é SERVIDO — só o fonte dele viaja, e o `publicar` não o monta',
+    !tudo.some((f) => /^apresentacoes\/apresentacao-01-rizoma\/(out|pdf)\//.test(f)));
   provar('nenhum agente, skill ou instruction', !tudo.some((f) => /^\.github\/(skills|agents|instructions)\//.test(f)));
   provar('nenhum `.dev.vars`, `.env` ou `.senhas-locais`',
     !tudo.some((f) => /(^|\/)(\.dev\.vars|\.env|\.senhas-locais|\.escolas-teste)$/.test(f)));
   provar('nenhuma `publicacao/` — o CI reconstrói-a (e o plano dizia o contrário)',
     !tudo.some((f) => f.startsWith('publicacao/')));
 
-  console.log('\n3 · o `motor/` é byte a byte o da leaf');
+  console.log('\n3 · os workflows levados encontram o que EXECUTAM');
+  /* A INVARIANTE GERAL, e é ela que apanha as omissões que as asserções por nome não apanham. Extrai
+   * de cada `run:` as linhas que executam um ficheiro (`node`, `bash`, `sh`, `python`, `./`) e exige
+   * que o caminho exista na árvore. Foi escrita depois de três deploys falhados no beta e ainda
+   * encontrou uma quarta: o `publicar` executa `experimentos/propostas/*.js`, que não viajava.
+   *
+   * Só as linhas que executam contam. Um caminho citado em `paths:` (o gatilho do workflow) ou num
+   * comentário não é uma dependência do job, e exigi-lo faria a prova pedir o que a promoção recusa
+   * de propósito. */
+  const nosWorkflows = andar(path.join(destino, '.github/workflows'), destino);
+  const executados = new Set();
+  for (const rel of nosWorkflows) {
+    const txt = fs.readFileSync(path.join(destino, rel), 'utf8');
+    for (const linha of txt.split('\n')) {
+      const m = /(?:^|\s)(?:node|bash|sh|python3?|\.\/)\s+([A-Za-z0-9_.@/-]+\.(?:js|sh|py|cjs|mjs))/g;
+      let x;
+      while ((x = m.exec(linha)) !== null) executados.add(x[1]);
+    }
+  }
+  const ausentes = [...executados].filter((p) => !existe(p));
+  provar('os caminhos que os workflows executam existem na árvore (' + executados.size + ')',
+    executados.size > 0 && ausentes.length === 0, ausentes.slice(0, 8));
+
+  console.log('\n4 · o `motor/` é byte a byte o da leaf');
   const doMotor = andar(path.join(destino, 'motor'), destino);
   const naOrigem = git(['ls-files', 'motor']).split('\n').filter(Boolean);
   provar('o `motor/` tem os mesmos ficheiros', doMotor.length === naOrigem.length,
@@ -161,7 +215,7 @@ function andar(dir, base) {
   }
   provar('e todos com o mesmo `sha256`', divergentes.length === 0, divergentes.slice(0, 4));
 
-  console.log('\n4 · a configuração é a do destino, e não a da origem');
+  console.log('\n5 · a configuração é a do destino, e não a da origem');
   const conf = fs.readFileSync(path.join(destino, 'wrangler.danca.jsonc'), 'utf8');
   const confShard = fs.readFileSync(path.join(destino, 'wrangler.lastro-teste.jsonc'), 'utf8');
   provar('o KV é o do BETA', conf.indexOf(env.CLOUDFLARE_KV_ID_BETA) !== -1);
@@ -174,7 +228,7 @@ function andar(dir, base) {
   provar('e o comentário do namespace fala em «esta casa», não numa casa que já não é a dele',
     conf.indexOf('NAMESPACE **DESTA CASA**') !== -1);
 
-  console.log('\n5 · o manifesto descreve a árvore que foi escrita');
+  console.log('\n6 · o manifesto descreve a árvore que foi escrita');
   const manifesto = JSON.parse(fs.readFileSync(path.join(destino, 'MANIFESTO-DA-PROMOCAO.json'), 'utf8'));
   const nomes = Object.keys(manifesto.ficheiros);
   provar('o manifesto tem a origem e a sha', manifesto.origem === 'tmenegaz/danca'
@@ -187,7 +241,7 @@ function andar(dir, base) {
   });
   provar('e cada `sha256` do manifesto bate com o ficheiro', mentem.length === 0, mentem.slice(0, 4));
 
-  console.log('\n6 · a árvore MONTA — o teste que o deploy faria');
+  console.log('\n7 · a árvore MONTA — o teste que o deploy faria');
   let montou = '';
   try {
     montou = execFileSync(process.execPath,
@@ -202,6 +256,38 @@ function andar(dir, base) {
   provar('e o resultado não fica versionado na árvore (o `.gitignore` viajou)',
     fs.readFileSync(path.join(destino, '.gitignore'), 'utf8').indexOf('publicacao') !== -1
     || !fs.existsSync(path.join(destino, 'publicacao')));
+
+  /* AS BANCADAS SÃO EXERCITADAS, e não só contadas. Foi este exercício que encontrou a quarta e a
+   * quinta omissão: `construir.js` viajava e morria em «Cannot find module '../lib-pacote.js'», que
+   * por sua vez exigia `escola/expurgar.js`, que o filtro de `escola/` deixava de fora. Nenhuma
+   * asserção por nome as apanharia — só executar. O `node_modules` empresta-se da leaf porque o CI
+   * corre `npm ci` antes disto; o que se mede é a ÁRVORE, não as dependências. */
+  console.log('\n8 · os passos que o `publicar.yml` executa correm na árvore');
+  for (const s of ['construir', 'propor-linha-de-base', 'propor-escola']) {
+    let saida = '';
+    try {
+      saida = execFileSync(process.execPath, [path.join(destino, 'experimentos/propostas', s + '.js')],
+        { cwd: destino, encoding: 'utf8', stdio: 'pipe',
+          env: Object.assign({}, process.env, { NODE_PATH: path.join(RAIZ, 'node_modules') }) });
+      provar('`experimentos/propostas/' + s + '.js` corre', true);
+    } catch (e) {
+      provar('`experimentos/propostas/' + s + '.js` corre', false,
+        String(e.stderr || e.message).split('\n').filter((l) => /Error|Cannot/.test(l)).slice(0, 2));
+    }
+  }
+  /* E O REANCORAMENTO DO `derivados`, na forma exata em que o workflow o chama. Sem o bit de
+   * execução isto não é «divergiu»: é «Permission denied», que o `if` do workflow lê como divergência
+   * e manda reancorar — um ciclo íntegro a ser reancorado por um ficheiro que não corre. */
+  let ancora = '';
+  try {
+    ancora = execFileSync(path.join(destino, 'tools/hash-ciclo.sh'), ['demi-plie', '01',
+      'breu-cortina-branca-bale-classico', '--check'],
+      { cwd: destino, encoding: 'utf8', stdio: 'pipe' });
+  } catch (e) {
+    ancora = 'ERRO: ' + String(e.stderr || e.message).slice(0, 300);
+  }
+  provar('e o `hash-ciclo.sh --check` do `derivados` corre e diz a âncora íntegra',
+    /âncora íntegra|íntegro/.test(ancora), ancora.slice(-240));
 
   fs.rmSync(destino, { recursive: true, force: true });
 

@@ -2262,3 +2262,11 @@ validacoes/**/*.pdf
 # aparece. Ela é a que impede o literal de voltar — e a que se viu falhar (§5), porque uma
 # varredura que só se viu passar não guarda nada.
 !experimentos/provar-repo-por-ambiente.js
+
+# O NOME DO SEGREDO PODE VIR COM O SUFIXO (07/12/2026). Vigésima vez que a armadilha do
+# `experimentos/*` aparece: esta prova nasceu ignorada, e é ela que mede a regra que impede um nome
+# de credencial errado de dar «uma funcionalidade a menos» em silêncio.
+!experimentos/provar-credenciais-do-ambiente.js
+# A PERMISSÃO DOS TOKENS, MEDIDA POR ESCRITA (07/12/2026). Vigésima primeira vez que a armadilha do
+# `experimentos/*` aparece. É o instrumento que desmentiu uma afirmação minha — e que se viu recusar.
+!experimentos/medir-permissao-dos-tokens.js

@@ -10691,7 +10691,7 @@ A entrada «A senha de criptografia nasce no Cloudflare (caminho a)» (12/10) �
 `CONGELAMENTO.md` (`tools/`, e o que fica fora dele) · `motor/servidor/README.md` (a ponte F3/F4).
 
 **O que ainda não está feito.**
-- O workflow `criar-escola.yml` precisa do secret `CLOUDFLARE_API_TOKEN` no GitHub Actions (hoje
+- O workflow `criar-escola.yml` precisa do secret `CLOUDFLARE_API_TOKEN_PROD` no GitHub Actions (hoje
   só existe local, no `.env`), e a RAIZ precisa do secret `GITHUB_TOKEN` (o PAT) para disparar o
   workflow e copiá-lo para a escola — dois segredos que a pesquisadora grava (o meu token não
   grava segredos no GitHub).
@@ -10706,7 +10706,7 @@ A entrada «A senha de criptografia nasce no Cloudflare (caminho a)» (12/10) �
 (1) o formulário pedia slug, ciclo e o bloco «contexto institucional» — com a `data de início`
 OBRIGATÓRIA — e não pedia a senha do professor; (2) o Bastidores nasceu como UM item («Produção»
 só), não como o GRUPO de dois itens que o `IDEIA-PAINEL-ESCOLA.md §2` desenha («Estúdio de
-Dança» + «Produção»). Além disso, o motor não subiu porque o secret `CLOUDFLARE_API_TOKEN` não
+Dança» + «Produção»). Além disso, o motor não subiu porque o secret `CLOUDFLARE_API_TOKEN_PROD` não
 existe no GitHub Actions (o deploy do workflow falhou nesse passo).
 
 **O que foi decidido.**
@@ -10756,7 +10756,7 @@ ganha o grupo «Bastidores». O que **não muda**:
 A entrada «A página cria o motor completo (unificação)» (12/10) · `CONGELAMENTO.md` (`tools/`).
 
 **O que ainda não está feito (e bloqueia o teste).**
-- O secret `CLOUDFLARE_API_TOKEN` precisa ser gravado no GitHub Actions (Settings → Secrets →
+- O secret `CLOUDFLARE_API_TOKEN_PROD` precisa ser gravado no GitHub Actions (Settings → Secrets →
   Actions). O meu token não grava segredos (403) — só a pesquisadora. Sem ele, o workflow
   `criar-escola.yml` falha no deploy e a escola fica no «implantação em andamento».
 - A senha da Produção é comparada em claro (é um secret do Worker); a sessão/token da Produção
@@ -12390,7 +12390,7 @@ relatou («mandei gerar e nada disso foi feito»).
   gerado **é** o `assets.directory` do Worker da escola (`wrangler.<escola>.jsonc`): publicar é
   subir o pacote — não há artefato intermediário.
 - **Mesmo padrão do `criar-escola.yml`**, que já subia o motor: `npx wrangler deploy -c
-  wrangler.<escola>.jsonc` com `CLOUDFLARE_API_TOKEN` (secret do GitHub, já existente) e
+  wrangler.<escola>.jsonc` com `CLOUDFLARE_API_TOKEN_PROD` (secret do GitHub, já existente) e
   `CLOUDFLARE_ACCOUNT_ID`. **Nenhuma senha de professor ou de escola passa pelo CI** — a decisão de
   12/10 («a senha nasce no Cloudflare») fica intacta.
 - **Publicar depois de commitar, e nunca depois de uma geração reprovada.** O `check-pacote.js`
@@ -13003,7 +13003,7 @@ renomeação `SENHA_CRIPTO` → `SENHA_BARRA`, o prefixo `LOGIN_`, e o `pre-push
 - **A metade do Cloudflare não foi provada ao vivo.** `excluirEscola` é código que já existia (a
   varredura agendada), mas o `SENHA_RAIZ` é **write-only**: não há como testar a rota autenticada sem
   trocar a senha do dono, e trocar não se faz. O que se provou foi o portão (401) e a presença dos
-  três secrets no Worker (`CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN`, `SENHA_RAIZ`).
+  três secrets no Worker (`CLOUDFLARE_API_TOKEN_PROD`, `GITHUB_TOKEN`, `SENHA_RAIZ`).
 - **A limpeza do KV depende de o `wrangler.<slug>.jsonc` ser legível.** Sem ele, ou ilegível, o
   expurgo cai no slug e **não toca no KV** — de propósito: o namespace é compartilhado, e apagar o
   errado apaga o dado de outra escola.
@@ -29364,7 +29364,7 @@ leitura como autoridade); `motor/servidor/acervo-envelopes.js` (a migração de 
 
 > **Correção de 01/11/2026 (mesmo dia) — a medição foi feita, e desmentiu a hipótese.**
 > A redação acima deixou dois pontos em aberto — «o desfecho do KV não foi medido» e «a causa é
-> **hipótese**» —, e a pesquisadora mandou fechar os dois. **Medido, com `CLOUDFLARE_API_TOKEN`
+> **hipótese**» —, e a pesquisadora mandou fechar os dois. **Medido, com `CLOUDFLARE_API_TOKEN_PROD`
 > real:** as **nove** chaves fixas de `bastidores/batata/` respondem **404**, e a enumeração por
 > prefixo devolve **0** chaves em `batata/` e **0** em `bastidores/batata/`. Ou seja: **o KV da
 > `batata` está limpo** — a limpeza de 12:55 fez-se, e a pesquisadora tinha razão em dizer que
@@ -44253,7 +44253,7 @@ o pacote `ciclo-01-breu`, a âncora `.fipp` e os índices.
 
 **O que não saiu: o endereço próprio.** `breu.padd.com.br` **não resolve**, e a zona `padd.com.br`
 continua com duas rotas (`danca`, `calango`) e nenhuma para a `breu`. A causa está medida, não
-suposta: o `CLOUDFLARE_API_TOKEN` desta casa é válido (`/user/tokens/verify` → `active`), lê a zona
+suposta: o `CLOUDFLARE_API_TOKEN_PROD` desta casa é válido (`/user/tokens/verify` → `active`), lê a zona
 (`/zones?name=padd.com.br` → 200) e gere rotas — mas **`dns_records` responde 403**. O primeiro
 passo de `ligarDominio` é o registo DNS, e é ele que não passa; a rota nem chega a ser tentada
 (`motor/servidor/dominio-da-escola.js`, `ligarDominio` devolve antes de `garantirRota`). Sem
@@ -58041,14 +58041,14 @@ que ela não autentica**: `GET /user/tokens/verify` → **401**; `GET /accounts/
 `::warning::não conferi o KV da escola «breu» — não consegui listar «breu/»: Authentication error`.
 A string tem **64** caracteres e um token de API do Cloudflare tem **40**. O que se fez com isso: em
 vez de deixar a metade do KV fora do alcance, o `conferir-expurgo.js` passou a **consultá-la** pelo
-mesmo leitor (`chavesDaEscola`), quando `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` existem no
+mesmo leitor (`chavesDaEscola`), quando `CLOUDFLARE_API_TOKEN_PROD` e `CLOUDFLARE_ACCOUNT_ID` existem no
 ambiente — e, quando não existem ou a leitura falha, imprime **«NÃO MEDI o KV: <motivo>»**, que nunca
 é «está limpo». A classificação ficou provada sem rede: `--kv-de=<arquivo>` lê uma leitura gravada, e a
 prova mede os três casos (falhou / vazio conferido / chaves que sobraram, com os nomes e sem os
 valores).
 
 **O que ainda não está feito.**
-- **A metade do KV não foi medida daqui.** `provar-expurgo-kv` exige `CLOUDFLARE_API_TOKEN` e o
+- **A metade do KV não foi medida daqui.** `provar-expurgo-kv` exige `CLOUDFLARE_API_TOKEN_PROD` e o
   namespace real (11 asserções, todas `HTTP 401` sem ele). Fica a autoridade do relatório da página.
 - **Não há portão N-1**: a Aula N pode nascer antes de a N-1 ter os dados do formulário. Ela disse
   «por enquanto não faz, mas tome nota disso».
@@ -58100,7 +58100,7 @@ para medir a metade do KV do expurgo não era o que eu tinha pedido.
   (um token de API da Cloudflare tem 40), `verify` → **401**. A mestra é a chave de que se deriva a
   de cada escola — `HMAC(SENHA_MESTRA, «lastro/escola/<slug>»)`, também 64 hex —, e não uma
   credencial da Cloudflare. O conferidor do KV passou a consultá-lo quando há
-  `CLOUDFLARE_API_TOKEN` no ambiente, e a dizer «NÃO MEDI o KV: <motivo>» quando não há.
+  `CLOUDFLARE_API_TOKEN_PROD` no ambiente, e a dizer «NÃO MEDI o KV: <motivo>» quando não há.
 
 **Onde entrou.**
 - `motor/nucleo/derivar-ciclo.js` — `declaracaoDeCaptura` (a coluna do corpo é `rubrica`) e
@@ -58323,7 +58323,7 @@ existe na Sala, e essa é uma decisão de dados.
 ## 22/11/2026 — Um elo que nunca olhou não é um elo limpo (a `calango` tinha 6 chaves vivas)
 
 **O que motivou.** Ela pediu para apagar o resíduo da `calango` e perguntou, de caminho, se o expurgo
-levaria os 302 novos. Fui medir o KV com o `CLOUDFLARE_API_TOKEN` do `.env` — e as três escolas
+levaria os 302 novos. Fui medir o KV com o `CLOUDFLARE_API_TOKEN_PROD` do `.env` — e as três escolas
 mortas não estavam todas limpas: `batata` 0, `duo` 0, **`calango` 6**.
 
 **O que era.** O elo do expurgo da `calango` dizia `{ok: true, apagadas: 0, restantes: 0,
@@ -61089,7 +61089,7 @@ asserções**; e a secção D é vermelha sem a mudança (4 de 32), com a mensag
 preciso corrigir a prova, que rebentava num `TypeError` e escondia o que medira.
 
 **E a resposta à segunda pergunta dela — o Cloudflare.** Não é preciso habilitar nada: o Worker
-`danca` **já tem** o `CLOUDFLARE_API_TOKEN`, e o token **já tem** `Account Analytics: Read`, medido
+`danca` **já tem** o `CLOUDFLARE_API_TOKEN_PROD`, e o token **já tem** `Account Analytics: Read`, medido
 pelo GraphQL (`kvOperationsAdaptiveGroups` devolveu 2 615 leituras e 25 escritas de 23/11;
 `workersInvocationsAdaptive` devolveu os pedidos por script). **A limitação declarada no
 `resumirCloudflare` está errada** — o comentário diz «exige um token com permissão de analítica, que
@@ -61117,7 +61117,7 @@ fazer aqui um monitoramento dos pedidos que são feitos por dia no worker, a esc
 leitura de KV por dia. Como é que eu faço isso?»
 
 **A resposta, e ela corrige o produto: não é preciso habilitar nada.** O Worker `danca` já tem o
-secret `CLOUDFLARE_API_TOKEN`, e o token **já tem** `Account Analytics: Read`. E o painel dizia, em
+secret `CLOUDFLARE_API_TOKEN_PROD`, e o token **já tem** `Account Analytics: Read`. E o painel dizia, em
 letra escrita desde 17/11/2026, que «a leitura de analítica exige um token com permissão de analítica,
 **que este Worker não tem**». **Era falso.** Uma limitação declarada que é falsa não é neutra: faz
 quem lê desistir de pedir o número, e faz quem podia resolver acreditar que há algo a resolver.
@@ -68915,7 +68915,7 @@ conclusão do plano numa linha.
   e o namespace alheio responde **404 `namespace not found`** — não um 200 vazio.
 
 **A correção, e é o achado que importa.** O §14 do plano afirmava que «o token da prod **não**
-alcançaria as outras contas». **É falso, e mediu-se:** o `CLOUDFLARE_API_TOKEN` é *user-owned com
+alcançaria as outras contas». **É falso, e mediu-se:** o `CLOUDFLARE_API_TOKEN_PROD` é *user-owned com
 «All accounts»*, e por isso **escreve e apaga** no KV da leaf e do beta quando lhe é dado o par
 (conta, namespace) certo — `PUT` 200, `DELETE` 200, contra uma chave do namespace da leaf.
 
@@ -68924,7 +68924,7 @@ e o beta não alcançam a prod, e isso está agora medido por asserção. O que 
 direcção, e o efeito é concreto: **enquanto o repositório da leaf tiver esse token nos segredos, a
 separação está preparada e não é efectiva** — um workflow da leaf pode escrever na produção. Hoje é
 assim, porque a leaf ainda publica o shard de teste **e** a raiz na conta A. **A condição para a
-garantia valer passa a ser um passo declarado:** no passo 6, o `CLOUDFLARE_API_TOKEN` sai dos
+garantia valer passa a ser um passo declarado:** no passo 6, o `CLOUDFLARE_API_TOKEN_PROD` sai dos
 segredos da leaf e fica só no repositório da prod.
 
 **A prova nova — `provar-isolamento-dos-ambientes.js`, 31/31.** Mede as quatro coisas que uma frase
@@ -69064,7 +69064,7 @@ executado»), `experimentos/provas-vermelhas.json`.
 
 ## 06/12/2026 — O token da prod deixou de alcançar a leaf, e partiu três permissões no caminho
 
-**O que motivou.** Ela substituiu o `CLOUDFLARE_API_TOKEN` por um *Account API Token* da conta A — o
+**O que motivou.** Ela substituiu o `CLOUDFLARE_API_TOKEN_PROD` por um *Account API Token* da conta A — o
 gesto que fecha o defeito 1 da entrada anterior. E fez a pergunta certa a seguir: **«o que eu faço com
 os outros tokens? Eu posso apagar?»** — que é a pergunta que, respondida mal, parte uma coisa que
 ninguém está a olhar.
@@ -69115,7 +69115,7 @@ duas voltas**, para quem o ler daqui a um mês não achar que a prova anda a mud
 namespaces com a lista de chaves em `[]` no fim.
 
 **O que ainda não está feito.** As três permissões da §3.3 são para acrescentar no dashboard. O
-**segredo do GitHub** (`CLOUDFLARE_API_TOKEN` do repositório `danca`) é write-only — não se lê daqui,
+**segredo do GitHub** (`CLOUDFLARE_API_TOKEN_PROD` do repositório `danca`) é write-only — não se lê daqui,
 e **enquanto não for substituído o CI continua a usar o token antigo**: a prova mede o `.env`, o CI
 usa o segredo, e trocar só um dos dois deixa a leaf com a credencial velha. E os passos 5 a 10 do
 plano continuam por construir.
@@ -69277,7 +69277,7 @@ mexeram: `provar-escola-por-host` 21/21, `provar-arvore-do-shard` 30/30, `provar
 
 **O que fica bloqueado, e não é código.** A viragem da leaf para a conta B exige quatro coisas que só
 ela faz: o *subdomain* da conta B (**feito: `lastro-leaf`**), o token da leaf no segredo
-`CLOUDFLARE_API_TOKEN` do repositório, o segredo `CLOUDFLARE_ACCOUNT_ID`, e o `SENHA_RAIZ` no Worker
+`CLOUDFLARE_API_TOKEN_PROD` do repositório, o segredo `CLOUDFLARE_ACCOUNT_ID`, e o `SENHA_RAIZ` no Worker
 novo. Medido: **sem `SENHA_RAIZ` o painel responde 500 e não abre** — é *fail-closed*, e é o que
 torna a ordem segura. Ao contrário, o primeiro push poria no ar um painel sem senha ou um shard com
 um namespace de KV que não existe naquela conta.
@@ -69685,10 +69685,199 @@ a resposta do Worker.
 direção contrária à que ela proibiu, mas da mesma família. O estado correcto é um token que só
 conheça o `danca-beta`; enquanto ele não existir, a beta funciona e a folga está declarada.
 
-**O que ainda falta para a beta publicar sozinha** (e é dela): os segredos `CLOUDFLARE_API_TOKEN` e
+> **CORRIGIDO A 07/12/2026 — a folga não existia.** O token do `.dev.vars` sempre alcançou **só** o
+> `danca-beta`; o `push: true` que li era o papel da proprietária no repositório, e o `danca` é
+> público. Medido por escrita: cada token escreve só no seu. Ver a entrada «CORREÇÃO: os tokens do
+> GitHub já estavam isolados».
+
+**O que ainda falta para a beta publicar sozinha** (e é dela): os segredos `CLOUDFLARE_API_TOKEN_PROD` e
 `CLOUDFLARE_ACCOUNT_ID` no repositório `danca-beta`, e a variável de repositório `AMBIENTE=beta`
 (sem ela o passo da procedência não corre, porque o `if` compara com `vars.AMBIENTE`).
 
 **Com o quê.** Nenhum ficheiro versionado — é configuração e medição. `tmenegaz/danca-beta` com o
 commit `2955b526`; os dois Workers da conta C com o `GITHUB_TOKEN`; `wrangler.lastro-teste.jsonc` do
 beta com `GITHUB_REPO="danca-beta"` (medido no deploy).
+
+## 07/12/2026 — As credenciais por ambiente estão medidas, e a promoção tinha cinco omissões
+
+**O que ela pediu.** «Acho que fiz tudo. Pode verificar» — depois de criar três tokens do GitHub e
+de corrigir o `.env` e o `.dev.vars` para a matriz de credenciais da §3.2.
+
+**O que se mediu, e é bom.** As **três contas Cloudflare** estão isoladas como se queria: cada token
+vê **uma só** conta (`/accounts` e o GraphQL devolvem uma, e é a dele), e os três namespaces de KV
+respondem — leaf `4ec87401` e beta `5252f15e` com chaves, prod `b81d2a66` **vazio**. O CI do
+`danca` publica na conta do **leaf**: o Worker `danca` da conta B tem `modified_on` de 22:58, o da
+conta A está parado nas 20:53. Não houve travessia.
+
+**O que se mediu, e está errado — dois tokens do GitHub são largos.** `GET /repos/tmenegaz/<r>` com o
+campo `permissions`, sem escrever nada:
+
+> **CORRIGIDO A 07/12/2026 — este parágrafo está ERRADO, e a tabela abaixo descreve o papel da PESSOA
+> e não o âmbito do token.** Ver a entrada «CORREÇÃO: os tokens do GitHub já estavam isolados». O
+> `danca` é público e responde 200 a qualquer token; `permissions.push` é o papel da proprietária. A
+> medição por escrita dá isolamento **perfeito**: cada token só escreve no seu repositório.
+
+| token | vê | devia ver |
+|:--|:--|:--|
+| `GITHUB_TOKEN_LEAF` | `danca` (push) | ✅ só esse |
+| `GITHUB_TOKEN_BETA` | `danca` **e** `danca-beta` (os dois com push) | só `danca-beta` |
+| `GITHUB_TOKEN_PROD` | `danca` **e** `danca-prod` (os dois com push) | só `danca-prod` |
+
+Ou seja: a beta pode escrever na **leaf** e a prod pode escrever na **leaf**. É a direção que ela
+proibiu. A correcção é no painel do GitHub (fine-grained token → *Repository access* → *Only select
+repositories*), e só ela a pode fazer.
+
+> **FALSO, e corrigido a 07/12/2026 no mesmo dia.** Nenhum dos dois escreve na leaf. Ver a entrada
+> «CORREÇÃO: os tokens do GitHub já estavam isolados» — e o instrumento
+> `experimentos/medir-permissao-dos-tokens.js`, que mede por escrita porque a leitura mente.
+
+**E o deploy da beta parou por uma razão que não é código.** Com a árvore corrigida, o `publicar` do
+`danca-beta` passou a chegar ao `wrangler deploy` e falhou com `CLOUDFLARE_API_TOKEN` **vazio**. Os
+segredos do repositório `danca-beta` não existem (a API não os deixa ler nem escrever com este
+token, e o log do run é a prova indirecta). Faltam `CLOUDFLARE_API_TOKEN` (o da conta C),
+`CLOUDFLARE_ACCOUNT_ID` (idem) e a variável `AMBIENTE=beta`.
+
+**As cinco omissões da promoção, todas da mesma família, e todas descobertas pelo CI.** A regra que
+faltava é uma pergunta a mais do que a que estava escrita: não é «o que o CI **chama**», é também
+**o que um gate lê** e **o que o job executado exige em clausura**.
+
+1. `apresentacoes/` não viajava — o `publicar` parou em «Identidade: consumidor declarado não
+   existe: apresentacoes/apresentacao-01-rizoma/apresentacao-ballet.md». 9 ficheiros, 312K: leva-se
+   o FONTE, que não é servir o deck.
+2. O **bit de execução** perdia-se em todos os ficheiros (20 na origem, 0 no destino), porque
+   `writeFileSync` escreve 0644. O `derivados` parou em «tools/hash-ciclo.sh: Permission denied» —
+   e o `if` do workflow leu o código 126 como «divergiu», mandando reancorar um ciclo **íntegro**.
+   O modo passa a ir no manifesto, e o `git add` do destino confere o índice.
+3. `.github/scripts/` não viajava, e os workflows levados chamam-no.
+4. `experimentos/propostas/` não viajava, e o `publicar` **executa** três bancadas de layout.
+5. A clausura dessas bancadas: `experimentos/lib-pacote.js` e `escola/expurgar.js` — este último
+   ficava de fora porque o filtro de `escola/` exigia uma pasta de escola, e os ficheiros soltos da
+   raiz de `escola/` são do motor.
+
+**Um guarda novo, nascido de um erro meu.** A promoção que empurrei hoje leu o **disco** com 20
+ficheiros por commitar e escreveu o marcador `Promovido-de: …@db880ceb` — uma procedência que não
+tem esse conteúdo. O `tools/promover.js` passou a **recusar** árvore suja. A árvore que está hoje no
+`aef1a8b` do `danca-beta` carrega diferenças de **comentário** que não estão em `db880ceb`, e será
+substituída pela próxima promoção, já a partir de um commit limpo.
+
+**Uma anomalia medida e não explicada.** A promoção é um `git push --force` (história nova de um
+commit). O push que criou o repositório disparou o CI; o push de hoje, com cinco ficheiros novos em
+`experimentos/propostas/**` (que está nos `paths` do `publicar.yml`), **não disparou execução
+nenhuma** — `total_count: 2`, ambos de ontem. Um `workflow_dispatch` à mão correu e chegou ao
+`wrangler`. Fica declarado: enquanto não se perceber, uma promoção pode aterrar sem o CI do destino
+correr, e o guarda da procedência não corre com ela.
+
+**O que isto deixa mal, e é dela.** `CLOUDFLARE_KV_ID_PROD` no `.env` aponta para `b81d2a66`
+(vazio), mas a produção ao vivo escreve em `2ee331c7` (`ciclos-escolas`, 122 chaves). Se o passo 9
+usar o `.env` tal como está, a prod sobe sem escola nenhuma.
+
+**Com o quê.** `tools/promover.js` (congelado: motivo declarado — as três omissões e o guarda da
+árvore suja), `experimentos/provar-promocao.js` (37 asserções, com a árvore exercitada),
+`PLANO-AMBIENTES.md` §6 (a regra nova e a tabela das cinco omissões).
+
+## 07/12/2026 — O nome do segredo passou a tolerar o sufixo, e o `.env` apontava para um KV vazio
+
+**O que ela fez, e estava certo no `.env` e errado no `.dev.vars`.** Os três tokens do Cloudflare e
+os três do GitHub passaram a ter sufixo de ambiente no `.env` (`CLOUDFLARE_API_TOKEN_PROD`, etc.),
+que é o que a §3.2 pede — coabitam um ficheiro, e sem sufixo não se distingue qual é qual. Mas o
+`.dev.vars` foi escrito com `GITHUB_TOKEN_LEAF`, e o código lê `env.GITHUB_TOKEN`. O sintoma desta
+família é o pior: **nada falha alto**. O disparo fica «best-effort», o monitor diz «sem
+GITHUB_TOKEN», a leitura do repositório devolve o que a cache tinha, e a página abre. Um nome errado
+de credencial não dá erro — dá uma funcionalidade a menos.
+
+**A correção não foi pedir-lhe o nome certo.** Foi `motor/servidor/credenciais-do-ambiente.js`: uma
+regra só, determinística, aplicada na entrada dos dois Workers (`raiz.js` e `producao.js`) e nas
+ferramentas que leem o `.env`. A regra: o nome exato ganha; sem ele, vale o sufixo do `AMBIENTE`;
+com um só candidato, ele é a resposta; e **com dois candidatos e sem ambiente declarado, não se
+adivinha** — o valor fica ausente, que é como o motor já sabe dizer «não medi». Escolher por ordem de
+propriedade daria o token da leaf à produção em metade das execuções.
+
+**E a segunda metade, que é a que apanharia um estrago a sério.** `escola/conferir-kv.js` lia a
+configuração do **disco** (que descreve o ambiente deste checkout) e usava a credencial que se lhe
+dissesse. Na primeira versão desta correção passei-lhe `PROD`, e o resultado foi «namespace not
+found» — que se lê como «a escola não tem dados». O namespace **decide** o ambiente: a ferramenta lê
+o id do `wrangler.<escola>.jsonc` e procura `CLOUDFLARE_KV_ID_<AMB>` no `.env`. Sem correspondência,
+não adivinha e diz que não conferiu.
+
+**O `.env` apontava para um KV vazio, e isto teria apagado a produção do mapa.** Medido: o Worker
+`danca` da conta A está ligado a `2ee331c7…` (`ciclos-escolas`, 122 chaves), e o `.env` dizia
+`b81d2a66…` (namespace `prod`, **0 chaves**). O passo 9 usa o `.env` para reescrever o
+`wrangler.*.jsonc` do destino: a produção subiria ligada a um namespace vazio, e as escolas
+desapareceriam do site sem nenhum erro. Corrigido para `2ee331c7…`. O `b81d2a66…` fica criado e
+vazio — serve uma migração deliberada, não esta.
+
+**O que se mediu.** `provar-credenciais-do-ambiente.js` 20/20 (e §4 vista a falhar com a chamada
+removida); `provar-isolamento-dos-ambientes.js` **32/32, com a §E verde** — o token da prod não
+escreve no KV da leaf nem do beta; `provar-repo-por-ambiente.js` 12/12; `check-identidade` 23 secções
+ok; `check-sem-destruicao` ok; `wrangler deploy --dry-run` empacota.
+
+**Com o quê.** `motor/servidor/credenciais-do-ambiente.js` (novo), a chamada na entrada de
+`raiz.js` e `producao.js`, `escola/conferir-kv.js`, `escola/conferir-expurgo.js`,
+`tools/desfazer-placeholder.js`, `tools/ligar-pagina-publica.js`, `tools/publicar-dominio.js`,
+`tools/publicar-mapa-de-escolas.js` (congelado: motivo declarado — quatro ferramentas liam o nome
+sem sufixo e ficavam com `undefined` em silêncio), `experimentos/provar-credenciais-do-ambiente.js`,
+e o `.env` local (não versionado).
+
+## 07/12/2026 — CORREÇÃO: os tokens do GitHub já estavam isolados; a medição é que estava errada
+
+**Corrijo duas afirmações minhas, e as duas são da mesma data — uma de ontem, uma de hoje de manhã.**
+A proprietária respondeu «está assim desde hoje cedo» quando lhe pedi para restringir os tokens, e
+tinha razão. O que se segue substitui o parágrafo «O que se mediu, e está errado — dois tokens do
+GitHub são largos» (entrada de hoje) e a frase «o token do `.dev.vars` escreve em `danca` **e** em
+`danca-beta`… dá à beta poder de escrita na leaf» (entrada de 06/12). **O isolamento está correcto.**
+
+**O erro, e o mecanismo, que é o que vale guardar.** Medi com `GET /repos/{dono}/{repo}` e li o campo
+`permissions`. Ele devolveu `push: true` nos três repositórios, com os três tokens, e eu concluí que
+cada token alcançava os três. Duas coisas se somaram:
+
+1. **`permissions` é o papel DA PESSOA no repositório**, não o âmbito do token. Ela é dona dos três, e
+   o objecto devolvido é o mesmo com um token restrito a um só. O nome do campo convida ao erro.
+2. **`danca` é público** (`private: false`). Qualquer token — e nenhum token — lê um repositório
+   público. Um 200 numa leitura não diz nada sobre autorização de escrita.
+
+A pergunta que eu fiz foi «consigo ler?» e a pergunta que importava era «posso escrever?». É a mesma
+família de todas as outras correcções desta casa: *a pergunta errada responde com segurança*.
+
+**A medição que decide, e o que ela diz.** `experimentos/medir-permissao-dos-tokens.js` escreve o
+mínimo possível — um **blob solto** (`POST /git/blobs`), que não cria ref, não cria commit, não
+dispara workflow e não aparece em histórico nenhum. Resultado, medido hoje:
+
+| token | `danca` | `danca-beta` | `danca-prod` |
+|:--|:--|:--|:--|
+| `GITHUB_TOKEN_LEAF` | **escreve** | não alcança | não alcança |
+| `GITHUB_TOKEN_BETA` | não alcança | **escreve** | não alcança |
+| `GITHUB_TOKEN_PROD` | não alcança | não alcança | **escreve** (409: o repositório está vazio) |
+
+O `403` é `Resource not accessible by personal access token` — a assinatura de um PAT fino sem
+acesso; o `409` é `Git Repository is empty`, ou seja, a autorização **passou** e só não há onde
+escrever. A asserção da §3.2 do `PLANO-AMBIENTES` está **verde**, e não estava pendente.
+
+**E o instrumento foi visto a recusar.** Primeira versão: li o `.env` do disco e ignorei o ambiente
+do processo, portanto a contraprova («e se o token da beta fosse o da leaf?») não conseguia injectar
+nada — e o instrumento respondeu «TUDO CERTO» com o token errado. Corrigido (o ambiente do processo
+ganha ao ficheiro) e repetida a contraprova: **2 falhas**, «ESCREVE num repositório que não é o seu»
+e «NÃO alcança o próprio repositório». Um instrumento que nunca se viu falhar não mede.
+
+**O que continua a faltar é outra coisa, e é no Cloudflare.** O `danca-beta` **não tem segredos do
+Cloudflare** no GitHub (é por isso que o `publicar` de lá chega ao `wrangler deploy` com o token
+vazio). Ela confirmou que os três repositórios têm `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`
+com os nomes exatos e `AMBIENTE` próprio (`leaf`, `beta`, `prod`) — falta instalar os dois no
+`danca-beta`, e é ela que o faz (a API de segredos é write-only e este token não a alcança).
+
+**O `AMBIENTE=leaf` no repositório `danca` não parte nada, e foi verificado.** O passo da procedência
+(`publicar.yml:141`) corre só com `beta` ou `prod`, portanto salta na leaf. O comentário que dizia
+«`vars.AMBIENTE` não está definida lá» passou a mentir e foi corrigido. E se alguém mudar a condição,
+o `conferir-promocao.js` **recusa**: «ambiente desconhecido: leaf (a tabela conhece beta e prod)» —
+falha alta, não silêncio.
+
+**Com o quê.** `experimentos/medir-permissao-dos-tokens.js` (novo), `.github/workflows/publicar.yml`
+(um comentário), e esta correção.
+
+**E o beta publica sozinho desde as 16:44 de 07/12/2026, medido.** Depois de ela instalar os
+segredos no repositório `danca-beta`, disparei o `publicar` e todos os passos passaram — incluindo
+«A procedência do commit» (portanto `AMBIENTE=beta` está lá e o guarda aceitou o marcador) e
+«Construir as bancadas de layout», que só corre porque a quarta omissão da promoção foi corrigida.
+Os dois Workers da conta C têm `modified_on` de 16:44 e os da conta A continuam em 06/12 20:53: o
+beta subiu onde devia e a produção não foi tocada. `lastro-teste.lastro-beta.workers.dev/breu/api/saude`
+e `danca.lastro-beta.workers.dev/api/saude` respondem 200. A cadeia fecha-se: promoção → CI do
+destino → deploy, com o guarda da procedência a correr a caminho.

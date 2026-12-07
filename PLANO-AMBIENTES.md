@@ -193,7 +193,7 @@ foram apagadas no fim. Nos três namespaces, a lista de chaves acabou em `[]`.
 
 > **Correção de 05/12/2026 (mesmo dia seguinte).** A primeira redação deste plano dizia, no §14, que
 > «o token da prod **não** alcançaria as outras contas». **Está errado**, e a sonda mostrou-o: o
-> `CLOUDFLARE_API_TOKEN` do `.env` é **user-owned com «All accounts»**, e por isso **lê e escreve**
+> `CLOUDFLARE_API_TOKEN_PROD` do `.env` é **user-owned com «All accounts»**, e por isso **lê e escreve**
 > no KV da leaf e do beta quando lhe é dado o par (conta, namespace) certo. Medido: `PUT` → 200 e
 > `DELETE` → 200 numa chave do namespace da leaf.
 >
@@ -204,7 +204,7 @@ foram apagadas no fim. Nos três namespaces, a lista de chaves acabou em `[]`.
 > na produção. Hoje é assim, porque a leaf ainda publica o shard de teste **e** a raiz na conta A.
 >
 > **A condição para a garantia valer**, e ela é um passo e não uma promessa: no passo 6, quando a
-> leaf deixar de publicar na conta A, o `CLOUDFLARE_API_TOKEN` sai dos segredos do repositório da
+> leaf deixar de publicar na conta A, o `CLOUDFLARE_API_TOKEN_PROD` sai dos segredos do repositório da
 > leaf e fica **só** no repositório da prod. A partir daí, o pior que um erro meu na leaf pode fazer
 > é estragar a leaf.
 
@@ -244,6 +244,36 @@ leaf **deixar de publicar na conta A** (passo 6). A diferença entre os dois:
 
 **E o que fica fora de dúvida:** a direcção que protege a escola — a leaf e o beta **não** alcançam a
 prod — já está medida e verde, e é a que a §14 risco 2 não pode deixar cair.
+
+**O que a tabela diz e o que se mediu, a 07/12/2026 — duas linhas não estão satisfeitas, e são as
+permissivas.** `experimentos/medir-permissao-dos-tokens.js` mede por **escrita** (um blob solto: sem
+ref, sem commit, sem workflow), porque a leitura mente — `danca` é público e `permissions` é o papel
+da pessoa:
+
+| token | escreve em | a coluna «GitHub» da tabela acima |
+|:--|:--|:--|
+| leaf | `danca` | diz «só no repo do beta» → **falta o beta** |
+| beta | `danca-beta` | diz «só no repo da prod» → **falta a prod** |
+| prod | `danca-prod` | «nada» → o próprio repositório não é «fora» ✅ |
+
+As duas em falta são a direcção **para a frente**, e é de propósito que não são um problema de
+segurança: quem promove precisa de escrever no destino. O que elas custam é o passo 9 — a promoção
+não se pode automatizar sem elas. E há uma terceira peça que falta, independente dos tokens:
+**nenhum workflow empurra a promoção hoje**. O `tools/promover.js` cria o commit e diz «o push é do
+workflow da leaf»; esse workflow ainda não existe, e quando existir precisará de um token que escreva
+no repositório do destino.
+
+**O nome da credencial, e onde ele muda (07/12/2026).** Duas convenções vivas, e as duas estão certas
+no seu sítio: no `.env` o sufixo é **obrigatório** (os três tokens coabitam um ficheiro); no Worker e
+no `.dev.vars` o nome **não leva sufixo** (`GITHUB_TOKEN`), porque há um só por Worker. Um nome
+errado não dá erro — dá uma funcionalidade a menos, em silêncio. A regra está em
+`motor/servidor/credenciais-do-ambiente.js`, é aplicada na entrada dos dois Workers e tolera o
+sufixo sem nunca adivinhar entre dois candidatos.
+
+**E o namespace tem de casar com a credencial.** Um script que lê a configuração do **disco** (que
+descreve este ambiente) com o token de **outro** recebe «namespace not found», que se lê como «a
+escola não tem dados». O id do namespace decide o ambiente: procura-se `CLOUDFLARE_KV_ID_<AMB>` no
+`.env`, e sem correspondência não se adivinha.
 
 ### 3.3 O mínimo do token, medido — e o que a substituição partiu
 
@@ -383,18 +413,38 @@ ele passa por omissão. Uma lista de inclusão falha fechada — o que não est�
 **Fica:**
 
 `motor/` · `workers/` · `tools/` (só o que os workflows chamam) · `biblioteca/` (catálogo comercial,
-planos, guia do professor) · `professores/` (só as escolas **daquele** ambiente) · `publicacao/` ·
-`raiz/` · `package.json` · `wrangler.<ambiente>.jsonc` ·
-`.github/workflows/{derivados,gerar-ciclo,publicar}.yml` · `.github/actions/`
+planos, guia do professor) · `professores/` (só as escolas **daquele** ambiente) · `raiz/` ·
+`porta/` · `modelo/` · `teste/` · `indices/` · `escola/<slug>/` e os ficheiros soltos de `escola/` ·
+`apresentacoes/` (o fonte — ver abaixo) · `experimentos/propostas/` e `experimentos/lib-pacote.js` ·
+`package.json` · `wrangler.<ambiente>.jsonc` ·
+`.github/workflows/{derivados,gerar-ciclo,publicar,conferir}.yml` · `.github/actions/` ·
+`.github/scripts/`
 
 **Sai:**
 
 `PLANEJAMENTO-LASTRO.md` · `PLANO-*.md` · `REGISTRO*.md` · `AGENTS.md` · `HANDOFF.md` ·
 `ESTADO-ATUAL.md` · `CONGELAMENTO.md` · `PROTOCOLO.md` · `METODO.md` · `REGRAS.md` · `IDEIA-*.md` ·
-`ARQUITETURA-*.md` · `TRANSFERENCIA-IA.md` · `experimentos/` · `apresentacoes/` · `img/` ·
+`ARQUITETURA-*.md` · `TRANSFERENCIA-IA.md` · o resto de `experimentos/` · `img/` · `publicacao/` ·
 `.github/skills/` · `.github/agents/` · `.github/instructions/`
 
-**Uma correcção, medida a 06/12/2026.** Esta lista tinha `publicacao/` e **não devia**: ela não é
+**A regra que decide, e que substitui a lista de "o que o CI chama" (07/12/2026).** Três perguntas,
+e a terceira é a que faltava: o que o CI **chama**, o que o motor **lê em execução**, e **o que um
+gate lê**. A pergunta errada parece a certa, e a diferença custou cinco deploys falhados no beta, no
+mesmo dia, todos da mesma família:
+
+| o que faltava | como se manifestou |
+|:--|:--|
+| `apresentacoes/` (o deck) | `publicar` parou em «Identidade: consumidor declarado não existe» — um gate **lê** o deck |
+| o **bit de execução** (20 ficheiros) | `derivados` parou em «tools/hash-ciclo.sh: Permission denied», e o `if` do workflow leu isso como «divergiu» e mandou reancorar um ciclo íntegro |
+| `.github/scripts/` | os workflows **levados** chamam-nos; o job morreria em «No such file» |
+| `experimentos/propostas/` | o `publicar` **executa** três bancadas de layout; «Cannot find module» |
+| `experimentos/lib-pacote.js`, `escola/expurgar.js` | a clausura das bancadas: o filtro de `escola/` exigia uma pasta de escola e deixava os ficheiros soltos de fora |
+
+O bit de execução é **conteúdo**: uma árvore escrita ficheiro a ficheiro nascia 0644 em tudo, e o
+`git add` do destino regista o que o índice disser. A prova passou a exercitar a árvore (corre as
+três bancadas e o `hash-ciclo.sh --check`), porque nenhuma asserção por nome apanharia uma clausura.
+
+**Uma correção, medida a 06/12/2026.** Esta lista tinha `publicacao/` e **não devia**: ela não é
 versionada na leaf (0 ficheiros no `git ls-files`) e o `publicar.yml` reconstrói-a antes de cada
 deploy. Promover o artefacto quando o destino o sabe construir é levar a possibilidade de os dois
 discordarem. Ficou de fora, e o `tools/promover.js` é quem a monta na origem.
@@ -619,7 +669,7 @@ que o `git clone` já não dê. Quando ele for privado, estes nove são os prime
    B**, medidos ao vivo. Ver o `REGISTRO-2026.md` para os números.
 
    O *workers.dev subdomain* da conta B é **`lastro-leaf`**. Os quatro gestos que eram dela foram
-   feitos: os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no repositório, e a
+   feitos: os segredos `CLOUDFLARE_API_TOKEN_PROD` e `CLOUDFLARE_ACCOUNT_ID` no repositório, e a
    `SENHA_RAIZ` no Worker novo — sem ela o painel responde **500** (*fail-closed*, medido).
    O que está versionado, e agora no ar: `PADD_KV` no namespace `leaf` (`4ec87401…`), a `var`
    `ESCOLA_POR_CAMINHO` no shard, o `HOST_DONO`/`HOST_PUBLICO` do painel em `…workers.dev`, e os
