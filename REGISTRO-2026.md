@@ -69920,3 +69920,33 @@ O beta foi repromovido a partir do commit **limpo** (`fdefb3f6`, 633 ficheiros, 
 `conferir-promocao: aceite — vem de tmenegaz/danca@865df86b`), e o `publicar` disparado à mão subiu os
 dois Workers da conta C às 17:0x. O marcador falso de `aef1a8b8` deixou de existir com o force-push.
 E a sonda do commit normal foi apagada com outro force-push: o `main` do beta voltou a `fdefb3f6`.
+
+## 07/12/2026 — CORREÇÃO: o silêncio de hoje é o filtro de `paths`, e não o force-push
+
+**Corrijo a generalização que escrevi na entrada anterior.** Escrevi que «o force-push cala o CI» e
+que «a promoção aterra sem deploy». A segunda metade continua verdadeira para o caso medido; a
+primeira era larga demais, e a medição de agora mostra porquê.
+
+**O que se mediu depois da correção** (promoção `fdefb3f → 4572f19`, fast-forward, sem `--force`): o
+push entrou (`fdefb3f..4572f19`) e **não houve execução nenhuma**. Fui ver o que mudou entre as duas
+árvores, em vez de supor: **dois ficheiros** — `MANIFESTO-DA-PROMOCAO.json` e `tools/promover.js` —
+e **nenhum deles cai nos `paths` do `publicar.yml`**. O filtro fez o que devia: não há nada que
+publicar porque nada do que o deploy usa mudou. Silêncio correto, e agora explicado por medição.
+
+**O que fica como NÃO EXPLICADO, e é uma só coisa.** A promoção `aef1a8b8` (force sobre história não
+relacionada) também não disparou — e essa mudava **cinco ficheiros de `experimentos/propostas/`**,
+que estão nos `paths`. É o único caso que o filtro não explica. A hipótese continua a ser a história
+não relacionada (o GitHub não consegue calcular a diferença, e um filtro de caminhos sem diferença
+não casa nada), mas **não foi provada** — e uma hipótese não é uma medição.
+
+**A correção mantém-se, e é estritamente melhor por outra razão.** Com fast-forward o push tem
+semântica normal: o GitHub calcula a diferença, o filtro decide, e não há o caso «história
+substituída» que ninguém sabe prever. Ganha-se ainda a cadeia de promoções, que se perdia a cada
+`git init`. O que **não** se pode afirmar é que o problema esteja provado resolvido: a prova será a
+próxima promoção que traga uma alteração de `motor/`, `wrangler.*.jsonc` ou outro caminho do deploy
+— e aí o CI tem de correr.
+
+**O estado do beta, dito sem rodeios.** O `main` do `danca-beta` está em `4572f19`, e os Workers da
+conta C servem a árvore de `fdefb3f6`. A diferença entre as duas é o manifesto e o promotor, que o
+runtime não usa — portanto não há desvio de produção, mas **também não houve deploy**, e é assim que
+se distingue «não precisava» de «não aconteceu».
