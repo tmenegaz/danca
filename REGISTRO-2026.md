@@ -69990,3 +69990,45 @@ com 8 asserções** contra o código anterior — um verde que nunca se viu verm
 **O que NÃO se fez, e é a decisão dela.** Nada foi empurrado para o `danca-prod` e nada foi publicado
 na conta A. A árvore foi construída em `/tmp`, contra um repositório bare local. O passo 9b — o
 primeiro deploy da produção a partir do repositório de produção — continua por decidir.
+
+## 07/12/2026 — O passo 9: a produção passou a ser publicada pelo repositório de produção
+
+**O que se fez, e a ordem importa.** Primeiro o beta foi repromovido a partir de `69390bbc`, para
+levar o promotor corrigido (`0638319`, fast-forward sobre `4572f19`) — sem isso a árvore da prod
+seria construída pelo promotor que presumia a leaf. Depois, do clone do beta, construiu-se a árvore
+da prod com `--para prod --tag prod-2026-12-07.1`, e verificou-se **antes** de empurrar:
+
+- `conferir-promocao: aceite — vem de tmenegaz/danca-beta@06383196` (o guarda aceita, e é a única
+  origem que a prod aceita);
+- KV `2ee331c7…` (as 124 chaves), `GITHUB_REPO: "danca-prod"`, `danca.padd.com.br` nos dois hosts,
+  e **sem** `ESCOLA_POR_CAMINHO` — a escola vem pelo host, que é a regra da prod;
+- `montar-publicacao --shard` montou as duas escolas; `check-identidade --sem-pacotes` 24 ok;
+- `wrangler deploy --dry-run`: 1573 KiB / 378 KiB gzip, sem erro;
+- nenhum `.env` no commit (0).
+
+**E o que se mediu depois.** O push para o `danca-prod` (`735b34f9`, primeiro commit de um repositório
+vazio) **disparou os dois workflows, e os dois passaram** — incluindo «A procedência do commit»
+(`AMBIENTE=prod` está lá) e «Montar e publicar cada escola». Os Workers da conta A ficaram com
+`modified_on` de **17:31**, o primeiro deploy vindo do repositório de produção. O `derivados` fez o
+seu commit no destino (`40f75c45`, âncoras e índices). E o KV de produção continua com **124
+chaves**: o dado não foi tocado.
+
+Ao vivo, agora: `danca.padd.com.br/api/saude` 200, `lastro.padd.com.br/api/saude` 200,
+`breu.padd.com.br` e `clablun.padd.com.br` 200 com `por: "host"`, e `danca.padd.com.br/api/escolas`
+200 com a senha da raiz. As vars do Worker de produção dizem `GITHUB_REPO: "danca-prod"` — medido no
+`settings` do Worker, não deduzido da config.
+
+**O CICLO FECHOU-SE, e é a primeira vez.** A produção deixou de ser publicada pelo CI da leaf. O
+defeito 2b (a leaf a publicar na conta A) fica **resolvido de facto**: a leaf já só publica na conta
+B, e quem publica na conta A é o repositório `danca-prod`. E a produção, que estava **congelada
+desde 06/12 20:53** porque ninguém publicava lá, voltou a ter um caminho de actualização.
+
+**O QUE FICA DECLARADO COMO RISCO — e é operação, não código.** A carência do expurgo continua a ser
+a do **regime de teste: 1 minuto** (`CARENCIA_DE_TESTE_MINUTOS`, `raiz.js:1642`). Na produção, uma
+escola `suspensa` é **apagada em 1 minuto** pelo cron de 5 em 5 minutos. O comentário em
+`raiz.js:1658` diz «Em produção a carência é de três meses» — e o código não tem interruptor de
+ambiente: o que existe é a constante, que se muda à mão. As duas escolas de produção estão `ativa`
+(sem `desabilitadaEm`), portanto nada foi apagado — mas o risco é real e passa a ser operacional,
+porque a produção agora serve escolas a sério. A decisão é dela: virar a constante para `null`
+(três meses) antes de suspender a primeira escola, ou manter o regime de teste e saber que suspender
+é apagar.
