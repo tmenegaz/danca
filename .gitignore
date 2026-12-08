@@ -2294,3 +2294,6 @@ validacoes/**/*.pdf
 
 # O consultor de ensaio nasceu no ambiente único, que é a leaf por origem (08/12/2026).
 !experimentos/mover-o-consultor-de-teste.js
+
+# O resíduo da clablun sai da produção inteira — e a breu fica, porque pagou (08/12/2026).
+!experimentos/tirar-o-residuo-da-producao.js
