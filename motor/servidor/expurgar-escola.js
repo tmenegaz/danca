@@ -159,9 +159,17 @@ const CHAVES_FIXAS_DA_ESCOLA = [
    * evitar: num dia em que o `kv.list` não responde (a cota diária já estourou duas vezes nesta
    * casa), o expurgo apagava o que a lista conhece e deixava o resto a fingir de apagado.
    *
-   *   · `comercial` — o contrato: plano, valor, pacotes e o estado de pagamento. Sair do KV é o
-   *     que ela pediu por palavras próprias: «essa parte toda de pagamento e financeiro […] tem que
-   *     deixar de existir». E é o registo que decide se a escola «existe» para o painel.
+   *   · `comercial` — o contrato: plano, valor, pacotes e o estado de pagamento. E é o registo que
+   *     decide se a escola «existe» para o painel.
+   *
+   *     **ELE ESTÁ AQUI E NÃO SE APAGA** (08/12/2026): a lista é o plano B dos nomes quando a
+   *     enumeração morre, e por isso tem de o conhecer; quem decide não o apagar é o `preservar` de
+   *     quem chama. A regra é a de 23/11, que a proprietária voltou a dizer: «a parte financeira não
+   *     pode expurgar, ela fica para histórico». Ler a linha ao contrário — «está na lista, logo
+   *     apaga-se» — foi o que deixou a produção sem plano, sem mensalidade e sem franquia na conta
+   *     de duas escolas que já não existem. O que ela pediu a 17/11 («essa parte toda de pagamento e
+   *     financeiro tem que deixar de existir») é o ACESSO e o DADO VIVO; o registo do que houve é
+   *     história, e a história não se apaga.
    *   · `cadastro` — o nome, o e-mail e o telefone da escola. É dado pessoal, e é o que a carta do
    *     expurgo promete ter removido.
    *   · `linhas-de-base` — o que a escola declarou como ponto de partida das turmas.

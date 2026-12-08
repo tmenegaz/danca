@@ -107,7 +107,8 @@ function lerEnv() {
   const residuo = todas.filter((k) => k === 'cadastros/batata' || k === 'cadastros/calango');
 
   console.log('\n1 · o KV da produção (' + todas.length + ' chaves)');
-  console.log('  apagar as chaves das escolas ......... ' + dasEscolas.length);
+  console.log('  apagar as chaves das escolas ......... ' + dasEscolasSemContrato.length
+    + '  (o `comercial` de cada uma FICA: é história)');
   console.log('  apagar o contacto dos professores .... ' + doProfessor.length + '  ' + doProfessor.join(', '));
   console.log('  apagar o cache da árvore da LEAF ..... ' + cacheAlheio.length + '  (o repo certo é `' + REPO + '`)');
   console.log('  apagar resíduo de escolas mortas ..... ' + residuo.length + '  ' + residuo.join(', '));
@@ -120,17 +121,31 @@ function lerEnv() {
   const saemDoMapa = Object.keys(mapa || {}).length - Object.keys(mapaPodado).length;
   console.log('  podar `escolas/por-host` ............. ' + saemDoMapa + ' entrada(s)');
 
+  /* ── O FINANCEIRO NÃO SE PODA. NUNCA. (corrigido a 08/12/2026) ─────────────────────────────
+   *
+   * AQUI ESTEVE O DEFEITO, e a produção mostrou-o. Este guião podava `financeiro/mensalidades` e
+   * `financeiro/cobrancas` — apagava as linhas da escola no livro. Isso contradiz, em três sítios
+   * do motor, a decisão que a proprietária tomou a 23/11 e que está escrita ao lado de cada um
+   * deles: «A parte financeira não pode expurgar, ela fica para histórico». O `motor/servidor/raiz.js`
+   * até tem um passo chamado «3-bis. O LIVRO DO FINANCEIRO NÃO SE TOCA» — e o guião das bancadas
+   * tocava-o, por fora do motor.
+   *
+   * A LIÇÃO É A DE SEMPRE: um instrumento de bancada que fala com a API directamente não herda as
+   * regras do motor. Tem de as declarar. As que este guião agora declara: o livro fica, o contrato
+   * fica (é história), o cadastro sai (é dado pessoal), o resto da escola sai. */
   const financeiro = {};
   for (const chave of ['financeiro/mensalidades', 'financeiro/cobrancas']) {
-    const bruto = await (await kv('/values/' + encodeURIComponent(chave))).text();
-    let d = null;
-    try { d = JSON.parse(bruto); } catch { d = null; }
-    if (!d) { console.log('  ' + chave + ' — não é JSON, fica como está'); continue; }
-    const antes = JSON.stringify(d).length;
-    const podado = podarEscolas(d, slugs);
-    financeiro[chave] = JSON.stringify(podado);
-    console.log('  podar `' + chave + '` .......... ' + (antes - financeiro[chave].length) + ' byte(s) a menos');
+    console.log('  PRESERVAR `' + chave + '` — é o livro, e o livro é história (23/11/2026)');
   }
+
+  /* ── O CONTRATO FICA, E O CADASTRO SAI ───────────────────────────────────────────────────────
+   *
+   * `bastidores/<escola>/comercial` é o plano, o valor e a franquia: é o que a conta de uma escola
+   * apagada mostra, e é o que o financeiro lê para dizer quanto ela contratou. Sai do lado do
+   * `cadastro`, que é nome, e-mail e telefone — dado pessoal, e é isso que a carta do expurgo
+   * promete ter removido. Duas perguntas diferentes, duas respostas diferentes. */
+  const contratoQueFica = new Set(slugs.map((s) => 'bastidores/' + s + '/comercial'));
+  const dasEscolasSemContrato = dasEscolas.filter((k) => !contratoQueFica.has(k));
 
   /* O QUE FICA, DITO — e uma dessas coisas é uma decisão, não um esquecimento. */
   const visitas = todas.filter((k) => k.startsWith('consultores/visitas/'));
@@ -157,7 +172,7 @@ function lerEnv() {
 
   /* ── EXECUÇÃO ───────────────────────────────────────────────────────────────────────────── */
   console.log('\n3 · a executar');
-  const apagar = [...new Set([].concat(dasEscolas, doProfessor, cacheAlheio, residuo, visitas))];
+  const apagar = [...new Set([].concat(dasEscolasSemContrato, doProfessor, cacheAlheio, residuo, visitas))];
   let apagadas = 0;
   for (const nome of apagar) {
     const r = await kv('/values/' + encodeURIComponent(nome), { method: 'DELETE' });
@@ -170,10 +185,7 @@ function lerEnv() {
     { method: 'PUT', body: JSON.stringify(mapaPodado) });
   console.log('  KV: `escolas/por-host` reescrito (' + Object.keys(mapaPodado).length + ' entradas)');
 
-  for (const [chave, texto] of Object.entries(financeiro)) {
-    await kv('/values/' + encodeURIComponent(chave), { method: 'PUT', body: texto });
-    console.log('  KV: `' + chave + '` podado');
-  }
+  void financeiro; /* vazio de propósito: o livro não se toca */
   await kv('/values/' + encodeURIComponent('monitor/cache'), { method: 'DELETE' });
   console.log('  KV: `monitor/cache` apagada');
 
@@ -181,7 +193,38 @@ function lerEnv() {
    * `null`, que é como o GitHub representa «apagar». */
   const ref = await (await gh('/repos/' + DONO + '/' + REPO + '/git/ref/heads/main')).json();
   const commitBase = await (await gh('/repos/' + DONO + '/' + REPO + '/git/commits/' + ref.object.sha)).json();
+  /* ── E O ELO DE CADA ESCOLA PASSA A DIZER O QUE ACONTECEU ────────────────────────────────────
+   *
+   * AQUI ESTAVA A SEGUNDA METADE DO DEFEITO. O cabeçalho deste guião promete «o índice de uma escola
+   * apagada recebe o elo do expurgo, e é ele que testemunha que a escola existiu» — e o código
+   * apenas PRESERVAVA o índice, sem lhe acrescentar nada. O expurgo ficou a dever o seu próprio
+   * registo, e o painel continuou a ler `expurgada: false` do elo antigo: as duas escolas
+   * apareceram como VIVAS no financeiro da produção, com uma conta «a aguardar» ao lado.
+   *
+   * A proveniência acrescenta e não reescreve, e é isso que se faz: o conteúdo que lá está fica, e
+   * um elo novo entra no fim de `expurgo[]`. */
+  const agora = new Date().toISOString();
   const entradas = doRepo.map((p) => ({ path: p, mode: '100644', type: 'blob', sha: null }));
+  for (const slug of slugs) {
+    const caminho = 'escola/' + slug + '/indice.json';
+    if (!base.includes(caminho)) {
+      console.log('  ATENÇÃO: `' + caminho + '` não existe no repositório — o elo não pode ser escrito');
+      continue;
+    }
+    const atual = await (await gh('/repos/' + DONO + '/' + REPO + '/contents/' + caminho)).json();
+    let elo = null;
+    try { elo = JSON.parse(Buffer.from(atual.content, 'base64').toString('utf8')); } catch { elo = null; }
+    if (!elo) { console.log('  ATENÇÃO: `' + caminho + '` não é JSON legível — fica como está'); continue; }
+    elo.expurgo = (Array.isArray(elo.expurgo) ? elo.expurgo : []).concat([{
+      em: agora,
+      motivo,
+      apagado: doRepo.filter((f) => temOEscola(f, [slug])).sort(),
+    }]);
+    entradas.push({ path: caminho, mode: '100644', type: 'blob',
+      content: JSON.stringify(elo, null, 2) + '\n' });
+    console.log('  ELO: `' + caminho + '` recebe o elo do expurgo ('
+      + elo.expurgo[elo.expurgo.length - 1].apagado.length + ' ficheiros)');
+  }
   const novaArvore = await (await gh('/repos/' + DONO + '/' + REPO + '/git/trees', {
     method: 'POST',
     body: JSON.stringify({ base_tree: commitBase.tree.sha, tree: entradas }),
@@ -217,19 +260,3 @@ function lerEnv() {
   process.exit(1);
 });
 
-/** Poda, de uma estrutura do financeiro, as entradas cuja escola é uma das purgadas. */
-function podarEscolas(valor, slugs) {
-  if (Array.isArray(valor)) {
-    return valor.filter((v) => !(v && slugs.includes(String(v.escola || v.slug || ''))))
-      .map((v) => podarEscolas(v, slugs));
-  }
-  if (valor && typeof valor === 'object') {
-    const saida = {};
-    for (const [k, v] of Object.entries(valor)) {
-      if (slugs.includes(k)) continue;
-      saida[k] = podarEscolas(v, slugs);
-    }
-    return saida;
-  }
-  return valor;
-}

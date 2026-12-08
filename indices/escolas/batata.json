@@ -22,6 +22,7 @@
     "habilitada": false,
     "id": "escola:batata",
     "nome": "batata",
+    "preservado": [],
     "professor": "dedao-aberto",
     "professores": [
       "acucar-branco",
@@ -53,9 +54,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "447d5cff"
+    "commit": "d7d67100"
   },
-  "gerado_em": "2026-12-08T03:03",
+  "gerado_em": "2026-12-08T03:20",
   "nao_indexado": [
     {
       "familia": "conteudo",

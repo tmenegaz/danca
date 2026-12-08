@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * provar-o-expurgo-parcial.js — a escola que sai devendo leva o contrato, e só o contrato (27/11/2026).
+ * provar-o-expurgo-parcial.js — o expurgo leva o dado vivo e guarda o contrato (27/11 e 08/12/2026).
  *
  * O QUE ELA PEDIU, ao pé da letra:
  *
@@ -25,9 +25,16 @@
  *   A. COM DÍVIDA — o contrato sobrevive, o resto sai (o espaço é libertado), o relatório nomeia o
  *      que ficou, o elo diz que foi parcial, e o pagamento passa a ser registável. É o efeito útil
  *      inteiro, ponta a ponta.
- *   B. SEM DÍVIDA — o controlo, e é ele que impede o parcial de ser a regra: o contrato sai, como
- *      sempre saiu, e o elo não ganha o campo. Sem esta metade, uma prova verde diria apenas que a
- *      chave sobreviveu por acaso.
+ *   B. SEM DÍVIDA — o contrato SAI? **NÃO: fica desde 08/12/2026**, e esta metade é agora a que
+ *      mede a regra nova. A regra de 27/11 condicionava a preservação à dívida; a de 23/11 (e a
+ *      proprietária voltou a dizê-la) é mais larga: «a parte financeira não pode expurgar, ela fica
+ *      para histórico». O contrato é o plano, o valor e a franquia — o que a conta de uma escola
+ *      apagada mostra —, e sem ele o financeiro diz «a aguardar · Plano: —» de um contrato que
+ *      houve. Medido na produção a 08/12: foi exactamente isso que apareceu.
+ *
+ *      O QUE ESTA METADE GUARDA DA ANTERIOR: o elo continua a dizer o que ficou, e a lista de
+ *      preservadas continua a nomear a chave — é ela que impede o painel de ler o contrato
+ *      guardado como sinal de que a escola foi recriada (ver `reconstruindo`).
  *
  * O QUE NÃO SE MEDE AQUI: a auditoria de proveniência passa `forcar` (o repositório falso não tem
  * âncoras). Ela é ortogonal a esta decisão, e tem provas próprias.
@@ -248,7 +255,7 @@ function eloDaArvore(nuvem) {
   }
 
   console.log('');
-  console.log('B. SEM DÍVIDA — o controlo: o contrato sai, como sempre saiu');
+  console.log('B. SEM DÍVIDA — o contrato FICA (regra de 08/12), e o que sai é o dado vivo');
   {
     const ctx = cenario({ comDivida: false });
     const r = await expurgar(ctx);
@@ -258,17 +265,28 @@ function eloDaArvore(nuvem) {
     conferir('B2. não há dívida — e o relatório diz isso, em vez de presumir',
       Boolean(r.corpo.parcial && r.corpo.parcial.divida && r.corpo.parcial.divida.tem === false),
       r.corpo.parcial && r.corpo.parcial.divida);
-    conferir('B3. o CONTRATO sai — a escola que saiu em dia não leva o contrato para trás',
-      !ctx.kv.dados.has('bastidores/breu/comercial'), [...ctx.kv.dados.keys()]);
-    conferir('B4. e a lista de preservadas é vazia',
+    /* A ASSERÇÃO É INVERTIDA EM VEZ DE APAGADA (08/12/2026), como manda a casa quando a regra
+     * muda: o que se continua a medir é «a chave do contrato e o elo contam a mesma história», e é
+     * isso que faz a regra velha falhar em vez de passar despercebida. */
+    conferir('B3. o CONTRATO FICA mesmo sem dívida — é história, e não dívida (regra de 08/12)',
+      ctx.kv.dados.has('bastidores/breu/comercial'), [...ctx.kv.dados.keys()]);
+    conferir('B4. e a lista de preservadas NOMEIA o contrato',
       Boolean(r.corpo.parcial && Array.isArray(r.corpo.parcial.preservar)
-        && r.corpo.parcial.preservar.length === 0),
+        && r.corpo.parcial.preservar.indexOf('bastidores/breu/comercial') !== -1),
       r.corpo.parcial && r.corpo.parcial.preservar);
+    conferir('B4b. e o dado vivo sai na mesma — o expurgo continua a libertar espaço',
+      !ctx.kv.dados.has('bastidores/breu/turmas') && !ctx.kv.dados.has('bastidores/breu/alunos'),
+      [...ctx.kv.dados.keys()]);
 
     const elo = eloDaArvore(ctx.nuvem);
     const ultimo = elo && Array.isArray(elo.expurgo) ? elo.expurgo[elo.expurgo.length - 1] : null;
-    conferir('B5. e o elo NÃO ganha o campo — um expurgo completo não sugere a ninguém que a escola devia',
-      Boolean(ultimo) && ultimo.parcial === undefined && ultimo.preservado === undefined,
+    /* O ELO É O QUE IMPEDE O CONTRATO DE RESSUSCITAR A ESCOLA. Com o contrato guardado, a data
+     * dele passa a ser posterior ao expurgo de uma encarnação anterior — e `reconstruindo` leria
+     * isso como «está a ser recriada». O `preservado` no elo é a única coisa que distingue «o
+     * contrato é documento de uma escola morta» de «o contrato é certidão de uma escola que nasce». */
+    conferir('B5. e o elo diz o que ficou — senão o contrato guardado passa por recriação',
+      Boolean(ultimo && Array.isArray(ultimo.preservado)
+        && ultimo.preservado.indexOf('bastidores/breu/comercial') !== -1),
       ultimo && { parcial: ultimo.parcial, preservado: ultimo.preservado });
   }
 
@@ -298,7 +316,7 @@ function eloDaArvore(nuvem) {
 
   console.log('');
   console.log(falhas === 0
-    ? 'TUDO CERTO — ' + n + ' asserções: a escola que sai devendo leva só o contrato, o espaço é libertado, o elo diz que foi parcial e o pagamento volta a ser registável — e a que sai em dia continua a sair inteira.'
+    ? 'TUDO CERTO — ' + n + ' asserções: o CONTRATO fica (com dívida e sem ela), o dado vivo sai e o espaço é libertado, o elo diz o que ficou, e o pagamento de uma escola expurgada volta a ser registável.'
     : 'FALHOU — ' + falhas + ' de ' + n + ' asserção(ões).');
   process.exit(falhas === 0 ? 0 : 1);
 })().catch((erro) => {

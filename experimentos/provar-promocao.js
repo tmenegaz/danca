@@ -643,6 +643,82 @@ function andar(dir, base) {
   provar('a prova devolve o elo ao que era (medir não deixa a árvore mudada)',
     fs.readFileSync(eloDeTeste, 'utf8') === eloOriginal);
 
+  /* ── 12d. A MEMÓRIA DO DESTINO NÃO SE APAGA NEM SE TROCA ───────────────────────────────────
+   *
+   * O QUE ACONTECEU, medido a 08/12/2026 na produção: o promotor faz `git rm -r .` e depois escreve
+   * o que viaja — o `escola/<slug>/indice.json` não viajava, e foi apagado. Sem o elo, o acervo da
+   * produção regenerou-se a dizer `expurgada: false` e o painel passou a listar `breu` e `clablun`
+   * como ESCOLAS VIVAS, duas escolas que já não existiam, cada uma com uma conta «a aguardar».
+   *
+   * A CORREÇÃO TEM DOIS LADOS, e os dois medem-se aqui, porque uma correção que só fizesse um deles
+   * passaria por boa:
+   *   · o elo do destino NÃO se apaga (a escola continua a saber que existiu e que foi expurgada);
+   *   · e o elo da ORIGEM não o sobrescreve — cada casa tem a sua história, e trocá-las seria pior
+   *     do que apagá-las: ficava uma memória e não a memória.
+   *
+   * Usa-se um destino BARE local com um elo marcado: nada toca no ar, e o que se lê no fim é o que
+   * o push levaria. */
+  console.log('\n12d · a memória do destino sobrevive à promoção, e não é trocada pela da origem');
+  /* ESTA SECÇÃO PROMOVE A SÉRIO (contra um bare local), e a árvore suja faz o promotor recusar —
+   * o marcador afirmaria uma sha que não tem esse conteúdo. Num `pre-commit` a árvore está suja por
+   * construção: diz-se «não executado», como na §9, em vez de fingir um verde. */
+  const sujosParaElo = git(['status', '--porcelain', '--untracked-files=no']).split('\n').filter(Boolean);
+  if (sujosParaElo.length) {
+    naoExecutado += 1;
+    console.log('  NÃO EXECUTADO  a árvore tem ' + sujosParaElo.length + ' ficheiro(s) por commitar.');
+  } else {
+    const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'destino-elo-'));
+    const bare2 = path.join(pasta, 'destino.git');
+    execFileSync('git', ['init', '-q', '--bare', bare2]);
+    execFileSync('git', ['--git-dir', bare2, 'symbolic-ref', 'HEAD', 'refs/heads/main']);
+    const uma = escolhidas.split(',')[0];
+    const caminhoElo = 'escola/' + uma + '/indice.json';
+    /* O elo do DESTINO, com uma marca que a origem não tem: é ela que se procura no fim. */
+    const semear2 = path.join(pasta, 'semear');
+    execFileSync('git', ['clone', '-q', bare2, semear2]);
+    fs.mkdirSync(path.join(semear2, 'escola', uma), { recursive: true });
+    fs.writeFileSync(path.join(semear2, caminhoElo), JSON.stringify({
+      escola: uma, marcado: 'ESTE-ELO-E-DO-DESTINO',
+      expurgo: [{ em: '2026-12-07T20:12:09Z', motivo: 'o expurgo desta casa', apagado: [] }],
+    }, null, 2));
+    execFileSync('git', ['add', '-A'], { cwd: semear2 });
+    execFileSync('git', ['-c', 'user.name=s', '-c', 'user.email=s@l', 'commit', '-q', '-m', 'elo'],
+      { cwd: semear2 });
+    execFileSync('git', ['push', '-q', 'origin', 'main'], { cwd: semear2 });
+
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'promo-elo-'));
+    fs.rmSync(d, { recursive: true, force: true });
+    execFileSync(process.execPath, [PROMOVER, '--para', 'beta', '--escolas', escolhidas,
+      '--destino', d, '--empurrar'], { cwd: RAIZ, encoding: 'utf8', stdio: 'pipe',
+      env: Object.assign({}, process.env, { DESTINO_REMOTO: bare2,
+        LASTRO_BETA_SUBDOMINIO: 'lastro-beta' }) });
+    execFileSync('git', ['push', '-q', 'destino', 'main'], { cwd: d, encoding: 'utf8', stdio: 'pipe' });
+
+    const noDestino = execFileSync('git', ['--git-dir', bare2, 'show', 'main:' + caminhoElo],
+      { encoding: 'utf8' });
+    provar('o elo que estava no destino NÃO é apagado pela promoção',
+      /ESTE-ELO-E-DO-DESTINO/.test(noDestino), noDestino.slice(0, 120));
+    provar('…e o elo da origem não o substitui (cada casa tem a sua memória)',
+      /ESTE-ELO-E-DO-DESTINO/.test(noDestino) && !/"marcado"\s*:\s*null/.test(noDestino));
+
+    /* E O OUTRO LADO: um destino que NÃO tem elo recebe o da origem — senão uma escola nova
+     * chegaria a um ambiente sem história nenhuma, e o painel não saberia que ela existe. */
+    const vazio = path.join(pasta, 'vazio.git');
+    execFileSync('git', ['init', '-q', '--bare', vazio]);
+    execFileSync('git', ['--git-dir', vazio, 'symbolic-ref', 'HEAD', 'refs/heads/main']);
+    const d3 = fs.mkdtempSync(path.join(os.tmpdir(), 'promo-elo2-'));
+    fs.rmSync(d3, { recursive: true, force: true });
+    execFileSync(process.execPath, [PROMOVER, '--para', 'beta', '--escolas', escolhidas,
+      '--destino', d3, '--empurrar'], { cwd: RAIZ, encoding: 'utf8', stdio: 'pipe',
+      env: Object.assign({}, process.env, { DESTINO_REMOTO: vazio,
+        LASTRO_BETA_SUBDOMINIO: 'lastro-beta' }) });
+    const noVazio = fs.readFileSync(path.join(d3, caminhoElo), 'utf8');
+    provar('um destino SEM elo recebe o da origem (senão a escola não existe lá)',
+      /"escola"\s*:/.test(noVazio), noVazio.slice(0, 80));
+
+    for (const x of [d, d3, semear2, pasta]) fs.rmSync(x, { recursive: true, force: true });
+  }
+
   fs.rmSync(arvoreBeta.destino, { recursive: true, force: true });
 
   console.log('\n' + ok + ' ok, ' + ko + ' falha(s)'

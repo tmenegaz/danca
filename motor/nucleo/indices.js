@@ -825,6 +825,14 @@ function construir(entrada) {
         ? (inv.expurgo[inv.expurgo.length - 1] || {}).em || null
         : null),
       expurgos: (inv && Array.isArray(inv.expurgo)) ? inv.expurgo.length : 0,
+      /* O QUE O EXPURGO GUARDOU DE PROPÓSITO (08/12/2026). O elo de uma escola apagada diz, ao
+       * lado do que saiu, o que FICOU — hoje é o contrato (`bastidores/<slug>/comercial`), e é ele
+       * que o financeiro mostra na conta de uma escola que já não existe. Esta lista viaja até ao
+       * painel porque sem ela o painel não distingue «o contrato ficou porque é história» de «há um
+       * contrato novo, logo a escola foi recriada» — e a segunda leitura punha a `breu` como VIVA na
+       * produção, com o selo verde ao lado de uma conta que não existe. Ver `reconstruindo`. */
+      preservado: (inv && Array.isArray(inv.expurgo) && inv.expurgo.length
+        ? ((inv.expurgo[inv.expurgo.length - 1] || {}).preservado || []) : []),
       ciclos: minhaCiclos.map((c) => c.id),
       registros: meusRegistros.map((r) => r.id),
       contagens: {

@@ -2282,3 +2282,6 @@ validacoes/**/*.pdf
 !experimentos/provar-a-casa-do-painel.js
 !experimentos/provar-o-molho-do-estado.js
 !experimentos/expurgar-escolas-da-producao.js
+
+# O instrumento que devolve à produção o que o expurgo de 07/12 levou a mais (08/12/2026).
+!experimentos/restaurar-o-historico-da-producao.js

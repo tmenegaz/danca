@@ -259,6 +259,8 @@ async function escolasDoIndice({ token, env }) {
     expurgada_em: e.expurgada_em || null,
     expurgada: e.expurgada === true,
     expurgos: e.expurgos || 0,
+    /* O QUE O EXPURGO GUARDOU (08/12/2026) — ver `reconstruindo`. */
+    preservado: Array.isArray(e.preservado) ? e.preservado : [],
   }));
   // A LISTA E OS NOMES SAEM DA MESMA LEITURA. Quem chama usa as duas coisas: a tabela mostra a
   // PESSOA (nome) e ordena por ela; o slug continua a ser a identidade.
@@ -295,8 +297,26 @@ async function escolasDoIndice({ token, env }) {
  * mostra «a nascer»). Duas opiniões sobre o mesmo instante dariam a escola nas duas listas, ou em
  * nenhuma.
  */
-function reconstruindo({ comercial, expurgada_em }) {
+function reconstruindo({ comercial, expurgada_em, preservado }) {
   if (!comercial || !expurgada_em) return false;
+  /* ── O CONTRATO PRESERVADO NÃO É UMA RECRIAÇÃO (08/12/2026) ─────────────────────────────────
+   *
+   * O expurgo passou a PRESERVAR o contrato (`expurgoParcial`, ver a rota do expurgo): ele é o
+   * plano, o valor e a franquia, e é o que a conta de uma escola apagada mostra. Mas esta função
+   * decide «foi recriada» comparando a data do contrato com a data do expurgo — e um contrato
+   * preservado TEM data anterior... não: ele tem a data em que o contrato foi escrito pela última
+   * vez, que pode ser POSTERIOR ao expurgo de uma encarnação anterior. Foi o que aconteceu à `breu`
+   * na produção, medido: expurgada a 27/11 às 09:39, o contrato dela (da vida anterior) tem
+   * `atualizadoEm` de 27/11 às 22:25 — e a escola voltou a aparecer como VIVA, com um selo «viva»
+   * ao lado de uma conta que não existe.
+   *
+   * O ELO DIZ QUEM FOI PRESERVADO, e é ele que responde: se o contrato está na lista `preservado`
+   * do expurgo, ele é o documento de uma escola que morreu — não a certidão de nascimento de uma
+   * que esteja a nascer. Sem esta leitura, guardar o contrato (que é o que ela mandou fazer) e
+   * mostrar a escola como viva seriam a mesma coisa. */
+  const chaveDoContrato = 'contrato';
+  if (Array.isArray(preservado) && preservado.some((p) => String(p).endsWith('/' + chaveDoContrato)
+    || String(p).endsWith('/comercial'))) return false;
   const escrito = Date.parse(comercial.atualizadoEm || '');
   const apagada = Date.parse(expurgada_em || '');
   if (!Number.isFinite(escrito) || !Number.isFinite(apagada)) return false;
@@ -367,7 +387,8 @@ async function escolasANascer({ kv, conhecidas }) {
        * recriação a caminho, e é esta a condição que impede o registo da vida anterior de
        * ressuscitar uma escola que continua apagada. */
       if (!conhecida.expurgada) continue;
-      if (!reconstruindo({ comercial, expurgada_em: conhecida.expurgada_em })) continue;
+      if (!reconstruindo({ comercial, expurgada_em: conhecida.expurgada_em,
+        preservado: conhecida.preservado })) continue;
     }
     const cadastro = await lerCadastroDaEscola({ PADD_KV: kv }, limpo);
     pendentes.push({
@@ -1652,10 +1673,18 @@ async function gravarCadastro({ env, escola, professor, cadastro, origem }) {
  *   `suspensa`   — suspensa por falta de pagamento. As páginas abrem (o que já foi criado
  *                  continua a ler-se), e tudo o que ESCREVE é recusado.
  *
- * ONDE VIVE: `bastidores/<escola>/comercial`, no KV da casa. É o cofre do TENANT — o expurgo
- * apaga-o com o resto, e uma escola que já não existe não guarda estado comercial nenhum. A
- * alternativa (o andaime `escolas-habilitadas.json`) foi DESCARTADA: é um ficheiro versionado que
- * ela edita à mão, e um estado que muda por clique não se edita à mão sem se esquecer de o fazer.
+ * ONDE VIVE: `bastidores/<escola>/comercial`, no KV da casa. É o cofre do TENANT.
+ *
+ * O EXPURGO **PRESERVA-O** DESDE 08/12/2026 — e a frase que aqui estava («o expurgo apaga-o com o
+ * resto, e uma escola que já não existe não guarda estado comercial nenhum») descrevia a regra
+ * anterior. A que vale é a de 23/11, e a proprietária voltou a dizê-la: «a parte financeira não
+ * pode expurgar, ela fica para histórico». O contrato é o plano, o valor e a franquia — o que a
+ * conta de uma escola apagada mostra —, e apagá-lo fazia o financeiro dizer «a aguardar · Plano: —»
+ * de um contrato que houve. Ver `expurgoParcial` na rota do expurgo.
+ *
+ * A alternativa (o andaime `escolas-habilitadas.json`) continua DESCARTADA: é um ficheiro
+ * versionado que ela edita à mão, e um estado que muda por clique não se edita à mão sem se esquecer
+ * de o fazer.
  *
  * A AUSÊNCIA DE REGISTO É `ativa`. É a decisão conservadora, e a única que não parte o que existe:
  * as escolas de antes desta versão não têm registo, e tratá-las como «aguardando» fechava-as todas
@@ -6715,10 +6744,27 @@ async function fetch(request, env) {
       const divida = mensalidades.dividaDaSituacao(mensalidades.situacaoDaEscola({
         escola: slug, contrato: comercialDaVez, livro: livroDaVez,
       }));
+      /* O CONTRATO FICA SEMPRE, E NÃO SÓ QUANDO HÁ DÍVIDA (08/12/2026).
+       *
+       * A regra de 27/11 preservava `bastidores/<escola>/comercial` quando a escola saía devendo —
+       * é ele que faz a dívida continuar cobrável. Mas o contrato é mais do que a dívida: é o
+       * PLANO, o VALOR, a FRANQUIA e a data de assinatura, e é isso que a página do financeiro
+       * desenha na conta de uma escola apagada («as apagadas entram, e com a marca», 23/11). Sem
+       * ele, a conta de uma escola que existiu diz «a aguardar · Plano: — · Mensalidade: —», que é
+       * uma linha a mentir sobre um contrato que houve.
+       *
+       * O QUE ISSO PARTIU, medido na produção a 08/12/2026: as duas escolas expurgadas (que não
+       * deviam nada, porque nunca foram cobradas) perderam o contrato, e o financeiro do
+       * `danca.padd.com.br` ficou sem plano, sem mensalidade e sem franquia — enquanto o mesmo
+       * ecrã na leaf mostrava tudo. A pergunta «esta escola devia?» governava a de «o que é que ela
+       * contratou?», e são duas perguntas diferentes.
+       *
+       * O `divida` continua a ir para o relatório e para o elo: o que muda é deixar de ser a
+       * CONDIÇÃO de guardar o contrato. */
       const temContrato = Boolean(comercialDaVez && comercialDaVez.plano);
       expurgoParcial = {
         divida,
-        preservar: divida.tem && temContrato ? [chaveComercial(slug)] : [],
+        preservar: temContrato ? [chaveComercial(slug)] : [],
       };
     } catch (erro) {
       expurgoParcial = {

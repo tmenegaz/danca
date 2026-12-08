@@ -37,6 +37,7 @@
       "habilitada": false,
       "id": "escola:batata",
       "nome": "batata",
+      "preservado": [],
       "professor": "dedao-aberto",
       "professores": [
         "acucar-branco",
@@ -80,6 +81,7 @@
       "habilitada": true,
       "id": "escola:breu",
       "nome": "breu",
+      "preservado": [],
       "professor": "demi-plie",
       "professores": [
         "cupe-bom",
@@ -135,6 +137,7 @@
       "habilitada": false,
       "id": "escola:calango",
       "nome": "calango",
+      "preservado": [],
       "professor": "pe-pequeno",
       "professores": [
         "demi-plie",
@@ -171,6 +174,7 @@
       "habilitada": false,
       "id": "escola:clablun",
       "nome": "clablun",
+      "preservado": [],
       "professor": "ramona-pires",
       "professores": [
         "ramona-pires"
@@ -197,6 +201,7 @@
       "habilitada": false,
       "id": "escola:duo",
       "nome": "duo",
+      "preservado": [],
       "professor": "fernando-franciose",
       "professores": [
         "fernando-franciose"
@@ -424,9 +429,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "447d5cff"
+    "commit": "d7d67100"
   },
-  "gerado_em": "2026-12-08T03:03",
+  "gerado_em": "2026-12-08T03:20",
   "nao_indexado": [
     {
       "familia": "conteudo",
