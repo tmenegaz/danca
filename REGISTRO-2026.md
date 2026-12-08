@@ -71264,3 +71264,83 @@ construtor das quatro propostas, versionado).
   asserções na bateria a seis em paralelo, e outra a duas. É a mesma família do
   `provar-as-telas.js` (tecto de 150 s): mede geometria num navegador, e a máquina carregada muda o
   que ela mede. Não foi tocada.
+
+## 08/12/2026 — A ligação de uma escola levava ao endereço da produção, e ela só existe lá
+
+**O que ela viu, e mediu-se antes de se mexer em nada.** Abriu a lista das vivas no painel da leaf,
+clicou em «Clablun» e caiu num endereço que não existe:
+
+> «quando eu clico nos links ele tá me levando pra o link nome da escola ponto padd.com.br. […]
+> Esses links estão quebrados, eles não existem.»
+
+| endereço | resposta |
+|:--|:--|
+| `https://breu.padd.com.br/` | **404** |
+| `https://clablun.padd.com.br/` | **404** |
+| `https://lastro-teste.lastro-leaf.workers.dev/breu/` | **200** |
+| `https://lastro-teste.lastro-beta.workers.dev/breu/` | **200** |
+
+E as duas escolas estão **vivas**, nas duas casas: `estadoComercial: ativa` e `estadoEfetivo: ativa`
+em `/api/escolas` da leaf e do beta. Não se apagou nada. O que estava errado era a **porta**.
+
+**A causa não é um erro de composição — é um plano cumprido em metade.** A §1.1 do
+`PLANO-AMBIENTES` decidiu a 04/12/2026 que `<escola>.padd.com.br` existe **só na produção** e que a
+leaf e o beta servem cada escola **por CAMINHO**, no shard (`…/<escola>/`, com
+`ESCOLA_POR_CAMINHO=sim`). O motor que **resolve** o pedido cumpriu-o — e está provado em
+`provar-escola-por-caminho.js`. O motor que **emite** a ligação não: `urlDaEscola()` e a rota
+`/api/escolas` compunham `dominio.hostname(slug, ZONA_ESCOLAS)`, cujo padrão é `padd.com.br`, nos
+três ambientes.
+
+**O que foi decidido.**
+
+- **A base passou a ser uma pergunta do ambiente, não uma constante.** `baseDasEscolas(env)` devolve
+  `https://<HOST_SHARD>` na leaf e no beta, e `null` na produção — e `null` também quando não há
+  declaração nenhuma. Ausente quer dizer «por host», que é o comportamento de sempre: o lado seguro,
+  porque o engano contrário mandaria cada leitor do painel da produção para o endereço de outra
+  escola.
+- **`HOST_SHARD` é a `var` nova**, no `wrangler.danca.jsonc` com o valor da leaf. O promotor já
+  troca o endereço do shard de origem pelo do destino (é o mecanismo de 07/12/2026) — medido: beta
+  fica `lastro-teste.lastro-beta.workers.dev`, prod fica `lastro.padd.com.br`.
+- **E a decisão NÃO se lê da `ESCOLA_POR_CAMINHO`.** Aquela `var` mora na configuração do shard e o
+  promotor **apaga-a** na promoção para a produção, de propósito: é ela que autoriza o primeiro
+  segmento do caminho a ser uma escola. Pô-la também na configuração da raiz seria pô-la no sítio de
+  onde ela viaja para a produção — a armadilha que o próprio promotor documenta. Lê-se do
+  `AMBIENTE`, que já viaja certo.
+
+**Uma segunda opinião era o defeito, e ela foi fechada.** A lista compunha o endereço de uma maneira
+e a rota `/api/escolas` de outra. Agora as duas chamam a **mesma** função; a asserção que impede o
+regresso é §D da prova nova.
+
+**Medido depois, com o motor em processo:** a lista das vivas emite
+`https://lastro-teste.lastro-leaf.workers.dev/breu/` e `…/clablun/`, e **nenhum** `<escola>.padd.com.br`
+sobra na página; a mesma lista com a base da produção continua a emitir a forma por host. A lista das
+apagadas **não** liga à escola — o nome de uma escola expurgada é texto, e uma ligação ali seria a
+mesma família de engano por outra via; isso também ficou medido, e não suposto.
+
+**Sobre os professores, e o que não era defeito.** A associação que ela estranhou é a que está no
+dado, e está certa: `escola/breu/indice.json` tem `professor: demi-plie` **e** dois professores de
+elo (`prova-do-shard`, desde 01/12, e `cupe-bom`, desde 02/12) — sobras de ensaio do shard, e a leaf
+é a casa onde a sujeira é legítima. O `clablun` tem `ramona-pires`, e ela **aparece** na lista: o que
+aconteceu é que a lista abre a 10 por página e `ramona-pires` está na terceira. Nada foi mudado no
+dado.
+
+**Onde entrou.** `motor/servidor/painel-html.js` — `urlDaEscola(slug, base)` e `baseDasEscolas(env)`,
+com a base passada por `tabelaDeEscolas`, `paginaDeLista`, `tabelaDeProfessores`, `paginaDasVivas`,
+`paginaDasApagadas` e `paginaDosProfessores`. `motor/servidor/raiz.js` — as três rotas passam
+`base`, e o `/api/escolas` compõe pela mesma função. `wrangler.danca.jsonc` — `HOST_SHARD`.
+
+**Com o quê.** `experimentos/provar-o-endereco-da-escola.js` (novo, **18 asserções**), e as quatro
+que já existiam e continuam verdes: `provar-promocao` (74), `provar-escola-por-caminho` (27),
+`provar-a-escola-em-consultoria` (70), `provar-a-escola-do-consultor` (94).
+
+**O que ainda não está feito, e é da mesma família.**
+
+- **`provisionar-escola.js` continua a devolver o endereço por host** em `criarEscola` e
+  `atualizarEscola`. Na produção está certo (é lá que a escola é servida por host); na leaf e no
+  beta o `url` que a resposta de criar-escola devolve — e que vai no **e-mail de boas-vindas** — é o
+  endereço de um sítio onde a escola não está. Não foi tocado porque é o módulo que regista DNS e
+  rota, e ali o host é a **entrada** da operação, não uma ligação para clicar. Fica declarado.
+- **`<escola>.padd.com.br` não responde em ambiente nenhum** — 404 na leaf (não há zona) e 404 na
+  produção (as rotas foram removidas). Na produção o efeito é nulo hoje, porque não há escola
+  nenhuma; no dia em que houver a primeira, a rota tem de existir antes de o painel anunciar o
+  endereço. É a mesma pendência do `Workers Routes: Edit` já registada.

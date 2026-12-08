@@ -2312,3 +2312,9 @@ validacoes/**/*.pdf
 # geometria num navegador a 390/561/640/641/1280. Sem esta linha fica fora do repositório a única
 # coisa que sabe dizer se o botão ainda está na barra.
 !experimentos/provar-a-navegacao-do-painel.js
+
+# A PROVA DO ENDEREÇO DA ESCOLA (08/12/2026). 18 asserções: a base que o painel compõe muda com a
+# casa (shard por caminho na leaf e no beta, host próprio na produção), as duas listas que ligam e a
+# dos professores seguem-na, e o `/api/escolas` compõe pela mesma função. Sem esta linha fica fora
+# do repositório a única coisa que sabe dizer se a ligação de uma escola ainda abre.
+!experimentos/provar-o-endereco-da-escola.js

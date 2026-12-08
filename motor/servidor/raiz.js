@@ -5087,6 +5087,9 @@ async function fetch(request, env) {
         // desconhecido cai na ordem padrão em vez de dar 400: a URL é um pedido de arrumação,
         // não um contrato.
         ordem: url.searchParams.get('ordem'),
+        /* A MORADA DAS ESCOLAS DESTA CASA (08/12/2026) — ver `baseDasEscolas`. Sem isto a lista
+         * das vivas ligava a `<escola>.padd.com.br`, que só existe na produção. */
+        base: painel.baseDasEscolas(env),
       }));
     } catch (err) {
       return painel.resposta(painel.paginaSemToken(
@@ -5206,11 +5209,14 @@ async function fetch(request, env) {
         const ordem = url.searchParams.get('ordem');
         return painel.resposta(painel.paginaDasApagadas({
           escolas, ordem, professores, catalogo: comercial.catalogoDaPagina(),
+          base: painel.baseDasEscolas(env),
         }));
       }
       const [escolas, professores] = await escolasDoIndiceComComercial({ token, kv: env && env.PADD_KV, env });
       const ordem = url.searchParams.get('ordem');
-      return painel.resposta(painel.paginaDasVivas({ escolas, ordem, professores }));
+      return painel.resposta(painel.paginaDasVivas({
+        escolas, ordem, professores, base: painel.baseDasEscolas(env),
+      }));
     } catch (err) {
       return painel.resposta(painel.paginaSemToken(
         'não foi possível ler o índice: ' + ((err && err.message) || String(err))), 500);
@@ -6558,8 +6564,15 @@ async function fetch(request, env) {
             restanteMs: veredicto.restanteMs,
           /* O ENDEREÇO É O PRÓPRIO, E NÃO O `workers.dev` (14/11/2026). O técnico era o que
            * aparecia no cartão de apagar e nos textos da página. Uma escola tem UM endereço —
-           * o que o sistema criou para ela —, e é ele que se mostra. */
-            url: 'https://' + dominioDaEscola.hostname(e.slug, env && env.ZONA_ESCOLAS) + '/',
+           * o que o sistema criou para ela —, e é ele que se mostra.
+           *
+           * E É O ENDEREÇO **DESTA CASA** (08/12/2026). A composição daqui compunha
+           * `<escola>.padd.com.br` nos três ambientes, e na leaf e no beta esse endereço não
+           * existe: medido, 404. A pergunta é a MESMA que a lista faz, e por isso é a MESMA
+           * função que a responde — `urlDaEscola` com a base do ambiente. Duas composições
+           * divergiriam no dia em que uma delas mudasse, e a que fica velha é sempre a que
+           * ninguém está a olhar. */
+            url: painel.urlDaEscola(e.slug, painel.baseDasEscolas(env)),
           };
         }),
       });

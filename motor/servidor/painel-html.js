@@ -156,8 +156,53 @@ function quando(iso, opcoes) {
  * podem divergir: uma segunda composição (`slug + '.' + zona`) divergiria no dia em que a zona
  * mudasse de sítio.
  */
-function urlDaEscola(slug) {
+function urlDaEscola(slug, base) {
+  /* O ENDEREÇO DE UMA ESCOLA NÃO É O MESMO NOS TRÊS AMBIENTES, E O PAINEL DAVA O DA PRODUÇÃO EM
+   * TODOS (08/12/2026).
+   *
+   * Medido na leaf: a lista das vivas ligava a `https://breu.padd.com.br/` e a
+   * `https://clablun.padd.com.br/` — **404 nas duas**. Onde a escola responde de facto é
+   * `https://lastro-teste.lastro-leaf.workers.dev/breu/` — **200**. Palavras dela: «esses links
+   * estão quebrados, eles não existem».
+   *
+   * A CAUSA NÃO É O `hostname`. É a pergunta «onde esta escola vive?» ter UMA resposta no código e
+   * três na realidade: a `§1.1` do `PLANO-AMBIENTES` (04/12/2026) decidiu que `<escola>.padd.com.br`
+   * existe **só na produção**, e que a leaf e o beta servem cada escola por CAMINHO, no shard
+   * (`…/<escola>/`, com `ESCOLA_POR_CAMINHO=sim`). O plano foi cumprido no motor que RESOLVE o
+   * pedido; ninguém o levou ao motor que EMITE a ligação — e o painel continuou a compor a morada
+   * da produção nos três.
+   *
+   * A COMPOSIÇÃO CONTINUA A NÃO SER ESCRITA AQUI (ver acima): no regime por host é o `dominio` que
+   * a faz; no regime por caminho é o `base` que a rota passa, lido da `var` do ambiente. Duas
+   * formas e uma só pergunta — cada uma respondida por quem sabe a resposta, e não por semelhança
+   * de texto. */
+  const raiz = String(base || '').trim().replace(/\/+$/, '');
+  if (raiz) return raiz + '/' + String(slug || '').trim().toLowerCase() + '/';
   return 'https://' + dominio.hostname(slug) + '/';
+}
+
+/**
+ * ONDE AS ESCOLAS DESTE AMBIENTE VIVEM — a base para `urlDaEscola`, ou `null` quando é por host.
+ *
+ * PORQUE É QUE ISTO SE LÊ DO `AMBIENTE` E NÃO DA `ESCOLA_POR_CAMINHO`. Aquela `var` vive na
+ * configuração do SHARD e o promotor **apaga-a** na promoção para a produção, de propósito: é ela
+ * que autoriza o primeiro segmento do caminho a ser uma escola, e a produção não pode tê-la. Pô-la
+ * também na configuração da raiz seria pô-la no sítio de onde ela viaja para a produção — o defeito
+ * que o próprio promotor documenta. O `AMBIENTE` já viaja certo (o promotor reescreve-o casa a
+ * casa), e é ele que a placa do painel já usa para dizer em que casa se está.
+ *
+ * `HOST_SHARD` é a `var` nova, e ela também viaja certa: o promotor troca o endereço do shard de
+ * origem pelo do destino, que é o mecanismo que já existe desde 07/12/2026.
+ *
+ * AUSENTE QUER DIZER «POR HOST», e isso é o lado seguro: um ambiente que não se declara fica com o
+ * comportamento de sempre, e é a produção que o tem hoje. O engano contrário — dar a morada do
+ * shard a quem serve por host — mandaria cada leitor do painel da produção para um endereço que não
+ * serve a escola dele. */
+function baseDasEscolas(env) {
+  const casa = String((env && env.AMBIENTE) || '').trim().toLowerCase();
+  const shard = String((env && env.HOST_SHARD) || '').trim().replace(/\/+$/, '');
+  if (!shard || casa === 'prod' || casa === '') return null;
+  return 'https://' + shard;
 }
 
 /**
@@ -248,7 +293,7 @@ function ordemPedida(pedida, conhecidas, padrao) {
   return conhecidas.indexOf(p) !== -1 ? p : padrao;
 }
 
-function tabelaDeEscolas(escolas, modo, ordem, professores) {
+function tabelaDeEscolas(escolas, modo, ordem, professores, baseDasEscolas) {
   const recorte = modo || 'todas';
   // O NOME, QUANDO O ÍNDICE O SABE (22/10/2026). A coluna mostrava o SLUG — a pasta —, e a dona
   // do produto leu isso como «só me deram os slugs». O mapa é construído uma vez, do acervo de
@@ -303,7 +348,7 @@ function tabelaDeEscolas(escolas, modo, ordem, professores) {
     const nome = e.nome && e.nome !== e.slug ? e.nome + ' (' + e.slug + ')' : e.slug;
     const rotulo = e.expurgada
       ? '<strong>' + esc(nome) + '</strong>'
-      : '<a href="' + esc(urlDaEscola(e.slug)) + '"><strong>' + esc(nome) + '</strong></a>';
+      : '<a href="' + esc(urlDaEscola(e.slug, baseDasEscolas)) + '"><strong>' + esc(nome) + '</strong></a>';
     /* O SELO DIZ O QUE A ESCOLA ESTÁ A FAZER, e não só que existe (25/11/2026).
      *
      * «Viva» deixou de ser uma resposta suficiente: uma escola pode existir e estar a aguardar
@@ -628,7 +673,7 @@ function tabelaPaginada(id, tabela, rotulo) {
  * professor existe, trabalha (ou trabalhou), e uma lista chamada «Professores» que omitisse
  * metade deles mentiria sobre o que tem.
  */
-function tabelaDeProfessores(professores, escolas, ordem, contatos) {
+function tabelaDeProfessores(professores, escolas, ordem, contatos, base) {
   const criterio = ordemPedida(ordem, ['nome', 'escolas'], 'nome');
   /* A ESCOLA INTEIRA, e não só o slug (23/11/2026). «Aí o botão vai ser o nome da escola e aí se
    * clicar nele, vai para a escola.» O slug é a identidade da máquina; o nome é o que se lê. O
@@ -692,7 +737,7 @@ function tabelaDeProfessores(professores, escolas, ordem, contatos) {
       ? '<div class="acoes-da-linha">' + minhas.map((e) => {
         const nome = String(e.nome || e.slug);
         const responsavel = p.slug && String(e.professor || '') === String(p.slug);
-        return '<a class="acao secundario" href="' + esc(urlDaEscola(e.slug)) + '"' +
+        return '<a class="acao secundario" href="' + esc(urlDaEscola(e.slug, base)) + '"' +
           (responsavel ? ' title="' + esc(nome + ' — professor responsável por esta escola') + '"' : '') +
           '>' + esc(nome) + '</a>';
       }).join('') + '</div>'
@@ -919,7 +964,7 @@ function resposta(html, status) {
  * que uma ganhasse uma coluna — e a regra do catálogo é que peça repetida é peça que vai
  * divergir.
  */
-function paginaDeLista({ recorte, escolas, ordem, professores, catalogo }) {
+function paginaDeLista({ recorte, escolas, ordem, professores, catalogo, base }) {
   const apagadas = recorte === 'apagadas';
   return pagina({
     titulo: apagadas ? 'Escolas apagadas' : 'Escolas vivas',
@@ -931,7 +976,7 @@ function paginaDeLista({ recorte, escolas, ordem, professores, catalogo }) {
      * aqui ela era só o registo do que saiu — a memória. Com a recriação, ela passa a ser também
      * onde o professor que pagou outra vez volta a ter escola. A confirmação e o script só existem
      * nesta lista: nas vivas não há nada a recriar. */
-    corpo: tabelaDeEscolas(escolas, recorte, ordem, professores) +
+    corpo: tabelaDeEscolas(escolas, recorte, ordem, professores, base) +
       (apagadas
         ? modalDoConvite() + SCRIPT_DO_CONVITE_DO_PAINEL
         : blocoDoCofre() + SCRIPT_DO_COFRE + SCRIPT_DO_ACESSO),
@@ -1493,8 +1538,8 @@ const SCRIPT_DO_CONVITE_DO_PAINEL = '<script>(function(){' +
   '})();</script>';
 
 /** O atalho que as rotas usam — e que a prova exercita sem passar pelo Worker. */
-function paginaDasApagadas({ escolas, ordem, professores, catalogo }) {
-  return paginaDeLista({ recorte: 'apagadas', escolas, ordem, professores, catalogo });
+function paginaDasApagadas({ escolas, ordem, professores, catalogo, base }) {
+  return paginaDeLista({ recorte: 'apagadas', escolas, ordem, professores, catalogo, base });
 }
 
 /**
@@ -1626,8 +1671,8 @@ const SCRIPT_DO_ACESSO = '<script>(function(){' +
   '})();' +
   '})();</script>';
 
-function paginaDasVivas({ escolas, ordem, professores }) {
-  return paginaDeLista({ recorte: 'vivas', escolas, ordem, professores });
+function paginaDasVivas({ escolas, ordem, professores, base }) {
+  return paginaDeLista({ recorte: 'vivas', escolas, ordem, professores, base });
 }
 
 /**
@@ -1695,13 +1740,13 @@ function blocoDoCofre() {
  * Ela lê `acervo.professores` (que o índice deriva das escolas e dos ciclos) e `acervo.escolas`
  * (para saber quais estão vivas). Uma requisição, a mesma do resto do painel.
  */
-function paginaDosProfessores({ professores, escolas, ordem, contatos }) {
+function paginaDosProfessores({ professores, escolas, ordem, contatos, base }) {
   return pagina({
     titulo: 'Professores',
     subtitulo: 'Quem trabalha hoje, o cadastro de cada um e as escolas vivas onde dá aula. Um ' +
       'professor pode estar em mais de uma.',
     atual: 'professores',
-    corpo: tabelaDeProfessores(professores, escolas, ordem, contatos)
+    corpo: tabelaDeProfessores(professores, escolas, ordem, contatos, base)
   });
 }
 
@@ -4177,7 +4222,7 @@ function paginaDaVisita({ situacao, consultor, escolaNome, token, catalogo } = {
 module.exports = {
   esc, dia, diaOuTraco, quando,
   MARCADOR, MARCADOR_INDICE, tabelaDeEscolas, tabelaDeProfessores, blocoDeEscolas,
-  indiceDaPagina, urlDaEscola, listaDeLigacoes, nomeDoProfessor,
+  indiceDaPagina, urlDaEscola, baseDasEscolas, listaDeLigacoes, nomeDoProfessor,
   pagina, resposta, paginaDasApagadas, paginaDasVivas, paginaDosProfessores, paginaDoRegistro, paginaSemToken,
   paginaDosContatos,
   paginaDosConsultores,

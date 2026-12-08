@@ -97,6 +97,23 @@
     "HOST_DONO": "danca.lastro-leaf.workers.dev",
     "HOST_PUBLICO": "danca.lastro-leaf.workers.dev",
 
+    // ONDE AS ESCOLAS DESTA CASA VIVEM (08/12/2026) — a base de que sai a ligação de cada uma.
+    //
+    // O PAINEL LIGAVA AO ENDEREÇO DA PRODUÇÃO NOS TRÊS AMBIENTES. Medido na leaf: as vivas
+    // apontavam a `https://breu.padd.com.br/` e `https://clablun.padd.com.br/` — **404**, os dois
+    // — quando a escola responde em `https://lastro-teste.lastro-leaf.workers.dev/breu/` — **200**.
+    // A §1.1 do `PLANO-AMBIENTES` (04/12/2026) já dizia que `<escola>.padd.com.br` existe só na
+    // produção e que a leaf e o beta servem cada escola por CAMINHO, no shard; o que faltava era
+    // o painel ir buscar a resposta a algum sítio.
+    //
+    // ESTA `var` É O SÍTIO, e ela NÃO é a `ESCOLA_POR_CAMINHO`: aquela mora na configuração do
+    // SHARD e o promotor apaga-a na promoção para a produção, porque é ela que autoriza o
+    // primeiro segmento a ser uma escola. Aqui é só «o endereço base do shard», e o promotor já
+    // troca o endereço do shard de origem pelo do destino — esta linha não introduz mecanismo
+    // novo nenhum. Na produção o valor vira `lastro.padd.com.br`, e ali a escola é servida por
+    // HOST: quem decide qual das duas formas vale é o `AMBIENTE` (ver `baseDasEscolas`).
+    "HOST_SHARD": "lastro-teste.lastro-leaf.workers.dev",
+
     // O REMETENTE DO CORREIO (25/11/2026). O domínio tem de estar verificado no provedor
     // (Resend) para este endereço poder enviar. O TOKEN NÃO ESTÁ AQUI: é o secret
     // `RESEND_API_KEY` (`npx wrangler secret put RESEND_API_KEY --config wrangler.danca.jsonc`).
