@@ -5945,10 +5945,15 @@ function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas }
 
   /* O ESTADO NUMA PALAVRA, e a mesma que o extrato já usa: `ok` (pago), `falha` (vencido),
    * `discreto` (a esperar). O selo é o que se lê de relance; o detalhe está no painel. */
+  /* A ESCOLA QUE NÃO TEM O QUE COBRAR TEM PALAVRA PRÓPRIA (08/12/2026). Antes caía no ramo de
+   * baixo e o cartão dizia «em dia» a uma escola que não paga porque não aderiu a um plano pago —
+   * que é outra coisa, e é a que a proprietária descreveu: gratuita, de uso limitado. */
   const estado = s.situacao === 'em-aberto' ? 'falha'
-    : (s.situacao === 'aguardando' ? 'discreto' : 'ok');
+    : (s.situacao === 'aguardando' ? 'discreto'
+      : (s.situacao === 'sem-cobranca' ? 'alerta' : 'ok'));
   const rotuloEstado = s.situacao === 'em-aberto' ? 'em aberto'
-    : (s.situacao === 'aguardando' ? 'aguardando' : 'em dia');
+    : (s.situacao === 'aguardando' ? 'aguardando'
+      : (s.situacao === 'sem-cobranca' ? 'sem cobrança' : 'em dia'));
 
   const meses = Array.isArray(s.meses) ? s.meses : [];
   const vencidos = meses.filter((m) => m.venceu);
@@ -5956,9 +5961,15 @@ function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas }
 
   /* O VALOR DA CAIXA «SITUAÇÃO» NÃO REPETE O SELO (17/11/2026). O selo diz o estado geral; a caixa
    * diz o mês corrente — duas frases diferentes sobre o mesmo assunto, e não a mesma duas vezes. */
+  /* «NOVEMBRO · PAGO» SOBRE UMA ESCOLA QUE NÃO PAGOU NADA (08/12/2026). O cartão da escola dizia
+   * «pago» porque o mês existia e não estava vencido — mas não havia fatura nenhuma. O que há a
+   * dizer é «sem cobrança», e é o que ela pediu: a escola é gratuita e limitada neste primeiro
+   * momento, e não uma escola em ordem de pagamento. */
+  const doMesSemCobranca = Boolean(doMes) && doMes.status === 'sem-cobranca';
   const valorDaSituacao = vencidos.length
     ? (vencidos.length === 1 ? '1 mês em aberto' : vencidos.length + ' meses em aberto')
-    : (doMes ? doMes.nome.split(' de ')[0] + ' · pago' : 'aguardando');
+    : (doMesSemCobranca ? 'sem cobrança'
+      : (doMes ? doMes.nome.split(' de ')[0] + ' · pago' : 'aguardando'));
 
   const fatos = [c.email || c.escolaEmail, c.telefone || c.escolaTelefone].filter(Boolean);
   const contexto = [c.cnpj ? 'CNPJ ' + c.cnpj : null,

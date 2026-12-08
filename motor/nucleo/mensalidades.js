@@ -638,7 +638,8 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
      * Duas datas verdadeiras em calendários diferentes não medem nada. */
     const atrasoEm = vencimento
       ? (ensaioValido ? vencimento : fuso.diaSeguinte(vencimento)) : null;
-    const venceu = Boolean(atrasoEm) && hojeDia >= atrasoEm;
+    /* O `venceu` DESCEU (08/12/2026): ele deixou de ser só uma pergunta ao calendário e passou a
+     * depender de haver o que cobrar — ver o bloco do «nada a cobrar», depois do excedente. */
     /* A MORA DO MÊS, calculada UMA vez (25/11/2026). Ela é usada em três sítios — o número que a
      * linha mostra, o total em mora da escola, e o valor que a cobrança Pix tem de cobrir —, e três
      * chamadas a `encargos` com os mesmos argumentos é três oportunidades de uma delas ficar para
@@ -646,7 +647,7 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
      *
      * Um mês quitado não tem encargos — o atraso já foi resolvido, e cobrá-lo outra vez seria cobrar
      * duas vezes a mesma mora. */
-    const mora = quitado ? null : encargos({
+    const mora = (quitado || saldo === 0) ? null : encargos({
       valorCentavos: saldo, vencimento, hoje: hojeIso,
     });
     /* O EXCEDENTE DO MÊS ANTERIOR ENTRA NESTA CONTA (25/11/2026).
@@ -673,6 +674,32 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
           ? comercial.franquiaDoContrato(c).franquia : 0,
       })
       : null;
+
+    /* ── UMA FATURA DE ZERO NÃO VENCE (08/12/2026) ─────────────────────────────────────────────
+     *
+     * O QUE ACONTECEU, medido a 08/12/2026 com o contrato real da `clablun`: uma escola criada pelo
+     * consultor — plano `consultoria`, `valorCentavos: 0`, pagamento dispensado — aparecia no painel
+     * como ATRASADA desde 25/11, com a frase «a escola tem 1 mensalidade vencida […] R$ 0,00».
+     *
+     * A CAUSA: o mês nasce da adesão (`mesesEntre`), e `venceu` só perguntava ao calendário. Nunca
+     * se perguntava se havia o que cobrar. Uma escola que não aderiu a um plano pago não é
+     * devedora — as palavras dela: «ela não vai virar automaticamente uma escola devedora porque
+     * não aderiu ao plano. No primeiro momento ela é uma escola gratuita, de uso gratuito, mas
+     * limitado. […] Ela não tá atrasada.»
+     *
+     * O QUE «NADA A COBRAR» É, e é a soma e não a fatura: saldo zero **e** sem excedente de aulas.
+     * As duas metades importam. Um contrato que perdeu o `valorCentavos` (aconteceu à `breu` a
+     * 01/12) tem fatura zero e pode ter aulas a mais para cobrar — e aí há dinheiro a receber, e o
+     * mês vence como qualquer outro. Ficar pela fatura seria transformar um campo perdido numa
+     * borla.
+     *
+     * E NÃO É «NÃO PAGOU»: um mês com registo parcial tem saldo — o que entrou a menos —, e
+     * `nadaACobrar` é falso. A regra de 27/11, que trava a recriação de uma escola que deve,
+     * continua a valer exactamente como estava. */
+    const excedenteCentavos = (excedente && excedente.centavos) || 0;
+    const nadaACobrar = saldo === 0 && excedenteCentavos === 0;
+    const venceu = !nadaACobrar && Boolean(atrasoEm) && hojeDia >= atrasoEm;
+
     /* A COBRANÇA PIX DO MÊS, decidida aqui (25/11/2026) — ver `cobrancas.situacaoDaCobranca`.
      *
      * A EMISSÃO É TRADUZIDA PARA O CALENDÁRIO DO VENCIMENTO, e é esta a linha que faltava: `em` é
@@ -713,7 +740,10 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
       vencimento,
       atrasoEm,
       venceu: venceu && !quitado,
-      status: quitado ? 'pago' : (registo ? 'parcial' : 'aberto'),
+      /* `sem-cobranca` é um estado próprio, e não um `aberto` com valor zero (08/12/2026): um mês
+       * «aberto» é o mês de quem não pagou, e escrevê-lo sobre uma fatura de zero é a mentira que
+       * esta correção veio desfazer. Quem lê `sem-cobranca` sabe que não há nada a receber. */
+      status: quitado ? 'pago' : (nadaACobrar ? 'sem-cobranca' : (registo ? 'parcial' : 'aberto')),
       valorCentavos: fatura,
       /* `valorPagoCentavos` é o que ENTROU — no mês quitado é a fatura (mais a mora, quando a
        * houve), no parcial é a parte. `valorCentavos` continua a ser a fatura, para as contas que
@@ -746,7 +776,10 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
   /* UM MÊS PARCIAL ESTÁ EM ABERTO (25/11/2026) — entrou parte e falta o resto, e o extrato, o
    * alarme e a dívida têm de o contar. Tratá-lo como quitado esconderia dinheiro em falta; tratá-lo
    * como inexistente faria a lista dizer que o mês nunca foi tocado. */
-  const emAberto = linhas.filter((l) => l.status !== 'pago');
+  /* O QUE ESTÁ EM ABERTO EXCLUI O QUE NÃO TEM COBRANÇA (08/12/2026). Um mês sem fatura não é uma
+   * conta por pagar: incluí-lo faria o «próximo vencimento» anunciar uma data que não cobra nada —
+   * era o «2026-11-25 · venceu há 13 dias» que ela viu sobre uma escola que não deve. */
+  const emAberto = linhas.filter((l) => l.status !== 'pago' && l.status !== 'sem-cobranca');
   const vencidos = emAberto.filter((l) => l.venceu);
   /* O «PRÓXIMO VENCIMENTO» É O MAIS ANTIGO EM ABERTO, e não o mais recente.
    *
@@ -759,9 +792,22 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
     ? Math.round((Date.parse(proximo.vencimento + 'T12:00:00Z') - Date.parse(hojeIso.slice(0, 10) + 'T12:00:00Z')) / 86400000)
     : null;
 
+  /* ── A SITUAÇÃO DA ESCOLA, E A QUARTA PALAVRA (08/12/2026) ─────────────────────────────────
+   *
+   * «Em dia» diz que não há dívida, e é verdade — mas lê-se como «está tudo tratado», e não era o
+   * caso da escola do consultor: ela não paga porque NÃO ADERIU a um plano pago, e isso é uma
+   * condição, não um pagamento em ordem. A palavra própria é «sem cobrança», e ela é o que a
+   * proprietária descreveu: «no primeiro momento ela é uma escola gratuita, de uso gratuito, mas
+   * limitado».
+   *
+   * A CONDIÇÃO É A LISTA INTEIRA: nenhum mês da relação em vigor tem o que cobrar. Basta um mês
+   * com fatura — ou com excedente — para a escola voltar a ser «em dia» ou «em aberto», que são as
+   * palavras de quem tem conta. */
+  const temCobranca = linhas.some((l) => l.status !== 'sem-cobranca');
   let situacao;
   if (!inicio) situacao = 'aguardando';
   else if (vencidos.length) situacao = 'em-aberto';
+  else if (!temCobranca) situacao = 'sem-cobranca';
   else situacao = 'em-dia';
 
   /* A PÁGINA MOSTRA DO MAIS RECENTE PARA O MAIS ANTIGO — é como se lê um extrato, e o mês que
@@ -1144,6 +1190,12 @@ function mudancaDePlano(situacao) {
 function fraseDaSituacao(situacao) {
   if (situacao === 'em-dia') return 'Em dia: não há mensalidade vencida em aberto.';
   if (situacao === 'em-aberto') return 'Em aberto: há mensalidade vencida sem pagamento registado.';
+  /* A ESCOLA QUE NÃO ADERIU A UM PLANO PAGO (08/12/2026). Não é devedora nem «em dia»: é gratuita
+   * e limitada, e a frase diz as duas coisas — o que ela é, e quando a cobrança começa. */
+  if (situacao === 'sem-cobranca') {
+    return 'Sem cobrança: esta escola não aderiu a um plano pago — o uso é gratuito e limitado, e a'
+      + ' cobrança começa quando ela contratar.';
+  }
   return 'Aguardando a liberação: a cobrança começa quando a escola é habilitada.';
 }
 
@@ -1170,6 +1222,10 @@ function dividaDaSituacao(situacao) {
   const linhas = Array.isArray(situacao && situacao.meses) ? situacao.meses : [];
   const devedores = linhas.filter((m) => {
     if (!m || m.status === 'pago') return false;
+    /* SEM COBRANÇA NÃO É DÍVIDA (08/12/2026), e a exclusão é explícita de propósito: a regra de
+     * baixo («sem calendário, um registo não quitado é dinheiro em falta») depende de o mês NÃO ter
+     * vencimento, e um dia alguém pode dar vencimento a estes meses sem reparar aqui. */
+    if (m.status === 'sem-cobranca') return false;
     if (m.venceu) return true;
     /* Sem calendário (escola sem contrato), o vencimento não existe: um registo não quitado é o
      * único sinal que resta de que falta dinheiro, e ignorá-lo deixaria passar exatamente o caso

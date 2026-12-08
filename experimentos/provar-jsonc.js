@@ -102,8 +102,21 @@ console.log('\nD. O ficheiro a sério');
   const config = lerJsonc(path.join(RAIZ, 'wrangler.danca.jsonc'));
   conferir('o `wrangler.danca.jsonc` é lido pela mesma função que falhou em produção',
     config && config.name === 'danca', config && config.name);
+  /* A ASSERÇÃO DEIXOU DE FIXAR O VALOR (08/12/2026), e a razão é a mesma pela qual esta prova
+   * existe: ela mede se o PARSER entrega as `var` inteiras, não qual é o endereço de cada casa.
+   *
+   * Ela dizia `HOST_PUBLICO === 'lastro.padd.com.br'`, e era verdade quando havia UM ambiente. Com
+   * os três (a leaf saiu da conta A a 06/12), o endereço passou a mudar por casa — na leaf é
+   * `danca.lastro-leaf.workers.dev`, e está documentado como tal vinte linhas acima da `var`, no
+   * próprio ficheiro. A prova reprovava o valor certo.
+   *
+   * O que se mede agora é a FORMA, que é o que o parser pode perder: a chave existe, o valor é uma
+   * string não vazia, e não lhe falta o fim (é o defeito da vírgula, que truncava o endereço). Se
+   * alguém escrever a chave a menos ou a string a meio, isto continua a apanhar. */
+  const publico = config && config.vars && config.vars.HOST_PUBLICO;
   conferir('…e as `var` que restam chegam inteiras',
-    Boolean(config.vars) && config.vars.HOST_PUBLICO === 'lastro.padd.com.br',
+    Boolean(config.vars) && typeof publico === 'string'
+      && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(publico),
     config && config.vars);
   /* A CHAVE PIX NÃO ESTÁ AQUI, e é uma asserção, não uma nota: ela é um CPF, e um CPF no
    * repositório fica no histórico para sempre. Se alguém a escrever neste ficheiro, esta prova

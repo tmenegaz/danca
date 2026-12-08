@@ -2604,11 +2604,18 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
        * diz quanto falta — senão a linha pareceria igual à de um mês sem pagamento nenhum, e a
        * pessoa repetiria o pagamento inteiro. */
       const ehParcial = m.status === 'parcial';
-      const selo = ehParcial
-        ? '<span class="selo alerta">parcial</span>'
-        : (m.venceu
-          ? '<span class="selo falha">atrasado</span>'
-          : '<span class="selo discreto">a vencer</span>');
+      /* O MÊS SEM FATURA NÃO É «A VENCER» NEM «ATRASADO» (08/12/2026). Ele não tem o que cobrar —
+       * é o mês de uma escola que não aderiu a um plano pago (o plano `consultoria`, criado pelo
+       * consultor), e anunciar-lhe um selo de dívida foi exactamente o que ela viu como errado:
+       * «ela não vai virar automaticamente uma escola devedora porque não aderiu ao plano». */
+      const semCobranca = m.status === 'sem-cobranca';
+      const selo = semCobranca
+        ? '<span class="selo discreto">sem cobrança</span>'
+        : (ehParcial
+          ? '<span class="selo alerta">parcial</span>'
+          : (m.venceu
+            ? '<span class="selo falha">atrasado</span>'
+            : '<span class="selo discreto">a vencer</span>'));
       const entrou = ehParcial
         ? '<br><span class="sub">entrou ' + reaisDeCentavos(m.recebidoCentavos || 0)
           + ' · faltam ' + reaisDeCentavos(m.faltaCentavos || 0) + '</span>'
@@ -2643,7 +2650,7 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
        * exactamente a que a pessoa está a ler ao lado do botão. */
       const devido = Number(m.aPagarCentavos) || (m.encargos && m.encargos.totalCentavos)
         || m.faltaCentavos || m.valorCentavos || 0;
-      const campo = !podeReceberPagamento
+      const campo = (!podeReceberPagamento || m.status === 'sem-cobranca')
         ? ''
         : '<br><input id="' + idDoCampo + '" type="text" inputmode="decimal"'
           + ' data-pagar-valor="' + esc(c.escola) + '" data-mes="' + esc(m.mes) + '"'
@@ -2660,7 +2667,7 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
           + esc((m.excedente.precoDaAulaCentavos / 100).toFixed(2).replace('.', ','))
           + ' = R$ ' + esc((m.excedente.centavos / 100).toFixed(2).replace('.', ',')) + '</span>'
         : '';
-      const botao = !podeReceberPagamento
+      const botao = (!podeReceberPagamento || m.status === 'sem-cobranca')
         ? ''
         : '<button class="acao pequena" type="button" data-pagar="' + esc(c.escola) + '"'
           + ' data-mes="' + esc(m.mes) + '"'
@@ -2672,7 +2679,9 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
     const linhas = mesesDaVez.map((m) => '<tr data-mes="' + esc(m.mes) + '">' +
       '<td><strong>' + esc(m.nome || m.mes) + '</strong></td>' +
       '<td>' + seloDaEscola + '</td>' +
-      '<td>' + esc(m.vencimento || '—') + '</td>' +
+      /* A DATA SÓ SE ANUNCIA QUANDO COBRA ALGUMA COISA (08/12/2026). «2026-11-25» ao lado de «—»
+       * e de «sem cobrança» é uma data a prometer uma conta que não existe. */
+      '<td>' + esc(m.status === 'sem-cobranca' ? '—' : (m.vencimento || '—')) + '</td>' +
       '<td>' + (m.valorPagoCentavos != null
         ? 'R$ ' + emReais(m.valorPagoCentavos)
         : (m.valorCentavos ? 'R$ ' + emReais(m.valorCentavos) : '—')) + '</td>' +
@@ -2770,8 +2779,14 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
       + '<span class="selo discreto">' + esc(c.planoNome || '—') + '</span> '
       + (expurgada
         ? '<span class="selo discreto">expurgada</span>'
-        : '<span class="selo ' + (c.situacao === 'em-aberto' ? 'falha' : (c.situacao === 'em-dia' ? 'ok' : 'discreto'))
-          + '">' + esc(c.situacao === 'em-aberto' ? 'em aberto' : (c.situacao === 'em-dia' ? 'pago' : 'a aguardar'))
+        /* `sem-cobranca` É DISCRETO E DIZ-SE (08/12/2026). Antes caía no ramo de baixo e o cartão
+         * escrevia «pago» sobre uma escola que não pagou nada — porque não havia nada para pagar. */
+        : '<span class="selo ' + (c.situacao === 'em-aberto' ? 'falha'
+            : (c.situacao === 'em-dia' ? 'ok'
+              : (c.situacao === 'sem-cobranca' ? 'alerta' : 'discreto')))
+          + '">' + esc(c.situacao === 'em-aberto' ? 'em aberto'
+            : (c.situacao === 'em-dia' ? 'pago'
+              : (c.situacao === 'sem-cobranca' ? 'sem cobrança' : 'a aguardar')))
           + '</span>') + '</summary>' +
       linhaDoExpurgo +
       /* A FRASE DA COBRANÇA NÃO SE DIZ A UMA ESCOLA EXPURGADA (23/11/2026, à tarde): ela fala de

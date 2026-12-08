@@ -2285,3 +2285,6 @@ validacoes/**/*.pdf
 
 # O instrumento que devolve à produção o que o expurgo de 07/12 levou a mais (08/12/2026).
 !experimentos/restaurar-o-historico-da-producao.js
+
+# A escola que não aderiu a um plano pago não é devedora (08/12/2026).
+!experimentos/provar-o-uso-gratuito.js
