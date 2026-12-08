@@ -90,14 +90,19 @@ function main() {
    * que prova que a geração o não lê.
    *
    *   · 1  (reconstrução)     — não há o que comparar;
-   *   · 5  (cobertura)        — a cobertura é medida SOBRE o acervo gravado;
-   *   · 15 (acesso declarado) — compara o transversal com os índices das ESCOLAS, e sem disco
-   *                             não há os dois lados.
+   *   · 5  (cobertura)        — a cobertura é medida SOBRE o acervo gravado.
    *
    * A LISTA ERA «1 e 5», e ficou a mentir quando a 15 nasceu: a prova reprovava uma verificação
    * que faz exactamente o que devia. Declara-se a lista, e a contagem sai dela — em vez de um
-   * «doze» escrito à mão que envelhece a cada verificação nova. */
-  const LEEM_O_DISCO = [1, 5, 15];
+   * «doze» escrito à mão que envelhece a cada verificação nova.
+   *
+   * A 15 SAIU DELA A 08/12/2026, e é uma mudança de regra, não uma prova desactualizada. A 15
+   * acusava «`recorte` diz `produzida` e não há índice de escola nenhum» — e com isso reprovava a
+   * produção limpa, que nasce sem escola nenhuma por decisão da proprietária. Zero escolas passou
+   * a ser o estado legítimo de quem ainda não nasceu; a regra continua a valer para CADA escola
+   * que exista (o laço percorre-as), e a rede que apanha um índice perdido é a 2 («Existência»).
+   * Quem apaga `indices/` inteiro continua a ser apanhado — pela 1 e pela 5, que estão acima. */
+  const LEEM_O_DISCO = [1, 5];
   const totalDeVerificacoes = resultadoSemDisco.porVerificacao.length;
   checar('sem `indices/` no disco, só as verificações que leem o arquivo acusam (' + LEEM_O_DISCO.join(', ') + ')',
     falhasSemDisco.sort((a, b) => a - b).join(',') === LEEM_O_DISCO.join(','), falhasSemDisco.join(', '));

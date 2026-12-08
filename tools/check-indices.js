@@ -627,9 +627,20 @@ const VERIFICACOES = [
           }
         }
         if (entidade.estado === 'produzida') {
-          if (!daEscola.length) {
-            falhas.push('campos.json: `' + nome + '` diz `produzida` e não há índice de escola nenhum');
-          }
+          /* A CASA QUE NASCE NÃO TEM ESCOLA, E ISSO NÃO É UMA DECLARAÇÃO MORTA (08/12/2026).
+           *
+           * Aqui havia uma falha para «diz `produzida` e não há índice de escola nenhum». Ela
+           * existia para apanhar uma declaração que promete um dado e não tem quem o produza — e
+           * num ambiente COM escola é isso mesmo que ela apanha. Mas a produção nasce sem escola
+           * nenhuma, por decisão da proprietária («ele nasce sem nada»), e nesse dia o validador
+           * reprovava a casa vazia: a árvore limpa não passava o próprio CI. Medido no
+           * `danca-prod` a 08/12, com zero índices de escola.
+           *
+           * O QUE NÃO SE PERDE. A regra continua a valer para cada escola que exista — é o laço
+           * abaixo, e é ele que confere `recortes` e `aspectos` em cada índice. E a rede que
+           * apanha um índice PERDIDO é outra: a verificação 2 («Existência») exige entrada para
+           * toda escola com configuração, e é lá que a falta se vê. Aqui, zero escolas é o estado
+           * legítimo de quem ainda não nasceu. */
           for (const [rel, objeto] of daEscola) {
             if (!objeto) continue;
             for (const chave of chaves) {
