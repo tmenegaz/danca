@@ -126,6 +126,56 @@ const DENTRO_DE_UM_PACOTE = /\/ciclos\/ciclo-\d+-[^/]+\//;
 const GENERICOS_DE_PROFESSOR = new RegExp('(^|/)(perfil\\.json|README\\.md'
   + '|ciclo-\\d+\\.conf|ciclo-\\d+(-[a-z]+)?-schema\\.json)$');
 
+/**
+ * O PROFESSOR VIAJA COM A ESCOLA DELE — E SÓ COM ELA (08/12/2026).
+ *
+ * O QUE ESTAVA ERRADO, e a produção mostrou-o. O filtro de `professores/` levava os ficheiros
+ * genéricos (o `perfil.json` e os cinco esquemas) de **todos** os professores, sempre — e por isso
+ * a produção promovida com `--sem-escolas`, que é o estado «ainda não há escola nenhuma», ficou com
+ * **dezoito professores de ensaio**: 110 ficheiros de gente que não existe, numa casa que ela quer
+ * imaculada. Medido: a árvore promovida com `--sem-escolas` levava 400 ficheiros, 110 deles de
+ * professor.
+ *
+ * A JUSTIFICAÇÃO ANTIGA ERA «um professor novo tem de os levar sem escola nenhuma». Ela já não se
+ * sustenta, e o próprio motor o mostra: os cinco esquemas são provisionados no DESTINO por
+ * `motor/servidor/schemas-do-ciclo.js` — «só se escreve o que FALTA» —, a partir do molde
+ * `modelo/ciclos/`, que viaja sempre. Um professor não precisa de os trazer; precisa de os poder
+ * escrever, e pode.
+ *
+ * A REGRA. Sem escolas promovidas não há professor nenhum (só o `README.md`, que é a porta da
+ * pasta). Com escolas, viajam os genéricos dos professores QUE SERVEM essas escolas — e quem diz
+ * quem serve quem é o elo do destino-origem (`escola/<slug>/indice.json`, campo `professor.slug`),
+ * que é o registo de onde a escola nasceu.
+ *
+ * A DESCIDA É SEGURA, e é o que impede isto de partir um deploy. Se algum elo de uma escola
+ * promovida não disser o professor, `null` significa «não sei» e vale o comportamento antigo
+ * (todos os genéricos viajam). Alargar a lista não parte nada; estreitá-la com uma leitura falhada
+ * deixaria a escola sem o `.conf` base, e o sintoma só apareceria na geração do ciclo seguinte —
+ * o gesto mais caro desta casa.
+ */
+let PROFESSORES_DAS_ESCOLAS = null;
+
+function professoresDasEscolas(escolas) {
+  if (!escolas.length) return new Set();
+  const set = new Set();
+  for (const e of escolas) {
+    try {
+      const elo = JSON.parse(fs.readFileSync(path.join(RAIZ, 'escola', e, 'indice.json'), 'utf8'));
+      const slug = elo && elo.professor && elo.professor.slug;
+      if (!slug) return null;
+      set.add(String(slug));
+    } catch (erro) {
+      return null;
+    }
+  }
+  return set;
+}
+
+/** O slug do professor num caminho `professores/<slug>/…`. */
+function professorDoCaminho(rel) {
+  return rel.split('/')[1] || '';
+}
+
 const PASTAS = [
   { pasta: 'motor' },
   { pasta: 'workers' },
@@ -139,10 +189,17 @@ const PASTAS = [
   /* `apresentacoes/`: viaja o FONTE, porque um gate o lê (`check-identidade`, que o declara
    * consumidor dos tokens e recusa correr sem ele). Ver a nota do cabeçalho. */
   { pasta: 'apresentacoes' },
-  /* `professores/`: a escola está no nome do ficheiro — ver `temOEscola`. */
-  { pasta: 'professores', filtro: (rel, escolas) => rel === 'professores/README.md'
-    || (GENERICOS_DE_PROFESSOR.test(rel) && !DENTRO_DE_UM_PACOTE.test(rel))
-    || temOEscola(rel, escolas) },
+  /* `professores/`: a escola está no nome do ficheiro — ver `temOEscola`. E o professor viaja com a
+   * escola DELE — ver `professoresDasEscolas`. */
+  { pasta: 'professores', filtro: (rel, escolas) => {
+    if (rel === 'professores/README.md') return true;
+    if (temOEscola(rel, escolas)) return true;
+    if (DENTRO_DE_UM_PACOTE.test(rel)) return false;
+    if (!GENERICOS_DE_PROFESSOR.test(rel)) return false;
+    if (!escolas.length) return false;
+    if (PROFESSORES_DAS_ESCOLAS === null) return true;
+    return PROFESSORES_DAS_ESCOLAS.has(professorDoCaminho(rel));
+  } },
   /* `escola/`: aqui a escola É a pasta (`escola/breu/envelopes/…`) — e os ficheiros SOLTOS na raiz
    * dela (sem pasta de escola) viajam sempre: `expurgar.js`, `conferir-kv.js` e `conferir-expurgo.js`
    * são do motor, não de uma escola. Medido a 06/12/2026: o `construir.js` das bancadas exige
@@ -572,6 +629,15 @@ function main() {
       + ' (existem: ' + [...existentes].sort().join(', ') + ')');
   }
 
+  /* QUEM SERVE AS ESCOLAS QUE VÃO — lido uma vez, antes da lista de inclusão (08/12/2026). `null`
+   * quer dizer «não consegui saber», e nesse caso os genéricos de todos os professores viajam: é o
+   * comportamento antigo, e é o lado seguro de errar. Ver `professoresDasEscolas`. */
+  PROFESSORES_DAS_ESCOLAS = professoresDasEscolas(escolas);
+  if (escolas.length && PROFESSORES_DAS_ESCOLAS === null) {
+    console.log('  atenção: não li o professor de alguma escola — os ficheiros genéricos de TODOS os'
+      + ' professores viajam (comportamento antigo, o lado seguro de errar)');
+  }
+
   /* ── A PRODUÇÃO SÓ RECEBE ESCOLA DE CLIENTE (07/12/2026) ────────────────────────────────────
    *
    * A DECISÃO É DELA, e as palavras são dela: «as escolas de teste devem viver só na leaf e no
@@ -763,4 +829,5 @@ if (require.main === module) {
   }
 }
 
-module.exports = { ajustarConfiguracao, escolaDoCaminho, temOEscola, PASTAS, FICHEIROS, WORKFLOWS, SCRIPTS };
+module.exports = { ajustarConfiguracao, escolaDoCaminho, temOEscola, professoresDasEscolas,
+  professorDoCaminho, PASTAS, FICHEIROS, WORKFLOWS, SCRIPTS };

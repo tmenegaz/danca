@@ -101,6 +101,33 @@ const PORTAS_ABERTAS = [
  */
 const CHAVE_DO_LIVRO = 'financeiro/mensalidades';
 
+/**
+ * AS EXCEPÇÕES À REGRA (D) — uma, nomeada, e com o motivo escrito ao lado (08/12/2026).
+ *
+ * PORQUE É QUE ISTO EXISTE. A regra (D) nasceu de um dano: em 07/12 o livro da produção foi
+ * esvaziado. Ela recusa um `DELETE` à chave. Mas há UM acto legítimo que ela também apanharia: o
+ * instrumento que **nasce a produção vazia** — a decisão da proprietária de 08/12 («ele nasce sem
+ * nada […] completamente limpo»), numa casa que ainda não tem cliente nenhum e cujo livro só tem o
+ * pagamento de ensaio que ela própria marcou.
+ *
+ * PORQUE É UMA EXCEPÇÃO NOMEADA, E NÃO UM `IGNORADOS`. A lista `IGNORADOS` desliga o ficheiro
+ * INTEIRO — e este instrumento fala com a API do GitHub, portanto desligá-lo deixaria de vigiar o
+ * `DELETE` ao repositório, que é a proibição primeira. Aqui desliga-se UMA regra, num ficheiro, e
+ * mais nada. É a diferença entre uma porta e a casa toda.
+ *
+ * E ELA É DITA. Quando o guarda passa por um ficheiro desta lista, não fica calado: escreve uma
+ * `nota` a nomear o ficheiro e o motivo. Uma excepção que ninguém vê é uma excepção que cresce.
+ *
+ * A PROVA (`provar-o-livro-nao-se-perde.js` §F) exige três coisas: que esta lista tenha exactamente
+ * um nome, que o guarda RECUSE um ficheiro que não esteja nela, e que a nota apareça na saída.
+ */
+const LIVRO_DECLARADO = new Map([
+  ['experimentos/limpar-a-producao.js',
+    'nasce a produção vazia — decisão de 08/12/2026, numa casa sem cliente e com um pagamento de '
+    + 'ensaio; o livro é apagado UMA vez, com `--motivo`, e o instrumento confirma que a breu não '
+    + 'existe naquele ambiente'],
+]);
+
 function apagaOLivro(texto) {
   const achados = [];
   const linhas = String(texto || '').split('\n');
@@ -238,8 +265,18 @@ function principal() {
       }
 
       /* (D) O DELETE AO LIVRO DE PAGAMENTOS — a outra proibição, e a que nasceu de um dano feito
-       * aqui. Ver o cabeçalho: a trava da LISTA é aritmética e vive no motor; esta guarda o código. */
+       * aqui. Ver o cabeçalho: a trava da LISTA é aritmética e vive no motor; esta guarda o código.
+       *
+       * A excepção é UMA, e é dita: quando o ficheiro está em `LIVRO_DECLARADO`, o guarda não
+       * falha — mas escreve uma nota com o nome e o motivo. Uma excepção silenciosa não se audita. */
       for (const a of apagaOLivro(texto)) {
+        if (LIVRO_DECLARADO.has(rel)) {
+          const motivo = LIVRO_DECLARADO.get(rel);
+          if (!notas.some((n) => n.startsWith('livro DECLARADO em ' + rel))) {
+            notas.push('livro DECLARADO em ' + rel + ' — apaga ' + CHAVE_DO_LIVRO + ': ' + motivo);
+          }
+          continue;
+        }
         falhas.push({
           ficheiro: rel,
           linha: a.linha,
@@ -311,7 +348,8 @@ function principal() {
 
   console.log('  ok   ' + lidos + ' ficheiro(s) lidos em ' + DIRETORIOS.join('/, ') + '/');
   console.log('  ok   nenhum DELETE ao repositório inteiro (o caminho que apaga tudo)');
-  console.log('  ok   nenhum DELETE à chave ' + CHAVE_DO_LIVRO + ' (o livro de pagamentos)');
+  console.log('  ok   nenhum DELETE à chave ' + CHAVE_DO_LIVRO + ' (o livro de pagamentos)'
+    + (LIVRO_DECLARADO.size ? '  — com ' + LIVRO_DECLARADO.size + ' excepção(ões) declarada(s)' : ''));
   console.log('  ok   nenhum verbo destrutivo no endereço do repositório inteiro (só GET e PATCH)');
   console.log('  ok   ' + (comPorta.size
     ? comPorta.size + ' porta(s) de método variável no GitHub, todas declaradas'
