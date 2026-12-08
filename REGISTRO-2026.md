@@ -70544,3 +70544,62 @@ não afecta cliente nenhum; fica declarado. E a pergunta que continua aberta, e 
 uma escola expurgada deve ficar?** Ele guarda nome, CNPJ, e-mail e telefone — dado pessoal que a carta
 do expurgo promete remover, e ao mesmo tempo o que a coluna do cadastro mostra. Hoje o expurgo leva-o e
 a tabela diz «sem cadastro»; a `breu` mostra «herdado do expurgo» porque o valor sobreviveu no elo.
+
+---
+
+## 08/12/2026 — A escola que não aderiu a um plano pago não é devedora
+
+**O QUE ELA VIU, e estava certo.** No painel do beta, a escola criada pelo consultor aparecia
+**atrasada desde 25/11** — «1 mês em aberto · venceu há 13 dias» — sobre uma fatura de **R$ 0,00**. As
+palavras dela: *«ela não vai virar automaticamente uma escola devedora porque não aderiu ao plano. No
+primeiro momento ela é uma escola gratuita, de uso gratuito, mas limitado. […] Ela não tá atrasada.»*
+
+**A CAUSA, medida em `situacaoDaEscola` com o contrato real dela** (não com um caso inventado): o mês
+nasce da adesão (`mesesEntre`), e `venceu` só perguntava ao **calendário**. Nunca se perguntava se
+havia o que cobrar. **Uma fatura de zero não vence: ela não existe.** É a diferença entre «não pagou»
+e «não havia nada para pagar», e o ecrã dizia a primeira quando era a segunda.
+
+**O QUE «NADA A COBRAR» É — e é a SOMA, não a fatura:** saldo zero **e** sem excedente de aulas. As
+duas metades importam:
+
+- um contrato que perdeu o `valorCentavos` (aconteceu à `breu` a 01/12) tem fatura zero e pode ter
+  aulas a mais a cobrar — há dinheiro a receber, e o mês vence como qualquer outro. Ficar pela fatura
+  seria transformar um campo perdido numa borla;
+- um mês com **registo parcial** tem saldo — o que entrou a menos — e continua a ser dívida. A regra
+  de 27/11, que trava a recriação de uma escola que deve, vale exactamente como estava.
+
+**A QUARTA PALAVRA.** «Em dia» é verdade e lê-se como «está tudo tratado», o que não era o caso. A
+situação ganhou **`sem-cobranca`**, e a frase diz as duas coisas — o que a escola é, e quando a
+cobrança começa: *«Sem cobrança: esta escola não aderiu a um plano pago — o uso é gratuito e limitado,
+e a cobrança começa quando ela contratar.»*
+
+**E OS TRÊS ECRÃS DEIXARAM DE MENTIR SOBRE O MÊS SEM FATURA:**
+
+| ecrã | dizia | diz agora |
+|:--|:--|:--|
+| a linha do extrato | `atrasado` / `a vencer` | `sem cobrança`, e sem data a anunciar |
+| o campo e o botão | «Marcar pago» sobre R$ 0,00 | não aparecem — não há o que receber |
+| o selo do cartão de cobrança | `pago` (ramo de baixo) | `sem cobrança` |
+| o cartão da escola | «novembro · pago» | «sem cobrança» |
+
+**MEDIDO, ao fim, nos três — e o CONTROLE é o que dá valor à correção.** Na produção:
+
+- **`clablun`** (Plano consultoria, sem mensalidade): os dois meses **sem cobrança**, sem data, sem
+  campo, sem botão;
+- **`breu`** (plano Básico, R$ 69,90, mês de novembro não pago): **continua `atrasado`**, com mora de
+  R$ 1,66.
+
+Sem a segunda linha, uma correção que dissesse «nada vence nunca» passaria verde. A prova tem a mesma
+estrutura em quatro secções — A o caso dela, **B o controlo do plano pago**, C a exceção do excedente,
+D o parcial — e `provar-o-uso-gratuito.js` dá **18 ok**.
+
+**JUNTO, UM DEFEITO DE PROVA.** O `provar-jsonc` fixava `HOST_PUBLICO === 'lastro.padd.com.br'`, o que
+era verdade enquanto havia **um** ambiente. Com os três, o endereço muda por casa — na leaf é
+`danca.lastro-leaf.workers.dev`, documentado no próprio ficheiro. A prova reprovava o valor certo e
+aparecia como regressão em todo commit que tocasse no motor. Passa a medir a **forma** (chave
+presente, string inteira com domínio), que é o que o parser pode perder.
+
+**FICA DECLARADO, e não é desta correção:** o `provar-o-objetivo-que-ficava-por-decidir` está vermelho
+por **deriva de dado** — ele lê o envelope de plano mais recente de `escola/breu/envelopes`, e o
+envelope de agora declara objetivos até ao 6, quando a asserção assume um ciclo de cinco. Não é código
+partido; é uma prova que depende do conteúdo do dia. Fica por arrumar.
