@@ -70294,3 +70294,80 @@ nomear as escolas.
   onde elas continuam vivas — é lá que ela ensaia. A regra de processo, a partir de hoje: a promoção
   para a produção leva **só** as escolas que são clientes, e o promotor devia recusar-se a levar uma
   escola cujo `comercial.estado` não seja de cliente. Fica como proposta, não como feito.
+
+---
+
+## 08/12/2026 — O painel diz em que casa está, e a promoção aprendeu o que pode levar
+
+**DECIDIDO.** Os três painéis passam a dizer em que ambiente estão, à esquerda da marca: **verde**
+para a leaf, **turquesa** para o beta, **bordô** para a produção. As cores já existiam na folha; a
+peça `.casa` é nova em `tools/templates/ciclo.css`, e o nome vem do servidor (`AMBIENTE`), não do
+navegador — um distintivo que o cliente decidisse seria um ecrã a mentir sobre onde está.
+
+**O motivo é o dela, e é concreto:** «posso de repente estar em um dos painéis achando que tô em
+produção, mas tô na beta ou vice-versa». A regra dos três ambientes que ela aplica às escolas
+aplica-se ao painel; sem o nome na tela, o painel era o único sítio onde a regra não se via.
+
+**O DEFEITO QUE A ENTREGA ENCONTROU, e são três, todos da mesma família — uma pergunta respondida
+com a resposta de outra.**
+
+1. **O distintivo partia o cabeçalho no telemóvel.** A 360px a linha da identidade ia de **146 para
+   211px**, o título encolhia e a navegação descia. A causa era o alvo da injeção: entrar antes de
+   `<span class="topo-marca">` fazia do distintivo o **terceiro item** do grupo `.topo-identidade`, a
+   disputar a fila. A primeira correção tentada — `flex-basis:100%` dentro do grupo — foi **pior** e
+   ficou escrita no comentário: espremeu o título a 0px e a linha foi a 492px. A que ficou: o
+   distintivo entra antes de `<div class="topo-identidade">`, como **irmão**, e em ecrã pequeno
+   passa a compacto com `order:-1`. Medido no HTML real da produção: 360px → **172px**, 390 → 164,
+   430 → **146** (o distintivo ao lado esquerdo da marca, que é o que ela pediu), 768 → 81, igual ao
+   que era. Nenhum estouro horizontal.
+   **A prova aprendeu uma coisa:** a §5b tinha uma **cópia à mão** da lista de âncoras, e uma cópia
+   mede sempre a página que já não está no ar. Passou a lê-la do `raiz.js`. Contraprova feita: com a
+   âncora antiga, reprova nos três tamanhos (perda de 57–58px contra um orçamento de 36).
+
+2. **Um `fetch` que falha era lido como «destino vazio».** A promover para o beta com o PAT da leaf
+   em `DESTINO_REMOTO` — que não lê o repositório privado do beta —, o `fetch` respondeu 404, o
+   `rev-parse` não achou `FETCH_HEAD`, e o ramo «vazio» criou um commit de **raiz**. O sintoma foi
+   um push recusado por non-fast-forward; **mas um destino que ninguém empurrou desde sempre teria
+   aceitado**, e a história encadeada teria sido substituída em silêncio, com o CI a disparar. Os
+   dois casos distinguem-se pela mensagem, e só por ela: vazio não tem a ref (`couldn't find remote
+   ref`), ilegível não se lê (404/403/«not found»). O que não for o primeiro **aborta**.
+   **A credencial de `DESTINO_REMOTO` é a do DESTINO**, não a da origem — o promotor não o dizia em
+   sítio nenhum, e foi assim que se descobriu.
+
+3. **O `README` de um pacote não é material do professor.** A regex dos ficheiros genéricos casa
+   `README.md` a qualquer profundidade, e a produção promovida sem escolas ficou com a **pasta** de
+   `ciclo-01-breu-cortina-branca-bale-classico` e só com o README dentro. O `check-identidade`
+   («Circuito») percorre as pastas `ciclos/ciclo-NN-escola/` e exigiu `assets/style.css`, o `nav.js`,
+   o favicon e os quatro contratos da porta: **sete erros a nomear ficheiros que nunca lá
+   estiveram**. E, atrás deles, o `experimentos/propostas/construir.js` — que o `publicar.yml` corre
+   em todo o destino — rebentou com `ENOENT … captura-aula-05.json`, porque mede **um pacote
+   concreto**. Duas causas, um deploy derrubado duas vezes pelo mesmo caminho: o `promover` a levar o
+   que não devia, e uma bancada a não tolerar o que não tem.
+
+**«NENHUMA ESCOLA» PASSOU A TER NOME.** `--sem-escolas` no promotor, e **só para a produção**: um
+beta sem escolas não ensaia nada. Era o estado real desde o expurgo de 07/12 e **não se dizia** — a
+saída era inventar uma escola, que é pior: poria uma escola de teste no ambiente que só serve
+clientes. A produção foi promovida duas vezes com a tag (`prod-2026-12-07.2`, `prod-2026-12-07.3`) e
+está no ar com **399 ficheiros e zero escolas**.
+
+**A bancada que mede um pacote saiu a zero, e diz porquê.** `construir.js` verifica o pacote antes de
+o ler e imprime «não executado». Sair a zero não esconde nada: não há propostas para montar, e o
+`montar-publicacao` só as pede (`--com-propostas`) dentro do ciclo de uma escola. O `propor-escola`
+ao lado já tolerava; o `propor-linha-de-base` não depende de escola nenhuma.
+
+**MEDIDO, ao fim.**
+`danca.padd.com.br` → `casa=prod/Prod`; `danca.lastro-beta.workers.dev` → `beta/Beta`;
+`danca.lastro-leaf.workers.dev` → `leaf/Leaf`. Os três servem a mesma folha:
+`--casa-leaf:#1d6b2f`, `--casa-beta:#00708c`, `--casa-prod:#6b1f2e`, com a variante compacta.
+Contraste com branco: 6,57:1 · 5,68:1 · 11,29:1.
+`provar-a-casa-do-painel.js` 30/30 · `provar-promocao.js` 59 ok, 0 falha · `check-identidade` 23 ok.
+
+**UMA LIÇÃO DE PROCESSO.** Três dos quatro defeitos acima só apareceram porque se promoveu **a
+sério**, para os três ambientes. A promoção para a produção nunca tinha sido exercitada com zero
+escolas; o caminho existia, era o único, e não estava medido. Ensaio que só corre no beta não é
+ensaio da produção.
+
+**O QUE CONTINUA POR FECHAR** (e é dela): as rotas `breu.padd.com.br` e `clablun.padd.com.br`
+continuam a responder **500** — o token de produção não tem `Workers Routes: Edit` (`DELETE` → 403),
+e saem no painel da Cloudflare. E o elo do expurgo continua por escrever nos índices que
+sobreviveram.
