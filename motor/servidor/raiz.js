@@ -4410,7 +4410,20 @@ async function servirAPagina(request, env, { modo }) {
     const casa = casaDoAmbiente(env);
     if (casa) {
       const marca = distintivoDaCasa(casa);
-      for (const alvoDaMarca of ['<span class="topo-marca"', '<a class="marca"']) {
+      /* O DISTINTIVO ENTRA FORA DO GRUPO DA IDENTIDADE (07/12/2026).
+       *
+       * A primeira versão entrava antes do `<span class="topo-marca">`, e isso punha-o como
+       * TERCEIRO item do `.topo-identidade` — o grupo que já tem a marca e o título. Medido a
+       * 360px: a linha do topo passava de 146 para 211px de altura. A correção seguinte (dar-lhe
+       * a linha inteira) foi pior: dentro de um grupo que se encolhe, `flex-basis:100%` espremeu
+       * o título a 0px e a linha a 492px.
+       *
+       * O que resolve é não estar no grupo: entra antes dele, como irmão. No telemóvel toma a sua
+       * linha (o pai quebra), no ecrã largo fica ao lado. A ordem dos alvos é a ordem em que os
+       * cascos existem: o painel da raiz tem `.topo-identidade`; as páginas de lista têm a barra
+       * com `.marca`. */
+      for (const alvoDaMarca of ['<div class="topo-identidade"', '<span class="topo-marca"',
+        '<a class="marca"']) {
         if (html.indexOf(alvoDaMarca) !== -1) {
           html = html.replace(alvoDaMarca, marca + alvoDaMarca);
           break;
