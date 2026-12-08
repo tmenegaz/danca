@@ -4724,7 +4724,7 @@ async function dadosDasEscolas({ env, escolas }) {
 
 async function fetch(request, env) {
   env = credenciaisDoAmbiente(env);
-  const url = new URL(request.url);
+  let url = new URL(request.url);
 
   // A SAÚDE da raiz: identifica o Worker sem autenticação — o que revela é
   // público (o subdomínio já diz que é a raiz). Serve para conferir, com um
@@ -4736,6 +4736,35 @@ async function fetch(request, env) {
       status: 200,
       headers: { 'Content-Type': 'application/json;charset=utf-8' },
     });
+  }
+
+  /* ── A PÁGINA PÚBLICA NO `.workers.dev`: `/publica/` (08/12/2026) ──────────────────────────
+   *
+   * O PROBLEMA, e é dela por palavras próprias: «a beta não vai ter um domínio público onde
+   * ensaiar. É tudo ensaiado no `workers.dev`. E não é público. A beta e a leaf são do
+   * desenvolvimento.» Mas o separador entre painel e página pública era o HOST, e `ehPaginaPublica`
+   * trata **todo** `*.workers.dev` como o lado do painel, atrás de senha. Medido antes desta
+   * correção: na leaf e no beta, `/` dava 401 sem senha, `/api/pagina` dava 401, e `/visita/<token>`
+   * dava 401 — **a página pública não se podia ver nem ensaiar em casa nenhuma que não fosse a
+   * produção**. Corrigir um bug do `lastro.padd.com.br` exigia-o em produção, que é o contrário da
+   * regra dos três ambientes.
+   *
+   * A SAÍDA É UM CAMINHO, e só onde a separação por host não existe: no `.workers.dev`, tudo o que
+   * começa em `/publica` é a página pública, com o prefixo cortado antes de entrar no ramo público.
+   * Assim valem os mesmos nomes relativos que o HTML já usa (`assets/…`, `api/…`), e as três portas
+   * com token (`/publica/visita/…`, `/publica/consultor/…`, `/publica/recriar/…`) passam a ser
+   * ensaiáveis — que era a outra metade do problema.
+   *
+   * NÃO EXISTE EM PRODUÇÃO, e é de propósito: lá o separador é o domínio verdadeiro
+   * (`danca.padd.com.br` painel, `lastro.padd.com.br` público), e uma segunda porta sem senha para
+   * a mesma coisa seria superfície sem razão. O prefixo vive onde não há domínio de outra forma. */
+  const emWorkersDev = /\.workers\.dev$/i.test(String(url.host || ''));
+  const prefixoPublico = emWorkersDev && /^\/publica(\/|$)/.test(url.pathname) ? '/publica' : null;
+  if (prefixoPublico) {
+    const cortado = new URL(request.url);
+    cortado.pathname = url.pathname.slice(prefixoPublico.length) || '/';
+    request = new Request(cortado.toString(), request);
+    url = new URL(request.url);
   }
 
   /* ── A PÁGINA PÚBLICA (25/11/2026) ──────────────────────────────────────────────────────────
@@ -4752,7 +4781,7 @@ async function fetch(request, env) {
    *
    * O QUE O PÚBLICO PODE FAZER A MAIS DO QUE VER: criar escola — e só com o cadastro completo, que
    * é o que a página dele recolhe (`exigirCadastro`). */
-  if (ehPaginaPublica(request, env)) {
+  if (prefixoPublico || ehPaginaPublica(request, env)) {
     /* O CONVITE DE RECRIAÇÃO PASSA AQUI, e é a ÚNICA porta pública que faz mais do que criar uma
      * escola (16/11/2026). Quem a abre é o professor, num link que chegou ao e-mail dele — não tem
      * a senha da raiz, e não deve ter. O que autentica é o token: 32 hex aleatórios, guardados

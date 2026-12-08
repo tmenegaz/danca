@@ -606,6 +606,49 @@ if (referencia) {
   console.log(ko > 0 ? 'CONTROLE CERTO — o código de antes reprova.' : 'A PROVA NÃO PROVA NADA.');
   process.exit(ko > 0 ? 0 : 1);
 }
+/* ============================================ G. O ENSAIO NO `.workers.dev`: o prefixo `/publica` */
+
+/* O QUE ISTO PRENDE (08/12/2026). O separador entre painel e página pública era o HOST, e
+ * `ehPaginaPublica` trata todo `*.workers.dev` como painel. Medido antes desta correção: na leaf e
+ * no beta, `/`, `/api/pagina` e `/visita/<token>` davam **401** — a página pública não se podia ver
+ * nem ensaiar em casa nenhuma que não fosse a produção, e corrigir um bug do `lastro.padd.com.br`
+ * exigia-o em produção.
+ *
+ * As palavras dela: «a beta não vai ter um domínio público onde ensaiar. É tudo ensaiado no
+ * `workers.dev`. E não é público. A beta e a leaf são do desenvolvimento.»
+ *
+ * O prefixo é a saída, e só onde a separação por host não existe. O que se mede aqui é o que pode
+ * falhar em silêncio: a página abrir, os nomes relativos continuarem a resolver, o painel continuar
+ * fechado, e a produção NÃO ganhar uma segunda porta sem senha. */
+console.log('\nG. A página pública no `.workers.dev`, por `/publica/` (o ensaio do desenvolvimento)');
+{
+  const HOST_DEV = 'danca.lastro-beta.workers.dev';
+  const capa = await pedir(HOST_DEV, '/publica/');
+  conferir('`/publica/` responde 200 e é a página pública',
+    capa.status === 200 && /data-pagina="publica"/.test(capa.texto), capa.status);
+  const api = await pedir(HOST_DEV, '/publica/api/pagina');
+  conferir('…e a API dela entra pelo mesmo prefixo',
+    api.status === 200 && api.corpo && api.corpo.modo === 'publico',
+    { status: api.status, modo: api.corpo && api.corpo.modo });
+  /* OS NOMES RELATIVOS DO HTML (`assets/…`, `api/…`) resolvem contra `/publica/`, e é por isso que
+   * o prefixo tem de ser cortado no servidor: sem o corte, o asset daria 404 e a página abriria sem
+   * folha de estilo — um defeito que só se vê no ecrã. */
+  const asset = await pedir(HOST_DEV, '/publica/assets/style.css');
+  conferir('…e o `assets/` relativo do HTML resolve (o prefixo é cortado no servidor)',
+    asset.status === 200, asset.status);
+  /* O CONTROLE: sem o prefixo, o `.workers.dev` continua a ser o painel, fechado. Sem esta metade,
+   * uma correção que tornasse tudo público passaria verde. */
+  const painel = await pedir(HOST_DEV, '/');
+  conferir('o painel no `workers.dev` continua FECHADO sem senha', painel.status === 401, painel.status);
+  const painelApi = await pedir(HOST_DEV, '/api/pagina');
+  conferir('…e a API do painel também', painelApi.status === 401, painelApi.status);
+  /* E A PRODUÇÃO NÃO GANHA A SEGUNDA PORTA: lá o separador é o domínio verdadeiro, e um
+   * `danca.padd.com.br/publica/` seria superfície sem razão. */
+  const naProd = await pedir('danca.padd.com.br', '/publica/');
+  conferir('em produção o prefixo NÃO existe (lá a separação é o domínio)',
+    naProd.status !== 200, naProd.status);
+}
+
 console.log(ko === 0 ? 'TUDO CERTO — ' + ok + ' asserção(ões).'
   : 'FALHOU — ' + ok + '/' + (ok + ko) + ' asserção(ões).');
 process.exit(ko === 0 ? 0 : 1);
