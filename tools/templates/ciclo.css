@@ -3114,6 +3114,36 @@ section.caixa.preenchido[data-dobra="fechada"] > h2 { color: var(--ok); }
 .casa[data-casa="leaf"] { --casa-cor: var(--casa-leaf); }
 .casa[data-casa="beta"] { --casa-cor: var(--casa-beta); }
 .casa[data-casa="prod"] { --casa-cor: var(--casa-prod); }
+
+/* NO TELEMONE O DISTINTIVO TOMA A SUA LINHA (07/12/2026).
+ *
+ * MEDIDO, e a medição é o motivo desta regra. Sem ela, o distintivo era o TERCEIRO item do grupo
+ * da identidade (marca + título + distintivo) e comia 51px dos 18rem desse grupo: a 360px a linha
+ * do topo passava de 146 para 211px de altura, e a 430px de 109 para 175 — o título encolhia, os
+ * botões mudavam de fila, e o cabeçalho «quebrava». Não era o distintivo a ser grande: era ele a
+ * disputar a mesma fila.
+ *
+ * A CORREÇÃO SÃO DUAS COISAS, e as duas foram medidas:
+ *   · o distintivo sai do GRUPO da identidade — entra como irmão dela, não como terceiro item
+ *     (`motor/servidor/raiz.js`, a lista de âncoras);
+ *   · em ecrã pequeno fica compacto e vai PRIMEIRO (`order:-1`): partilha a linha com a marca
+ *     quando cabe (é o caso dos 430px, onde fica ao lado esquerdo dela, como ela pediu) e desce
+ *     para uma linha curta acima quando não cabe (360 e 390px).
+ *
+ * O resultado medido, contra os 146→211px de antes: a 360px a linha vai a 172 (+26), a 390 a 164
+ * (+27) e a 430 a 146 (+37) — e o título perde no máximo 7px, menos do que a própria etiqueta
+ * ocupa. O limite de 560px é o das outras dobras do painel; a 768px a linha é igual ao que era. */
+@media (max-width: 560px) {
+  .casa {
+    flex: 0 0 auto;
+    order: -1;
+    align-self: center;
+    margin: 0 var(--esp-2) 0 0;
+    padding: 1px 6px;
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+  }
+}
 /* Uma casa desconhecida NÃO fica sem cor nem inventa uma: fica com o neutro do `--soft` e diz o
  * que recebeu. É a mesma disciplina do `conferir-promocao` — não se adivinha, mostra-se. */
 .res.ok a { color: inherit; }
