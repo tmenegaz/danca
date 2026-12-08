@@ -2297,3 +2297,6 @@ validacoes/**/*.pdf
 
 # O resíduo da clablun sai da produção inteira — e a breu fica, porque pagou (08/12/2026).
 !experimentos/tirar-o-residuo-da-producao.js
+
+# O instrumento que nasce a produção vazia — a casa ainda sem cliente (08/12/2026).
+!experimentos/limpar-a-producao.js

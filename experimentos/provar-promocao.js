@@ -416,7 +416,8 @@ function andar(dir, base) {
    * AQUI MEDE-SE A FUNÇÃO, com uma configuração de beta à entrada — não o fluxo inteiro (esse é a
    * §9, e o fluxo real foi exercitado à parte). A função é o que tinha o defeito. */
   console.log('\n10 · a promoção do beta para a prod põe a prod na config, e não o beta');
-  const { ajustarConfiguracao } = require(path.join(RAIZ, 'tools/promover.js'));
+  const promotor = require(path.join(RAIZ, 'tools/promover.js'));
+  const { ajustarConfiguracao } = promotor;
   const factos = {
     kvLeaf: env.CLOUDFLARE_KV_ID_LEAF, kvBeta: env.CLOUDFLARE_KV_ID_BETA,
     kvProd: env.CLOUDFLARE_KV_ID_PROD, subdominioBeta: env.LASTRO_BETA_SUBDOMINIO,
@@ -599,6 +600,39 @@ function andar(dir, base) {
       (bancada.saida || '').slice(0, 300));
     provar('…e diz que não executou, em vez de fingir que construiu',
       /não executado /.test(bancada.saida || ''));
+
+    /* ── 12e. UMA ÁRVORE SEM ESCOLAS NÃO TEM PROFESSOR NENHUM (08/12/2026) ────────────────────
+     *
+     * O QUE A PRODUÇÃO MOSTROU. Promovida com `--sem-escolas` — o estado «ainda não há escola
+     * nenhuma» —, a árvore ficou com DEZOITO professores de ensaio: 110 ficheiros de `perfil.json`
+     * e esquemas de gente que não existe. O filtro levava os genéricos de todos, sempre, e a
+     * justificação antiga («um professor novo tem de os levar sem escola nenhuma») já não se
+     * sustenta: os cinco esquemas são provisionados no destino pelo `schemas-do-ciclo.js`, a partir
+     * do molde que viaja sempre.
+     *
+     * A ASSERÇÃO É PELO CAMINHO, e conta pastas: no estado «sem escolas» só o `README.md` da pasta
+     * pode existir. E a regra que decide isso é conferida à parte, porque uma asserção que só olha
+     * a árvore não distingue «a regra está certa» de «hoje não havia professores». */
+    const pastasDeProfessor = [];
+    const pastas = (dir, rel) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const novo = rel ? rel + '/' + e.name : e.name;
+        if (e.isDirectory()) pastas(path.join(dir, e.name), novo);
+        else if (/^professores\/(?!README\.md$)/.test(novo)) pastasDeProfessor.push(novo);
+      }
+    };
+    if (fs.existsSync(path.join(semEscolasAgora, 'professores'))) pastas(path.join(semEscolasAgora, 'professores'), 'professores');
+    provar('uma árvore sem escolas não leva ficheiro de professor nenhum', pastasDeProfessor.length === 0,
+      pastasDeProfessor.slice(0, 3));
+
+    provar('…e a regra que o decide: sem escolas, nenhum professor viaja',
+      promotor.professoresDasEscolas([]).size === 0, null);
+    provar('…com uma escola, viaja o professor DELA',
+      [...promotor.professoresDasEscolas(['breu'])].join(',') === 'demi-plie',
+      [...(promotor.professoresDasEscolas(['breu']) || [])]);
+    provar('…e um elo que não diga o professor devolve «não sei», e não uma lista curta',
+      promotor.professoresDasEscolas(['nao-existe']) === null, null);
+
     fs.rmSync(semEscolasAgora, { recursive: true, force: true });
   }
 

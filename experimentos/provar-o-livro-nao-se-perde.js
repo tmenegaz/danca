@@ -210,10 +210,78 @@ console.log('\nE. a cópia não duplica: o mesmo mês da mesma relação substit
     duas.registos.length === 2, duas.registos.map((r) => r.relacao));
 }
 
+/* ── F ── a terceira camada: o GUARDA ESTÁTICO, e a sua única excepção ─────────────────────────
+ *
+ * A trava aritmética vive no motor e guarda o ACTO. Esta secção guarda o CÓDIGO: a regra (D) do
+ * `tools/check-sem-destruicao.js` recusa um `DELETE` à chave do livro.
+ *
+ * PORQUE É QUE ISTO TEM DE SER PROVADO, e não só escrito. Em 08/12 abriu-se uma excepção nomeada —
+ * o instrumento que nasce a produção vazia, numa casa sem cliente e com um pagamento de ensaio.
+ * Uma excepção é um buraco no guarda, e um buraco que ninguém mede é um buraco que cresce. As três
+ * asserções abaixo são as três perguntas: a lista tem UM nome? um ficheiro fora dela é RECUSADO? a
+ * excepção é DITA na saída?
+ *
+ * A cobaias escreve-se no sítio real (`experimentos/`), porque é o que o guarda percorre — e apaga-se
+ * num `finally`: uma prova que, ao falhar, deixa o repositório a reprovar todos os commits é uma
+ * prova que estraga a casa para provar que a porta fecha. */
+console.log('\nF. o guarda estático do livro: uma excepção declarada, e ela é visível');
+{
+  const { execFileSync } = require('child_process');
+  const fs = require('fs');
+  const GUARDA = path.join(RAIZ, 'tools/check-sem-destruicao.js');
+  const COBAIA = path.join(RAIZ, 'experimentos/cobaia-do-livro.js');
+
+  const fonte = fs.readFileSync(GUARDA, 'utf8');
+  const bloco = fonte.slice(fonte.indexOf('const LIVRO_DECLARADO'),
+    fonte.indexOf(']);', fonte.indexOf('const LIVRO_DECLARADO')));
+  const nomes = [...bloco.matchAll(/'([^']+\.js)'/g)].map((m) => m[1]);
+  provar('F1. a lista de excepções ao livro tem exactamente um nome, e é o instrumento de limpeza',
+    nomes.length === 1 && nomes[0] === 'experimentos/limpar-a-producao.js', nomes);
+  provar('…e o motivo está escrito ao lado dele', /nasce a produção vazia/.test(bloco), null);
+
+  /* A COBAIA: um ficheiro que faz o que a regra proíbe, e que NÃO está declarado.
+   *
+   * A CHAVE ESCREVE-SE EM DUAS METADES, e não é truque: este ficheiro NÃO apaga o livro — escreve
+   * para um ficheiro temporário uma linha que o apagaria, para ver o guarda recusá-la. Se a
+   * escrevesse inteira, o guarda — correctamente — reprovava ESTA prova, e a prova de uma trava
+   * passaria a ser motivo para a desligar. A distinção é a mesma que o `IGNORADOS` faz para a prova
+   * do repositório: o que se procura está lá PORQUE é isso que se testa. */
+  const CHAVE = 'financeiro/' + 'mensalidades';
+  let recusou = null;
+  try {
+    fs.writeFileSync(COBAIA, '// cobaia da prova F: apaga o livro sem estar declarada\n'
+      + "module.exports = (kv) => kv.delete('" + CHAVE + "');\n");
+    try {
+      execFileSync(process.execPath, [GUARDA], { cwd: RAIZ, encoding: 'utf8', stdio: 'pipe' });
+      recusou = { recusou: false, saida: '' };
+    } catch (e) {
+      recusou = { recusou: true, saida: String(e.stdout || '') + String(e.stderr || '') };
+    }
+  } finally {
+    try { fs.unlinkSync(COBAIA); } catch (erro) { /* já não estava lá */ }
+  }
+  provar('F2. um ficheiro FORA da lista que apague o livro é RECUSADO (o guarda foi visto a recusar)',
+    recusou && recusou.recusou === true, recusou && recusou.saida.slice(0, 200));
+  provar('…e a recusa nomeia o ficheiro e a chave',
+    Boolean(recusou && /cobaia-do-livro\.js/.test(recusou.saida)
+      && /financeiro\/mensalidades/.test(recusou.saida)), null);
+
+  /* E, limpa a cobaia, o guarda passa — e DIZ a excepção em vez de a esconder. */
+  const limpo = (() => {
+    try {
+      return { ok: true, saida: execFileSync(process.execPath, [GUARDA], { cwd: RAIZ, encoding: 'utf8', stdio: 'pipe' }) };
+    } catch (e) { return { ok: false, saida: String(e.stdout || '') }; }
+  })();
+  provar('F3. sem a cobaia, o guarda passa', limpo.ok, limpo.saida.slice(0, 200));
+  provar('…e a excepção é DITA na saída, com o ficheiro e o motivo (uma excepção silenciosa não se audita)',
+    /livro DECLARADO em experimentos\/limpar-a-producao\.js/.test(limpo.saida), null);
+}
+
 console.log('\n' + (ko ? 'FALHOU — ' + ko + ' de ' + (ok + ko) + ' asserção(ões).'
   : 'TUDO CERTO — ' + ok + ' asserções: o livro não é apagado por uma leitura falhada, NÃO ENCOLHE '
     + 'por um put (a trava aritmética), cada pagamento tem cópia fora dos prefixos do expurgo, a '
-    + 'reconstituição repõe o que o livro perdeu — e nunca apaga o que só o livro tem.'));
+    + 'reconstituição repõe o que o livro perdeu, nunca apaga o que só o livro tem — e o guarda '
+    + 'estático recusa quem o apague sem estar declarado.'));
 process.exit(ko ? 1 : 0);
 }
 
