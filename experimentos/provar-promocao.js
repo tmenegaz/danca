@@ -356,6 +356,43 @@ function andar(dir, base) {
     let sobrou = true;
     try { noBare(['cat-file', '-e', 'main:sobra.txt']); } catch (e) { sobrou = false; }
     provar('e o que estava no destino e já não viaja é APAGADO', sobrou === false);
+
+    /* ── 9b. UM DESTINO ILEGÍVEL NÃO É UM DESTINO VAZIO ────────────────────────────────────────
+     * O defeito, medido a 07/12/2026 na promoção para o beta: com o PAT da leaf em
+     * `DESTINO_REMOTO` — que não lê o repositório privado do beta —, o `fetch` respondeu 404, e o
+     * código leu isso como «o destino está vazio», criando um commit de RAIZ em vez de assentar em
+     * cima do que lá estava. O push foi recusado por non-fast-forward, e foi assim que se viu.
+     *
+     * MAS O SINTOMA PODIA SER OUTRO, e é o que esta asserção prende: um destino que ninguém
+     * empurrou desde sempre teria ACEITADO o push de raiz, a história encadeada teria sido
+     * substituída em silêncio, e o CI teria disparado como se nada fosse.
+     *
+     * O caminho ilegível é um `DESTINO_REMOTO` que não existe: não toca no ar e não precisa de
+     * credencial nenhuma para falhar. */
+    const promotorFalhou = () => {
+      const d = fs.mkdtempSync(path.join(os.tmpdir(), 'promo-cego-'));
+      fs.rmSync(d, { recursive: true, force: true });
+      try {
+        execFileSync(process.execPath, [PROMOVER, '--para', 'beta', '--escolas', escolhidas,
+          '--destino', d, '--empurrar'], { cwd: RAIZ, encoding: 'utf8', stdio: 'pipe',
+          env: Object.assign({}, process.env, {
+            DESTINO_REMOTO: path.join(os.tmpdir(), 'nao-existe-' + Date.now() + '.git'),
+            LASTRO_BETA_SUBDOMINIO: 'lastro-beta' }) });
+        fs.rmSync(d, { recursive: true, force: true });
+        return { recusou: false, saida: '' };
+      } catch (e) {
+        const saida = String(e.stderr || '') + String(e.stdout || '');
+        fs.rmSync(d, { recursive: true, force: true });
+        return { recusou: true, saida };
+      }
+    };
+    const cego = promotorFalhou();
+    provar('um destino que não se lê ABORTA a promoção em vez de criar uma raiz',
+      cego.recusou === true);
+    provar('e diz que não é um destino vazio, em vez de o presumir',
+      /Isto NÃO é um destino vazio/.test(cego.saida), cego.saida.slice(-300));
+    provar('e nunca anuncia «o destino está vazio» sobre um destino ilegível',
+      /o destino está vazio/.test(cego.saida) === false);
     provar('o marcador continua a existir para o portão',
       /Promovido-de: /.test(noBare(['log', '-1', '--format=%b', 'main'])));
 
@@ -463,6 +500,34 @@ function andar(dir, base) {
   try { ajustarConfiguracao('namespace "id": "nao-e-de-ninguem"', 'prod', factos); }
   catch (e) { recusou = /não sei de que ambiente/.test(e.message); }
   provar('uma configuração de origem desconhecida é RECUSADA, e não adivinhada', recusou);
+
+  /* ── 12. «NENHUMA ESCOLA» É UM ESTADO, E TEM DE SER DIZÍVEL ──────────────────────────────────
+   * Na produção, zero escolas é o estado REAL desde o expurgo de 07/12/2026 — e era indizível: o
+   * comando exigia `--escolas`, e a única saída era inventar uma escola, o que poria uma escola de
+   * teste no ambiente que só serve clientes. É a família do `--sem-escolas`: um estado legítimo
+   * sem nome força quem opera a mentir.
+   *
+   * Mede-se a RECUSA, e é de propósito: o caminho que corre é o que a §9 já exercita. O que aqui se
+   * prende é que o comando não aceite «nenhuma» por acidente — nem no beta, nem junto com uma lista,
+   * nem sem tag. */
+  console.log('\n12 · «nenhuma escola» tem nome, e só a prod o aceita');
+  const corre = (args) => {
+    try {
+      execFileSync(process.execPath, [PROMOVER].concat(args),
+        { cwd: RAIZ, encoding: 'utf8', stdio: 'pipe' });
+      return { recusou: false, msg: '' };
+    } catch (e) { return { recusou: true, msg: String(e.stderr || '') }; }
+  };
+  const semNenhuma = corre(['--para', 'beta', '--tag', 'prod-2026-12-07.1', '--sem-escolas', '--seco']);
+  provar('o beta RECUSA um ambiente sem escolas (não ensaiaria nada)',
+    semNenhuma.recusou && /só vale para a prod/.test(semNenhuma.msg), semNenhuma.msg.trim());
+  const contraditorio = corre(['--para', 'prod', '--tag', 'prod-2026-12-07.1',
+    '--sem-escolas', '--escolas', 'breu', '--seco']);
+  provar('e recusa `--sem-escolas` junto com uma lista (as duas dizem coisas contrárias)',
+    contraditorio.recusou && /contrárias/.test(contraditorio.msg), contraditorio.msg.trim());
+  const semNada = corre(['--para', 'prod', '--tag', 'prod-2026-12-07.1', '--seco']);
+  provar('e sem uma coisa nem outra nomeia as duas saídas em vez de dizer só «informe --escolas»',
+    semNada.recusou && /--sem-escolas/.test(semNada.msg), semNada.msg.trim());
 
   fs.rmSync(arvoreBeta.destino, { recursive: true, force: true });
 

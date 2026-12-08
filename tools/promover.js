@@ -64,6 +64,12 @@
  *   node tools/promover.js --para beta --escolas breu,clablun --seco
  *   node tools/promover.js --para beta --escolas breu,clablun --destino /tmp/danca-beta
  *   node tools/promover.js --para prod --escolas du --tag prod-2026-12-10.1 --destino /tmp/danca-prod
+ *
+ *   · `--sem-escolas` é o estado «a produção ainda não tem escola nenhuma», e é legítimo: foi o
+ *     que ficou depois do expurgo das duas escolas de teste (07/12/2026, INCIDENTE no REGISTRO).
+ *     Sem ele, esse estado não se dizia — o comando exigia `--escolas` e a alternativa era
+ *     inventar uma escola, que é pior. Só vale para a PROD: um beta sem escolas não é um ensaio
+ *     de nada, é um engano.
  */
 
 const fs = require('fs');
@@ -362,6 +368,7 @@ function main() {
   const empurrar = opcao('empurrar', false) === true;
   const tag = String(opcao('tag', '') || '').trim();
   const escolas = String(opcao('escolas', '') || '').split(',').map((e) => e.trim()).filter(Boolean);
+  const semEscolas = opcao('sem-escolas', false) === true;
   const destinoPedido = String(opcao('destino', '') || '').trim();
 
   if (!['beta', 'prod'].includes(para)) {
@@ -373,7 +380,20 @@ function main() {
   if (tag && !/^prod-\d{4}-\d{2}-\d{2}\.\d+$/.test(tag)) {
     throw new Error('a tag tem a forma prod-AAAA-MM-DD.N — recebi «' + tag + '»');
   }
-  if (!escolas.length) throw new Error('informe --escolas (as escolas daquele ambiente)');
+  /* «NENHUMA ESCOLA» É UM ESTADO, E PRECISA DE NOME. Na produção ele é o estado real desde o
+   * expurgo de 07/12/2026 — e o comando, sem esta saída, obrigava a inventar uma escola para poder
+   * promover o motor, o que poria uma escola de teste no ambiente que só serve clientes. Só a prod
+   * o aceita: um beta sem escolas não ensaia nada. */
+  if (semEscolas && escolas.length) {
+    throw new Error('--sem-escolas e --escolas dizem coisas contrárias — escolha uma');
+  }
+  if (semEscolas && para !== 'prod') {
+    throw new Error('--sem-escolas só vale para a prod: um ' + para + ' sem escolas não ensaia nada');
+  }
+  if (!escolas.length && !semEscolas) {
+    throw new Error('informe --escolas (as escolas daquele ambiente), ou --sem-escolas quando o'
+      + ' ambiente ainda não tem nenhuma (só a prod o aceita)');
+  }
 
   const env = lerEnv();
   const factos = {
@@ -435,8 +455,31 @@ function main() {
     };
     d(['init', '-q', '-b', 'main']);
     d(['remote', 'add', 'destino', remoto]);
-    /* Um repositório VAZIO não tem `main` para buscar, e isso não é erro: é o primeiro push. */
-    const buscou = d(['fetch', '-q', 'destino', 'main'], true);
+    /* UM FETCH QUE FALHA NÃO É UM DESTINO VAZIO, e o código tratava os dois como a mesma coisa.
+     *
+     * Medido a 07/12/2026, a promover para o beta: com o PAT da LEAF em `DESTINO_REMOTO` — que não
+     * lê o repositório privado do beta —, o `fetch` respondeu 404, o `rev-parse` não achou
+     * `FETCH_HEAD`, e o ramo de baixo anunciou «o destino está vazio» e criou uma RAIZ nova. O
+     * sintoma foi um push recusado por non-fast-forward. Mas podia ter sido outro: um destino que
+     * ninguém empurrou desde sempre teria ACEITADO, e a história encadeada que este ramo existe
+     * para preservar teria sido substituída em silêncio, com o CI a disparar e tudo.
+     *
+     * É a mesma família do «está aqui?» contra «existe?»: a pergunta «o destino está vazio?» foi
+     * respondida com «não consegui ler o destino». Os dois casos distinguem-se pela MENSAGEM, e só
+     * por ela — um repositório vazio não tem a ref («couldn't find remote ref»), um inacessível não
+     * se lê («not found», «403», «authentication failed»). O que não for o primeiro ABORTA. */
+    try {
+      execFileSync('git', ['fetch', '-q', 'destino', 'main'],
+        { cwd: destino, encoding: 'utf8', stdio: 'pipe' });
+    } catch (e) {
+      const saida = [e.stderr, e.stdout, e.message].map((x) => String(x || '')).join('\n');
+      if (!/couldn't find remote ref/i.test(saida)) {
+        throw new Error('não li o `main` do destino: ' + (saida.split('\n').find((l) => l.trim()) || '')
+          + '\n  Isto NÃO é um destino vazio — um repositório vazio responde «couldn\'t find remote'
+          + ' ref». A credencial de `DESTINO_REMOTO` não serve para este repositório, e promover'
+          + ' assim criaria um commit de RAIZ em vez de assentar em cima do que lá está.');
+      }
+    }
     const temAnterior = d(['rev-parse', '--verify', '-q', 'FETCH_HEAD'], true) !== '';
     if (temAnterior) {
       d(['reset', '-q', '--hard', 'FETCH_HEAD']);
@@ -550,7 +593,7 @@ function main() {
 
   console.log('promover: ' + origem + '@' + shaDaOrigem.slice(0, 8) + ' → ' + para
     + (seco ? '  (SECO: nada escrito)' : '  → ' + destino));
-  console.log('  escolas: ' + escolas.join(', '));
+  console.log('  escolas: ' + (escolas.length ? escolas.join(', ') : '(nenhuma — --sem-escolas)'));
   console.log('  ficheiros: ' + lista.length + ' · ' + (bytes / 1024 / 1024).toFixed(1) + ' MB');
   console.log('  configurações: ' + configuracoes.join(', '));
   console.log('  ficou de fora: ' + Object.entries(fora).sort((a, b) => b[1] - a[1])
@@ -587,7 +630,7 @@ function main() {
     'promover(' + para + '): ' + origem + '@' + shaDaOrigem.slice(0, 8) + '\n\n'
     + 'Promovido-de: ' + origem + '@' + shaDaOrigem + '\n'
     + (tag ? 'Tag: ' + tag + '\n' : '')
-    + 'Escolas: ' + escolas.join(', ') + '\n'
+    + 'Escolas: ' + (escolas.length ? escolas.join(', ') : 'nenhuma') + '\n'
     + 'Ficheiros: ' + lista.length + '\n\n'
     + 'Gerado por tools/promover.js. O MANIFESTO-DA-PROMOCAO.json tem o sha256 de cada ficheiro.\n']);
   console.log('\n  commit criado em ' + destino + ', com o marcador «Promovido-de:».');
