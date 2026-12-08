@@ -4534,9 +4534,23 @@ async function extratoDasEscolas({ env, escolas, agora, nomes }) {
     const slug = String((e && e.slug) || '').trim();
     if (!slug) continue;
     const expurgada = Boolean(e && e.expurgada);
-    if (expurgada && !temHistorico.has(slug)) continue;
     let contrato = null;
     try { contrato = await lerComercial(kv, slug); } catch (erro) { contrato = null; }
+    /* A ESCOLA QUE NUNCA PAGOU NADA NÃO TEM CONTA — MAS A QUE CONTRATOU TEM, E É HISTÓRIA
+     * (08/12/2026).
+     *
+     * A regra de 23/11 era «uma apagada só entra se tiver HISTÓRICO no livro», e a razão escrita ao
+     * lado dela continua boa: uma linha vazia com o nome de uma escola que já não existe é ruído.
+     * Mas ela deixou de cobrir o caso que a proprietária encontrou na produção: as duas escolas
+     * expurgadas nunca foram cobradas, portanto não têm linha no livro — e com o contrato preservado
+     * (é o plano, o valor e a franquia, ver `expurgoParcial`) há o que mostrar, e é exactamente o
+     * histórico que ela pediu: «os dados antigos do contrato, cadê?».
+     *
+     * A CONDIÇÃO PASSA A SER DUAS: entra a que tem linha no livro (o que ela pagou) OU a que tem
+     * contrato (o que ela contratou). A que não tem nem uma coisa nem outra continua de fora — é a
+     * linha vazia que a regra de 23/11 queria evitar. */
+    const temContrato = Boolean(contrato && (contrato.plano || contrato.planoNome || contrato.valor));
+    if (expurgada && !temHistorico.has(slug) && !temContrato) continue;
     /* O MODO DE ENSAIO TAMBÉM AQUI (17/11/2026) — E A SUA AUSÊNCIA ERA O DEFEITO.
      *
      * «Pedi para parar porque você não colocou a conciliação no financeiro do danca.padd.com.br. Por

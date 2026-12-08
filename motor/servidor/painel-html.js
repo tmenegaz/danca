@@ -2755,9 +2755,10 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
     const linhaDoExpurgo = expurgada
       ? '<p class="aviso"><strong>Escola expurgada'
         + (c.expurgadaEm ? ' em ' + esc(quando(c.expurgadaEm)) : '')
-        + '.</strong> O histórico de pagamentos fica — é a receita que existiu. Saíram do sistema '
-        + 'o contrato, as senhas, as alunas e os documentos, e por isso não há aqui o que cobrar '
-        + 'nem o que alterar.</p>'
+        + '.</strong> O CONTRATO e o histórico de pagamentos ficam — é o que ela contratou e a '
+        + 'receita que existiu, e é por isso que o plano e o valor continuam aqui. Saíram do '
+        + 'sistema as senhas, as alunas, os documentos e o acesso: o que resta é o registo, e não '
+        + 'uma escola a funcionar.</p>'
       : '';
     return '<details class="acordeao" open data-conta="' + esc(c.escola) + '">' +
       '<summary><strong>' + esc(c.nome || c.escola) + '</strong> '

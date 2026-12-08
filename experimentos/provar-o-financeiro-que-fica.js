@@ -239,8 +239,15 @@ const ESCOLA_EXPURGADA_SEM_HISTORICO = {
   provar('D1. …e a expurgada traz a linha do expurgo, com a data',
     /Escola expurgada em \d{2}\/\d{2}\/\d{4} às \d{2}:\d{2}/.test(html),
     (html.match(/Escola expurgada[^<]*/) || [null])[0]);
-  provar('D1. …e diz que o histórico fica e o resto saiu',
-    /O hist[óo]rico de pagamentos fica/.test(html), null);
+  /* A FRASE MUDOU A 08/12/2026, e a asserção mudou com ela: o contrato deixou de sair no expurgo
+   * (é o plano, o valor e a franquia — `expurgoParcial`), e a frase antiga («saíram o contrato, as
+   * senhas, as alunas e os documentos, e por isso não há aqui o que cobrar») passou a ser falsa no
+   * dia em que isso aconteceu. O que se continua a medir é o que a linha existe para dizer: o que
+   * FICA e o que SAI, os dois nomeados. */
+  provar('D1. …e diz o que fica (contrato e histórico) e o que saiu (senhas, alunas, documentos)',
+    /O CONTRATO e o hist[óo]rico de pagamentos ficam/.test(html)
+      && /Sa[íi]ram do sistema as senhas/.test(html),
+    (html.match(/Escola expurgada[^<]*<\/strong>[^<]*/) || [null])[0]);
   provar('D2. os sete meses dela estão à vista, com os valores pagos',
     (html.match(/2027-05|maio de 2027/g) || []).length > 0 && /239,90/.test(html), null);
 
