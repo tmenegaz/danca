@@ -4557,6 +4557,26 @@ function nomeCurtoDoBloco(nome) {
   return semArtigo;
 }
 
+/* A BANCADA MEDE UM PACOTE CONCRETO, e numa árvore sem ele ela não tem assunto — diz isso e sai
+ * em vez de morrer.
+ *
+ * O QUE ACONTECEU, medido a 08/12/2026: o `publicar.yml` executa este ficheiro em TODO o destino, e
+ * a produção passou a ser promovida com `--sem-escolas` (o estado real dela desde o expurgo de
+ * 07/12). O `construir.js` rebentou com `ENOENT … captura-aula-05.json` e derrubou o deploy — o
+ * motor novo não chegou ao ar por causa de uma bancada que não tinha o que medir. O `propor-escola`
+ * ao lado já tolera; este não tolerava.
+ *
+ * SAIR A ZERO É O CERTO AQUI e não esconde nada: não há propostas para montar, e o
+ * `montar-publicacao.js` só pede propostas (`--com-propostas`) dentro do ciclo de uma escola, que
+ * também não existe nesta árvore. Quem promove uma escola traz o pacote consigo, e a bancada volta
+ * a correr. */
+const PACOTE_AUSENTE = !fs.existsSync(path.join(RAIZ, CICLO_DO_LANCAMENTO, 'captura-aula-05.json'));
+if (PACOTE_AUSENTE) {
+  console.log('construir: não executado — a árvore não tem «' + CICLO_DO_LANCAMENTO
+    + '», que é o pacote que esta bancada mede (promoção sem escolas).');
+  process.exit(0);
+}
+
 const DADOS_DO_LANCAMENTO = (() => {
   const ler = (rel) => JSON.parse(fs.readFileSync(path.join(RAIZ, rel), 'utf8'));
   const captura = ler(CICLO_DO_LANCAMENTO + '/captura-aula-05.json');

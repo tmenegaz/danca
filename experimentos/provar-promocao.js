@@ -571,6 +571,26 @@ function andar(dir, base) {
       pastasDePacote.slice(0, 3));
     provar('…e o `README` do professor solto continua a viajar (senão nenhum professor novo existe lá)',
       fs.existsSync(path.join(semEscolasAgora, 'professores/README.md')));
+
+    /* ── 12c. A ÁRVORE SEM ESCOLAS PASSA O PASSO DAS BANCADAS DO CI ───────────────────────────
+     * O `publicar.yml` executa `experimentos/propostas/construir.js` em TODO o destino. O
+     * `construir.js` mede UM pacote concreto, escrito à mão no ficheiro, e numa árvore sem ele
+     * rebentou com `ENOENT … captura-aula-05.json` — e derrubou o deploy da produção. O motor novo
+     * não chegou ao ar por causa de uma bancada que não tinha o que medir.
+     *
+     * Corre-se o mesmo comando que o CI corre, na árvore que se promoveu: é a única asserção que
+     * responde à pergunta que interessa — «este passo passa nesta árvore?». */
+    const bancada = (() => {
+      try {
+        return { ok: true, saida: execFileSync(process.execPath,
+          [path.join(semEscolasAgora, 'experimentos/propostas/construir.js')],
+          { cwd: semEscolasAgora, encoding: 'utf8', stdio: 'pipe' }) };
+      } catch (e) { return { ok: false, saida: String(e.stderr || e.message) }; }
+    })();
+    provar('o passo das bancadas do CI corre numa árvore sem escolas', bancada.ok,
+      (bancada.saida || '').slice(0, 300));
+    provar('…e diz que não executou, em vez de fingir que construiu',
+      /não executado /.test(bancada.saida || ''));
     fs.rmSync(semEscolasAgora, { recursive: true, force: true });
   }
 
