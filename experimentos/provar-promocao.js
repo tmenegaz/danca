@@ -594,6 +594,55 @@ function andar(dir, base) {
     fs.rmSync(semEscolasAgora, { recursive: true, force: true });
   }
 
+  /* ── 13. A PRODUÇÃO SÓ RECEBE ESCOLA DE CLIENTE ─────────────────────────────────────────────
+   * Decisão da proprietária, 07/12/2026: «as escolas de teste vivem só na leaf e no beta; nascem
+   * na leaf, passam ao beta e morrem antes da produção».
+   *
+   * O caminho que isto fecha é o que a promoção desta semana mostrou: o beta é onde o ensaio
+   * continua vivo, e `--escolas` é livre — bastava `--para prod --escolas breu,clablun` e as duas
+   * iam. Nada no comando a isso se opunha.
+   *
+   * OS TRÊS CASOS, e o terceiro é o que costuma faltar numa prova de portão: um portão que recusa
+   * tudo também «recusa o teste». Sem a asserção do cliente declarado, uma regra invertida por
+   * engano (recusar quem declara cliente) passaria verde. */
+  console.log('\n13 · a produção só recebe escola de cliente');
+  const promoverParaProd = (escolasDaVez) => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'promo-prod-'));
+    fs.rmdirSync(d);
+    try {
+      execFileSync(process.execPath, [PROMOVER, '--para', 'prod', '--tag', 'prod-2026-12-07.1',
+        '--escolas', escolasDaVez, '--destino', d],
+        { cwd: RAIZ, encoding: 'utf8', stdio: 'pipe' });
+      fs.rmSync(d, { recursive: true, force: true });
+      return { recusou: false, msg: '' };
+    } catch (e) { return { recusou: true, msg: String(e.stderr || '') }; }
+  };
+  const comTeste = promoverParaProd('breu');
+  provar('uma escola declarada `teste` é RECUSADA pela produção',
+    comTeste.recusou && /só recebe escola de CLIENTE/.test(comTeste.msg), comTeste.msg.split('\n')[1]);
+  provar('…e a recusa diz qual escola e porque, em vez de só «não pode»',
+    /· breu — declara `natureza: teste`/.test(comTeste.msg), comTeste.msg.split('\n')[1]);
+  provar('…e aponta a saída para quem só quer promover o motor',
+    /--sem-escolas/.test(comTeste.msg));
+
+  /* O CASO POSITIVO. A declaração é escrita e desescrita à volta da medição, no elo de uma escola
+   * que já é de ensaio: a prova não pode deixar a árvore mudada por ter medido. */
+  const umaEscola = escolhidas.split(',')[0];
+  const eloDeTeste = path.join(RAIZ, 'escola', umaEscola, 'indice.json');
+  const eloOriginal = fs.readFileSync(eloDeTeste, 'utf8');
+  try {
+    const comoCliente = JSON.parse(eloOriginal);
+    comoCliente.natureza = 'cliente';
+    fs.writeFileSync(eloDeTeste, JSON.stringify(comoCliente, null, 2) + '\n');
+    const comoClienteRes = promoverParaProd(umaEscola);
+    provar('uma escola declarada `cliente` PASSA (a regra não recusa tudo)',
+      comoClienteRes.recusou === false, comoClienteRes.msg.split('\n')[0]);
+  } finally {
+    fs.writeFileSync(eloDeTeste, eloOriginal);
+  }
+  provar('a prova devolve o elo ao que era (medir não deixa a árvore mudada)',
+    fs.readFileSync(eloDeTeste, 'utf8') === eloOriginal);
+
   fs.rmSync(arvoreBeta.destino, { recursive: true, force: true });
 
   console.log('\n' + ok + ' ok, ' + ko + ' falha(s)'

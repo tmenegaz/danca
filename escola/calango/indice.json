@@ -8,6 +8,7 @@
   },
   "responsavel": "Pé Pequeno",
   "ciclo": "01",
+  "natureza": "teste",
   "senha": {
     "chave": "SENHA_CRIPTO",
     "arquivo": "Worker (secret)"
