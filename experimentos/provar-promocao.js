@@ -438,9 +438,17 @@ function andar(dir, base) {
   provar('e o da leaf também não', comoProd.indexOf(factos.kvLeaf) === -1);
   provar('o repositório do GitHub é o da prod', /"GITHUB_REPO":\s*"danca-prod"/.test(comoProd));
   provar('e o repositório do beta não fica lá', comoProd.indexOf('"danca-beta"') === -1);
+  /* ESTA ASSERÇÃO EXIGIA AS DUAS `var` IGUAIS — E ERA O DEFEITO ESCRITO COMO EXPECTATIVA
+   * (corrigida a 08/12/2026). Ela pedia `HOST_PUBLICO: "danca.padd.com.br"`, que é o painel, atrás
+   * de senha: o endereço público da produção tem de ser `lastro.padd.com.br`. Enquanto a prova
+   * pediu a coisa errada, ela defendia o defeito — e foi por isso que ele passou.
+   *
+   * A regra que fica são duas perguntas separadas, porque são dois endereços: o painel é o da
+   * casa; o público é o do domínio em que uma escola se cadastra. */
   provar('o painel aponta ao domínio da prod',
-    /"HOST_DONO":\s*"danca\.padd\.com\.br"/.test(comoProd)
-    && /"HOST_PUBLICO":\s*"danca\.padd\.com\.br"/.test(comoProd));
+    /"HOST_DONO":\s*"danca\.padd\.com\.br"/.test(comoProd));
+  provar('e o endereço PÚBLICO é o `lastro`, não o painel',
+    /"HOST_PUBLICO":\s*"lastro\.padd\.com\.br"/.test(comoProd));
   provar('e não a um `workers.dev` de outro ambiente', comoProd.indexOf('lastro-beta.workers.dev') === -1);
   provar('a escola deixa de vir pelo caminho (na prod vem pelo host)',
     !/"ESCOLA_POR_CAMINHO"/.test(comoProd));
@@ -717,6 +725,49 @@ function andar(dir, base) {
       /"escola"\s*:/.test(noVazio), noVazio.slice(0, 80));
 
     for (const x of [d, d3, semear2, pasta]) fs.rmSync(x, { recursive: true, force: true });
+  }
+
+  /* ── 14. O ENDEREÇO PÚBLICO É O DA CASA, E NÃO O DO PAINEL ──────────────────────────────────
+   *
+   * O QUE ACONTECEU, medido a 08/12/2026 na produção: `HOST_PUBLICO` dizia
+   * `danca.padd.com.br` — o PAINEL, atrás de senha. E é dele que saem os links com token que vão
+   * por e-mail (`/consultor/…`, `/visita/…`, `/recriar/…`, via `urlDaPaginaPublica`). Medido ao
+   * vivo: `/visita/<token>` respondia **401** em `danca.padd.com.br` e **200** em
+   * `lastro.padd.com.br`. Quem recebesse o link não o abria.
+   *
+   * A CAUSA é a forma da troca: ela era um `replace` do host de ORIGEM pelo de DESTINO, e na leaf e
+   * no beta as duas `var` têm o mesmo texto (não há domínio) — a troca levava as duas. A coluna
+   * `hostPublico` existe para que a pergunta seja respondida por casa.
+   *
+   * As três asserções são a cadeia inteira, porque é nela que o defeito vive: a leaf e o beta
+   * coincidem (e é correcto), e a prod NÃO coincide — se alguém voltar a fazer as duas iguais, a
+   * última reprova. */
+  console.log('\n14 · o endereço público é o da casa, e o da produção não é o do painel');
+  {
+    const campo = (texto, chave) => {
+      const m = new RegExp('"' + chave + '": "([^"]*)"').exec(texto);
+      return m ? m[1] : null;
+    };
+    const configDaLeaf = fs.readFileSync(path.join(RAIZ, 'wrangler.danca.jsonc'), 'utf8');
+    const doBeta = ajustarConfiguracao(configDaLeaf, 'beta', factos);
+    const daProd = ajustarConfiguracao(doBeta, 'prod', factos);
+    provar('na leaf os dois endereços coincidem (não há domínio lá, e não se inventa um)',
+      campo(configDaLeaf, 'HOST_PUBLICO') === campo(configDaLeaf, 'HOST_DONO'),
+      { dono: campo(configDaLeaf, 'HOST_DONO'), publico: campo(configDaLeaf, 'HOST_PUBLICO') });
+    provar('no beta também coincidem (o beta vive no `.workers.dev` da conta dele)',
+      campo(doBeta, 'HOST_PUBLICO') === campo(doBeta, 'HOST_DONO'),
+      { dono: campo(doBeta, 'HOST_DONO'), publico: campo(doBeta, 'HOST_PUBLICO') });
+    provar('na PROD o público é `lastro.padd.com.br`, e não o painel',
+      campo(daProd, 'HOST_PUBLICO') === 'lastro.padd.com.br',
+      campo(daProd, 'HOST_PUBLICO'));
+    provar('…e o painel continua a ser `danca.padd.com.br`',
+      campo(daProd, 'HOST_DONO') === 'danca.padd.com.br', campo(daProd, 'HOST_DONO'));
+    /* A CONTRAPROVA ESTÁ NA FORMA: se a troca voltar a ser um `replace` cego, o `HOST_PUBLICO` da
+     * prod herda o do painel e a asserção de cima reprova. Não é preciso simular o defeito — ele é
+     * o resultado de NÃO haver coluna própria, e a coluna é o que se mede. */
+    provar('…e os dois endereços da prod são DIFERENTES (é o que a troca cega perdia)',
+      campo(daProd, 'HOST_PUBLICO') !== campo(daProd, 'HOST_DONO'),
+      { dono: campo(daProd, 'HOST_DONO'), publico: campo(daProd, 'HOST_PUBLICO') });
   }
 
   fs.rmSync(arvoreBeta.destino, { recursive: true, force: true });

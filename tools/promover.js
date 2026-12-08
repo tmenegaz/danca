@@ -225,11 +225,28 @@ function lerEnv() {
 function tabelaDosAmbientes(factos) {
   const subBeta = factos.subdominioBeta;
   return {
+    /* `hostPublico` É UMA COLUNA PRÓPRIA, E A FALTA DELA PARTIU LINKS (08/12/2026).
+     *
+     * `HOST_PUBLICO` é o endereço que se MOSTRA e anuncia — e é dele que saem os links com token que
+     * vão por e-mail (`/consultor/<token>`, `/visita/<token>`, `/recriar/<token>`, `urlDaPaginaPublica`).
+     * Na leaf e no beta não há domínio, e por isso os dois endereços coincidem. Na produção NÃO: o
+     * painel é `danca.padd.com.br` (atrás de senha) e o público é `lastro.padd.com.br`.
+     *
+     * O QUE ACONTECEU: a troca dos endereços era um `replace` de texto do host de origem pelo de
+     * destino, e como as duas `var` tinham o MESMO valor na origem, ela trocava as duas. A produção
+     * ficou com `HOST_PUBLICO: "danca.padd.com.br"` — o painel. Medido: `/api/pagina` anunciava
+     * `https://danca.padd.com.br` como endereço público, e `/visita/<token>` respondia **401** ali
+     * (a senha do painel) enquanto respondia **200** em `lastro.padd.com.br`. Um consultor que
+     * recebesse o link de acesso não o abria.
+     *
+     * A coluna existe para que a pergunta «qual é o endereço público DESTA casa?» seja respondida
+     * por casa, e não por semelhança de texto. */
     leaf: {
       casa: 'leaf',
       kv: factos.kvLeaf,
       conta: factos.contaLeaf,
       hostDono: 'danca.lastro-leaf.workers.dev',
+      hostPublico: 'danca.lastro-leaf.workers.dev',
       hostShard: 'lastro-teste.lastro-leaf.workers.dev',
       repo: 'danca',
     },
@@ -238,6 +255,7 @@ function tabelaDosAmbientes(factos) {
       kv: factos.kvBeta,
       conta: factos.contaBeta,
       hostDono: subBeta ? 'danca.' + subBeta + '.workers.dev' : '',
+      hostPublico: subBeta ? 'danca.' + subBeta + '.workers.dev' : '',
       hostShard: subBeta ? 'lastro-teste.' + subBeta + '.workers.dev' : '',
       repo: 'danca-beta',
     },
@@ -246,6 +264,9 @@ function tabelaDosAmbientes(factos) {
       kv: factos.kvProd,
       conta: factos.contaProd,
       hostDono: 'danca.padd.com.br',
+      /* O ENDEREÇO EM QUE UMA ESCOLA SE CADASTRA. Não é o painel: o painel tem senha, e uma escola
+       * que recebe um link para ele bate numa parede. São dois endereços e duas perguntas. */
+      hostPublico: 'lastro.padd.com.br',
       hostShard: 'lastro.padd.com.br',
       repo: 'danca-prod',
     },
@@ -335,6 +356,16 @@ function ajustarConfiguracao(texto, para, factos) {
   /* OS ENDEREÇOS DO PAINEL. Na prod o `.workers.dev` SAI, e isso não é cosmética: a
    * `ehPaginaPublica` trata qualquer `*.workers.dev` como o lado do painel, atrás de senha; deixar
    * os endereços de origem seria deixar a prod a negar-se a si própria a página pública. */
+  /* O ENDEREÇO PÚBLICO VEM PRIMEIRO, E POR NOME DA `var` (08/12/2026). A troca abaixo é um
+   * `replace` de texto: se ela corresse antes desta, o `hostDono` da origem — que na leaf e no beta
+   * é o MESMO texto do `hostPublico` — levaria o `HOST_PUBLICO` consigo, e a produção passaria a
+   * anunciar o painel como endereço público. Foi exactamente esse o defeito. Trocar pelo par
+   * `"HOST_PUBLICO": "…"` inteiro não tem como apanhar a outra `var`, porque a chave faz parte do
+   * que se procura. */
+  if (tabela[de].hostPublico) {
+    troca('"HOST_PUBLICO": "' + tabela[de].hostPublico + '"',
+      '"HOST_PUBLICO": "' + tabela[para].hostPublico + '"');
+  }
   if (tabela[de].hostDono) troca(tabela[de].hostDono, tabela[para].hostDono);
   if (tabela[de].hostShard) troca(tabela[de].hostShard, tabela[para].hostShard);
 
