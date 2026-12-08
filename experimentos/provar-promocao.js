@@ -529,6 +529,51 @@ function andar(dir, base) {
   provar('e sem uma coisa nem outra nomeia as duas saídas em vez de dizer só «informe --escolas»',
     semNada.recusou && /--sem-escolas/.test(semNada.msg), semNada.msg.trim());
 
+  /* ── 12b. UM FICHEIRO DE PACOTE NÃO É MATERIAL DO PROFESSOR ────────────────────────────────
+   * O `README.md` do professor viaja sem escola nenhuma — é isso que faz um professor novo existir
+   * no destino. Mas o mesmo nome existe DENTRO de um pacote, e ali ele não é do professor: levava
+   * a PASTA do pacote consigo e mais nada.
+   *
+   * O QUE ISSO PARTIU, medido a 08/12/2026: o deploy da produção parou em sete erros do
+   * `check-identidade` («a verificação Circuito»), a exigir `assets/style.css`, `assets/nav.js`,
+   * o favicon e os quatro contratos da porta — em ficheiros de um pacote que ninguém promoveu. A
+   * árvore tinha a pasta e não tinha o pacote, e nenhuma das duas coisas se via olhando para ela.
+   *
+   * A asserção pergunta pelo caminho, e não pelo ficheiro: uma pasta de pacote a aparecer no
+   * destino é o defeito, tenha ela o que tiver dentro. */
+  console.log('\n12b · uma pasta de pacote de ciclo não viaja sem a escola dela');
+  const semEscolasAgora = (() => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'promo-vazio-'));
+    fs.rmdirSync(d);
+    try {
+      execFileSync(process.execPath, [PROMOVER, '--para', 'prod', '--sem-escolas',
+        '--tag', 'prod-2026-12-07.1', '--destino', d], { cwd: RAIZ, encoding: 'utf8', stdio: 'pipe' });
+      return d;
+    } catch (e) {
+      if (/por commitar/.test(String(e.stderr || ''))) {
+        console.log('  NÃO EXECUTADO  a árvore tem ficheiros por commitar.');
+        return '';
+      }
+      throw e;
+    }
+  })();
+  if (semEscolasAgora) {
+    const pastasDePacote = [];
+    const andar = (dir, rel) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const novoRel = rel ? rel + '/' + e.name : e.name;
+        if (e.isDirectory()) andar(path.join(dir, e.name), novoRel);
+        else if (/^professores\/[^/]+\/ciclos\/ciclo-\d+-[^/]+\//.test(novoRel)) pastasDePacote.push(novoRel);
+      }
+    };
+    andar(semEscolasAgora, '');
+    provar('nenhum ficheiro de dentro de um pacote de ciclo viaja sem a escola', pastasDePacote.length === 0,
+      pastasDePacote.slice(0, 3));
+    provar('…e o `README` do professor solto continua a viajar (senão nenhum professor novo existe lá)',
+      fs.existsSync(path.join(semEscolasAgora, 'professores/README.md')));
+    fs.rmSync(semEscolasAgora, { recursive: true, force: true });
+  }
+
   fs.rmSync(arvoreBeta.destino, { recursive: true, force: true });
 
   console.log('\n' + ok + ' ok, ' + ko + ' falha(s)'

@@ -109,6 +109,20 @@ function temOEscola(rel, escolas) {
  * 06/12/2026: são estes cinco formatos e mais nada — 18 × 5 schemas, 17 perfis, 2 bases e o
  * `README.md`. Se aparecer um sexto, esta lista é o sítio onde o dizer.
  */
+/* O QUE É DE TODOS OS PROFESSORES, E O QUE NÃO É. `perfil.json`, o `README` do professor, os
+ * `.conf` e os esquemas vivem soltos em `professores/<prof>/`, e um professor novo tem de os levar
+ * sem escola nenhuma. Mas o mesmo `README.md` também existe DENTRO de um pacote de ciclo, e ali ele
+ * não é material do professor: é documentação daquele pacote, e leva o resto do pacote com ele —
+ * ou não devia levar nada.
+ *
+ * O QUE ACONTECEU, medido a 08/12/2026 ao promover a produção sem escolas: a regex apanhou
+ * `professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico/README.md`, a árvore do
+ * destino ficou com a PASTA do pacote e só com o README dentro — e o `check-identidade` (a
+ * verificação «Circuito») percorre as pastas `ciclos/ciclo-NN-escola/` e exige `assets/style.css`,
+ * `assets/nav.js`, o favicon e os quatro contratos da porta. O deploy da produção parou em sete
+ * erros que nomeiam ficheiros que nunca estiveram lá. A pergunta «este ficheiro é do professor?»
+ * respondia «sim» para um ficheiro de um pacote, que é outra coisa. */
+const DENTRO_DE_UM_PACOTE = /\/ciclos\/ciclo-\d+-[^/]+\//;
 const GENERICOS_DE_PROFESSOR = new RegExp('(^|/)(perfil\\.json|README\\.md'
   + '|ciclo-\\d+\\.conf|ciclo-\\d+(-[a-z]+)?-schema\\.json)$');
 
@@ -127,7 +141,8 @@ const PASTAS = [
   { pasta: 'apresentacoes' },
   /* `professores/`: a escola está no nome do ficheiro — ver `temOEscola`. */
   { pasta: 'professores', filtro: (rel, escolas) => rel === 'professores/README.md'
-    || GENERICOS_DE_PROFESSOR.test(rel) || temOEscola(rel, escolas) },
+    || (GENERICOS_DE_PROFESSOR.test(rel) && !DENTRO_DE_UM_PACOTE.test(rel))
+    || temOEscola(rel, escolas) },
   /* `escola/`: aqui a escola É a pasta (`escola/breu/envelopes/…`) — e os ficheiros SOLTOS na raiz
    * dela (sem pasta de escola) viajam sempre: `expurgar.js`, `conferir-kv.js` e `conferir-expurgo.js`
    * são do motor, não de uma escola. Medido a 06/12/2026: o `construir.js` das bancadas exige
