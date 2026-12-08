@@ -70679,3 +70679,73 @@ ensaiam no beta.** Só em produção, onde `padd.com.br` existe. É a mesma fam�
 `publicar.yml` — o ensaio que não cobre o caminho que a produção percorre. Fica declarado, não
 corrigido: dar ao beta um endereço público é uma decisão de infraestrutura (domínio, zona, rota), e
 não uma linha de código.
+
+---
+
+## 08/12/2026 — O registo do pagamento perdia-se, e o da `breu` perdeu-se mesmo
+
+**A pergunta dela, com todas as palavras:** «a gente persiste o registro do pagamento quando ele é
+feito? A gente persiste aonde isso? É no KV? A gente não tá perdendo esses dados? Se tiver alguma
+instabilidade no sistema, se tiver que migrar, se tiver que mudar o plano, qualquer coisa assim, a
+gente não tá perdendo os dados?»
+
+**A resposta era «está a perder», por três caminhos distintos.** Nenhum deles dá erro quando acontece.
+
+**1. Uma leitura que falha apagava o livro.** `registarPagamento` faz ler-modificar-gravar, e
+`lerLivro` devolvia `[]` quando a leitura falhava. Com a lista vazia, o `put` escrevia **um registo
+por cima do livro de todas as escolas**. Uma cota do KV esgotada, um blip de borde, e o histórico de
+pagamentos desaparecia — com a página seguinte a mostrar tudo em aberto, como se ninguém tivesse pago
+nada. `[]` e «não consegui ler» são respostas diferentes, e a diferença é a que separa «este mês não
+tem pagamento» de «não sei se tem». Entrou `lerLivroEstrito`, e o pagamento **recusa** gravar sobre um
+livro que não leu.
+
+**2. O expurgo alcançava o livro — e alcançou-o.** `financeiro/mensalidades` é **uma chave só** com a
+lista de todas as escolas. O registo de 23/11 até dizia o contrário, e com razão: «o livro sobrevivia
+por construção — é uma chave com a lista de todas as escolas, e o expurgo apaga por prefixo, logo
+nunca o alcançou». **O meu guião das bancadas alcançou-o por nome.** Em 07/12 ele podou o livro da
+produção, e as **sete linhas pagas da `breu`** (2026-11 a 2027-05) foram com ele.
+
+**O que confirma que foram elas, e não outra coisa.** O livro de hoje diz
+`{"lista": [], "atualizadoEm": "2026-12-01T20:37:48.193Z"}`. Um `put` de `registarPagamento` **nunca**
+deixa uma lista vazia — ele acrescenta sempre um registo. Um `put` que esvazia **preservando o
+`atualizadoEm`** só pode ser o de quem poda. É a assinatura do guião. E o Cloudflare **KV não guarda
+versões**: não há de onde as tirar. **O dano é irreversível**, e é meu.
+
+**3. A migração não levava os pagamentos.** O `clonar-escola.js` copiava `bastidores/<escola>/` e
+`cadastros/<escola>`; o livro é global, logo ficava para trás — migrar uma escola levava tudo menos o
+que ela pagou. Era a pergunta dela sobre «ter que migrar», e a resposta era sim.
+
+**O QUE MUDOU.**
+
+- **Cópia append-only por pagamento:** `financeiro/pagamentos/<escola>/<mês>`, com a lista de registos
+  daquele mês (um por relação). Vive **fora de todos os prefixos de expurgo** — `prefixosDaEscola`
+  devolve só `<slug>/` e `bastidores/<slug>/` —, e é gravada **antes** do livro: se o livro falhar, a
+  cópia já tem o pagamento. O caminho de leitura continua a ser **uma `get`** do livro; a cópia é a
+  memória de recurso, e não um `kv.list` por página (a cota da enumeração já estourou duas vezes).
+- **`tools/reconstituir-o-livro.js`:** o caminho de volta. Lê as cópias, reescreve o livro, ensaio
+  seco por omissão, `--executar` a exigir `--motivo`. **Nunca apaga uma linha que só o livro tenha** —
+  a ausência de cópia não é prova de que o pagamento não existiu, e tratá-la como prova é o mesmo erro
+  de forma que apagou as sete linhas. A junção é função pura e exportada, para poder ser medida.
+- **O clone passa a levar os pagamentos** da escola e a acrescentar as linhas ao livro do destino —
+  pela mesma `juntar`, para não haver duas contas de «o que entra no livro».
+
+**Medido:** `provar-o-livro-nao-se-perde.js`, **18 asserções** — a recusa a gravar sobre leitura
+falhada (com o livro byte a byte intacto), a cópia fora dos prefixos, a reconstituição a repor as
+sete, e o sentido que impede a ferramenta de repetir o estrago.
+
+**Fica dito, e é o que não se pode consertar:** as sete linhas da `breu` **não voltam** sozinhas. O
+que existe para as repor é a reconstituição, e ela precisa de um registo de origem — que hoje é o
+registo desta casa (2026-11 a 2027-05; contrato de R$ 239,90 até 17/11, R$ 169,90 depois) e não o KV.
+Reconstituir com valor aproximado seria inventar dinheiro, e não se faz sem ela dizer os números.
+
+### E as duas perguntas do painel, respondidas com a medição
+
+- **«Por que é que na Leaf não tem a Clablun?»** Porque na leaf ela **nunca teve contrato nem
+  pagamento**: o KV da leaf tem **zero** chaves de `clablun` e **zero** chaves `financeiro/`. O
+  extrato passou (08/12) a esconder uma escola apagada que não tem nem contrato nem histórico — a
+  regra de 23/11 («uma linha vazia com o nome de uma escola que já não existe é ruído»). Ela aparece
+  no beta e na produção porque lá tem contrato preservado.
+- **«Por que é que a Breu aparece com mensalidade atrasada?»** Porque na leaf **não existe livro
+  nenhum** (`financeiro/mensalidades` ausente) e o contrato dela lá começa a 27/11: os meses nascem da
+  adesão e nenhum tem pagamento registado. Não é a leaf a discordar da produção — é a leaf sem o livro,
+  e a produção com o livro vazio. **As duas estão a dizer a mesma coisa: não há registo de pagamento.**
