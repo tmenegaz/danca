@@ -209,13 +209,25 @@ async function saude(env, host, caminho) {
   {
     const texto = '<a href="/aulas/">x</a><img src="/assets/a.png">'
       + '<img src="//cdn.exemplo/x.png"><a href="https://outro.exemplo/y">y</a>'
-      + '<form action="/api/receber"></form><div style="background:url(/assets/f.svg)"></div>';
+      + '<form action="/api/receber"></form><div style="background:url(/assets/f.svg)"></div>'
+      /* A BARRA SOZINHA — o «← Sistema Lastro» do Estúdio, que levava à raiz do Worker. */
+      + '<a class="marca" href="/">m</a><a class="lateral-voltar" href="/">v</a>';
     const saida = producao.comPrefixoDosCaminhos(texto, '/breu');
     provar('href absoluto ganha o prefixo', saida.indexOf('href="/breu/aulas/"') !== -1, saida);
     provar('src absoluto ganha o prefixo', saida.indexOf('src="/breu/assets/a.png"') !== -1, saida);
     provar('action absoluto ganha o prefixo', saida.indexOf('action="/breu/api/receber"') !== -1, saida);
     provar('url(/…) dentro de um style ganha o prefixo',
       saida.indexOf('url(/breu/assets/f.svg)') !== -1, saida);
+    /* O DEFEITO QUE ELA VIU NO ESTÚDIO (08/12/2026). Dentro do shard a página mora em
+     * `/breu/bastidores/estudio`, e `href="/"` levava à raiz do WORKER — que ali não é página
+     * nenhuma de escola, e responde «não encontrado». A lista de raízes não a apanhava porque a
+     * barra sozinha não é uma raiz nomeada. */
+    provar('a barra sozinha no href ganha o prefixo (o «← Sistema Lastro» do Estúdio)',
+      saida.indexOf('class="lateral-voltar" href="/breu/"') !== -1
+        && saida.indexOf('class="marca" href="/breu/"') !== -1, saida);
+    provar('…e `split("/")` no JavaScript NÃO leva o prefixo (partiria a página sem aviso)',
+      producao.comPrefixoDosCaminhos('x.split("/");', '/breu') === 'x.split("/");',
+      producao.comPrefixoDosCaminhos('x.split("/");', '/breu'));
     provar('«//cdn» NÃO se toca (não é nosso)', saida.indexOf('src="//cdn.exemplo/x.png"') !== -1, saida);
     provar('«https://» NÃO se toca', saida.indexOf('href="https://outro.exemplo/y"') !== -1, saida);
     provar('sem prefixo, o texto passa intacto',
@@ -255,6 +267,11 @@ async function saude(env, host, caminho) {
     const escapadas = (corpo.match(new RegExp('[="\'`(]\\s*/(?!\\/)(' + RAIZES.join('|') + ')(?=[/"\'`?\\s)]|$)', 'g')) || []);
     provar('nenhum caminho absoluto de raiz conhecida ficou sem o prefixo (varredura da página)',
       escapadas.length === 0, escapadas.slice(0, 5));
+    /* E A RAIZ PURA, que a varredura acima NÃO via e por isso deixou passar o defeito do Estúdio:
+     * a lista é de nomes, e `/` não é nome. */
+    const raizesSoltas = (corpo.match(/\b(href|src|action|formaction)=(["'])\/(\2)/g) || []);
+    provar('nenhum `href="/"` ficou sem a escola (a raiz pura, que a lista de nomes não via)',
+      raizesSoltas.length === 0, raizesSoltas.slice(0, 5));
   }
 
   console.log('\n' + ok + ' ok, ' + ko + ' falha(s)');

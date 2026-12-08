@@ -237,7 +237,26 @@ const RAIZES_DO_APP_RE = new RegExp(
 function comPrefixoDosCaminhos(texto, prefixo) {
   const p = String(prefixo || '');
   if (!p) return texto;
-  return String(texto).replace(RAIZES_DO_APP_RE, (tudo, antes, raiz) => antes + p + '/' + raiz);
+  return String(texto)
+    /* A BARRA SOZINHA PRIMEIRO, E ELA NÃO PODE ENTRAR NA LISTA DE RAIZES (08/12/2026).
+     *
+     * O DEFEITO QUE ELA VIU NO ESTÚDIO DA LEAF: com a escola no caminho, a página mora em
+     * `/breu/bastidores/estudio`, e no menu lateral o «← Sistema Lastro» e a logomarca levavam a
+     * `/` — a raiz do WORKER, que no shard não é página nenhuma de escola e responde «não
+     * encontrado». Palavras dela: «eu deveria me levar de volta para […]/breu, né! Mas tá me
+     * levando de volta para […] e aí fica quebrado».
+     *
+     * A CAUSA É UM BURACO NA VARREDURA, e não um descuido de quem escreveu o link. `RAIZES_DO_APP`
+     * é uma lista de rotas NOMEADAS (`api`, `aulas`, …) e casa `/(api|aulas|…)(?=…)`; a barra
+     * sozinha não é nome nenhum e por isso nunca casou. O `href="/"` passava intacto.
+     *
+     * PORQUE NÃO SE PREFIXA `"/"` EM TODO O LADO: no JavaScript, `"/"` sozinho é o separador de
+     * `x.split("/")` e de `path.replace("/", …)` — prefixá-lo partiria a página de um jeito que
+     * não aparece na tela e só se vê na consola. Aqui só se toca em ATRIBUTO de endereço
+     * (`href`, `src`, `action`, `formaction`), que é onde `"/"` quer dizer «o início deste site» —
+     * e dentro do shard o início deste site é o início da subárvore da escola. */
+    .replace(/\b(href|src|action|formaction)=(["'])\/(\2)/gi, (tudo, atributo, aspas) => atributo + '=' + aspas + p + '/' + aspas)
+    .replace(RAIZES_DO_APP_RE, (tudo, antes, raiz) => antes + p + '/' + raiz);
 }
 
 async function comAparencia(resposta, aparencia, extras) {
