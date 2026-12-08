@@ -70423,3 +70423,51 @@ causa é uma promessa.
    não viajou, e a produção ficou sem o elo no worktree — ele sobrevive no histórico do
    `danca-prod`. **A pergunta é dela:** o elo de uma escola expurgada deve viajar para a produção
    (é a memória de que existiu) ou basta o histórico? Hoje não viaja.
+
+---
+
+## 08/12/2026 — `clablun` e `duo` não eram escolas de ensaio, e saíram do worktree
+
+**CORREÇÃO DE UMA LEITURA MINHA.** Eu tinha escrito que a `clablun` «lê-se como escola de ensaio»
+porque o `PLANO-AMBIENTES.md` a descreve como clonada da produção com o `experimentos/clonar-escola.js`.
+O documento diz **como** ela nasceu; **o que ela é** era outra pergunta, e eu respondi essa sem medir.
+A proprietária: são **escolas reais de amigos**, usadas **sem contrato** para ver o comportamento de
+uma escola a sério, com formulários já preenchidos — e já desmobilizadas.
+
+**REMOVIDAS**, a pedido dela: 22 ficheiros de `clablun` (o pacote, os envelopes, os índices
+derivados) e 1 de `duo` (o pacote dela já não existia). **Os dois elos ficaram**, cada um com
+`expurgo[{em, motivo, apagado[]}]` preenchido com a lista real do que saiu — a proveniência
+acrescenta e não reescreve, e é o elo que testemunha que a escola existiu.
+
+**E o derivado acompanhou sozinho:** o `tools/gerar-indices.js` leu o elo novo e escreveu
+`expurgada: true`, `expurgada_em` e contagens a zero. Nada lhe foi ensinado — o elo é a fonte. Vale
+como a primeira vez que **a pendência nº 1 do registo de hoje foi cumprida**: o expurgador da produção
+prometia escrever o elo no índice e nunca o escrevia. Daqui em diante a promessa não é papel: o
+derivado sabe ler o elo que lá se escreve. O `experimentos/expurgar-escolas-da-producao.js` continua a
+não o escrever — a correção do guião fica por fazer, e está dito.
+
+**O QUE NÃO FOI TOCADO:** o Worker `clablun`, a rota `clablun.padd.com.br` e o KV dela continuam na
+Cloudflare. Apagar uma escola do worktree não apaga o que está no ar.
+
+### A exigência de arquitetura que ela pôs, e o que dela já é verdade
+
+As palavras dela: as escolas de ensaio (`breu`, `calango`, `batata`) existem no desenvolvimento **e
+também para simular problemas da produção e do beta**; a solução encontrada tem de **chegar à
+produção, às escolas reais, sem lhes estragar os dados** — «os dados dos clientes reais não podem ser
+perdidos».
+
+O que já é verdade, e é a razão de o desenho funcionar assim:
+
+- **A promoção move código, não dados.** O que viaja é a árvore; os dados de uma escola vivem no
+  **KV de cada ambiente**, e um deploy não os reescreve. Uma correção que chega à produção não toca
+  nas respostas guardadas.
+- **É por isso que se ensaia no beta e não na produção:** um bug de código reproduz-se em qualquer
+  sítio; um bug de *dado* só se vê onde há dado parecido.
+- **E é por isso que a produção só recebe escola de cliente:** o ensaio vive onde não há cliente.
+
+O que **ainda não existe**, e não se pode dizer que existe: **uma disciplina de migração de dados.**
+Quando a correção muda a *forma* do que está guardado (um campo novo obrigatório, um envelope que
+passa a ter outro esquema), o KV antigo continua como estava e o código novo tem de o ler. Não há
+ainda: versão de esquema declarada por envelope, caminho de migração, nem cópia de segurança antes de
+deploy. **É a próxima peça de arquitetura**, e é a que responde ao medo dela — sem ela, a primeira
+correção que mude a forma de um dado pode partir o dado de um cliente.
