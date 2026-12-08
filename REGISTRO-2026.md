@@ -70928,3 +70928,83 @@ proprietária registou é exactamente o tipo de decisão que não me pertence.
 - **As sete linhas históricas do contrato da `breu` não foram repostas.** O livro da produção foi
   esvaziado a 07/12 e não há registo de origem; reconstituí-las com valor lembrado seria inventar
   dinheiro. Ficam por repor até haver fonte.
+
+## 08/12/2026 — O resíduo da `clablun` sai da produção inteira
+
+**O que motivou.** Eu tinha declarado o que sobrara, e ela respondeu numa linha: «remove o resíduo».
+O que sobrava era o da `clablun` na produção — e a frase que a incomodava era uma só: o **contrato a
+dizer `ativa`** numa casa que não tem a escola.
+
+**Medido antes de tocar, e era mais do que eu tinha dito.** A declaração anterior dizia «`comercial`
+e elo no KV»; o elo **não está no KV** — está no repositório `danca-prod`. Uma leitura minha de
+ontem tinha dado `expurgada: false` porque li um 404 do KV como se fosse um objecto, e `undefined`
+num `if` é `false`. A medição certa, hoje:
+
+| onde | o quê | porque é resíduo |
+|:--|:--|:--|
+| KV | `bastidores/clablun/comercial` | o contrato com `"estado": "ativa"` — é ele que põe a escola em `/financeiro` |
+| KV | `bastidores/clablun/cadastro` | CNPJ, e-mail e telefone de uma escola purgada — e o expurgo prometeu remover o cadastro |
+| KV | `consultores/link/16554ca4…` | o índice do link do consultor para a visita que criou a `clablun`; nomeia `Giabu` e `Clablun`, e o consultor já saiu desta casa |
+| repo | `escola/clablun/indice.json` | o elo do expurgo, com `"habilitada": true` (falso) e `preservado: ["bastidores/clablun/comercial"]` — que ficaria a apontar para uma chave apagada |
+| repo | `indices/escolas/clablun.json` | derivado do anterior |
+| repo | `indices/acervo.json` | idem — **regenerado pelo CI**, não editado à mão |
+
+**O que foi decidido.**
+
+- **A `clablun` sai da produção; a `breu` fica.** A diferença é a única coisa que importa nesta
+  entrada: a `clablun` **nunca pagou nada** (`valor: "0,00"`, `pagamento:
+  "dispensado-pelo-proprietario"`, nenhuma linha no livro, nenhuma factura) — não há receita a
+  preservar; a `breu` **pagou R$ 71,56** nesta casa, e o contrato dela é o que dá sentido a esse
+  pagamento. A regra de 23/11 — «a parte financeira não pode expurgar, ela fica para histórico» —
+  não é revogada: é aplicada **ao que tem história financeira**.
+- **O instrumento tem uma guarda, e ela é o desenho.** Antes de apagar o que quer que seja, ele
+  confirma que o contrato da `breu` existe e que o livro tem a linha dela; se faltar qualquer das
+  duas, **pára sem tocar em nada**. Uma limpeza que corre sobre um estado suposto apaga o que não
+  devia — foi essa a família de erro do expurgo de 07/12.
+- **O link do consultor é medido, não escrito à mão.** O instrumento enumera `consultores/link/`,
+  lê cada valor e apaga só o que nomeia a escola que sai. Um hash fixo seria uma aposta, e uma
+  aposta que erra apaga o link de outra pessoa.
+- **Nenhum `DELETE` ao repositório.** Os dois ficheiros saem por
+  `DELETE /repos/{dono}/{repo}/contents/{caminho}` — apaga um ficheiro, e é o que o expurgo faz.
+  Dois commits separados no `danca-prod`, para a história ficar legível.
+
+**Onde entrou.** `experimentos/tirar-o-residuo-da-producao.js` — ensaio por omissão, `--executar`
+exige `--motivo`, `--conferir` reprova enquanto houver resíduo. `.gitignore` — linha de inclusão.
+
+**Com o quê.** `experimentos/tirar-o-residuo-da-producao.js`, `.gitignore`.
+
+**Medido depois, e a conferência foi vista nos dois sentidos** — reprovada (saída 1) antes, aprovada
+(saída 0) depois:
+
+| sítio | antes | depois |
+|:--|:--|:--|
+| KV da produção, `bastidores/clablun/*` | 2 chaves | **nenhuma** |
+| `consultores/link/` a nomear a `clablun` | 1 | **nenhuma** |
+| `escola/clablun/` e `indices/escolas/clablun.json` | 2 ficheiros | **nenhum** |
+| `indices/acervo.json` | `['breu','clablun']` | **`['breu']`** |
+| `/financeiro` da produção | cartão da `clablun` | só a `breu` — contrato, factura de dezembro e o pagamento de 08/12 às 14:02, **intactos** |
+| `/consultores` da produção | — | «nenhum consultor» |
+| `clablun` na LEAF e no BETA | presente | **presente, intocada** |
+
+Os commits do `danca-prod`: `1ba87a65` e `8f05903f` (o primeiro foi cancelado pela concorrência do
+workflow e refeito pelo segundo), e `dde84042` é o `Fechar os derivados` que regerou o acervo — o
+mesmo workflow que prova que apagar `escola/**` não deixa índice órfão.
+
+**O que se perde, e fica dito.** O elo `escola/clablun/indice.json` era, nesta casa, o **único**
+registo do expurgo de 07/12 — tinha a data (`2026-12-07T20:12:09Z`) e a lista dos seis ficheiros que
+o expurgo levou. Apagá-lo era apagar esse rasto do ambiente; ele sobrevive em dois sítios, e é por
+isso que a decisão é reversível: na história do `danca-prod` (commit anterior a `1ba87a65`) e nas
+entradas de 07/12 deste registo. **Não é o mesmo que o ter ali** — quem abrir a produção daqui a um
+ano não encontra a `clablun`, e é exactamente o que ela mandou fazer.
+
+**O que ainda não está feito.**
+
+- **`monitor/cache` ainda tem uma linha `chaves.clablun`.** É o cache da contagem de bytes por escola
+  e roda sozinho; não é mostrado em página nenhuma e não afirma nada. Ficou, declarado.
+- **`professores/*/contato` na produção são seis**, e três deles são de professores de ensaio
+  (`prova-do-shard`, `segunda-posicao`, `cupe-bom`). Não são da `clablun`, não foram tocados, e
+  continuam por decidir.
+- **`cadastros/breu` e `bastidores/breu/cadastro` continuam na produção** — é dado pessoal de uma
+  escola purgada. Ficam porque a `breu` tem pagamento registado nesta casa e o cartão dela mostra o
+  cadastro; se ela quiser o cadastro fora, é uma decisão dela e não a tomo por analogia com a
+  `clablun`, que não tinha receita nenhuma.
