@@ -70371,3 +70371,55 @@ ensaio da produção.
 continuam a responder **500** — o token de produção não tem `Workers Routes: Edit` (`DELETE` → 403),
 e saem no painel da Cloudflare. E o elo do expurgo continua por escrever nos índices que
 sobreviveram.
+
+---
+
+## 08/12/2026 — A produção só recebe escola de cliente
+
+**DECIDIDO, e as palavras são dela:** «as escolas de teste devem viver só na leaf e no beta; nascem
+na leaf, passam ao beta e **morrem antes da produção**». As escolas de ensaio são **breu, calango e
+batata**.
+
+**O caminho que a regra fecha, e existia mesmo.** O beta é onde o ensaio continua vivo, e
+`--escolas` é livre: bastava `--para prod --escolas breu,clablun` e as duas iam. Nada no comando se
+opusinha, e o erro só apareceria depois do deploy, no ambiente que serve clientes.
+
+**ONDE MORA A NATUREZA, e porque não é o KV.** O estado comercial
+(`aguardando` · `ativa` · `suspensa`) vive em `bastidores/<escola>/comercial` e o promotor **não o
+pode ler**: ele é offline e determinístico de propósito, e um portão que dependesse da rede deixaria
+de valer quando a rede falhasse. A natureza é outra pergunta — «esta escola é de um cliente ou de
+ensaio?» — e é uma **decisão**, não um estado que se altera sozinho. Fica no elo
+(`escola/<slug>/indice.json`), que viaja com a árvore.
+
+**Correção de uma frase minha, medida antes de a repetir.** Eu tinha escrito que o promotor devia
+recusar uma escola cujo `comercial.estado` não fosse de cliente. **`comercial.estado` não existe na
+árvore** — medido: os cinco elos não têm o campo, e o estado comercial só existe no KV. A frase
+descrevia um portão que não se podia construir. O que se construiu foi o que a árvore sabe
+responder: `natureza`, declarada no elo.
+
+**FALHA FECHADO.** Sem `natureza`, a escola não vai para a produção e a recusa nomeia-a. Presumir
+cliente poria uma escola de ensaio lá dentro no dia em que alguém esquecesse o campo.
+
+- `breu`, `calango`, `batata` → `"natureza": "teste"` (as três que ela nomeou).
+- `clablun` e `duo` → **sem declaração**, e é de propósito: nenhuma das duas vai para a produção
+  enquanto não houver uma palavra sobre o que são. Não se inventa o campo para a árvore parecer
+  completa.
+
+**A prova ganhou os três casos**, incluindo o que costuma faltar: uma escola declarada `cliente` tem
+de **passar**. Um portão que recusa tudo também «recusa o teste», e uma regra invertida por engano
+passaria verde sem essa asserção. A declaração é escrita e desescrita à volta da medição, e a prova
+assere que devolveu o elo ao que era. `provar-promocao.js` **64 ok, 0 falha**.
+
+**DUAS COISAS QUE FICARAM POR FAZER, e agora estão medidas** — antes eram «pendente», e pendente sem
+causa é uma promessa.
+
+1. **O expurgador promete escrever o elo no índice e nunca o escreve.** O cabeçalho de
+   `experimentos/expurgar-escolas-da-producao.js` diz «o índice de uma escola apagada recebe o elo do
+   expurgo, e é ele que testemunha que a escola existiu»; o código **preserva** o índice
+   (`indiceQueFica`) e nunca lhe acrescenta o elo. O expurgo de 07/12 cumpriu a preservação e não
+   cumpriu a promessa.
+2. **E a promoção com `--sem-escolas` levou o índice de lá.** O promotor só leva ficheiros de
+   `escola/` na raiz (os três `.js`) e os das escolas nomeadas; com zero escolas, `escola/breu/indice.json`
+   não viajou, e a produção ficou sem o elo no worktree — ele sobrevive no histórico do
+   `danca-prod`. **A pergunta é dela:** o elo de uma escola expurgada deve viajar para a produção
+   (é a memória de que existiu) ou basta o histórico? Hoje não viaja.
