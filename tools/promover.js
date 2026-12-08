@@ -502,6 +502,26 @@ function main() {
        * que faz a árvore do destino ser IGUAL à promoção em vez de «a promoção por cima de
        * sobras». Sem isto, um ficheiro retirado da lista de inclusão ficaria lá para sempre. */
       d(['rm', '-r', '-q', '--ignore-unmatch', '.']);
+      /* ── O ELO QUE LÁ ESTAVA NÃO SE APAGA: ELE É A MEMÓRIA DAQUELA CASA (08/12/2026) ─────────
+       *
+       * `git rm -r .` deixa a árvore pronta para receber a promoção — e leva consigo o que não
+       * viaja. O `escola/<slug>/indice.json` não viaja (é a memória do DESTINO, não da origem: a
+       * `breu` da produção tem uma história, a `breu` do beta tem outra), e foi assim que uma
+       * promoção com `--sem-escolas` apagou os dois elos do `danca-prod`. Sem eles, o acervo
+       * regenerou-se a dizer `expurgada: false` e o painel passou a mostrar duas escolas VIVAS que
+       * já não existiam.
+       *
+       * A regra é a da proveniência: o que o destino já sabia de si próprio não se deita fora por
+       * uma promoção. Os elos do destino voltam ao índice ANTES de a árvore nova ser escrita, e o
+       * que viaja da origem só entra nos sítios onde o destino não tinha nada — ver a escrita,
+       * mais abaixo. */
+      const elosDoDestino = d(['ls-tree', '-r', '--name-only', 'FETCH_HEAD'], true).split('\n')
+        .filter((f) => /^escola\/[^/]+\/indice\.json$/.test(f));
+      if (elosDoDestino.length) {
+        d(['checkout', 'FETCH_HEAD', '--'].concat(elosDoDestino));
+        console.log('  preservados ' + elosDoDestino.length + ' elo(s) do destino: '
+          + elosDoDestino.map((f) => f.split('/')[1]).join(', '));
+      }
       console.log('  assenta em cima de ' + d(['rev-parse', '--short', 'FETCH_HEAD'])
         + ' (o `main` do destino) — o push será fast-forward, e o CI dispara');
     } else {
@@ -622,6 +642,13 @@ function main() {
 
   let bytes = 0;
   for (const rel of lista) {
+    /* O ELO DA ORIGEM NÃO SOBRESCREVE O DO DESTINO (08/12/2026). Cada casa tem a sua história, e o
+     * elo de uma escola expurgada aqui não é o elo dela expurgada ali — a `breu` da produção nasceu
+     * a 07/12 e foi expurgada a 08/12; a do beta tem outra vida. O destino já trouxe os seus para o
+     * índice (ver `elosDoDestino`), e sobrescrevê-los seria trocar a memória de uma casa pela de
+     * outra. O da origem só entra onde o destino não tem nenhum — uma escola nova. */
+    if (/^escola\/[^/]+\/indice\.json$/.test(rel)
+      && fs.existsSync(path.join(destino, rel))) continue;
     let conteudo = fs.readFileSync(path.join(RAIZ, rel));
     if (/^wrangler\.[a-z0-9-]+\.jsonc$/.test(rel)) {
       conteudo = Buffer.from(ajustarConfiguracao(conteudo.toString('utf8'), para, factos), 'utf8');
