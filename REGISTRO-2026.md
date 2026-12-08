@@ -71374,3 +71374,89 @@ repositório só tem `contents` — `POST /actions/workflows/…/dispatches` dev
 **Actions** → «Publicar o sistema» → *Re-run failed jobs* (run de `d55c2229`), ou *Run workflow* no
 `main`. Se voltar a falhar no mesmo sítio, o passo seguinte é o `PUT` de segredos em bloco da conta —
 e não o conteúdo deste repositório, que passou os dois portões.
+
+## 08/12/2026 — O «← Sistema Lastro» levava à raiz do Worker, e a criação da escola devolvia `null`
+
+**Duas coisas na mesma mensagem, e a segunda era uma garantia por cumprir.**
+
+### 1. O link do Estúdio
+
+> «Eu deveria me levar de volta para https://lastro-teste.lastro-leaf.workers.dev/breu, né! Mas tá me
+> levando de volta para […] https://lastro-teste.lastro-leaf.workers.dev. E aí fica quebrado: não
+> encontrado. Isso acontece também com os demais.»
+
+**A causa é um buraco na varredura, e não um descuido de quem escreveu o link.** O
+`comPrefixoDosCaminhos` prefixa caminhos absolutos que comecem por uma das `RAIZES_DO_APP` — `api`,
+`aulas`, `bastidores`, `estudio`… uma lista de rotas **nomeadas**. A barra sozinha não é nome
+nenhum, e `href="/"` passava intacto. Eram **quatro** ocorrências por página, e o pior: a prova que
+varria a página à procura de literais sem prefixo procurava **exatamente o mesmo padrão**. A prova e
+o motor partilhavam o ponto cego, e é por isso que ele sobreviveu a duas rondas de correção.
+
+**A correção distingue dois `"/"` que se parecem e não são.** Em atributo de endereço (`href`,
+`src`, `action`, `formaction`), `"/"` quer dizer «o início deste site» — e dentro do shard o início
+deste site é o início da subárvore da escola, logo leva o prefixo. Fora de um atributo, `"/"` é o
+separador de `x.split("/")` e de `s.replace("/", …)`, e prefixá-lo partiria a página de um jeito que
+não aparece na tela e só se vê na consola. As duas metades estão medidas na prova (§5 de
+`provar-escola-por-caminho`: «a barra sozinha ganha o prefixo» **e** «`split("/")` não leva»).
+
+**A prova ganhou o padrão que faltava.** A varredura passou a procurar também a raiz pura, e a lista
+de raízes deixou de ser a única testemunha.
+
+**Medido ao vivo depois do deploy:** `…/breu/bastidores/estudio` — 5 `href="/breu/"`, **zero**
+`href="/"`; o mesmo no beta.
+
+### 2. A garantia que ela pediu
+
+> «Quando eu criar uma outra escola de teste pelo painel […] a URL dela vai ser similar a essa que
+> você me passou? […] Eu preciso dessa garantia.»
+
+**A lista já estava certa; a criação não.** O `provisionarDentroDoShard` devolvia `dominio.url` —
+`<escola>.padd.com.br` —, e na leaf esse endereço não existe: não há zona na conta, o `ligarDominio`
+fica pendente, `dominio.ok` é falso, e o que se devolvia era **`null`**. O efeito: a resposta da
+criação diria «endereço a ser ligado» e o e-mail de boas-vindas sairia **sem link nenhum**, para uma
+escola que abre.
+
+**O que foi feito.** `criarEscola` recebe `urlBase` — `painel.baseDasEscolas(env)`, a mesma função da
+lista e da API — e devolve o endereço do caminho. Na produção a base é `null` e nada muda.
+`urlPropria` continua a ser o domínio próprio, e continua `null` onde não há zona: são duas
+perguntas diferentes, e é a distinção entre elas que permite à produção anunciar o endereço
+definitivo e à leaf anunciar o que abre hoje.
+
+**A garantia ficou medida, e sem criar escola nenhuma:** a prova §E chama o mesmo
+`provisionarDentroDoShard` com um KV de memória e verifica que o endereço é
+`…/batata/` na leaf, `null` na produção, e que a escola fica **registada no mapa**
+(`escolas/por-host`) — que é o que faz `…/batata/aulas/` resolver pelo caminho. Um endereço
+devolvido sem a entrada no mapa seria uma promessa por cumprir.
+
+**A REGRA, para o dia em que ela criar a Calango ou a Batata:** a escola de ensaio nasce **na leaf**,
+e o endereço dela é `https://lastro-teste.lastro-leaf.workers.dev/<slug>/`. No beta, o mesmo com
+`lastro-beta`. Na produção, `<slug>.padd.com.br` — que exige a rota, e a rota exige
+`Workers Routes: Edit`, que o token da produção não tem.
+
+### 3. As perguntas sobre a Cloudflare, respondidas com medição
+
+**«Eu tenho o `danca` que aponta para `lastro.padd.com.br` — onde está o `danca.padd.com.br`?»**
+É o **mesmo Worker**, com **dois hostnames**. Não há um segundo Worker, e é por isso que não aparece
+na lista. Medido agora:
+
+| host | sem senha | com senha | `/financeiro` |
+|:--|:--|:--|:--|
+| `danca.padd.com.br` | **401** | 200 | 200 — «Financeiro · Sistema Lastro» |
+| `lastro.padd.com.br` | **200** | 200 | **404** |
+
+Um Worker, dois endereços, e o que os separa é **código** (`ehPaginaPublica` em `raiz.js`), não dois
+deploys: o host público serve a campanha e só o botão de criar escola; o host do painel serve tudo,
+atrás da senha.
+
+**«O `lastro-teste` da produção aponta para `breu.padd.com.br` — isso está errado.»** Está. É
+resíduo do expurgo de 07/12: as rotas ficaram, a escola saiu. Medido: `breu.padd.com.br` → **404**, e
+`clablun.padd.com.br` → **404** — porque o KV da produção não tem `escolas/por-host` (responde
+`10009 key not found`), e sem mapa o shard não sabe de que escola é aquele host. Servem 404, não dado
+de ninguém. **Remover é à mão:** Cloudflare → Workers & Pages → `lastro-teste` → Settings → Routes.
+O token da produção continua sem `Workers Routes: Edit` (`DELETE` → 403), como já estava declarado.
+
+**«A promoção para a produção passou?»** Passou, e a publicação também. O `wrangler deploy` que
+falhou de manhã com `code: 10013` correu **verde** desta vez, sem se lhe tocar. Medido no painel da
+produção: `nav-voltar` em `/financeiro`, `/monitoramento` e `/escolas-vivas`, e a `tira-de-abas` nas
+duas páginas de abas. A produção continua **sem escola nenhuma** (`/api/escolas` → `[]`), e a página
+pública responde **200** com o botão de criar escola.
