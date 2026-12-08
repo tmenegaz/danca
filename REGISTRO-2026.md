@@ -71102,3 +71102,85 @@ chaves e 129 sobras; APROVADO depois):
   no próprio commit da promoção, a correr o gerador no destino; mas o desenho continua a levar um
   derivado de uma casa para outra, e o remédio é o `derivados` correr sempre. Está declarado, não
   resolvido.
+
+## 08/12/2026 — O monitoramento da produção não tinha cópia nenhuma, e o resumo dizia outro número
+
+**O que motivou.** Ela olhou o painel da produção depois da limpeza e desconfiou do que via:
+
+> «quando eu tô em danca.padd.com.br no monitoramento, eu tenho registros aqui de uso do GitHub,
+> CI/CD, tem registros aqui do Cloudflare, pedidos ao Worker, leitura de KV, escrita de KV,
+> listagem de KV, apagamento de KV. […] Tem dados aqui que não são desse ambiente. […] Você pode
+> verificar se esses dados estão corretos mesmo ou se são cópias que nós fizemos do ambiente que
+> agora é o Leaf, mas antes não era?»
+
+**A resposta, medida: não são cópias.** A consulta GraphQL que o próprio painel faz, corrida à mão
+na conta da produção, devolve **exactamente** os números da tabela — 6 694 leituras e 39 escritas a
+02/12, 16 840 e 357 a 04/12, 107 apagamentos a 07/12 — e `porScript` com os dois Workers
+(`lastro-teste` 6 526, `danca` 2 434). Não há segunda fonte: é o fornecedor a responder.
+
+**O que explica os dias anteriores ao ambiente é a IDADE DA CONTA**, e ela foi lida:
+
+| conta | criada em |
+|:--|:--|
+| `lastro-leaf` | **2026-12-05T02:42:15Z** |
+| `lastro-beta` | **2026-12-05T02:42:36Z** (21 s depois) |
+| a da produção (`Tmenegaz77@gmail.com's Account`) | **2026-03-05T10:35:06Z** |
+
+A produção usa a conta **antiga** — a do ambiente único, nove meses mais velha do que as outras
+duas. O uso de 02 a 04/12 é dela, é real, e **não há como apagá-lo**: são métricas do fornecedor e o
+Cloudflare não esquece. Numa casa nova os mesmos dias vêm a zero, e é isso que se vê na leaf e no
+beta.
+
+**A resposta corrige também o que ela supôs sobre a leaf.** «tá correto existir lá, porque de fato
+tudo isso aconteceu na Leaf» — não aconteceu. A leaf nasceu a 05/12; o histórico de 02 a 04/12 está
+na conta que hoje é a produção, porque era lá que o sistema vivia antes da migração.
+
+**O que foi decidido.**
+
+- **A conta ganha idade no painel**, e a frase muda com o caso. Conta mais nova do que a janela: «os
+  primeiros N dias vêm a zero porque não havia conta — não é falha de leitura». Conta mais velha:
+  «os dias são uso **dela**, e não medições copiadas de outra casa». Sem leitura: não se diz nada —
+  uma data inventada seria pior do que a ausência, porque parece medição.
+- **A data vai em UTC**, e não no fuso da casa: a janela é em dias UTC, e misturar as duas réguas
+  punha a conta a nascer a «04/12 às 23:42» ao lado de uma janela que começa em «2026-12-02».
+- **A leitura é UM pedido** (`GET /accounts/<id>`), guardado uma semana no `monitor/cache` — uma
+  conta não nasce duas vezes.
+
+**E um defeito que ela não pediu, encontrado ao medir: dois números para a mesma pergunta.** O
+resumo dizia **«GitHub: 40 de 2000 min»** e o bloco logo abaixo **«Usado no mês: 281 min»**. Os dois
+estavam certos: o resumo lia `github.minutos` — a **atribuição**, os runs que aquele Worker leu num
+repositório só — e o bloco lia a **fatura**, que é do dono e cobre os três repositórios. O errado era
+o âmbito, e ninguém o declarava. É a mesma família do «sem apelido em todas as fichas»: um número
+certo com o âmbito errado lê-se como mentira.
+
+O resumo passou a mostrar o **consumo**, e quando o número é da regra di-lo ao lado: «só neste
+repositório — a fatura é do dono e cobre os três».
+
+**Onde entrou.** `motor/servidor/analitica-cloudflare.js` — `idadeDaConta()`, um pedido e três
+desfechos (data, recusa com o estado, sem token). `motor/nucleo/monitoramento.js` —
+`resumirCloudflare({…, conta})` devolve `conta` e `diasAnterioresAConta`. `motor/servidor/raiz.js` —
+a leitura com cache de uma semana. `motor/servidor/painel-html.js` — `minutosDoGithub()` (o consumo
+e o âmbito) e a frase da idade no bloco do Cloudflare.
+
+**Com o quê.** os quatro ficheiros acima e `experimentos/provar-monitoramento.js`.
+
+**Medido depois, nos três painéis:**
+
+| painel | resumo | a conta |
+|:--|:--|:--|
+| produção | **281** de 2 000 (igual ao bloco) | «existe desde 05/03/2026 · é mais antiga do que a janela inteira · os dias são uso dela» |
+| beta | **281** de 2 000 | «desde 05/12/2026 · os primeiros 3 dias vêm a zero porque não havia conta» |
+| leaf | **281** de 2 000 | «desde 05/12/2026 · os primeiros 3 dias vêm a zero» |
+
+**O que ainda não está feito.**
+
+- **O `281` é o mesmo nos três painéis, e está certo** — a fatura do GitHub é do dono e cobre os três
+  repositórios. Quem distingue a parte de cada casa é a tabela `porRepositorio` do bloco (danca 219 ·
+  danca-prod 35 · danca-beta 27).
+- **Uma vermelha pré-existente, declarada:** `provar-o-objetivo-que-ficava-por-decidir` falha por
+  **data drift** — a asserção assume um ciclo de cinco («o 06 não ganha blocos») e
+  `escola/breu/envelopes`, de 04/12, declara objetivos até 6. Não é desta mudança e não está na
+  linha de base de 27/11 porque a prova é posterior.
+- **Oito provas da linha de base passam agora**, e o `correr-provas` pede que saiam de
+  `provas-vermelhas.json`. É arrumação da linha de base, não desta mudança, e fica para quando
+  alguém a puder medir inteira sem carga.
