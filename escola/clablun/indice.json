@@ -45,5 +45,22 @@
         "professores/ramona-pires/ciclos/ciclo-01-clablun/plano-observacao/prompts/elicitar-ciclo.md"
       ]
     }
+  ],
+  "recriacao": [
+    {
+      "em": "2026-12-08T16:54:01+00:00",
+      "motivo": "restaurada no worktree a pedido da proprietária: «o Clablun pertence à leaf por origem. Foi criado para existir na leaf, por definição» — a migração de 06/12 não levou as escolas, e este ambiente é o do desenvolvimento com tudo, incluindo o que foi criado e o que foi apagado",
+      "professor": {
+        "slug": "ramona-pires",
+        "nome": "Ramona Pires"
+      },
+      "responsavel": "Ramona Pires",
+      "ciclo": "01",
+      "fonte": {
+        "pacote": "git, do commit anterior à remoção (18151216^)",
+        "dados": "KV do beta (clonado da produção a 06/12, antes do expurgo de 07/12)",
+        "pagamentos": "nenhum: o livro da produção foi esvaziado a 07/12 e não há registo de origem; a proprietária vai marcá-los nos painéis"
+      }
+    }
   ]
 }

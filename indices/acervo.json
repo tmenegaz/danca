@@ -15,6 +15,22 @@
       "numero": "01",
       "professor": "demi-plie",
       "sem_ancora": false
+    },
+    {
+      "ancora": {
+        "hash": "a9d5d271c6397a20ee59eacce6a7465fd27a3626cbaaaa60a98fa3d0e2880ca8",
+        "id": "ciclo-01-clablun",
+        "lida": true,
+        "parent_hash": ""
+      },
+      "aulas": 0,
+      "documentos": 3,
+      "escola": "clablun",
+      "estado": "ancorado",
+      "id": "ciclo:ramona-pires/01/clablun",
+      "numero": "01",
+      "professor": "ramona-pires",
+      "sem_ancora": false
     }
   ],
   "escolas": [
@@ -156,22 +172,24 @@
       "slug": "calango"
     },
     {
-      "ciclos": [],
+      "ciclos": [
+        "ciclo:ramona-pires/01/clablun"
+      ],
       "contagens": {
         "anamneses": 0,
         "aulas": 0,
-        "ciclos": 0,
-        "ciclos_com_ancora": 0,
+        "ciclos": 1,
+        "ciclos_com_ancora": 1,
         "planos": 0,
         "pos": 0,
         "recortes": 0,
         "registros": 0
       },
-      "criada_em": "2026-11-26T01:29:13.079071+00:00",
-      "expurgada": true,
+      "criada_em": "2026-12-08T16:54:01+00:00",
+      "expurgada": false,
       "expurgada_em": "2026-12-08T03:03:25.255Z",
       "expurgos": 1,
-      "habilitada": false,
+      "habilitada": true,
       "id": "escola:clablun",
       "nome": "clablun",
       "preservado": [],
@@ -247,7 +265,7 @@
     ],
     "estados": [
       {
-        "contagem": 1,
+        "contagem": 2,
         "rotulo": "Com âncora",
         "valor": "ancorado"
       }
@@ -429,9 +447,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "d7d67100"
+    "commit": "462b0141"
   },
-  "gerado_em": "2026-12-08T03:20",
+  "gerado_em": "2026-12-08T16:54",
   "nao_indexado": [
     {
       "familia": "conteudo",
@@ -683,7 +701,9 @@
       "slug": "rabo-gramde"
     },
     {
-      "ciclos": [],
+      "ciclos": [
+        "ciclo:ramona-pires/01/clablun"
+      ],
       "escolas": [
         "clablun"
       ],
