@@ -248,6 +248,31 @@ async function pedirPagina(env, host) {
   }
 }
 
+/* ── 6. NENHUM LEITOR DO ÍNDICE ESQUECE O `env` ──────────────────────────────────────────────
+ *
+ * O DEFEITO QUE ISTO PRENDE, medido a 08/12/2026 na produção: o financeiro do `danca.padd.com.br`
+ * mostrava a `breu` como ESCOLA VIVA. A causa não era o dado — o acervo da produção dizia
+ * `expurgada: true`. Era a chamada: `escolasDoIndice({ token })`, sem `env`. Sem `env`, o
+ * `doGitHub` cai nos valores POR OMISSÃO, que são o repositório da LEAF — e a página lia o acervo
+ * da outra casa. Na leaf a `breu` é viva (expurgada a 27/11 e recriada); na produção está expurgada
+ * desde 07/12. Duas casas, duas respostas, e a página mostrava a da outra.
+ *
+ * É a MESMA família do `GITHUB_REPO` escrito à mão: uma leitura que atravessa os ambientes sem
+ * ninguém dar por isso, porque o resultado é plausível. Um acervo sempre existe; o errado também.
+ *
+ * A asserção é sobre o CÓDIGO, e é de propósito: o que se quer impedir é a chamada esquecida, e
+ * essa não tem comportamento — tem forma. Cada leitor do índice tem de nomear a casa. */
+{
+  const fonte = fs.readFileSync(path.join(RAIZ, 'motor/servidor/raiz.js'), 'utf8');
+  const chamadas = [...fonte.matchAll(/(escolasDoIndice|acervoDoIndice)\(\{([^}]*)\}\)/g)]
+    .map((m) => ({ funcao: m[1], args: m[2].replace(/\s+/g, ' ').trim() }));
+  provar('há leitores do índice para conferir (a asserção seguinte não mede o vazio)',
+    chamadas.length >= 4, chamadas.length);
+  const semCasa = chamadas.filter((c) => !/\benv\b|\b\.\.\./.test(c.args));
+  provar('nenhum leitor do índice esquece o `env` (senão lê o acervo de outra casa)',
+    semCasa.length === 0, semCasa);
+}
+
 console.log('\n' + ok + ' ok, ' + ko + ' falha(s)');
   process.exit(ko ? 1 : 0);
 })().catch((e) => {

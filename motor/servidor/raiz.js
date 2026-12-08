@@ -5128,7 +5128,11 @@ async function fetch(request, env) {
        * planos é a do catálogo — a mesma que a página da criação mostra. Uma segunda lista de
        * preços seria uma segunda lista a divergir no dia em que o preço mudasse. */
       if (apagadas) {
-        const [todas, professores] = await escolasDoIndice({ token });
+        /* O `env` VAI JUNTO (08/12/2026). Sem ele, `doGitHub` cai nos valores por omissão — o
+         * repositório da LEAF — e a lista das apagadas lia o acervo de outra casa. Foi a mesma
+         * família de erro que o `GITHUB_REPO` escrito à mão: a página abria, os números vinham, e
+         * vinham do ambiente errado. */
+        const [todas, professores] = await escolasDoIndice({ token, env });
         /* O LIVRO LIDO UMA VEZ, e não uma por linha (27/11/2026). A chave é global
          * (`financeiro/mensalidades`), e a dívida de cada escola sai dela — uma leitura para a
          * lista inteira, como já se faz no financeiro. Sem KV, o livro é vazio e ninguém fica
@@ -5438,8 +5442,13 @@ async function fetch(request, env) {
       // AS ESCOLAS VIVAS, pelas mesmas fontes que a lista das vivas usa (`escolasDoIndice` é lido
       // uma vez e serve à tabela e ao `<select>` do desconto) — é o que impede o formulário de
       // oferecer uma escola que já não existe.
+      /* O `env` VAI JUNTO, e a falta dele era O DEFEITO desta página (08/12/2026): sem `env`,
+       * `doGitHub` cai no repositório por omissão — o da LEAF — e o financeiro da PRODUÇÃO lia o
+       * acervo da leaf. Medido: `breu` aparecia VIVA no `danca.padd.com.br` porque é viva no acervo
+       * da leaf (expurgada a 27/11 e recriada), enquanto no acervo da produção está expurgada desde
+       * 07/12. Duas casas, duas respostas, e a página mostrava a da outra. */
       const [escolas, professores] = token
-        ? await escolasDoIndice({ token })
+        ? await escolasDoIndice({ token, env })
         : [[], []];
       void professores;
       const pix = await lerPix(env && env.PADD_KV, env);
@@ -5699,7 +5708,7 @@ async function fetch(request, env) {
        * passaria a ser o que gasta a cota. A cache de 1 hora existe para isso, e o tecto de 8
        * escolas por abertura (declarado acima, no orçamento dos subpedidos) impede que a rota caia
        * pelo limite de 50 quando o sistema tiver as escolas que se espera que venha a ter. */
-      const escolas = token ? (await escolasDoIndice({ token }))[0].filter((e) => !e.expurgada) : [];
+      const escolas = token ? (await escolasDoIndice({ token, env }))[0].filter((e) => !e.expurgada) : [];
       const chaves = Object.assign({}, cache.chaves || {});
       let listouAgora = 0;
       const velha = !cache.chavesEm || (Date.now() - Date.parse(cache.chavesEm)) > 3600 * 1000;
