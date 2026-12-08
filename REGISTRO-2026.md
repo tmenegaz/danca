@@ -70603,3 +70603,79 @@ presente, string inteira com domínio), que é o que o parser pode perder.
 por **deriva de dado** — ele lê o envelope de plano mais recente de `escola/breu/envelopes`, e o
 envelope de agora declara objetivos até ao 6, quando a asserção assume um ciclo de cinco. Não é código
 partido; é uma prova que depende do conteúdo do dia. Fica por arrumar.
+
+---
+
+## 08/12/2026 — `lastro.padd.com.br`: o domínio está vivo, e o link que ele anunciava ia à parede
+
+**A PERGUNTA DELA:** *«o que aconteceu com esse endereço, lastro.padd.com.br? Ele tá funcionando ainda?
+O que aconteceu? Ele não é mais um ambiente? […] será que o domínio foi apagado?»*
+
+**O DOMÍNIO NÃO FOI APAGADO, E NÃO É UM AMBIENTE — é a segunda porta da produção.** Medido:
+
+| endereço | resposta | o que é |
+|:--|:--|:--|
+| `lastro.padd.com.br` | **200**, `modo: publico` | a apresentação e o lugar de criar escola — sem senha |
+| `danca.padd.com.br` | **401** (sem credencial) | o painel da proprietária — com senha |
+
+Os dois são o **mesmo Worker** (`name: danca`, `AMBIENTE: prod`), separados pelo host em
+`ehPaginaPublica`. O DNS resolve, e a página abre com os **três planos** (`Básico` 69,90 ·
+`Intermediário` 99,90 · `Avançado` 139,90), as extensões, o Pix e as cinco etapas do cadastro
+(escola · professor · plano · pagamento · a escola). Nada foi extinto.
+
+**O QUE ESTAVA PARTIDO ERA O QUE ELE ANUNCIAVA.** `HOST_PUBLICO` na produção dizia
+`danca.padd.com.br` — **o painel**. E é dessa `var` que saem os links com token que vão por e-mail
+(`/consultor/<token>`, `/visita/<token>`, `/recriar/<token>`, via `urlDaPaginaPublica`). Medido ao
+vivo, com um token falso:
+
+| endereço | `/visita/<token>` | `/consultor/<token>` |
+|:--|:--:|:--:|
+| `lastro.padd.com.br` | **200** | 404 (rota existe, token não) |
+| `danca.padd.com.br` | **401** | **401** |
+
+Ou seja: **o link que o consultor recebia mandava-o para a parede da senha.** `api/pagina` anunciava
+`https://danca.padd.com.br` como endereço público.
+
+**A CAUSA é a forma da troca na promoção.** Ela era um `replace` do host de **origem** pelo de
+**destino** — e na leaf e no beta as duas `var` têm o **mesmo texto**, porque não há domínio lá e é
+de propósito. A troca levava as duas, e a produção ficou com o painel no lugar do público.
+
+**A CORREÇÃO.** Uma coluna própria na tabela dos ambientes (`hostPublico`) e uma troca pelo par
+`"HOST_PUBLICO": "…"` inteiro, que corre **antes** da do `hostDono` — uma chave a fazer parte do que
+se procura não tem como apanhar a outra `var`. Cadeia medida: leaf e beta coincidem (e é correcto),
+prod `HOST_DONO = danca.padd.com.br` e `HOST_PUBLICO = lastro.padd.com.br`.
+
+**E A PROVA TINHA O DEFEITO ESCRITO COMO EXPECTATIVA.** Uma asserção do `provar-promocao.js` exigia
+`"HOST_PUBLICO": "danca.padd.com.br"`. Enquanto a prova pediu a coisa errada, ela **defendeu o
+defeito** — e foi por isso que ele passou por três promoções. Passa a exigir `lastro`, e ganhou a
+cadeia inteira das três casas.
+
+Medido depois: `api/pagina` anuncia `https://lastro.padd.com.br`.
+
+### A pergunta que ela não tinha a certeza: «ela pode testar por um tempinho?»
+
+**Não — e o documento diz o contrário do que ela temia.** O mês de demonstração é o plano
+**`consultoria`**, e ele **não se pede pela página pública**. Medido, com o cadastro completo e
+`plano: consultoria`:
+
+> `{"ok":false,"erro":"o plano consultoria é criado pela administração do Sistema Lastro, e não pela
+> página da escola. Escolha um dos planos para criar a sua."}`
+
+O catálogo declara-o `"publico": false`, e o `PLANO-DA-ESCOLA-EM-CONSULTORIA` §5.4 diz a mesma coisa
+por outra via: um plano de demonstração a aparecer ao lado dos pagos seria uma oferta que ninguém
+pode aceitar. **Quem entrega o mês é ela, como consultora** — pela área do consultor, com o link
+`/visita/<token>` → `/consultor/<token>`. Nada foi criado nesta medição: todas as respostas foram
+recusas, e o KV e o repositório da produção continuam com 22 chaves e zero resíduo.
+
+### O que fica declarado, e é uma limitação real
+
+**As três portas com token só abrem em produção.** `/visita/`, `/consultor/` e `/recriar/` vivem
+dentro do ramo público, e `ehPaginaPublica` trata **qualquer** `*.workers.dev` como o lado do painel,
+atrás de senha (está escrito na config: «o `.workers.dev` conta sempre como o lado do painel»). Como a
+leaf e o beta vivem só no `.workers.dev`, medido: `/visita/<token>` dá **401** nas duas.
+
+Consequência para o método dos três ambientes: **o fluxo do consultor e o convite de recriação não se
+ensaiam no beta.** Só em produção, onde `padd.com.br` existe. É a mesma família do que falta no
+`publicar.yml` — o ensaio que não cobre o caminho que a produção percorre. Fica declarado, não
+corrigido: dar ao beta um endereço público é uma decisão de infraestrutura (domínio, zona, rota), e
+não uma linha de código.
