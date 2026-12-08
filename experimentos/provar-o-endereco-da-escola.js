@@ -52,6 +52,13 @@ const path = require('path');
 const RAIZ = path.join(__dirname, '..');
 const painel = require(path.join(RAIZ, 'motor/servidor/painel-html.js'));
 
+/** O mapa de escolas guarda um cache por isolate (um `WeakMap`); entre dois cenários da mesma
+ *  prova é preciso esquecê-lo, senão o segundo mede o mapa do primeiro. */
+function mapaDeEscolasEsquecer(/* kv */) {
+  const m = require(path.join(RAIZ, 'motor/servidor/mapa-de-escolas.js'));
+  if (typeof m.esquecer === 'function') m.esquecer();
+}
+
 let ok = 0;
 let ko = 0;
 function conferir(titulo, condicao, dado) {
@@ -166,6 +173,53 @@ const ligacoesDaEscola = (html) => (html.match(/href="(https?:[^"]+)"/g) || [])
       !/'https:\/\/' \+ dominioDaEscola\.hostname/.test(raiz), null);
   }
 
-  console.log('\n' + (ko ? 'FALHOU — ' + ok + ' ok, ' + ko + ' falha(s).' : 'TUDO CERTO — ' + ok + ' asserção(ões): a ligação de uma escola leva ao endereço da casa em que se está — o shard, por caminho, na leaf e no beta; o próprio, por host, na produção —, nas duas listas que ligam, na dos professores e na API; e o nome de uma escola apagada não é uma porta que não abre.'));
+  console.log('\nE. A ESCOLA QUE NASCE HOJE — o endereço que a criação devolve é o que abre');
+  {
+    /* A GARANTIA QUE ELA PEDIU, com as palavras dela: «quando eu criar uma outra escola de teste
+     * pelo painel […] a URL dela vai ser similar a essa que você me passou? […] Eu preciso dessa
+     * garantia.» A lista já estava certa; a CRIAÇÃO devolvia `null` na leaf — porque devolvia o
+     * domínio próprio, que ali não existe. Medido aqui, sem criar escola nenhuma: chama-se o
+     * mesmo `provisionarDentroDoShard` com um KV de memória. */
+    const prov = require(path.join(RAIZ, 'motor/servidor/provisionar-escola.js'));
+    const kvDeMentira = {
+      _d: new Map(),
+      async get(k) { return this._d.has(k) ? this._d.get(k) : null; },
+      async put(k, v) { this._d.set(k, String(v)); },
+      async delete(k) { this._d.delete(k); },
+      async list() { return { keys: [...this._d.keys()].map((name) => ({ name })), list_complete: true }; },
+    };
+    const criar = (urlBase) => prov.provisionarDentroDoShard({
+      escola: 'batata', nome: 'Batata', senhaAdmin: 'x', senhaProfessor: 'y',
+      professorNome: 'Demi Plié', professorSlug: 'demi-plie',
+      /* Sem token: `ligarDominio` recusa de imediato e é o caso da leaf — não há zona na conta,
+       * e o que se mede é o que a função DEVOLVE quando o domínio próprio não existe. */
+      token: null, accountId: null, zona: undefined, shardScript: 'lastro-teste',
+      kv: kvDeMentira, urlBase,
+    });
+    const naLeaf = await criar(painel.baseDasEscolas(LEAF));
+    conferir('na leaf, a escola que nasce devolve o endereço do CAMINHO — o que abre',
+      naLeaf.url === 'https://lastro-teste.lastro-leaf.workers.dev/batata/', naLeaf.url);
+    conferir('…e o domínio próprio continua declarado como inexistente (não se inventa)',
+      naLeaf.urlPropria === null, naLeaf.urlPropria);
+    const naProd = await criar(painel.baseDasEscolas(PROD));
+    conferir('na produção, a criação NÃO devolve endereço de caminho (lá é por host)',
+      naProd.url === null, naProd.url);
+
+    /* E O MAPA, que é o que faz `…/batata/` RESOLVER: a resolução por caminho só aceita um
+     * primeiro segmento que seja o slug de uma escola que o mapa já conhece. Se a criação não
+     * escrevesse o valor no mapa, o endereço devolvido seria uma promessa por cumprir. */
+    const mapa = await kvDeMentira.get('escolas/por-host');
+    conferir('a criação regista a escola no mapa (é o que faz `…/batata/` resolver)',
+      Boolean(mapa) && Object.values(JSON.parse(mapa)).includes('batata'), mapa);
+
+    const resolucao = require(path.join(RAIZ, 'motor/servidor/mapa-de-escolas.js'));
+    mapaDeEscolasEsquecer(kvDeMentira);
+    const r = await resolucao.resolver({ PADD_KV: kvDeMentira, ESCOLA_POR_CAMINHO: 'sim' },
+      'lastro-teste.lastro-leaf.workers.dev', '/batata/aulas/');
+    conferir('…e o pedido por `…/batata/aulas/` resolve à escola, pelo caminho',
+      r.escola === 'batata' && r.origem === 'caminho', r);
+  }
+
+  console.log('\n' + (ko ? 'FALHOU — ' + ok + ' ok, ' + ko + ' falha(s).' : 'TUDO CERTO — ' + ok + ' asserção(ões): a ligação de uma escola leva ao endereço da casa em que se está — o shard, por caminho, na leaf e no beta; o próprio, por host, na produção —, nas duas listas que ligam, na dos professores e na API; a criação devolve o endereço que abre e regista a escola no mapa; e o nome de uma escola apagada não é uma porta que não abre.'));
   process.exit(ko ? 1 : 0);
 })();

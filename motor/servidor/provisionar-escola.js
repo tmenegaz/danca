@@ -214,7 +214,7 @@ function senhaAleatoria() {
  * `senhaProfessor` idem — a do dono é derivada da mesma, como sempre foi (o professor inicial é a
  * pessoa de contacto da escola).
  */
-async function provisionarDentroDoShard({ nome, senhaAdmin, senhaProfessor, professorNome, professorSlug, token, accountId, zona, shardScript, kv, escola }) {
+async function provisionarDentroDoShard({ nome, senhaAdmin, senhaProfessor, professorNome, professorSlug, token, accountId, zona, shardScript, kv, urlBase, escola }) {
   if (!kv || typeof kv.put !== 'function') {
     throw new ErroDeProvisionamento('kv', 'o shard precisa do KV ligado para registar a escola — sem ele a escola nasce e ninguém sabe dela');
   }
@@ -296,10 +296,27 @@ async function provisionarDentroDoShard({ nome, senhaAdmin, senhaProfessor, prof
     token, escola, script: shardScript, zona: zona || undefined,
   });
 
+  /* O ENDEREÇO QUE SE DEVOLVE É O QUE ABRE — E NUMA CASA SEM ZONA NÃO É O PRÓPRIO (08/12/2026).
+   *
+   * Aqui devolvia-se `dominio.url`, isto é, `<escola>.padd.com.br`. Na produção está certo: é lá
+   * que a escola é servida por HOST. Na leaf e no beta esse endereço **não existe** — não há zona
+   * na conta, o `ligarDominio` fica pendente, `dominio.ok` é falso e o que se devolvia era `null`.
+   * O efeito medido: a resposta da criação dizia «endereço a ser ligado» e o e-mail de boas-vindas
+   * saía sem link nenhum, para uma escola que **abre** — em `…/<escola>/`, no shard.
+   *
+   * `urlBase` vem de quem sabe em que casa se está (`painel.baseDasEscolas(env)`, a mesma função
+   * que a lista e a API usam). Com ela, o endereço devolvido é o do caminho; sem ela — na
+   * produção, ou numa casa que não se declara —, tudo fica como estava.
+   *
+   * `urlPropria` continua a ser o domínio próprio, e continua `null` onde não há zona: são duas
+   * perguntas diferentes, e é a distinção entre elas que permite à produção mostrar o endereço
+   * definitivo e à leaf mostrar o que abre hoje. */
+  const base = String(urlBase || '').trim().replace(/\/+$/, '');
+  const doCaminho = base ? base + '/' + escola + '/' : null;
   return {
     escola,
     nome,
-    url: dominio && dominio.ok ? dominio.url : null,
+    url: doCaminho || (dominio && dominio.ok ? dominio.url : null),
     dominio,
     urlPropria: dominio && dominio.ok ? dominio.url : null,
     shard: shardScript,
@@ -338,7 +355,7 @@ async function criarEscola(opcoes) {
 }
 
 /** Os passos 1–6 do provisionamento. Separado para o `criarEscola` poder desfazê-los num só lugar. */
-async function provisionarEscolaZero({ nome, senhaAdmin, token, accountId, githubToken, professorNome, professorSlug, senhaProfessor, professorEhDono, zona, shardScript, kv }, escola) {
+async function provisionarEscolaZero({ nome, senhaAdmin, token, accountId, githubToken, professorNome, professorSlug, senhaProfessor, professorEhDono, zona, shardScript, kv, urlBase }, escola) {
   const base = '/accounts/' + accountId + '/workers';
 
   /* A ESCOLA NASCE DENTRO DO SHARD (15/11/2026) — e este é o ramo que o faz.
@@ -365,6 +382,7 @@ async function provisionarEscolaZero({ nome, senhaAdmin, token, accountId, githu
    * adicionais. É a mesma regra, no mesmo sítio (o KV da escola), e não uma segunda forma. */
   if (shardScript) {
     return await provisionarDentroDoShard({
+      urlBase,
       nome, senhaAdmin, senhaProfessor, professorNome, professorSlug, professorEhDono,
       token, accountId, zona, shardScript, kv, escola,
     });

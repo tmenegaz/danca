@@ -1357,6 +1357,11 @@ async function responderCriacao(request, env, opcoes) {
        * escolas que já existem. É a `vars` que decide, e ela é declarada no `wrangler.danca.jsonc`. */
       shardScript: String((env && env.SHARD_SCRIPT) || '').trim() || null,
       kv: env && env.PADD_KV,
+      /* O ENDEREÇO QUE ABRE NESTA CASA (08/12/2026) — ver `provisionar-escola.js`. É a mesma
+       * resposta que a lista das vivas e o `/api/escolas` já dão: numa casa sem zona a escola
+       * abre em `…/<escola>/`, e não em `<escola>.padd.com.br`. Sem isto, a criação devolvia
+       * `url: null` e o e-mail de boas-vindas saía sem link nenhum. */
+      urlBase: painel.baseDasEscolas(env),
     });
     // O motor completo nasce no workflow `criar-escola.yml` — a página só cria a escola
     // «zero» + segredos; o scaffold + o deploy do motor vêm do Actions. Sem GITHUB_TOKEN
@@ -3613,6 +3618,7 @@ async function recriarEscola({ env, escola, plano, lotesProfessores, lotesAlunos
       zona: env && env.ZONA_ESCOLAS,
       shardScript: shard || null,
       kv: env && env.PADD_KV,
+      urlBase: painel.baseDasEscolas(env),
     });
   } catch (err) {
     const status = (err && err.etapa === 'existe') ? 409 : 500;
