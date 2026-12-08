@@ -2291,3 +2291,6 @@ validacoes/**/*.pdf
 
 # O livro de pagamentos não se perde: leitura estrita, cópia por pagamento, reconstituição (08/12/2026).
 !experimentos/provar-o-livro-nao-se-perde.js
+
+# O consultor de ensaio nasceu no ambiente único, que é a leaf por origem (08/12/2026).
+!experimentos/mover-o-consultor-de-teste.js
