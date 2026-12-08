@@ -70471,3 +70471,76 @@ passa a ter outro esquema), o KV antigo continua como estava e o código novo te
 ainda: versão de esquema declarada por envelope, caminho de migração, nem cópia de segurança antes de
 deploy. **É a próxima peça de arquitetura**, e é a que responde ao medo dela — sem ela, a primeira
 correção que mude a forma de um dado pode partir o dado de um cliente.
+
+---
+
+## 08/12/2026 — As escolas expurgadas apareciam vivas, e o contrato delas não estava em sítio nenhum
+
+**O QUE ELA VIU, e estava certo em cada palavra:** no `danca.padd.com.br`, a `breu` e a `clablun`
+continuavam nas escolas vivas; o financeiro delas dizia «a aguardar · Plano: — · Mensalidade: — · Franquia: —»;
+e os dados do contrato não estavam em lado nenhum — enquanto o mesmo ecrã na leaf mostrava tudo
+(«Básico · R$ 69,90 · 130 aulas/mês · em mora R$ 71,56»). *«Isso é o que não pode acontecer.»*
+
+**ERAM CINCO FUROS, e três deles são de desenho.** Nenhum era o dado a estar errado em cada casa — o
+dado estava certo em cada casa e a leitura é que atravessava.
+
+**1. O expurgo apagava o contrato.** A regra de 27/11 preservava `bastidores/<escola>/comercial` **só
+quando a escola saía devendo**. A de 23/11 — «a parte financeira não pode expurgar, ela fica para
+histórico» — é mais larga, e o próprio `raiz.js` já a citava no financeiro **enquanto o expurgador
+apagava a chave**. São duas perguntas: «esta escola devia?» e «o que é que ela contratou?». A dívida
+governava a segunda, e não devia. Agora o contrato fica sempre; o dado vivo sai na mesma; e o elo diz
+o que ficou (`preservado[]`).
+
+**2. E o contrato guardado fazia a escola parecer recriada.** `reconstruindo` compara a data do
+contrato com a do expurgo. Com o contrato de uma vida anterior guardado, `23:25 > 09:39` e a `breu`
+voltou a aparecer «viva» — o mecanismo da recriação a ler um documento de escola morta como certidão
+de nascimento. O elo leva `preservado[]` até ao acervo, e um contrato preservado não é recriação.
+
+**3. O guião das bancadas podava o livro.** `experimentos/expurgar-escolas-da-producao.js` apagava as
+linhas da escola em `financeiro/mensalidades` e `financeiro/cobrancas`, contra **três** comentários do
+motor que dizem o contrário — um deles literalmente «3-bis. O LIVRO DO FINANCEIRO NÃO SE TOCA». Um
+instrumento que fala com a API por fora **não herda as regras do motor**: tem de as declarar. E não
+escrevia o elo que o próprio cabeçalho prometia — daí o painel continuar a ler `expurgada: false`.
+
+**4. O financeiro lia o acervo da LEAF.** `escolasDoIndice({ token })` — **sem `env`** — em três
+sítios. Sem `env`, o `doGitHub` cai nos valores por omissão, que são o repositório da leaf. Na leaf a
+`breu` é viva (expurgada a 27/11 e recriada); na produção está expurgada desde 07/12. A página
+mostrava a resposta da outra casa, e a resposta era plausível — um acervo existe sempre, o errado
+também. É a mesma família do `GITHUB_REPO` escrito à mão.
+
+**5. A promoção apagava a memória do destino.** `git rm -r .` e depois escreve o que viaja: o elo não
+viajava, e foi apagado. A correção tem dois lados e os dois são precisos: o elo do **destino** não se
+apaga (volta ao índice depois do `rm`), e o elo da **origem** não o substitui — cada casa tem a sua
+história, e trocá-las seria pior do que apagá-las. O da origem só entra onde o destino não tem nenhum.
+E um índice derivado que muda no `main` passa a disparar a sua regeneração: o `derivados` não era
+gatilhado por `indices/acervo.json`, e por isso a produção ficou a servir o acervo da leaf.
+
+**A RESTAURAÇÃO, e o que ela não faz.** `experimentos/restaurar-o-historico-da-producao.js` devolveu o
+que se podia devolver: o **elo**, do histórico do próprio `danca-prod` (commit `735b34f9`), com o elo
+do expurgo de 07/12 e a lista real dos 36 e 6 ficheiros que saíram; e o **contrato e o cadastro**, do
+KV da leaf/beta **e só quando as duas casas concordam** ao nível dos campos que importam — duas cópias
+com o mesmo `criadoEm` ao milissegundo são a mesma criação. Quando discordam, não escolhe: diz que não
+sabe. Ensaio seco por omissão, `--executar` a exigir `--motivo`, recibo no fim. **O que o KV perdeu não
+se recupera** — o Cloudflare KV não guarda versões —, e é por isso que a correção é não voltar a
+apagar, não «restaurar depois».
+
+**MEDIDO, ao fim, nos três.**
+
+| | `danca.padd.com.br` | beta | leaf |
+|:--|:--|:--|:--|
+| `breu` | **expurgada** 07/12 17:12 · Básico · R$ 69,90 · 130 aulas | viva | viva |
+| `clablun` | **expurgada** · Plano consultoria | expurgada | expurgada |
+| contrato no cartão | sim, com a linha do que fica e do que saiu | sim | sim |
+
+`provar-o-expurgo-parcial` 17 ok (a secção B **invertida**, não apagada: dizia «o contrato sai» e
+passa a dizer «fica», com B4b a garantir que o dado vivo sai na mesma) · `provar-o-financeiro-que-fica`
+35 ok · `provar-a-casa-do-painel` 32 ok (nova §6: nenhum leitor do índice esquece o `env` — contraprova
+feita, reprova e nomeia o sítio) · `provar-promocao` 75 ok (nova §12d: a memória do destino sobrevive
+e não é trocada).
+
+**O QUE FICA POR FECHAR.** O elo da `clablun` no **beta** diz `expurgada` e a escola está lá viva: o
+elo chegou lá numa promoção anterior, quando o elo ainda viajava da origem. É o ambiente de ensaio e
+não afecta cliente nenhum; fica declarado. E a pergunta que continua aberta, e é dela: **o cadastro de
+uma escola expurgada deve ficar?** Ele guarda nome, CNPJ, e-mail e telefone — dado pessoal que a carta
+do expurgo promete remover, e ao mesmo tempo o que a coluna do cadastro mostra. Hoje o expurgo leva-o e
+a tabela diz «sem cadastro»; a `breu` mostra «herdado do expurgo» porque o valor sobreviveu no elo.
