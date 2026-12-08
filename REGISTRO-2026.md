@@ -70819,3 +70819,112 @@ do beta são onde se erra e corrige. Medido: dos três, só a produção tem a c
 beta nunca pagaram nada.
 
 `provar-o-livro-nao-se-perde.js`: **25 asserções** (7 novas na secção E-bis, a da trava).
+
+## 08/12/2026 — O consultor de ensaio estava na produção, e a produção só recebe cliente
+
+**O que motivou.** Ela abriu `/consultores` em `danca.padd.com.br` e viu o que não devia estar lá:
+
+> «Aqui em consultores tem uma escola cadastrada para o consultor. Acontece que isso é originalmente
+> do nosso ambiente de desenvolvimento. Não faz sentido existir aqui na produção. […] E não está nas
+> demais. Isso também não faz sentido. É outro problema de migração que precisa ser resolvido.»
+
+**Medido antes de mexer — e a frase dela estava certa nas duas metades:**
+
+| casa | `consultores/registos` |
+|:--|:--|
+| leaf | **0** registos (chave ausente) |
+| beta | **0** registos (chave ausente) |
+| produção | **1** registo — `c-20261126001215-giabu-2ae1` |
+
+**O registo é dado de ensaio, e não é opinião:** `giabu@mail.com`, telefone `11111111111`, criado a
+**26/11/2026** — treze dias antes de os três ambientes existirem. Nasceu no ambiente único porque
+naquele dia não havia outro sítio onde nascer, e o ambiente único é hoje a produção só por acidente de
+migração. É a **mesma** regra que a `clablun` pagou hoje de manhã: o que é da época do ambiente único
+pertence à leaf, com a sujidade toda; a produção recebe escolas de cliente, e mais nada. E o
+`comercial` da `clablun` **nas três casas** aponta para esse `id` — a relação viaja com o consultor.
+
+**O que foi decidido.**
+
+- **O registo vai para a leaf e para o beta; sai da produção.** Não é apagado: é movido, e a ordem da
+  escrita é a garantia. Escrevem-se as duas casas, confirmam-se as duas, e só então a produção fica sem
+  ele. Se uma das duas não confirmar, a produção **não é tocada** — nada se retira antes de existir
+  duas vezes.
+- **A conferência fica operável:** `node experimentos/mover-o-consultor-de-teste.js --conferir`
+  reprova (saída 1) enquanto a produção tiver consultor anterior a 08/12/2026, e aprova depois. Foi
+  vista **recusar** e vista **aprovar** — nesta ordem, que é a única que prova um guarda.
+- **A fronteira é uma data, não um nome.** 08/12/2026 é o dia em que os três ambientes passaram a
+  existir de facto; `criadoEm` anterior a isso é dado do ambiente único. Um consultor de cliente
+  cadastrado depois da fronteira **fica** na produção — a trava não é «produção sem consultor», é
+  «produção sem dado de ensaio».
+
+**Onde entrou.** `experimentos/mover-o-consultor-de-teste.js` — ensaio por omissão, `--executar` exige
+`--motivo`, escreve leaf e beta, confirma, e só então a produção. `.gitignore` — linha de inclusão
+(a armadilha do `experimentos/*` outra vez: nasceu ignorado).
+
+**Com o quê.** `experimentos/mover-o-consultor-de-teste.js`, `.gitignore`.
+
+**Uma armadilha de medição, paga na primeira execução — e o instrumento ficou a saber dela.** O `PUT`
+foi aceite e o `GET /values/<chave>` continuou a responder `10009 key not found`; a chave aparecia em
+`/keys` no mesmo instante. A causa não é propagação de escrita: é **cache negativa** — o ensaio tinha
+lido a chave **antes** de ela existir, e essa resposta ficou em cache. «Ainda não chegou» e «não foi
+escrito» não são a mesma coisa, e um instrumento que os confunde recusa o que está certo. A
+confirmação passou a perguntar às duas (enumeração e valor) com prazo declarado (`--espera`, 60 s por
+omissão). Medido depois: leaf confirmada em ‑, beta em 51 s, produção em 3 s.
+
+**Medido depois, nos três painéis** (`/consultores`, 200 nos três):
+
+| painel | resultado |
+|:--|:--|
+| `danca.lastro-leaf.workers.dev` | **Giabu** na lista |
+| `danca.lastro-beta.workers.dev` | **Giabu** na lista |
+| `danca.padd.com.br` | «nenhum consultor» |
+
+**O que ainda não está feito.**
+
+- **A `clablun` continua com `bastidores/clablun/comercial` e o elo no KV da produção**, com
+  `estado: ativa` e o `consultor.id` a apontar para um registo que já não existe lá. Não aparece como
+  escola viva (`/api/escolas` da produção devolve `escolas: []`), mas o `comercial` diz «ativa» numa
+  casa que não tem a escola. Fica declarado: é resíduo do expurgo de 07/12, preservado de propósito
+  para não perder o contrato, e agora **sem o consultor que o nomeava**.
+- **O registo de consultor viaja no KV, e o promotor não copia KV nenhum** — logo uma promoção futura
+  não o levaria de volta à produção. Isso foi lido no `tools/promover.js` (`tabelaDosAmbientes` troca
+  configuração; `ajustarConfiguracao` reescreve o `.jsonc`), não medido com uma promoção a correr.
+- **O `ativo: false` do registo** tem `historico` a acabar em `desativado` às `08/12/2026 17:03`, dado
+  que veio do painel — nenhum guião deste repositório desativa consultor (conferido por
+  `grep`). Quem o desativou foi o painel, e o registo viaja inativo.
+
+## 08/12/2026 — O pagamento que ela marcou ficou, e as três cópias existem
+
+**O que motivou.** Ela marcou o pagamento da `breu` nos três painéis e pediu a verificação: «Na beta na
+leaf e na prod eu marquei que foi feito o pagamento. Preciso que você verifique.» Marcar não é gravar —
+e depois do que aconteceu a 07/12, quando o livro passou de 7 linhas a 0, a pergunta é legítima.
+
+**Medido, e ficou.** O livro (`financeiro/mensalidades`) e a cópia (`financeiro/pagamentos/breu/2026-11`)
+existem nas **três** casas, com a mesma linha:
+
+| casa | linha | cópia | o painel mostra |
+|:--|:--|:--|:--|
+| leaf | `breu · 2026-11 · pago · 7156` | sim | `novembro R$ 71,56 pago 08/12 14:01` |
+| beta | `breu · 2026-11 · pago · 7156` | sim | `novembro R$ 71,56 pago 08/12 14:02` |
+| produção | `breu · 2026-11 · pago · 7156` | sim | `novembro R$ 71,56 pago 08/12 14:02` |
+
+`relacao = 2026-11-27T10:03:29` nas três — o pagamento ficou preso ao **contrato** de 27/11, e não a
+uma escola sem história. É exactamente o que a `clablun` não conseguiu ter, e a diferença está no
+`relacao`.
+
+**R$ 71,56, e não R$ 69,90.** A linha gravada é a mensalidade **mais R$ 1,66 de mora** — o valor que o
+campo do painel propõe quando o mês venceu. Não é um erro de gravação: é o valor que foi escrito, e ele
+fica escrito. Se a intenção era o principal, o registo corrige-se por cima (a trava aritmética permite
+regravar o mesmo número de linhas). **Não foi corrigido por mim**: mudar o valor de um pagamento que a
+proprietária registou é exactamente o tipo de decisão que não me pertence.
+
+**O que ainda não está feito.**
+
+- **A `clablun` não tem pagamento em nenhuma das três casas.** Só há uma linha em todo o livro, e é da
+  `breu`. Ou a marcação foi feita na escola errada, ou a escrita falhou — e o painel de cada casa é
+  onde isso se lê.
+- **Dezembro continua em aberto** nas três (`R$ 69,90 · a vencer · 2026-12-27`), e isso está certo:
+  vencer a 27/12 e não estar pago a 08/12 é o estado normal, não um atraso.
+- **As sete linhas históricas do contrato da `breu` não foram repostas.** O livro da produção foi
+  esvaziado a 07/12 e não há registo de origem; reconstituí-las com valor lembrado seria inventar
+  dinheiro. Ficam por repor até haver fonte.
