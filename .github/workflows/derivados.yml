@@ -45,6 +45,21 @@ on:
       # seguidas, o passo «Commitar os derivados» ficou `skipped`, e o derivado não fechou. Mudar a
       # declaração tem de valer para o estado que já está no `main`, como qualquer gerador.
       - 'indices/esquema/**'
+      # AQUI ESTEVE UM GATILHO EM FALTA, e o sintoma foi um painel a mentir (08/12/2026).
+      #
+      # O `indices/acervo.json` e os `indices/escolas/*.json` são DERIVADOS — e viajam na promoção,
+      # porque o `publicar` precisa deles para montar. Só que o acervo é do AMBIENTE: o da leaf diz
+      # que a `breu` é viva (expurgada a 27/11 e recriada), o da produção diz que está expurgada
+      # desde 07/12. A promoção levava o da origem, e sem este gatilho nada o regenerava — a
+      # produção ficou a servir o acervo da LEAF, e o financeiro mostrou a `breu` como ESCOLA VIVA.
+      #
+      # A regra, e é a mesma para todos os derivados: se um ficheiro derivado mudou no `main`, o
+      # derivado volta a correr. Sem isto, «o ficheiro está lá» e «o ficheiro está certo» separam-se
+      # em silêncio.
+      - 'indices/acervo.json'
+      - 'indices/escolas/**'
+      - 'indices/ciclos/**'
+      - 'indices/relacoes/**'
       - 'tools/gerar-indices.js'
       - 'tools/gerar-relacoes.js'
       - 'tools/hash-ciclo.sh'
