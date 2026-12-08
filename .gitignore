@@ -2288,3 +2288,6 @@ validacoes/**/*.pdf
 
 # A escola que não aderiu a um plano pago não é devedora (08/12/2026).
 !experimentos/provar-o-uso-gratuito.js
+
+# O livro de pagamentos não se perde: leitura estrita, cópia por pagamento, reconstituição (08/12/2026).
+!experimentos/provar-o-livro-nao-se-perde.js

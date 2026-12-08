@@ -144,7 +144,18 @@ async function gravar(a, chave, valor) {
   /* OS PREFIXOS QUE FAZEM UMA ESCOLA SER ELA. O `cadastros/<escola>` é o registo do site; o
    * `professores/<dono>/contato` é o do professor que a atende. Nada de `escolas/por-host` — ver
    * o cabeçalho. */
-  const prefixos = ['bastidores/' + escola + '/', 'cadastros/' + escola];
+  /* AS CÓPIAS DE PAGAMENTO VÃO JUNTO (08/12/2026). O livro é uma chave GLOBAL
+   * (`financeiro/mensalidades`) com a lista de todas as escolas, e por isso não cabe num prefixo de
+   * escola — era essa a razão de ele não viajar, e era essa a perda: migrar uma escola para outro
+   * ambiente levava o cadastro, as alunas e as turmas, e deixava para trás **o que ela pagou**. A
+   * proprietária perguntou-o directamente: «se tiver que migrar […] a gente não tá perdendo os
+   * dados?» Estava.
+   *
+   * Copia-se o que é DESTA escola (`financeiro/pagamentos/<escola>/…`), e no fim o livro do destino
+   * recebe as linhas que faltam — pelo mesmo `juntar` da ferramenta de reconstituição, para não
+   * haver duas contas de «o que entra no livro». */
+  const prefixos = ['bastidores/' + escola + '/', 'cadastros/' + escola,
+    'financeiro/pagamentos/' + escola + '/'];
   let chaves = [];
   for (const p of prefixos) chaves = chaves.concat(await lerChaves(origem, p));
 
@@ -196,8 +207,49 @@ async function gravar(a, chave, valor) {
 
   if (seco) {
     console.log('  SECO: ' + chaves.length + ' chaves seriam escritas em ' + para + '.');
+    const doPagamento = chaves.filter((k) => k.startsWith('financeiro/pagamentos/'));
+    if (doPagamento.length) {
+      console.log('  …e o livro de ' + para + ' receberia as linhas de ' + doPagamento.length
+        + ' mês(es) pago(s) desta escola');
+    }
   } else {
     console.log('  ' + escritas + ' chave(s) escritas em ' + para + '.');
+
+    /* ── E O LIVRO DO DESTINO RECEBE O QUE ESTA ESCOLA PAGOU ────────────────────────────────────
+     *
+     * Uma leitura do livro do destino, as linhas das cópias que acabaram de ser copiadas, e um
+     * `put` com as que faltam. A junção é a MESMA função da ferramenta de reconstituição: duas
+     * contas de «o que entra no livro» divergiriam no dia em que uma delas mudasse.
+     *
+     * Não se apaga nada do livro do destino — só se acrescenta. O que lá está é de outra escola, ou
+     * de outra encarnação desta, e nenhuma das duas é deste comando. */
+    const dasCopias = [];
+    for (const chave of chaves) {
+      if (!chave.startsWith('financeiro/pagamentos/' + escola + '/')) continue;
+      try {
+        const guardado = JSON.parse((await lerValor(destino, chave)).toString('utf8'));
+        for (const registo of guardado.registos || []) dasCopias.push(registo);
+      } catch (erro) { /* uma cópia ilegível não inventa linha nenhuma */ }
+    }
+    if (dasCopias.length) {
+      const { juntar } = require(path.join(RAIZ, 'tools/reconstituir-o-livro.js'));
+      let livro = { lista: [] };
+      try {
+        const bruto = await lerValor(destino, 'financeiro/mensalidades');
+        livro = JSON.parse(bruto.toString('utf8')) || { lista: [] };
+      } catch (erro) { livro = { lista: [] }; }
+      const j = juntar({ livro: Array.isArray(livro.lista) ? livro.lista : [], copias: dasCopias });
+      if (j.aRepor.length) {
+        await gravar(destino, 'financeiro/mensalidades', Buffer.from(JSON.stringify({
+          lista: j.nova, atualizadoEm: new Date().toISOString(),
+        }), 'utf8'));
+        console.log('  LIVRO: ' + j.aRepor.length + ' linha(s) de pagamento acrescentadas em '
+          + para + ' (' + j.nova.length + ' no total)');
+      } else {
+        console.log('  LIVRO: o ' + para + ' já tinha as ' + dasCopias.length
+          + ' linha(s) de pagamento desta escola');
+      }
+    }
     /* O KV REPLICA ENTRE BORDAS E NÃO PROMETE QUANDO (a lição de 05/12). Dizer isso aqui evita
      * que a primeira leitura a seguir a este comando seja lida como «não gravou». */
     console.log('  O KV pode levar até ~15 s a servir o valor novo noutra borda — medido nesta casa.');

@@ -140,16 +140,43 @@ function reaisDe(emCentavos) {
 
 /** O livro inteiro, como lista. Ausente ou ilegível → lista vazia («ainda não há pagamentos»). */
 async function lerLivro(kv) {
-  if (!kv || typeof kv.get !== 'function') return [];
-  try {
-    const texto = await kv.get(CHAVE);
-    if (!texto) return [];
-    const guardado = JSON.parse(texto);
-    const lista = Array.isArray(guardado.lista) ? guardado.lista : [];
-    return lista.filter((l) => l && l.escola && partesDaCompetencia(l.mes));
-  } catch (erro) {
-    return [];
+  return (await lerLivroEstrito(kv)).lista;
+}
+
+/**
+ * O LIVRO LIDO COM O ERRO DITO — e a diferença custa DINHEIRO (08/12/2026).
+ *
+ * `lerLivro` devolve `[]` quando a leitura falha, e para uma PÁGINA isso é o certo: sem o livro, o
+ * extrato mostra os meses por cobrar em vez de rebentar. Para uma ESCRITA é o contrário: o
+ * `registarPagamento` faz `ler-modificar-gravar`, e com uma lista vazia o «gravar» escrevia **um
+ * único registo** por cima do livro inteiro. Uma leitura que falhou por um instante — cota, blip de
+ * borde, KV a replicar — apagava o histórico de pagamentos de TODAS as escolas, e a página seguinte
+ * mostrava tudo em aberto como se ninguém tivesse pago nada.
+ *
+ * `[]` e «não consegui ler» são respostas diferentes, e a diferença é a que separa «este mês não
+ * tem pagamento» de «não sei se tem». Quem VAI ESCREVER usa esta função e recusa-se a gravar
+ * quando ela diz que não leu. */
+async function lerLivroEstrito(kv) {
+  if (!kv || typeof kv.get !== 'function') {
+    return { ok: false, lista: [], erro: 'sem KV nesta ligação' };
   }
+  let texto;
+  try {
+    texto = await kv.get(CHAVE);
+  } catch (erro) {
+    return { ok: false, lista: [], erro: 'não li o livro: ' + ((erro && erro.message) || String(erro)) };
+  }
+  /* A CHAVE AUSENTE É UM LIVRO VAZIO, e é o único caso em que «vazio» é uma afirmação: o KV
+   * respondeu `null` porque não há nada lá, não porque não se conseguiu perguntar. */
+  if (texto === null || texto === undefined || texto === '') return { ok: true, lista: [] };
+  let guardado;
+  try {
+    guardado = JSON.parse(texto);
+  } catch (erro) {
+    return { ok: false, lista: [], erro: 'o livro não é JSON legível — não escrevo por cima dele' };
+  }
+  const lista = Array.isArray(guardado && guardado.lista) ? guardado.lista : [];
+  return { ok: true, lista: lista.filter((l) => l && l.escola && partesDaCompetencia(l.mes)) };
 }
 
 /**
@@ -165,6 +192,60 @@ async function lerLivro(kv) {
  * dizer não pago, isso não existe». Desfazer um pagamento registado é uma correção de contabilidade
  * manual, e não um botão ao lado do botão que paga.
  */
+/**
+ * A CÓPIA DE CADA PAGAMENTO — e porque é que o livro deixou de ser a única memória (08/12/2026).
+ *
+ * O QUE ACONTECEU, e é o pior dano que este sistema sofreu. O livro é UMA chave
+ * (`financeiro/mensalidades`) com a lista de todas as escolas, reescrita inteira a cada pagamento.
+ * Em 07/12 o expurgo das escolas de teste da produção **podou-a** — levou as sete linhas pagas da
+ * `breu` (2026-11 a 2027-05) — e o KV não guarda versões. A proprietária perguntou, dias depois:
+ * «a gente persiste o registro do pagamento? A gente não tá perdendo esses dados?» Estava a perder.
+ *
+ * A FORMA É O DEFEITO: uma chave só, mutável, reescrita por inteiro, alcançável por qualquer
+ * ferramenta que saiba o nome dela. Nenhuma correção de leitura conserta isso.
+ *
+ * A CÓPIA POR PAGAMENTO é append-only e vive FORA de todos os prefixos de expurgo
+ * (`bastidores/<escola>/` e `<escola>/`): `financeiro/pagamentos/<escola>/<mês>`. Uma chave por
+ * escola e mês, com a lista de registos daquele mês (um por relação). O expurgo de uma escola não a
+ * alcança, um `put` errado noutro sítio não a alcança, e uma leitura falhada do livro não a apaga.
+ *
+ * O QUE ELA NÃO É: não é o caminho de leitura. O extrato continua a ler o livro numa só `get` — a
+ * cota do `kv.list` já estourou duas vezes nesta casa, e uma leitura por escola seriam vinte. A
+ * cópia é a memória de recurso, e a reconstituição é uma ferramenta (`tools/reconstituir-o-livro.js`),
+ * não um caminho quente.
+ */
+function chaveDaCopiaDoPagamento(escola, mes) {
+  return 'financeiro/pagamentos/' + String(escola || '').trim() + '/' + String(mes || '').trim();
+}
+
+/** Grava o registo na cópia append-only. Substitui o registo da MESMA relação, e não acrescenta. */
+async function copiarPagamento(kv, registo) {
+  if (!kv || typeof kv.get !== 'function' || typeof kv.put !== 'function') {
+    return { ok: false, erro: 'sem KV nesta ligação' };
+  }
+  const chave = chaveDaCopiaDoPagamento(registo.escola, registo.mes);
+  let anteriores = [];
+  try {
+    const texto = await kv.get(chave);
+    if (texto) {
+      const d = JSON.parse(texto);
+      anteriores = Array.isArray(d && d.registos) ? d.registos : [];
+    }
+  } catch (erro) {
+    /* A CÓPIA NÃO SE GRAVA SOBRE UMA LEITURA FALHADA, pela mesma razão do livro: sobrescrever aqui
+     * seria apagar o registo de um mês em vez de lhe acrescentar o de hoje. */
+    return { ok: false, erro: 'não li a cópia de ' + chave + ': ' + ((erro && erro.message) || String(erro)) };
+  }
+  const daMesmaRelacao = (r) => String((r && r.relacao) || '') === String(registo.relacao || '');
+  const lista = anteriores.filter((r) => !daMesmaRelacao(r)).concat([registo]);
+  try {
+    await kv.put(chave, JSON.stringify({ escola: registo.escola, mes: registo.mes, registos: lista }));
+    return { ok: true, chave, registos: lista.length };
+  } catch (erro) {
+    return { ok: false, erro: 'não gravei a cópia em ' + chave + ': ' + ((erro && erro.message) || String(erro)) };
+  }
+}
+
 /**
  * REGISTAR O PAGAMENTO DE UM MÊS — o acto da conciliação.
  *
@@ -225,7 +306,14 @@ async function registarPagamento(kv, { escola, mes, valorCentavos, recebidoCenta
         + reaisDe(devido) + ') — confira; nada foi gravado',
     };
   }
-  const lista = await lerLivro(kv);
+  /* A LEITURA ESTRITA, E A RECUSA A GRAVAR SEM ELA (08/12/2026). Ver `lerLivroEstrito`: com a
+   * lista vazia de uma leitura falhada, o `put` abaixo escrevia um registo por cima do livro de
+   * todas as escolas. Um pagamento não se grava sobre um livro que não se leu. */
+  const lido = await lerLivroEstrito(kv);
+  if (!lido.ok) {
+    return { ok: false, erro: lido.erro + ' — nada foi gravado' };
+  }
+  const lista = lido.lista;
   /* A RELAÇÃO DE UM REGISTO DO LIVRO — a mesma regra de `situacaoDaEscola`, aqui em função do
    * inicio da relação pedida: um registo que a declara pertence-lhe se a declaração for a mesma, e
    * um registo antigo (sem o campo) pertence-lhe se foi gravado depois de ela começar. Sem
@@ -288,11 +376,24 @@ async function registarPagamento(kv, { escola, mes, valorCentavos, recebidoCenta
       ? String(a.relacao || '').localeCompare(String(b.relacao || ''))
       : String(a.mes).localeCompare(String(b.mes)))
     : String(a.escola).localeCompare(String(b.escola))));
+  /* A CÓPIA PRIMEIRO, e a ordem é a correção (08/12/2026). Se o livro falhar depois, o pagamento
+   * já está na memória de recurso e a reconstituição fá-lo voltar. Ao contrário — livro primeiro,
+   * cópia depois —, uma falha a meio deixava o registo num sítio só, que é a forma do defeito que
+   * apagou as sete linhas da `breu`. */
+  const copia = await copiarPagamento(kv, registo);
+  if (!copia.ok) {
+    return { ok: false, erro: copia.erro + ' — nada foi gravado no livro' };
+  }
   try {
     await kv.put(CHAVE, JSON.stringify({ lista: semEste, atualizadoEm: em }));
-    return { ok: true, pagamento: registo, parcial: !quitado, faltaCentavos: registo.faltaCentavos };
+    return { ok: true, pagamento: registo, parcial: !quitado, faltaCentavos: registo.faltaCentavos,
+      copia: copia.chave };
   } catch (erro) {
-    return { ok: false, erro: (erro && erro.message) || String(erro) };
+    /* O LIVRO FALHOU E A CÓPIA NÃO. Diz-se as duas coisas: o pagamento está seguro, o extrato ainda
+     * não o mostra, e é a reconstituição que os põe de acordo. Fingir `ok: false` faria repetir o
+     * gesto e duplicar a linha. */
+    return { ok: false, erro: (erro && erro.message) || String(erro), copia: copia.chave,
+      registoNaCopia: true };
   }
 }
 
@@ -1399,6 +1500,9 @@ module.exports = {
   vencimentoDe,
   diaDaAdesao,
   lerLivro,
+  lerLivroEstrito,
+  chaveDaCopiaDoPagamento,
+  copiarPagamento,
   registarPagamento,
   reaisDe,
   situacaoDaEscola,
