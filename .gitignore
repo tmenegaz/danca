@@ -2300,3 +2300,9 @@ validacoes/**/*.pdf
 
 # O instrumento que nasce a produção vazia — a casa ainda sem cliente (08/12/2026).
 !experimentos/limpar-a-producao.js
+
+# O CONSTRUTOR DA NAVEGAÇÃO DO PAINEL (08/12/2026). Fonte, não saída: ele monta a página REAL do
+# painel (o financeiro com as quatro abas), mede-a num navegador a 390 e a 1280, e escreve as
+# quatro propostas que se abrem sozinhas. Sem esta linha, a proposta viajava para o ar e a forma
+# de a refazer perdia-se.
+!experimentos/propostas/propor-navegacao-do-painel.js
