@@ -521,6 +521,50 @@ function main() {
       + ' (existem: ' + [...existentes].sort().join(', ') + ')');
   }
 
+  /* ── A PRODUÇÃO SÓ RECEBE ESCOLA DE CLIENTE (07/12/2026) ────────────────────────────────────
+   *
+   * A DECISÃO É DELA, e as palavras são dela: «as escolas de teste devem viver só na leaf e no
+   * beta; nascem na leaf, passam ao beta e morrem antes da produção». A produção serve clientes que
+   * pagam, e uma escola de ensaio lá dentro não é um ficheiro a mais — é dado de ensaio no sítio
+   * onde alguém procura o dado de um cliente.
+   *
+   * PORQUE É QUE ISTO É UM PORTÃO E NÃO UMA NOTA. A promoção desta semana mostrou o caminho: o
+   * beta é onde as escolas de ensaio continuam vivas, e `--escolas` é livre. Bastava escrever
+   * `--para prod --escolas breu,clablun` para as duas irem. Nada no comando se opunha, e o erro
+   * seria descoberto depois do deploy — a família de sempre.
+   *
+   * A NATUREZA MORA NO ELO (`escola/<slug>/indice.json`), e não no KV. O estado comercial
+   * (`aguardando`/`ativa`/`suspensa`) vive em `bastidores/<escola>/comercial`, e o promotor não o
+   * pode ler: ele é offline e determinístico de propósito, e um portão que dependesse da rede
+   * deixaria de valer quando a rede falhasse. A natureza é outra pergunta — «esta escola é de um
+   * cliente ou de ensaio?» — e é uma decisão, não um estado que se altera sozinho: fica no elo, que
+   * viaja com a árvore.
+   *
+   * FALHA FECHADO. Sem `natureza` declarada, a escola NÃO vai para a produção, e a recusa nomeia-a.
+   * O contrário — presumir cliente — poria uma escola de ensaio lá dentro no dia em que alguém
+   * esquecesse o campo, e é exactamente o que este portão existe para impedir. */
+  if (para === 'prod') {
+    const naturezaDe = (escola) => {
+      const f = path.join(RAIZ, 'escola', escola, 'indice.json');
+      if (!fs.existsSync(f)) return { lido: false, natureza: null };
+      try { return { lido: true, natureza: JSON.parse(fs.readFileSync(f, 'utf8')).natureza || null }; }
+      catch (e) { return { lido: false, natureza: null }; }
+    };
+    const recusadas = escolas
+      .map((e) => ({ escola: e, ...naturezaDe(e) }))
+      .filter((x) => x.natureza !== 'cliente');
+    if (recusadas.length) {
+      throw new Error('a produção só recebe escola de CLIENTE, e estas não o são:\n'
+        + recusadas.map((x) => '    · ' + x.escola + ' — '
+          + (x.lido === false ? 'o elo `escola/' + x.escola + '/indice.json` não existe ou não é legível'
+            : x.natureza === null ? 'não declara `natureza` no elo'
+              : 'declara `natureza: ' + x.natureza + '`')).join('\n')
+        + '\n  As escolas de ensaio vivem na leaf e no beta, e morrem antes da produção'
+        + ' (decisão da proprietária, 07/12/2026). Para promover o motor sem escola nenhuma,'
+        + ' use `--sem-escolas`.');
+    }
+  }
+
   const aceites = new Set();
   for (const f of todos) {
     for (const { pasta, filtro } of PASTAS) {
