@@ -196,6 +196,51 @@ async function analiticaDoCloudflare({ token, accountId, agora, dias = 7, fetchI
   };
 }
 
+/**
+ * QUANDO É QUE ESTA CONTA NASCEU — e porque é que isso importa ao painel (08/12/2026).
+ *
+ * O SINTOMA, e ela viu-o. No monitoramento da produção apareciam dias de uso **anteriores** ao
+ * ambiente: pedidos, leituras e escritas de KV em 02, 03 e 04/12, numa casa que nasceu a 05/12. A
+ * suspeita dela foi a certa — «essas coisas são cópias que nós fizemos do ambiente que agora é o
+ * Leaf?» — e a resposta é que **não são**. São medições reais do fornecedor, na conta dela; a razão
+ * de existirem é que a conta da produção é a conta **antiga**, a do ambiente único, criada em
+ * Março. Medido:
+ *
+ *   lastro-leaf   2026-12-05T02:42:15Z
+ *   lastro-beta   2026-12-05T02:42:36Z
+ *   a da prod     2026-03-05T10:35:06Z   ← nove meses antes das outras duas
+ *
+ * NÃO HÁ COMO APAGAR AQUELE USO: são métricas do fornecedor, não dado nosso, e o Cloudflare não
+ * esquece. O que se pode fazer — e é o que este número serve — é o painel **dizer a idade da
+ * conta**, para que os dias anteriores ao ambiente se leiam como o que são: o passado dela.
+ *
+ * É UM PEDIDO, e é por isso que o chamador o guarda em cache por uma semana: uma conta não nasce
+ * duas vezes.
+ */
+async function idadeDaConta({ token, accountId, fetchImpl } = {}) {
+  if (!token) return { ok: false, motivo: 'falta o CLOUDFLARE_API_TOKEN no Worker' };
+  if (!accountId) return { ok: false, motivo: 'falta o id da conta do Cloudflare' };
+  const f = fetchImpl || fetch;
+  let resposta = null;
+  try {
+    resposta = await f('https://api.cloudflare.com/client/v4/accounts/' + String(accountId), {
+      headers: { 'Authorization': 'Bearer ' + token, 'User-Agent': 'sistema-lastro' },
+    });
+  } catch (erro) {
+    return { ok: false, motivo: 'não consegui falar com o Cloudflare' };
+  }
+  if (!resposta || !resposta.ok) {
+    const estado = resposta ? resposta.status : '?';
+    return { ok: false, status: estado, motivo: 'o Cloudflare respondeu ' + estado + ' ao ler a conta' };
+  }
+  let corpo = null;
+  try { corpo = await resposta.json(); } catch (erro) { corpo = null; }
+  const conta = corpo && corpo.result;
+  const criadaEm = conta && (conta.created_on || conta.createdOn);
+  if (!criadaEm) return { ok: false, motivo: 'o Cloudflare não devolveu a data de criação da conta' };
+  return { ok: true, criadaEm, nome: conta.name || null, id: conta.id || String(accountId) };
+}
+
 module.exports = {
-  analiticaDoCloudflare, janelaDeDias, diaUtc, CONSULTA, ENDPOINT, CAMPO_DA_ACAO,
+  analiticaDoCloudflare, idadeDaConta, janelaDeDias, diaUtc, CONSULTA, ENDPOINT, CAMPO_DA_ACAO,
 };

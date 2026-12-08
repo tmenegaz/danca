@@ -870,6 +870,136 @@ function conferir(titulo, condicao, dado) {
     }
   }
 
+  /* ── A3. DOIS NÚMEROS PARA A MESMA PERGUNTA, NO MESMO ECRÃ (08/12/2026) ──────────────────────
+   *
+   * O DEFEITO, medido no painel da produção: o RESUMO dizia «GitHub: 40 de 2000 min» e o bloco
+   * logo abaixo dizia «Usado no mês: 281 min». Os dois números eram certos e a página mentia — o
+   * resumo lia `github.minutos` (a ATRIBUIÇÃO: os runs que este Worker leu, num repositório só) e o
+   * bloco lia a FATURA (do dono, três repositórios). É a mesma família do «sem apelido em todas as
+   * fichas»: um número certo com o âmbito errado lê-se como mentira.
+   *
+   * A ASSERÇÃO É DUPLA, e é o que a torna uma prova e não uma anotação: os dois números TÊM de ser
+   * o mesmo, e o âmbito tem de estar dito quando não é o do dono. */
+  console.log('\nA3. o resumo e o bloco dizem o MESMO número de minutos');
+  {
+    const cotas = monitor.COTAS.github;
+    const comFactura = monitor.resumirGithub({
+      runs: [{ id: '1', workflow: 'X', segundos: 60, quando: '2026-12-08T03:00:00Z' }],
+      jobsPorRun: { 1: [{ segundos: 60 }] },
+      desde: '2026-12-01', agora: '2026-12-08T12:00:00Z',
+      facturado: {
+        ok: true,
+        linhas: [
+          { quantidade: 219, bruto: 1.31, desconto: 1.31, liquido: 0, precoUnitario: 0.006,
+            repositorio: 'danca', quando: '2026-12-02T10:00:00Z', sku: 'Actions Linux' },
+          { quantidade: 35, bruto: 0.21, desconto: 0.21, liquido: 0, precoUnitario: 0.006,
+            repositorio: 'danca-prod', quando: '2026-12-05T10:00:00Z', sku: 'Actions Linux' },
+          { quantidade: 27, bruto: 0.16, desconto: 0.16, liquido: 0, precoUnitario: 0.006,
+            repositorio: 'danca-beta', quando: '2026-12-05T11:00:00Z', sku: 'Actions Linux' },
+        ],
+      },
+    });
+    conferir('a atribuição (a regra, um repositório) e o consumo (a fatura, o dono) são números diferentes',
+      comFactura.minutos === 1 && comFactura.gastos === 281, [comFactura.minutos, comFactura.gastos]);
+
+    const retrato = monitor.retrato({
+      github: comFactura, cambio: 5.4, agora: '2026-12-08T12:00:00Z',
+    });
+    const html = painel.paginaDoMonitoramento({ retrato, cambio: 5.4 });
+    const noResumo = html.match(/GitHub: <strong>([\d\s]+) de ([\d\s]+) min<\/strong>/);
+    conferir('o resumo mostra o CONSUMO, e não a atribuição',
+      Boolean(noResumo) && Number(noResumo[1].replace(/\s/g, '')) === 281, noResumo && noResumo[0]);
+    conferir('…e a fatura está no âmbito do dono, portanto não leva a nota de âmbito',
+      !/só neste repositório/.test(html), null);
+
+    /* Sem fatura, o número cai para a regra — e aí o âmbito TEM de ser dito, senão «40 de 2000»
+     * ao lado de um teto do dono é de novo um número certo lido ao contrário. */
+    const semFactura = monitor.resumirGithub({
+      runs: [{ id: '1', workflow: 'X', segundos: 60, quando: '2026-12-08T03:00:00Z' }],
+      jobsPorRun: { 1: [{ segundos: 60 }] },
+      desde: '2026-12-01', agora: '2026-12-08T12:00:00Z',
+    });
+    conferir('sem fatura, a fonte é a regra e o âmbito é o repositório',
+      semFactura.fonteDoGasto === 'regra' && semFactura.escopo === 'repositorio',
+      [semFactura.fonteDoGasto, semFactura.escopo]);
+    const htmlSem = painel.paginaDoMonitoramento({
+      retrato: monitor.retrato({ github: semFactura, cambio: 5.4, agora: '2026-12-08T12:00:00Z' }),
+      cambio: 5.4,
+    });
+    conferir('…e o resumo DIZ que é só deste repositório',
+      /só neste repositório/.test(htmlSem), null);
+    void cotas;
+  }
+
+  /* ── A4. A IDADE DA CONTA — a explicação dos dias que não são deste ambiente (08/12/2026) ──
+   *
+   * A PERGUNTA DELA, e é a razão desta secção: «esses dados são corretos ou são cópias que nós
+   * fizemos do ambiente que agora é o Leaf?» Nenhuma das duas — são medições reais do fornecedor, e
+   * aparecem numa janela que começa antes de o ambiente existir porque a CONTA é antiga. Medido:
+   * `lastro-leaf` e `lastro-beta` nasceram a 05/12/2026; a conta da produção é de 05/03/2026.
+   *
+   * A prova fixa os três casos, e o segundo é o que interessa: uma conta mais velha do que a janela
+   * tem de ser DITA como tal, porque é ela que explica o uso que ali aparece. */
+  console.log('\nA4. a idade da conta explica os dias anteriores ao ambiente');
+  {
+    const analitica = {
+      ok: true, fonte: 'graphql', truncado: false, porScript: [],
+      janela: { desde: '2026-12-02', ate: '2026-12-08', dias: 7 },
+      dias: [{ dia: '2026-12-02', pedidos: 0, leituras: 0, escritas: 0, listagens: 0, apagamentos: 0 },
+        { dia: '2026-12-08', pedidos: 396, leituras: 889, escritas: 12, listagens: 28, apagamentos: 25 }],
+      hoje: { dia: '2026-12-08', pedidos: 396, leituras: 889, escritas: 12, listagens: 28, apagamentos: 25 },
+    };
+    const nova = monitor.resumirCloudflare({
+      escolas: [], chaves: {}, analitica, conta: { ok: true, criadaEm: '2026-12-05T02:42:15Z' },
+    });
+    conferir('a conta nova (leaf/beta) conta os dias da janela que são anteriores a ela',
+      nova.diasAnterioresAConta === 3, nova.diasAnterioresAConta);
+    const novaHtml = painel.paginaDoMonitoramento({
+      retrato: monitor.retrato({ cloudflare: nova, cambio: 5.4 }), cambio: 5.4,
+    });
+    conferir('…e a página diz que esses dias vêm a zero porque não havia conta',
+      /anteriores a ela e vêm a zero porque não havia conta/.test(novaHtml), null);
+
+    const velha = monitor.resumirCloudflare({
+      escolas: [], chaves: {}, analitica, conta: { ok: true, criadaEm: '2026-03-05T10:35:06Z' },
+    });
+    conferir('a conta antiga (a da produção) não tem dias anteriores — está antes da janela',
+      velha.diasAnterioresAConta === 0, velha.diasAnterioresAConta);
+    const velhaHtml = painel.paginaDoMonitoramento({
+      retrato: monitor.retrato({ cloudflare: velha, cambio: 5.4 }), cambio: 5.4,
+    });
+    conferir('…e a página diz que o uso ali é DELA, e não medição de outra casa',
+      /uso <strong>dela<\/strong>/.test(velhaHtml) && /copiadas de outra casa/.test(velhaHtml), null);
+
+    const semConta = monitor.resumirCloudflare({ escolas: [], chaves: {}, analitica, conta: null });
+    conferir('sem leitura da conta, o número é nulo — e não uma data estimada',
+      semConta.conta === null && semConta.diasAnterioresAConta === null,
+      [semConta.conta, semConta.diasAnterioresAConta]);
+    const semContaHtml = painel.paginaDoMonitoramento({
+      retrato: monitor.retrato({ cloudflare: semConta, cambio: 5.4 }), cambio: 5.4,
+    });
+    conferir('…e a página não inventa a frase da idade', !/Esta conta do Cloudflare existe desde/.test(semContaHtml), null);
+
+    /* A LEITURA DA CONTA é uma função pura de `fetchImpl` — prova-se sem rede, e com as duas
+     * respostas que interessam: a boa e a que falha. */
+    const analiticaCf = require(path.join(RAIZ, 'motor/servidor/analitica-cloudflare.js'));
+    const lida = await analiticaCf.idadeDaConta({
+      token: 't', accountId: 'a',
+      fetchImpl: async () => ({ ok: true, json: async () => ({ result: { name: 'lastro-leaf', id: 'a', created_on: '2026-12-05T02:42:15.111655Z' } }) }),
+    });
+    conferir('a leitura da conta devolve a data que o Cloudflare declara',
+      lida.ok === true && lida.criadaEm.slice(0, 10) === '2026-12-05', lida);
+    const falhou = await analiticaCf.idadeDaConta({
+      token: 't', accountId: 'a',
+      fetchImpl: async () => ({ ok: false, status: 403 }),
+    });
+    conferir('…e uma recusa (403) é declarada, não transformada numa data',
+      falhou.ok === false && /403/.test(falhou.motivo), falhou);
+    const semToken = await analiticaCf.idadeDaConta({ accountId: 'a' });
+    conferir('…e sem token não há pedido nenhum, e o motivo é o token',
+      semToken.ok === false && /CLOUDFLARE_API_TOKEN/.test(semToken.motivo), semToken);
+  }
+
   console.log('');
   if (ko) {
     console.log('FALHOU — ' + ok + '/' + (ok + ko) + ' asserção(ões).');

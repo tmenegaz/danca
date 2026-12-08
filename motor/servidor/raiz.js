@@ -5796,8 +5796,25 @@ async function fetch(request, env) {
         }
       }
 
-      const cloudflare = monitoramento.resumirCloudflare({ escolas, chaves, analitica });
+      /* A IDADE DA CONTA (08/12/2026) — a explicação honesta dos dias anteriores ao ambiente.
+       *
+       * A CACHE É DE UMA SEMANA: uma conta não nasce duas vezes, e este número não muda. Um pedido
+       * por semana é o preço de poder dizer, no painel, que os dias de uso anteriores à criação do
+       * ambiente são o passado da conta — e não uma cópia do dado de outra casa. */
+      const CACHE_DA_CONTA_MS = 7 * 24 * 3600 * 1000;
+      let conta = cache.conta || null;
+      if (!conta || !cache.contaEm || (Date.now() - Date.parse(cache.contaEm)) > CACHE_DA_CONTA_MS) {
+        const lida = await analiticaDoCf.idadeDaConta({
+          token: cfToken, accountId: contaDoCloudflare(env),
+        });
+        if (lida && lida.ok) {
+          conta = lida;
+          cache.conta = lida;
+          cache.contaEm = agoraIso;
+        }
+      }
 
+      const cloudflare = monitoramento.resumirCloudflare({ escolas, chaves, analitica, conta });
       const contadores = await lerContadoresDoCorreio(kv);
       const correio = monitoramento.resumirCorreio({ contadores, hoje });
 
@@ -5947,6 +5964,9 @@ async function fetch(request, env) {
             /* A ANALÍTICA DO CLOUDFLARE (25/11/2026) — 15 minutos, e só o que se leu. */
             analitica: cache.analitica || null,
             analiticaEm: cache.analiticaEm || null,
+            /* A IDADE DA CONTA (08/12/2026) — uma semana: uma conta não nasce duas vezes. */
+            conta: cache.conta || null,
+            contaEm: cache.contaEm || null,
           }));
         }
       } catch (erro) { /* a cache não derruba a leitura */ }

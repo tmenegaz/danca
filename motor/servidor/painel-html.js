@@ -4801,7 +4801,8 @@ function blocoDoSaldoDoDeepSeek(d) {
  * A BARRA É A MESMA PEÇA das outras cotas (`barraDaCota`) e o selo é o mesmo (`seloDoNivel`): nada
  * aqui inventa uma forma nova para o mesmo conceito.
  */
-function blocoDasOperacoes(operacoes) {
+function blocoDasOperacoes(operacoes, cloudflare) {
+  const cf = cloudflare || {};
   if (!operacoes || !operacoes.ok) return '';
   const ops = Array.isArray(operacoes.porOperacao) ? operacoes.porOperacao : [];
   if (!ops.length) return '';
@@ -4840,6 +4841,32 @@ function blocoDasOperacoes(operacoes) {
     esc(janela.desde || '') + ' a ' + esc(janela.ate || '') + '). A cota é <strong>diária</strong> e '
     + 'volta a zero à meia-noite UTC — por isso a barra mostra o <strong>dia mais cheio</strong> da '
     + 'janela, e não o de hoje.</p>' +
+    /* A IDADE DA CONTA, DITA (08/12/2026) — porque sem ela os números enganam nos dois sentidos.
+     *
+     * A pergunta que ela fez: «esses dados são corretos ou são cópias do ambiente que agora é o
+     * Leaf?» Nenhuma das duas frases que este parágrafo pode dizer é uma opinião: uma conta nasce
+     * numa data, e o Cloudflare guarda o uso dela desde então. Quando a conta é mais NOVA do que a
+     * janela, os primeiros dias vêm a zero porque não existia conta — e um zero sem explicação lê-se
+     * como falha de leitura. Quando é mais VELHA (a produção, cuja conta é a antiga do ambiente
+     * único), os dias todos têm uso real dela, e o painel não pode deixar pensar que esse uso é
+     * deste ambiente. */
+    (cf.conta
+      ? '<p class="sub">Esta conta do Cloudflare existe desde '
+        /* A DATA EM UTC, e não no fuso da casa — porque a JANELA é em dias UTC. Misturar os dois
+         * punha a conta a nascer a «04/12 às 23:42» ao lado de uma janela que começa a «2026-12-02»
+         * em UTC, e a conta dos dias anteriores passava a parecer errada. Uma régua só. */
+        + esc(String(cf.conta.criadaEm).slice(0, 10).split('-').reverse().join('/'))
+        + ' <span class="sub">(UTC)</span>.'
+        + (cf.diasAnterioresAConta > 0
+          ? ' Os primeiros <strong>' + cf.diasAnterioresAConta + ' dia(s)</strong> desta janela '
+            + 'são anteriores a ela e vêm a zero porque não havia conta — não é falha de leitura.'
+          : '')
+        + (cf.diasAnterioresAConta === 0
+          ? ' É mais antiga do que a janela inteira: os dias que aqui aparecem são uso <strong>dela</strong>,'
+            + ' e não medições feitas ou copiadas de outra casa.'
+          : '')
+        + '</p>'
+      : '') +
     barras +
     (linhasDias
       ? '<div class="rolagem-caixa"><table><thead><tr><th>Dia</th><th>Pedidos</th>' +
@@ -4887,7 +4914,7 @@ function blocoDoCloudflare(cf) {
       ? '<div class="rolagem-caixa"><table><thead><tr><th>Escola</th><th>Chaves</th><th>Tamanho</th>' +
         '</tr></thead><tbody>' + linhas + '</tbody></table></div>'
       : '') +
-    blocoDasOperacoes(cf.operacoes) +
+    blocoDasOperacoes(cf.operacoes, cf) +
     /* O QUE NÃO SE MEDE, DITO — e quando nada falta, este aviso não existe. Era ele que dizia «o
      * Worker não tem a permissão de analítica», e tinha-a. */
     (naoMedido
@@ -5236,6 +5263,24 @@ const LIDO_EM_DO_MONITOR = (() => {
 })();
 
 /**
+ * OS MINUTOS DO GITHUB QUE O RESUMO MOSTRA — o CONSUMO, e não a atribuição (08/12/2026).
+ *
+ * `minutos` é a REGRA (o que se conta por fluxo, neste repositório); `gastos` é o CONSUMO, e vem da
+ * fatura quando ela pôde ser lida. O resumo mostrava o primeiro e o bloco o segundo, e o mesmo ecrã
+ * dizia dois números diferentes para a mesma pergunta. `gastos` é sempre o certo: quando a fatura
+ * falta, ele cai na regra, e o âmbito acompanha (`escopo: 'repositorio'`).
+ *
+ * Sem `github` nenhum devolve 0 — e não «sem contagem», porque zero minutos é o que se sabe de uma
+ * leitura que não trouxe número nenhum: o painel já diz, ao lado, que não mediu.
+ */
+function minutosDoGithub(r) {
+  const g = r && r.github;
+  if (!g) return 0;
+  if (typeof g.gastos === 'number') return g.gastos;
+  return typeof g.minutos === 'number' ? g.minutos : 0;
+}
+
+/**
  * A PÁGINA DO MONITORAMENTO.
  *
  * As três abas, e o resumo no topo: o PIOR dos indicadores, e não a média. Uma cota a 95% e duas a
@@ -5243,8 +5288,7 @@ const LIDO_EM_DO_MONITOR = (() => {
  */
 function paginaDoMonitoramento({ retrato, cambio, visibilidade, recado, aba }) {
   const r = retrato || {};
-  const nivel = r.nivel || 'folga';
-  const cabecalho = '<div class="caixa" id="monitor-resumo">' +
+  const nivel = r.nivel || 'folga';  const cabecalho = '<div class="caixa" id="monitor-resumo">' +
     '<h2>Como está hoje</h2>' +
     '<p>' + (nivel === 'agora'
       ? '<strong>Há uma cota no limite.</strong> É o momento de agir: a conta abaixo diz qual, e a ' +
@@ -5260,7 +5304,19 @@ function paginaDoMonitoramento({ retrato, cambio, visibilidade, recado, aba }) {
       ? (numero(r.aulas.aulasVendidas) + ' de ' + numero(r.aulas.aulasQueEsgotamGratuito))
       : 'sem contagem')
       + '</strong></span>' +
-    '<span>GitHub: <strong>' + ((r.github && r.github.minutos) || 0) + ' de ' + ((r.github && r.github.total) || 0) + ' min</strong></span>' +
+    '<span>GitHub: <strong>' + numero(minutosDoGithub(r)) + ' de '
+      + numero((r.github && r.github.total) || 0) + ' min</strong>'
+      /* O ÂMBITO FICA AO LADO DO NÚMERO (08/12/2026). O resumo lia `github.minutos`, que é a
+       * ATRIBUIÇÃO — os runs que este Worker leu, num repositório só —, e o bloco logo abaixo lia a
+       * FATURA, que é do dono e cobre os três repositórios. O mesmo ecrã dizia «40 de 2000» em cima
+       * e «usado no mês: 281» em baixo, e os dois números eram certos: errado era o âmbito, que
+       * ninguém declarava. É a mesma família do «sem apelido em todas as fichas» — um número certo
+       * com o âmbito errado lê-se como mentira. Quando o número é da regra, diz-se que é de um
+       * repositório; quando é da fatura, é do dono e está dito no bloco. */
+      + (r.github && r.github.escopo === 'repositorio'
+        ? '<br><span class="sub">só neste repositório — a fatura é do dono e cobre os três</span>'
+        : '')
+      + '</span>' +
     '<span>Resend: <strong>' + ((r.correio && r.correio.enviados) || 0) + ' de ' + ((r.correio && r.correio.total) || 0) + '</strong></span>' +
     '<span>Receita: <strong>' + reaisDeCentavos((r.receita && r.receita.mrrCentavos) || 0) + '/mês</strong></span>' +
     '</div>' +

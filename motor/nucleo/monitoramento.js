@@ -685,7 +685,7 @@ function operacoesDoCloudflare(analitica, base) {
  * ou quando vem falhada, o que não se mediu vai dito em `naoMedido` com o MOTIVO VERDADEIRO da
  * falha. É a diferença entre um painel e um enfeite.
  */
-function resumirCloudflare({ escolas, chaves, cotas, analitica } = {}) {
+function resumirCloudflare({ escolas, chaves, cotas, analitica, conta } = {}) {
   const base = cotas || COTAS.cloudflare;
   const vivas = Array.isArray(escolas) ? escolas : [];
   const mapa = chaves || {};
@@ -732,6 +732,47 @@ function resumirCloudflare({ escolas, chaves, cotas, analitica } = {}) {
         || 'a analítica do Cloudflare não foi lida nesta abertura — o número está em Workers → '
           + 'Metrics, no painel do Cloudflare.'),
     cotas: base,
+    /* A IDADE DA CONTA (08/12/2026) — o que explica os dias anteriores ao ambiente.
+     *
+     * O painel mostra sete dias, e numa casa nova os primeiros vêm a zero — mas não na produção,
+     * cuja CONTA é a antiga (do ambiente único). Aqueles dias são uso real dela, e não uma cópia do
+     * dado de outra casa. Sem este número, quem lê vê consumo numa janela em que o ambiente ainda
+     * não existia e conclui — razoavelmente — que o painel está errado.
+     *
+     * `null` quando não se leu, e não uma data estimada: uma data inventada seria pior do que a
+     * ausência, porque parece medição. */
+    conta: (conta && conta.ok && conta.criadaEm)
+      ? { criadaEm: String(conta.criadaEm), nome: conta.nome || null }
+      : null,
+    /* QUANTOS DIAS DA JANELA SÃO ANTERIORES À CONTA — e é um número, não um sim/não, porque as duas
+     * respostas pedem frases diferentes no painel:
+     *
+     *   · `null`  — não se sabe quando a conta nasceu (a leitura falhou). Não se diz nada;
+     *   · `0`     — a conta é mais antiga do que a janela inteira. Todos os dias são dela, e o uso
+     *               que ali aparece é REAL — na produção, é o passado da conta antiga;
+     *   · `> 0`   — a conta nasceu dentro da janela (as casas novas, a 05/12/2026): estes são os
+     *               dias que vêm a zero PORQUE NÃO EXISTIA CONTA, e o painel di-lo para um zero não
+     *               se ler como falha de leitura.
+     *
+     * A conta é um facto do fornecedor; a data em que o AMBIENTE nasceu é outra, e o painel não a
+     * infere daqui — comparar as duas seria adivinhar. O que ele faz é dizer a idade da conta, que
+     * é o que responde à pergunta que se faz ao ver consumo numa casa nova. */
+    diasAnterioresAConta: (() => {
+      /* A JANELA VEM DA ANALÍTICA e não de `operacoes`: quando um dia não tem grupo nenhum, o
+       * `operacoes` cai a `null` — e a janela deixa de se saber por tabela, que é o contrário do
+       * que interessa. A janela é a mesma quer haja grupos quer não. */
+      const janela = (analitica && analitica.janela) || (operacoes && operacoes.janela);
+      if (!janela || !janela.desde) return null;
+      const nasceu = (conta && conta.ok && conta.criadaEm) ? String(conta.criadaEm).slice(0, 10) : null;
+      if (!nasceu) return null;
+      if (nasceu <= janela.desde) return 0;
+      const dias = [];
+      for (let d = new Date(janela.desde + 'T00:00:00Z');
+        d.toISOString().slice(0, 10) < nasceu; d = new Date(d.getTime() + 86400000)) {
+        dias.push(d.toISOString().slice(0, 10));
+      }
+      return dias.length;
+    })(),
   };
 }
 
