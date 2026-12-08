@@ -70749,3 +70749,73 @@ Reconstituir com valor aproximado seria inventar dinheiro, e não se faz sem ela
   nenhum** (`financeiro/mensalidades` ausente) e o contrato dela lá começa a 27/11: os meses nascem da
   adesão e nenhum tem pagamento registado. Não é a leaf a discordar da produção — é a leaf sem o livro,
   e a produção com o livro vazio. **As duas estão a dizer a mesma coisa: não há registo de pagamento.**
+
+---
+
+## 08/12/2026 — A `clablun` volta à leaf, e o livro de pagamentos ganha uma trava aritmética
+
+### 1. A regra que eu invoquei estava certa e a decisão é que mudou
+
+Ela: *«o Clablun nasceu quando não existiam esses três. Então isso quer dizer que nasceu no que hoje é
+a nossa leaf. […] Ele foi criado para existir na leaf, por definição. […] o nosso leaf migra com tudo,
+com a sujeira, com o que foi criado, com o que foi apagar, com tudo.»*
+
+**A ausência dele na leaf não era um erro de execução — era a regra escrita.** O registo de 06/12 e o
+`PLANO-AMBIENTES` §9 dizem, com estas palavras: *«nenhuma escola é migrada — as escolas de teste são
+desenvolvimento e o ambiente novo nasce com o KV vazio»*. Foi por essa regra que a leaf nasceu sem a
+`clablun` e sem a `breu`. **A regra está revogada por decisão dela**, e o motivo é o que ela diz: a
+leaf é o ambiente de desenvolvimento **com tudo**, e é lá que a escola nasceu.
+
+**O que foi restaurado, e de onde — as três fontes ficam declaradas no elo**, para ninguém as
+confundir com invenção:
+
+| o quê | de onde |
+|:--|:--|
+| o pacote e os índices derivados | `git`, no commit anterior à remoção (`18151216^`) |
+| os dados (cadastro, contrato, dono, contacto do professor) | **KV do beta** — clonado da produção a 06/12, **antes** do expurgo de 07/12; é a única cópia que sobreviveu |
+| os pagamentos | **nenhum.** O livro da produção foi esvaziado a 07/12 e não há registo de origem |
+
+**Não se reconstituiu pagamento nenhum**, e é de propósito: ela vai marcá-los nos painéis, e é isso
+que testa se ficam. Reconstituir com valor lembrado seria inventar dinheiro.
+
+**O elo não foi reescrito.** A proveniência acrescenta: o elo do expurgo de 08/12 continua lá, e entrou
+um `recriacao[]` novo com data, motivo e fonte. Medido na leaf depois do deploy: `Clablun · Ramona
+Pires · 33346212000184 · viva · cadastro`, e a conta dela no extrato.
+
+### 2. A regra que ela pediu para eu confirmar — já existe, e está provada
+
+> «se uma escola é expurgada, o contrato antigo dela continua existindo. Quando ela volta, ela passa a
+> fazer parte de um contrato novo. […] a gente tem uma definição já pronta para isso.»
+
+**Confirmado, e é o desenho de 01/12** (`provar-os-contratos.js`, 32 asserções): cada contrato é uma
+**relação**, identificada pelo `criadoEm`; o livro grava `relacao` em cada registo; `situacaoDaEscola`
+devolve `relacoes` do contrato em vigor para trás (`Contrato 2 · em vigor`, `Contrato 1 · encerrado`),
+e a página desenha um grupo por contrato — o encerrado **sem botão nenhum**, só com a data em que o
+dinheiro entrou. E o expurgo de uma escola **preserva o contrato** desde hoje de manhã, com o elo a
+dizer o que guardou. A definição está pronta; o que faltava era o livro não se perder, e é o ponto 3.
+
+### 3. O livro não encolhe — a trava é aritmética
+
+> «a gente vai garantir que esse livro nunca seja apagado. […] no ambiente de produção isso não pode
+> ser apagado de jeito nenhum, mesmo se eu migrar.»
+
+**A trava tem de ser aritmética, e a razão é o defeito que ela repara.** Em 07/12 o livro passou de 7
+linhas a 0 — e **não houve `delete` nenhum**. Houve um `put` com uma lista mais curta, feito pelo meu
+guião das bancadas. Um guarda que proibisse `DELETE` sobre a chave não teria travado nada.
+
+`mensalidades.gravarLivro` compara o que vai ser gravado com o que está gravado e **recusa quando o
+novo tem menos linhas**. Toda a escrita do livro passa por ela — o pagamento e a reconstituição.
+
+**E o que NÃO fica bloqueado, porque a prova mede os quatro casos:** acrescentar passa, regravar o
+mesmo número de linhas passa (corrigir um mês é legítimo), duas relações no mesmo mês passam, e só
+encurtar é recusado. Uma trava que impedisse o produto não seria uma trava.
+
+**A segunda camada** está no `check-sem-destruicao`: um `DELETE` cujo caminho contenha
+`financeiro/mensalidades` é reprovado — com contraprova feita (uma cobaia é recusada). As duas camadas,
+como no repositório: a estática guarda o código, a aritmética guarda o acto.
+
+**Cada ambiente tem o seu livro**, e é o que se quer: o da produção não se apaga nunca; o da leaf e o
+do beta são onde se erra e corrige. Medido: dos três, só a produção tem a chave do livro — a leaf e o
+beta nunca pagaram nada.
+
+`provar-o-livro-nao-se-perde.js`: **25 asserções** (7 novas na secção E-bis, a da trava).
