@@ -2151,6 +2151,40 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
               }
             }
 
+              /* O ENDEREÇO PRÓPRIO — E A ESCOLA QUE SAI DO AR MAS CONTINUA A TER MORADA (08/12/2026).
+               *
+               * O `dominio` vinha na resposta desde 13/11/2026 e não era mostrado em lugar nenhum.
+               * O efeito, medido na produção: o expurgo dizia «escola apagada», a escola saía do
+               * repositório, e `breu.padd.com.br` e `clablun.padd.com.br` continuavam a existir —
+               * as rotas ficaram, porque o token não tem `Workers Routes: Edit` nem
+               * `Zone.DNS: Edit`, e as duas metades abortam na LEITURA. Ela encontrou-as à mão.
+               *
+               * A REGRA DA CASA: «não consegui» e «não havia» não podem parecer a mesma coisa.
+               * Por isso as duas metades são relatadas uma a uma, e o que falhou diz por quê. */
+              var end = cf.dominio;
+              if (end) {
+                if (end.erro && !end.dns && !end.rota) {
+                  cx.appendChild(par("Endereço próprio: NÃO TRATADO — " + end.erro + "."));
+                } else {
+                  var pDns = end.dns
+                    ? (end.dns.erro ? "NÃO removido (" + end.dns.erro + ")"
+                      : end.dns.apagados + " registo(s) removido(s)")
+                    : "não tentado";
+                  var pRota = end.rota
+                    ? (end.rota.erro ? "NÃO removida (" + end.rota.erro + ")"
+                      : end.rota.apagadas + " rota(s) removida(s)")
+                    : "não tentada";
+                  cx.appendChild(par("Endereço próprio (" + (end.host || "?") + "): DNS — " + pDns
+                    + " · rota — " + pRota + "."));
+                  if (end.dns && end.dns.erro || end.rota && end.rota.erro) {
+                    cx.appendChild(par("ATENÇÃO: o endereço da escola continua a existir no"
+                      + " Cloudflare. Isto não se repete sozinho — tem de ser removido à mão"
+                      + " (Workers & Pages → o script → Settings → Routes, e o registo DNS na"
+                      + " zona), ou o token precisa de «Workers Routes: Edit» e «DNS: Edit»."));
+                  }
+                }
+              }
+
             // A RETOMADA. O KV pode falhar sozinho, e a escola, depois do expurgo, já não
             // existe em lugar de onde se deduza o namespace — mas o elo do índice guarda-o.
             // Sem este botão, a pendência só se resolveria por dentro do código.

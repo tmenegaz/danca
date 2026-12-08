@@ -220,6 +220,68 @@ const ligacoesDaEscola = (html) => (html.match(/href="(https?:[^"]+)"/g) || [])
       r.escola === 'batata' && r.origem === 'caminho', r);
   }
 
-  console.log('\n' + (ko ? 'FALHOU — ' + ok + ' ok, ' + ko + ' falha(s).' : 'TUDO CERTO — ' + ok + ' asserção(ões): a ligação de uma escola leva ao endereço da casa em que se está — o shard, por caminho, na leaf e no beta; o próprio, por host, na produção —, nas duas listas que ligam, na dos professores e na API; a criação devolve o endereço que abre e regista a escola no mapa; e o nome de uma escola apagada não é uma porta que não abre.'));
+  console.log('\nF. O EXPURGO E O ENDEREÇO — a pendência que antes morria com a escola');
+  {
+    /* A PERGUNTA DELA, com as palavras dela: «e o expurgo não remove? terei que fazer isso todas
+     * as vezes?» A resposta tem três metades, e as três se medem aqui:
+     *
+     *   · o expurgo TENTA (o `desligarDominio` existe desde 13/11/2026) — e falha na produção
+     *     porque o token não tem `Zone.DNS: Edit` nem `Workers Routes: Edit`;
+     *   · quando falha, o ELO passa a dizê-lo — antes não dizia, e a pendência morria com a
+     *     escola (o `wrangler.<slug>.jsonc` era apagado no mesmo commit);
+     *   · na leaf e no beta não há o que remover — a escola vive num segmento de caminho —, e o
+     *     elo NÃO ganha a pendência, senão inventava-se um defeito em cada expurgo da leaf. */
+    const raiz = require(path.join(RAIZ, 'motor/servidor/raiz.js'));
+    const falhaDaProd = {
+      host: 'breu.padd.com.br',
+      dns: { apagados: 0, erro: 'Authentication error' },
+      rota: { apagadas: 0, erro: 'No access to the specified resource.' },
+    };
+    const noProd = raiz.desfechoDoEnderecoParaOElo({ cloudflare: { dominio: falhaDaProd }, env: PROD });
+    conferir('na produção, o desfecho do endereço é registado', Boolean(noProd), noProd);
+    conferir('…e diz que NÃO está completo', noProd && noProd.ok === false, noProd && noProd.ok);
+    conferir('…com o motivo de cada metade (não «não deu» e nada mais)',
+      Boolean(noProd && noProd.dns && noProd.dns.erro && noProd.rota && noProd.rota.erro),
+      noProd);
+    conferir('…e o host, para quem tiver de o remover à mão',
+      noProd && noProd.host === 'breu.padd.com.br', noProd && noProd.host);
+
+    const sucesso = raiz.desfechoDoEnderecoParaOElo({
+      cloudflare: { dominio: { host: 'x.padd.com.br', dns: { apagados: 1 }, rota: { apagadas: 1 } } },
+      env: PROD,
+    });
+    conferir('quando as duas metades correm, o desfecho diz que está completo',
+      sucesso && sucesso.ok === true, sucesso);
+
+    /* A LEAF E O BETA: não há endereço próprio, e gravar pendência ali seria inventar defeito. */
+    const naLeaf = raiz.desfechoDoEnderecoParaOElo({ cloudflare: { dominio: falhaDaProd }, env: LEAF });
+    conferir('na leaf, o expurgo NÃO grava pendência de endereço (não há endereço próprio)',
+      naLeaf === null, naLeaf);
+    const noBeta = raiz.desfechoDoEnderecoParaOElo({ cloudflare: { dominio: falhaDaProd }, env: BETA });
+    conferir('…nem no beta', noBeta === null, noBeta);
+    conferir('e sem domínio na resposta não se inventa bloco nenhum',
+      raiz.desfechoDoEnderecoParaOElo({ cloudflare: {}, env: PROD }) === null, null);
+
+    /* E O ELO GRAVA-O — com `pendente` quando falhou, e sem o campo quando não se aplica. */
+    const repo = require(path.join(RAIZ, 'motor/servidor/repo-escola.js'));
+    const comPendencia = repo.comElo('{"escola":"breu"}', {
+      slug: 'breu', professor: 'demi-plie', ciclo: '01', arquivos: ['a/b'], motivo: 'teste',
+      quando: '2026-12-08T00:00:00Z', endereco: noProd,
+    });
+    const escrito = JSON.parse(comPendencia);
+    const ultimo = (escrito.expurgo || []).slice(-1)[0] || {};
+    conferir('o elo do expurgo grava o endereço, com a marca de pendente',
+      Boolean(ultimo.endereco) && ultimo.endereco.pendente === true
+        && ultimo.endereco.dns.erro === 'Authentication error', ultimo.endereco);
+    const semEndereco = repo.comElo('{"escola":"breu"}', {
+      slug: 'breu', professor: 'demi-plie', ciclo: '01', arquivos: ['a/b'], motivo: 'teste',
+      quando: '2026-12-08T00:00:00Z', endereco: null,
+    });
+    const outro = (JSON.parse(semEndereco).expurgo || []).slice(-1)[0] || {};
+    conferir('…e não grava nada quando não se aplica (a leaf não ganha pendência falsa)',
+      outro.endereco === undefined, outro.endereco);
+  }
+
+  console.log('\n' + (ko ? 'FALHOU — ' + ok + ' ok, ' + ko + ' falha(s).' : 'TUDO CERTO — ' + ok + ' asserção(ões): a ligação de uma escola leva ao endereço da casa em que se está — o shard, por caminho, na leaf e no beta; o próprio, por host, na produção —, nas duas listas que ligam, na dos professores e na API; a criação devolve o endereço que abre e regista a escola no mapa; o expurgo grava no elo o que aconteceu ao DNS e à rota, e não grava nada onde não há endereço próprio; e o nome de uma escola apagada não é uma porta que não abre.'));
   process.exit(ko ? 1 : 0);
 })();

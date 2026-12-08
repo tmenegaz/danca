@@ -71460,3 +71460,61 @@ falhou de manhã com `code: 10013` correu **verde** desta vez, sem se lhe tocar.
 produção: `nav-voltar` em `/financeiro`, `/monitoramento` e `/escolas-vivas`, e a `tira-de-abas` nas
 duas páginas de abas. A produção continua **sem escola nenhuma** (`/api/escolas` → `[]`), e a página
 pública responde **200** com o botão de criar escola.
+
+## 08/12/2026 — «E o expurgo não remove? Terei que fazer isso todas as vezes?»
+
+**A pergunta dela, e ela tem três metades.** A resposta, medida.
+
+### 1. O expurgo REMOVE — desde 13/11/2026
+
+`excluirEscola` chama `dominio.desligarDominio`, que apaga o **registo DNS** (só o que tem a marca
+do sistema: `A` → `192.0.2.1`, proxyado) e a **rota** (só a que aponta a um script de confiança —
+o do shard incluído, desde 15/11/2026, quando o defeito era exatamente deixá-la). Não é omissão do
+código: é o token.
+
+### 2. Na produção falha por PERMISSÃO, e falha na LEITURA
+
+Medido com o token da produção, na zona `padd.com.br` (conta `2628f36f…`, a mesma da produção):
+
+| operação | resposta |
+|:--|:--|
+| `GET /zones/<zona>` | 200 — a zona é visível |
+| `GET /zones/<zona>/dns_records?name=breu.padd.com.br` | **`Authentication error`** |
+| `GET /zones/<zona>/workers/routes` | **`No access to the specified resource.`** |
+
+As duas metades abortam **antes** de qualquer `DELETE`. Faltam `Zone.DNS: Edit` e
+`Workers Routes: Edit`. E o DNS não ficou só no registo: medido, `breu.padd.com.br` e
+`clablun.padd.com.br` **resolvem** (`2606:4700:…`), enquanto `batata.` e `calango.` não resolvem
+nada — os dois registos são reais e sobreviveram ao expurgo.
+
+**Portanto: sim, hoje é à mão em cada expurgo da produção — e só da produção.** Na **leaf e no
+beta não há nada a fazer, nunca**: não há zona na conta, a escola vive num segmento de caminho
+(`…/<slug>/`), e o expurgo tira-a do mapa, que é o que a faz deixar de resolver.
+
+### 3. O defeito que estava por baixo, e que é desta casa
+
+O `dominio` vinha na resposta do expurgo **desde 13/11/2026 e não era mostrado em lugar nenhum** —
+nem no painel, nem no elo. A escola saía do repositório, o `wrangler.<slug>.jsonc` que dizia onde
+ela vivia era apagado no mesmo commit, e a partir daí **não havia mais de onde perguntar**. É a
+mesma classe da pendência do KV, que já tinha sido corrigida em 01/11/2026 — e é a razão de ela ter
+encontrado as rotas à mão, sem aviso nenhum.
+
+**O que passou a existir.**
+
+- **`desfechoDoEnderecoParaOElo({ cloudflare, env })`** — `{host, ok, dns:{apagados, erro?},
+  rota:{apagadas, erro?}}`, e `null` onde não se aplica. A distinção do `null` não é zelo: na leaf
+  e no beta não há endereço próprio, e gravar pendência lá inventaria um defeito em cada expurgo.
+  Quem decide é a mesma pergunta que compõe a ligação da escola — a casa em que se está.
+- **O elo grava-o**, com `pendente: true` quando falhou e com o `erro` de cada metade — a forma é
+  a do bloco `kv`, e pela mesma razão: «não consegui» e «não havia» não podem parecer a mesma coisa.
+- **O painel conta-o**: «Endereço próprio (breu.padd.com.br): DNS — NÃO removido (…) · rota — NÃO
+  removida (…)», e a frase que diz o que fazer e por que não se repete sozinho.
+
+**Com o quê.** `motor/servidor/raiz.js` (`desfechoDoEnderecoParaOElo`, e o `endereco` passado ao
+`apagarEscolaDoRepo`), `motor/servidor/repo-escola.js` (`comElo` grava o bloco), `raiz/index.html`
+(o relato), e §F de `experimentos/provar-o-endereco-da-escola.js` — **10 asserções novas**, das 23
+para as 33.
+
+**O que continua aberto, e é decisão de conta e não de código:** enquanto o token da produção não
+tiver `Zone.DNS: Edit` e `Workers Routes: Edit`, o expurgo tenta e falha — e agora **diz que
+falhou**, no elo e na tela. Com as duas permissões, deixa de haver gesto manual.

@@ -746,6 +746,45 @@ function desfechoDoKvParaOElo({ cloudflare, morada, slug }) {
   };
 }
 
+/**
+ * O QUE ACONTECEU AO ENDEREÇO, PARA O ELO — e `null` onde não há endereço para acontecer nada.
+ *
+ * PORQUE É QUE ISTO EXISTE (08/12/2026). O `desligarDominio` já apagava o registo DNS e a rota
+ * desde 13/11/2026; o que nunca existiu foi alguém que LÊSSE o resultado e o escrevesse onde
+ * sobrevive. Na produção, o token não tem `Zone.DNS: Edit` nem `Workers Routes: Edit`: as duas
+ * metades abortam na LEITURA, o expurgo segue, a escola sai do repositório — e os endereços
+ * `breu.padd.com.br` e `clablun.padd.com.br` continuaram a existir. Ela encontrou-os à mão.
+ *
+ * A pergunta que este bloco responde é a que ela fez: «e o expurgo não remove? terei que fazer
+ * isso todas as vezes?» — e a resposta honesta, guardada no elo, é: o expurgo TENTA, e aqui
+ * ficou escrito se conseguiu e por que não.
+ *
+ * `null` NÃO É «CORREU BEM»: é «não se aplica». Na leaf e no beta a escola vive num segmento de
+ * caminho (`…/<slug>/`) e não tem DNS nem rota; gravar pendência lá seria inventar um defeito
+ * que não existe. Quem decide é a mesma pergunta que compõe a ligação da escola — a casa em que
+ * se está —, e não uma segunda opinião.
+ */
+function desfechoDoEnderecoParaOElo({ cloudflare, env }) {
+  const d = cloudflare && cloudflare.dominio;
+  if (!d) return null;
+  if (painel.baseDasEscolas(env) !== null) return null;
+  const bloco = { host: d.host || null, ok: false };
+  if (d.dns) {
+    bloco.dns = { apagados: d.dns.apagados === undefined ? null : d.dns.apagados };
+    if (d.dns.erro) bloco.dns.erro = String(d.dns.erro);
+  }
+  if (d.rota) {
+    bloco.rota = { apagadas: d.rota.apagadas === undefined ? null : d.rota.apagadas };
+    if (d.rota.erro) bloco.rota.erro = String(d.rota.erro);
+  }
+  /* O `erro` do topo é o caso em que nem se chegou às duas metades (sem zona, sem token): aí não
+   * há `dns` nem `rota` para contar, e sem esta linha o bloco diria `ok:false` sem dizer porquê —
+   * o mesmo defeito que o `kv` já corrigiu em 01/11/2026. */
+  if (d.erro) bloco.erro = String(d.erro);
+  bloco.ok = Boolean(d.dns && !d.dns.erro && d.rota && !d.rota.erro);
+  return bloco;
+}
+
 async function moradaDaEscola({ token, slug, fetchImpl, env }) {
   const caminho = 'wrangler.' + slug + '.jsonc';
   const texto = await lerArquivo({ token, ...doGitHub(env), ref: REF, caminho, fetchImpl });
@@ -6950,6 +6989,8 @@ async function fetch(request, env) {
       relatorio.repositorio = await apagarEscolaDoRepo({
         token: ghToken, ...doGitHub(env), ref: REF, slug, confirmacao, motivo,
         kv: desfechoKv,
+        /* O DNS E A ROTA (08/12/2026) — a pendência que antes morria com a escola. */
+        endereco: desfechoDoEnderecoParaOElo({ cloudflare: relatorio.cloudflare, env }),
         // A PROVENIÊNCIA VAI PARA O ELO. É o que sobra das âncoras depois de apagadas: o que
         // existia, com que hashes, e a impressão do conjunto — ver `comElo`.
         proveniencia: relatorio.proveniencia,
@@ -7157,6 +7198,7 @@ async function fetch(request, env) {
 module.exports = {
   fetch, scheduled, expurgar, moradaDaEscola, validarCriacaoEscola, tituloDoSlug,
   desfechoDoKvParaOElo,
+  desfechoDoEnderecoParaOElo,
   /* OS RESTOS DO EXPURGO (23/11/2026). As duas metades que o prefixo não alcança — o livro do
    * financeiro, que é uma chave de todas as escolas, e a cache do monitor, que só acrescentava —
    * foram corrigidas por medição: a `breu` saiu e as duas continuaram a falar dela. Exportadas

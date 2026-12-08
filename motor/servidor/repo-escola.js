@@ -678,7 +678,7 @@ async function lerArquivo({ token, dono, repo, ref, caminho, fetchImpl }) {
  * acrescenta. Criado se não existir (a `maria` não tem índice).
  */
 function comElo(indiceTexto, { slug, professor, ciclo, arquivos, motivo, quando, kv, proveniencia,
-  commitAntes, parcial, preservado }) {
+  commitAntes, parcial, preservado, endereco }) {
   let indice = null;
   try { indice = indiceTexto ? JSON.parse(indiceTexto) : null; } catch { indice = null; }
   if (!indice || typeof indice !== 'object') {
@@ -763,6 +763,26 @@ function comElo(indiceTexto, { slug, professor, ciclo, arquivos, motivo, quando,
      * motivo ao lado dela. */
     if (kv.erro) elo.kv.erro = String(kv.erro);
     if (kv.ok !== true) elo.kv.pendente = true;
+  }
+  /* O ENDEREÇO — E A ESCOLA QUE SAI DO AR MAS CONTINUA A TER MORADA (08/12/2026).
+   *
+   * O ELO JÁ DIZIA O KV e não dizia o DNS nem a rota, e essa omissão custou caro: na produção, o
+   * expurgo da `breu` deixou `breu.padd.com.br` e `clablun.padd.com.br` a responder 404 — as rotas
+   * ficaram, o token não tinha `Workers Routes: Edit` nem `Zone.DNS: Edit`, e ninguém soube. A
+   * escola saiu do repositório, o `wrangler.<slug>.jsonc` que dizia onde ela vivia foi apagado no
+   * mesmo commit, e a partir daí não havia mais de onde perguntar.
+   *
+   * É a MESMA classe de pendência que o `kv` acima resolve, e por isso a forma é a mesma: o bloco
+   * viaja com `ok`, com o que se apagou, com o `erro` que explica e com a marca de `pendente`. A
+   * diferença é que aqui não há retomada automática — a limpeza do endereço é à mão, no painel da
+   * Cloudflare —, e é por isso que dizer «ficou» importa ainda mais: uma pendência que ninguém
+   * pode retomar tem de, ao menos, estar escrita.
+   *
+   * `null` quando não se aplica: na leaf e no beta a escola não tem endereço próprio (vive num
+   * segmento de caminho), e gravar uma pendência lá seria inventar um defeito. */
+  if (endereco) {
+    elo.endereco = Object.assign({}, endereco, { em: elo.em });
+    if (endereco.ok !== true) elo.endereco.pendente = true;
   }
   /* A PROVENIÊNCIA QUE EXISTIA, REGISTADA ANTES DE SER APAGADA (07/11/2026).
    *
@@ -882,7 +902,7 @@ async function apagarEscolaDoRepo(opcoes) {
   return { ok: false, erro: ultimo, expurgoNoRepositorio: 'não entrou depois de 3 tentativas' };
 }
 
-async function apagarEscolaDoRepoUmaVez({ token, dono, repo, ref, slug, confirmacao, motivo, quando, kv, proveniencia, parcial, preservado, fetchImpl }) {
+async function apagarEscolaDoRepoUmaVez({ token, dono, repo, ref, slug, confirmacao, motivo, quando, kv, proveniencia, parcial, preservado, endereco, fetchImpl }) {
   const f = fetchImpl || fetch;
   if (!slug) throw new Error('informe a escola');
   if (String(confirmacao) !== slug) {
@@ -969,6 +989,8 @@ async function apagarEscolaDoRepoUmaVez({ token, dono, repo, ref, slug, confirma
     /* O EXPURGO PARCIAL (27/11/2026): o que ficou DE PROPÓSITO, e porquê. Só viaja quando há. */
     parcial,
     preservado,
+    /* O DNS E A ROTA (08/12/2026) — ver o bloco no `comElo`. `null` na leaf e no beta. */
+    endereco,
   });
 
   const raizApi = 'https://api.github.com/repos/' + dono + '/' + repo;
