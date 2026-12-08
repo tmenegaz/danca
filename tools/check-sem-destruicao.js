@@ -85,6 +85,40 @@ const PORTAS_ABERTAS = [
   },
 ];
 
+/**
+ * ── D) O LIVRO DE PAGAMENTOS NÃO SE APAGA (08/12/2026) ───────────────────────────────────────
+ *
+ * A decisão é dela, e nasceu de um dano feito nesta casa: «a gente vai garantir que esse livro nunca
+ * seja apagado. […] no ambiente de produção isso não pode ser apagado de jeito nenhum, mesmo se eu
+ * migrar.» Em 07/12 o livro da produção foi esvaziado por um guião de bancada que o podava por nome,
+ * e o KV não guarda versões.
+ *
+ * O QUE SE PROCURA AQUI: um `DELETE` cujo caminho contenha o nome da chave. É a única forma, no
+ * código desta casa, de apagar a chave inteira. Podar a LISTA por dentro não é um `DELETE` — e é o
+ * que aconteceu —, e para esse a trava não é estática: é aritmética, e vive em
+ * `mensalidades.gravarLivro`, que recusa gravar um livro com menos linhas do que o gravado. As duas
+ * camadas, como no repositório: uma guarda o código, a outra guarda o acto.
+ */
+const CHAVE_DO_LIVRO = 'financeiro/mensalidades';
+
+function apagaOLivro(texto) {
+  const achados = [];
+  const linhas = String(texto || '').split('\n');
+  for (let i = 0; i < linhas.length; i += 1) {
+    const l = linhas[i];
+    if (l.indexOf(CHAVE_DO_LIVRO) === -1) continue;
+    /* A CHAVE NA MESMA LINHA DE UM `delete(` OU DE UM `method: 'DELETE'` — e a linha seguinte
+     * também conta, porque um `fetch(url, { method: 'DELETE', … })` escreve o método na linha
+     * abaixo do endereço com a frequência suficiente para isso importar. */
+    const contexto = [l, linhas[i + 1] || '', linhas[i + 2] || ''].join(' ');
+    if (/delete\s*\(/i.test(contexto) || /method\s*:\s*['"]DELETE['"]/i.test(contexto)
+      || /api\([^)]*['"]DELETE['"]/.test(contexto)) {
+      achados.push({ linha: i + 1, texto: l.trim() });
+    }
+  }
+  return achados;
+}
+
 /** Todos os `.js` de um diretório, recursivamente. */
 function ficheirosJs(dir) {
   const saida = [];
@@ -203,6 +237,17 @@ function principal() {
         });
       }
 
+      /* (D) O DELETE AO LIVRO DE PAGAMENTOS — a outra proibição, e a que nasceu de um dano feito
+       * aqui. Ver o cabeçalho: a trava da LISTA é aritmética e vive no motor; esta guarda o código. */
+      for (const a of apagaOLivro(texto)) {
+        falhas.push({
+          ficheiro: rel,
+          linha: a.linha,
+          motivo: 'um DELETE à chave ' + CHAVE_DO_LIVRO + ' — o livro de pagamentos não se apaga',
+          trecho: a.texto,
+        });
+      }
+
       /* (C) O VERBO no endereço do repositório inteiro. O `DELETE` já foi apanhado acima e não se
        * repete aqui: um guarda que diz o mesmo erro duas vezes parece avariado, e a segunda linha
        * não acrescenta nada a quem o lê. */
@@ -248,7 +293,11 @@ function principal() {
   }
 
   if (falhas.length) {
-    console.log('FALHA — o código pode apagar o repositório, e isso não se faz.\n');
+    /* O TÍTULO DIZ AS DUAS COISAS DESDE 08/12/2026. Antes dizia só a do repositório, e a regra nova
+     * — o livro de pagamentos — entrava debaixo de um título que não era o dela. Uma mensagem que
+     * nomeia o perigo errado manda corrigir o sítio errado. */
+    console.log('FALHA — o código pode apagar o que não se apaga (o repositório ou o livro de'
+      + ' pagamentos).\n');
     for (const f of falhas) {
       console.log('  ERRO ' + f.ficheiro + (f.linha ? ':' + f.linha : ''));
       console.log('       ' + f.motivo);
@@ -262,6 +311,7 @@ function principal() {
 
   console.log('  ok   ' + lidos + ' ficheiro(s) lidos em ' + DIRETORIOS.join('/, ') + '/');
   console.log('  ok   nenhum DELETE ao repositório inteiro (o caminho que apaga tudo)');
+  console.log('  ok   nenhum DELETE à chave ' + CHAVE_DO_LIVRO + ' (o livro de pagamentos)');
   console.log('  ok   nenhum verbo destrutivo no endereço do repositório inteiro (só GET e PATCH)');
   console.log('  ok   ' + (comPorta.size
     ? comPorta.size + ' porta(s) de método variável no GitHub, todas declaradas'

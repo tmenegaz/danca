@@ -180,6 +180,50 @@ async function lerLivroEstrito(kv) {
 }
 
 /**
+ * O LIVRO SÓ CRESCE. A TRAVA, E É ESTRUTURAL (08/12/2026).
+ *
+ * O QUE ELA IMPEDE, e aconteceu. Em 07/12 o livro da produção passou de 7 linhas a 0 por um `put`
+ * que o esvaziou — o meu guião das bancadas, que podava o livro por nome. O dado não voltou: o KV
+ * não guarda versões. Uma regra de conduta («não apagues o livro») não teria travado nada, porque o
+ * guião não sabia que estava a apagar o livro: ele sabia que estava a podar uma lista, e a lista era
+ * o livro.
+ *
+ * A TRAVA É ARITMÉTICA, e vive onde se escreve. Toda a escrita do livro passa por aqui, e aqui
+ * compara-se o que vai ser gravado com o que está gravado: **se o novo tiver menos linhas do que o
+ * antigo, não se grava.** Apagar um pagamento deixa de ser um efeito possível de um `put` — passa a
+ * ser uma operação que o código recusa, com o número das duas listas à frente.
+ *
+ * PORQUE É QUE ISTO NÃO BLOQUEIA NADA LEGÍTIMO. Um pagamento novo acrescenta uma linha; corrigir o
+ * mesmo mês e a mesma relação substitui uma (mesma contagem); acrescentar um mês de outra relação
+ * soma. Nenhum gesto normal do produto encurta o livro. Quem precisar mesmo de tirar uma linha fá-lo
+ * à mão, no painel da Cloudflare, e assina-o — que é o que se quer de uma operação irreversível.
+ *
+ * A LEITURA É ESTRITA, e a recusa a gravar sem ela vale aqui outra vez: sem saber o que está
+ * gravado não se sabe se o novo é menor, e «não sei» não autoriza escrever.
+ */
+async function gravarLivro(kv, lista, em) {
+  if (!kv || typeof kv.put !== 'function') return { ok: false, erro: 'sem KV nesta ligação' };
+  const nova = Array.isArray(lista) ? lista : [];
+  const lido = await lerLivroEstrito(kv);
+  if (!lido.ok) return { ok: false, erro: lido.erro + ' — nada foi gravado no livro' };
+  if (nova.length < lido.lista.length) {
+    return {
+      ok: false,
+      erro: 'o livro não encolhe: iam gravar-se ' + nova.length + ' linha(s) sobre '
+        + lido.lista.length + ' que já existem. O registo de pagamento não se apaga por um `put`'
+        + ' — se for mesmo preciso, faça-o à mão e assine-o. Nada foi gravado.',
+      antes: lido.lista.length, depois: nova.length,
+    };
+  }
+  try {
+    await kv.put(CHAVE, JSON.stringify({ lista: nova, atualizadoEm: em }));
+    return { ok: true, antes: lido.lista.length, depois: nova.length };
+  } catch (erro) {
+    return { ok: false, erro: (erro && erro.message) || String(erro) };
+  }
+}
+
+/**
  * REGISTA UM MÊS COMO PAGO — e a operação é do livro inteiro, não de uma chave.
  *
  * O `ler-modificar-gravar` tem a janela que todo o KV desta casa tem. Aqui ela é pequena e
@@ -384,8 +428,12 @@ async function registarPagamento(kv, { escola, mes, valorCentavos, recebidoCenta
   if (!copia.ok) {
     return { ok: false, erro: copia.erro + ' — nada foi gravado no livro' };
   }
+  /* A GRAVAÇÃO PASSA PELA TRAVA (08/12/2026): `gravarLivro` recusa um livro que encolha. Aqui ele
+   * nunca encolhe — a linha do mês substitui-se a si mesma —, e é por isso que a trava ser
+   * transversal não custa nada a este caminho. */
+  const gravado = await gravarLivro(kv, semEste, em);
   try {
-    await kv.put(CHAVE, JSON.stringify({ lista: semEste, atualizadoEm: em }));
+    if (!gravado.ok) throw new Error(gravado.erro);
     return { ok: true, pagamento: registo, parcial: !quitado, faltaCentavos: registo.faltaCentavos,
       copia: copia.chave };
   } catch (erro) {
@@ -1501,6 +1549,7 @@ module.exports = {
   diaDaAdesao,
   lerLivro,
   lerLivroEstrito,
+  gravarLivro,
   chaveDaCopiaDoPagamento,
   copiarPagamento,
   registarPagamento,

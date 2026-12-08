@@ -160,6 +160,35 @@ console.log('\nD. a reconstituição NÃO apaga o que só está no livro (o sent
     chaves.join() === chaves.slice().sort().join(), chaves);
 }
 
+console.log('\nE-bis. O LIVRO NÃO ENCOLHE — a trava aritmética, e é ela que teria travado o meu guião');
+{
+  const kv = kvDeBolso({ [LIVRO]: JSON.stringify({ lista: SETE_DA_BREU, atualizadoEm: '2026-12-01' }) });
+  /* O DEFEITO, na forma exacta em que aconteceu: um guião que poda a lista e grava o resto. Não há
+   * `delete` nenhum, e por isso nenhum guarda estático o apanhou. */
+  const podada = SETE_DA_BREU.filter((l) => l.escola !== 'breu');
+  const r = await mensalidades.gravarLivro(kv, podada, '2026-12-08T00:00:00.000Z');
+  provar('E1. gravar um livro com MENOS linhas é RECUSADO', r.ok === false, r);
+  provar('E2. e a recusa diz os dois números', /7/.test(String(r.erro)) && /0/.test(String(r.erro)), r.erro);
+  provar('E3. o livro ficou intacto — as sete linhas continuam lá',
+    JSON.parse(kv.dados.get(LIVRO)).lista.length === 7);
+  /* O SENTIDO QUE NÃO PODE SER BLOQUEADO: acrescentar. Senão a trava matava o produto. */
+  const mais = await mensalidades.gravarLivro(kv, SETE_DA_BREU.concat([{
+    escola: 'calango', mes: '2026-10', status: 'pago', valorCentavos: 6990, recebidoCentavos: 6990,
+    em: '2026-10-15T10:00:00.000Z',
+  }]), '2026-12-08T00:00:00.000Z');
+  provar('E4. acrescentar PASSA (a trava não pode matar o produto)', mais.ok === true, mais);
+  provar('E5. e o livro ficou com oito', JSON.parse(kv.dados.get(LIVRO)).lista.length === 8);
+  /* E A SUBSTITUIÇÃO DA MESMA LINHA — o gesto normal de corrigir um mês — não encurta. */
+  const igual = await mensalidades.gravarLivro(kv, JSON.parse(kv.dados.get(LIVRO)).lista,
+    '2026-12-08T00:00:00.000Z');
+  provar('E6. regravar o mesmo número de linhas PASSA (corrigir um mês é legítimo)', igual.ok === true, igual);
+  /* E SEM LEITURA NÃO SE GRAVA: a trava depende de saber o que lá está. */
+  const cego = kvDeBolso({ [LIVRO]: JSON.stringify({ lista: SETE_DA_BREU }) });
+  cego.falharLeitura = 'cota esgotada';
+  const r2 = await mensalidades.gravarLivro(cego, [], '2026-12-08T00:00:00.000Z');
+  provar('E7. e sem conseguir ler o livro, nada se grava', r2.ok === false && /não li o livro/.test(String(r2.erro)), r2);
+}
+
 console.log('\nE. a cópia não duplica: o mesmo mês da mesma relação substitui, de outra acrescenta');
 {
   const kv = kvDeBolso();
@@ -182,9 +211,9 @@ console.log('\nE. a cópia não duplica: o mesmo mês da mesma relação substit
 }
 
 console.log('\n' + (ko ? 'FALHOU — ' + ko + ' de ' + (ok + ko) + ' asserção(ões).'
-  : 'TUDO CERTO — ' + ok + ' asserções: o livro não é apagado por uma leitura falhada, cada '
-    + 'pagamento tem cópia fora dos prefixos do expurgo, a reconstituição repõe o que o livro '
-    + 'perdeu — e nunca apaga o que só o livro tem.'));
+  : 'TUDO CERTO — ' + ok + ' asserções: o livro não é apagado por uma leitura falhada, NÃO ENCOLHE '
+    + 'por um put (a trava aritmética), cada pagamento tem cópia fora dos prefixos do expurgo, a '
+    + 'reconstituição repõe o que o livro perdeu — e nunca apaga o que só o livro tem.'));
 process.exit(ko ? 1 : 0);
 }
 

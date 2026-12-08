@@ -182,12 +182,23 @@ async function principal() {
 
   /* ── 4. A ESCRITA ─────────────────────────────────────────────────────────────────────────── */
   const nova = juncao.nova;
-  const r = await kv('/values/' + encodeURIComponent(CHAVE_DO_LIVRO), {
-    method: 'PUT',
-    body: JSON.stringify({ lista: nova, atualizadoEm: new Date().toISOString() }),
-  });
-  if (!r.ok) {
-    console.error('\n  FALHOU a gravar o livro: HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  /* A MESMA TRAVA DO MOTOR, e é por isso que ela está num módulo: `gravarLivro` recusa um livro que
+   * encolha. Esta ferramenta nunca encolhe (só junta), mas passar pela trava é o que impede que a
+   * ferramenta da recuperação se torne a próxima forma de perder o livro. Um instrumento de
+   * recuperação que escrevesse por fora da regra seria a pior ameaça possível: ele corre quando o
+   * livro já está mal. */
+  const mensalidades = require(path.join(RAIZ, 'motor/nucleo/mensalidades.js'));
+  const kvDeBolso = {
+    async get(k) { return k === CHAVE_DO_LIVRO ? bruto : null; },
+    async put(k, v) {
+      const r = await kv('/values/' + encodeURIComponent(k), { method: 'PUT', body: v });
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200));
+      return true;
+    },
+  };
+  const gravado = await mensalidades.gravarLivro(kvDeBolso, nova, new Date().toISOString());
+  if (!gravado.ok) {
+    console.error('\n  RECUSADO: ' + gravado.erro);
     process.exit(1);
   }
   console.log('\n4 · o livro reescrito');
