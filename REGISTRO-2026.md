@@ -71344,3 +71344,33 @@ que já existiam e continuam verdes: `provar-promocao` (74), `provar-escola-por-
   produção (as rotas foram removidas). Na produção o efeito é nulo hoje, porque não há escola
   nenhuma; no dia em que houver a primeira, a rota tem de existir antes de o painel anunciar o
   endereço. É a mesma pendência do `Workers Routes: Edit` já registada.
+
+### A produção não recebeu esta correção, e o motivo não é dela
+
+**O que se viu.** A promoção `beta → prod` foi aceite (`Promovido-de: tmenegaz/danca-beta@dc065d25`,
+tag `prod-2026-12-08.4`) e o `conferir-promocao` **passou** — a correção do dia anterior (promover da
+leaf em vez do beta) está feita. O que falhou foi o passo seguinte, `wrangler deploy`:
+
+```
+✘ [ERROR] A request to the Cloudflare API (/accounts/***/workers/scripts/danca/secrets) failed.
+  An unknown error has occurred. […] [code: 10013]
+```
+
+**O que isso quer dizer, medido.** O bundle foi construído (os avisos de `node:crypto` e da chave
+duplicada vêm do empacotador e já existiam); **não** houve linha «Total Upload», portanto a versão
+**nunca foi enviada**. É o desenho a funcionar: a produção continua a servir a versão anterior — o
+painel responde **200**, sem a navegação nova e sem a correção das ligações.
+
+**O que se sabe do lado da conta.** O token da produção **lê** os segredos do Worker `danca`
+(`GET …/secrets` → 200, sete nomes: `CLOUDFLARE_API_TOKEN`, `DEEP_SEEK_API_KEY`, `GITHUB_TOKEN`,
+`PIX_CHAVE`, `RESEND_API_KEY`, `SENHA_MESTRA`, `SENHA_RAIZ`). Ou seja: não é permissão de leitura
+nem Worker inexistente. `code: 10013` é o «erro desconhecido» da Cloudflare, e o pedido é um `PUT`
+de segredos em bloco — um passo que a mesma publicação fez às 18:20 do mesmo dia sem o executar.
+Não se afirma a causa; fica dito o que está medido e o que não está.
+
+**O que falta, e é um clique.** `workflow_dispatch` existe no `publicar.yml`, mas o PAT deste
+repositório só tem `contents` — `POST /actions/workflows/…/dispatches` devolve **403** com
+`x-accepted-github-permissions: actions=write`. Repetir pela mão: GitHub → `tmenegaz/danca-prod` →
+**Actions** → «Publicar o sistema» → *Re-run failed jobs* (run de `d55c2229`), ou *Run workflow* no
+`main`. Se voltar a falhar no mesmo sítio, o passo seguinte é o `PUT` de segredos em bloco da conta —
+e não o conteúdo deste repositório, que passou os dois portões.
