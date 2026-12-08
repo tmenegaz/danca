@@ -192,8 +192,13 @@ function navSistema({ atual = '', anamnese, plano, po, estudio = '/bastidores/es
  *
  * E DESDE 14/11/2026, SEM ITEM NENHUM: a navegação de gestão vive nos botões da coluna esquerda
  * da própria página (`raiz/index.html`). Ver o bloco de `ITENS_DO_PAINEL`.
+ *
+ * `voltar` É O BOTÃO AO LADO DA MARCA (08/12/2026), e o `href` diz para onde ele leva — `/` em
+ * todas as páginas de gestão. Ele NÃO é a marca a fazer o mesmo: a marca é o desenho, e ninguém
+ * clica num desenho à espera de uma acção (a marca é um link desde 20/10/2026, e continua a ser,
+ * mas um link não é um rótulo). O rótulo diz o que acontece.
  */
-function navDoPainel({ atual = '' } = {}) {
+function navDoPainel({ atual = '', voltar = null } = {}) {
   /* SEM ITENS, NÃO HÁ MENU A ABRIR (14/11/2026). O hambúrguer e o `#nav-links` só existem quando
    * há para onde ir: um botão que abre uma gaveta vazia é pior do que não ter botão, e o
    * `tools/templates/nav.js` já trata a ausência do hambúrguer (`if (b)`). Com a lista vazia,
@@ -208,9 +213,14 @@ function navDoPainel({ atual = '' } = {}) {
       ...itens,
       FECHAMENTO]
     : [];
+  const botao = voltar
+    ? ['  <a class="nav-voltar" href="' + String(voltar) + '">'
+      + '<span class="nav-voltar-seta" aria-hidden="true">&#8592;</span>Voltar ao painel</a>']
+    : [];
   return [
     '<nav class="topnav" aria-label="Navegação do painel">',
     MARCA_NA_BARRA,
+    ...botao,
     ...menu,
     '</nav>',
   ].join('\n');

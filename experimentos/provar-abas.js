@@ -106,9 +106,25 @@ const PAGINA = '<!doctype html><html lang="pt-BR" data-paleta="bordo"><head><met
     conferir('…e nenhuma página a redeclara (o desenho mora num sítio só)',
       redeclaram.length === 0, redeclaram);
     /* A FOLHA NÃO ESCONDE A PEÇA (corrigido em 16/11/2026): esconder é decisão de quem tem pílula,
-     * e essa regra vive na folha da página que a tem. */
-    conferir('…e a folha não manda a tira desaparecer — quem tem pílula é que a esconde',
-      !/\.abas\s*\{[^}]*display:\s*none/.test(css), null);
+     * e essa regra vive na folha da página que a tem.
+     *
+     * O QUE CONTA É O SELETOR NÚ (08/12/2026). Uma regra com dono — `body[data-layout="painel"]
+     * …` — é a página a decidir sobre a sua própria tira, e não a peça a apagar-se a si mesma; a
+     * diferença importa porque a primeira versão do teste proibia as duas coisas, e teria
+     * reprovado o painel por fazer exactamente o que a frase ao lado autoriza. */
+    const nu = (css.match(/^([^{}\n]*\.abas[^{}\n]*)\{([^}]*)\}/gm) || [])
+      .filter((b) => b.slice(0, b.indexOf('{')).trim() === '.abas');
+    conferir('…e a folha não manda a tira desaparecer sem dono — quem tem pílula é que a esconde',
+      !nu.some((b) => /display:\s*none/.test(b)), nu);
+    /* O CONTRAPESO: quem esconde diz de quem é. A mesma linha, com e sem dono, esconde o mesmo;
+     * só a com dono se sabe responder — e a diferença é a que se lê acima. */
+    const escondem = (css.match(/^([^{}\n]+\.[^{}\n]*abas[^{}\n]*)\{([^}]*display:\s*none[^}]*)\}/gm) || [])
+      .map((b) => b.slice(0, b.indexOf('{')).trim())
+      /* `::` é uma PARTE da peça, não a peça: `.abas::-webkit-scrollbar { display:none }` esconde
+       * a barra de rolagem, que é o contrário de esconder a tira. */
+      .filter((s) => !s.includes('::'));
+    conferir('…e toda a regra da folha que a esconde tem dono (o `data-layout="painel"`)',
+      escondem.every((s) => /^body\[data-layout="painel"\]/.test(s)), escondem);
     conferir('…e a página que tem pílula esconde-a na folha dela',
       /\.abas\{display:none;\}/.test(fs.readFileSync(path.join(RAIZ, 'motor/servidor/bastidores.js'), 'utf8')), null);
     /* A CÓPIA DAS SUPERFÍCIES É A MESMA FOLHA — o `check-identidade` confere-o, e aqui confirma-se
@@ -146,12 +162,19 @@ const PAGINA = '<!doctype html><html lang="pt-BR" data-paleta="bordo"><head><met
     conferir('…e o ouvinte do clique distingue os grupos pelo `data-abas`',
       /getAttribute\("data-abas"\)/.test(bastidores)
         && /qual === "professor"/.test(bastidores), null);
-    /* O PAINEL TEM O SEU MOTOR, e o que o prende à peça são as mesmas marcas. */
+    /* O PAINEL TEM O SEU MOTOR, e o que o prende à peça são as mesmas marcas. Desde 08/12/2026 o
+     * motor é um só em função do prefixo — o Financeiro (`fi`) e o Monitoramento (`mo`) deixaram de
+     * ter duas cópias do mesmo `script`. A asserção segue o gerador, não o texto de uma das cópias:
+     * presa ao literal `fi-painel-`, ela reprovaria o código por ele ter passado a valer duas vezes. */
     conferir('o Financeiro monta a tira com a mesma peça, e com as mesmas marcas',
       /class="abas" role="tablist"/.test(painel) && /role="tab"/.test(painel)
         && /aria-selected/.test(painel) && /aba-painel/.test(painel), null);
     conferir('…e o motor do painel abre um painel e esconde os outros pelo `hidden`',
-      /getElementById\("fi-painel-"\+k\)/.test(painel) && /p\.hidden=!eu/.test(painel), null);
+      /-painel-"\+k\)/.test(painel) && /p\.hidden=!eu/.test(painel), null);
+    conferir('…e o motor recebe o prefixo de quem o usa (um só, dois grupos)',
+      /function scriptDasAbas\(\{ ?id, prefixo ?\}\)/.test(painel)
+        && /scriptDasAbas\(\{ ?id: 'fi-abas', prefixo: 'fi' ?\}\)/.test(painel)
+        && /scriptDasAbas\(\{ ?id: 'mo-abas', prefixo: 'mo' ?\}\)/.test(painel), null);
   }
 
   console.log('\nB. Medido num navegador: a aba pousa na linha');

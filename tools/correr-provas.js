@@ -139,6 +139,12 @@ const TECTOS_DECLARADOS = new Map(Object.entries({
   // paralelo e de uma rede lenta — não do que a prova faz. Sem os tokens no `.env` ela diz «NÃO
   // EXECUTADO» e sai, em vez de esperar.
   'provar-isolamento-dos-ambientes.js': 60,
+  // A navegação do painel sobe um `http.createServer` e conduz o Chrome por SETE larguras
+  // (360/390/430/561/640/641/1280), cada uma com um passo de 350 ms de assentamento depois de
+  // rolar. Medido a 08/12/2026: 23,0 s sozinha, e 41/41 — o tecto de 20 s não é dela, é da
+  // corrida a seis em paralelo. Declarar 90 s devolve-lhe o que ela mede, e ela continua a
+  // reprovar quando reprova (não há aqui espera por rede: é geometria local).
+  'provar-a-navegacao-do-painel.js': 90,
 }));
 
 /** O tecto de UMA prova: o maior entre o da corrida e o que ela declara. */

@@ -866,7 +866,12 @@ function pagina({ titulo, subtitulo, atual, corpo }) {
     '<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">' +
     '<link rel="stylesheet" href="/assets/style.css">' +
     '</head><body id="top" data-layout="painel" data-tela="' + esc(atual) + '">' +
-    navDoPainel({ atual }) +
+    /* O «VOLTAR AO PAINEL» VEM NO CASCO (08/12/2026), e não em cada página.
+     *
+     * Ele vivia no fim de seis páginas, escrito à mão em cada uma — e por isso uma sétima nasceu
+     * sem ele, e a «Escola apagada» nunca o teve. No casco é um sítio só, e é o mesmo que a barra
+     * desenha: `navDoPainel({ voltar: '/' })`. */
+    navDoPainel({ atual, voltar: '/' }) +
     '<header class="doc"><h1>' + esc(titulo) + '</h1>' +
     (subtitulo ? '<p class="subtitulo">' + esc(subtitulo) + '</p>' : '') +
     '</header>' +
@@ -929,8 +934,7 @@ function paginaDeLista({ recorte, escolas, ordem, professores, catalogo }) {
     corpo: tabelaDeEscolas(escolas, recorte, ordem, professores) +
       (apagadas
         ? modalDoConvite() + SCRIPT_DO_CONVITE_DO_PAINEL
-        : blocoDoCofre() + SCRIPT_DO_COFRE + SCRIPT_DO_ACESSO) +
-      '<p><a class="acao secundario" href="/">Voltar ao painel</a></p>',
+        : blocoDoCofre() + SCRIPT_DO_COFRE + SCRIPT_DO_ACESSO),
   });
 }
 
@@ -1697,8 +1701,7 @@ function paginaDosProfessores({ professores, escolas, ordem, contatos }) {
     subtitulo: 'Quem trabalha hoje, o cadastro de cada um e as escolas vivas onde dá aula. Um ' +
       'professor pode estar em mais de uma.',
     atual: 'professores',
-    corpo: tabelaDeProfessores(professores, escolas, ordem, contatos) +
-      '<p><a class="acao secundario" href="/">Voltar ao painel</a></p>',
+    corpo: tabelaDeProfessores(professores, escolas, ordem, contatos)
   });
 }
 
@@ -1877,7 +1880,7 @@ function paginaDosContatos({ contatos } = {}) {
         ' — quem procurou o sistema, e o que queria.'
       : 'Quem procurou o sistema pelo site, e o que queria.',
     atual: 'contatos',
-    corpo: corpo + '<p><a class="acao secundario" href="/">Voltar ao painel</a></p>',
+    corpo: corpo,
   });
 }
 
@@ -2215,8 +2218,7 @@ function paginaDosConsultores({ consultores: lista, catalogo, livros, moeda } = 
       'uma escola nova. Só um consultor activo abre essa porta.',
     atual: 'consultores',
     corpo: resumoEmCaixa + caixaDoAcesso + formulario + '<h2 id="a-lista">Consultores cadastrados</h2>' +
-      listaEmTabela + script +
-      '<p><a class="acao secundario" href="/">Voltar ao painel</a></p>',
+      listaEmTabela + script
   });
 }
 
@@ -3144,12 +3146,7 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
    * uma tabela de contactos à frente delas empurraria o trabalho para o segundo clique. */
   const abas = [['mensalidades', 'Mensalidades'], ['chave', 'A chave Pix'],
     ['descontos', 'Os descontos'], ['dados', 'Os dados da escola']];
-  const tira = '<nav class="abas" role="tablist" aria-label="Financeiro — seções" id="fi-abas">' +
-    abas.map(([n, titulo], i) => '<button type="button" class="aba" role="tab" id="fi-aba-' + n + '" ' +
-      'data-aba="' + n + '" aria-controls="fi-painel-' + n + '" ' +
-      'aria-selected="' + (i === 0 ? 'true' : 'false') + '" tabindex="' + (i === 0 ? '0' : '-1') + '">' +
-      esc(titulo) + '</button>').join('') +
-    '</nav>';
+  const tira = tiraDeAbas({ id: 'fi-abas', rotulo: 'Financeiro — seções', abas });
   const painel = (n, corpo, primeiro) => '<div class="aba-painel" id="fi-painel-' + n + '" ' +
     'role="tabpanel" aria-labelledby="fi-aba-' + n + '" tabindex="0"' + (primeiro ? '' : ' hidden') + '>' +
     corpo + '</div>';
@@ -3165,8 +3162,7 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
       painel('descontos', blocoDoDesconto + tabela, false) +
       painel('dados', blocoDosDados, false) +
       SCRIPT_DAS_ABAS + SCRIPT_DAS_CONTAS +
-      SCRIPT_DO_FINANCEIRO +
-      '<p><a class="acao secundario" href="/">Voltar ao painel</a></p>',
+      SCRIPT_DO_FINANCEIRO,
   });
 }
 
@@ -3179,7 +3175,123 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
  * página não usa; escrever um segundo motor com outras marcas seria o defeito que a peça na folha
  * existe para impedir. O que é comum — e é o que importa — são as MARCAS, e são as mesmas:
  * `aria-selected` na aba, `hidden` no painel.
+ *
+ * ── A TIRA E A PÍLULA, NUM CONSTRUTOR SÓ (08/12/2026) ─────────────────────────────────────────
+ *
+ * Ela pediu que a navegação entre abas ficasse no topo, e foi explícita sobre o telemóvel: «a gente
+ * não tem menu com navegação horizontal, nem aba com navegação horizontal» — é para fazer «do jeito
+ * que a gente faz nos bastidores estúdio». O catálogo da identidade já diz qual é esse jeito: *«No
+ * telemóvel a tira sai e fica a `.acoes-do-menu` que sobe a folha com as mesmas abas»*.
+ *
+ * Então há DUAS FORMAS DA MESMA NAVEGAÇÃO, e as duas nascem da MESMA lista:
+ *
+ *   · a TIRA (`.abas`) — no computador, presa ao topo pela `.tira-de-abas` (ver a folha);
+ *   · a PÍLULA (`.acoes-do-menu`) com a FOLHA (`folha-do-menu` + véu) — no telemóvel, presa na
+ *     mesma banda. A pílula mostra a aba em que se está («Mensalidades ▾»), e é esse rótulo que
+ *     responde à pergunta que o título encolhido respondia.
+ *
+ * UMA LISTA, DUAS FORMAS, UM LUGAR. Escrever a tira numa página e a folha com as mesmas abas em
+ * cada uma seria a segunda cópia — a que diverge no dia em que uma aba nascer, e a que ninguém se
+ * lembra de corrigir. É a razão pela qual este construtor existe.
  */
+function tiraDeAbas({ id, rotulo, abas, atual }) {
+  /* A ABA QUE ABRE É UM PARÂMETRO — o Monitoramento abre na que foi pedida, e a primeira é só a
+   * omissão. Sem isto, a página que abre em «A receita» desenhava a tira a dizer «O consumo». */
+  const escolhida = atual && abas.some(([n]) => n === atual) ? atual : abas[0][0];
+  const botoes = (atrib, extra) => abas.map(([n, titulo], i) => '<button type="button"'
+    + (atrib === 'aba' ? ' class="aba" role="tab" id="' + id + '-aba-' + n + '"' : ' class="menu-de-acoes-item"')
+    + ' data-aba="' + n + '"' + extra(n, i, titulo) + '>' + esc(titulo) + '</button>').join('');
+
+  const tira = '<nav class="abas" role="tablist" aria-label="' + esc(rotulo) + '" id="' + id + '">'
+    + botoes('aba', (n, i) => ' aria-controls="' + id.replace('-abas', '') + '-painel-' + n + '"'
+      + ' aria-selected="' + (n === escolhida ? 'true' : 'false') + '"'
+      + ' tabindex="' + (n === escolhida ? '0' : '-1') + '"')
+    + '</nav>';
+
+  /* O RÓTULO DA PÍLULA É A ABA ABERTA, e não «Seções»: no telemóvel a tira não está à vista, e
+   * sem isto a única coisa que dizia em que aba se está era o conteúdo. O `data-pilula` é o que o
+   * motor procura para o reescrever. */
+  const primeiro = esc((abas.find(([n]) => n === escolhida) || abas[0])[1]);
+  const pilula = '<div class="acoes-da-lista">'
+    + '<button type="button" class="acoes-do-menu pilula-do-menu" id="' + id + '-botao"'
+    + ' data-folha="' + id + '" aria-expanded="false" aria-controls="' + id + '-menu">'
+    + '<span class="pilula-rotulo" id="' + id + '-rotulo">' + primeiro + '</span>'
+    + '<span class="seta-do-ato" aria-hidden="true">&#9662;</span></button>'
+    + '<div class="veu-do-menu" id="' + id + '-veu" hidden></div>'
+    + '<div class="menu-de-acoes folha-do-menu" id="' + id + '-menu" hidden>'
+    + '<span class="folha-puxador" aria-hidden="true"></span>'
+    + '<ul class="menu-de-acoes-lista">'
+    + botoes('item', () => '').replace(/<button /g, '<li><button ').replace(/<\/button>/g, '</button></li>')
+    + '</ul></div></div>';
+
+  /* O ENVOLVÓRIO É QUEM FICA PRESO — ver a `.tira-de-abas` na folha. */
+  return '<div class="tira-de-abas">' + tira + pilula + '</div>';
+}
+
+/**
+ * O MOTOR DA TIRA — um só, e serve as duas páginas com abas.
+ *
+ * `id` é o `id` da tira (`fi-abas`, `mo-abas`); o resto dos `id` nasce dele. O motor faz o que a
+ * página já fazia — `aria-selected`, `tabindex` e o painel `hidden`, mais o teclado que o
+ * `role="tablist"` promete — e acrescenta o que a versão do telemóvel obriga: abrir e fechar a
+ * folha, trocar a aba por um item dela, fechar depois de escolher e reescrever o rótulo da pílula.
+ *
+ * A FOLHA FECHA-SE POR TRÊS CAMINHOS — o item escolhido, o véu e o próprio botão —, e nenhum deles
+ * deixa o véu aberto: um véu que fica é uma página que não responde a mais nada.
+ */
+function scriptDasAbas({ id, prefixo }) {
+  return '<script>(function(){' +
+    'var tira=document.getElementById("' + id + '");if(!tira)return;' +
+    'var abas=tira.querySelectorAll("[data-aba]");' +
+    'var menu=document.getElementById("' + id + '-menu");' +
+    'var veu=document.getElementById("' + id + '-veu");' +
+    'var botao=document.getElementById("' + id + '-botao");' +
+    'var rotulo=document.getElementById("' + id + '-rotulo");' +
+    'function fechar(){if(menu)menu.hidden=true;if(veu)veu.hidden=true;'
+    + 'if(botao)botao.setAttribute("aria-expanded","false");}' +
+    'function abrir(nome){' +
+    '  for(var i=0;i<abas.length;i++){' +
+    '    var b=abas[i],k=b.getAttribute("data-aba"),eu=k===nome;' +
+    '    b.setAttribute("aria-selected",eu?"true":"false");' +
+    '    b.setAttribute("tabindex",eu?"0":"-1");' +
+    '    var p=document.getElementById("' + prefixo + '-painel-"+k);' +
+    '    if(p)p.hidden=!eu;' +
+    '    if(eu&&rotulo)rotulo.textContent=b.textContent;}' +
+    '}' +
+    'tira.addEventListener("click",function(e){' +
+    '  var b=e.target.closest?e.target.closest("[data-aba]"):null;' +
+    '  if(!b||!tira.contains(b))return;abrir(b.getAttribute("data-aba"));' +
+    '});' +
+    /* O TECLADO — `role="tablist"` promete-o. Sem isto, quem usa leitor de ecrã confia numa promessa
+     * que não existe; é a mesma regra da Produção. */
+    'tira.addEventListener("keydown",function(e){' +
+    '  var i=-1;for(var k=0;k<abas.length;k++){if(abas[k]===document.activeElement)i=k;}' +
+    '  if(i<0)return;' +
+    '  var n=i;' +
+    '  if(e.key==="ArrowRight")n=(i+1)%abas.length;' +
+    '  else if(e.key==="ArrowLeft")n=(i-1+abas.length)%abas.length;' +
+    '  else if(e.key==="Home")n=0;' +
+    '  else if(e.key==="End")n=abas.length-1;' +
+    '  else return;' +
+    '  e.preventDefault();abrir(abas[n].getAttribute("data-aba"));abas[n].focus();' +
+    '});' +
+    /* A PÍLULA E A FOLHA. Os três caminhos de fechar, e a troca de aba por um item da folha. */
+    'document.addEventListener("click",function(e){' +
+    '  var alvo=e.target.closest?e.target.closest("[data-aba],.veu-do-menu,[data-folha]"):null;' +
+    '  if(!alvo)return;' +
+    '  if(alvo.hasAttribute&&alvo.hasAttribute("data-folha")){' +
+    '    if(alvo!==botao)return;' +
+    '    var abrirAgora=menu?menu.hidden:false;' +
+    '    if(menu)menu.hidden=!abrirAgora;if(veu)veu.hidden=!abrirAgora;' +
+    '    botao.setAttribute("aria-expanded",abrirAgora?"true":"false");' +
+    '    return;}' +
+    '  if(alvo.classList&&alvo.classList.contains("veu-do-menu")){fechar();return;}' +
+    '  if(menu&&!menu.hidden&&alvo.hasAttribute("data-aba")){' +
+    '    abrir(alvo.getAttribute("data-aba"));fechar();}' +
+    '});' +
+    '})();</script>';
+}
+
 /**
  * O SELECTOR DE QUANTAS POR PÁGINA, E O «RECOLHER TODAS» (16/11/2026).
  *
@@ -3217,35 +3329,9 @@ const SCRIPT_DAS_CONTAS = '<script>(function(){' +
   '}' +
   '})();</script>';
 
-const SCRIPT_DAS_ABAS = '<script>(function(){' +
-  'var tira=document.getElementById("fi-abas");if(!tira)return;' +
-  'var abas=tira.querySelectorAll("[data-aba]");' +
-  'function abrir(nome){' +
-  '  for(var i=0;i<abas.length;i++){' +
-  '    var b=abas[i],k=b.getAttribute("data-aba"),eu=k===nome;' +
-  '    b.setAttribute("aria-selected",eu?"true":"false");' +
-  '    b.setAttribute("tabindex",eu?"0":"-1");' +
-  '    var p=document.getElementById("fi-painel-"+k);' +
-  '    if(p)p.hidden=!eu;}' +
-  '}' +
-  'tira.addEventListener("click",function(e){' +
-  '  var b=e.target.closest?e.target.closest("[data-aba]"):null;' +
-  '  if(!b||!tira.contains(b))return;abrir(b.getAttribute("data-aba"));' +
-  '});' +
-  /* O TECLADO — `role="tablist"` promete-o. Sem isto, quem usa leitor de ecrã confia numa promessa
-   * que não existe; é a mesma regra da Produção. */
-  'tira.addEventListener("keydown",function(e){' +
-  '  var i=-1;for(var k=0;k<abas.length;k++){if(abas[k]===document.activeElement)i=k;}' +
-  '  if(i<0)return;' +
-  '  var n=i;' +
-  '  if(e.key==="ArrowRight")n=(i+1)%abas.length;' +
-  '  else if(e.key==="ArrowLeft")n=(i-1+abas.length)%abas.length;' +
-  '  else if(e.key==="Home")n=0;' +
-  '  else if(e.key==="End")n=abas.length-1;' +
-  '  else return;' +
-  '  e.preventDefault();abrir(abas[n].getAttribute("data-aba"));abas[n].focus();' +
-  '});' +
-  '})();</script>';
+/* O MOTOR DA TIRA DO FINANCEIRO — era um bloco copiado à mão, e passou a ser o partilhado
+ * (08/12/2026): um motor, as duas páginas com abas, e a folha do telemóvel lá dentro. */
+const SCRIPT_DAS_ABAS = scriptDasAbas({ id: 'fi-abas', prefixo: 'fi' });
 
 /**
  * O JAVASCRIPT DO FINANCEIRO.
@@ -5332,13 +5418,7 @@ function paginaDoMonitoramento({ retrato, cambio, visibilidade, recado, aba }) {
     '</div>';
 
   const abas = [['consumo', 'O consumo'], ['receita', 'A receita'], ['migracao', 'A migração']];
-  const tira = '<nav class="abas" role="tablist" aria-label="Monitoramento — seções" id="mo-abas">' +
-    abas.map(([n, titulo]) => '<button type="button" class="aba" role="tab" id="mo-aba-' + n + '" ' +
-      'data-aba="' + n + '" aria-controls="mo-painel-' + n + '" ' +
-      'aria-selected="' + (n === (aba || 'consumo') ? 'true' : 'false') + '" ' +
-      'tabindex="' + (n === (aba || 'consumo') ? '0' : '-1') + '">' +
-      esc(titulo) + '</button>').join('') +
-    '</nav>';
+  const tira = tiraDeAbas({ id: 'mo-abas', rotulo: 'Monitoramento — seções', abas, atual: aba || 'consumo' });
   const painel = (n, corpo, primeiro) => '<div class="aba-painel" id="mo-painel-' + n + '" ' +
     'role="tabpanel" aria-labelledby="mo-aba-' + n + '" tabindex="0"' + (primeiro ? '' : ' hidden') + '>' +
     corpo + '</div>';
@@ -5377,8 +5457,7 @@ function paginaDoMonitoramento({ retrato, cambio, visibilidade, recado, aba }) {
         + blocoDaInadimplencia(r.inadimplencia)
         + blocoDaMigracaoDasEscolas(r.migracaoDasEscolas), aba === 'receita') +
       painel('migracao', blocoDaMigracao(r.migracao, visibilidade, recado), aba === 'migracao') +
-      SCRIPT_DAS_ABAS_DO_MONITOR + SCRIPT_DO_SELETOR_DE_ESCOLA +
-      '<p><a class="acao secundario" href="/">Voltar ao painel</a></p>',
+      SCRIPT_DAS_ABAS_DO_MONITOR + SCRIPT_DO_SELETOR_DE_ESCOLA
   });
 }
 
@@ -5398,30 +5477,4 @@ const SCRIPT_DO_SELETOR_DE_ESCOLA = '<script>(function(){' +
   'f.hidden=f.getAttribute("data-escola-consumo")!==v;});}' +
   's.addEventListener("change",pintar);pintar();})();</script>';
 
-const SCRIPT_DAS_ABAS_DO_MONITOR = '<script>(function(){' +
-  'var tira=document.getElementById("mo-abas");if(!tira)return;' +
-  'var abas=tira.querySelectorAll("[data-aba]");' +
-  'function abrir(nome){' +
-  '  for(var i=0;i<abas.length;i++){' +
-  '    var b=abas[i],k=b.getAttribute("data-aba"),eu=k===nome;' +
-  '    b.setAttribute("aria-selected",eu?"true":"false");' +
-  '    b.setAttribute("tabindex",eu?"0":"-1");' +
-  '    var p=document.getElementById("mo-painel-"+k);' +
-  '    if(p)p.hidden=!eu;}' +
-  '}' +
-  'tira.addEventListener("click",function(e){' +
-  '  var b=e.target.closest?e.target.closest("[data-aba]"):null;' +
-  '  if(!b||!tira.contains(b))return;abrir(b.getAttribute("data-aba"));' +
-  '});' +
-  'tira.addEventListener("keydown",function(e){' +
-  '  var i=-1;for(var k=0;k<abas.length;k++){if(abas[k]===document.activeElement)i=k;}' +
-  '  if(i<0)return;' +
-  '  var n=i;' +
-  '  if(e.key==="ArrowRight")n=(i+1)%abas.length;' +
-  '  else if(e.key==="ArrowLeft")n=(i-1+abas.length)%abas.length;' +
-  '  else if(e.key==="Home")n=0;' +
-  '  else if(e.key==="End")n=abas.length-1;' +
-  '  else return;' +
-  '  e.preventDefault();abrir(abas[n].getAttribute("data-aba"));abas[n].focus();' +
-  '});' +
-  '})();</script>';
+const SCRIPT_DAS_ABAS_DO_MONITOR = scriptDasAbas({ id: 'mo-abas', prefixo: 'mo' });

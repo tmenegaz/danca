@@ -670,6 +670,37 @@ body {
 .topnav .tema { border-color: var(--ornamento-forte); color: var(--sobre-marca); }
 .topnav .tema:hover, .topnav .tema[aria-pressed="true"] { background: var(--marca-fundo-hover); }
 
+/* ---------- o «Voltar ao painel», ao lado da logomarca (08/12/2026) ----------
+ *
+ * O PEDIDO, e a razão dele: «eu tenho sempre lá embaixo um botão chamado voltar ao painel. E esse
+ * botão, quando eu tô numa página muito longa, como por exemplo financeiro, eu preciso sempre rolar
+ * a página até o fim pra poder voltar. […] tenho em cima também uma logomarca e um espaço ao lado
+ * da logomarca que é bom. Ali naquele espaço a gente vai colocar esse botão.»
+ *
+ * O VÃO À DIREITA DA MARCA é o único sítio da barra que já está vazio e já está à vista: a barra
+ * deste painel tem a marca e mais nada (o menu de gestão vive nos botões da própria página), e um
+ * botão encostado à direita ficaria a 300 px de distância em ecrã largo, num vazio que ninguém lê
+ * como «perto da logo».
+ *
+ * O ALVO TEM 36 px DE ALTURA, e é o que faz a barra crescer 6 (de 49 para 55, medido a 390 e a
+ * 1280): a logomarca tem 30. É o preço de um gesto de fuga que não exige pontaria — 30 px é o
+ * tamanho do desenho, não o de um dedo.
+ *
+ * A TINTA E O FILETE SÃO OS DO `.tema`, que já vive nesta barra: o mesmo par `--sobre-marca` sobre
+ * `--marca-fundo`, medido para os dois estados da barra. Uma segunda forma para o mesmo lugar
+ * seria uma peça a mais a envelhecer ao lado da primeira. */
+.topnav .nav-voltar {
+  display: inline-flex; align-items: center; gap: .4rem;
+  min-height: 2.25rem; padding: 0 var(--esp-3);
+  margin-right: var(--esp-3);
+  border: 1px solid var(--ornamento-forte); border-radius: 999px;
+  color: var(--sobre-marca); text-decoration: none; white-space: nowrap;
+  font: 600 .82rem/1 var(--ui);
+}
+.topnav .nav-voltar:hover,
+.topnav .nav-voltar:focus-visible { background: var(--marca-fundo-hover); color: var(--sobre-marca); }
+.topnav .nav-voltar-seta { font-size: 1.05em; line-height: 1; }
+
 /* Os links ficam num contêiner para o menu mobile poder colapsá-los de uma vez.
    O contêiner não muda o layout de desktop — é a mesma linha de antes. */
 .topnav .nav-links {
@@ -1993,6 +2024,64 @@ a.acao { border-bottom-style: solid; border-bottom-width: 1px; }
   }
   .abas::-webkit-scrollbar { display: none; }
   .aba { flex: 0 0 auto; }
+}
+
+/* ---------- A TIRA DE ABAS QUE FICA NO TOPO — e a pílula que a substitui no telemóvel
+ *            (08/12/2026) ----------------------------------------------------------------
+ *
+ * O PEDIDO: «naquelas páginas que têm abas, por exemplo, financeiro […] na medida em que eu rolo a
+ * página, ela também vai para esse espaço ali funcionando então como uma forma de navegação que
+ * fica fixa no topo para eu não ter que voltar de novo até o topo da página para navegar entre
+ * essas abas.»
+ *
+ * A `.tira-de-abas` É O ENVOLVÓLIO, e existe por uma razão só: é ele que fica preso. Se a tira das
+ * abas fosse presa sozinha, o telemóvel — onde ela sai de cena e entra a pílula — ficaria com uma
+ * banda presa vazia. Um envoltório, um comportamento, e as duas formas cabem nele.
+ *
+ * SÓ NO PAINEL. A folha serve também às escolas, e a tira é peça partilhada; prender uma tira num
+ * documento de leitura seria mudar a leitura de quem estuda. O selector começa em
+ * `body[data-layout="painel"]`, e é isso que mantém a mudança do lado de cá.
+ *
+ * O FUNDO É OPACO, e não decoração: sem ele o texto que passa por baixo aparece através da banda —
+ * a mesma razão do título preso. A linha de baixo é a do `.abas`, que continua a ser desenhada
+ * pela peça dela. */
+body[data-layout="painel"] .tira-de-abas {
+  position: sticky; top: calc(var(--header-height) + var(--titulo-preso));
+  z-index: 14; background: var(--fundo);
+}
+/* O ELEVADO É O DA BANDA, e não o da tira: dois filetes — um de cada — ficariam a 1 px um do
+ * outro e ler-se-iam como um risco grosso. */
+body[data-layout="painel"] .tira-de-abas .abas { border-bottom: 1px solid var(--borda-campo); }
+
+/* NO TELEMÓVEL NÃO HÁ TIRA A ROLAR. «A gente não tem menu com navegação horizontal, nem aba com
+ * navegação horizontal» — e a casa já tem a resposta para isto desde 16/11/2026, escrita no
+ * catálogo da identidade: *«No telemóvel a tira sai e fica a `.acoes-do-menu` que sobe a folha com
+ * as mesmas abas»*. É o mesmo par que serve o «Seções» do Estúdio, o «Ações» da anamnese e o da
+ * Audiação: a pílula à vista, a folha a subir com o véu, e as mesmas abas lá dentro.
+ *
+ * E A PÍLULA FICA NA BANDA, presa como a tira do computador — é a mesma navegação, na forma que o
+ * telemóvel conhece. Sem isto, a única coisa que se ganhava no telemóvel era uma tira que rola na
+ * horizontal, que é precisamente o que não se quer. */
+/* O CORTE É 640 E NÃO 560, e o número é medido: as quatro abas do financeiro medem 555 px de
+ * largura própria, e abaixo de ~640 px de ecrã elas já não cabem numa fila — quebravam em duas, e a
+ * banda presa passava de 144 para 183 px (22% da tela). A pílula custa 147. Entre 561 e 640 o
+ * telemóvel pequeno e o tablet estreito ficam com a pílula, e é isso que se quer: a partir de 641
+ * a tira cabe numa linha. */
+@media (max-width: 640px) {
+  body[data-layout="painel"] .tira-de-abas { padding: var(--esp-1) 0; }
+  body[data-layout="painel"] .tira-de-abas .abas { display: none; }
+  body[data-layout="painel"] .tira-de-abas .acoes-da-lista { margin: 0; }
+  body[data-layout="painel"] .tira-de-abas .acoes-do-menu {
+    /* A PÍLULA TEM DE APARECER AQUI, e não só no corte de 560 da peça dela. O `display:block` que
+     * a torna visível no telemóvel vive no `@media (max-width: 560px)` de `.acoes-da-lista`, e
+     * entre 561 e 640 ficava o pior dos mundos: a tira escondida e a pílula invisível — a página
+     * SEM NENHUMA forma de mudar de aba. Medido a 561 e a 640: banda de 0 px, e nenhuma navegação. */
+    display: block;
+    margin-left: 0; margin-bottom: 0;
+    /* O MESMO ALVO DO BOTÃO DA BARRA, e pela mesma razão: 31 px era o que a pílula media na
+     * banda, e um gesto que se repete a meio da leitura não pode exigir pontaria. */
+    min-height: 2.25rem;
+  }
 }
 
 /* ---------- A MATRIZ QUE NÃO CABE ROLA DENTRO DE SI — e as setas dizem-no (06/11/2026) ----

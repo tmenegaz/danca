@@ -71184,3 +71184,83 @@ e o âmbito) e a frase da idade no bloco do Cloudflare.
 - **Oito provas da linha de base passam agora**, e o `correr-provas` pede que saiam de
   `provas-vermelhas.json`. É arrumação da linha de base, não desta mudança, e fica para quando
   alguém a puder medir inteira sem carga.
+
+## 08/12/2026 — O «Voltar ao painel» sobe para a barra, e as abas passam a ficar presas
+
+**O que ela pediu.** O botão do rodapé obrigava a descer a página inteira — no financeiro, a mais
+longa — para voltar; e as abas, no alto, desapareciam assim que se rolava, deixando a página sem
+nenhuma navegação até ao topo.
+
+> «esse botão, quando eu tô numa página muito longa, como por exemplo financeiro, eu preciso sempre
+> rolar a página até o fim pra poder voltar. […] naquele espaço [ao lado da logomarca] a gente vai
+> colocar esse botão voltar ao painel. […] na medida em que eu rolo a página, ela também vai para
+> esse espaço ali funcionando então como uma forma de navegação que fica fixa no topo.»
+
+**A regra que limitou a solução, e é dela:** «a gente não tem menu com navegação horizontal, nem aba
+com navegação horizontal». A tira que rola dentro de si mesma, portanto, não serve — e a rejeição
+não é de gosto: uma tira que rola esconde abas atrás de um gesto que ninguém vê.
+
+**A bancada antes do produto.** Foram construídas quatro páginas medidas em navegador
+(`experimentos/propostas/propor-navegacao-do-painel.js`): a de hoje, e três formas de resolver. Ela
+escolheu a **A** — a tira presa no computador, e no telemóvel a pílula com a folha, que é o par que
+os Bastidores já usam (o «Seções»). O Estúdio ficou declarado **fora**: não se toca.
+
+**O que foi medido, a 1280:** a tira levada quatro abas do financeiro mede **555 px**; quebrada em
+duas filas custa **183 px** de banda; a pílula custa **147 px**. É por isso que o corte é **640 e
+não 560** — abaixo de 560 a tira já não cabia, mas entre 561 e 640 ainda há 555 px de abas a disputar
+a linha com o título. A tabela:
+
+| largura | tira | pílula | banda presa |
+|:--|:--|:--|:--|
+| 360 · 390 · 430 | fora | dentro | 147 px (17 % da altura) |
+| 561 · 640 | fora | dentro | 147 px |
+| 641 · 768 · 1280 | dentro | fora | 144 px |
+
+**E o defeito que o trabalho criou, e que a prova agora guarda.** A pílula só se tornava visível
+dentro do `@media (max-width: 560px)` de `.acoes-da-lista` — uma peça que decide a visibilidade de
+outra é uma armadilha. Com a tira escondida até 640 e a pílula visível só até 560, a banda **561 a
+640 ficou sem navegação nenhuma**: nem tira, nem pílula. Medido a 561 e a 640: banda de 0 px. A
+correção foi declarar a pílula visível dentro do **mesmo bloco** do corte do painel, e a asserção
+está em §C da prova para que um dia não se volte a partir o par.
+
+**O rótulo da pílula diz onde se está.** Ela não é «Seções»: com a tira fora da vista, é o rótulo
+que responde «em que aba eu estou» — e passa a dizer a aba aberta («Mensalidades», «O consumo»).
+
+**Duas provas mudaram de forma, e não de exigência.** A `provar-abas` proibia **qualquer** regra da
+folha com `.abas { display:none }`. O painel precisa exactamente dessa regra, com dono — e a
+asserção, escrita ao contrário do que ela autoriza ao lado, reprovava o código por fazer o que a
+frase permitia. Passou a distinguir: **sem dono** reprova (`…e a folha não manda a tira desaparecer
+sem dono`), e **com dono** tem de declarar o dono (`body[data-layout="painel"] …`). A segunda estava
+presa ao texto literal do motor antigo (`fi-painel-`); com um motor só, parametrizado por prefixo
+(«fi» e «mo»), a asserção passou a medir o gerador **e** os dois pontos de uso — mais forte do que
+antes, não mais frouxa.
+
+**Onde entrou.** `tools/templates/ciclo.css` — `.topnav .nav-voltar` (+ `-seta`), a `.tira-de-abas`
+presa sob a barra e o título, e o bloco `@media (max-width: 640px)` do painel.
+`tools/templates/nav-html.js` — `navDoPainel({ atual, voltar })` emite o botão depois da marca.
+`motor/servidor/painel-html.js` — `tiraDeAbas()`, `scriptDasAbas({ id, prefixo })` e os seis botões
+de rodapé removidos. `raiz/assets/style.css` e as três cópias de pacote, regeradas por
+`tools/gerar-raiz.sh` e por cópia — sem elas o `check-identidade` reprova o «Circuito».
+
+**O tecto da prova foi declarado, e não escondido.** Ela mede sete larguras num navegador e leva
+**23,0 s** sozinha (medido a 08/12/2026) — acima do tecto de 20 s da corrida, e por isso reprovou o
+`pre-commit` na primeira tentativa, com «passou o tecto». `tools/correr-provas.js` ganhou
+`provar-a-navegacao-do-painel.js: 90` com a medição escrita ao lado; o tecto não a absolve, devolve-lhe
+o tempo que ela mede. É a mesma decisão que já existe para a `provar-as-telas` (150 s).
+
+**Com o quê.** `experimentos/provar-a-navegacao-do-painel.js` (novo, **41 asserções**),
+`experimentos/provar-abas.js` (**36**), `experimentos/propostas/propor-navegacao-do-painel.js` (o
+construtor das quatro propostas, versionado).
+
+**O que ainda não está feito.**
+
+- **As quatro páginas da bancada** continuam em `experimentos/propostas/proposta-nav-*.html`, fora do
+  Git de propósito: são a decisão registada, não o produto.
+- **`provar-o-objetivo-que-ficava-por-decidir` entrou na linha de base de vermelhas**, com motivo
+  medido: falha 17 ok / 1 falha por **data drift** (a asserção presume cinco aulas; o
+  `escola/breu/envelopes` de 04/12 declara objetivos até 6). Sem isso, cada commit que passe por
+  `motor/nucleo/` anuncia uma regressão que não é dele — e é esse ruído que esconde a verdadeira.
+- **`provar-as-tabelas-do-bloco` é instável sob carga.** Corre sozinha verde (12/12) e reprovou duas
+  asserções na bateria a seis em paralelo, e outra a duas. É a mesma família do
+  `provar-as-telas.js` (tecto de 150 s): mede geometria num navegador, e a máquina carregada muda o
+  que ela mede. Não foi tocada.

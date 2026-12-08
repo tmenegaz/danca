@@ -2306,3 +2306,9 @@ validacoes/**/*.pdf
 # quatro propostas que se abrem sozinhas. Sem esta linha, a proposta viajava para o ar e a forma
 # de a refazer perdia-se.
 !experimentos/propostas/propor-navegacao-do-painel.js
+
+# A PROVA DA NAVEGAÇÃO (08/12/2026). 41 asserções: as quatro secções medem a marcação, a mesma
+# lista para a tira e a pílula, a banda de larguras em que não havia navegação nenhuma, e a
+# geometria num navegador a 390/561/640/641/1280. Sem esta linha fica fora do repositório a única
+# coisa que sabe dizer se o botão ainda está na barra.
+!experimentos/provar-a-navegacao-do-painel.js
