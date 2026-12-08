@@ -542,6 +542,13 @@ paga só o que é novo.
 
 ## 9. O que não se leva
 
+**REVOGADA A 08/12/2026, por decisão da proprietária.** A regra que segue nesta secção foi a que
+presidiu à criação dos ambientes, e deixou de valer para a leaf: «o nosso leaf migra com tudo, com a
+sujeira, com o que foi criado, com o que foi apagar, com tudo». A `clablun` foi restaurada na leaf
+(pacote do git, dados do KV do beta, e nenhum pagamento — o livro da produção foi esvaziado a 07/12).
+O texto fica como memória da decisão anterior; o relato e as fontes estão no `REGISTRO-2026.md`, na
+entrada de 08/12/2026.
+
 **Nenhuma escola criada é migrada.** As escolas de teste (Breu, Clablun) são desenvolvimento e não
 sobrevivem à mudança: o ambiente novo nasce com o KV vazio, e as escolas nascem de novo quando fizerem
 falta. **Não há migração de dados a fazer** — e é a decisão dela: *«a gente pode abandonar ela, porque
