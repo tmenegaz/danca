@@ -71008,3 +71008,97 @@ ano não encontra a `clablun`, e é exactamente o que ela mandou fazer.
   escola purgada. Ficam porque a `breu` tem pagamento registado nesta casa e o cartão dela mostra o
   cadastro; se ela quiser o cadastro fora, é uma decisão dela e não a tomo por analogia com a
   `clablun`, que não tinha receita nenhuma.
+
+## 08/12/2026 — A produção nasce vazia: um repositório, um KV, dois Workers
+
+**O que motivou.** Depois de eu declarar o que ainda sobrava na produção, ela respondeu com o
+princípio, e não com uma lista:
+
+> «O ambiente prod […] nasce sem nada, porque ainda não existe nada. […] Acontece que a gente tá
+> elaborando o nosso ambiente do zero. […] Ele tem que ser completamente zero e imaculado de fato.
+> […] É assim, é um repositório, um KV, os workers, o que tem que existir de fato, né? Cloudflare,
+> GitHub, pra ele nascer. Ele é isso.»
+
+**A distinção que isto obriga a fazer, e ela é nova.** Até hoje este repositório tratava a produção
+como um ambiente a *consertar* — expurgar as escolas de ensaio, repor o elo, limpar a rota. Hoje a
+ordem é outra: **fazer nascer**. O que havia na produção não era defeito; era o passado de outra
+casa, herdado da migração de 05/12.
+
+**O que foi decidido.**
+
+- **O KV da produção passa a ter UMA chave:** `financeiro/pix` — a chave Pix do dono, que é
+  CONFIGURAÇÃO (sem ela a página pública não emite cobrança). Todas as outras 19 saíram: os dois
+  contratos de ensaio e os cadastros, o livro e a cópia do pagamento, a caixa de entrada (que tinha
+  **nome completo, e-mail e telefone de pessoas reais**), os seis contactos de professores que não
+  são ninguém, o contador de correio de novembro, os dois caches de medição, o mapa de hosts vazio,
+  a lista vazia de consultores e a marca morta do regime de teste (`expurgo/regime-de-teste-desde`,
+  que o `CARENCIA_DE_TESTE_MINUTOS = null` já não lê).
+- **O repositório `danca-prod` fica com 339 caminhos**, nenhum de escola nem de professor: só o
+  código, os dois `wrangler`, os quatro workflows e o `professores/README.md`.
+- **O livro sai, e é a única vez.** `financeiro/mensalidades` é a chave que esta casa jurou não
+  apagar (23/11, 08/12). Sai agora porque a produção **não tem cliente nenhum** e a única linha era
+  o pagamento de ENSAIO que ela marcou para testar se o registo ficava. A regra não foi revogada: foi
+  aplicada a uma casa onde ela ainda não tem a quem valer. O instrumento apaga-o **por último**, por
+  uma declaração à parte — se o resto falhar, o protegido fica de pé.
+
+**Onde entrou.** `experimentos/limpar-a-producao.js` — lista de PERMANÊNCIA (não de exclusão), trava
+que recusa correr se houver escola com `natureza: cliente`, `--conferir` que reprova enquanto houver
+resíduo. `tools/promover.js` — o professor passa a viajar com a escola dele. `tools/check-indices.js`
+— a casa sem escola passa o próprio CI. `tools/check-sem-destruicao.js` — uma excepção nomeada e
+DITA. `experimentos/provar-o-livro-nao-se-perde.js` — §F nova. `.gitignore`.
+
+**Com o quê.** os cinco ficheiros acima, mais `experimentos/provar-promocao.js` (§12e) e
+`experimentos/provar-indices.js`.
+
+**Três defeitos que o trabalho encontrou, e nenhum deles era o que ela pediu.**
+
+1. **O filtro de `professores/` não olhava para a escola.** Levava o `perfil.json` e os cinco
+   esquemas de **todos** os professores, sempre. A árvore promovida com `--sem-escolas` tinha 110
+   ficheiros de dezoito professores de ensaio. A justificação antiga («um professor novo tem de os
+   levar sem escola nenhuma») caiu por medição: os esquemas são provisionados **no destino** pelo
+   `motor/servidor/schemas-do-ciclo.js`, a partir do molde que viaja sempre.
+2. **A verificação 15 do `check-indices` reprovava a casa vazia.** «`recorte` diz `produzida` e não
+   há índice de escola nenhum» — verdade para uma escola, mentira para um ambiente que ainda não
+   nasceu. Um validador que recusa o estado desejado obriga a manter a sujeira para passar.
+3. **Um commit que não toca caminho observado não publica.** A promoção limpa mexeu em
+   `professores/**` e `escola/**`, que o `derivados` observa e o `publicar` **não** — e o motor novo
+   ficou no repositório e fora do ar. Medi-o comparando as árvores: `mensalidades.js` com a trava
+   aritmética no `main` e a versão anterior a servir.
+
+**E um erro meu, que ficou escrito porque a lição é da casa.** Promovi **direto da leaf para a
+produção**. O portão `conferir-promocao` recusou com a frase certa — «este ambiente só aceita de
+`tmenegaz/danca-beta`» — e a recusa estava certa: o caminho é leaf → beta → produção, e é o que
+garante que o que chega à produção foi ensaiado. Refiz a promoção a partir do beta, e para o motor
+voltar a ser publicado foi preciso devolvê-lo primeiro ao que estava no ar (commit `e7607ee`) e
+repô-lo pela promoção seguinte (`a81edbc`) — porque o `publicar` só observa caminhos de conteúdo, e
+uma promoção sem conteúdo novo não dispara deploy. **O caminho não é uma formalidade: é o que faz o
+deploy acontecer.**
+
+**Medido depois, e a conferência foi vista nos dois sentidos** (`--conferir`: REPROVADO com 18
+chaves e 129 sobras; APROVADO depois):
+
+| sítio | antes | depois |
+|:--|:--|:--|
+| KV da produção | 20 chaves | **1** — `financeiro/pix` |
+| `danca-prod` | 488 caminhos, 129 de escola/professor | **339, nenhum** |
+| `/api/escolas` (produção) | `[]` | `[]` |
+| `/financeiro` | cartões da breu e da clablun | **«Nenhuma escola viva para cobrar»** |
+| `/consultores` | Giabu | **«Nenhum consultor»** |
+| `lastro.padd.com.br` | 200 | **200** |
+| leaf e beta | breu, clablun | **breu, clablun — intocadas** |
+| CI de produção | `Fechar os derivados` ✗ · `Publicar o sistema` ✗ | **os dois ✓** |
+
+**O que ainda não está feito.**
+
+- **O painel da produção não foi visto a criar uma escola.** É o gesto que prova que o ambiente
+  «funciona» e não só que está vazio — e não o fiz porque criar uma escola é exactamente o que
+  sujaria a casa que acabou de nascer. Fica para quando houver a primeira escola de cliente.
+- **`--sem-escolas` continua a ser o único caminho que exclui professores.** Com `--escolas`, a
+  regra nova manda viajar só o professor de cada escola promovida (medido: `breu,clablun` leva
+  `demi-plie` e `ramona-pires`, e mais nenhum), mas o caminho inverso — uma promoção com escola cujo
+  elo não declare o professor — cai no comportamento antigo, de propósito.
+- **`indices/acervo.json` continua a viajar na promoção com o conteúdo da ORIGEM.** A produção
+  recebeu o acervo da leaf, com cinco escolas, e ficou a anunciá-las até o CI regenerar. Corrigi-o
+  no próprio commit da promoção, a correr o gerador no destino; mas o desenho continua a levar um
+  derivado de uma casa para outra, e o remédio é o `derivados` correr sempre. Está declarado, não
+  resolvido.
