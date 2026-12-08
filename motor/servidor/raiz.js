@@ -5356,7 +5356,34 @@ async function fetch(request, env) {
         token: env && env.CLOUDFLARE_API_TOKEN,
         zona: env && env.ZONA_ESCOLAS,
       });
-      return responderJson(relatorio, relatorio.ok ? 200 : 503);
+      /* NA CASA ONDE A ESCOLA NÃO TEM ENDEREÇO PRÓPRIO, A PERGUNTA NÃO SE APLICA (08/12/2026).
+       *
+       * Este diagnóstico pergunta «a próxima escola nasce com `<escola>.padd.com.br`?». Na leaf e
+       * no beta a resposta é «não, e é assim que deve ser»: a escola vive num segmento de caminho
+       * (`…/<escola>/`) e a conta não tem zona nenhuma. Sem esta ressalva a rota respondia **503**
+       * com «a zona «padd.com.br» não está nesta conta» — que é verdade e lê-se como defeito, e
+       * mandaria alguém procurar permissões para uma zona que ali não deve existir.
+       *
+       * É a MESMA distinção do `desfechoDoEnderecoParaOElo`, e pela mesma razão: «não se aplica» e
+       * «falhou» não podem ter a mesma cara. Quem decide é a mesma função que compõe a ligação da
+       * escola — a casa em que se está —, e não uma segunda opinião. */
+      const base = painel.baseDasEscolas(env);
+      if (base !== null) {
+        return responderJson(Object.assign({}, relatorio, {
+          ok: true,
+          endereco: 'caminho',
+          base,
+          proxima_escola: 'Nesta casa a escola não tem endereço próprio: ela abre em '
+            + base + '/<escola>/. Não há zona a gerir, e não há nada a acrescentar ao token.',
+        }), 200);
+      }
+      return responderJson(Object.assign({}, relatorio, {
+        endereco: 'proprio',
+        proxima_escola: relatorio.proxima_escola
+          || (relatorio.ok
+            ? 'A próxima escola nasce com «<escola>.padd.com.br».'
+            : 'A próxima escola nasce SEM endereço próprio — ver a dica abaixo.'),
+      }), relatorio.ok ? 200 : 503);
     } catch (err) {
       return responderJson({ ok: false, erro: (err && err.message) || String(err) }, 500);
     }

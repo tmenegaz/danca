@@ -71518,3 +71518,79 @@ para as 33.
 **O que continua aberto, e é decisão de conta e não de código:** enquanto o token da produção não
 tiver `Zone.DNS: Edit` e `Workers Routes: Edit`, o expurgo tenta e falha — e agora **diz que
 falhou**, no elo e na tela. Com as duas permissões, deixa de haver gesto manual.
+
+## 08/12/2026 — As permissões entraram, e a cache da zona respondia pelo token errado
+
+**O que ela fez.** «opção B […] feito para os tokens dos 3 ambientes» — acrescentou `Zone → DNS →
+Edit` e `Worker Routes → Edit` aos tokens.
+
+**O que se mediu, e não é o que parecia.** O diagnóstico respondeu de três maneiras diferentes, e as
+três estão certas:
+
+| casa | `pode_dns` | `pode_rotas` | o que diz |
+|:--|:--|:--|:--|
+| **produção** | consoante o token (ver abaixo) | **true** | — |
+| **leaf** | false | false | «a zona «padd.com.br» **não está nesta conta**» |
+| **beta** | false | false | o mesmo |
+
+### 1. Um defeito que a medição revelou: a cache da zona era por NOME, e não por credencial
+
+O primeiro a perguntar — o token da produção — deitava o `id` da zona numa `Map(nome → id)`, e os
+seguintes liam-no de lá. Resultado, à leaf: «DNS: 10000: Authentication error · Rotas: 10000:
+Authentication error» — **quando a verdade é «a zona não está nesta conta»**. Sozinha, com a cache
+limpa, a mesma chamada dizia a verdade. Duas respostas para a mesma pergunta, e a errada era a que
+aconselhava acrescentar permissões a um token que não tem zona nenhuma para gerir.
+
+A cache passou a ser `Map(nome → Map(token → id))`. No Worker isto nunca apareceu — um isolate, um
+`env`, um token —, e é por isso que sobreviveu: aparece **em tudo o que compara ambientes**, que é
+justamente onde o diagnóstico serve para alguma coisa.
+
+`provar-diagnostico-do-dominio` ganhou §6: o token que vê a zona recebe `ok`, o que não a vê recebe
+«não está nesta conta», e o controlo negativo é que o segundo **não** diz que faltam permissões.
+Medido com o código de antes: **falha**. Com o de agora: **passa**, 23 asserções.
+
+### 2. A rota `/api/dominio` respondia 503 na leaf, e ali não há nada a corrigir
+
+Ela pergunta «a próxima escola nasce com `<escola>.padd.com.br`?». Na leaf e no beta a resposta é
+«não, e é assim que deve ser» — a escola vive num segmento de caminho e a conta não tem zona. A rota
+respondia **503** com a frase da zona, que manda procurar permissões para uma zona que ali não deve
+existir. Passou a responder **200** com `endereco: 'caminho'`, a base, e a frase que diz isso. É a
+mesma distinção do `desfechoDoEnderecoParaOElo`: «não se aplica» e «falhou» não podem ter a mesma
+cara. Quem decide é o `baseDasEscolas(env)` — a mesma função da ligação da escola.
+
+### 3. O token do Worker NÃO é o token do `.env`, e foi isso que quase me enganou
+
+Medido, e são dois:
+
+| onde | o que se mediu |
+|:--|:--|
+| `CLOUDFLARE_API_TOKEN_PROD` no `.env` (ferramentas locais, provas) | rotas **ok** · DNS **`Authentication error`** |
+| o segredo `CLOUDFLARE_API_TOKEN` do **Worker** (purga, provisionamento, diagnóstico em execução) | **`pode_dns: true` · `pode_rotas: true`** |
+
+São três sítios com o mesmo nome: o `.env`, o segredo do repositório no GitHub (que o deploy usa) e o
+segredo do Worker (que o motor usa). A pergunta «o expurgo consegue limpar o endereço?» é respondida
+pelo **do Worker**, e esse tem agora as duas permissões. **Portanto: a partir de agora o expurgo da
+produção limpa o DNS e a rota sozinho, e não há gesto manual nenhum.** A resposta que eu tinha dado
+antes — «é à mão todas as vezes» — era verdade enquanto o token não tinha as permissões, e deixou de
+ser.
+
+O que continua a faltar é o **DNS no token do `.env`**, e só afeta ferramentas locais: é ele que faz o
+`diagnosticar` daqui dizer «falta DNS» sobre a produção. Enquanto não for, quem quiser a resposta
+verdadeira pergunta-a ao Worker (`GET /api/dominio`), que é quem faz a limpeza.
+
+### 4. O que ficou mesmo por limpar: dois registos DNS órfãos
+
+Medido agora, pelo diagnóstico do próprio Worker da produção:
+
+```
+com_rota:   danca, lastro          ← as rotas de breu e clablun já não existem
+com_registo: breu, clablun, danca, lastro   ← os REGISTOS DNS dos dois ainda existem
+```
+
+`breu.padd.com.br` e `clablun.padd.com.br` ainda **resolvem** (`2606:4700:…`) e não respondem a nada
+(`http=000`): o DNS aponta para o proxy da Cloudflare e não há rota atrás. É o pior dos dois mundos
+para quem tenha o link — o nome existe e a página não.
+
+**Isto é o resíduo do expurgo de 07/12, feito quando o token ainda não tinha DNS.** Os dois registos
+saem com dois cliques (Zona `padd.com.br` → DNS → apagar os `A` de `breu` e `clablun`), ou com um
+`DELETE` a partir do `.env` no dia em que esse token tiver `Zone → DNS → Edit`.

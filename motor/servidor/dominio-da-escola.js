@@ -46,7 +46,27 @@ const IP_DO_REGISTO = '192.0.2.1';
 /** A zona das escolas. Configurável por `env.ZONA_ESCOLAS` — o nome é o padrão desta casa. */
 const ZONA_PADRAO = 'padd.com.br';
 
-/** O id da zona, por isolate: a zona não muda, e uma leitura por isolate chega. */
+/**
+ * O id da zona, por isolate — E POR CREDENCIAL (08/12/2026).
+ *
+ * ERA UM `Map` DE NOME → ID, e o nome não chega. A chave de cache é a pergunta «qual é o id desta
+ * zona?», e a resposta depende de QUEM PERGUNTA: `padd.com.br` vive numa conta, e um token de
+ * outra conta não a vê. Com a cache só pelo nome, o primeiro a responder (o token da produção)
+ * deitava o id para dentro, e os seguintes — o da leaf e o do beta — liam-no de lá e concluíam
+ * «a zona existe, faltam-me é as permissões».
+ *
+ * MEDIDO, e é o que fez descobrir isto: `diagnosticar` com os três tokens em fila dava, à leaf,
+ * «DNS: 10000: Authentication error · Rotas: 10000: Authentication error» — quando a verdade é
+ * «a zona «padd.com.br» não está nesta conta». Sozinha, com a cache limpa, a mesma chamada diz a
+ * verdade. Duas respostas para a mesma pergunta, e a errada era a que aconselhava a acrescentar
+ * permissões a um token que não tem zona nenhuma para gerir.
+ *
+ * No Worker isto não aparecia — um isolate, um `env`, um token. Aparece em tudo o que compara
+ * ambientes, que é justamente onde o diagnóstico serve para alguma coisa.
+ *
+ * O TOKEN É A CHAVE INTERNA e não é impresso em lugar nenhum: um Map em memória, no mesmo sítio
+ * onde o `env` já o tem.
+ */
 const ZONA_EM_CACHE = new Map();
 
 const BASE = 'https://api.cloudflare.com/client/v4';
@@ -85,7 +105,8 @@ async function api(token, metodo, caminho, corpo, fetchImpl) {
 /** O id da zona, por nome. Lança se não houver — sem zona não há domínio, e calar isso é pior. */
 async function zonaId({ token, zona, fetchImpl }) {
   const nome = String(zona || ZONA_PADRAO).trim().toLowerCase();
-  const guardada = ZONA_EM_CACHE.get(nome);
+  const porToken = ZONA_EM_CACHE.get(nome) || new Map();
+  const guardada = porToken.get(String(token || ''));
   if (guardada) return guardada;
   const r = await api(token, 'GET', '/zones?name=' + encodeURIComponent(nome), undefined, fetchImpl);
   if (!r.ok) {
@@ -94,7 +115,8 @@ async function zonaId({ token, zona, fetchImpl }) {
   }
   const encontrada = (r.resultado || [])[0];
   if (!encontrada) throw new Error('a zona «' + nome + '» não está nesta conta');
-  ZONA_EM_CACHE.set(nome, encontrada.id);
+  porToken.set(String(token || ''), encontrada.id);
+  ZONA_EM_CACHE.set(nome, porToken);
   return encontrada.id;
 }
 

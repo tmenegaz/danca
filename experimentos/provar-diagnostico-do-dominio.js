@@ -173,6 +173,46 @@ const registo = (escola, extra) => Object.assign({
       { erro: r.erro, pedidos: f.pedidos.length });
   }
 
+  /* ── 6. A CACHE DA ZONA É POR CREDENCIAL, e não só por nome (08/12/2026) ────────────────── */
+  {
+    /* O DEFEITO QUE ISTO GUARDA, e foi medido com os três tokens a sério. A cache era
+     * `Map(nome → id)`: o primeiro a perguntar (o token da produção) deitava o id para dentro, e
+     * os seguintes liam-no de lá. Resultado, à leaf: «DNS: Authentication error · Rotas:
+     * Authentication error» — quando a verdade é «a zona não está nesta conta». A errada era a que
+     * aconselhava a acrescentar permissões a um token que não tem zona nenhuma para gerir.
+     *
+     * O Cloudflare de mentira é que diz quem vê a zona: o token `da-producao` vê-a, o `da-leaf`
+     * não. Duas chamadas seguidas, com a cache VIVA entre elas — é o cenário que produzia o erro. */
+    dominio.esquecerZona();
+    const visto = new Set();
+    const fetchImpl = async (url) => {
+      const json = (status, corpo) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo });
+      if (url.indexOf('/zones?name=') !== -1) {
+        const t = String(url.__token);
+        if (!visto.has(t)) return json(200, { success: true, result: [] });
+        return json(200, { success: true, result: [{ id: ZID, name: ZONA }] });
+      }
+      return json(200, { success: true, result: [] });
+    };
+    /* O `api` passa o token no cabeçalho, e não no URL; aqui o que importa é QUAL token pediu —
+     * por isso se embrulha o fetch e se lê o cabeçalho. */
+    const comToken = (t) => async (url, init) => {
+      const u = new String(url);
+      u.__token = String((init && init.headers && init.headers.Authorization) || '').replace('Bearer ', '');
+      return fetchImpl(u, init);
+    };
+    visto.add('da-producao');
+
+    const daProd = await dominio.diagnosticar({ token: 'da-producao', zona: ZONA, fetchImpl: comToken('da-producao') });
+    provar('o token que VÊ a zona recebe ok', daProd.ok === true && daProd.pode_dns === true, daProd);
+
+    const daLeaf = await dominio.diagnosticar({ token: 'da-leaf', zona: ZONA, fetchImpl: comToken('da-leaf') });
+    provar('…e o que NÃO a vê recebe «não está nesta conta» — e não um id emprestado da cache',
+      /não está nesta conta/.test(String(daLeaf.erro)), daLeaf.erro);
+    provar('CONTROLO NEGATIVO: o segundo NÃO diz que faltam permissões (o erro que se via na tela)',
+      !/Authentication error/.test(String(daLeaf.erro)), daLeaf.erro);
+  }
+
   console.log('\n' + (ko === 0
     ? 'TUDO CERTO — ' + ok + ' asserções.'
     : 'FALHOU — ' + ok + ' asserção(ões), ' + ko + ' falha(s).'));
