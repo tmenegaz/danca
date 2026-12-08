@@ -15,5 +15,35 @@
   "shard": "lastro-teste",
   "estado": {
     "habilitada": true
-  }
+  },
+  "expurgo": [
+    {
+      "em": "2026-12-08T03:03:25.255Z",
+      "motivo": "escola real de cliente, usada sem contrato e já desmobilizada — removida do worktree a pedido da proprietária",
+      "apagado": [
+        "escola/clablun/envelopes/.indice.json",
+        "indices/ciclos/ramona-pires/01-clablun.json",
+        "indices/escolas/clablun.json",
+        "indices/relacoes/ramona-pires/01-clablun.json",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun.conf",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun.fipp",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/assets/favicon.svg",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/assets/fontes/LEIA-ME.md",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/assets/fontes/OFL.txt",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/assets/fontes/open-sans-variavel-italico.woff2",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/assets/fontes/open-sans-variavel.woff2",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/assets/lib-cifra.js",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/assets/nav.js",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/assets/style.css",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/index.html",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/plano-observacao/assets/markdown.js",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/plano-observacao/conteudo/anamnese.json",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/plano-observacao/envelope/elicitacao-schema.json",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/plano-observacao/index.html",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/plano-observacao/plano/conteudo/plano.json",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/plano-observacao/po/conteudo/po.json",
+        "professores/ramona-pires/ciclos/ciclo-01-clablun/plano-observacao/prompts/elicitar-ciclo.md"
+      ]
+    }
+  ]
 }

@@ -190,6 +190,13 @@
           "derivacao": "nao-conferida"
         }
       }
+    },
+    {
+      "em": "2026-12-08T03:03:25.255Z",
+      "motivo": "escola real de cliente, usada sem contrato e já desmobilizada — removida do worktree a pedido da proprietária",
+      "apagado": [
+        "indices/escolas/duo.json"
+      ]
     }
   ],
   "recriacao": [

@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-03T18:35:59-0300`
-Commit atual: `2a05ee54` — chore(estrutura): fechar os indices depois da reancoragem das aulas
+Gerado em: `2026-12-08T00:04:11-0300`
+Commit atual: `447d5cff` — docs(registro): a produção só recebe escola de cliente
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -67,7 +67,7 @@ ramona-pires
 redinha-rosa
 rimel-preto
 sapatilha-de-ponta (18)
-- **Ciclos com manifesto:** 3 variante(s)
+- **Ciclos com manifesto:** 2 variante(s)
 - **Saídas geradas:** os pacotes de ciclo são versionados (o deploy automático lê o repositório); as demais saídas ficam fora do Git (reconstruíveis — P-04)
 
 ## Ideias documentadas
@@ -85,26 +85,26 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
-2a05ee54 chore(estrutura): fechar os indices depois da reancoragem das aulas
-c674d4c0 fix(ciclo-01): o agrupador de musicalidade chega a aula, e os textos de bastidor saem
-554ca068 chore(estrutura): fechar os derivados — âncoras e índices
-ea974d05 fix(ciclo-01): o exercicio e o exercicio, o lugar e uma coluna, e os eixos estao dentro dele
-b740650f chore(estrutura): fechar os derivados — âncoras e índices
-9ea0e619 fix(estrutura): a expressao entra na aula pelo exercicio que a declara
-b6b06f65 fix(tools): o que o regerar nao sabe reconstruir, ele nao apaga
-2e3d0ecf chore(estrutura): fechar os derivados — âncoras e índices
-c685a7f6 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
-7bc77d48 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
-3a9e1c3a feat(acervo): envelope/po-20261203-1641.json
-dbfa0d0f feat(acervo): envelope/.indice.json
-2840cd09 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
-05ee90a3 feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
-64e03ade feat(acervo): envelope/po-20261203-1638.json
-df217153 feat(acervo): envelope/.indice.json
-8aa6fd74 feat(plano): o plano elicitado vira a fonte do ciclo
-f555b3d6 feat(acervo): envelope/plano-20261203-1637.json
-0d48cc4a feat(acervo): envelope/.indice.json
-77a9ab04 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+447d5cff docs(registro): a produção só recebe escola de cliente
+2b24a840 docs(estrutura): breu, calango e batata declaram-se escolas de ensaio
+aa8c62d1 feat(tools): a produção só recebe escola de cliente
+917b31aa docs(registro): o painel diz em que casa está, e o que a promoção pode levar
+b606fe65 fix(experimentos): a bancada que mede um pacote não derruba a árvore sem ele
+8b46bcb8 fix(tools): o README de um pacote não é material do professor
+92f3ebc6 fix(tools): um destino ilegível não é um destino vazio, e «nenhuma escola» tem nome
+a4a0d07a fix(estrutura): o distintivo entra como irmão, e a folha acompanha
+25cd0c37 fix(template): o distintivo deixa de espremer o cabeçalho no telemóvel
+56c378a2 docs(registro): INCIDENTE — duas escolas de teste nasceram na produção
+cdd9bd88 feat(tools): o guarda aprendeu a segunda procedência — o expurgo
+0b34b877 feat(estrutura): o painel diz em que casa está — e um estado deixou de ser anunciado como avaria
+e80fc76e feat(template): a casa em que se está — o distintivo do ambiente, antes da logomarca
+61f71eee docs(registro): o repositório público escondia o GITHUB_TOKEN errado em dois Workers
+ee851377 docs(registro): a cota discriminada por repositório, e a anomalia do Actions por explicar
+c398da00 feat(estrutura): a cota do mês é do dono, e o painel passa a discriminá-la por repositório
+6fe8ef58 docs(registro): o painel da leaf media a conta da produção, e a da produção lia o repositório da leaf
+b46aba91 fix(estrutura): a conta e o repositório são do ambiente — o painel da leaf media a produção
+0a2e37c6 fix(tools): o promotor troca também a conta do Cloudflare ao promover
+afdd180a docs(registro): o token tem dois nomes — e não são a mesma coisa
 ```
 
 ## Por professor
@@ -133,7 +133,7 @@ f555b3d6 feat(acervo): envelope/plano-20261203-1637.json
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `10e2a8679c30` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `4e5e1517c671` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -151,15 +151,13 @@ f555b3d6 feat(acervo): envelope/plano-20261203-1637.json
 
 ### ramona-pires — 1 ciclo(s)
 
-**Ciclo 01** — variante(s): clablun
+**Ciclo 01** — variante(s): 
 
 | Escola | PO | state | Marcadores [Preencher] |
 |:--|:--|:--|--:|
-| clablun | (sem PO) | — | — |
 
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
-| clablun | ciclo-01-clablun.fipp | `a9d5d271c639` | (vazio) | — |
 
 ### redinha-rosa — 0 ciclo(s)
 
@@ -214,137 +212,85 @@ f555b3d6 feat(acervo): envelope/plano-20261203-1637.json
 
 ## Última entrada do REGISTRO
 
-## 03/12/2026 — Cada eixo mede a sua parte do exercício
+## 08/12/2026 — A produção só recebe escola de cliente
 
-**O que ela viu, e a regra do professor.** «No aspecto técnica a gente mede o exercício inteiro, o
-batuma GT. Mas o batuma GT ele tem quatro dimensões definidas dentro dele […] duas partes que são pra
-peso […] e duas partes que são pra braço.» E o desenho: «a gente vai medir do aspecto técnico os dois
-pesos. E no aspecto [poiese], que é da expressão, a gente vai medir os dois braços.» Com a razão de
-ser dita antes de tudo: «tudo é batuma GT […] tem que ficar claro isso, o que a gente mede do batuma
-GT.»
+**DECIDIDO, e as palavras são dela:** «as escolas de teste devem viver só na leaf e no beta; nascem
+na leaf, passam ao beta e **morrem antes da produção**». As escolas de ensaio são **breu, calango e
+batata**.
 
-**E a homonímia que é a chave disto.** «Nós estamos usando como homônimos o nome do exercício e o
-nome do passo.» `Battement jeté` é **o passo no dicionário** (que o define em peso e perna) **e** o
-**exercício composto na aula** — o passo mais os port de bras que ela acrescentou pela Expressão. Por
-isso o critério de uma linha não pode ser o nome do exercício (é o mesmo nas duas dimensões): tem de
-ser **a parte**, e o nome da parte é a notação dela.
+**O caminho que a regra fecha, e existia mesmo.** O beta é onde o ensaio continua vivo, e
+`--escolas` é livre: bastava `--para prod --escolas breu,clablun` e as duas iam. Nada no comando se
+opusinha, e o erro só apareceria depois do deploy, no ambiente que serve clientes.
 
-**O que muda na folha e no formulário.** Medido no dicionário da `breu`, o verbete do Battement jeté
-tem quatro células — duas de `[Peso: …]` e duas de `[Braço: …]` —, e os outros três exercícios da
-aula 5 só têm perna:
+**ONDE MORA A NATUREZA, e porque não é o KV.** O estado comercial
+(`aguardando` · `ativa` · `suspensa`) vive em `bastidores/<escola>/comercial` e o promotor **não o
+pode ler**: ele é offline e determinístico de propósito, e um portão que dependesse da rede deixaria
+de valer quando a rede falhasse. A natureza é outra pergunta — «esta escola é de um cliente ou de
+ensaio?» — e é uma **decisão**, não um estado que se altera sozinho. Fica no elo
+(`escola/<slug>/indice.json`), que viaja com a árvore.
 
-| exercício | partes | Técnica mede | Expressão mede |
-|:--|--:|:--|:--|
-| Battement jeté | 4 | as 2 de Peso | as 2 de Braço |
-| Battement tendu | 2 (Perna) | as 2 de Perna | — |
-| Plié | 1 (Perna) | a de Perna | — |
-| Relevé | 2 (Perna) | as 2 de Perna | — |
+**Correção de uma frase minha, medida antes de a repetir.** Eu tinha escrito que o promotor devia
+recusar uma escola cujo `comercial.estado` não fosse de cliente. **`comercial.estado` não existe na
+árvore** — medido: os cinco elos não têm o campo, e o estado comercial só existe no KV. A frase
+descrevia um portão que não se podia construir. O que se construiu foi o que a árvore sabe
+responder: `natureza`, declarada no elo.
 
-A Técnica do Centro passa de 4 colunas a **7**, a Expressão de 1 a **2**, e a Musicalidade fica com
-as **4** — o exercício inteiro, porque a música não se decompõe em categorias: é o compasso e a
-contagem do exercício.
+**FALHA FECHADO.** Sem `natureza`, a escola não vai para a produção e a recusa nomeia-a. Presumir
+cliente poria uma escola de ensaio lá dentro no dia em que alguém esquecesse o campo.
 
-**Com o quê.** `partesPorExercicioEEixo(plano, nn)` lê as partes da MESMA composição que a notação
-imprime (`comporTodas`), pela categoria do sinal (`eixoDaCategoria`) — uma categoria nova no
-dicionário entra sozinha no eixo certo. `itensDoEixo(bloco, itens, partes)` troca o exercício pelas
-suas partes no eixo do bloco. `partirItem`/`rotuloDoItem` passam a cortar o item no `:` que está
-**fora** dos colchetes (o primeiro `:` de `[Peso: …]` é da notação, e o corte antigo devolvia
-«Battement jeté · [Peso»). `chavesDoBloco` desempata a chave das colunas pela posição — o slug só
-guarda letras e dígitos, e as duas partes de peso davam **a mesma** chave. E `comPoieseDaAula`, a
-rede de segurança do bloco de poiese, deixa de o encher com os **aspectos da anamnese**: era a mesma
-mentira que ela apanhou no documento, guardada onde ninguém a via até disparar.
+- `breu`, `calango`, `batata` → `"natureza": "teste"` (as três que ela nomeou).
+- `clablun` e `duo` → **sem declaração**, e é de propósito: nenhuma das duas vai para a produção
+  enquanto não houver uma palavra sobre o que são. Não se inventa o campo para a árvore parecer
+  completa.
 
-**O que ela decidiu e fica registado.** «A gente tá em desenvolvimento […] daqui pra frente, tudo que
-for gerado, tudo que já existe tem que ser nessa nova dimensão.» E: «quando eu fizer o expurgo dessa
-escola […] essa possibilidade de criar de novo do jeito que está do um a quatro não pode mais
-existir.» Portanto: **as marcas das aulas 1 a 4 não são migradas** — a geração passa a produzir a
-parte em todas as aulas (provado nas cinco), e o que está gravado sob a chave do exercício fica como
-está até o expurgo, sem leitor novo a procurá-lo.
+**A prova ganhou os três casos**, incluindo o que costuma faltar: uma escola declarada `cliente` tem
+de **passar**. Um portão que recusa tudo também «recusa o teste», e uma regra invertida por engano
+passaria verde sem essa asserção. A declaração é escrita e desescrita à volta da medição, e a prova
+assere que devolveu o elo ao que era. `provar-promocao.js` **64 ok, 0 falha**.
 
-**E o que ela pediu para eu explicar melhor.** O caso «exercício sem verbete no dicionário» não é um
-recurso a manter — é a lacuna que as **composições da escola** vêm resolver: «e se lá no dicionário a
-gente criar uma composição que é Batuma GT com port de bras? […] A gente precisa melhorar o dicionário
-pra ter o melhor verbete.» Até lá, um exercício que o dicionário não decompõe **continua com a linha
-dele** (o nome do exercício, sem parte inventada): a alternativa era a folha perder um exercício em
-silêncio, e isso é o único defeito pior do que uma linha menos precisa. A composição do dicionário é
-a frente seguinte, e não se decidiu aqui.
+**DUAS COISAS QUE FICARAM POR FAZER, e agora estão medidas** — antes eram «pendente», e pendente sem
+causa é uma promessa.
 
-**As provas.** `provar-a-parte-do-exercicio-que-se-mede` (**nova**) **33/33**: as partes saem do
-dicionário; cada eixo mede a sua; a folha e o config do formulário com as mesmas colunas e a mesma
-ordem; a chave única (com o controlo de que o slug sozinho colava as duas de peso); a aula 01, que
-declarava Expressão com quatro exercícios, fica com os dois braços; e o formato antigo a não se poder
-gerar em nenhuma das cinco aulas. **Quatro controlos negativos** — o slug colado, o exercício sem
-verbete (uma linha, sem parte inventada), o verbete tirado do alfabeto em processo, e a **prova
-inteira contra `HEAD`**: **17/33**. Vizinhas: `provar-a-poiese-no-formulario` **43/43** (seis
-asserções actualizadas — a coluna da poiese é o exercício da aula, e os aspectos da anamnese vivem na
-sub-tabela «Linha de base», que é leitura e não marca) · `provar-notacao` 92/92 ·
-`provar-a-notacao-que-se-le-por-eixos` 42/42 · `provar-declaracao-da-captura` 12/12 ·
-`provar-derivador-da-aula` 35/35 · `provar-aula-e-plano-legiveis` 13/13 ·
-`provar-o-marco-em-branco-nao-empurra-os-outros` 19/19 · `provar-o-objetivo-que-ficava-por-decidir`
-18/18 · `provar-eixos-do-po` 42/42 · `check-pacote` **0 erro** · `check-identidade` **0 erro** ·
-`check-glossario` **0 aviso** · `check-indices` **16/16** · `hash-ciclo --check` **íntegro**.
-
-**Uma coisa que a folha ganhou e vale olhar.** A legenda «O que cada critério pede» passou a ter uma
-entrada por parte — sete na Técnica. É o que paga a leitura da notação ao lado do critério; se ela
-achar pesado no papel, o que sai é a leitura (a notação fica), e é uma linha.
-
-**Reancoragem.** Sim: cinco folhas, a aula 05 e a declaração de captura mudaram. Âncoras do ciclo e
-das cinco aulas refeitas (`hash: 10e2a867…`), pacote reconstruído, cadeia intacta.
+1. **O expurgador promete escrever o elo no índice e nunca o escreve.** O cabeçalho de
+   `experimentos/expurgar-escolas-da-producao.js` diz «o índice de uma escola apagada recebe o elo do
+   expurgo, e é ele que testemunha que a escola existiu»; o código **preserva** o índice
+   (`indiceQueFica`) e nunca lhe acrescenta o elo. O expurgo de 07/12 cumpriu a preservação e não
+   cumpriu a promessa.
+2. **E a promoção com `--sem-escolas` levou o índice de lá.** O promotor só leva ficheiros de
+   `escola/` na raiz (os três `.js`) e os das escolas nomeadas; com zero escolas, `escola/breu/indice.json`
+   não viajou, e a produção ficou sem o elo no worktree — ele sobrevive no histórico do
+   `danca-prod`. **A pergunta é dela:** o elo de uma escola expurgada deve viajar para a produção
+   (é a memória de que existiu) ou basta o histórico? Hoje não viaja.
 
 ## O que está pendente
 
-## 03/12/2026 — A poiese passa a ter onde se marcar, e o modal nasce com o que o plano decidiu
+## 06/12/2026 — A prod não alcança ninguém, e a leaf alcança o beta de propósito
 
-- **O ar.** O pacote novo vai no deploy; é o gesto dela na aula 3 que fecha o desenho.
-- **As aulas 1 e 2 já lançadas** continuam com o eixo Poiesis no documento — são facto, e a regra é
-  não as reescrever. O «não marcado» fica até o ciclo passar.
-- **O plano de ensino mostra campos que ela diz não terem correspondência no formulário** («é sobra,
-  coisa antiga»). Medido o que o derivador lê: **nenhum** id lido está ausente do conteúdo do
-  formulário; o que há são **repetições** («Objetivos específicos» já imprime os blocos, e «Marcos
-  parciais por aula» e «Objetivos por bloco e por aula» dizem o mesmo por outro recorte) e uma
-  **divergência de valor** («Turma observada: Cortina branca» contra «na turma Balé Nível 1 — Teste
-  3» no objetivo geral, que é texto herdado da recriação da escola). **PENDENTE** de ela apontar
-  qual viu.
-- **Os textos explicativos dos formulários** («essas são aquelas informações desnecessárias que eu
-  pedi para você remover») continuam nos `conteudo/*.json`. Ficam para uma passagem própria, com o
-  catálogo à frente.
+A substituição do token é no dashboard e não foi feita — é o gesto que
+fecha o defeito 1. O defeito 2 espera pelo passo 6. E os passos 5 a 10 do plano continuam por
+construir.
 
-## 03/12/2026 — A poiese são dois campos, a tabela dos objetivos cita o exercício, e a justificativa do bloco vem do plano
+## 06/12/2026 — O token da prod deixou de alcançar a leaf, e partiu três permissões no caminho
 
-- **O ar.** O pacote novo vai no deploy; é a abertura da aula 2 e da 3 da `breu` que fecha o desenho.
-- **A poiese vir da música do exercício** — ela raciocinou nesse sentido («eu tenho poiese, se eu
-  tenho música»), mas não pediu a mudança da regra. Hoje a porta é `estrutura-de-cada-aula`.
-- **Onde nasce «expressão»** — não existe em fonte nenhuma hoje: não há dimensão `expressao` na
-  anamnese, não há campo no plano, e o PO só tem «Musicalidade».
-- **O `regerar-derivados` sem `--elenco`** continua a degradar para «nenhuma linha de base» — há
-  guarda (não apaga o que não consegue reproduzir), mas a ligação viva só o KV a tem.
+As três permissões da §3.3 são para acrescentar no dashboard. O
 
-## 03/12/2026 — O objetivo em branco renumerava os outros, o plano perdeu as notas de apoio, e o lançamento ganhou o véu
+## 06/12/2026 — A visibilidade é dela, o cenário é o B, e os três repositórios existem
 
-- **A aula 4.** Para o botão da linha 04 passar a «Abrir» falta criá-la; o 4.º objetivo do plano
-  está em branco, e é ele que o modal pede. É gesto dela, no calendário.
-- **O lançamento órfão da aula 04** fica no `-dados.json` dela, como dado. Quando a aula 4 nascer,
-  ele aparece — com os blocos da aula 01, que é o que ele guardou. Se ela quiser limpá-lo, é um
-  pedido à parte.
-- **O ar.** O pacote novo vai no deploy; é a abertura do plano e do lançamento da `breu` que fecha
-  o desenho.
+**Subscrever o Pro ($4)** — sem ele, um repositório privado não
+configura o portão de aprovação da prod, e é a única razão do plano. E os passos 6 a 10: a leaf sair
+da conta A, o `promover.js`, o beta com duas escolas, a prod com tag e aprovação, e a mudança de rota.
 
-## 03/12/2026 — Quatro defeitos numa mensagem de erro, e a segunda passagem que ninguém pedia
+## 06/12/2026 — A leaf saiu da conta A, e o shard serve escolas por caminho
 
-Nada foi reenviado ao ar por esta correção: ela precisa de clicar em
-«Atualizar o ciclo» outra vez depois do deploy, e então a segunda passagem corre sozinha (o pacote
-do ciclo da `breu` tem 27 subpedidos e cabe nos 50 de uma invocação própria). O `provar-producao`
-está **vermelho na linha de base** («Cannot read properties of undefined (reading 'linhaDeBase')»),
-também no código anterior a esta mudança — não é regressão daqui, e fica registado como dívida.
+O `main` fica com esta configuração, e é a partir daqui que o
+`promover.js` (passo 7) copia. O beta (passo 8) ainda não existe.
 
-## 03/12/2026 — O que o modal declarou, o formulário tem de mostrar
+## 06/12/2026 — O passo 7: a promoção, o guarda, e o que a árvore promovida não leva
 
-O envelope do PO (`po-20261203-1434`) continua sem «Expressão» na
-resposta `dimensoes-de-observacao` — o **documento** já a deriva, e a **aula** e a **folha** só a
-recebem quando o PO for gravado outra vez (o formulário passa a semeá-la). Não se reescreveu o
-envelope: as respostas são dela. E as seis fontes de aula/captura mudaram de **«Francesa/Cecchetti»**
-para **«origem metodológica não declarada»** — não é efeito desta correcção: a anamnese vigente
-(`anamnese-20261202-0822`) não declara `metodo`, e os ficheiros estavam por regerar desde então.
+O beta não tem endereço (a conta C não tem subdomínio
+`.workers.dev`) nem escolas — a promoção real exige os dois. E o push que a §7 desenha (a leaf
+empurra para o beta com um PAT fino) não está ligado: o promotor cria o commit e **para**, porque
+guardar a credencial do destino na origem é o contrário da regra que ela fixou.
 
 ## Pendências anteriores (índice)
 
@@ -871,7 +817,32 @@ para **«origem metodológica não declarada»** — não é efeito desta correc
 - **03/12/2026** — A carga de alunas passa a exigir que o professor ensine a… → `REGISTRO-2026.md` L66329
 - **03/12/2026** — O lançamento da aula pede a senha do PROFESSOR, e a da… → `REGISTRO-2026.md` L66394
 - **03/12/2026** — O funil da observação: o exercício é a coluna, o… → `REGISTRO-2026.md` L66499
-- **demi-plie · ciclo 01:** aulas escritas em detalhe: 5 de 5 (as demais entram depois da aula anterior).
+- **03/12/2026** — A poiese passa a ter onde se marcar, e o modal nasce com o… → `REGISTRO-2026.md` L66577
+- **03/12/2026** — A poiese são dois campos, a tabela dos objetivos cita o… → `REGISTRO-2026.md` L66679
+- **03/12/2026** — O objetivo em branco renumerava os outros, o plano perdeu… → `REGISTRO-2026.md` L66779
+- **03/12/2026** — Quatro defeitos numa mensagem de erro, e a segunda passagem… → `REGISTRO-2026.md` L67044
+- **03/12/2026** — O que o modal declarou, o formulário tem de mostrar → `REGISTRO-2026.md` L67110
+- **04/12/2026** — A janela da matrícula: a aluna entra a meio, e o registro… → `REGISTRO-2026.md` L67770
+- **04/12/2026** — Três nichos em cada exercício, a direção dentro da… → `REGISTRO-2026.md` L67839
+- **04/12/2026** — O nicho que não abria, e o corpo da Vavá que «não tinha… → `REGISTRO-2026.md` L67902
+- **04/12/2026** — O visto de progresso, e a faceta que só aparece quando… → `REGISTRO-2026.md` L67953
+- **04/12/2026** — O elenco no plano e na aula, a frequência de cada aluna, e… → `REGISTRO-2026.md` L68014
+- **04/12/2026** — Os marcos que sobem, e o bloco que já está → `REGISTRO-2026.md` L68099
+- **04/12/2026** — O visto que não chegava ao ecrã, e a folha que envelhecia… → `REGISTRO-2026.md` L68164
+- **04/12/2026** — O carimbo na URL, e o fim do desenho velho → `REGISTRO-2026.md` L68211
+- **04/12/2026** — A fileira em vez da lista, o painel em duas colunas, e a… → `REGISTRO-2026.md` L68265
+- **04/12/2026** — O tecto de 20 s e a prova que não pendura → `REGISTRO-2026.md` L68340
+- **04/12/2026** — A barra da franquia, o consumo de cada escola, e o custo de… → `REGISTRO-2026.md` L68374
+- **04/12/2026** — Dois tectos declarados, e a prova que estava a dois… → `REGISTRO-2026.md` L68450
+- **04/12/2026** — O comentário que dizia a causa errada → `REGISTRO-2026.md` L68496
+- **04/12/2026** — A pasta da sala, que o contador não sabia procurar → `REGISTRO-2026.md` L68519
+- **04/12/2026** — A chave que tinha salas e a que não tinha → `REGISTRO-2026.md` L68555
+- **04/12/2026** — A vida da escola, o livro como testemunha e o custo em… → `REGISTRO-2026.md` L68596
+- **04/12/2026** — Quantas escolas pagam a conta → `REGISTRO-2026.md` L68663
+- **04/12/2026** — Três ambientes, consumo separado, e o endereço do… → `REGISTRO-2026.md` L68729
+- **04/12/2026** — O endereço do repositório saía no que a escola descarrega → `REGISTRO-2026.md` L68814
+- **05/12/2026** — As contas existem, e o token da prod alcança mais do que o… → `REGISTRO-2026.md` L68899
+- **demi-plie · ciclo 01:** aulas escritas em detalhe: 6 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 
 ## Documentos-chave (para leitura)

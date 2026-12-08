@@ -17,8 +17,8 @@
     },
     "criada_em": "2026-11-16T15:38:04.498134+00:00",
     "expurgada": true,
-    "expurgada_em": "2026-11-16T16:13:08.124Z",
-    "expurgos": 3,
+    "expurgada_em": "2026-12-08T03:03:25.255Z",
+    "expurgos": 4,
     "habilitada": false,
     "id": "escola:duo",
     "nome": "duo",
@@ -38,9 +38,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "551adc1"
+    "commit": "447d5cff"
   },
-  "gerado_em": "2026-12-04T22:25",
+  "gerado_em": "2026-12-08T03:03",
   "nao_indexado": [
     {
       "familia": "conteudo",

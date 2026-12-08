@@ -15,22 +15,6 @@
       "numero": "01",
       "professor": "demi-plie",
       "sem_ancora": false
-    },
-    {
-      "ancora": {
-        "hash": "a9d5d271c6397a20ee59eacce6a7465fd27a3626cbaaaa60a98fa3d0e2880ca8",
-        "id": "ciclo-01-clablun",
-        "lida": true,
-        "parent_hash": ""
-      },
-      "aulas": 0,
-      "documentos": 3,
-      "escola": "clablun",
-      "estado": "ancorado",
-      "id": "ciclo:ramona-pires/01/clablun",
-      "numero": "01",
-      "professor": "ramona-pires",
-      "sem_ancora": false
     }
   ],
   "escolas": [
@@ -169,24 +153,22 @@
       "slug": "calango"
     },
     {
-      "ciclos": [
-        "ciclo:ramona-pires/01/clablun"
-      ],
+      "ciclos": [],
       "contagens": {
         "anamneses": 0,
         "aulas": 0,
-        "ciclos": 1,
-        "ciclos_com_ancora": 1,
+        "ciclos": 0,
+        "ciclos_com_ancora": 0,
         "planos": 0,
         "pos": 0,
         "recortes": 0,
         "registros": 0
       },
       "criada_em": "2026-11-26T01:29:13.079071+00:00",
-      "expurgada": false,
-      "expurgada_em": null,
-      "expurgos": 0,
-      "habilitada": true,
+      "expurgada": true,
+      "expurgada_em": "2026-12-08T03:03:25.255Z",
+      "expurgos": 1,
+      "habilitada": false,
       "id": "escola:clablun",
       "nome": "clablun",
       "professor": "ramona-pires",
@@ -210,8 +192,8 @@
       },
       "criada_em": "2026-11-16T15:38:04.498134+00:00",
       "expurgada": true,
-      "expurgada_em": "2026-11-16T16:13:08.124Z",
-      "expurgos": 3,
+      "expurgada_em": "2026-12-08T03:03:25.255Z",
+      "expurgos": 4,
       "habilitada": false,
       "id": "escola:duo",
       "nome": "duo",
@@ -260,7 +242,7 @@
     ],
     "estados": [
       {
-        "contagem": 2,
+        "contagem": 1,
         "rotulo": "Com âncora",
         "valor": "ancorado"
       }
@@ -442,9 +424,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "551adc1"
+    "commit": "447d5cff"
   },
-  "gerado_em": "2026-12-04T22:25",
+  "gerado_em": "2026-12-08T03:03",
   "nao_indexado": [
     {
       "familia": "conteudo",
@@ -696,9 +678,7 @@
       "slug": "rabo-gramde"
     },
     {
-      "ciclos": [
-        "ciclo:ramona-pires/01/clablun"
-      ],
+      "ciclos": [],
       "escolas": [
         "clablun"
       ],
