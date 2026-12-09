@@ -825,7 +825,7 @@ fase que não se pode testar sozinha **diz por que**, e as duas andam juntas.
 | **0b** | abre a lista de alunas sem ter entrado no Estúdio | **404** | — |
 | **0b** | entra no Estúdio, e vai a Alunas | a lista aparece | — |
 | **0c** | abre o link de uma aluna em 1, 2, 3, 4 dispositivos; no 5.º | no 5.º, a frase que diz **a quem pedir** | **0d** |
-| **0d** | ela mesma: abre um link de aluno **por dentro do WhatsApp**, e vê se pede o código outra vez | resposta sim/não, escrita | — |
+| **0d** | ela mesma: abre o endereço da sonda **por dentro do WhatsApp**, três vezes (ver §8.0.1) | a página diz qual é a passagem; o que ficou guardado é a resposta | o instrumento está no ar |
 | **0e** | cadastra uma escola com um CNPJ real | nome e telefone já preenchidos, e o **CNAE** à vista | — |
 | **0e** | cadastra com a internet do serviço desligada | o cadastro **grava na mesma**, e diz «não conferi» | — |
 | **1** | abre um documento de aula | os níveis da régua são `Bom · Precisa melhorar · Recomeçar` | — |
@@ -841,6 +841,50 @@ fase que não se pode testar sozinha **diz por que**, e as duas andam juntas.
 | **12** | cadastra, e recebe o e-mail | o link chega, e o registo diz que saiu | — |
 | **13** | idem, por WhatsApp | o link chega pelo WhatsApp | **conta Meta** |
 | **14** | — | é prova de máquina, não de mão | — |
+
+### 8.0.1 A sonda do navegador — o instrumento, e como se usa
+
+**O instrumento está no ar** desde 09/12/2026, na leaf:
+
+```
+https://lastro-teste.lastro-leaf.workers.dev/breu/sonda-do-navegador/
+```
+
+Ele vive em `motor/servidor/sonda-do-navegador.js`, só responde quando o `AMBIENTE` é `leaf` (e o
+promotor reescreve o `AMBIENTE` em cada casa, portanto **não viaja**), e **há-de ser apagado** quando
+esta medição fechar. A prova é `experimentos/provar-a-sonda-do-navegador.js`, 41 asserções — e ela
+morde: com o defeito de ler os armazéns depois de escrever, oito falham.
+
+**São três aberturas, e a terceira é a única que responde:**
+
+| # | o que ela faz | o que a página deve dizer |
+|:--|:--|:--|
+| 1 | copia o endereço, manda-o **para si mesma** no WhatsApp, e **toca no link dentro do chat** | «Passagem 1 registada» — e os três armazéns vazios |
+| 2 | toca no **mesmo link outra vez**, sem fechar o WhatsApp | «Passagem 2 registada» — os três com o identificador da 1 |
+| 3 | **fecha o WhatsApp de vez** (desliza para fora da lista de apps), abre-o e toca no link | «Passagem 3 registada» — e é a linha desta passagem que responde |
+
+**Porque é que a passagem 2 existe.** Sem ela, um `sessionStorage` que funciona passaria por «nada
+persiste» — e a conclusão seria a oposta da verdade. A 2 separa «sobreviveu a uma navegação» de
+«sobreviveu ao app ser morto», e é a 3 que vale.
+
+**O que a resposta decide, e são dois desenhos:**
+
+| o que a passagem 3 mostra | o que passa a valer |
+|:--|:--|
+| o cookie (ou o `localStorage`) com o identificador | o dispositivo é reconhecido, e o código de **seis dígitos pede-se uma vez** por dispositivo — o desenho do §10.7 fica como está |
+| nada | o código pede-se **sempre**, e as quatro vagas precisam de outra âncora — provavelmente a **direção** a marcar «este já foi autorizado» (§10.6), com o custo de ela ter de o fazer a cada troca de aparelho |
+
+**Duas limitações que ficam escritas, porque a conclusão não pode ser maior do que a medição:**
+
+1. **Um telemóvel é metade da resposta.** O WhatsApp não usa o mesmo motor no iOS e no Android, e a
+   resposta de um não vale para o outro. Se ela tiver os dois, faz nos dois; se tiver um, o resultado
+   vale **para aquele** e o plano não pode generalizar sem o dizer.
+2. **A abertura tem de ser de dentro do chat.** Se ela colar o endereço no Safari ou no Chrome, está a
+   medir o navegador do sistema — e o do sistema nunca foi a pergunta.
+
+**Os registos leem-se do KV**, na chave `sonda-do-navegador/registos` (tecto de 80 linhas). Cada linha
+tem a passagem, o `userAgent`, o que foi encontrado em cada armazém, os **nomes** dos cookies que o
+pedido levou, e a rede por país/`colo`/ASN — **nunca o valor de um cookie nem o endereço IP**.
 
 **As três que não se testam sozinhas, e por isso vão juntas:**
 
@@ -869,7 +913,7 @@ sentido quando se sabe o que está lá dentro.
 | **0a** | **O portão por escola** — `CF-Connecting-IP` × lista no registo; `404` fora dela; a escola **nasce com o IP da criação** | uma escola fora da rede recebe **404** em tudo; dentro, trabalha |
 | **0b** | **As leituras passam a exigir o token que já existe** (§10.3) — o Estúdio manda-o também nos `GET`, e a porta passa a recebê-lo do `validar-senha` | `GET /api/bastidores/alunas` sem token responde **404**, e o Estúdio e a porta continuam a funcionar |
 | **0c** | **O código de seis dígitos e os quatro dispositivos** (§10.4) — na primeira abertura por dispositivo; vagas visíveis, e a **direção** liberta | o 5.º dispositivo é recusado com a frase que diz a quem pedir |
-| **0d** | **A medição do §10.7** — o navegador do WhatsApp guarda cookie? | a resposta está escrita; se não guardar, o cookie deixa de servir para as vagas |
+| **0d** | **A medição do §10.7** — o navegador do WhatsApp guarda cookie? | a resposta está escrita; se não guardar, o cookie deixa de servir para as vagas. **O instrumento está no ar** (§8.0.1); falta ela abrir o link |
 
 **A ordem é esta e não outra.** O portão (**0a**) fecha tudo de uma vez e não toca no motor — maior
 ganho, menor custo. As leituras (**0b**) vêm depois, e são pequenas: **a sessão já existe**, falta o
