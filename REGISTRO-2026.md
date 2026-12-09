@@ -72489,3 +72489,44 @@ antes dele sem credencial. **Cada leitura que corria antes do login é agora um 
 uma precisa de uma de duas respostas: ou entra na lista declarada de leituras abertas, com o motivo,
 ou é repetida quando o bilhete chega. Um portão que não se acompanha desta lista **não fecha: mente**
 — o dado está lá, a página é que diz que não.
+
+## 09/12/2026 — A ocupação da faixa é da TURMA, não do nome escrito na sala
+
+**O que ela viu, e a frase é a regra:** «das 10 e 45 às 12, ela não está ocupada, é não ocupação.
+Então ela tem que estar do lado direito. […] Esse bloco da esquerda são sempre os ocupados. O da
+direita são os não ocupados.» E completou o desenho: «são duas colunas e cada coluna tem o seu
+bloco, tá? Cada coluna tem o seu quadrado para isolar bem, para deixar bem separado.»
+
+**A causa, e não era de desenho.** O painel decidia a ocupação pelo campo `professor` de cada faixa:
+`ocupada: !!norm(f.professor)`. A faixa `f2` da Cortina branca declara `professor: cupe-bom` — e
+**nenhuma turma a reserva**. Não há elenco, não há ciclo, não há aula naquele horário. O nome no
+campo é a sala a dizer **quem poderia** dar ali; a ocupação é outra coisa, e o
+`PLANO-DE-OCUPACAO.md` §9.5 já o dizia: «| qual faixa esta turma ocupa | **Turma** — o vínculo, e é
+aqui que a validação decide |». **A regra estava escrita e o painel não a seguia.**
+
+**O que passou a valer.** A ocupação de uma faixa é a **curadoria vigente** que a reserva: cada
+curadoria declara a sua sala (`turmas`) e o `faixa` que ocupa. Sem `faixa` — as anteriores ao par
+por faixa —, vale o `faixaEscolhida` do núcleo: uma sala com uma faixa só reserva essa, e uma sala
+com duas não se adivinha. A faixa não reservada **desce à direita como livre**, e o nome que a sala
+lá escreveu aparece como `declarada para …` — nem ocupação, nem vazio.
+
+**O quadrado de cada coluna, e porque é que era preciso.** Até aqui eram duas listas soltas com um
+rótulo em versalete por cima, e a faixa livre lia-se como continuação da ocupada — **foi assim que
+a 10:45–12:00 pareceu ocupada**. Cada `.sala-coluna` passou a ser um quadrado: filete de campo, raio
+2 e fundo suave, o mesmo desenho dos cartões pequenos. O rótulo em versalete perde a margem de cima.
+
+**A prova: `provar-o-painel-das-salas.js`, 28 asserções** — e ela mede a regra nova com **controlo
+positivo**: a faixa que nenhuma turma reserva não é ocupação *e* a que é reservada passa a ser. Sem
+o controlo, a asserção passaria com uma regra que recusasse tudo. **Morde:** reposta a regra errada
+(`ocupada: !!norm(f.professor)`), **falham 3** — e são exactamente as três que nomeiam o defeito.
+
+**As provas antigas foram corrigidas, não contornadas.** Três asserções de 04/12 exigiam
+`f2.professor === 'cupe-bom'` e «sem intervalo entre as faixas» — as duas eram verdadeiras com a
+regra errada. Passaram a exigir a regra certa, e a fixture passou a semear a Turma que reserva a
+faixa, que antes não existia.
+
+**E a flutuação da suíte, medida para não ser lida como regressão.** A prova marcada «REGRESSÃO»
+muda de nome a cada corrida inteira (`provar-eixos-do-po`, depois `provar-compasso-limpo`, depois
+`provar-editar-professor-principal`), e cada uma passa sozinha. A terceira falha também **antes**
+desta alteração, no mesmo sítio — é a linha de base. Fica escrito: **o «regressão» da corrida a seis
+não é um nome estável**, e quem o ler como sinal tem de correr a prova sozinha antes de acreditar.

@@ -7012,7 +7012,7 @@ function lateralDaProducao(opcoes) {
  * deste ficheiro não mudar. */
 const pastaDaTurma = pastasDaTurma.pastaDaTurma;
 
-async function painelDoEstudio({ env, escola, aluns, profs, dono, trms, linhas, matriculasDaEscola, dadosDaEscola }) {
+async function painelDoEstudio({ env, escola, aluns, profs, dono, trms, linhas, matriculasDaEscola, dadosDaEscola, curadorias }) {
   const norm = (v) => String(v == null ? '' : v).trim();
   const ativas = (Array.isArray(aluns) ? aluns : []).filter((a) => a && !a.desligadaEm);
   const apelidosAtivos = new Set(ativas.map((a) => norm(a.apelido).toLowerCase()).filter(Boolean));
@@ -7067,6 +7067,37 @@ async function painelDoEstudio({ env, escola, aluns, profs, dono, trms, linhas, 
     return { ciclo: null, pasta: null };
   };
 
+  /* QUEM RESERVA CADA FAIXA — e é a TURMA que decide, não o campo do professor (09/12/2026).
+   *
+   * A REGRA ANTERIOR ESTAVA ERRADA, e ela viu-o no painel: «das 10 e 45 às 12, ela não está
+   * ocupada, é não ocupação. Então ela tem que estar do lado direito.» Uma faixa da sala declarava
+   * «professor: cupe-bom» e o painel dava-a como OCUPADA — mas não havia Turma nenhuma naquele
+   * horário: nenhum elenco, nenhum ciclo, nenhuma aula. O nome no campo é a sala a dizer **quem
+   * poderia** dar ali; a ocupação é outra coisa.
+   *
+   * O `PLANO-DE-OCUPACAO.md` (§9.5) já o dizia, e é de lá que a regra vem — não de uma dedução
+   * minha: «| qual faixa esta turma ocupa | **Turma** — o vínculo, e é aqui que a validação
+   * decide |». A Turma reserva a faixa; a faixa sem reserva está livre.
+   *
+   * O que se lê: cada curadoria VIGENTE (a última de cada cadeia de substituições), o nome da sala
+   * que ela declara, e o `faixa` que ela reserva. Sem `faixa` — as curadorias de antes das faixas
+   * existirem —, vale a regra do `faixaEscolhida`: uma sala com uma faixa só reserva essa, e uma
+   * sala com duas não se adivinha. */
+  const curadoriasVigentes = (Array.isArray(curadorias) ? curadorias : [])
+    .filter((c) => c && !c.substituidaPor);
+  const reservas = new Map();   // nome da sala (normalizado) → Map<idDaFaixa, professor>
+  for (const t of vigentes) {
+    const nome = norm(t.nome).toLowerCase();
+    const escolhida = new Map();
+    for (const c of curadoriasVigentes) {
+      if (turmasDaCuradoria(c).map((x) => norm(x).toLowerCase()).indexOf(nome) === -1) continue;
+      const alvo = ocupacao.faixaEscolhida(ocupacao.faixasDaSala(t), c.faixa);
+      if (!alvo || !alvo.faixa) continue;
+      escolhida.set(String(alvo.faixa.id), norm(c.professor) || null);
+    }
+    reservas.set(nome, escolhida);
+  }
+
   const salas = [];
   for (const t of vigentes) {
     const leitura = await lerCiclosDaSala(t);
@@ -7081,9 +7112,15 @@ async function painelDoEstudio({ env, escola, aluns, profs, dono, trms, linhas, 
      * professor está LIVRE — é a sala a dizer que tem aquele horário para dar. É essa a única
      * disponibilidade que o sistema pode afirmar: fora das faixas não há horário declarado, e
      * inventá-lo seria prometer uma sala aberta às 20h sem ninguém o ter dito. */
+    const minhasReservas = reservas.get(norm(t.nome).toLowerCase()) || new Map();
     const faixas = ocupacao.faixasDaSala(t).map((f) => {
       const intervalos = ocupacao.intervalosDaFaixa(f) || [];
       const primeiro = intervalos[0] || null;
+      /* A FAIXA SÓ ESTÁ OCUPADA SE UMA TURMA A RESERVOU. Quando reservada, quem a ocupa é o
+       * professor DA TURMA — é ele que dá a aula —, e o campo da faixa fica como reserva (as
+       * curadorias anteriores ao par por faixa não o têm). */
+      const daReserva = minhasReservas.has(String(f.id)) ? minhasReservas.get(String(f.id)) : null;
+      const ocupada = minhasReservas.has(String(f.id));
       return {
         id: f.id,
         rotulo: ocupacao.rotuloDaFaixa(f),
@@ -7091,8 +7128,12 @@ async function painelDoEstudio({ env, escola, aluns, profs, dono, trms, linhas, 
         inicio: primeiro ? primeiro.inicioTexto : null,
         fim: primeiro ? primeiro.fimTexto : null,
         modalidade: norm(f.modalidade) || null,
-        professor: norm(f.professor) || null,
-        ocupada: !!norm(f.professor),
+        professor: ocupada ? (daReserva || norm(f.professor) || null) : null,
+        /* `declara` é o professor que a SALA escreveu na faixa e que NENHUMA turma ocupa: não é
+         * ocupação, e também não é o vazio — é uma faixa que a escola preparou e ainda não
+         * entregou a ninguém. A tela distingue os dois casos em vez de os colar num só. */
+        declara: ocupada ? null : (norm(f.professor) || null),
+        ocupada,
         periodoInicio: norm(f.periodoInicio) || null,
         periodoFim: norm(f.periodoFim) || null,
       };
@@ -7326,23 +7367,37 @@ function painelInicial(p) {
       const iguais = dias.length && dias.join('|') === diasDaLoja;
       return (iguais ? '' : dias.join(', ') + ' · ') + horasDaFaixa(f);
     };
+    /* ── AS DUAS COLUNAS, CADA UMA COM O SEU QUADRADO (09/12/2026) ──────────────────────────
+     *
+     * «São duas colunas e cada coluna tem o seu bloco, tá? Cada coluna tem o seu quadrado para
+     * isolar bem, para deixar bem separado.» A esquerda são os OCUPADOS, a direita os NÃO
+     * OCUPADOS — e o que decide é a reserva da Turma, não o nome escrito na faixa.
+     *
+     * O QUE CADA COLUNA DIZ AGORA, e a diferença é dela:
+     *   · esquerda — o rótulo da ocupação com a barra, e só as faixas que uma Turma reservou,
+     *     cada uma com a hora e quem a ocupa;
+     *   · direita — todas as que sobraram: as faixas declaradas sem reserva, os intervalos que
+     *     sobram entre as ocupadas, e a frase que só se escreve quando não sobra nada. */
     const ocupadas = faixas.filter((f) => f.ocupada);
-    const livresDeclaradas = faixas.filter((f) => !f.ocupada);
+    const naoOcupadas = faixas.filter((f) => !f.ocupada);
     const colunaOcupacao = '<div class="sala-coluna">'
       + '<p class="painel-rotulo">' + esc(rotulo) + '</p>' + barraHtml
       + ocupadas.map((f) => '<p class="sub">' + esc(rotuloCurto(f))
         + (f.professor ? ' · ' + esc(f.professor) : '') + '</p>').join('')
+      + (ocupadas.length ? '' : '<p class="sub">Nenhuma faixa desta sala tem turma.</p>')
       + '</div>';
     const itensLivres = [
-      ...livresDeclaradas.map((f) => '<p class="painel-linha"><strong>' + esc(rotuloCurto(f))
-        + '</strong> <span class="selo livre">livre</span></p>'),
+      ...naoOcupadas.map((f) => '<p class="painel-linha"><strong>' + esc(rotuloCurto(f))
+        + '</strong> <span class="selo livre">livre</span>'
+        + (f.declara ? ' <span class="sub">declarada para ' + esc(f.declara) + '</span>' : '')
+        + '</p>'),
       ...livres.map((f) => '<p class="painel-linha"><strong>' + esc(f.rotulo)
         + '</strong> <span class="selo livre">livre</span></p>'),
     ].join('');
     const colunaDisponibilidade = '<div class="sala-coluna">'
       + '<p class="painel-rotulo">Disponibilidade'
       + (itensLivres ? '' : ' — sem intervalo livre') + '</p>'
-      + (itensLivres || ('<p class="sub">Os horários que esta sala declara estão todos ocupados'
+      + (itensLivres || ('<p class="sub">Todos os horários que esta sala declara têm turma'
           + (janela ? ' — ela ocupa das ' + esc(janela.abre) + ' às ' + esc(janela.fecha) : '')
           + '. Fora das faixas a sala não declara horário, por isso não se promete nenhum.</p>'))
       + '</div>';
@@ -25759,6 +25814,10 @@ async function fetch(request, env, extras) {
      * sem abrir a página. Ver `painelDoEstudio`. */
     const painel = await painelDoEstudio({
       env, escola, aluns, profs, dono, trms, linhas, matriculasDaEscola, dadosDaEscola,
+      /* AS CURADORIAS ENTRAM AQUI (09/12/2026): a ocupação de uma faixa é a TURMA que a reserva, e
+       * sem esta lista o painel só podia adivinhar pelo campo do professor — que é o que ele fazia
+       * e o que estava errado. */
+      curadorias: curs,
     });
     return html(paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, trmos, rel, curs, rbs, pares, usos,
       aparencia, turmaEmFoco, linhas, alunasObservadas, dadosDaEscola, matriculasDaEscola,

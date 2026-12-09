@@ -96,9 +96,23 @@ const SALA = {
   ],
 };
 
-const painelDe = (sala) => b.painelDoEstudio({
+/* A TURMA QUE RESERVA A FAIXA (09/12/2026) — e é ela que decide a ocupação.
+ *
+ * A versão anterior desta prova passava a sala sem curadoria nenhuma, e a ocupação saía do campo
+ * `professor` de cada faixa. Foi assim que o painel mostrou «10:45–12:00 · cupe-bom» debaixo da
+ * ocupação quando não havia turma nenhuma naquele horário — o defeito que ela viu a 09/12/2026.
+ * O `PLANO-DE-OCUPACAO.md` §9.5 já dizia qual é a regra: «qual faixa esta turma ocupa | Turma».
+ * A prova passa a semear a Turma, que é como o painel lê a ocupação a sério. */
+const TURMA_DA_FAIXA_1 = {
+  id: 'demi-plie-bale-classico-cortina-branca',
+  professor: 'demi-plie', modalidade: 'Balé clássico',
+  faixa: 'f1', turmas: ['Cortina branca'], substituidaPor: null,
+};
+
+const painelDe = (sala, curadorias) => b.painelDoEstudio({
   env, escola: 'breu', aluns: [], profs: [], dono: '',
   trms: [sala], linhas: [], matriculasDaEscola: [], dadosDaEscola: {},
+  curadorias: curadorias === undefined ? [TURMA_DA_FAIXA_1] : curadorias,
 });
 
 (async () => {
@@ -119,9 +133,24 @@ const painelDe = (sala) => b.painelDoEstudio({
     Array.isArray(s.faixas) && s.faixas.length === 2
     && s.faixas[0].inicio === '10:00' && s.faixas[1].inicio === '10:45',
     s.faixas.map((f) => f.rotulo));
-  conferir('…e cada faixa diz quem a ocupa',
-    s.faixas[0].professor === 'demi-plie' && s.faixas[1].professor === 'cupe-bom',
-    s.faixas.map((f) => f.professor));
+  /* A FAIXA RESERVADA DIZ QUEM A OCUPA; A NÃO RESERVADA NÃO (09/12/2026).
+   *
+   * É a correcção dela, na letra: «das 10 e 45 às 12, ela não está ocupada, é não ocupação. Então
+   * ela tem que estar do lado direito.» A f2 tem o nome de um professor escrito pela SALA, e
+   * nenhuma turma a reservou: o nome viaja em `declara`, e `ocupada` é falso. */
+  conferir('…e a faixa que uma turma reserva diz quem a ocupa',
+    s.faixas[0].ocupada === true && s.faixas[0].professor === 'demi-plie',
+    { ocupada: s.faixas[0].ocupada, professor: s.faixas[0].professor });
+  conferir('…e a faixa que NENHUMA turma reserva não é ocupação, mesmo tendo professor escrito',
+    s.faixas[1].ocupada === false && s.faixas[1].professor === null && s.faixas[1].declara === 'cupe-bom',
+    { ocupada: s.faixas[1].ocupada, professor: s.faixas[1].professor, declara: s.faixas[1].declara });
+  /* O CONTROLO POSITIVO — sem ele, a asserção acima passaria com a regra a recusar tudo. */
+  const p2faixas = await painelDe(SALA, [TURMA_DA_FAIXA_1, Object.assign({}, TURMA_DA_FAIXA_1,
+    { id: 'cupe-bom-bale-classico-cortina-branca', professor: 'cupe-bom', faixa: 'f2' })]);
+  conferir('…e quando a segunda faixa É reservada, ela passa a ocupação',
+    p2faixas.salas[0].faixas[1].ocupada === true
+    && p2faixas.salas[0].faixas[1].professor === 'cupe-bom',
+    p2faixas.salas[0].faixas[1]);
 
   /* B2. DUAS COLUNAS, E A DATA NÃO SE REPETE (04/12/2026)
    *
@@ -145,6 +174,11 @@ const painelDe = (sala) => b.painelDoEstudio({
       /<progress class="cota"/.test(esquerda) && /10:00–10:45/.test(esquerda), null);
     conferir('…e a direita é só disponibilidade',
       !/<progress/.test(direita) && !/10:00–10:45/.test(direita), null);
+    /* A FAIXA SEM TURMA DESCE PARA A DIREITA (09/12/2026) — é a correcção dela, medida no HTML. */
+    conferir('…e a faixa que nenhuma turma reserva aparece à DIREITA, como livre',
+      /10:45–12:00/.test(direita) && /livre/.test(direita) && !/10:45–12:00/.test(esquerda), null);
+    conferir('…e o nome que a sala escreveu nela não a faz parecer ocupada',
+      /declarada para cupe-bom/.test(direita), null);
     conferir('…e a faixa ocupada NÃO repete os dias que o ritmo já disse',
       /10:00–10:45 · demi-plie/.test(esquerda)
       && (esquerda.match(/seg, qua, sex/g) || []).length === 0, null);
@@ -246,9 +280,13 @@ const painelDe = (sala) => b.painelDoEstudio({
 
   /* C. A DISPONIBILIDADE — o que sobra entre as faixas */
   const html = b.painelInicial(p);
-  conferir('sem intervalo entre as faixas, a tela DIZ que não há — e não inventa um horário',
-    /Disponibilidade — sem intervalo livre/.test(html)
-    && /Fora das faixas a sala não declara horário/.test(html), null);
+  /* COM AS DUAS FAIXAS RESERVADAS, não sobra nada — e a tela diz isso sem inventar um horário. */
+  const htmlCheio = b.painelInicial(await painelDe(SALA, [TURMA_DA_FAIXA_1,
+    Object.assign({}, TURMA_DA_FAIXA_1,
+      { id: 'cupe-bom-bale-classico-cortina-branca', professor: 'cupe-bom', faixa: 'f2' })]));
+  conferir('com as duas faixas reservadas, a tela DIZ que não há intervalo livre — e não inventa',
+    /Disponibilidade — sem intervalo livre/.test(htmlCheio)
+    && /Fora das faixas a sala não declara horário/.test(htmlCheio), null);
 
   const comFolga = JSON.parse(JSON.stringify(SALA));
   comFolga.faixas[1].horarios = { seg: '14:00', qua: '14:00', sex: '14:00' };

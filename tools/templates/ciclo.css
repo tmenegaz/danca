@@ -1119,11 +1119,23 @@ body.coluna-aberta .veu { opacity: 1; pointer-events: auto; }
    fica tudo do lado direito». A barra da ocupação ocupa 100% da coluna dela, e não metade do
    cartão. Abaixo de 560px as duas descem a uma — duas colunas de 160px não leem um horário. */
 .sala-colunas {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem 1.6rem;
-  margin: .2rem 0 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1rem;
+  margin: .45rem 0 0;
 }
 @media (max-width: 560px) { .sala-colunas { grid-template-columns: minmax(0, 1fr); } }
-.sala-coluna { min-width: 0; }
+/* CADA COLUNA É UM QUADRADO (09/12/2026) — «são duas colunas e cada coluna tem o seu bloco, tá?
+   Cada coluna tem o seu quadrado para isolar bem, para deixar bem separado.» Até aqui eram duas
+   listas soltas com um rótulo em versalete por cima: o que estava ocupado e o que estava livre
+   alinhavam-se sem nada a dizer onde acabava um e começava o outro, e a faixa livre lia-se como
+   continuação da ocupada — foi assim que a 10:45–12:00, que não tem turma, apareceu debaixo da
+   ocupação e pareceu ocupada. O quadrado é a peça `.caixa` na sua forma mais simples: filete de
+   campo, raio 2 (o dos cartões pequenos, não o 3 das caixas de secção) e o fundo suave. */
+.sala-coluna {
+  min-width: 0; padding: .5rem .7rem .6rem;
+  border: 1px solid var(--borda-campo); border-radius: var(--raio-2);
+  background: var(--fundo-suave);
+}
+.sala-coluna > .painel-rotulo:first-child { margin-top: 0; }
 /* A EVOLUÇÃO DA FRANQUIA ABAIXO DAS DUAS COLUNAS (04/12/2026) — «abaixo das duas colunas, uma linha
    que mostre a evolução do uso da franquia». O bloco ganha ar acima porque é uma linha NOVA depois
    de uma grade que já tem o seu; dentro dele, a barra é a `.cota` da folha e as duas linhas de
