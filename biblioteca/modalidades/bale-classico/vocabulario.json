@@ -8,8 +8,8 @@
     "alternativos": [
       "Plié"
     ],
-    "descricao": "Flexão contínua e fluida dos joelhos mantendo o en dehors absoluto. Base fundamental de amortecimento e impulso de toda a dança clássica. Detalhe técnico: subtipos, demi-plié,grand plié musculos chave, quadríceps, glúteo médio e adutores.",
-    "fonte": "Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)",
+    "descricao": "Meia flexão contínua e fluida dos joelhos, executada nas cinco posições clássicas dos pés (1ª, 2ª, 3ª, 4ª e 5ª) mantendo o en dehors absoluto a partir da articulação coxofemoral e os joelhos alinhados sobre a direção dos dedos. Caracteriza-se por atingir a amplitude máxima de flexão possível antes que os calcanhares se desprendam do solo, mantendo toda a planta dos pés firmemente apoiada, o alongamento do tendão calcâneo (de Aquiles) e a pelve neutra. Constitui a base fundamental de preparação, amortecimento e impulso para saltos, giros e deslocamentos na dança clássica. Detalhe técnico: distingue-se do grand plié justamente pela permanência integral dos calcanhares no chão em todas as posições; músculos-chave: quadríceps, glúteo médio, rotadores externos profundos do quadril e adutores.",
+    "fonte": "Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026); referências técnicas complementares: Grant (Technical Manual and Dictionary of Classical Ballet) e Vaganova (Basic Principles of Classical Ballet)",
     "observacoes": "",
     "estado": "documentado"
   },
@@ -20,8 +20,8 @@
     "tradicao": "compartilhada",
     "complexidade": "simples",
     "alternativos": [],
-    "descricao": "",
-    "fonte": "Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026)",
+    "descricao": "Flexão profunda e total dos joelhos (até que as coxas atinjam a linha horizontal), iniciada obrigatoriamente pela passagem contínua através do demi-plié e seguida pelo retorno fluido à posição inicial sem interromper ou 'sentar' no ponto mais baixo do movimento. Nas 1ª, 3ª, 4ª e 5ª posições, os calcanhares elevam-se naturalmente do solo apenas no limite máximo da amplitude do demi-plié — levantando-se o mais tarde possível na descida e retornando ao chão o mais cedo possível na subida — enquanto o peso permanece distribuído sobre as meias-pontas, a pelve mantém-se neutra e o tronco verticalizado. Exceção técnica fundamental: na 2ª posição, mesmo na amplitude máxima do grand plié, os calcanhares permanecem integralmente apoiados no chão durante toda a execução. Detalhe técnico: exige controle excêntrico e concêntrico contínuo, sustentação ativa do en dehors e estabilidade do arco plantar para evitar o tombamento medial dos tornozelos; músculos-chave: quadríceps, adutores, isquiotibiais, glúteo médio, rotadores externos do quadril e tríceps sural.",
+    "fonte": "Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026); referências técnicas complementares: Grant (Technical Manual and Dictionary of Classical Ballet) e Vaganova (Basic Principles of Classical Ballet)",
     "observacoes": "",
     "estado": "documentado"
   },
@@ -597,9 +597,12 @@
     "categoria": "direcao",
     "tradicao": "compartilhada",
     "complexidade": "simples",
-    "alternativos": [],
-    "descricao": "Relação entre pernas.",
-    "fonte": "",
+    "alternativos": [
+      "En dessus",
+      "Por cima / Pela frente"
+    ],
+    "descricao": "Indicação direcional do vocabulário clássico (do francês, 'por cima' ou 'sobre') que determina que o pé ou perna em movimento passe ou se posicione à frente do pé ou perna de apoio, resultando frequentemente na troca para a 5ª posição com esse mesmo pé à frente. Distingue-se diretamente de dessous ('por baixo' / 'por trás'), em que o movimento se dá atrás da perna de base. Detalhe técnico: aplica-se a deslocamentos e encadeamentos como pas de bourrée dessus, assemblé dessus ou soutenu, exigindo clareza no cruzamento em en dehors, manutenção do alinhamento da pelve e precisão no fechamento sem perder o eixo vertical; músculos-chave: adutores, flexores e rotadores externos do quadril, glúteo médio e musculatura estabilizadora do core.",
+    "fonte": "Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026); referências técnicas complementares: Grant (Technical Manual and Dictionary of Classical Ballet)",
     "observacoes": "",
     "estado": "documentado"
   },
@@ -609,9 +612,12 @@
     "categoria": "direcao",
     "tradicao": "compartilhada",
     "complexidade": "simples",
-    "alternativos": [],
-    "descricao": "Relação entre pernas.",
-    "fonte": "",
+    "alternativos": [
+      "En dessous",
+      "Por baixo / Por trás"
+    ],
+    "descricao": "Indicação direcional do vocabulário clássico (do francês, 'por baixo' ou 'sob') que determina que o pé ou perna em movimento passe ou se posicione atrás do pé ou perna de apoio, resultando frequentemente no fechamento em 5ª posição com esse pé atrás. Distingue-se diretamente de dessus ('por cima' / 'pela frente'), em que o cruzamento ocorre à frente da perna de base. Detalhe técnico: comum em passos como pas de bourrée dessous e assemblé dessous, demanda controle da extensão e do en dehors na passagem posterior, evitando a rotação interna do quadril ou o desequilíbrio do tronco ao fechar atrás; músculos-chave: glúteo máximo, rotadores externos profundos do quadril, adutores, isquiotibiais e estabilizadores do core.",
+    "fonte": "Dicionário Técnico Completo de Ballet Clássico v1.0.0 — fornecido pela pesquisadora (2026); referências técnicas complementares: Grant (Technical Manual and Dictionary of Classical Ballet)",
     "observacoes": "",
     "estado": "documentado"
   },

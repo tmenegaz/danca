@@ -71957,3 +71957,40 @@ não têm descrição nenhuma, e 11 têm uma linha só. **Nada disto foi inventa
 pernas.» — os dois que a prova declara) · `En tournant` · `À terre` · `En l'air`.
 
 A lista vive no ficheiro; quem escrever as definições não precisa de a procurar.
+
+### As quatro definições escritas — e a excepção que a prova mandou retirar
+
+Ela escreveu as definições de `Demi-plié`, `Grand plié`, `Dessus` e `Dessous`. Aplicadas, com uma
+decisão pelo caminho: o texto dela trazia `categoria: "direcao-e-relacao"`, que **não existe** na
+régua (`tradicoes.json` declara passo, posicao, direcao, ligacao, salto, giro, conceito, qualidade).
+Perguntou-se, e ela decidiu manter **`direcao`** — «é a que já existe e descreve o mesmo». Uma
+categoria nova ao lado de «Direções e orientações» seriam duas a dizer quase o mesmo, e apareceria
+em todas as listas de escolha do Dicionário e do Estilo.
+
+**O que mudou no ficheiro:**
+
+| verbete | antes | agora |
+|:--|:--|:--|
+| `demi-plie` | 195 chars, «Flexão contínua… subtipos, demi-plié,grand plié» | **798 chars**, a definição completa, e a distinção do grand explícita |
+| `grand-plie` | **sem descrição** | **1061 chars** |
+| `dessus` | «Relação entre pernas.» | **742 chars**, com a distinção de `dessous` |
+| `dessous` | «Relação entre pernas.» | **724 chars**, com a distinção de `dessus` |
+
+As fontes passaram a citar Grant e Vaganova como referências complementares, ao lado do dicionário
+v1.0.0 — é a procedência que o P-03 pede, e é ela que o texto dela traz.
+
+**E a prova fez o que existe para fazer.** A §3 tinha uma excepção declarada: `dessus` e `dessous`
+partilhavam «Relação entre pernas.», e ela estava escrita **com os dois nomes e o texto** para não
+ser confundida com copiar-colar — mais uma asserção que exigia que a excepção continuasse verdadeira.
+Assim que as duas definições entraram, **essa asserção reprovou**: a excepção deixou de ser verdade.
+Foi retirada, e o que fica é a regra sem excepção. É o desenho a funcionar — uma excepção que
+sobrevive à razão que a criou é uma tolerância a esconder defeito.
+
+O ficheiro vai a **94 verbetes, nenhum id repetido, nenhuma descrição partilhada por verbetes
+diferentes**, e **34 sem descrição** (era 35: o `Grand plié` saiu da lista).
+
+**Uma cópia velha que fica declarada, e não é esta a fonte.** O `notacao.json` guarda, dentro de cada
+célula, uma «frase do trecho» que é uma **terceira cópia** do texto curto antigo (`Plié` e
+`Battement tendu`). Não é a definição do verbete — é a frase que pré-enche a célula de 2 tempos —, e
+o texto novo (798 chars) não serve para esse campo. Fica como está, e fica dito: quem mudar a
+definição do dicionário não muda, com isso, a frase do trecho.

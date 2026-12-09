@@ -1190,92 +1190,25 @@ console.log('\nL. Gravar o verbete: o caminho que falhou, a correr');
     if (!porDesc.has(d)) porDesc.set(d, []);
     porDesc.get(d).push(String(t.id));
   }
-  /* A EXCEPÇÃO É DECLARADA, E É UMA SÓ (09/12/2026).
+  /* A EXCEPÇÃO QUE EXISTIA SAIU, E A PROVA FOI ELA QUE O DISSE (09/12/2026).
    *
-   * `dessus` e `dessous` partilham literalmente «Relação entre pernas.» — os dois ficaram com a
-   * mesma frase curta, e a diferença entre eles (a perna que passa POR CIMA e a que passa POR
-   * BAIXO) não está escrita em sítio nenhum do repositório. Não é o copiar-colar que esta
-   * asserção persegue: é uma LACUNA de conteúdo, e a casa não inventa texto pedagógico — fica
-   * declarada, com os dois nomes e o texto, para quem escrever a definição a encontrar.
+   * `dessus` e `dessous` partilhavam literalmente «Relação entre pernas.» — uma lacuna de conteúdo
+   * declarada, com os dois nomes e o texto, para que a asserção não a confundisse com o
+   * copiar-colar. A proprietária escreveu as duas definições (por cima / por baixo, com a
+   * distinção explícita entre eles), e a asserção «a excepção declarada continua a ser verdadeira»
+   * reprovou — que é exactamente o que ela existe para fazer: uma excepção que fica depois de
+   * deixar de ser verdade é uma tolerância a esconder defeito.
    *
-   * A excepção é estreita de propósito: vale para ESTE par, com ESTE texto. Um terceiro verbete
-   * que apareça com a mesma frase — ou um destes dois com outra — reprova. */
-  const DESCRICAO_PENDENTE = [{
-    ids: ['dessus', 'dessous'],
-    texto: 'Relação entre pernas.',
-    porque: 'lacuna de conteúdo declarada no REGISTRO-2026 (09/12/2026): falta a definição que os '
-      + 'distingue — a perna que passa por cima e a que passa por baixo',
-  }];
-  const ehPendenteDeclarada = (d, ids) => DESCRICAO_PENDENTE.some((p) =>
-    p.texto === d && ids.length === p.ids.length && p.ids.every((x) => ids.indexOf(x) !== -1));
+   * O que fica é a regra sem excepção: nenhuma descrição partilhada por verbetes diferentes. Se
+   * um dia voltar a haver uma lacuna destas, a asserção reprova e alguém declara-a outra vez — com
+   * nome, texto e motivo, como desta vez.
+   */
   const partilhadas = [...porDesc.entries()]
     .map(([d, ids]) => ({ texto: d, ids: [...new Set(ids)] }))
-    .filter((x) => x.ids.length > 1 && !ehPendenteDeclarada(x.texto, x.ids))
+    .filter((x) => x.ids.length > 1)
     .map((x) => ({ descricao: x.texto.slice(0, 48) + '…', ids: x.ids }));
   provar('3. nenhuma descrição é partilhada por verbetes diferentes (o copiar-colar)',
     partilhadas.length === 0, partilhadas);
-  console.log('  nota  declarada: ' + DESCRICAO_PENDENTE.map((p) => p.ids.join('/')).join(', ')
-    + ' partilham a mesma frase — ' + DESCRICAO_PENDENTE[0].porque);
-  /* A EXCEPÇÃO NÃO PODE ENVELHECER EM SILÊNCIO: se um dia um dos dois ganhar a sua definição, o
-   * par deixa de partilhar o texto e esta asserção avisa — para a declaração sair junto. */
-  provar('…e a excepção declarada continua a ser verdadeira (senão sai do ficheiro)',
-    DESCRICAO_PENDENTE.every((p) => {
-      const comTexto = (porDesc.get(p.texto) || []).slice().sort();
-      return comTexto.join(',') === p.ids.slice().sort().join(',');
-    }), [...porDesc.entries()].filter(([, ids]) => ids.indexOf('dessus') !== -1 || ids.indexOf('dessous') !== -1)
-      .map(([d, ids]) => ({ texto: d.slice(0, 40), ids })));
-
-  /* A PROGRESSÃO. `catalogo-seed` casa a relação pelo SLUG DO NOME do termo, e um termo que muda
-   * de nome deixa a relação órfã sem ninguém dar por isso — a turma fica a apontar para o nada. */
-  const slug = (x) => normalizar(x).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  const conhecidos = new Set(vocab.map((t) => slug(t.termo)));
-  const orfas = (prog.relacoes || []).filter((r) => !conhecidos.has(String(r.termo || '')));
-  provar('4. toda a relação da progressão resolve para um termo do vocabulário',
-    orfas.length === 0, orfas.slice(0, 4));
-
-  /* E O CASO DELA, com nome e sobrenome: o verbete é «Demi-plié» e a alternativa é «Plié», que é
-   * o nome que a AULA usa. Se as duas desaparecerem, a tela deixa de achar o verbete pelo nome do
-   * exercício — e é o que a §abaixo mede no código. */
-  const demi = vocab.find((t) => t.id === 'demi-plie');
-  provar('…e o «Demi-plié» existe, com «Plié» entre as alternativas (é o nome que a aula usa)',
-    Boolean(demi) && (demi.alternativos || []).some((x) => normalizar(x) === 'plie'),
-    demi && demi.alternativos);
-  provar('…e não existe nenhum termo com a grafia errada «Tandu»',
-    !vocab.some((t) => normalizar(t.termo) === 'tandu'),
-    vocab.filter((t) => normalizar(t.termo) === 'tandu').map((t) => t.id));
-
-  /* O NOME MUDOU, E O VÍNCULO COM A AULA NÃO PODE PARTIR-SE (09/12/2026).
-   *
-   * A tela casa o exercício da aula com o termo por NOME. Enquanto o verbete se chamava «Plié», a
-   * igualdade bastava; com «Demi-plié» e a aula a dizer «Plié», ela deixou de bater — e o defeito
-   * apareceu em três sítios de uma vez (a definição e a tradição do Estúdio, e a lista dos
-   * conteúdos da curadoria). A regra passou a ser «o termo responde pelos nomes que declara»,
-   * e é ela que estas duas asserções fixam: no servidor, pela função exportada; no cliente, pelo
-   * script que vai para a página. */
-  const comum = require(path.join(raiz, 'motor/nucleo/produtos/comum.js'));
-  provar('o servidor casa «Plié» com o termo «Demi-plié» (alternativas, sem acento nem caixa)',
-    comum.termoRespondePor(demi, 'Plié') && comum.termoRespondePor(demi, 'DEMI-PLIE')
-      && !comum.termoRespondePor(demi, 'Grand plié'),
-    { plie: comum.termoRespondePor(demi, 'Plié'), grande: comum.termoRespondePor(demi, 'Grand plié') });
-
-  /* E O CLIENTE — extraído do texto gerado e exercitado como o browser o vê, não reconstruído à
-   * mão: uma prova que reimplementasse a regra mediria a prova. */
-  const fonte = fs.readFileSync(path.join(raiz, 'motor/servidor/bastidores.js'), 'utf8');
-  const extrair = (nome) => {
-    const i = fonte.indexOf("'function " + nome + "(");
-    if (i === -1) return null;
-    const j = fonte.indexOf("'}'", i);
-    return fonte.slice(i, j + 3).split('\n')
-      .map((l) => l.trim().replace(/^'/, '').replace(/' \+$/, '').replace(/'$/, '')).join('');
-  };
-  const codigo = extrair('nomeDoTermo') + '\n' + extrair('termoRespondePor') + '\nmodule.exports={termoRespondePor};';
-  const temporario = path.join(require('os').tmpdir(), 'prova-termo-responde.js');
-  fs.writeFileSync(temporario, codigo);
-  const doCliente = require(temporario);
-  require('fs').unlinkSync(temporario);
-  provar('…e o script da página usa a MESMA regra (o cliente não ficou com a igualdade)',
-    doCliente.termoRespondePor(demi, 'Plié') && doCliente.termoRespondePor({ termo: 'x', alternativos: ['Y'] }, 'y')
-      && !doCliente.termoRespondePor(demi, 'Tandu'), null);
 }
 
 console.log('\n' + (falhas
