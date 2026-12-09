@@ -82,6 +82,18 @@ function envDeEscola() {
 (async () => {
   const env = envDeEscola();
 
+  /* O BILHETE DE LEITURA (09/12/2026, Fase 0b). A rota `alunas-com-anamnese` passou a ser uma
+   * leitura que exige sessão — ele NOMEIA as alunas de uma escola. A prova pede-o como o Estúdio o
+   * pede: entra com a senha da direção, recebe o bilhete, e lê com ele. É a mesma coisa que a
+   * página faz; se a prova o forjasse, mediria uma sessão que não existe. */
+  const entrada = await producao.fetch(new Request('https://batata.padd.com.br/api/bastidores/validar-producao', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ senha: env.SENHA_ADMIN }),
+  }), env);
+  const bilhete = (await entrada.json()).token || '';
+  const comBilhete = (url) => new Request(url, { headers: { 'x-lastro-token': bilhete } });
+
   /* ── A. O RECADO ──────────────────────────────────────────────────────────────────────────── */
   const pagina = await producao.fetch(
     new Request('https://batata.padd.com.br/bastidores/estudio'), env);
@@ -98,7 +110,7 @@ function envDeEscola() {
    * acervo agora». Um `grep` não apanha um erro de escopo — um pedido apanha. É a diferença entre
    * medir o texto e medir o comportamento, e é a razão de esta asserção existir assim. */
   const rota = await producao.fetch(
-    new Request('https://batata.padd.com.br/api/bastidores/alunas-com-anamnese'), env);
+    comBilhete('https://batata.padd.com.br/api/bastidores/alunas-com-anamnese'), env);
   const corpoRota = await rota.json();
   provar('a rota das alunas com anamnese responde `ok:true`', corpoRota.ok === true, corpoRota);
   provar('…e devolve quantas alunas estão CADASTRADAS (2, nesta bancada)',
@@ -113,7 +125,7 @@ function envDeEscola() {
   const envQueFalha = envDeEscola();
   envQueFalha.PADD_KV.get = async () => { throw new Error('KV fora do ar'); };
   const rotaQueFalha = await producao.fetch(
-    new Request('https://batata.padd.com.br/api/bastidores/alunas-com-anamnese'), envQueFalha);
+    comBilhete('https://batata.padd.com.br/api/bastidores/alunas-com-anamnese'), envQueFalha);
   const corpoQueFalha = await rotaQueFalha.json();
   provar('a contagem que não se conseguiu fazer NÃO vira zero',
     corpoQueFalha.registradas === null, corpoQueFalha.registradas);

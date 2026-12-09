@@ -5396,30 +5396,139 @@ async function assinarToken(env, corpo) {
 async function tokenDaDirecao(env) {
   const escola = String((env && env.ESCOLA_SLUG) || '').trim();
   const corpo = b64url(new TextEncoder().encode(
-    JSON.stringify({ exp: Date.now() + TOKEN_TTL_MS, escola })));
+    JSON.stringify({ exp: Date.now() + TOKEN_TTL_MS, escola, papel: 'direcao' })));
   return corpo + '.' + (await assinarToken(env, corpo));
 }
 
-/** O token é válido? Assinatura confere, a escola é esta, e ainda não expirou. */
-async function tokenDaDirecaoValido(env, token) {
+/**
+ * O BILHETE DO PROFESSOR (09/12/2026) — o segundo papel, e o que a 0b tornou necessário.
+ *
+ * PORQUE É QUE NÃO BASTAVA O DA DIREÇÃO. A Porta (o formulário do PO, aberto pelo link que o
+ * professor recebe) faz leituras de `turmas`, `alunas`, `termos`, `aluna-da-turma` e
+ * `turma-conteudos` — e não tem, nem deve ter, a senha da direção. Até hoje essas leituras não
+ * pediam nada. Fechá-las só com o bilhete da direção fecharia o formulário do professor, que é
+ * a ferramenta que ele usa em sala.
+ *
+ * O PAPEL VAI DENTRO DA ASSINATURA, e é isso que o torna uma autorização e não uma etiqueta: quem
+ * tentar trocar `professor` por `direcao` invalida a assinatura. O bilhete do professor serve
+ * para LER; quem decide o que se escreve continua a ser cada rota, com as suas regras (a autoria
+ * do lançamento, por exemplo, exige a senha do professor no corpo — e isso não mudou).
+ *
+ * O PRAZO É O MESMO DA DIREÇÃO: 12 horas. Um formulário aberto numa manhã de aulas não deve pedir
+ * a senha a meio.
+ */
+async function tokenDoProfessor(env) {
+  const escola = String((env && env.ESCOLA_SLUG) || '').trim();
+  const corpo = b64url(new TextEncoder().encode(
+    JSON.stringify({ exp: Date.now() + TOKEN_TTL_MS, escola, papel: 'professor' })));
+  return corpo + '.' + (await assinarToken(env, corpo));
+}
+
+/**
+ * O CONTEÚDO DO BILHETE, ou `null`. Uma só leitura para os dois papéis: a assinatura, a escola e o
+ * prazo são os mesmos; o que muda é o `papel`, e quem o decide é quem chama.
+ */
+async function sessaoDoToken(env, token) {
   const texto = String(token == null ? '' : token);
   const partes = texto.split('.');
-  if (partes.length !== 2) return false;
+  if (partes.length !== 2) return null;
   const esperado = await assinarToken(env, partes[0]);
-  if (esperado !== partes[1]) return false;
+  if (esperado !== partes[1]) return null;
   try {
     const corpo = JSON.parse(new TextDecoder().decode(b64urlBytes(partes[0])));
-    if (!(Number(corpo && corpo.exp) > Date.now())) return false;
+    if (!(Number(corpo && corpo.exp) > Date.now())) return null;
     const daEscola = String((env && env.ESCOLA_SLUG) || '').trim();
     /* UM TOKEN DE OUTRA ESCOLA NÃO ABRE ESTA. Sem `escola` no corpo — os tokens emitidos antes
      * desta mudança —, vale a assinatura: eles expiram sozinhos em 12 horas, e recusá-los todos
      * fecharia a sessão de quem está a trabalhar por causa de uma arrumação. */
     const doToken = String((corpo && corpo.escola) || '').trim();
-    if (doToken && daEscola && doToken !== daEscola) return false;
-    return true;
+    if (doToken && daEscola && doToken !== daEscola) return null;
+    return corpo;
   } catch (e) {
-    return false;
+    return null;
   }
+}
+
+/** O token é válido, e é da DIREÇÃO? Os tokens antigos (sem `papel`) continuam a valer. */
+async function tokenDaDirecaoValido(env, token) {
+  const corpo = await sessaoDoToken(env, token);
+  if (!corpo) return false;
+  const papel = String(corpo.papel || '').trim();
+  return papel === '' || papel === 'direcao';
+}
+
+/**
+ * O PORTÃO DAS LEITURAS (a Fase 0b do `PLANO-DOS-RELATORIOS.md`).
+ *
+ * O QUE ELE FECHA, e foi medido a 09/12/2026: as leituras de `/api/bastidores/*` respondiam **200
+ * sem credencial nenhuma** — `curl …/breu/api/bastidores/alunas` devolvia o rol de apelidos da
+ * escola, e o mesmo com as salas, os horários, os professores e os elencos. A sessão já existia
+ * (o `validar-producao` emite o bilhete há meses, e 44 sítios a aceitam); o que faltava era as
+ * LEITURAS a exigirem. É o oposto do que ela descreveu — «se for através dessa senha; senão não,
+ * nem se chega perto de nada».
+ *
+ * PORQUE É QUE O PORTÃO É SÓ NAS LEITURAS (`GET`). As escritas já chamam `autorizacaoDirecaoOk`
+ * nas suas rotas, uma a uma, e essa função aceita o bilhete **ou** a senha no corpo do pedido.
+ * Um portão que lesse o corpo as consumiria, e a rota ficaria sem o que ler. O `GET` não tem
+ * corpo: o bilhete viaja num CABEÇALHO (`x-lastro-token`), e é por isso que ele pode ser lido
+ * aqui, uma vez, antes de qualquer rota.
+ *
+ * O QUE FICA ABERTO, e porquê — cada linha com o seu motivo, porque uma lista aberta sem motivo
+ * é uma lista que cresce até não valer nada:
+ *   · `validar-producao` e `validar-senha` são `POST`: o portão não lhes toca, e são o que EMITE
+ *     os bilhetes. Fechá-las seria fechar a porta com a chave do lado de dentro;
+ *   · `GET /api/bastidores/professores` é o único `GET` aberto, e tem razão de ser: a Porta mostra
+ *     a lista de professores **antes** de o professor escolher quem é e digitar a senha — sem ela
+ *     não há como pedir a senha a ninguém. O que ele devolve foi medido: `{nome, slug}`, e mais
+ *     nada — sem CPF, sem contacto, sem hash. Quem fecha a exposição dos nomes é o portão da rua
+ *     (a Fase 0a, por IP), que é o sítio dela.
+ */
+const LEITURAS_ABERTAS = new Set([
+  /* A lista de professores, para o professor se escolher antes de digitar a senha. Devolve
+   * `{nome, slug}` e mais nada. */
+  '/api/bastidores/professores',
+  /* AS LEITURAS DA CONFIGURAÇÃO DA ESCOLA. A Porta do PO e a do plano de ensino abrem SEM
+   * credencial (medido a 09/12/2026: o plano lê `/api/bastidores/turmas` no carregamento, e o
+   * endereço não traz bilhete nenhum). Fechá-las fecharia o formulário que o professor usa em
+   * sala — e nenhuma delas nomeia uma aluna: são as salas, os horários, o vocabulário, o
+   * conteúdo dos níveis, a régua e a aparência. */
+  '/api/bastidores/turmas',
+  '/api/bastidores/termos',
+  '/api/bastidores/termo',
+  '/api/bastidores/verbete',
+  '/api/bastidores/turma-conteudos',
+  '/api/bastidores/rubricas',
+  '/api/bastidores/campos-do-corpo',
+  '/api/bastidores/aparencia',
+  '/api/bastidores/diagnostico/repositorio',
+  '/api/bastidores/alunas-importar/modelo',
+]);
+
+/** O bilhete que o pedido traz, do cabeçalho. Nunca da query: um token na URL fica nos registos. */
+function tokenDoPedido(request) {
+  try {
+    return String((request.headers && request.headers.get('x-lastro-token')) || '').trim();
+  } catch (e) {
+    return '';
+  }
+}
+
+/**
+ * Devolve a resposta de recusa, ou `null` quando o pedido pode passar.
+ *
+ * A RECUSA NÃO DIZ O QUE HÁ DO OUTRO LADO — nem o nome das rotas, nem que a lista existe. Um 401
+ * com uma frase explícita é um mapa para quem está a sondar.
+ */
+async function portaoDasLeituras(request, env, path) {
+  if (request.method !== 'GET') return null;
+  if (!path.startsWith('/api/bastidores')) return null;
+  if (LEITURAS_ABERTAS.has(path)) return null;
+  const corpo = await sessaoDoToken(env, tokenDoPedido(request));
+  if (corpo && (String(corpo.papel || '') === 'direcao' || String(corpo.papel || '') === 'professor'
+      || String(corpo.papel || '') === '')) {
+    return null;
+  }
+  return json(401, { ok: false, erro: 'entre no Estúdio para ler estes dados' });
 }
 
 /**
@@ -12586,6 +12695,34 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '</section>' +
     '<script>' +
     'var TOKEN = "";' +
+    /* O BILHETE VAI EM TODA A LEITURA (09/12/2026, Fase 0b).
+     *
+     * O portão do servidor exige um bilhete nas leituras de `/api/bastidores/*`, e o bilhete viaja
+     * num CABEÇALHO (`x-lastro-token`) — nunca na URL, que fica nos registos e no histórico. Esta
+     * linha instala o cabeçalho uma vez, para as 64 chamadas da página, em vez de o repetir em cada
+     * uma delas: uma lista de 64 sítios é uma lista onde um se esquece.
+     *
+     * Ele lê `TOKEN` (a sessão viva da página) e, se estiver vazio, o `sessionStorage` — que é o
+     * que existe entre o carregamento e a primeira chamada de `abrirSessao`. */
+    '(function(){' +
+    '  var buscarOriginal = window.fetch;' +
+    '  window.fetch = function(alvo, opcoes){' +
+    '    try {' +
+    '      var url = String(alvo && alvo.url ? alvo.url : alvo);' +
+    '      if (url.indexOf("/api/bastidores/") !== -1) {' +
+    '        var bilhete = TOKEN;' +
+    '        if (!bilhete) { try { bilhete = sessionStorage.getItem("producao:token") || ""; } catch (e) {} }' +
+    '        if (bilhete) {' +
+    '          opcoes = opcoes || {};' +
+    '          var cabecalhos = new Headers(opcoes.headers || {});' +
+    '          cabecalhos.set("x-lastro-token", bilhete);' +
+    '          opcoes.headers = cabecalhos;' +
+    '        }' +
+    '      }' +
+    '    } catch (e) {}' +
+    '    return buscarOriginal.call(window, alvo, opcoes);' +
+    '  };' +
+    '})();' +
     /* A FICHA DOS PROFESSORES PEDE-SE UMA VEZ (02/12/2026) — ver `pintarAsFichasDosProfessores`. */
     'var FICHAS_PEDIDAS = false;' +
     /* OS ELENCOS QUE A TRANSFERÊNCIA PODE OFERECER (09/11/2026). Vai como DADO, e não como HTML:
@@ -25469,6 +25606,20 @@ async function fetch(request, env, extras) {
   const kv = env && env.PADD_KV;
   if (!kv) return json(500, { ok: false, erro: 'PADD_KV ausente nos Bastidores' });
 
+  /* O PORTÃO DAS LEITURAS MUDOU DE CASA (09/12/2026). Ele vivia aqui, e a medição mostrou o
+   * preço: **dezoito provas reprovaram de uma vez**, porque todas chamam `bastidores.fetch` em
+   * processo para medir outra coisa — a lista, o recorte, a transferência — e nenhuma tem sessão,
+   * nem deve ter.
+   *
+   * O portão passou para a FRONTEIRA DE REDE (`producao.js`), e não é uma fuga: é o sítio certo.
+   * Em produção o motor tem UM chamador, a ponte, e é pela ponte que todo o pedido de rede entra.
+   * A identidade de quem pede — o cabeçalho, e amanhã o endereço IP da Fase 0a — existe ALI e não
+   * aqui. Um portão no motor obrigava cada prova a forjar uma sessão para medir o que não é
+   * sessão; um portão na fronteira mede o pedido, que é o que ele governa.
+   *
+   * A POLÍTICA FICA NESTE FICHEIRO, com as suas listas e os seus motivos, porque é aqui que ela
+   * pode ser lida ao lado das rotas que governa. Quem a aplica é a ponte, uma vez, para todas. */
+
   /* O REPOSITÓRIO, UMA VEZ POR PEDIDO (05/11/2026). A árvore do repositório é UMA chamada, e
    * esta página faz dez leituras das linhas de base no mesmo pedido: construir o store por
    * chamada pagaria dez árvores. Ele guarda o que leu durante a vida do pedido, portanto nunca
@@ -27478,10 +27629,16 @@ async function fetch(request, env, extras) {
      * a faixa e para não o deixar escrever sem explicação. O `suspensa` continua a vir primeiro
      * porque é um facto dela; a `expirada` vem depois, e com a frase que diz o que aconteceu. */
     const efetivo = comercial ? comercialDoNucleo.estadoEfetivo({ contrato: comercial }) : null;
+    /* O BILHETE DE LEITURA (09/12/2026). A senha confere, portanto o professor está identificado
+     * — e é isso que as leituras passam a exigir. Vale também para a escola suspensa: «só leitura»
+     * que não deixasse ler não seria leitura nenhuma, e é a mesma razão que já governava esta
+     * rota. O bilhete NÃO autoriza escrever: quem decide isso continua a ser cada rota. */
+    const bilhete = await tokenDoProfessor(env);
     if (efetivo === 'suspensa' || efetivo === 'expirada') {
       return json(200, {
         ok: true,
         professor: veredicto.nome,
+        token: bilhete,
         suspensa: efetivo === 'suspensa' || undefined,
         expirada: efetivo === 'expirada' || undefined,
         erro: efetivo === 'expirada'
@@ -27489,7 +27646,7 @@ async function fetch(request, env, extras) {
           : comercialDoNucleo.MENSAGEM_DA_SUSPENSAO,
       });
     }
-    return json(200, { ok: true, professor: veredicto.nome });
+    return json(200, { ok: true, professor: veredicto.nome, token: bilhete });
   }
 
   /* POST /api/bastidores/ato — O BILHETE DO ATO, DE USO ÚNICO (25/10/2026).
@@ -32513,6 +32670,11 @@ const ROTAS_QUE_PRECISAM_DA_CADEIA = [
 ];
 
 module.exports = {
+  /* O PORTÃO DAS LEITURAS — a política fica aqui, ao lado das rotas que governa; quem a aplica é
+   * a fronteira de rede (`producao.js`), que é o único chamador do motor em produção. */
+  portaoDasLeituras,
+  LEITURAS_ABERTAS,
+  tokenDoPedido,
   /* A PEÇA DO HISTÓRICO, EXPORTADA E NÃO EXIBIDA (18/11/2026).
    *
    * Ela saiu da listagem — «é um item de auditoria […] ele não tem que aparecer aqui na tela» —, e

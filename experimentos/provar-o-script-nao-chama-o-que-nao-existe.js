@@ -113,7 +113,13 @@ const NATIVAS = new Set(['if','for','while','switch','catch','return','typeof','
   'RegExp','Error','TypeError','RangeError','parseInt','parseFloat','isNaN','isFinite','encodeURIComponent',
   'decodeURIComponent','alert','confirm','prompt','console','Event','CustomEvent','FormData','URL',
   'URLSearchParams','Blob','File','FileReader','Symbol','Proxy','Reflect','MutationObserver','Intl',
-  'escape','unescape','localStorage','sessionStorage','navigator','history','location','getComputedStyle']);
+  'escape','unescape','localStorage','sessionStorage','navigator','history','location','getComputedStyle',
+  /* `Headers` ENTROU A 09/12/2026, com o bilhete de leitura (Fase 0b). O invólucro do `fetch` da
+   * página do Estúdio constrói um `Headers` para pôr o `x-lastro-token` — é um global do navegador
+   * como o `fetch` que ele embrulha, e não uma função que alguém tenha de declarar. Sem esta
+   * linha, a prova apontava-o como órfão, e apontava bem: ela não sabe distinguir «global do
+   * navegador» de «nome que ninguém escreveu» sem uma lista — e a lista é esta. */
+  'Headers','Request','Response']);
 
 /** Tudo o que o script declara: funções, variáveis, constantes, parâmetros e setas. */
 function declaradas(codigo) {

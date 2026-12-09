@@ -1281,7 +1281,32 @@ function senhaDaEscola() {
  * no fim que faltava o «ciclo»: o começo pedia a senha e a aluna, e o fecho pedia
  * também a escola, o professor e o ciclo.
  */
+/* O BILHETE VAI EM TODA A LEITURA. Instalado ANTES de qualquer `fetch` desta página: as leituras
+ * de `turmas`, `termos` e `turma-conteudos` acontecem no carregamento, e um invólucro instalado
+ * depois delas não as apanhava. As que estão declaradas abertas no servidor passam na mesma; as
+ * que exigem bilhete levam-no assim que a senha do professor confere. */
+(function () {
+  const buscarOriginal = window.fetch;
+  window.fetch = function (alvo, opcoes) {
+    try {
+      const url = String(alvo && alvo.url ? alvo.url : alvo);
+      if (BILHETE && url.indexOf('/api/bastidores/') !== -1) {
+        opcoes = opcoes || {};
+        const cabecalhos = new Headers(opcoes.headers || {});
+        cabecalhos.set('x-lastro-token', BILHETE);
+        opcoes.headers = cabecalhos;
+      }
+    } catch (e) {}
+    return buscarOriginal.call(window, alvo, opcoes);
+  };
+})();
+
 let SENHA_VALIDA = false;
+/* O BILHETE DE LEITURA (09/12/2026, Fase 0b). O servidor emite-o quando a senha do professor
+ * confere, e as leituras de `/api/bastidores/*` passam a exigi-lo. Vive em memória da página: uma
+ * recarga pede a senha outra vez, e é o comportamento certo para um formulário de sala de aula.
+ * Não vai para o `sessionStorage` porque esta página não tem sessão própria — tem o ato. */
+let BILHETE = '';
 /* O ATO FOI AUTORIZADO POR BILHETE (25/10/2026). Não substitui `SENHA_VALIDA` — soma-se a ela
  * onde a senha não é exigida (plano e PO), e é o que distingue «a pessoa não digitou a senha
  * aqui» de «ninguém autorizou nada». */
@@ -2882,6 +2907,7 @@ async function validarSenha() {
     });
     const dados = await resposta.json();
     SENHA_VALIDA = !!dados.ok;
+    if (dados.ok && dados.token) BILHETE = String(dados.token);
     // Só o resultado, nunca o nome do professor: a senha é do professor, e o
     // nome dele não é o que a validação revela.
     /* DOIS MOTIVOS DE RECUSA, DOIS RECADOS (15/11/2026). O professor desligado da escola tem a

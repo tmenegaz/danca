@@ -72389,6 +72389,62 @@ outra vez**, o dia em que ele faltar é o dia em que se pede o código — chati
 causa disso, e continua presa à leaf (`AMBIENTE`) — não viaja para a beta nem para a produção. A data
 de saída está declarada no cabeçalho do módulo desde o primeiro dia.
 
+## 09/12/2026 — Fase 0b: as leituras passam a exigir a senha que já existia
+
+**O que se mediu, e é o defeito inteiro.** `curl …/breu/api/bastidores/alunas` respondia **200** —
+sem senha, sem bilhete, sem nada. O mesmo com `turmas` (as salas, com horários), `professores`,
+`curadorias`, `matriculas`, `alunas-com-anamnese`. A sessão existia desde sempre — o
+`validar-producao` emite um bilhete assinado de 12 horas, aceite em 44 sítios. **O que faltava era
+as LEITURAS a exigirem.** É o oposto do que ela descreveu: «se for através dessa senha; senão não,
+nem se chega perto de nada.»
+
+**E não era uma senha nova.** Ficou dito e escrito: o sistema tem **uma** senha (o `123` nas escolas
+de teste). O bilhete não é credencial — é o que o servidor devolve depois de a senha conferir, para
+não a pedir a cada clique. O «código de seis dígitos» do aluno é outra coisa, não existe ainda, e é
+a Fase 0c.
+
+**Dois papéis, e o segundo foi a descoberta.** A Porta (o formulário do professor, aberto pelo link)
+lê `turmas`, `alunas`, `termos`, `turma-conteudos` — e **não tem, nem deve ter, a senha da direção**.
+Fechar as leituras só com o bilhete da direção fecharia a ferramenta que o professor usa em sala.
+Portanto o bilhete passou a ter **papel** dentro da assinatura: `direcao` ou `professor`. O papel
+está assinado, e trocá-lo invalida o token — é isso que faz dele uma autorização e não uma etiqueta.
+
+**E a Porta lê sem credencial ao abrir.** Medido: o plano de ensino pede `/api/bastidores/turmas` no
+carregamento, e o endereço não traz bilhete nenhum. Um portão cego fechava o plano. Ficou por isso
+uma **lista aberta declarada**, cada linha com o seu motivo: a configuração da escola (salas,
+horários, vocabulário, conteúdo dos níveis, régua, aparência) e a lista de professores que o
+formulário mostra **antes** de o professor se escolher. Nenhuma delas nomeia uma aluna. Quem fecha a
+exposição dos nomes é o portão da rua (a Fase 0a, por IP), que é o sítio dela.
+
+**O portão mudou de casa, e a medição é que o decidiu.** A primeira versão vivia dentro do motor, e
+**dezoito provas reprovaram de uma vez** — todas chamam `bastidores.fetch` em processo para medir
+outra coisa (a lista, o recorte, a transferência) e nenhuma tem sessão, nem deve ter. O portão
+passou para a **fronteira de rede** (`producao.js`): em produção o motor tem **um** chamador, e é
+pela ponte que todo o pedido entra. A política continua em `bastidores.js`, ao lado das rotas que
+governa; quem a aplica é a ponte, uma vez, para todas. **E é ali que a Fase 0a vai viver** — o
+endereço IP é identidade de REDE, que existe no pedido que chega e não no motor, que não sabe de
+onde veio.
+
+**O bilhete viaja num cabeçalho** (`x-lastro-token`), nunca na URL — um token na URL fica no
+histórico, nos registos do servidor e no `Referer`. As duas páginas instalam o cabeçalho **uma vez**,
+num invólucro do `fetch`, em vez de o repetirem nas 64 chamadas do Estúdio: uma lista de 64 sítios é
+uma lista onde um se esquece.
+
+**A prova: `experimentos/provar-o-portao-das-leituras.js`, 36 asserções**, e ela morde em dois
+níveis — retirar o portão faz falhar **17**; retirar só o bilhete do professor faz falhar **2**.
+Mede: fecha sem bilhete; a recusa não é um mapa; **o que está aberto continua aberto** (a metade que
+impede a cura de matar o doente); os dois papéis abrem; outra escola, expirado, inventado, vazio e o
+papel trocado **não** abrem; as escritas não mudaram; e o bilhete na URL não abre.
+
+**A suíte: 251 de 347, 96 falhas já conhecidas, 0 regressões.** Uma prova (`provar-eixos-do-po`)
+apareceu vermelha numa das corridas e passa sozinha três vezes seguidas — é o tecto de tempo sob seis
+em paralelo, e fica dito para não ser lida como regressão na próxima vez.
+
+**O que isto NÃO fecha.** O portão é das LEITURAS; um pedido de fora da rede da escola continua a
+chegar ao endereço (é a Fase 0a que o fecha). E a lista aberta é uma decisão de hoje: se amanhã uma
+leitura aberta passar a nomear pessoas, ela tem de sair da lista — e é por isso que cada linha tem o
+motivo ao lado.
+
 ## 09/12/2026 — Um tecto declarado para uma prova que não pendura (`tools/` — motivo declarado)
 
 **Porque é que se toca num ficheiro congelado.** `tools/` está em `CONGELAMENTO.md`, e alterá-lo exige

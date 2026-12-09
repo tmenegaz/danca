@@ -1419,6 +1419,27 @@ async function fetch(request, env) {
       cadeia = await montarCadeia(env, env.ESCOLA_SLUG, fetchDoPedido).catch(() => null);
     }
   }
+  /* O PORTÃO DAS LEITURAS (09/12/2026, a Fase 0b do plano dos relatórios).
+   *
+   * A POLÍTICA mora em `bastidores.js`, ao lado das rotas que governa. A APLICAÇÃO mora aqui, e a
+   * separação é o que a medição ensinou: no motor, este portão fez **dezoito provas** reprovarem de
+   * uma vez, porque todas chamam `bastidores.fetch` em processo para medir outra coisa e nenhuma
+   * tem sessão — nem deve ter. Aqui, ele governa o PEDIDO DE REDE, que é o que existe para
+   * governar: em produção o motor tem um chamador só, e é esta linha.
+   *
+   * E é aqui que a Fase 0a vai viver. O endereço IP do pedido (`CF-Connecting-IP`, e o `request.cf`
+   * que a Cloudflare preenche) é a identidade de REDE — ela existe no pedido que chega, e não no
+   * motor, que não sabe de onde veio. Um portão por IP escrito dentro do motor teria de ser
+   * alimentado com um dado que o motor não tem.
+   *
+   * Antes desta linha, medido a 09/12/2026: `curl …/breu/api/bastidores/alunas` → **200**, com o
+   * rol de apelidos da escola. */
+  const recusaDaLeitura = await bastidores.portaoDasLeituras(request, env, path);
+  if (recusaDaLeitura) {
+    return comAparencia(recusaDaLeitura, await aparenciaDoEnv(env),
+      { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola, envDoPedido: env });
+  }
+
   const bast = await bastidores.fetch(request, env, { cadeia, fetchImpl: fetchDoPedido });
   if (bast) {
     return comAparencia(bast, await aparenciaDoEnv(env),

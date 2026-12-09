@@ -2326,3 +2326,10 @@ validacoes/**/*.pdf
 # Sem esta linha fica fora do repositório a única coisa que sabe dizer se o instrumento ainda mede
 # o que diz medir.
 !experimentos/provar-a-sonda-do-navegador.js
+
+# A PROVA DO PORTÃO DAS LEITURAS (09/12/2026). 36 asserções: o que nomeia pessoas fecha sem
+# bilhete, o que está declarado aberto continua aberto (o plano de ensino e o PO não partiram),
+# o bilhete da direção e o do professor abrem ambos, e outra escola / expirado / inventado / vazio
+# / papel trocado não abrem. Sem esta linha fica fora do repositório a única coisa que sabe dizer
+# se a política ainda fecha — e uma política que só parece fechada é pior do que nenhuma.
+!experimentos/provar-o-portao-das-leituras.js
