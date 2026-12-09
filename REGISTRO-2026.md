@@ -72144,3 +72144,22 @@ existe.
   maneira mais silenciosa de perder dado». Um campo na tela é trabalho por fazer, e não um defeito.
 - **Os pacotes já publicados não a têm.** O `> **Observação.**` só aparece nos documentos gerados
   depois desta alteração; os ciclos publicados até aqui precisam de ser regerados para a mostrar.
+
+### O ciclo que existe foi regerado — e o que disso NÃO se aceitou
+
+O `-notacao.md` do ciclo `01-breu-cortina-branca-bale-classico` é **fonte derivada**: nasce de
+`derivarNotacao`, dentro do Worker. Regerado com `tools/regerar-derivados.js --escrever`, as dez
+observações dos exercícios daquele ciclo entraram no documento (**+20 linhas, 0 removidas**), e o
+pacote foi regerado e reancorado.
+
+**E houve uma coisa que NÃO se aceitou.** O mesmo comando reescreveu as **capturas de aula** e o
+`-plano.md` — e as capturas perderam a aluna «Mari» do elenco, porque o elenco de hoje já não a tem.
+Isso é **conteúdo**, não é derivação: quem decide quem está na folha de uma aula é a escola. O
+comando foi corrido de novo, o resultado foi guardado só para o `-notacao.md`, e todo o resto voltou
+ao que estava por `git checkout`. O diff final daquele ciclo é **apenas aditivo** — dez linhas de
+observação —, e é isso que prova que a alteração é a que se pretendia e não «o que o gerador de
+hoje acha».
+
+A lição fica escrita: `regerar-derivados --escrever` **não é** um comando de efeito limitado ao
+documento que se está a olhar. Ele reescreve oito fontes de uma vez, e a diferença entre elas é a
+diferença entre uma observação nova e um elenco que mudou sem ninguém pedir.

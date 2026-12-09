@@ -53,6 +53,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
+> **Observação.** Nome RAD da mesma família do dégagé; não tratar como sinônimo perfeito.
+
 <table>
 <thead>
 <tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
@@ -122,6 +124,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
+> **Observação.** Nome RAD da mesma família do dégagé; não tratar como sinônimo perfeito.
+
 <table>
 <thead>
 <tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
@@ -174,6 +178,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 *8 tempos, 2/4 · pernas cruzadas · objetivo 1 — reconhecer o apoio e alinhar o eixo vertical*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
+
+> **Observação.** Nome RAD da mesma família do dégagé; não tratar como sinônimo perfeito.
 
 <table>
 <thead>
@@ -244,6 +250,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
+> **Observação.** Nome RAD da mesma família do dégagé; não tratar como sinônimo perfeito.
+
 <table>
 <thead>
 <tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
@@ -312,6 +320,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 *8 tempos, 2/4 · pernas cruzadas · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
+
+> **Observação.** Nome RAD da mesma família do dégagé; não tratar como sinônimo perfeito.
 
 <table>
 <thead>
@@ -382,6 +392,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
+> **Observação.** Nome RAD da mesma família do dégagé; não tratar como sinônimo perfeito.
+
 <table>
 <thead>
 <tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
@@ -450,6 +462,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 *8 tempos, 2/4 · pernas cruzadas · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
+
+> **Observação.** Nome RAD da mesma família do dégagé; não tratar como sinônimo perfeito.
 
 <table>
 <thead>
@@ -522,6 +536,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
 
+> **Observação.** Nome RAD da mesma família do dégagé; não tratar como sinônimo perfeito.
+
 <table>
 <thead>
 <tr><th rowspan="2">Onde</th><th rowspan="2">Eixo</th><th colspan="2">Musicalidade</th><th rowspan="2">Notação</th><th rowspan="2">Descrição</th></tr>
@@ -557,6 +573,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 *8 tempos, 2/4 · pernas cruzadas · objetivo 2 — transferir o peso entre os pés sem perder o alinhamento*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
+
+> **Observação.** Nome RAD da mesma família do dégagé; não tratar como sinônimo perfeito.
 
 <table>
 <thead>
@@ -631,6 +649,8 @@ grupo do compasso e da contagem, e a expressão são as linhas cujo sinal é Bra
 *8 tempos, 2/4 · pernas cruzadas · objetivo 5 — Equilíbrio em uma perna com o pé no chão e equilíbrio em duas pernas na meia-ponta*
 
 > **Descrição.** Lançamento rápido da perna estendida a uma altura baixa (geralmente a 45 graus do chão), escovando o chão
+
+> **Observação.** Nome RAD da mesma família do dégagé; não tratar como sinônimo perfeito.
 
 <table>
 <thead>
