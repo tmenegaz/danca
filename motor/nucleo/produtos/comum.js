@@ -45,6 +45,41 @@
  * escola. Sem `escola` pedida, as adições de todas as escolas ficam em `deOutras` — e não se
  * perdem em silêncio: quem gera o produto do catálogo vê-as contadas no manifesto.
  */
+/**
+ * O TERMO RESPONDE POR ESTE NOME? — e a pergunta deixou de ser `===` (09/12/2026).
+ *
+ * O QUE ACONTECEU. Várias junções do sistema casavam o exercício da aula com o termo do dicionário
+ * por **igualdade do nome**: `t.termo === nome`. Funcionava enquanto havia um nome por coisa. No
+ * dia em que o verbete passou a «Demi-plié» — com «Plié» declarado nas alternativas, porque é
+ * assim que a AULA o chama —, todas as igualdades se partiram ao mesmo tempo e em sítios
+ * diferentes: a definição e a tradição do Estúdio, e a lista dos conteúdos da curadoria (que
+ * filtra os termos que têm notação, e a notação está no verbete «Plié»).
+ *
+ * A REGRA NÃO É NOVA: o `slugificar` do catálogo já casava nomes sem acento nem caixa, e o termo
+ * JÁ declara os seus outros nomes em `alternativos`. Um nome que o termo declara É o termo — o
+ * contrário seria pedir ao professor que escrevesse o nome que o dicionário preferiu, e não o que
+ * a aula usa.
+ *
+ * A MESMA REGRA VIVE NO CLIENTE (`nomeDoTermo`/`termoRespondePor` em `bastidores.js`, dentro do
+ * script que vai para a página), e não pode ser importada de lá para aqui: o Worker não tem `fs` e
+ * o cliente não tem `require`. São duas cópias de uma regra de três linhas, e a prova
+ * (`provar-dicionario`) mede as duas — a do servidor por esta função, a do cliente pelo script
+ * gerado. Ficam aqui nomeadas para que a segunda não passe por descuido.
+ */
+function nomeDoTermo(valor) {
+  return String(valor == null ? '' : valor).normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+function termoRespondePor(termo, nome) {
+  if (!termo) return false;
+  const alvo = nomeDoTermo(nome);
+  if (!alvo) return false;
+  if (nomeDoTermo(termo.termo) === alvo) return true;
+  const alternativas = Array.isArray(termo.alternativos) ? termo.alternativos : [];
+  return alternativas.some((x) => nomeDoTermo(x) === alvo);
+}
+
 function separarPorEscola(termos, escola) {
   const lista = Array.isArray(termos) ? termos : [];
   const alvo = String(escola || '').trim();
@@ -267,6 +302,8 @@ function compassosDasCelulas(celulas, temposDaCelula, numerador) {
 }
 
 module.exports = {
+  nomeDoTermo,
+  termoRespondePor,
   separarPorEscola,
   rotuloDaFotografia,
   licencaCitavel,

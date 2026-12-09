@@ -71866,3 +71866,76 @@ as oito páginas dão 200 sem um único link quebrado.
   (`lancamento.html`) já passam pelo mesmo prefixador, e a §4c mede-as: 200 e zero quebrados.
 - **O `publicacao/` não é versionado** (é saída), e o CI regera-o. O que viaja é o `escola.json` com
   o campo novo — e ele é produzido pela montagem do mesmo commit.
+
+## 09/12/2026 — O verbete do demi-plié mostrava a definição do tendu, e havia verbetes repetidos
+
+**O que ela viu**, no Estúdio da `breu` em «Dicionário»:
+
+> «o demi plié tá com o texto do que é o batman tangi. […] Tem mais de um battement tendu. Tem só um
+> que chama apenas tendu e um que chama battement tendu. […] plié também tem mais de um plié. Então
+> isso tá errado, porque é demi-plié.»
+
+**Medido no ficheiro, e não na tela.** O `vocabulario.json` tinha **102 entradas e 6 ids repetidos**:
+
+| id | vezes | quem |
+|:--|:--|:--|
+| `plie` | 3 | catálogo, `calango`, `breu` |
+| `battement-fondu` | 3 | catálogo, `calango`, `breu` |
+| `battement-tendu`, `battement-jete`, `rond-de-jambe-a-terre`, `grand-battement` | 2 cada | catálogo + escola |
+
+E a entrada que ela viu, `plie` da `breu`, tinha **a descrição do `battement-tendu`** e a categoria
+trocada para `conceito`. Como o `compor` faz **a versão da escola vencer**, era ela que aparecia — e
+o catálogo estava certo o tempo todo.
+
+**A causa não é de hoje e está na história.** O ficheiro tem **14 commits com a mensagem «ajustar
+«Plié»»** — cada edição de um termo do catálogo a partir da Produção de uma escola cria, por
+desenho, **a cópia daquela escola** (`editarTermo` → `criouVersao`). É a regra certa (uma escola não
+reescreve o catálogo das outras), mas o efeito acumulado é este: cópias que dizem o mesmo, cópias
+com o texto trocado, e um `tandu` que nasceu de uma grafia errada.
+
+**O que foi decidido**, com ela:
+
+- **Demi-plié e Grand plié são verbetes próprios.** O `plie` do catálogo passou a `demi-plie`
+  («Demi-plié», com **«Plié» nas alternativas** — é o nome que a AULA usa), e nasceu `grand-plie`.
+- **O tendu:** fica «Battement tendu» com «Tendu» nas alternativas; o `tandu` sai.
+- **Saíram as nove entradas com dono** — as quatro cópias exatas da `breu`, a cópia do `plié` com o
+  texto trocado, o `tandu`, e as três das escolas que já não existem (`calango` 2, `batata` 1).
+
+O ficheiro passou de 102 para **94 entradas**, todas do catálogo, sem um único id repetido.
+
+**E o nome mudou — o que partiu três vínculos de uma vez.** A tela casava o exercício da aula com o
+termo por **igualdade de nome** (`t.termo === nome`). Com o verbete em «Demi-plié» e a aula a dizer
+«Plié», a igualdade deixou de bater em três sítios: a **definição** e a **tradição** do Estúdio, e a
+**lista dos conteúdos da curadoria** (que filtra os termos que têm notação, e a notação vive no
+verbete «Plié»). O `provar-conteudos-e-estado-da-turma` reprovou e foi ele que o disse.
+
+A regra passou a ser **«o termo responde pelos nomes que declara»** — sem acento e sem caixa, como o
+`slugificar` do catálogo já fazia. Duas implementações, e a prova mede as duas: `termoRespondePor`
+em `motor/nucleo/produtos/comum.js` (servidor) e a gémea dentro do script da página (o cliente não
+tem `require`). A segunda não pode ser importada da primeira, e é por isso que ambas ficam nomeadas.
+
+**O que a prova passou a guardar** — `provar-dicionario`, de 123 para **131 asserções**, secção Z:
+
+1. nenhum `(id, dono)` duas vezes; 2. nenhum nome duas vezes para o mesmo dono; 3. **nenhuma
+descrição partilhada por verbetes diferentes** (a assinatura do copiar-colar — é ela que apanha o
+caso dela); 4. toda a relação da progressão resolve para um termo; e as duas do vínculo
+exercício↔termo, no servidor e no cliente.
+
+**Medido contra o ficheiro de antes: 12 asserções reprovam**, com os nomes dela — «nenhuma descrição
+é partilhada» lista `battement-tendu, tandu, plie`, e «nenhum termo com a grafia Tandu» lista
+`["tandu"]`. Com o de agora: **131/131**.
+
+**O que fica declarado, e é uma lacuna de conteúdo — não inventei texto.**
+
+- **`Grand plié` nasce sem descrição.** O texto do dicionário dela cobre o plié em geral («flexão
+  contínua e fluida… subtipos, demi-plié, grand plié…»); não há, em sítio nenhum do repositório, a
+  parte própria do grand plié. Fica vazia, como as outras 35 entradas do catálogo, e é a primeira da
+  lista para quem escrever.
+- **`dessus` e `dessous` partilham literalmente «Relação entre pernas.»** — os dois com a mesma
+  frase curta, sem a diferença que os distingue (a perna que passa por cima e a que passa por
+  baixo). O ficheiro não tem esse texto. A asserção 3 declara esta excepção **com os dois nomes e o
+  texto**, e um terceiro verbete com a mesma frase reprova — ou seja, a excepção não pode crescer em
+  silêncio.
+- **35 verbetes sem descrição nenhuma** (`Rond de jambe à terre`, `Passé`, `Attitude`, `Sauté`,
+  `Changement`, e todos os grandes saltos). É a mesma lacuna, em maior escala, e fica listada no
+  ficheiro para quem a for preencher.

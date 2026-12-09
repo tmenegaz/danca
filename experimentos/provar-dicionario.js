@@ -441,7 +441,7 @@ console.log('\nG. O que o vocabulário diz chega inteiro à tela');
   provar('a COMPLEXIDADE chega à listagem, e não só ao ficheiro (o defeito de 19/11/2026)',
     comComplexidade.length === servidos.length,
     { servidos: servidos.length, comComplexidade: comComplexidade.length });
-  const plie = porId.get('plie');
+  const plie = porId.get('demi-plie');
   provar('…e o plié, que ela classificou à mão, vem classificado',
     plie && plie.complexidade === 'simples', plie && plie.complexidade);
   provar('…com o rótulo da categoria e da tradição, que é o que os nichos leem',
@@ -482,25 +482,46 @@ console.log('\nH. O dicionário é de cada escola, e o filtro é automático');
   const deViva = ids(daViva);
   const deBatata = ids(daBatata);
 
-  /* «TANDU» É DA BREU, e só dela. O `viva` não tem termo próprio nenhum: vê o catálogo. */
-  provar('o termo próprio da breu está na breu', deBreu.has('tandu'), [...deBreu].length);
-  provar('…e NÃO está na viva', !deViva.has('tandu'), [...deViva].size);
-  provar('…nem na batata', !deBatata.has('tandu'), [...deBatata].size);
-  /* O PEDIDO É O MESMO — `ESCOLA_SLUG` é a única diferença. É isto que responde «é automático?». */
-  provar('o MESMO pedido dá listas diferentes: o filtro é a escola do Worker, e não um campo da tela',
-    daBreu.length !== daViva.length, { breu: daBreu.length, viva: daViva.length });
-  provar('…e nenhuma escola vê o termo da outra',
-    !deBreu.has('fora') && !deViva.has('tandu') && !deBatata.has('tandu'), null);
+  /* A LIMPEZA DE 09/12/2026 TIROU DO FICHEIRO AS FIXTURES QUE ESTA SECÇÃO USAVA.
+   *
+   * Ela vivia de um `tandu` da `breu` e de um `plie` da `breu` que estavam NO VOCABULÁRIO
+   * PARTILHADO — e eram precisamente as duplicatas que ela mandou limpar. Uma prova que dependa
+   * de dado contaminado obriga a manter a contaminação; retirada ela, a prova mede a REGRA onde a
+   * regra vive (`separarPorEscola` + `compor`), com um vocabulário de mentira, e mede à parte o
+   * que o fio de ponta a ponta ainda pode provar: que o `ESCOLA_SLUG` do Worker é o que decide.
+   *
+   * Não é uma prova mais fraca — é a mesma asserção sem o dado emprestado. */
+  const COMUM = require(path.join(raiz, 'motor/nucleo/produtos/comum.js'));
+  const FICTICIO = [
+    { id: 'releve', termo: 'Relevé', categoria: 'passo' },
+    { id: 'tandu', termo: 'Tandu', categoria: 'passo', escola: 'breva' },
+    { id: 'fora', termo: 'Fora', categoria: 'passo', escola: 'outra' },
+    { id: 'releve', termo: 'Relevé', categoria: 'passo', escola: 'breva', descricao: 'a da escola' },
+  ];
+  const vistaDe = (slug) => {
+    const { catalogo, adicoes } = COMUM.separarPorEscola(FICTICIO, slug);
+    return COMUM.compor(catalogo, adicoes);
+  };
+  const daBreva = vistaDe('breva');
+  const daOutra = vistaDe('outra');
+  const idDe = (lista, id) => lista.find((t) => t.id === id);
 
-  /* O TERMO DO CATÁLOGO CONTINUA EM TODAS — o filtro separa as ESCOLAS, e não esconde o catálogo. */
+  provar('o termo próprio da breva está na breva', Boolean(idDe(daBreva, 'tandu')), daBreva.map((t) => t.id));
+  provar('…e NÃO está na outra', !idDe(daOutra, 'tandu'), daOutra.map((t) => t.id));
+  provar('…e nenhuma escola vê o termo da outra', !idDe(daBreva, 'fora') && !idDe(daOutra, 'tandu'), null);
   provar('o termo do catálogo aparece em todas as escolas',
-    deBreu.has('releve') && deViva.has('releve') && deBatata.has('releve'), null);
-  /* E QUEM TEM VERSÃO PRÓPIA DO MESMO `id` VÊ A SUA — a composição é a mesma dos produtos. */
-  const plieDaBreu = daBreu.find((t) => t.id === 'plie');
-  const plieDaViva = daViva.find((t) => t.id === 'plie');
+    Boolean(idDe(daBreva, 'releve')) && Boolean(idDe(daOutra, 'releve')), null);
   provar('quem tem versão própria do mesmo termo vê a SUA (a escola vence o catálogo)',
-    plieDaBreu && plieDaBreu.origem === 'escola' && plieDaViva && plieDaViva.origem === 'catalogo',
-    { breu: plieDaBreu && plieDaBreu.origem, viva: plieDaViva && plieDaViva.origem });
+    idDe(daBreva, 'releve').origem === 'escola' && idDe(daOutra, 'releve').origem === 'catalogo',
+    { breva: idDe(daBreva, 'releve').origem, outra: idDe(daOutra, 'releve').origem });
+
+  /* E O FIO DE PONTA A PONTA: o mesmo pedido, com `ESCOLA_SLUG` diferente, é servido — o filtro
+   * não depende de nenhum campo da tela. As três listas de hoje são iguais porque o ficheiro já
+   * não tem termo de escola nenhum; o que se afirma é o CATÁLOGO, que é o que todas veem. */
+  provar('o mesmo pedido, com `ESCOLA_SLUG` diferente, serve o catálogo nas três',
+    daBreu.length > 0 && daBreu.length === daViva.length && daViva.length === daBatata.length
+      && deBreu.has('releve') && deViva.has('releve') && deBatata.has('releve'),
+    { breu: daBreu.length, viva: daViva.length, batata: daBatata.length });
 }
 
 /* ============================================================================================= */
@@ -585,13 +606,13 @@ console.log('\nI. A edição grava no termo certo — e o «membro» deixou de b
     categoriasDoDado.every((c) => categoriasDaRegua.indexOf(c) !== -1),
     { doDado: categoriasDoDado, daRegua: categoriasDaRegua });
 
-  const copiasDePlie = () => estado.termos.filter((t) => t && t.id === 'plie')
+  const copiasDePlie = () => estado.termos.filter((t) => t && t.id === 'demi-plie')
     .map((t) => ({ dono: String(t.escola || ''), complexidade: t.complexidade, categoria: t.categoria }));
 
   /* ── O CASO DELA, EXACTO: só a complexidade, de «simples» para «complexo». ─────────────── */
   const antes = copiasDePlie();
   const r1 = await chamar('PUT', {
-    id: 'plie', nome: 'Plié', categoria: 'passo', tradicao: 'compartilhada',
+    id: 'demi-plie', nome: 'Demi-plié', categoria: 'passo', tradicao: 'compartilhada',
     complexidade: 'complexo', descricao: 'flexão contínua',
   });
   provar('editar só a complexidade é aceite', r1 && r1.ok === true, r1);
@@ -601,17 +622,25 @@ console.log('\nI. A edição grava no termo certo — e o «membro» deixou de b
   provar('…e NÃO reescreve a do catálogo, que é de todas as escolas',
     depois.some((c) => c.dono === '' && c.complexidade === antes.find((a) => a.dono === '').complexidade),
     depois);
-  provar('…e não acrescenta uma terceira cópia do mesmo termo',
-    depois.length === antes.length, { antes: antes.length, depois: depois.length });
+  /* O QUE SE MEDE É O DONO, E NÃO A CONTAGEM (09/12/2026). A asserção era `depois.length ===
+   * antes.length` — verdade enquanto o ficheiro JÁ tinha a cópia da escola. Depois da limpeza ele
+   * tem só a do catálogo, e a primeira edição cria legitimamente a da escola: as duas contagens
+   * diferem por uma, e não por um defeito. A invariante que importa é outra, e é a que impede uma
+   * terceira cópia para sempre: **um dono, uma cópia.** */
+  const donos = (lista) => lista.map((c) => c.dono);
+  provar('…e não acrescenta uma cópia a mais: um dono, uma cópia',
+    new Set(donos(depois)).size === donos(depois).length
+      && depois.length === new Set(donos(antes)).size + (donos(antes).indexOf('breu') === -1 ? 1 : 0),
+    { antes: donos(antes), depois: donos(depois) });
 
   /* ── O «MEMBRO»: a herança que bloqueava, e o que continua a ser recusado. ─────────────── */
   const r2 = await chamar('PUT', {
-    id: 'plie', nome: 'Plié', categoria: 'posicao', tradicao: 'francesa',
+    id: 'demi-plie', nome: 'Demi-plié', categoria: 'posicao', tradicao: 'francesa',
     complexidade: 'complexo', descricao: 'flexão contínua',
   });
   provar('mudar a categoria para «posição» sem dizer o membro é aceite — a régua exigia um campo '
     + 'que nenhuma tela pergunta desde 02/11/2026', r2 && r2.ok === true, r2);
-  const plieDaBreu = estado.termos.find((t) => t && t.id === 'plie' && String(t.escola || '') === 'breu');
+  const plieDaBreu = estado.termos.find((t) => t && t.id === 'demi-plie' && String(t.escola || '') === 'breu');
   provar('…e a categoria e a tradição gravam-se',
     plieDaBreu && plieDaBreu.categoria === 'posicao' && plieDaBreu.tradicao === 'francesa',
     plieDaBreu && { categoria: plieDaBreu.categoria, tradicao: plieDaBreu.tradicao });
@@ -1102,6 +1131,153 @@ console.log('\nL. Gravar o verbete: o caminho que falhou, a correr');
   dom.window.close();
 }
 
+/* ── Z. O FICHEIRO DO VOCABULÁRIO — a integridade que ninguém estava a medir ────────────────
+ *
+ * O QUE ACONTECEU (09/12/2026), e é a razão destas asserções existirem. Ela abriu o Dicionário da
+ * `breu` e o «Demi-plié» mostrava a definição do «Battement tendu»; e havia um «Tandu» sozinho na
+ * lista, ao lado de um «Battement tendu». A causa não estava na tela: o FICHEIRO tinha **seis ids
+ * repetidos** e uma entrada com a descrição de outra, e nada — nem prova, nem validador — dizia
+ * uma palavra sobre isso.
+ *
+ * A composição (`compor`) faz a versão da escola vencer a do catálogo, e é essa a regra certa.
+ * O problema é que uma cópia da escola com a descrição trocada (ou uma cópia exata, que não diz
+ * nada) vence em silêncio, e ninguém a vê: o dicionário mostra o texto errado e o catálogo está
+ * certo.
+ *
+ * As quatro invariantes abaixo são o que faz esse silêncio barulhento:
+ *
+ *   1. um `id` por dono — o mesmo id em escolas diferentes é o desenho, repetido não é;
+ *   2. um NOME por dono — duas entradas com o mesmo nome são a mesma coisa duas vezes;
+ *   3. nenhuma descrição partilhada por verbetes DIFERENTES — é a assinatura do copiar-colar;
+ *   4. toda a relação da progressão resolve para um termo — senão a turma aponta para o nada.
+ */
+{
+  const fs = require('fs');
+  const path = require('path');
+  const raiz = path.join(__dirname, '..');
+  const vocab = JSON.parse(fs.readFileSync(
+    path.join(raiz, 'biblioteca/modalidades/bale-classico/vocabulario.json'), 'utf8'));
+  const prog = JSON.parse(fs.readFileSync(
+    path.join(raiz, 'biblioteca/modalidades/bale-classico/progressao.json'), 'utf8'));
+
+  const chave = (t) => String(t.id) + '@' + String((t.escola || '').trim());
+  const porId = new Map();
+  const repetidos = [];
+  for (const t of vocab) {
+    const k = chave(t);
+    if (porId.has(k)) repetidos.push(k);
+    porId.set(k, t);
+  }
+  provar('1. nenhum (id, dono) aparece duas vezes no vocabulário', repetidos.length === 0, repetidos);
+
+  const normalizar = (x) => String(x || '').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const porNome = new Map();
+  const nomesRepetidos = [];
+  for (const t of vocab) {
+    const k = normalizar(t.termo) + '@' + String((t.escola || '').trim());
+    if (porNome.has(k)) nomesRepetidos.push(k);
+    porNome.set(k, t);
+  }
+  provar('2. …e nenhum nome aparece duas vezes para o mesmo dono', nomesRepetidos.length === 0, nomesRepetidos);
+
+  /* A ASSINATURA DO COPIAR-COLAR. Duas entradas DIFERENTES com a mesma descrição é uma delas a
+   * mostrar o texto da outra — foi exactamente o «Demi-plié» com a definição do tendu. */
+  const porDesc = new Map();
+  for (const t of vocab) {
+    const d = String(t.descricao || '').trim();
+    if (!d) continue;
+    if (!porDesc.has(d)) porDesc.set(d, []);
+    porDesc.get(d).push(String(t.id));
+  }
+  /* A EXCEPÇÃO É DECLARADA, E É UMA SÓ (09/12/2026).
+   *
+   * `dessus` e `dessous` partilham literalmente «Relação entre pernas.» — os dois ficaram com a
+   * mesma frase curta, e a diferença entre eles (a perna que passa POR CIMA e a que passa POR
+   * BAIXO) não está escrita em sítio nenhum do repositório. Não é o copiar-colar que esta
+   * asserção persegue: é uma LACUNA de conteúdo, e a casa não inventa texto pedagógico — fica
+   * declarada, com os dois nomes e o texto, para quem escrever a definição a encontrar.
+   *
+   * A excepção é estreita de propósito: vale para ESTE par, com ESTE texto. Um terceiro verbete
+   * que apareça com a mesma frase — ou um destes dois com outra — reprova. */
+  const DESCRICAO_PENDENTE = [{
+    ids: ['dessus', 'dessous'],
+    texto: 'Relação entre pernas.',
+    porque: 'lacuna de conteúdo declarada no REGISTRO-2026 (09/12/2026): falta a definição que os '
+      + 'distingue — a perna que passa por cima e a que passa por baixo',
+  }];
+  const ehPendenteDeclarada = (d, ids) => DESCRICAO_PENDENTE.some((p) =>
+    p.texto === d && ids.length === p.ids.length && p.ids.every((x) => ids.indexOf(x) !== -1));
+  const partilhadas = [...porDesc.entries()]
+    .map(([d, ids]) => ({ texto: d, ids: [...new Set(ids)] }))
+    .filter((x) => x.ids.length > 1 && !ehPendenteDeclarada(x.texto, x.ids))
+    .map((x) => ({ descricao: x.texto.slice(0, 48) + '…', ids: x.ids }));
+  provar('3. nenhuma descrição é partilhada por verbetes diferentes (o copiar-colar)',
+    partilhadas.length === 0, partilhadas);
+  console.log('  nota  declarada: ' + DESCRICAO_PENDENTE.map((p) => p.ids.join('/')).join(', ')
+    + ' partilham a mesma frase — ' + DESCRICAO_PENDENTE[0].porque);
+  /* A EXCEPÇÃO NÃO PODE ENVELHECER EM SILÊNCIO: se um dia um dos dois ganhar a sua definição, o
+   * par deixa de partilhar o texto e esta asserção avisa — para a declaração sair junto. */
+  provar('…e a excepção declarada continua a ser verdadeira (senão sai do ficheiro)',
+    DESCRICAO_PENDENTE.every((p) => {
+      const comTexto = (porDesc.get(p.texto) || []).slice().sort();
+      return comTexto.join(',') === p.ids.slice().sort().join(',');
+    }), [...porDesc.entries()].filter(([, ids]) => ids.indexOf('dessus') !== -1 || ids.indexOf('dessous') !== -1)
+      .map(([d, ids]) => ({ texto: d.slice(0, 40), ids })));
+
+  /* A PROGRESSÃO. `catalogo-seed` casa a relação pelo SLUG DO NOME do termo, e um termo que muda
+   * de nome deixa a relação órfã sem ninguém dar por isso — a turma fica a apontar para o nada. */
+  const slug = (x) => normalizar(x).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const conhecidos = new Set(vocab.map((t) => slug(t.termo)));
+  const orfas = (prog.relacoes || []).filter((r) => !conhecidos.has(String(r.termo || '')));
+  provar('4. toda a relação da progressão resolve para um termo do vocabulário',
+    orfas.length === 0, orfas.slice(0, 4));
+
+  /* E O CASO DELA, com nome e sobrenome: o verbete é «Demi-plié» e a alternativa é «Plié», que é
+   * o nome que a AULA usa. Se as duas desaparecerem, a tela deixa de achar o verbete pelo nome do
+   * exercício — e é o que a §abaixo mede no código. */
+  const demi = vocab.find((t) => t.id === 'demi-plie');
+  provar('…e o «Demi-plié» existe, com «Plié» entre as alternativas (é o nome que a aula usa)',
+    Boolean(demi) && (demi.alternativos || []).some((x) => normalizar(x) === 'plie'),
+    demi && demi.alternativos);
+  provar('…e não existe nenhum termo com a grafia errada «Tandu»',
+    !vocab.some((t) => normalizar(t.termo) === 'tandu'),
+    vocab.filter((t) => normalizar(t.termo) === 'tandu').map((t) => t.id));
+
+  /* O NOME MUDOU, E O VÍNCULO COM A AULA NÃO PODE PARTIR-SE (09/12/2026).
+   *
+   * A tela casa o exercício da aula com o termo por NOME. Enquanto o verbete se chamava «Plié», a
+   * igualdade bastava; com «Demi-plié» e a aula a dizer «Plié», ela deixou de bater — e o defeito
+   * apareceu em três sítios de uma vez (a definição e a tradição do Estúdio, e a lista dos
+   * conteúdos da curadoria). A regra passou a ser «o termo responde pelos nomes que declara»,
+   * e é ela que estas duas asserções fixam: no servidor, pela função exportada; no cliente, pelo
+   * script que vai para a página. */
+  const comum = require(path.join(raiz, 'motor/nucleo/produtos/comum.js'));
+  provar('o servidor casa «Plié» com o termo «Demi-plié» (alternativas, sem acento nem caixa)',
+    comum.termoRespondePor(demi, 'Plié') && comum.termoRespondePor(demi, 'DEMI-PLIE')
+      && !comum.termoRespondePor(demi, 'Grand plié'),
+    { plie: comum.termoRespondePor(demi, 'Plié'), grande: comum.termoRespondePor(demi, 'Grand plié') });
+
+  /* E O CLIENTE — extraído do texto gerado e exercitado como o browser o vê, não reconstruído à
+   * mão: uma prova que reimplementasse a regra mediria a prova. */
+  const fonte = fs.readFileSync(path.join(raiz, 'motor/servidor/bastidores.js'), 'utf8');
+  const extrair = (nome) => {
+    const i = fonte.indexOf("'function " + nome + "(");
+    if (i === -1) return null;
+    const j = fonte.indexOf("'}'", i);
+    return fonte.slice(i, j + 3).split('\n')
+      .map((l) => l.trim().replace(/^'/, '').replace(/' \+$/, '').replace(/'$/, '')).join('');
+  };
+  const codigo = extrair('nomeDoTermo') + '\n' + extrair('termoRespondePor') + '\nmodule.exports={termoRespondePor};';
+  const temporario = path.join(require('os').tmpdir(), 'prova-termo-responde.js');
+  fs.writeFileSync(temporario, codigo);
+  const doCliente = require(temporario);
+  require('fs').unlinkSync(temporario);
+  provar('…e o script da página usa a MESMA regra (o cliente não ficou com a igualdade)',
+    doCliente.termoRespondePor(demi, 'Plié') && doCliente.termoRespondePor({ termo: 'x', alternativos: ['Y'] }, 'y')
+      && !doCliente.termoRespondePor(demi, 'Tandu'), null);
+}
+
 console.log('\n' + (falhas
   ? 'FALHOU — ' + falhas + ' de ' + provas + ' asserção(ões).'
   : 'TUDO CERTO — ' + provas + ' asserções: o Dicionário é irmão das outras secções e guarda o '
@@ -1112,7 +1288,9 @@ console.log('\n' + (falhas
     + 'escola, filtrado automaticamente pela escola do Worker; e a edição grava no termo dessa '
     + 'escola, não no do catálogo; gravar, apagar e semear mudam a lista no lugar, sem recarregar '
     + 'a página; a listagem do Estilo dá o gesto de derivar também à versão do catálogo; e gravar '
-    + 'o verbete limpa, recolhe e não escreve «is not defined» em sítio nenhum.'));
+    + 'o verbete limpa, recolhe e não escreve «is not defined» em sítio nenhum; e o ficheiro do '
+    + 'vocabulário não tem id nem nome repetido, não tem descrição copiada de outro verbete, e '
+    + 'toda a relação da progressão resolve.'));
 process.exit(falhas ? 1 : 0);
 }
 

@@ -8436,8 +8436,14 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
   // `c.repertorio` e são desenhadas pelo cliente sem passar pelo menu — um termo que perdeu a
   // notação não desaparece do registo (P-03/P-04: a memória não se apaga).
   const comNotacao = exerciciosComNotacao(escola);
+  /* A NOTAÇÃO ESTÁ NO VERBETE, E O VERBETE É CHAVEADO PELO NOME DA AULA (09/12/2026).
+   *
+   * O filtro era `comNotacao.has(t.termo)` — igualdade. Quando o verbete passou a «Demi-plié» e a
+   * aula continuou a «Plié», o termo deixou de casar com a notação que existe para ele, e a lista
+   * dos conteúdos perdia uma opção. A regra que resolve é a mesma do Estúdio: o termo responde
+   * pelos nomes que declara. */
   const escolarConteudosCuradoria = escolhedor('esc-conteudos',
-    listaTermos.filter((t) => comNotacao.has(t.termo)).map((t) => ({
+    listaTermos.filter((t) => [...comNotacao].some((nome) => COMUM.termoRespondePor(t, nome))).map((t) => ({
       valor: t.termo,
       rotulo: t.termo + (t.categoria ? ' — ' + rotuloDaCategoria(t.categoria) : ''),
     })));
@@ -20363,13 +20369,35 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * sugestão anterior. */
     'var CATEGORIA_SUGERIDA = "";' +
     'var TRADICAO_SUGERIDA = "";' +
+    /* O TERMO RESPONDE POR ESTE NOME? (09/12/2026)
+     *
+     * A TELA COMPARAVA POR IGUALDADE (`t.termo === nome`), e isso partiu-se no dia em que o
+     * verbete passou a chamar-se «Demi-plié» e a aula continuou a chamar ao exercício «Plié». O
+     * termo já declara os seus outros nomes em `alternativos` — a comparação passa a olhÁ-los, e
+     * sem acentos nem maiúsculas, que é a diferença entre «Plié» e «plie».
+     *
+     * Não é tolerância frouxa: é a mesma regra do `slugificar` que o catálogo já usa para casar
+     * nomes. Um nome que o termo declara É o termo. */
+    'function nomeDoTermo(v){' +
+    '  return String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "")' +
+    '    .toLowerCase().replace(/\s+/g, " ").trim();' +
+    '}' +
+    'function termoRespondePor(t, nome){' +
+    '  if (!t) return false;' +
+    '  var alvo = nomeDoTermo(nome);' +
+    '  if (!alvo) return false;' +
+    '  if (nomeDoTermo(t.termo) === alvo) return true;' +
+    '  var alts = Array.isArray(t.alternativos) ? t.alternativos : [];' +
+    '  for (var i = 0; i < alts.length; i++) { if (nomeDoTermo(alts[i]) === alvo) return true; }' +
+    '  return false;' +
+    '}' +
     'function tradicaoDoExercicio(){' +
     '  var nomes = document.getElementById("vbnome");' +
     '  var nome = nomes ? nomes.value : "";' +
     '  if (!nome) return null;' +
     '  var lista = (VERBETES && VERBETES.exerciciosDoVocabulario) || [];' +
     '  var achado = null;' +
-    '  lista.forEach(function(t){ if (t && t.termo === nome && t.tradicao) achado = t; });' +
+    '  lista.forEach(function(t){ if (termoRespondePor(t, nome) && t.tradicao) achado = t; });' +
     '  return achado ? { chave: String(achado.tradicao), rotulo: String(achado.tradicaoRotulo || "") } : null;' +
     '}' +
     'function sugerirMetodo(){' +
@@ -20411,7 +20439,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  var lista = (VERBETES && VERBETES.exerciciosDoVocabulario) || [];' +
     '  var achado = null;' +
     '  lista.forEach(function(t){' +
-    '    if (t && t.termo === nome && String(t.descricao || "").trim()) achado = t;' +
+    '    if (termoRespondePor(t, nome) && String(t.descricao || "").trim()) achado = t;' +
     '  });' +
     '  return achado ? { texto: String(achado.descricao).trim(), fonte: achado.fonte || "" } : null;' +
     '}' +
@@ -21374,7 +21402,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '    if (d.dados && d.dados.termo && VERBETES && VERBETES.exerciciosDoVocabulario) {' +
     '      var jaNoDicionario = false;' +
     '      VERBETES.exerciciosDoVocabulario.forEach(function(t){' +
-    '        if (t && t.termo === d.dados.termo) jaNoDicionario = true;' +
+    '        if (t && (d.dados.id ? String(t.id) === String(d.dados.id) : termoRespondePor(t, d.dados.termo))) jaNoDicionario = true;' +
     '      });' +
     '      if (!jaNoDicionario) VERBETES.exerciciosDoVocabulario.push(d.dados);' +
     '    }' +
@@ -30261,6 +30289,13 @@ function parDaFaixa(sala, id) {
       .map((t) => ({
         id: t.id,
         termo: t.termo,
+        /* AS ALTERNATIVAS VÃO JUNTO (09/12/2026), e é o que segura o vínculo quando o verbete
+         * muda de nome. A tela casa o exercício da aula com o termo por IGUALDADE DE NOME
+         * (`t.termo === nome`); quando o «Plié» do catálogo passou a «Demi-plié» — com «Plié»
+         * como alternativa, que é o nome que a AULA usa —, a igualdade deixou de bater e o bloco
+         * perdia a definição e a tradição. O termo já declara os seus outros nomes; a tela passa
+         * a poder lê-los. */
+        alternativos: Array.isArray(t.alternativos) ? t.alternativos.slice() : [],
         categoria: t.categoria,
         descricao: String(t.descricao || '').trim(),
         fonte: String(t.fonte || '').trim(),
