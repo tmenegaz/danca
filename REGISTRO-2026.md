@@ -71735,3 +71735,26 @@ própria prova de isolamento — e era ali que ela tinha de ver a recusa.
 defeito medido, saiu às 21:44 com o defeito fechado. A nota fica no ficheiro porque o mecanismo é
 este, e a prova continua a medir o facto — se a permissão voltar, ela fica vermelha outra vez, sem
 ninguém ter de a acrescentar à mão.
+
+### 7. E o que o deploy usa também foi medido — com um Worker de prova
+
+Tirar permissões tem um risco simétrico ao de as dar: tirar de mais. A prova de isolamento mede
+*leitura* de scripts; o `criar-escola.sh --deploy` precisa de **`Workers Scripts: Edit`**, e isso
+nenhuma das asserções acima toca.
+
+Medido com uma sonda que cria e apaga, nos dois ambientes: um Worker com quatro linhas, chamado
+`prova-do-token-edit`, submetido pela API com o token de cada casa, e apagado a seguir.
+
+```
+LEAF  criar → PERMITIDO     apagar → apagado     workers na conta: danca, lastro-teste
+BETA  criar → PERMITIDO     apagar → apagado     workers na conta: danca, lastro-teste
+```
+
+Nada ficou para trás: a listagem de cada conta mostra os mesmos dois Workers de antes da sonda.
+A primeira tentativa respondeu `10021 Uncaught SyntaxError` — um erro **do código da sonda** e não
+de permissão, que é a prova de que o pedido chegou a ser processado; a segunda, com sintaxe válida,
+fechou a medida.
+
+**O quadro completo, então:** os três tokens funcionam, nenhum expira, a leaf e o beta já não veem a
+zona da produção, a produção continua com DNS e rotas, e o deploy tem as permissões de escrita que
+precisa nas três casas.
