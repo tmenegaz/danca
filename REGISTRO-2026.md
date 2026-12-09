@@ -72347,3 +72347,44 @@ certa.
 
 **Os registos ficam.** As 12 linhas não se apagam: são a medição. A rota, essa, sai do ar quando a
 medição fechar — e a data fica escrita no cabeçalho do módulo desde o primeiro dia.
+
+## 09/12/2026 — A MEDIÇÃO FECHOU: a cadeia do cookie é contínua, e atravessa o fecho do WhatsApp
+
+**Ela refez o procedimento, e agora está feito como devia.** Quatro aberturas com a página nova, entre
+as 20:38:08 e as 20:39:54 de 09/12/2026, num Android com o navegador de dentro do WhatsApp
+(`Chrome/158 Mobile`). O registo está no KV, e o que o torna prova não é o veredicto — é a **cadeia**:
+
+| abertura | hora | leu | gravou | leu o que a anterior gravou? |
+|:--|:--|:--|:--|:--|
+| 1 | 20:38:08 | `ae76d5b2…` (de uma abertura anterior) | `4d61a3b3…` | — |
+| 2 | 20:38:24 | `4d61a3b3…` | `c0699814…` | **SIM** |
+| 3 | **20:39:36** | `c0699814…` | `fbacb534…` | **SIM** |
+| 4 | 20:39:54 | `fbacb534…` | `eb0ee60e…` | **SIM** |
+
+**A abertura 3 é a que responde**, e ela sabe porquê: é a primeira que aconteceu **depois de fechar o
+WhatsApp de vez e o abrir outra vez**. O que ela leu nessa abertura foi exactamente o que a abertura 2
+tinha gravado, 72 segundos antes e do outro lado de um fecho do app. A cadeia não quebra.
+
+**E há uma segunda prova, que não estava planeada.** O contador de aberturas vive **no
+`localStorage`** — portanto, para ele marcar 1, 2, 3, 4 sem reiniciar, é o `localStorage` que tem de
+estar a sobreviver. Ele marcou. Duas testemunhas independentes do mesmo facto, no mesmo registo.
+
+**O `sessionStorage` não guarda, em nenhuma das 22 aberturas.** É o comportamento esperado de um
+navegador embutido e **não é um defeito**: ele morre a cada abertura, e é por isso que saiu do
+desenho. Nada do que se escreva nele serve para dizer «este dispositivo já foi autorizado».
+
+**O veredicto, para o §10.7 do plano: o código de seis dígitos pede-se UMA vez por dispositivo.** O
+aparelho é reconhecível e as quatro vagas têm onde ser escritas. A âncora alternativa — a direção a
+autorizar dispositivo a dispositivo — **não é necessária**.
+
+**E a regra que fica, e vale mais do que a medição:** o cookie é **comodidade, não mecanismo**. O que
+se mediu é um Android; o **iOS é outro motor** e a resposta de um não vale para o outro. Uma família
+que troca de telemóvel, limpa os dados do navegador ou abre o link por outro caminho perde o
+reconhecimento **sem aviso**. Portanto: se a página depender do cookie para **deixar entrar**, o dia em
+que ele faltar é o dia em que a página não abre. Se depender dele apenas para **não pedir o código
+outra vez**, o dia em que ele faltar é o dia em que se pede o código — chatice, não avaria.
+**O código é o portão; o cookie é a porta giratória.**
+
+**O que continua por medir:** só o **iOS**, se ela tiver um iPhone. A rota da sonda continua no ar por
+causa disso, e continua presa à leaf (`AMBIENTE`) — não viaja para a beta nem para a produção. A data
+de saída está declarada no cabeçalho do módulo desde o primeiro dia.
