@@ -72211,3 +72211,31 @@ datada, porque a nota vale mais do que a frase que substituiu.
 
 **O que NÃO se fez.** Não se tocou em `PLANO-DOS-RELATORIOS.md`, e não se escreveu uma linha de código:
 a frente abre com uma verificação, não com uma implementação.
+
+## 09/12/2026 — O plano dos relatórios entra no repositório, e a fotografia diz o que NÃO foi revisto
+
+**O que é.** O [PLANO-DOS-RELATORIOS.md](PLANO-DOS-RELATORIOS.md) responde a uma pergunta que ela fez
+a 09/12/2026 — os cinco produtos do ciclo viram quantos? — e responde **dois**, um do professor e um
+do aluno, com abas. Não é um resumo: é um plano com fases, contratos de conteúdo, e uma tabela de
+teste de mão por fase.
+
+**Porque é que ele é versionado, e não deixado de fora.** Ele ficou por versionar durante todas as
+voltas de revisão. A convenção do repositório não é ambígua: **quinze** `PLANO-*.md` estão
+versionados, todos entrados com o mesmo tipo de commit (`docs(estrutura): …`), e o
+`PLANO-DO-CONSULTOR.md` é o precedente directo — plano, entrada no registo, e a prova em
+`experimentos/` quando há prova. Deixá-lo fora do Git punha o artefacto de que a fase seguinte
+depende a perder-se num `git clean` ou num worktree novo.
+
+**O que ele NÃO é.** Não é código. Não tem `experimentos/provar-*` — o precedente tem, mas o que ele
+prova é o *plano*, e um plano não tem comportamento a medir. As cinco provas desta matéria vêm
+**depois**, uma por fase, e cada uma reprova o código de ontem antes de aprovar o de hoje.
+
+**E o que fica declarado por fazer.** O `ESTADO-ATUAL.md` estava a **224 commits** de distância da
+última passagem (03/12/2026). Actualizei **só a §10** — o sítio onde o plano novo pertence —, e pus
+no cabeçalho uma linha que diz **qual é a actualização parcial e que a fotografia completa está por
+fazer**. A alternativa era escrever «09/12/2026» no cabeçalho e deixar o resto do documento a falar
+de 03/12: uma fotografia a afirmar mais do que mediu. **A passagem completa aos 224 commits fica
+como trabalho declarado**, e não como trabalho feito.
+
+**Onde entrou.** `PLANO-DOS-RELATORIOS.md` (novo), `ESTADO-ATUAL.md` §10 e a linha de actualização
+parcial no cabeçalho. O `HANDOFF.md` foi regenerado por `tools/gerar-handoff.sh`, não à mão.

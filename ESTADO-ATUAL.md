@@ -4,6 +4,11 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
+> **Atualização parcial:** 09/12/2026 — ver **§10**. A fotografia completa **está por fazer**: há
+> **224 commits** desde a última passagem (03/12/2026), e só a §10 foi revista. Uma linha que
+> dissesse «09/12/2026» no cabeçalho estaria a afirmar mais do que se mediu, e é precisamente o
+> erro que este documento existe para não cometer.
+>
 > **Última fotografia:** 03/12/2026 — **cada eixo mede a sua PARTE do exercício.**
 > «A gente vai medir do aspecto técnico os dois pesos. E no aspecto [poiese], que é da expressão, a
 > gente vai medir os dois braços. […] tudo é batuma GT […] tem que ficar claro isso, o que a gente
@@ -8582,6 +8587,32 @@ verificação. É exatamente o que a §12 avisa: «está no documento» não é 
 - **A produção não foi percorrida página a página.** A conferência final foi uma única carga de `/aulas/` após o deploy; a tabela da §2 mantém a conferência geral anterior de 25/10/2026.
 
 ## 10. Próximos passos
+
+**ATUALIZAÇÃO PARCIAL DE 09/12/2026 — o plano dos relatórios, e a ordem que ele fixa.**
+[PLANO-DOS-RELATORIOS.md](./PLANO-DOS-RELATORIOS.md) fecha a pergunta «os cinco produtos viram
+quantos?»: **dois**, um do professor e um do aluno, cada um com abas. E fecha-a sobre cinco
+defeitos **medidos** — não suspeitados —, dos quais o mais grave é o relatório imprimir `—` em toda
+a célula onde o professor registou marca, porque a chave gravada (`battement_jete_perna_5_5`) não é
+a chave lida (`battement_jete`) e as duas convenções **coexistem no mesmo ciclo**.
+
+**A ordem é Fase 0 primeiro, e a Fase 0 não é a dos relatórios.** São cinco passos de acesso, e o
+primeiro é o que dá sentido aos outros: **o portão por escola** (`CF-Connecting-IP` contra a lista
+no registo da escola). A ordem dentro dele não é arbitrária — lista + CRUD da raiz → capturar o IP
+na criação → **só então** a checagem fechar. Aplicar a checagem antes de a escola nascer com o IP
+dela **tranca a escola fora de si mesma**.
+
+**O que a Fase 0 mediu e o que ficou em aberto.** Medido: as leituras de dados educacionais
+respondem **200 sem credencial** (`/breu/api/bastidores/{alunas,turmas,professores,curadorias}`),
+sem CPF, sem contacto e sem hash — mas com o rol de apelidos e as salas com horário. Medido também:
+o que **não** vaza (CPF, contacto, `sal`, conteúdo de anamnese) e que `POST /api/bastidores/
+validar-producao` **já emite um token assinado de 12 horas** — a sessão existe, são as leituras que
+não a exigem. **PENDENTE de medição, e bloqueia o passo seguinte:** se o navegador embutido do
+WhatsApp guarda cookie (Fase 0d). Medir isso **antes** de construir o código de seis dígitos evita
+construir o mecanismo para o browser errado.
+
+**Cada fase fecha com um teste de mão dela na Leaf**, registado no `REGISTRO-2026.md` como *o que
+ela viu*, não como «aprovado». A sequência completa (Leaf inteira → beta → produção) é a que ela
+fixou a 09/12/2026.
 
 **O que a sessão de 02/11/2026 mudou nesta lista.** A **ordem que ela fixou** continua a ser a régua
 — *ajustar muito bem a geração da aula → o formulário da coleta → o caderno → o botão de criar a

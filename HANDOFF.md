@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-08T00:04:11-0300`
-Commit atual: `447d5cff` — docs(registro): a produção só recebe escola de cliente
+Gerado em: `2026-12-09T16:32:38-0300`
+Commit atual: `cf5b5c5c` — docs(estrutura): a nota fiscal entra no mapa do produto como frente, não como código
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -67,7 +67,7 @@ ramona-pires
 redinha-rosa
 rimel-preto
 sapatilha-de-ponta (18)
-- **Ciclos com manifesto:** 2 variante(s)
+- **Ciclos com manifesto:** 3 variante(s)
 - **Saídas geradas:** os pacotes de ciclo são versionados (o deploy automático lê o repositório); as demais saídas ficam fora do Git (reconstruíveis — P-04)
 
 ## Ideias documentadas
@@ -80,31 +80,31 @@ sapatilha-de-ponta (18)
 - **`ARQUITETURA-PE.md`** — Especificação da arquitetura de integração entre o repositório atual (implementação do PO) e o repositório separado **"dança e elicitação"** (módulo PE), utilizando descoberta por variável de ambiente (`.env`) e degradação graciosa.
 - **`IDEIA-CAPTURA.md`** — formulário dinâmico com JSON por ciclo — substitui as capturas, relatórios e acompanhamentos `.md` individuais. Não implementado.
 - **`IDEIA-PAINEL-ESCOLA.md`** — o Bastidores é o ambiente da direção da escola: um grupo de menu com duas vistas — o Estúdio de Dança (que a direção partilha com o professor) e a Produção (só da direção) —, regido pelo princípio cena × bastidores, pela regra da reverberação (o que a escola declara desce para os documentos da cena) e pela proveniência própria da escola.
-- **`PLANEJAMENTO-LASTRO.md`** — o mapa de evolução do **Sistema Lastro** (o nome comercial do produto; `Projeto Ciclo` segue como o nome do protótipo e deste repositório). Diagnóstico do que existe hoje — as três fontes, o envelope, as famílias de chave, os identificadores, os relacionamentos, os índices, o versionamento e o comercial — e **treze frentes** com objetivo, lacunas, dependências, entregas, critérios verificáveis, riscos e prioridade. Nada foi implementado: este documento é o mapa, não a obra.
+- **`PLANEJAMENTO-LASTRO.md`** — o mapa de evolução do **Sistema Lastro** (o nome comercial do produto; `Projeto Ciclo` segue como o nome do protótipo e deste repositório). Diagnóstico do que existe hoje — as três fontes, o envelope, as famílias de chave, os identificadores, os relacionamentos, os índices, o versionamento e o comercial — e **dezasseis frentes** com objetivo, lacunas, dependências, entregas, critérios verificáveis, riscos e prioridade. Nada foi implementado: este documento é o mapa, não a obra.
 
 ## Últimos commits
 
 ```
-447d5cff docs(registro): a produção só recebe escola de cliente
-2b24a840 docs(estrutura): breu, calango e batata declaram-se escolas de ensaio
-aa8c62d1 feat(tools): a produção só recebe escola de cliente
-917b31aa docs(registro): o painel diz em que casa está, e o que a promoção pode levar
-b606fe65 fix(experimentos): a bancada que mede um pacote não derruba a árvore sem ele
-8b46bcb8 fix(tools): o README de um pacote não é material do professor
-92f3ebc6 fix(tools): um destino ilegível não é um destino vazio, e «nenhuma escola» tem nome
-a4a0d07a fix(estrutura): o distintivo entra como irmão, e a folha acompanha
-25cd0c37 fix(template): o distintivo deixa de espremer o cabeçalho no telemóvel
-56c378a2 docs(registro): INCIDENTE — duas escolas de teste nasceram na produção
-cdd9bd88 feat(tools): o guarda aprendeu a segunda procedência — o expurgo
-0b34b877 feat(estrutura): o painel diz em que casa está — e um estado deixou de ser anunciado como avaria
-e80fc76e feat(template): a casa em que se está — o distintivo do ambiente, antes da logomarca
-61f71eee docs(registro): o repositório público escondia o GITHUB_TOKEN errado em dois Workers
-ee851377 docs(registro): a cota discriminada por repositório, e a anomalia do Actions por explicar
-c398da00 feat(estrutura): a cota do mês é do dono, e o painel passa a discriminá-la por repositório
-6fe8ef58 docs(registro): o painel da leaf media a conta da produção, e a da produção lia o repositório da leaf
-b46aba91 fix(estrutura): a conta e o repositório são do ambiente — o painel da leaf media a produção
-0a2e37c6 fix(tools): o promotor troca também a conta do Cloudflare ao promover
-afdd180a docs(registro): o token tem dois nomes — e não são a mesma coisa
+cf5b5c5c docs(estrutura): a nota fiscal entra no mapa do produto como frente, não como código
+ee416985 fix(biblioteca): a observação chega ao documento do ciclo que já existe
+37c31bc5 fix(biblioteca): a observação do verbete existia no ficheiro e não chegava a papel nenhum
+3155c800 fix(biblioteca): as definições do demi-plié, grand plié, dessus e dessous
+31772708 docs(registro): a lista dos verbetes que ainda não têm descrição
+a4eaf25f fix(biblioteca): o demi-plié mostrava a definição do tendu, e havia verbetes repetidos
+d8fbfb79 fix(estrutura): os documentos do pacote levam a escola à frente — plano, aula e lançamento
+b59ce48a docs(registro): dos dois tokens sem nome, um é nosso e o outro não é de ninguém
+b50f5cf8 docs(registro): a sonda que mede Workers Scripts Edit, para as permissões não terem ido de mais
+e8327b46 fix(experimentos): a leaf e o beta já não alcançam a zona da produção — a prova fica verde
+08b852d2 docs(registro): os dois registos DNS órfãos da produção saíram, com a guarda do sistema
+f0ba3d67 fix(experimentos): a prova do isolamento passa a medir a escrita, e é ela que grita
+927b2978 fix(tools): a cache da zona respondia pelo token errado, e a leaf era acusada de um defeito que não tem
+1a5c3222 fix(estrutura): o expurgo passa a gravar no elo o que aconteceu ao DNS e à rota
+cd48f419 docs(registro): o «← Sistema Lastro» ia à raiz do Worker, e a criação devolvia `null`
+ebc3caa7 fix(estrutura): a escola que nasce na leaf já sabe o endereço em que abre
+a0546776 fix(estrutura): o «← Sistema Lastro» do Estúdio leva ao início da ESCOLA, não à raiz do Worker
+9e313400 docs(registro): a produção não recebeu a correção, e o motivo não é dela
+c8971433 fix(estrutura): a ligação de uma escola leva ao endereço da casa em que se está
+ad92d6fb feat(template): o «Voltar ao painel» sobe para a barra, e as abas ficam presas no topo
 ```
 
 ## Por professor
@@ -133,7 +133,7 @@ afdd180a docs(registro): o token tem dois nomes — e não são a mesma coisa
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `4e5e1517c671` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `07b83a1f07b4` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -151,13 +151,15 @@ afdd180a docs(registro): o token tem dois nomes — e não são a mesma coisa
 
 ### ramona-pires — 1 ciclo(s)
 
-**Ciclo 01** — variante(s): 
+**Ciclo 01** — variante(s): clablun
 
 | Escola | PO | state | Marcadores [Preencher] |
 |:--|:--|:--|--:|
+| clablun | (sem PO) | — | — |
 
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
+| clablun | ciclo-01-clablun.fipp | `a9d5d271c639` | (vazio) | — |
 
 ### redinha-rosa — 0 ciclo(s)
 
@@ -212,85 +214,107 @@ afdd180a docs(registro): o token tem dois nomes — e não são a mesma coisa
 
 ## Última entrada do REGISTRO
 
-## 08/12/2026 — A produção só recebe escola de cliente
+## 09/12/2026 — O plano dos relatórios entra no repositório, e a fotografia diz o que NÃO foi revisto
 
-**DECIDIDO, e as palavras são dela:** «as escolas de teste devem viver só na leaf e no beta; nascem
-na leaf, passam ao beta e **morrem antes da produção**». As escolas de ensaio são **breu, calango e
-batata**.
+**O que é.** O [PLANO-DOS-RELATORIOS.md](PLANO-DOS-RELATORIOS.md) responde a uma pergunta que ela fez
+a 09/12/2026 — os cinco produtos do ciclo viram quantos? — e responde **dois**, um do professor e um
+do aluno, com abas. Não é um resumo: é um plano com fases, contratos de conteúdo, e uma tabela de
+teste de mão por fase.
 
-**O caminho que a regra fecha, e existia mesmo.** O beta é onde o ensaio continua vivo, e
-`--escolas` é livre: bastava `--para prod --escolas breu,clablun` e as duas iam. Nada no comando se
-opusinha, e o erro só apareceria depois do deploy, no ambiente que serve clientes.
+**Porque é que ele é versionado, e não deixado de fora.** Ele ficou por versionar durante todas as
+voltas de revisão. A convenção do repositório não é ambígua: **quinze** `PLANO-*.md` estão
+versionados, todos entrados com o mesmo tipo de commit (`docs(estrutura): …`), e o
+`PLANO-DO-CONSULTOR.md` é o precedente directo — plano, entrada no registo, e a prova em
+`experimentos/` quando há prova. Deixá-lo fora do Git punha o artefacto de que a fase seguinte
+depende a perder-se num `git clean` ou num worktree novo.
 
-**ONDE MORA A NATUREZA, e porque não é o KV.** O estado comercial
-(`aguardando` · `ativa` · `suspensa`) vive em `bastidores/<escola>/comercial` e o promotor **não o
-pode ler**: ele é offline e determinístico de propósito, e um portão que dependesse da rede deixaria
-de valer quando a rede falhasse. A natureza é outra pergunta — «esta escola é de um cliente ou de
-ensaio?» — e é uma **decisão**, não um estado que se altera sozinho. Fica no elo
-(`escola/<slug>/indice.json`), que viaja com a árvore.
+**O que ele NÃO é.** Não é código. Não tem `experimentos/provar-*` — o precedente tem, mas o que ele
+prova é o *plano*, e um plano não tem comportamento a medir. As cinco provas desta matéria vêm
+**depois**, uma por fase, e cada uma reprova o código de ontem antes de aprovar o de hoje.
 
-**Correção de uma frase minha, medida antes de a repetir.** Eu tinha escrito que o promotor devia
-recusar uma escola cujo `comercial.estado` não fosse de cliente. **`comercial.estado` não existe na
-árvore** — medido: os cinco elos não têm o campo, e o estado comercial só existe no KV. A frase
-descrevia um portão que não se podia construir. O que se construiu foi o que a árvore sabe
-responder: `natureza`, declarada no elo.
+**E o que fica declarado por fazer.** O `ESTADO-ATUAL.md` estava a **224 commits** de distância da
+última passagem (03/12/2026). Actualizei **só a §10** — o sítio onde o plano novo pertence —, e pus
+no cabeçalho uma linha que diz **qual é a actualização parcial e que a fotografia completa está por
+fazer**. A alternativa era escrever «09/12/2026» no cabeçalho e deixar o resto do documento a falar
+de 03/12: uma fotografia a afirmar mais do que mediu. **A passagem completa aos 224 commits fica
+como trabalho declarado**, e não como trabalho feito.
 
-**FALHA FECHADO.** Sem `natureza`, a escola não vai para a produção e a recusa nomeia-a. Presumir
-cliente poria uma escola de ensaio lá dentro no dia em que alguém esquecesse o campo.
-
-- `breu`, `calango`, `batata` → `"natureza": "teste"` (as três que ela nomeou).
-- `clablun` e `duo` → **sem declaração**, e é de propósito: nenhuma das duas vai para a produção
-  enquanto não houver uma palavra sobre o que são. Não se inventa o campo para a árvore parecer
-  completa.
-
-**A prova ganhou os três casos**, incluindo o que costuma faltar: uma escola declarada `cliente` tem
-de **passar**. Um portão que recusa tudo também «recusa o teste», e uma regra invertida por engano
-passaria verde sem essa asserção. A declaração é escrita e desescrita à volta da medição, e a prova
-assere que devolveu o elo ao que era. `provar-promocao.js` **64 ok, 0 falha**.
-
-**DUAS COISAS QUE FICARAM POR FAZER, e agora estão medidas** — antes eram «pendente», e pendente sem
-causa é uma promessa.
-
-1. **O expurgador promete escrever o elo no índice e nunca o escreve.** O cabeçalho de
-   `experimentos/expurgar-escolas-da-producao.js` diz «o índice de uma escola apagada recebe o elo do
-   expurgo, e é ele que testemunha que a escola existiu»; o código **preserva** o índice
-   (`indiceQueFica`) e nunca lhe acrescenta o elo. O expurgo de 07/12 cumpriu a preservação e não
-   cumpriu a promessa.
-2. **E a promoção com `--sem-escolas` levou o índice de lá.** O promotor só leva ficheiros de
-   `escola/` na raiz (os três `.js`) e os das escolas nomeadas; com zero escolas, `escola/breu/indice.json`
-   não viajou, e a produção ficou sem o elo no worktree — ele sobrevive no histórico do
-   `danca-prod`. **A pergunta é dela:** o elo de uma escola expurgada deve viajar para a produção
-   (é a memória de que existiu) ou basta o histórico? Hoje não viaja.
+**Onde entrou.** `PLANO-DOS-RELATORIOS.md` (novo), `ESTADO-ATUAL.md` §10 e a linha de actualização
+parcial no cabeçalho. O `HANDOFF.md` foi regenerado por `tools/gerar-handoff.sh`, não à mão.
 
 ## O que está pendente
 
-## 06/12/2026 — A prod não alcança ninguém, e a leaf alcança o beta de propósito
+## 08/12/2026 — O resíduo da `clablun` sai da produção inteira
 
-A substituição do token é no dashboard e não foi feita — é o gesto que
-fecha o defeito 1. O defeito 2 espera pelo passo 6. E os passos 5 a 10 do plano continuam por
-construir.
 
-## 06/12/2026 — O token da prod deixou de alcançar a leaf, e partiu três permissões no caminho
+- **`monitor/cache` ainda tem uma linha `chaves.clablun`.** É o cache da contagem de bytes por escola
+  e roda sozinho; não é mostrado em página nenhuma e não afirma nada. Ficou, declarado.
+- **`professores/*/contato` na produção são seis**, e três deles são de professores de ensaio
+  (`prova-do-shard`, `segunda-posicao`, `cupe-bom`). Não são da `clablun`, não foram tocados, e
+  continuam por decidir.
+- **`cadastros/breu` e `bastidores/breu/cadastro` continuam na produção** — é dado pessoal de uma
+  escola purgada. Ficam porque a `breu` tem pagamento registado nesta casa e o cartão dela mostra o
+  cadastro; se ela quiser o cadastro fora, é uma decisão dela e não a tomo por analogia com a
+  `clablun`, que não tinha receita nenhuma.
 
-As três permissões da §3.3 são para acrescentar no dashboard. O
+## 08/12/2026 — A produção nasce vazia: um repositório, um KV, dois Workers
 
-## 06/12/2026 — A visibilidade é dela, o cenário é o B, e os três repositórios existem
 
-**Subscrever o Pro ($4)** — sem ele, um repositório privado não
-configura o portão de aprovação da prod, e é a única razão do plano. E os passos 6 a 10: a leaf sair
-da conta A, o `promover.js`, o beta com duas escolas, a prod com tag e aprovação, e a mudança de rota.
+- **O painel da produção não foi visto a criar uma escola.** É o gesto que prova que o ambiente
+  «funciona» e não só que está vazio — e não o fiz porque criar uma escola é exactamente o que
+  sujaria a casa que acabou de nascer. Fica para quando houver a primeira escola de cliente.
+- **`--sem-escolas` continua a ser o único caminho que exclui professores.** Com `--escolas`, a
+  regra nova manda viajar só o professor de cada escola promovida (medido: `breu,clablun` leva
+  `demi-plie` e `ramona-pires`, e mais nenhum), mas o caminho inverso — uma promoção com escola cujo
+  elo não declare o professor — cai no comportamento antigo, de propósito.
+- **`indices/acervo.json` continua a viajar na promoção com o conteúdo da ORIGEM.** A produção
+  recebeu o acervo da leaf, com cinco escolas, e ficou a anunciá-las até o CI regenerar. Corrigi-o
+  no próprio commit da promoção, a correr o gerador no destino; mas o desenho continua a levar um
+  derivado de uma casa para outra, e o remédio é o `derivados` correr sempre. Está declarado, não
+  resolvido.
 
-## 06/12/2026 — A leaf saiu da conta A, e o shard serve escolas por caminho
+## 08/12/2026 — O monitoramento da produção não tinha cópia nenhuma, e o resumo dizia outro número
 
-O `main` fica com esta configuração, e é a partir daqui que o
-`promover.js` (passo 7) copia. O beta (passo 8) ainda não existe.
 
-## 06/12/2026 — O passo 7: a promoção, o guarda, e o que a árvore promovida não leva
+- **O `281` é o mesmo nos três painéis, e está certo** — a fatura do GitHub é do dono e cobre os três
+  repositórios. Quem distingue a parte de cada casa é a tabela `porRepositorio` do bloco (danca 219 ·
+  danca-prod 35 · danca-beta 27).
+- **Uma vermelha pré-existente, declarada:** `provar-o-objetivo-que-ficava-por-decidir` falha por
+  **data drift** — a asserção assume um ciclo de cinco («o 06 não ganha blocos») e
+  `escola/breu/envelopes`, de 04/12, declara objetivos até 6. Não é desta mudança e não está na
+  linha de base de 27/11 porque a prova é posterior.
+- **Oito provas da linha de base passam agora**, e o `correr-provas` pede que saiam de
+  `provas-vermelhas.json`. É arrumação da linha de base, não desta mudança, e fica para quando
+  alguém a puder medir inteira sem carga.
 
-O beta não tem endereço (a conta C não tem subdomínio
-`.workers.dev`) nem escolas — a promoção real exige os dois. E o push que a §7 desenha (a leaf
-empurra para o beta com um PAT fino) não está ligado: o promotor cria o commit e **para**, porque
-guardar a credencial do destino na origem é o contrário da regra que ela fixou.
+## 08/12/2026 — O «Voltar ao painel» sobe para a barra, e as abas passam a ficar presas
+
+
+- **As quatro páginas da bancada** continuam em `experimentos/propostas/proposta-nav-*.html`, fora do
+  Git de propósito: são a decisão registada, não o produto.
+- **`provar-o-objetivo-que-ficava-por-decidir` entrou na linha de base de vermelhas**, com motivo
+  medido: falha 17 ok / 1 falha por **data drift** (a asserção presume cinco aulas; o
+  `escola/breu/envelopes` de 04/12 declara objetivos até 6). Sem isso, cada commit que passe por
+  `motor/nucleo/` anuncia uma regressão que não é dele — e é esse ruído que esconde a verdadeira.
+- **`provar-as-tabelas-do-bloco` é instável sob carga.** Corre sozinha verde (12/12) e reprovou duas
+  asserções na bateria a seis em paralelo, e outra a duas. É a mesma família do
+  `provar-as-telas.js` (tecto de 150 s): mede geometria num navegador, e a máquina carregada muda o
+  que ela mede. Não foi tocada.
+
+## 08/12/2026 — A ligação de uma escola levava ao endereço da produção, e ela só existe lá
+
+
+- **`provisionar-escola.js` continua a devolver o endereço por host** em `criarEscola` e
+  `atualizarEscola`. Na produção está certo (é lá que a escola é servida por host); na leaf e no
+  beta o `url` que a resposta de criar-escola devolve — e que vai no **e-mail de boas-vindas** — é o
+  endereço de um sítio onde a escola não está. Não foi tocado porque é o módulo que regista DNS e
+  rota, e ali o host é a **entrada** da operação, não uma ligação para clicar. Fica declarado.
+- **`<escola>.padd.com.br` não responde em ambiente nenhum** — 404 na leaf (não há zona) e 404 na
+  produção (as rotas foram removidas). Na produção o efeito é nulo hoje, porque não há escola
+  nenhuma; no dia em que houver a primeira, a rota tem de existir antes de o painel anunciar o
+  endereço. É a mesma pendência do `Workers Routes: Edit` já registada.
+
+### A produção não recebeu esta correção, e o motivo não é dela
 
 ## Pendências anteriores (índice)
 
@@ -842,6 +866,13 @@ guardar a credencial do destino na origem é o contrário da regra que ela fixou
 - **04/12/2026** — Três ambientes, consumo separado, e o endereço do… → `REGISTRO-2026.md` L68729
 - **04/12/2026** — O endereço do repositório saía no que a escola descarrega → `REGISTRO-2026.md` L68814
 - **05/12/2026** — As contas existem, e o token da prod alcança mais do que o… → `REGISTRO-2026.md` L68899
+- **06/12/2026** — A prod não alcança ninguém, e a leaf alcança o beta de… → `REGISTRO-2026.md` L68988
+- **06/12/2026** — O token da prod deixou de alcançar a leaf, e partiu três… → `REGISTRO-2026.md` L69065
+- **06/12/2026** — A visibilidade é dela, o cenário é o B, e os três… → `REGISTRO-2026.md` L69128
+- **06/12/2026** — A leaf saiu da conta A, e o shard serve escolas por caminho → `REGISTRO-2026.md` L69295
+- **06/12/2026** — O passo 7: a promoção, o guarda, e o que a árvore… → `REGISTRO-2026.md` L69454
+- **08/12/2026** — O consultor de ensaio estava na produção, e a produção… → `REGISTRO-2026.md` L70823
+- **08/12/2026** — O pagamento que ela marcou ficou, e as três cópias existem → `REGISTRO-2026.md` L70896
 - **demi-plie · ciclo 01:** aulas escritas em detalhe: 6 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 
