@@ -72288,3 +72288,57 @@ e o aparelho — não como recomendação.
 **Onde entrou.** `motor/servidor/sonda-do-navegador.js` (novo), três linhas em
 `motor/servidor/producao.js` (o `require` e o despacho, com o porquê de ficar depois das travas),
 `experimentos/provar-a-sonda-do-navegador.js` e a linha no `.gitignore`.
+
+## 09/12/2026 — MEDIÇÃO: o navegador do WhatsApp guarda o cookie. E o aparelho pode ser reconhecido
+
+**A resposta, e é a que a Fase 0d esperava.** A sonda foi aberta **doze vezes** no telemóvel dela
+(Android, `Chrome/158.0.0.0 Mobile` — o navegador de dentro do WhatsApp), entre as 20:32 e as 20:35
+de 09/12/2026, e o registo está no KV (`sonda-do-navegador/registos`). O que se mediu:
+
+| o que | resultado | como se sabe |
+|:--|:--|:--|
+| **cookie** | **GUARDA** | um cookie escrito às 20:32:25 foi **lido** às 20:33:08 — **42 s e pelo menos duas aberturas depois**; repetido às 20:33:31, 11 s depois |
+| **`localStorage`** | **GUARDA** | o mesmo padrão, com o mesmo identificador |
+| **`sessionStorage`** | **NÃO guarda** | **0 de 12** aberturas o encontraram — morre a cada abertura, mesmo sem o app ser fechado |
+| o cookie chega ao servidor | **sim** | `cookiesDoPedido` traz `lastro_sonda` em todas as 12 |
+
+**A consequência para o §10.7 do plano: o desenho mantém-se.** O dispositivo **pode** ser
+reconhecido, portanto o código de seis dígitos **pede-se uma vez** por dispositivo e as quatro
+vagas têm onde ser escritas. Não é preciso recorrer à âncora alternativa (a direção a autorizar).
+
+**Mas a lição maior é outra, e é de desenho: o cookie passa a ser uma COMODIDADE, não o mecanismo.**
+O que se mediu é um aparelho Android. O iOS é outro motor, e a resposta de um não vale para o outro
+— e uma família que troca de telemóvel, limpa os dados do navegador ou abre o link por outro
+caminho perde o reconhecimento sem aviso. Se a página depender do cookie para **deixar entrar**, o
+dia em que o cookie faltar é o dia em que a página não abre. Se depender dele para **não pedir o
+código outra vez**, o dia em que ele faltar é o dia em que se pede o código — que é uma chatice e
+não é uma avaria. **O código é o portão; o cookie é a porta giratória.**
+
+**O `sessionStorage` sai do desenho, e não é um detalhe.** Ele morre a cada abertura, portanto não
+serve para escrever «este dispositivo já foi autorizado» — qualquer coisa que se guarde nele
+desaparece entre o link do WhatsApp e o segundo toque.
+
+**E houve um erro meu, de comunicação, que quase deu a resposta por perdida.** A primeira versão da
+página mostrava uma tabela com «encontrado» e «vazio», e classificava a abertura **por contagem**:
+0 achados → «passagem 1»; 3 → «passagem 2»; qualquer outro → «passagem 3». Com o `sessionStorage`
+morto, a segunda abertura trazia 2 achados e a página **anunciava «Passagem 3»** — e ela, a ler a
+coluna que dizia «vazio» sob o `sessionStorage`, concluiu **«deu tudo vazio»**. O instrumento mediu
+bem e comunicou mal, e **um instrumento que se lê ao contrário é pior do que nenhum**: eu ia receber
+«não guarda» quando o registo dizia «guarda».
+
+**A correcção, e a prova mede-a.** O veredicto passou a ser **uma palavra** — «GUARDOU» / «NÃO
+GUARDOU» —, o `sessionStorage` desceu a informação secundária, e deixou de se falar em «passagem 2»
+e «passagem 3»: conta-se a **abertura**, e o critério de sucesso é observável («continuar a dizer
+GUARDOU depois de fechar»). A prova passou a **48 asserções**, e as novas medem a comunicação, não o
+mecanismo. **E continua a morder:** com o defeito de ler os armazéns depois de escrever reposto,
+**6 falham**.
+
+**O que continua por medir, e não se inventa.** (a) **iOS** — se ela tiver um iPhone, o mesmo
+endereço, e o resultado vale só para aquele aparelho; (b) **o fecho a sério** — o intervalo de 42 s
+é compatível com o app ter sido fechado, mas o registo **não contém esse facto** e a sonda não o
+pode conter. A leitura honesta é: *o cookie sobreviveu 42 s e a duas aberturas, num aparelho Android,
+num teste em que ela declara ter fechado o WhatsApp.* A decisão de desenho acima **não depende** de
+esta última metade ficar provada — e é por isso que ela é a decisão certa.
+
+**Os registos ficam.** As 12 linhas não se apagam: são a medição. A rota, essa, sai do ar quando a
+medição fechar — e a data fica escrita no cabeçalho do módulo desde o primeiro dia.

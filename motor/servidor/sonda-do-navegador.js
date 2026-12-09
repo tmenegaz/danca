@@ -160,6 +160,7 @@ function paginaDaSonda(prefixo) {
   /* O NOME CURTO É DE PROPÓSITO: é o que ela vai ver na lista de cookies, se um dia lá for. */
   var NOME_COOKIE = 'lastro_sonda';
   var NOME_CHAVE = 'lastro-sonda';
+  var CHAVE_ABERTURAS = 'lastro-sonda-aberturas';
 
   function tentar(fn) { try { return fn(); } catch (e) { return null; } }
 
@@ -178,6 +179,16 @@ function paginaDaSonda(prefixo) {
     return null;
   }
 
+  /* A ABERTURA CONTA-SE, NÃO SE ADIVINHA — e conta-se ANTES das escritas, senão o contador lê o
+     valor que a própria abertura acabou de escrever e diz sempre 1. O contador vive no
+     'localStorage'; se ele próprio não sobreviver, a abertura é a 1, que é a verdade — nada mais
+     sobreviveu. */
+  var aberturas = 1;
+  tentar(function () {
+    var n = parseInt(localStorage.getItem(CHAVE_ABERTURAS) || '0', 10);
+    aberturas = (isFinite(n) && n > 0 ? n : 0) + 1;
+  });
+
   /* LÊ-SE ANTES DE ESCREVER. É a leitura que mede; a escrita só prepara a passagem seguinte. */
   var achado = {
     cookie: tentar(doCookie),
@@ -194,20 +205,40 @@ function paginaDaSonda(prefixo) {
   }
 
   /* UM ANO, com o caminho na raiz: se a política do navegador recusar a escrita, 'document.cookie'
-     continua vazio a seguir — e é isso que a passagem 3 vai mostrar. Não se força nada. */
+     continua vazio a seguir — e é isso que a abertura seguinte vai mostrar. Não se força nada. */
   tentar(function () {
     document.cookie = NOME_COOKIE + '=' + id + '; Path=/; Max-Age=31536000; SameSite=Lax';
   });
   tentar(function () { localStorage.setItem(NOME_CHAVE, id); });
   tentar(function () { sessionStorage.setItem(NOME_CHAVE, id); });
+  tentar(function () { localStorage.setItem(CHAVE_ABERTURAS, String(aberturas)); });
 
   /* O COOKIE FOI ACEITE? Reler é a única resposta honesta: a escrita não devolve erro. */
   var gravado = { cookie: tentar(doCookie), local: tentar(function () { return localStorage.getItem(NOME_CHAVE); }),
                   session: tentar(function () { return sessionStorage.getItem(NOME_CHAVE); }) };
 
-  var quantos = ['cookie', 'local', 'session'].filter(function (k) { return achado[k]; }).length;
+  /* ══════════════════════════════════════════════════════════════════════════════════════════════
+   * O VEREDICTO, EM DUAS PALAVRAS — e esta metade do ficheiro foi REESCRITA a 09/12/2026, depois
+   * de a primeira versão a ter feito ler o contrário do que se mediu.
+   *
+   * O QUE ACONTECEU, porque é a lição toda. A primeira versão mostrava uma tabela com «encontrado»
+   * e «vazio», e classificava a abertura por CONTAGEM (0 achados → passagem 1; 3 → passagem 2;
+   * qualquer outro → passagem 3). No WhatsApp do Android o 'sessionStorage' morre a cada abertura,
+   * portanto a segunda abertura trazia 2 achados e a página ANUNCIAVA «Passagem 3». Ela leu
+   * «vazio» na coluna do sessionStorage e concluiu «deu tudo vazio» — quando a linha que importa
+   * dizia que o cookie e o 'localStorage' tinham sobrevivido. O instrumento mediu bem e
+   * comunicou mal, e um instrumento que se lê ao contrário é pior do que nenhum.
+   *
+   * As três correcções, e cada uma fecha uma das formas de errar a leitura:
+   *   1. o veredicto é uma PALAVRA — «GUARDOU» ou «NÃO GUARDOU» —, e não uma tabela a interpretar;
+   *   2. o que não é preciso para a resposta (o 'sessionStorage') fica em segundo plano;
+   *   3. não se fala em «passagem 2» nem em «passagem 3»: conta-se a ABERTURA, e diz-se que o que
+   *      interessa é ela continuar a dizer «GUARDOU» depois de o WhatsApp ser fechado.
+   * ══════════════════════════════════════════════════════════════════════════════════════════════ */
 
-  var passagem = quantos === 0 ? 1 : (quantos === 3 ? 2 : 3);
+  /* O QUE GUARDOU. O cookie e o 'localStorage' respondem à pergunta; o 'sessionStorage' não, porque
+     morre a cada abertura — e é por isso que ele deixou de mandar no veredicto. */
+  var guardou = Boolean(achado.cookie || achado.local);
 
   var linhas = [
     ['Cookie', achado.cookie],
@@ -215,24 +246,24 @@ function paginaDaSonda(prefixo) {
     ['sessionStorage', achado.session]
   ];
 
-  var html = '<table><tbody>';
+  var html = '<p class="fatos"><span>' + (guardou ? 'GUARDOU' : 'NÃO GUARDOU') + '</span></p>';
+  html += '<table><tbody>';
   for (var i = 0; i < linhas.length; i++) {
     html += '<tr><th>' + linhas[i][0] + '</th><td>' +
-      (linhas[i][1] ? 'encontrado' : 'vazio') + '</td></tr>';
+      (linhas[i][1] ? 'guardado' : 'não guardado') + '</td></tr>';
   }
   html += '</tbody></table>';
 
   var estado = document.getElementById('estado');
   var resultado = document.getElementById('resultado');
   var proximo = document.getElementById('proximo');
-  if (estado) estado.textContent = 'Passagem ' + passagem + ' registada.';
+  if (estado) estado.textContent = 'Abertura nº ' + aberturas + '.';
   if (resultado) resultado.innerHTML = html;
 
-  var instrucao = passagem === 1
-    ? 'Agora toque no link outra vez, SEM fechar o WhatsApp. É a passagem 2.'
-    : (passagem === 2
-      ? 'Agora FECHE o WhatsApp de vez (deslize para cima), abra-o outra vez e toque no link. É a passagem 3 — a única que responde à pergunta.'
-      : 'Passagem 3 registada. O que sobreviveu aqui é o que persiste quando o WhatsApp é fechado.');
+  /* A INSTRUÇÃO DIZ O QUE FAZER A SEGUIR, e o critério é observável: continuar a dizer GUARDOU. */
+  var instrucao = guardou
+    ? 'Este navegador guardou. Agora FECHE o WhatsApp de vez (deslize-o para fora da lista de apps), abra-o outra vez e toque neste link de novo. Se continuar a dizer «GUARDOU», o aparelho é reconhecido e não precisa de código a cada vez.'
+    : 'Este navegador não guardou nada — é a primeira abertura, ou alguém tocou em «Recomeçar». Feche o WhatsApp de vez, abra-o e toque no link outra vez: se passar a dizer «GUARDOU», é porque a primeira abertura só prepara a memória.';
   if (proximo) proximo.textContent = instrucao;
 
   var botao = document.getElementById('limpar');
@@ -240,11 +271,13 @@ function paginaDaSonda(prefixo) {
     tentar(function () { document.cookie = NOME_COOKIE + '=; Path=/; Max-Age=0; SameSite=Lax'; });
     tentar(function () { localStorage.removeItem(NOME_CHAVE); });
     tentar(function () { sessionStorage.removeItem(NOME_CHAVE); });
+    tentar(function () { localStorage.removeItem(CHAVE_ABERTURAS); });
     location.reload();
   });
 
   var corpo = {
-    passagem: passagem,
+    abertura: aberturas,
+    guardou: guardou,
     ua: navigator.userAgent,
     plataforma: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || null,
     cookieAtivo: navigator.cookieEnabled,
@@ -289,7 +322,8 @@ async function registar(env, request) {
     recebidoEm: new Date().toISOString(),
     escola: texto(env.ESCOLA_SLUG, 40),
     ambiente: texto(env.AMBIENTE, 12),
-    passagem: Number.isFinite(corpo.passagem) ? corpo.passagem : null,
+    abertura: Number.isFinite(corpo.abertura) ? corpo.abertura : null,
+    guardou: corpo.guardou === true,
     ua: texto(corpo.ua, 400),
     plataforma: texto(corpo.plataforma, 80),
     cookieAtivo: corpo.cookieAtivo === true,

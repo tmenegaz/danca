@@ -18,9 +18,11 @@
  * O QUE SE MEDE:
  *
  *   A. a leitura vem ANTES da escrita, nas três passagens e em três cenários de navegador;
- *   B. a passagem classificada — 1 (nada), 2 (tudo, mesma sessão), 3 (o que sobreviveu ao app
- *      ser fechado) — com o cenário «nada persiste» a devolver SEMPRE 1, que é o desenho do
- *      código pedido a cada abertura;
+ *   B. o VEREDICTO — «GUARDOU» / «NÃO GUARDOU» — e a abertura contada. É a metade que foi
+ *      reescrita a 09/12/2026: a primeira versão mostrava «encontrado/vazio» e classificava por
+ *      contagem, e com o `sessionStorage` morto anunciava «Passagem 3» na segunda abertura. Ela
+ *      leu «vazio» e concluiu «deu tudo vazio» quando o cookie tinha sobrevivido. O instrumento
+ *      mediu bem e comunicou mal; estas asserções medem a COMUNICAÇÃO;
  *   C. o servidor: a sonda só existe na leaf, a página sai com `no-store`, o POST escreve uma
  *      linha, o tecto segura, e do cabeçalho `Cookie` saem NOMES e nunca valores;
  *   D. o `null` nos sítios por onde o `producao.js` pergunta — sem ele a sonda apanharia rotas
@@ -152,85 +154,104 @@ function novaPassagem(dispositivo, politica) {
   return { corpo, elementos, dispositivo, escrito };
 }
 
-// ------------------------------------------------------------------ A + B: as três passagens
+// ------------------------------------------------------------------ A + B: as aberturas
 
-/* O CENÁRIO BOM: o navegador aceita tudo. É o que se espera de um Chrome Custom Tab. */
+/* O CENÁRIO BOM: o navegador aceita tudo. É o que se mediu no WhatsApp do Android a 09/12/2026
+ * — o cookie e o `localStorage` sobrevivem, o `sessionStorage` não. */
 {
-  contaIds.n = 0;   /* cada cenário começa a contar do 1: os ids são do teste, não do mundo */
+  contaIds.n = 0;
   const dispositivo = {};
   const politica = { cookie: true, local: true, session: true };
 
   const p1 = novaPassagem(dispositivo, politica);
-  igual(p1.corpo.corpo.passagem, 1, 'A1 · a primeira abertura é a passagem 1');
+  igual(p1.corpo.corpo.abertura, 1, 'A1 · a primeira abertura é a 1');
+  igual(p1.corpo.corpo.guardou, false,
+    'A2 · e ela diz NÃO GUARDOU — a leitura é honesta, e é isto que ela vê primeiro');
   igual(p1.corpo.corpo.achado, { cookie: null, local: null, session: null },
-    'A2 · na primeira abertura não há nada para encontrar — a leitura é honesta');
-  igual(p1.corpo.corpo.gravado.cookie, 'id-1', 'A3 · o cookie foi escrito e relido');
+    'A3 · na primeira abertura não há nada para encontrar');
+  igual(p1.corpo.corpo.gravado.cookie, 'id-1', 'A4 · o cookie foi escrito e relido');
   igual(p1.corpo.url, '/breu/api/sonda-do-navegador',
-    'A4 · o POST leva a escola à frente — sem o prefixo saía do shard');
+    'A5 · o POST leva a escola à frente — sem o prefixo saía do shard');
 
-  /* A PASSAGEM 2 — sem fechar o app. Aqui o que se lê tem de ser o que a 1 escreveu. */
+  /* A ABERTURA SEGUINTE. É aqui que a primeira versão mentia: com o `sessionStorage` morto mas o
+     cookie vivo, ela anunciava «Passagem 3» — e ela leu isso como «falhou». */
   const p2 = novaPassagem(dispositivo, politica);
-  igual(p2.corpo.corpo.passagem, 2,
-    'B1 · com os três armazéns preenchidos, a passagem é a 2 (mesma sessão do app)');
+  igual(p2.corpo.corpo.abertura, 2, 'B1 · a abertura conta-se, não se adivinha');
+  igual(p2.corpo.corpo.guardou, true, 'B2 · e diz GUARDOU — a palavra que responde à pergunta');
   igual(p2.corpo.corpo.achado, { cookie: 'id-1', local: 'id-1', session: 'id-1' },
-    'B2 · a passagem 2 encontra o que a 1 gravou — a prova de que a leitura não vem depois da escrita');
-  igual(p2.corpo.corpo.gravado.cookie, 'id-2', 'B3 · a passagem 2 grava um id NOVO, para a 3 poder medir');
-
-  /* A PASSAGEM 3 — o app é fechado. O `sessionStorage` perde-se SEMPRE; é o que o fecho faz. */
-  dispositivo.session = {};
-  const p3 = novaPassagem(dispositivo, politica);
-  igual(p3.corpo.corpo.passagem, 3, 'B4 · com o sessionStorage perdido e o resto vivo, a passagem é a 3');
-  igual(p3.corpo.corpo.achado, { cookie: 'id-2', local: 'id-2', session: null },
-    'B5 · a passagem 3 diz o que sobreviveu ao fecho do WhatsApp — e é esta a resposta que interessa');
+    'B3 · a segunda abertura encontra o que a primeira gravou');
+  igual(p2.corpo.corpo.gravado.cookie, 'id-2', 'B4 · e grava um id novo, para a seguinte poder medir');
 }
 
-/* O CENÁRIO «SÓ O LOCALSTORAGE»: o navegador recusa o cookie e aceita o resto. É a alternativa que
- * sobra se o cookie não viajar, e é por isso que ela tem de ser distinguível nas três passagens. */
+/* O CENÁRIO QUE ACONTECEU A SÉRIO, e é o que a primeira versão lia ao contrário:
+ * o `sessionStorage` morre a cada abertura, o resto sobrevive. Tem de dizer GUARDOU. */
 {
-  contaIds.n = 0;   /* cada cenário começa a contar do 1: os ids são do teste, não do mundo */
+  contaIds.n = 0;
+  const dispositivo = {};
+  const politica = { cookie: true, local: true, session: true };
+  novaPassagem(dispositivo, politica);
+  dispositivo.session = {};                     // o WhatsApp fechou, ou abriu outro separador
+
+  const p2 = novaPassagem(dispositivo, politica);
+  igual(p2.corpo.corpo.achado, { cookie: 'id-1', local: 'id-1', session: null },
+    'B5 · o retrato medido a 09/12/2026: cookie e localStorage vivos, sessionStorage morto');
+  igual(p2.corpo.corpo.guardou, true,
+    'B6 · e o veredicto é GUARDOU — a coluna que ela leu como «vazio» não manda no veredicto');
+  igual(p2.corpo.corpo.abertura, 2,
+    'B7 · a abertura é a 2, e não a 3 — foi este o erro de leitura que se corrigiu');
+
+  /* E AGORA O FECHO A SÉRIO — a pergunta que a medição tinha de responder. */
+  dispositivo.session = {};
+  const p3 = novaPassagem(dispositivo, politica);
+  igual(p3.corpo.corpo.achado.cookie, 'id-2',
+    'B8 · o cookie escrito na abertura 2 continua lá na 3 — sobrevive ao fecho do app');
+  igual(p3.corpo.corpo.guardou, true, 'B9 · e o veredicto continua GUARDOU');
+  igual(p3.corpo.corpo.abertura, 3, 'B10 · a terceira abertura conta-se como 3');
+}
+
+/* O CENÁRIO «SÓ O LOCALSTORAGE»: o navegador recusa o cookie e aceita o resto. */
+{
+  contaIds.n = 0;
   const dispositivo = {};
   const politica = { cookie: false, local: true, session: true };
   const p1 = novaPassagem(dispositivo, politica);
   igual(p1.corpo.corpo.gravado.cookie, null,
-    'B6 · com o cookie recusado, a releitura diz `null` — a escrita não devolve erro, e a sonda relê');
+    'B11 · com o cookie recusado, a releitura diz `null` — a escrita não devolve erro, e a sonda relê');
   const p2 = novaPassagem(dispositivo, politica);
-  igual(p2.corpo.corpo.achado.cookie, null, 'B7 · o cookie continua vazio na passagem 2');
-  igual(p2.corpo.corpo.achado.local, 'id-1', 'B8 · e o localStorage continua vivo — os dois não se confundem');
-  dispositivo.session = {};
-  const p3 = novaPassagem(dispositivo, politica);
-  igual(p3.corpo.corpo.passagem, 3, 'B9 · e a passagem 3 volta a ser a 3');
-  igual(p3.corpo.corpo.achado, { cookie: null, local: 'id-2', session: null },
-    'B10 · o resultado «só o localStorage» é legível sem interpretação');
+  igual(p2.corpo.corpo.achado.cookie, null, 'B12 · o cookie continua vazio na abertura 2');
+  igual(p2.corpo.corpo.achado.local, 'id-1', 'B13 · e o localStorage vive — os dois não se confundem');
+  igual(p2.corpo.corpo.guardou, true, 'B14 · GUARDOU na mesma: um dos dois basta');
 }
 
 /* O CENÁRIO «NADA PERSISTE»: é o pior, e é o que decide o desenho do código. */
 {
-  contaIds.n = 0;   /* cada cenário começa a contar do 1: os ids são do teste, não do mundo */
+  contaIds.n = 0;
   const dispositivo = {};
   const politica = { cookie: false, local: false, session: false };
   const p1 = novaPassagem(dispositivo, politica);
-  igual(p1.corpo.corpo.passagem, 1, 'B11 · sem nada gravado, a abertura é a 1');
+  igual(p1.corpo.corpo.guardou, false, 'B15 · sem nada gravado, NÃO GUARDOU');
   const p2 = novaPassagem(dispositivo, politica);
-  igual(p2.corpo.corpo.passagem, 1,
-    'B12 · e continua a ser a 1 — é este o sinal de «o código pede-se sempre»');
-  const p3 = novaPassagem(dispositivo, politica);
-  igual(p3.corpo.corpo.passagem, 1,
-    'B13 · e a passagem 3 também é 1 — nada persiste, e a sonda não inventa persistência');
+  igual(p2.corpo.corpo.guardou, false,
+    'B16 · e continua NÃO GUARDOU — é este o sinal de «o código pede-se sempre»');
+  igual(p2.corpo.corpo.abertura, 1,
+    'B17 · e a abertura volta a 1, porque o contador também não sobreviveu — e isso é a verdade');
 }
 
-/* A PÁGINA DIZ O QUE FAZER. Sem isto, ela abre a página, vê uma tabela e não sabe se acabou. */
+/* A PÁGINA DIZ O QUE FAZER. Sem isto, ela abre, vê uma tabela e não sabe se acabou. */
 {
-  contaIds.n = 0;   /* cada cenário começa a contar do 1: os ids são do teste, não do mundo */
+  contaIds.n = 0;
   const dispositivo = {};
   const politica = { cookie: true, local: true, session: true };
   const p1 = novaPassagem(dispositivo, politica);
-  verdade(/SEM fechar o WhatsApp/.test(p1.elementos.proximo.textContent),
-    'B14 · a passagem 1 manda fazer a 2 (tocar no link sem fechar o app)');
+  verdade(/feche o whatsapp/i.test(p1.elementos.proximo.textContent),
+    'B18 · a página diz o passo seguinte em palavras, e não deixa a tabela a ser interpretada');
+  verdade(/Abertura nº 1/.test(p1.elementos.estado.textContent),
+    'B19 · e diz em que abertura está');
+  verdade(/GUARDOU/.test(p1.elementos.resultado.innerHTML),
+    'B20 · o veredicto está no ecrã, e não só no JSON que vai para o servidor');
   const p2 = novaPassagem(dispositivo, politica);
-  verdade(/FECHE o WhatsApp/.test(p2.elementos.proximo.textContent),
-    'B15 · a passagem 2 manda fazer a 3 (fechar o app de vez) — é ela que responde à pergunta');
-  verdade(/encontrado/.test(p2.elementos.resultado.innerHTML),
-    'B16 · o resultado mostra o que encontrou, e não um resumo que ela teria de interpretar');
+  verdade(/continuar a dizer «GUARDOU»/.test(p2.elementos.proximo.textContent),
+    'B21 · e o critério de sucesso é observável: continuar a dizer GUARDOU depois de fechar');
 }
 
 // ------------------------------------------------------------------ C: o servidor
@@ -285,7 +306,7 @@ function kvFalso(inicial) {
   const kv = kvFalso();
   const envPost = Object.assign({}, env, { PADD_KV: kv });
   const corpo = {
-    passagem: 3, ua: 'Mozilla/5.0 WhatsApp', plataforma: 'Android', cookieAtivo: true,
+    abertura: 3, guardou: true, ua: 'Mozilla/5.0 WhatsApp', plataforma: 'Android', cookieAtivo: true,
     achado: { cookie: 'id-2', local: 'id-2', session: null },
     gravado: { cookie: 'id-3', local: 'id-3', session: 'id-3' },
     href: 'https://x/breu/sonda-do-navegador/', ref: 'https://web.whatsapp.com/', visivel: 'visible',
@@ -302,7 +323,8 @@ function kvFalso(inicial) {
   igual(r1.status, 200, 'C9 · o POST responde 200');
   const guardado = kv.valor;
   verdade(Array.isArray(guardado) && guardado.length === 1, 'C10 · e escreve uma linha');
-  igual(guardado[0].passagem, 3, 'C11 · a linha guarda a passagem tal como foi medida');
+  igual(guardado[0].abertura, 3, 'C11 · a linha guarda a abertura tal como foi medida');
+  igual(guardado[0].guardou, true, 'C11b · e o veredicto, que é o que se lê depois');
   igual(guardado[0].achado, { cookie: 'id-2', local: 'id-2', session: null },
     'C12 · e guarda o que foi ENCONTRADO, não o que foi gravado — é a diferença toda');
 
@@ -321,7 +343,7 @@ function kvFalso(inicial) {
 
   /* O TECTO — uma sonda esquecida não pode crescer sem fim num KV que é do produto. */
   const cheio = [];
-  for (let i = 0; i < sonda.LIMITE + 5; i += 1) cheio.push({ passagem: 1, achado: {} });
+  for (let i = 0; i < sonda.LIMITE + 5; i += 1) cheio.push({ abertura: 1, achado: {} });
   const kvCheio = kvFalso(JSON.stringify(cheio));
   const envCheio = Object.assign({}, env, { PADD_KV: kvCheio });
   await sonda.atender(new Request('https://x/breu/api/sonda-do-navegador', {
@@ -345,8 +367,8 @@ function kvFalso(inicial) {
     process.exit(1);
   }
   console.log('\nA sonda do navegador: ' + passou + ' de ' + passou + ' asserções.\n');
-  console.log('  A. a leitura vem antes da escrita — nas três passagens e nos três cenários');
-  console.log('  B. a passagem é classificada, e «nada persiste» devolve sempre 1');
+  console.log('  A. a leitura vem antes da escrita — nas três aberturas e nos quatro cenários');
+  console.log('  B. o veredicto e a abertura: «nada persiste» diz NÃO GUARDOU e volta à abertura 1');
   console.log('  C. o servidor: só na leaf, `no-store`, tecto, e nomes de cookie sem valores');
   console.log('  D. `null` nas rotas que não são dela\n');
 })();

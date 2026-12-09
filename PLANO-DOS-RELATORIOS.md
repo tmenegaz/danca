@@ -844,6 +844,25 @@ fase que não se pode testar sozinha **diz por que**, e as duas andam juntas.
 
 ### 8.0.1 A sonda do navegador — o instrumento, e como se usa
 
+**MEDIDO a 09/12/2026 — o navegador do WhatsApp GUARDA o cookie.** Doze aberturas num Android
+(`Chrome/158 Mobile`, o navegador de dentro do WhatsApp): um cookie escrito às 20:32:25 foi lido às
+20:33:08, **42 s e duas aberturas depois**; o `localStorage` o mesmo; o `sessionStorage` **nunca**
+(0 de 12), porque morre a cada abertura. E o cookie **chega ao servidor** — `cookiesDoPedido` traz
+`lastro_sonda` nas doze. **O desenho do §10.7 mantém-se:** o dispositivo é reconhecível, o código
+pede-se uma vez, e as quatro vagas têm onde ser escritas.
+
+> **A consequência que a medição obriga, e não é a óbvia: o cookie é COMODIDADE, não mecanismo.**
+> O que se mediu é um Android; o iOS é outro motor, e a resposta de um não vale para o outro. Se a
+> página depender do cookie para **deixar entrar**, o dia em que ele faltar é o dia em que a página
+> não abre. Se depender dele para **não pedir o código outra vez**, o dia em que ele faltar é o dia
+> em que se pede o código — chatice, não avaria. **O código é o portão; o cookie é a porta
+> giratória.** E o `sessionStorage` sai do desenho: morre a cada abertura.
+
+**O que continua por medir:** **iOS**, se ela tiver um iPhone (o resultado vale para aquele
+aparelho, e não se generaliza). E o fecho a sério: o intervalo de 42 s é compatível com o WhatsApp
+ter sido fechado, mas o registo **não contém esse facto** — a decisão de desenho acima não depende
+dele, e é por isso que é a decisão certa.
+
 **O instrumento está no ar** desde 09/12/2026, na leaf:
 
 ```
@@ -869,10 +888,10 @@ persiste» — e a conclusão seria a oposta da verdade. A 2 separa «sobreviveu
 
 **O que a resposta decide, e são dois desenhos:**
 
-| o que a passagem 3 mostra | o que passa a valer |
+| o que a abertura mostra | o que passa a valer |
 |:--|:--|
-| o cookie (ou o `localStorage`) com o identificador | o dispositivo é reconhecido, e o código de **seis dígitos pede-se uma vez** por dispositivo — o desenho do §10.7 fica como está |
-| nada | o código pede-se **sempre**, e as quatro vagas precisam de outra âncora — provavelmente a **direção** a marcar «este já foi autorizado» (§10.6), com o custo de ela ter de o fazer a cada troca de aparelho |
+| **GUARDOU** | o dispositivo é reconhecido, o código pede-se uma vez, e as quatro vagas têm onde ser escritas — **é o que se mediu a 09/12/2026 no Android** |
+| **NÃO GUARDOU** | o código pede-se **sempre** — e como isso é uma chatice e não uma avaria, o cookie nunca pode ser o que decide se a página abre (§ acima) |
 
 **Duas limitações que ficam escritas, porque a conclusão não pode ser maior do que a medição:**
 
