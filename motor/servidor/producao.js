@@ -22,6 +22,11 @@
 
 const { fetch: portaFetch } = require('./cloudflare.js');
 const bastidores = require('./bastidores.js');
+/* A SONDA DO NAVEGADOR (09/12/2026) — o instrumento que mede o que o navegador embutido do
+ * WhatsApp guarda, e que decide se o código de seis dígitos se pede uma vez ou sempre. É
+ * TEMPORÁRIA: `sonda-do-navegador.ativa()` só devolve `true` quando o `AMBIENTE` é `leaf`, e o
+ * módulo explica no cabeçalho porque é que ela vive aqui e quando sai. */
+const sondaDoNavegador = require('./sonda-do-navegador.js');
 // A MARCA DO SISTEMA (agora um link para a raiz) e o preenchimento do slot vazio. Ver
 // `comAparencia`.
 const comercialDoNucleo = require('../nucleo/comercial.js');
@@ -1572,6 +1577,19 @@ async function fetch(request, env) {
         { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola, envDoPedido: env });
     }
   }
+
+  /* A SONDA DO NAVEGADOR (09/12/2026).
+   *
+   * Fica DEPOIS das travas e ANTES dos ramos do conteúdo, e as duas metades importam: depois das
+   * travas porque não faz sentido medir um navegador num Worker cuja identidade está quebrada;
+   * antes dos ramos porque `/sonda-do-navegador/` não é caminho do pacote, e sem este ramo o
+   * `ASSETS` devolveria o 404 de sempre — a rota existiria no código e não no ar.
+   *
+   * Devolve `null` quando não é dela (ou quando o ambiente não é a leaf), e é assim que a sonda
+   * não custa uma linha ao resto do ficheiro. */
+  const respostaDaSonda = await sondaDoNavegador.atender(request, env,
+    { path, prefixo: prefixoDaEscola });
+  if (respostaDaSonda) return respostaDaSonda;
 
   // 1. A porta de elicitação, sob os dois prefixos. Retira-se o prefixo do caminho
   //    (a rota vê `/`, `/api/…`, `/assets/…`) e a ponte lê o conteúdo do

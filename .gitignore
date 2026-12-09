@@ -2319,3 +2319,10 @@ validacoes/**/*.pdf
 # dos professores seguem-na, e o `/api/escolas` compõe pela mesma função. Sem esta linha fica fora
 # do repositório a única coisa que sabe dizer se a ligação de uma escola ainda abre.
 !experimentos/provar-o-endereco-da-escola.js
+
+# A PROVA DA SONDA DO NAVEGADOR (09/12/2026). 41 asserções: a leitura antes da escrita nos três
+# cenários, a passagem classificada (1/2/3) com o caso «nada persiste» a devolver sempre 1, e o
+# servidor — só na leaf, `no-store`, o tecto da lista, e os NOMES dos cookies sem os valores.
+# Sem esta linha fica fora do repositório a única coisa que sabe dizer se o instrumento ainda mede
+# o que diz medir.
+!experimentos/provar-a-sonda-do-navegador.js

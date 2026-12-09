@@ -72239,3 +72239,52 @@ como trabalho declarado**, e não como trabalho feito.
 
 **Onde entrou.** `PLANO-DOS-RELATORIOS.md` (novo), `ESTADO-ATUAL.md` §10 e a linha de actualização
 parcial no cabeçalho. O `HANDOFF.md` foi regenerado por `tools/gerar-handoff.sh`, não à mão.
+
+## 09/12/2026 — O instrumento que mede o navegador do WhatsApp, e não a crença sobre ele
+
+**A pergunta, e porque é que ela não se responde de cabeça.** O link do aluno vai chegar por
+WhatsApp e vai ser aberto pelo navegador **de dentro** do WhatsApp. Se esse navegador guardar
+cookie, o código de seis dígitos pede-se **uma vez** por dispositivo e os quatro dispositivos têm
+onde ser escritos. Se não guardar, o código pede-se **sempre** e a lista dos quatro precisa de
+outra âncora. As duas frases que se ouvem por aí — «no Android é Chrome Custom Tabs, no iOS é
+SFSafariViewController» — são documentação de terceiros, envelhecem sem avisar, e as duas
+plataformas já mudaram de comportamento. **A regra da casa é medir no sítio onde o defeito
+aparece**, e o sítio é o telemóvel dela.
+
+**O que foi construído, e é temporário por declaração.** `motor/servidor/sonda-do-navegador.js` —
+uma página e um `POST`. A página lê os três armazéns **antes** de escrever, grava um
+identificador nos três, mostra o que encontrou e diz qual é o passo seguinte. São **três
+passagens**, e a terceira é a única que responde: (1) abrir pelo chat, (2) tocar no link outra vez
+**sem** fechar o app, (3) **fechar o WhatsApp de vez** e reabrir. A passagem 2 existe por uma razão
+precisa — sem ela, um `sessionStorage` que funciona passaria por «nada persiste».
+
+**A trava, e são duas.** A rota só responde quando `AMBIENTE` é `leaf`, e o **promotor reescreve o
+`AMBIENTE` em cada casa** (`leaf` → `beta` → `prod`) — portanto a sonda **não viaja**. E a data de
+saída fica escrita no cabeçalho do módulo: ela **há-de ser apagada** quando a medição fechar, e não
+fica a viver por inércia num Worker de produto.
+
+**O que o instrumento NÃO guarda, e é a asserção que mais importa na prova.** Do cabeçalho `Cookie`
+saem os **nomes**, nunca os valores; o endereço IP não entra — guarda-se país, `colo` e ASN, que
+distinguem «mesma rede» de «outra rede» sem escrever um endereço de pessoa em sítio nenhum. Um
+instrumento que ia medir privacidade não pode ser o sítio onde ela se perde.
+
+**A prova: `experimentos/provar-a-sonda-do-navegador.js`, 41 asserções.** O script medido é o
+**verdadeiro** — extraído de `paginaDaSonda()` e corrido num contexto que simula o navegador —, para
+que a prova não possa estar a medir uma segunda cópia da lógica. Três cenários: guarda tudo, guarda
+só o `localStorage`, não guarda nada. **A prova morde:** com o defeito clássico introduzido de
+propósito — ler os armazéns **depois** de escrever —, **8 asserções falham** e a primeira a falhar é
+a que diz que a primeira abertura não tem nada para encontrar. Reposto o ficheiro, **41 de 41**.
+
+**Dois defeitos apanhados pela própria prova antes do commit**, e ficam escritos porque são da
+família que este projecto persegue: (a) o `get()` falso do KV ignorava o segundo argumento e
+devolvia a string, e a sonda via «não há lista nenhuma» — o tecto parecia funcionar por acaso; (b) o
+contador de identificadores do teste era global, e o segundo cenário começava no `id-4`.
+
+**O que isto ainda NÃO é.** Não é a medição. A medição é ela a abrir o link três vezes no
+telemóvel dela; o que existe agora é o instrumento que a regista, e que diz **o que** está a medir.
+O resultado lê-se do KV (`sonda-do-navegador/registos`) e entra aqui como numero medido, com a data
+e o aparelho — não como recomendação.
+
+**Onde entrou.** `motor/servidor/sonda-do-navegador.js` (novo), três linhas em
+`motor/servidor/producao.js` (o `require` e o despacho, com o porquê de ficar depois das travas),
+`experimentos/provar-a-sonda-do-navegador.js` e a linha no `.gitignore`.
