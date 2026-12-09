@@ -71939,3 +71939,21 @@ exercício↔termo, no servidor e no cliente.
 - **35 verbetes sem descrição nenhuma** (`Rond de jambe à terre`, `Passé`, `Attitude`, `Sauté`,
   `Changement`, e todos os grandes saltos). É a mesma lacuna, em maior escala, e fica listada no
   ficheiro para quem a for preencher.
+
+### O que ficou por preencher — a lista dos verbetes sem descrição
+
+Ela pediu a lista. É a lacuna de conteúdo do dicionário, e não um defeito: 35 entradas do catálogo
+não têm descrição nenhuma, e 11 têm uma linha só. **Nada disto foi inventado.**
+
+**Sem descrição (35):** `Rond de jambe à terre` · `Passé` · `Attitude` · `Sur le cou-de-pied` ·
+`Grand plié` (novo, desta data) · `Sauté` · `Changement` · `Échappé sauté` · `Temps levé` · `Jeté` ·
+`Soubresaut` · `Entrechat` · `Brisé` · `Cabriole` · `Ballonné` · `Ballotté` · `Emboîté` ·
+`Grand jeté` · `Grand assemblé` · `Saut de chat` · `Coupé` · `Tombé` · `Glissade` · `Chassé` ·
+`Pas de bourrée` · `Couru` · `Pas de basque` · `Failli` · `Balancé` · `Chaîné` · `Déboulé` ·
+`Piqué turn` · `Pirouette en dehors` · `Pirouette en dedans` · `Fouetté en tournant`.
+
+**Com uma linha só:** `Rond de jambe en l'air` («Círculo da perna no ar.») · `À la seconde` ·
+`Devant` · `Derrière` · `En avant` · `En arrière` · `Dessus` **e** `Dessous` (ambos «Relação entre
+pernas.» — os dois que a prova declara) · `En tournant` · `À terre` · `En l'air`.
+
+A lista vive no ficheiro; quem escrever as definições não precisa de a procurar.
