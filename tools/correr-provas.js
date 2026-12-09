@@ -145,6 +145,13 @@ const TECTOS_DECLARADOS = new Map(Object.entries({
   // corrida a seis em paralelo. Declarar 90 s devolve-lhe o que ela mede, e ela continua a
   // reprovar quando reprova (não há aqui espera por rede: é geometria local).
   'provar-a-navegacao-do-painel.js': 90,
+  // O PO a três eixos, em jsdom: mede-se sozinha em 3,0–4,7 s (três corridas a 09/12/2026) e
+  // estoura o tecto de 20 s quando corre com as outras a seis em paralelo. Não pendura — e o
+  // que a atrasa não é o que ela mede: um laço de 30 × 100 ms à espera do corpo do sujeito, que
+  // assenta quando o jsdom tem CPU. Declarar 60 s devolve-lhe o que ela mede, e ela continua a
+  // reprovar quando reprova. Medida no dia em que apareceu vermelha duas vezes seguidas na
+  // suíte inteira e verde três vezes seguidas sozinha.
+  'provar-eixos-do-po.js': 60,
 }));
 
 /** O tecto de UMA prova: o maior entre o da corrida e o que ela declara. */

@@ -72388,3 +72388,22 @@ outra vez**, o dia em que ele faltar é o dia em que se pede o código — chati
 **O que continua por medir:** só o **iOS**, se ela tiver um iPhone. A rota da sonda continua no ar por
 causa disso, e continua presa à leaf (`AMBIENTE`) — não viaja para a beta nem para a produção. A data
 de saída está declarada no cabeçalho do módulo desde o primeiro dia.
+
+## 09/12/2026 — Um tecto declarado para uma prova que não pendura (`tools/` — motivo declarado)
+
+**Porque é que se toca num ficheiro congelado.** `tools/` está em `CONGELAMENTO.md`, e alterá-lo exige
+motivo declarado, entrada neste registo e commit próprio. É este commit.
+
+**O que aconteceu.** `provar-eixos-do-po.js` apareceu vermelha **duas vezes** na suíte inteira, com a
+marca de «REGRESSÃO», e passou **três vezes seguidas sozinha** — 3,0 s, 3,7 s e 4,7 s, medidas a
+09/12/2026. O tecto da corrida a seis em paralelo é 20 s, e a prova espera num laço de 30 × 100 ms
+pelo corpo do sujeito assentar no jsdom. Com CPU disputada, o laço vence o tecto.
+
+**O que se declarou, e não se mudou.** A prova **não** foi tocada, nem o laço encurtado, nem o número
+de tentativas reduzido — isso seria fazer a prova medir menos para caber no tempo. Acrescentou-se uma
+linha a `TECTOS_DECLARADOS`, com o motivo ao lado, que é como este ficheiro já resolve o mesmo
+problema em quatro outras provas. **60 s não esconde nada:** a prova continua a falhar quando falha.
+
+**O que a medição impediu de concluir.** A primeira leitura foi «regressão da Fase 0b». Não era: a
+prova mede a Porta em jsdom, e o invólucro do `fetch` que a 0b lhe acrescentou custa microssegundos.
+Foi a corrida a seis, e a prova a dizer a mesma coisa três vezes seguidas sozinha.
