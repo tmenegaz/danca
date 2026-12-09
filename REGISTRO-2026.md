@@ -71758,3 +71758,46 @@ fechou a medida.
 **O quadro completo, então:** os três tokens funcionam, nenhum expira, a leaf e o beta já não veem a
 zona da produção, a produção continua com DNS e rotas, e o deploy tem as permissões de escrita que
 precisa nas três casas.
+
+### 8. Os dois tokens que ninguém reconhecia: um é nosso, o outro não é de ninguém
+
+Ela deu os tempos de uso: **`Cloudflare Danca APP` há 19 min**, **`Danca Build Token` há 8 h**. A
+partir daí as duas perguntas têm resposta, e são respostas diferentes.
+
+**Referência de tempo:** 19 min antes das 22:04 locais = **00:45 UTC**; 8 h = **17:04 UTC**.
+
+**O `Danca APP` (19 min) é nosso.** Nessa janela correram exatamente duas coisas que falam com a
+Cloudflare: a `provar-isolamento-dos-ambientes` (às 21:44, com os três tokens do `.env`) e o
+`GET /api/dominio` nos três painéis (às 21:47, com o token guardado no **segredo do Worker**). Um
+token usado há 19 min é, portanto, um que os instrumentos desta casa consomem — e não uma peça
+estranha.
+
+**O `Danca Build Token` (8 h) não é usado por nada do que corre hoje** — e isto deduz-se, não se
+supõe:
+
+- **não é nenhum dos três do `.env`**, porque os três foram usados por mim há 19 min (a prova de
+  isolamento) e o painel mostra o uso mais recente;
+- **não é o segredo do CI**, porque houve três deploys há uma hora (23:57 na leaf, 00:01 no beta,
+  00:05 na produção) e ele continuaria a marcar uma hora, não oito;
+- **não é esperado por nenhum ficheiro do repositório** — procurado por nome em `.js`, `.sh`,
+  `.yml`, `.jsonc` e `.md`, e não há uma única referência.
+
+**O que fica por decidir é dela, e é um minuto.** O painel mostra o **id** de cada token no URL da
+página de edição (`…/api-tokens/edit/<id>`). Os três do `.env` têm estes:
+
+| | id |
+|:--|:--|
+| `CLOUDFLARE_API_TOKEN_PROD` | `6d437f840d92d140d9747c12a1d0bc0f` |
+| `CLOUDFLARE_API_TOKEN_LEAF` | `cd5ea4911cee56246d31f747a2df9d16` |
+| `CLOUDFLARE_API_TOKEN_BETA` | `079ca312a58ddc6e25111647dd207d4e` |
+
+- se o id do `Danca APP` **casar** com um destes, ele é um dos nossos e basta **renomeá-lo** para o
+  que ele é (o nome de hoje não diz nada a quem o encontra);
+- se **não casar**, é o token guardado no segredo do Worker — e nesse caso o nome certo é
+  `worker-prod` ou equivalente, porque é ele que faz o expurgo e o provisionamento;
+- o `Danca Build Token`, com **26 permissões** e sem uso nem referência, é o único dos cinco que não
+  se sabe a quem serve. Um segredo que não se sabe a quem serve é um segredo a mais.
+
+**Não revoguei nada, e não é timidez:** revogar o token do Worker derruba o expurgo da produção e o
+aprovisionamento, e revogar o do CI derruba os três deploys. A ordem certa é identificar pelo id,
+depois revogar — e a identificação é do lado do painel, que é onde os nomes estão.
