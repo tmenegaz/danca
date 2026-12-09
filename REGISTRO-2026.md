@@ -72163,3 +72163,51 @@ hoje acha».
 A lição fica escrita: `regerar-derivados --escrever` **não é** um comando de efeito limitado ao
 documento que se está a olhar. Ele reescreve oito fontes de uma vez, e a diferença entre elas é a
 diferença entre uma observação nova e um elenco que mudou sem ninguém pedir.
+
+## 09/12/2026 — A nota fiscal entra no mapa do produto, como frente, e não como código
+
+**O que motivou.** Ela levantou o assunto a 09/12/2026, a meio do plano dos relatórios, e foi clara
+sobre o lugar: «eu acho que não cabe colocar nesse plano, mas a gente tem um plano… talvez possa
+registar em algum lugar que a gente lembrar que tem que pensar esse plano.»
+
+O facto que traz é **externo ao repositório**: a reforma tributária do ano seguinte obrigaria pessoas
+físicas que recebem acima de um valor e não têm vínculo de emprego a **emitir nota fiscal** por um
+imposto novo (a CBS), com uma inscrição própria que «não é MEI nem empresa». E dela saem **dois
+negócios** que partilham o mesmo mecanismo: a Lastro emite para a escola o que vendeu, e **cada
+professor emite para a escola que o contratou** o serviço que prestou.
+
+**O que foi decidido.** A matéria entra no **`PLANEJAMENTO-LASTRO.md` como frente L16** — o sítio que o
+próprio documento declara ser «o mapa de evolução do produto» —, com os oito itens que as outras
+frentes têm, e **prioridade P4**. Não entra no `PLANO-DOS-RELATORIOS.md`: aquele documento é dos dois
+relatórios, e misturar-lhe matéria fiscal tornaria nenhum dos dois legível.
+
+**E o que ficou declarado sem ser medido, de propósito.** Metade do que se sabe da norma veio da
+boca dela com a marca da dúvida — *«eu acho que é algo acima de três mil reais»*, *«não sei exatamente
+o termo»*. A frente **não fecha essas frases**: escreve-as como **declaradas** e põe ao lado a tabela do
+que falta verificar (o limite exato, qual imposto, o nome da inscrição, se o ensino de dança continua
+sob o ISS, e quando). **Nada desta frente se implementa antes de a tabela estar preenchida** — e não se
+preenche por raciocínio, preenche-se com a norma e com um contador. Inventar «três mil» seria a mesma
+família de erro que inventar uma data pedagógica.
+
+**O elo que vale registar antes de se perder.** O **relatório do professor** — a frente que está em
+construção — é, para a L16, **a descrição do serviço prestado**: é dele que sai «o que se fez no
+período» que a nota precisa de declarar. Um sistema que registra o que aconteceu em cada aula tem, de
+graça, a matéria-prima da nota que fatura a aula. **O que ele não tem é o preço** — e é essa a primeira
+lacuna que a frente nomeia.
+
+**Onde entrou.** `PLANEJAMENTO-LASTRO.md` — a frente **L16** (§4), a sua linha no quadro-resumo, a
+camada **8** na sequência sugerida, e a contagem do documento (dizia «treze frentes» e tinha quinze;
+passa a dezasseis, que é o número real).
+
+**E um erro meu, apanhado antes do commit.** A primeira versão do item «Situação atual» da L16
+afirmava que a varredura de termos fiscais dava **«0 ocorrências»**. Não dava: dava **uma**, em
+`PLANO-DO-CONSULTOR.md` §4.1 — «um consultor pode ser uma pessoa que factura por MEI» —, e essa uma
+é precisamente a que importava. O comando estava certo; a pergunta é que estava errada. Eu perguntei
+«existe direito fiscal no repositório?» quando a pergunta que servia era «existe algum sítio que já
+trate de um segundo emitente?». **A resposta era sim, e está implementada**:
+`motor/nucleo/consultores.js` aceita CPF **e** CNPJ como alternativas que não se substituem, e
+`normalizarCnpj` já vive em `cadastro-da-escola.js`. Fica escrito no documento com a nota de correção
+datada, porque a nota vale mais do que a frase que substituiu.
+
+**O que NÃO se fez.** Não se tocou em `PLANO-DOS-RELATORIOS.md`, e não se escreveu uma linha de código:
+a frente abre com uma verificação, não com uma implementação.

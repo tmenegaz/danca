@@ -3,7 +3,7 @@
 > **Resumo (para o HANDOFF):** o mapa de evolução do **Sistema Lastro** (o nome comercial do
 > produto; `Projeto Ciclo` segue como o nome do protótipo e deste repositório). Diagnóstico do
 > que existe hoje — as três fontes, o envelope, as famílias de chave, os identificadores, os
-> relacionamentos, os índices, o versionamento e o comercial — e **treze frentes** com objetivo,
+> relacionamentos, os índices, o versionamento e o comercial — e **dezasseis frentes** com objetivo,
 > lacunas, dependências, entregas, critérios verificáveis, riscos e prioridade. Nada foi
 > implementado: este documento é o mapa, não a obra.
 >
@@ -1320,7 +1320,9 @@ teto de aulas era a capacidade da infraestrutura, que esta decisão fixa na leit
 
 ## 4. As frentes
 
-Treze frentes. Cada uma traz os oito itens pedidos. A **prioridade** é sugerida — a decisão é sua.
+Dezasseis frentes. Cada uma traz os oito itens pedidos. A **prioridade** é sugerida — a decisão é sua.
+A **L16** entrou a 09/12/2026, por um facto externo ao repositório — a reforma tributária —, e é a única
+cuja especificação **não se pode fechar lendo o código**: depende de uma norma que muda.
 A **L13** (a identidade visual como escolha, 16/10/2026) **não reordena nada**: entra em **P3**, com
 o mesmo peso da L12, e o motivo está declarado na própria frente. A classificação do que existe
 hoje está em **§2.10**; o catálogo pergunta por pergunta, em **§7**; e a cobertura de cada requisito
@@ -1345,6 +1347,7 @@ visual** —, em **§8**.
 | **L12** | A jornada comercial: a oferta, o período gratuito e a comunicação | **P3** | a contratação | L8 (o valor) · L9 (a trava) · **C12** (as durações) · **C13** (onde a página vive) · **C17** (o administrador do e-mail) · **C18** (os quatro estados e o que é «pagante») · **o canal** (externo) |
 | **L13** | A identidade visual como escolha: o catálogo das doze combinações | **P3** | — (não destranca frente nenhuma) | o contrato de forma (`IDENTIDADE-VISUAL.md`) · **C15 decidida em 18/10/2026: a preferência é da escola**, e o mecanismo é o servidor · o *quando* (*A × B*) continua aberto, e decide **onde o valor mora** |
 | **L14** | O catálogo de turmas prontas — a oferta que se vende | **P3** | uma fonte de receita nova, e o primeiro conteúdo vendável | L8 (o valor) · L9 (a trava) · L11/L12 (a venda) · **decisão C19** (o que é «turma pronta») · **o ritmo do catálogo** (ver a frente) |
+| **L16** | **A nota fiscal de serviço** — a Lastro para a escola, e cada professor para a escola que o contrata | **P4** | a conformidade fiscal do produto e dos professores | **a verificação da norma** (§L16) · L8 (o valor) · L11 (quem paga, e quanto) · o emitente municipal e o certificado (externos) |
 
 > **A trilha mais curta até valor entregue:** L1 + L2 → L3 → L4 → **T01 ou P01** (as duas únicas
 > perguntas do catálogo que ficam viáveis sem decisão de conteúdo — §7). O resto do catálogo
@@ -3575,6 +3578,110 @@ mas fora desta conta, que é a dos minutos.
 - **Prioridade.** **P2** — depois de L1/L2 e em paralelo com L6; não destranca nenhuma frente de
   dado, mas é a primeira que **usa** o dado que já existe para produzir valor visível ao professor.
 
+
+### L16 — A nota fiscal de serviço: a Lastro para a escola, e cada professor para a escola que o contrata
+
+- **Objetivo e justificativa.** Emitir **nota fiscal de serviço** em dois sentidos, e são dois
+  negócios diferentes que partilham o mesmo mecanismo: **(1)** a **Lastro** emite para a escola o
+  serviço que vendeu — no seu próprio nome, pelo emitente da prefeitura; **(2)** cada **professor**
+  que usa o sistema emite para a escola que o contratou, pelo serviço que prestou. O segundo é o que
+  torna isto uma frente de produto e não só de retaguarda: **o professor que dá aula como pessoa
+  física passa a ter no Lastro o instrumento com que se formaliza**, e o sistema já sabe o que ele
+  fez — que ciclos, que aulas, para que escola, em que período.
+
+  **A origem é externa ao repositório**, e foi declarada pela proprietária a 09/12/2026: a **reforma
+  tributária** que entra em vigor no ano seguinte cria a obrigação de emitir nota, por via de um
+  imposto novo (**CBS**), a pessoas físicas que recebem a partir de um determinado valor e não têm
+  vínculo de emprego — que passariam a ter uma inscrição própria, «uma espécie de CNPJ», que **não é
+  MEI nem empresa**. Palavras dela: *«eu não sei exatamente o termo, mas seria tipo um CNPJ
+  digital… isso pode ser interessante pra gente»*.
+
+- **Situação atual.** **O mecanismo fiscal não existe; o lugar onde ele encaixa já existe.**
+  Medido a 09/12/2026, com `grep -rniE "nota fiscal|nfs-?e|reforma tribut|\bCBS\b|\bIBS\b|\bMEI\b"`
+  em todos os `.md`: **uma** ocorrência de direito fiscal, e não é ruído —
+  `PLANO-DO-CONSULTOR.md` §4.1 já trata do caso **«um consultor pode ser uma pessoa que factura por
+  MEI»**, e o tratamento **está implementado**, não só escrito: `motor/nucleo/consultores.js`
+  aceita **CPF e CNPJ como alternativas que não se substituem** (pelo menos um, e a recusa nomeia
+  qual falta), e `normalizarCnpj` já vive em `motor/nucleo/cadastro-da-escola.js`. **É o mesmo
+  encaixe que a inscrição do professor vai precisar** — dois documentos, uma pessoa, e nenhum dos
+  dois a fazer de conta que o outro não existe.
+
+  > **Correção de 09/12/2026, e vale mais do que a frase que substitui.** A primeira versão deste
+  > item afirmava **«0 ocorrências»**. O número era falso: a varredura deixa uma, e é a única que
+  > importava. O erro foi de leitura, não de comando — eu procurei «existe direito fiscal?» e
+  > respondi «não», quando a pergunta que servia era «existe algum sítio que já trate de emitente
+  > de documento fiscal?» e a resposta é **sim**. É a mesma família do `if` que filtrava o título
+  > vazio: a pergunta certa não é a que eu fiz.
+
+  Fora isso: não há emitente, não há certificado, não há integração, não há valor de serviço. O
+  que existe é **o encaixe para o segundo emitente** — e é por aí que esta frente começa, em vez
+  de inventar um modelo novo ao lado do que já está pensado.
+
+- **A VERIFICAR — e é o primeiro trabalho desta frente, não o último.** Tudo o que se sabe da norma
+  hoje é **declarado**, e a regra da casa é que declarado não é medido:
+
+  | o que foi declarado | o que falta saber |
+  |:--|:--|
+  | «acima de três mil reais» — *«eu acho que»* | qual é o **limite exato**, e se é por mês ou por ano |
+  | «um imposto novo chamado CBS» | se a obrigação da nota decorre da **CBS**, do **IBS**, ou dos dois — e qual deles toca o serviço de ensino |
+  | «tipo um CNPJ digital» | **o nome e a natureza** da inscrição — e se ela serve para o emitente municipal |
+  | «toda pessoa física que recebe» | se é **só** quem não tem vínculo, e como se prova isso |
+  | o serviço de dança | se continua sob o **ISS** municipal, ou se migra, e **quando** |
+  | a NFS-e | se o padrão **nacional** já cobre o município, e se dispensa o credenciamento local |
+
+  **Nada desta frente se implementa antes de a tabela acima estar preenchida** — e não se preenche
+  por raciocínio: preenche-se com a norma e com um contador. Escrever código sobre «eu acho que é
+  três mil» é a mesma família de erro que inventar uma data pedagógica.
+
+- **Lacunas.** (a) **O valor do serviço não existe em sítio nenhum** — o sistema sabe *quantas* aulas,
+  não *por quanto*; e o preço do contrato entre professor e escola é dado de fora (L8 trata do valor
+  da Lastro, não deste); (b) **quem é o emitente** — a Lastro, o professor, ou os dois com identidades
+  separadas (é a mesma pergunta de C11/L11, mas com consequência fiscal); (c) **o certificado e o
+  emitente municipal** são externos, e nenhum dos três ambientes os tem; (d) **não há registo de
+  «serviço prestado no período»** — e é aqui que esta frente toca a que está em curso: **o relatório
+  que se está a construir é a prova do serviço que a nota fatura** (ver «Riscos»); (e) **o
+  professor como pessoa jurídica fiscal** não tem identidade no sistema — hoje ele tem `slug`, `cpf` e
+  contacto, e mais nada.
+
+- **Dependências.** **A norma verificada** (bloqueia tudo) · **L8** (o valor) · **L11** (quem é o
+  emitente e onde vive o estado) · **o emitente municipal e o certificado** (externos, por ambiente) ·
+  e, para o lado do professor, **o relatório do professor da frente em curso** — que é o documento que
+  descreve o serviço.
+
+- **Entregas.** (1) A tabela do «a verificar» **preenchida**, com a fonte de cada linha, e a decisão
+  escrita sobre **quem emite o quê**; (2) o **registo do serviço prestado** por período — que ciclos, que
+  aulas, para que escola, com que professor — derivado do que já existe, sem pedir nada novo ao
+  professor; (3) a **identidade fiscal** de cada emitente (professor e Lastro), no registo e não no
+  índice; (4) a **emissão** propriamente dita, com o desfecho guardado como o `correio` já guarda os
+  seus; (5) o **cancelamento e a substituição** — uma nota errada não se apaga, corrige-se por nota
+  nova, que é a regra da proveniência aplicada ao fisco.
+
+- **Critérios verificáveis.** Uma nota emitida em **homologação** no município de ensaio, com o
+  número e o `id` guardados no registo; o valor e o período conferidos contra o registo do serviço;
+  uma nota cancelada com o motivo, e a substituta ligada à anterior; e a prova de que **nenhum dado de
+  aluno** entra na nota (a nota é do serviço, não de quem o recebeu).
+
+- **Riscos.** (a) **É matéria fiscal, e a lei muda** — o desenho tem de aceitar que a regra de hoje não
+  é a de amanhã, e que o código vai ser mexido; (b) **o erro fiscal tem custo real**, e não é um
+  ecrã feio: daí a verificação antes de qualquer linha; (c) **privacidade**: uma nota fiscal com o
+  nome do aluno seria a pior fuga possível — o serviço é «aulas de balé», não «aulas para a Vavá»;
+  (d) **a tentação de fundir esta frente com L8/L11**: partilham o valor e o emitente, e separá-las
+  por completo produziria duas verdades sobre o mesmo número — o que se partilha é a **fonte** do
+  valor, não o desenho da nota.
+
+- **Prioridade.** **P4** — a mais baixa, e é deliberado. Não destranca nada do que está em curso, e o
+  seu primeiro trabalho (**verificar a norma**) não precisa de código. Entra na pauta **agora** por uma
+  razão só: a reforma é do ano que vem, e uma frente que só se pensa quando dói é uma frente que se
+  faz com pressa e sobre a norma de ontem.
+
+  **E há um elo com o que está em curso, que vale registar antes de se esquecer:** o **relatório do
+  professor** (a frente em construção, `PLANO-DOS-RELATORIOS.md`) é, para esta frente, **a descrição do
+  serviço prestado** — é dele que sai «o que se fez no período» que a nota precisa de declarar. Não é
+  coincidência: um sistema que registra o que aconteceu em cada aula tem, de graça, a matéria-prima da
+  nota que fatura a aula. O que ele **não** tem é o preço.
+
+---
+
 ## 5. Sequência sugerida
 
 **Por camadas** — cada camada só começa quando a de baixo está fechada:
@@ -3589,6 +3696,8 @@ mas fora desta conta, que é a dos minutos.
 | **5 — a porta** | **L11** (o lado público, o adaptador e a simulação — E1, E2) · **L12** (a oferta, o período gratuito e a comunicação) | **corre em paralelo a tudo o resto**: não depende do dado nem do provedor. O que ela tem de comercial — **E3** o valor, e toda a **L12** — só entra depois de **L8/C8**; e a integração real (**E8**) só entra quando o provedor responder. **J1 e J3 de L12 não dependem de nada externo** e podem começar desde já |
 | **6 — a forma** | **L13** (a identidade visual como escolha — o catálogo das doze combinações) | **corre em paralelo a tudo o resto**, e é a camada mais independente do documento: não depende do dado, nem do provedor, nem do valor, nem da porta. O que ela espera **não é uma frente** — é a decisão de **C15** (a preferência é de quem), que **precede** o desenho da persistência — **decidida em 18/10/2026: da escola**. **As duas camadas 5 e 6 são as únicas cujo começo não espera por outra camada** |
 | **7 — o copiloto** | **L15** (o agente por ferramentas) | depende de **L1/L2** (as chaves que as ferramentas procuram) e de **L6** (o catálogo a que uma das oito ferramentas encaminha); dá matéria ao medidor de **L7** e só vira produto pago com **L9/L11**. Pode começar pelo **encanamento** (binding, registo, MCP, prova) sem esperar por L6 completo — o que **não** pode é prometer consultas que o catálogo ainda não responde |
+
+| **8 — a conformidade** | **L16** (a nota fiscal de serviço) | **não depende de nenhuma camada anterior para começar** — o primeiro trabalho é verificar a norma, e isso não é código. Para *entregar*, depende de **L8** (o valor) e de **L11** (quem paga, e quanto), e de dois elementos externos: o emitente municipal e o certificado. Entra na pauta **agora** e implementa-se **depois**, porque a reforma é do ano seguinte e uma frente pensada com pressa faz-se sobre a norma de ontem |
 
 **O que não se deve fazer.** Implementar L6 antes de L1/L2/L3 **e de L10** — produziria consultas
 sobre chaves instáveis, sobre um dado sem leitor e sobre conceitos que o modelo não tem, e cada
