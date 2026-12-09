@@ -71594,3 +71594,89 @@ para quem tenha o link — o nome existe e a página não.
 **Isto é o resíduo do expurgo de 07/12, feito quando o token ainda não tinha DNS.** Os dois registos
 saem com dois cliques (Zona `padd.com.br` → DNS → apagar os `A` de `breu` e `clablun`), ou com um
 `DELETE` a partir do `.env` no dia em que esse token tiver `Zone → DNS → Edit`.
+
+## 08/12/2026 — As permissões foram dadas, e entraram com âmbito a mais na leaf e no beta
+
+**O que ela pediu para verificar.** «Verifica novamente se os tokens do Cloudflare Account tanto para
+Leaf, para prod e para beta estão funcionando. Eu fiz um ajuste aqui que eu acho que eu tinha
+configurado errado.»
+
+### 1. Os três funcionam
+
+Medido, cada token contra a sua própria casa (valores nunca impressos):
+
+| | leaf | beta | prod |
+|:--|:--|:--|:--|
+| `verify` | activo | activo | activo |
+| a conta que lê | `lastro-leaf` | `lastro-beta` | a da produção |
+| KV da casa | ok | ok | ok |
+| Workers | ok | ok | ok |
+| DNS da zona `padd.com.br` | ok | ok | ok |
+| Rotas da zona | **403** | **403** | **ok** |
+
+Nenhum expira. **A correção que ela fez no token da produção pegou**: o `CLOUDFLARE_API_TOKEN_PROD`
+do `.env` passou a ler o DNS, que antes respondia `Authentication error`.
+
+### 2. Mas a leaf e o beta passaram a alcançar a zona da PRODUÇÃO
+
+`padd.com.br` vive na conta da produção, é a **única** zona das três, e agora é visível aos três
+tokens. E não é só leitura. A sonda — um `DELETE` de um id que **não existe**, que nada apaga em
+nenhum desfecho:
+
+| sonda | leaf | beta | resposta certa |
+|:--|:--|:--|:--|
+| apagar um registo DNS da zona | **404 «81044 Record does not exist»** | igual | 403 |
+| apagar uma rota da zona | 403 | 403 | 403 |
+
+O `81044` é a autorização a **passar** e o registo a faltar. Traduzido: **uma credencial de ensaio
+pode apagar o DNS da casa que serve cliente.** É o defeito 1 do `PLANO-AMBIENTES` §3.2, na direção
+que ela mais teme — e é o oposto de «a prod não alcança a leaf e o beta», que já estava fechado.
+
+O que **não** acontece, e também foi medido: nenhum dado de KV atravessa (§C e §E da prova, verdes),
+as rotas estão fechadas, e a listagem de scripts de outra conta vem **vazia** — `200` com `[]` é a
+forma nova de a Cloudflare dizer «não vejo nada», e não uma fuga.
+
+**A correção é no painel, e é só tirar:** em cada token da **leaf** e do **beta**, apagar as linhas de
+permissão de **Zona** (`Zone → DNS` e `Zone → Workers Routes`). Aquelas duas casas não têm zona
+nenhuma para gerir; a permissão só existe para alcançar a da produção.
+
+### 3. A prova do isolamento passou a medir a escrita — e é ela que grita
+
+A `provar-isolamento-dos-ambientes` media a §B como «as contas recusam-se», presa ao código HTTP
+`10000`. A 08/12/2026 as respostas mudaram de **forma** sem mudar de fundo: a Cloudflare passou a
+responder `200` com lista vazia a uma permissão que existe mas cujo âmbito não inclui aquela conta.
+A asserção reprovava por não prever a segunda forma de dizer a mesma coisa — a mesma família do
+`.every` sobre uma lista vazia.
+
+Passou a medir **o facto**: «não vê script nenhum da outra conta» — que aceita as duas formas de
+recusa e reprova só quando vê um script alheio. E ganhou a secção que faltava: **a sonda de escrita**
+na zona da produção, com o `DELETE` de um id inexistente. É ela que está vermelha, e é ela que mede
+o que pode doer.
+
+A prova entra na linha de base de vermelhas **com o motivo escrito**, e sai no dia em que as
+permissões de zona saírem dos dois tokens. Não é tolerância: é o mecanismo que esta lista existe
+para permitir — a prova fica vermelha enquanto o defeito existe.
+
+### 4. Os dois tokens que ela não reconhece
+
+«`Danca Build Token` (26 permissões, usado há 7 horas) e `Cloudflare Danca APP` (7 permissões, usado
+há 9 minutos) — não sei se precisam existir.»
+
+**Não consigo responder daqui, e digo porquê em vez de adivinhar.** Listar os tokens da conta exige
+`User API Tokens: Read`, e os três que temos são *Account* tokens: `GET /user/tokens` responde
+`Unauthorized to access requested resource` com os três. O que sei é o que se mede:
+
+- **os três tokens do `.env` estão activos e funcionam**, e são os que as ferramentas e as provas
+  usam — verificado token a token;
+- o **Worker** usa um token guardado no segredo dele, que também verifica e tem DNS e rotas — é ele
+  que faz o expurgo, e é por isso que a limpeza do endereço passou a funcionar;
+- **«usado há 9 minutos» não é usado por nós**: nenhuma ferramenta desta sessão usa um token que não
+  esteja no `.env`, e o deploy usa o segredo do repositório no GitHub. Se um token com nome de
+  aplicação foi usado há nove minutos, foi **outra coisa** — o painel da Cloudflare, um `wrangler`
+  antigo num terminal, ou uma integração.
+
+**Como se sabe, e é um minuto:** Cloudflare → My Profile → API Tokens mostra, por token, o nome, as
+permissões, os âmbitos e o «Last used». Um token usado por nós nos últimos minutos é o que o deploy
+ou o Worker usam. O que não tiver explicação **revoga-se** — revogar é reversível (cria-se outro) e
+deixá-lo não é. E 26 permissões num token que ninguém sabe para que serve é o tipo de peça que a
+regra da casa não deixa em pé: um segredo que não se sabe a quem serve é um segredo a mais.

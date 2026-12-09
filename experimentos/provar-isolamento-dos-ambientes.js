@@ -97,6 +97,14 @@ if (faltando.length) {
     + ' (o `PLANO-AMBIENTES` §3.1 tem os ids; os tokens criam-se no dashboard)');
 }
 
+/* A ZONA DA PRODUÇÃO, descoberta em execução com o token dela (08/12/2026).
+ *
+ * `padd.com.br` vive na conta da produção e é a ÚNICA zona das três. É por isso que ela serve de
+ * cobaia para a pergunta que interessa: uma credencial de ENSAIO consegue mexer no DNS da casa que
+ * serve cliente? Antes desta secção, essa pergunta não era feita em lado nenhum — a B olhava só
+ * para a API das contas, e o DNS ficava de fora. */
+let ZONA_DA_PROD = null;
+
 const h = (t) => ({ Authorization: 'Bearer ' + t });
 
 async function json(url, token, init) {
@@ -138,16 +146,52 @@ const codigos = (r) => ((r.corpo && r.corpo.errors) || []).map((e) => e.code);
   }
 
   /* ------------------------------------------------------------------------------ B */
-  console.log('\nB. As contas recusam-se umas às outras (erro, e não lista vazia)');
+  console.log('\nB. As contas não se alcançam — nem em dado, nem em escrita');
+  {
+    const prod = AMBIENTES.find((x) => x.nome === 'prod');
+    const z = await json(API + '/zones?name=padd.com.br', prod.token);
+    ZONA_DA_PROD = (z.ok && (z.corpo.result || [])[0] && z.corpo.result[0].id) || null;
+    conferir('a zona da produção é descobrível pelo token dela (é a cobaia da escrita)',
+      Boolean(ZONA_DA_PROD), { status: z.status });
+  }
   for (const a of AMBIENTES) {
     for (const b of AMBIENTES) {
       if (a.nome === b.nome) continue;
-      /* O token da prod é «All accounts» e por isso NÃO é recusado — a secção E trata desse caso,
-       * e aqui ele fica de fora para a asserção poder ser estrita. */
-      if (a.nome === 'prod') continue;
       const r = await json(API + '/accounts/' + b.conta + '/workers/scripts', a.token);
-      conferir(`token ${a.nome} → API da conta ${b.nome}: recusado`,
-        !r.ok && codigos(r).includes(10000), { status: r.status, erros: codigos(r) });
+      /* A ASSERÇÃO MEDE O FACTO, E NÃO O CÓDIGO HTTP (08/12/2026).
+       *
+       * Estava escrita como «recusado» — `!ok` e o código 10000. A 08/12/2026 as respostas
+       * mudaram de FORMA sem mudar de fundo: a Cloudflare passou a responder **200 com lista
+       * vazia** a um token cuja permissão existe mas cujo âmbito não inclui aquela conta.
+       * Nenhum dado atravessa — o `[]` é literalmente «não vejo nada» —, e a asserção antiga
+       * reprovava por não ter previsto a segunda forma de dizer a mesma coisa.
+       *
+       * É a mesma família do `.every` sobre uma lista vazia: uma prova presa à forma da recusa
+       * fica cega quando a recusa muda de forma. O que se mede agora é **a lista**, e o que
+       * reprova é VER um script que não é daquela casa. */
+      const vistas = ((r.corpo && r.corpo.result) || []).map((x) => x.id);
+      conferir(`token ${a.nome} NÃO vê script nenhum da conta ${b.nome}`,
+        vistas.length === 0, { status: r.status, scripts: vistas });
+
+      /* E A ESCRITA, que é o que pode doer. A sonda é um `DELETE` de um id que não existe: se a
+       * permissão falta, a Cloudflare recusa (403/10000) antes de olhar para o id; se existe,
+       * responde «o registo não existe» — que é a autorização a passar. Nada é apagado em
+       * nenhum dos dois desfechos, e é por isso que esta é a sonda certa: mede o poder de
+       * escrever sem exercer nenhum. */
+      if (ZONA_DA_PROD && a.nome !== 'prod') {
+        const alvoFalso = '0'.repeat(32);
+        const dns = await json(API + '/zones/' + ZONA_DA_PROD + '/dns_records/' + alvoFalso,
+          a.token, { method: 'DELETE' });
+        /* `81044` é «Record does not exist» — isto é, a autorização PASSOU e só o registo é que
+         * não estava lá. Qualquer outra recusa (403/10000) é a resposta certa. */
+        conferir(`…e NÃO pode apagar o DNS da zona da produção (a sonda devolve recusa, não «não existe»)`,
+          !dns.ok && !codigos(dns).includes(81044), { status: dns.status, erros: codigos(dns) });
+        /* As rotas, pela mesma sonda. Aqui a permissão certa é não haver nenhuma. */
+        const rota = await json(API + '/zones/' + ZONA_DA_PROD + '/workers/routes/' + alvoFalso,
+          a.token, { method: 'DELETE' });
+        conferir(`…nem tocar nas rotas da zona da produção`,
+          !rota.ok, { status: rota.status, erros: codigos(rota) });
+      }
     }
   }
 
