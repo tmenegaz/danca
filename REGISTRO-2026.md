@@ -71680,3 +71680,22 @@ permissões, os âmbitos e o «Last used». Um token usado por nós nos últimos
 ou o Worker usam. O que não tiver explicação **revoga-se** — revogar é reversível (cria-se outro) e
 deixá-lo não é. E 26 permissões num token que ninguém sabe para que serve é o tipo de peça que a
 regra da casa não deixa em pé: um segredo que não se sabe a quem serve é um segredo a mais.
+
+### 5. Os dois registos órfãos saíram — com a guarda do sistema
+
+Decisão dela, e foi pedida antes de se tocar: «sim, remove os dois».
+
+O que se mediu antes de apagar, e é o que autoriza o gesto: `breu.padd.com.br` e
+`clablun.padd.com.br` eram `A → 192.0.2.1`, **proxyados** — a marca exata que o `desligarDominio`
+usa para distinguir «endereço que o sistema criou» de «endereço de outra pessoa». Um registo sem
+essa marca teria ficado; a guarda é a mesma do expurgo, e não uma segunda opinião escrita à mão para
+esta ocasião.
+
+Depois: os dois nomes **deixaram de resolver** (`http=000`), e o diagnóstico do próprio Worker da
+produção passou a dizer `com_registo: danca, lastro` e `com_rota: danca, lastro` — quatro linhas
+antes, duas agora. `danca.padd.com.br` continua a pedir senha (401) e `lastro.padd.com.br` continua
+a servir a página pública (200).
+
+**É a primeira limpeza de endereço que a produção faz sem gesto manual desde que as permissões
+entraram** — e a prova de que a resposta a «terei que fazer isso todas as vezes?» deixou de ser
+«sim»: o expurgo passou a poder fazê-lo sozinho.
