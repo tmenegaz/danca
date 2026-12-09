@@ -72291,16 +72291,20 @@ e o aparelho — não como recomendação.
 
 ## 09/12/2026 — MEDIÇÃO: o navegador do WhatsApp guarda o cookie. E o aparelho pode ser reconhecido
 
-**A resposta, e é a que a Fase 0d esperava.** A sonda foi aberta **doze vezes** no telemóvel dela
-(Android, `Chrome/158.0.0.0 Mobile` — o navegador de dentro do WhatsApp), entre as 20:32 e as 20:35
-de 09/12/2026, e o registo está no KV (`sonda-do-navegador/registos`). O que se mediu:
+**A resposta, e é a que a Fase 0d esperava.** A sonda foi aberta **vinte e duas vezes** no telemóvel
+dela (Android, `Chrome/158.0.0.0 Mobile` — o navegador de dentro do WhatsApp), entre as **20:32 e as
+20:38** de 09/12/2026, e o registo está no KV (`sonda-do-navegador/registos`). O que se mediu:
 
 | o que | resultado | como se sabe |
 |:--|:--|:--|
-| **cookie** | **GUARDA** | um cookie escrito às 20:32:25 foi **lido** às 20:33:08 — **42 s e pelo menos duas aberturas depois**; repetido às 20:33:31, 11 s depois |
-| **`localStorage`** | **GUARDA** | o mesmo padrão, com o mesmo identificador |
-| **`sessionStorage`** | **NÃO guarda** | **0 de 12** aberturas o encontraram — morre a cada abertura, mesmo sem o app ser fechado |
-| o cookie chega ao servidor | **sim** | `cookiesDoPedido` traz `lastro_sonda` em todas as 12 |
+| **cookie** | **GUARDA** | **seis cadeias** independentes de «escrito numa abertura, lido numa abertura posterior» — a mais longa **81 s** (20:35:35 → 20:36:57), e as outras 42 s, 29 s, 24 s, 16 s e 11 s |
+| **`localStorage`** | **GUARDA** | o mesmo padrão, com o mesmo identificador em todas as seis |
+| **`sessionStorage`** | **NÃO guarda** | **0 de 22** aberturas o encontraram — morre a cada abertura, mesmo sem o app ser fechado |
+| o cookie chega ao servidor | **sim** | `cookiesDoPedido` traz `lastro_sonda` em todas as 22 |
+
+**E a página nova já foi usada por ela, e respondeu o que devia:** às 20:38:08 disse **GUARDOU,
+abertura 1**, e às 20:38:24 **GUARDOU, abertura 2**. São as duas únicas linhas com `guardou` e
+`abertura` preenchidos — as anteriores são da versão que falava em «passagem».
 
 **A consequência para o §10.7 do plano: o desenho mantém-se.** O dispositivo **pode** ser
 reconhecido, portanto o código de seis dígitos **pede-se uma vez** por dispositivo e as quatro
@@ -72334,11 +72338,12 @@ mecanismo. **E continua a morder:** com o defeito de ler os armazéns depois de 
 **6 falham**.
 
 **O que continua por medir, e não se inventa.** (a) **iOS** — se ela tiver um iPhone, o mesmo
-endereço, e o resultado vale só para aquele aparelho; (b) **o fecho a sério** — o intervalo de 42 s
-é compatível com o app ter sido fechado, mas o registo **não contém esse facto** e a sonda não o
-pode conter. A leitura honesta é: *o cookie sobreviveu 42 s e a duas aberturas, num aparelho Android,
-num teste em que ela declara ter fechado o WhatsApp.* A decisão de desenho acima **não depende** de
-esta última metade ficar provada — e é por isso que ela é a decisão certa.
+endereço, e o resultado vale só para aquele aparelho; (b) **o fecho a sério** — o intervalo mais
+longo, 81 s, é compatível com o app ter sido fechado, mas o registo **não contém esse facto** e a
+sonda não o pode conter. A leitura honesta é: *o cookie sobreviveu até 81 s e a seis aberturas
+distintas, num aparelho Android, num teste em que ela declara ter fechado o WhatsApp.* A decisão de
+desenho acima **não depende** de esta última metade ficar provada — e é por isso que ela é a decisão
+certa.
 
 **Os registos ficam.** As 12 linhas não se apagam: são a medição. A rota, essa, sai do ar quando a
 medição fechar — e a data fica escrita no cabeçalho do módulo desde o primeiro dia.

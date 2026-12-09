@@ -844,11 +844,11 @@ fase que não se pode testar sozinha **diz por que**, e as duas andam juntas.
 
 ### 8.0.1 A sonda do navegador — o instrumento, e como se usa
 
-**MEDIDO a 09/12/2026 — o navegador do WhatsApp GUARDA o cookie.** Doze aberturas num Android
-(`Chrome/158 Mobile`, o navegador de dentro do WhatsApp): um cookie escrito às 20:32:25 foi lido às
-20:33:08, **42 s e duas aberturas depois**; o `localStorage` o mesmo; o `sessionStorage` **nunca**
-(0 de 12), porque morre a cada abertura. E o cookie **chega ao servidor** — `cookiesDoPedido` traz
-`lastro_sonda` nas doze. **O desenho do §10.7 mantém-se:** o dispositivo é reconhecível, o código
+**MEDIDO a 09/12/2026 — o navegador do WhatsApp GUARDA o cookie.** Vinte e duas aberturas num
+Android (`Chrome/158 Mobile`, o navegador de dentro do WhatsApp), entre as 20:32 e as 20:38: **seis
+cadeias** independentes de «escrito numa abertura, lido numa posterior», a mais longa **81 s**; o
+`localStorage` o mesmo; o `sessionStorage` **nunca** (0 de 22), porque morre a cada abertura. E o
+cookie **chega ao servidor** — `cookiesDoPedido` traz `lastro_sonda` nas vinte e duas. **O desenho do §10.7 mantém-se:** o dispositivo é reconhecível, o código
 pede-se uma vez, e as quatro vagas têm onde ser escritas.
 
 > **A consequência que a medição obriga, e não é a óbvia: o cookie é COMODIDADE, não mecanismo.**
