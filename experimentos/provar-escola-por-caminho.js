@@ -32,6 +32,7 @@
  *   node experimentos/provar-escola-por-caminho.js
  */
 
+const fs = require('fs');
 const path = require('path');
 
 const RAIZ = path.join(__dirname, '..');
@@ -202,6 +203,104 @@ async function saude(env, host, caminho) {
      * permite diagnosticar um deploy com um `curl` em vez de adivinhar. */
     provar('o /api/saude do shard, sem escola, continua a dizer «nenhuma escola reivindica»',
       raiz.status === 500 && raiz.corpo.origem === 'nada' && raiz.corpo.slug === null, raiz.corpo);
+  }
+
+  /* ── 4b. AS PASTAS DO PACOTE — o primeiro segmento que uma lista fixa não pode prever ────── */
+  console.log('\n4b · os documentos do PACOTE levam a escola à frente (o defeito de 08/12/2026)');
+  {
+    /* MEDIDO NA LEAF, e são três listas com o mesmo sintoma. Em «Ciclos · Planos» o cartão do
+     * plano abria `/cortina-branca-bale-classico/plano.html` → **404**. Em «Aulas», cada
+     * `aula-NN.html`; em «Aulas dadas», cada `lancamento.html`. O destino certo, com a escola à
+     * frente, responde **200**.
+     *
+     * A CAUSA: `comPrefixoDosCaminhos` prefixa as `RAIZES_DO_APP`, uma lista de rotas NOMEADAS e
+     * fixas. O primeiro segmento de um documento de pacote é a PASTA DA VARIANTE, que nasce com a
+     * escola (`cortina-branca-bale-classico`, `breu-piano`, …) e não está em lista nenhuma. O que
+     * não está previsto passa intacto — o silêncio que fez este defeito durar. */
+    const PASTAS = ['cortina-branca-bale-classico'];
+    const paginas = [
+      ['<a href="/cortina-branca-bale-classico/plano.html">', 'o plano do ciclo'],
+      ['<a href="/cortina-branca-bale-classico/aula-01.html">', 'a aula'],
+      ['<a href="/cortina-branca-bale-classico/lancamento.html?ciclo=01&aula=01">', 'o lançamento'],
+      ['<a href="/cortina-branca-bale-classico/referencias.html">', 'as referências'],
+    ];
+    for (const [texto, o_que] of paginas) {
+      const saida = producao.comPrefixoDosCaminhos(texto, '/breu', PASTAS);
+      provar(o_que + ' leva a escola à frente', saida.indexOf('"/breu/cortina-branca-bale-classico/') !== -1, saida);
+    }
+    /* A CONTRAPROVA, e ela não é zelo: o `= ` de uma atribuição de JS servia de delimitador e
+     * partia a expressão regular (`/breu/cortina-…/g`), que é erro de sintaxe na página e nada na
+     * consola diz porquê. Só casam as formas em que o caminho está ENCOSTADO ao delimitador. */
+    provar('uma expressão regular com o nome da pasta NÃO é prefixada',
+      producao.comPrefixoDosCaminhos('var re = /cortina-branca-bale-classico/g;', '/breu', PASTAS)
+        === 'var re = /cortina-branca-bale-classico/g;');
+    provar('um endereço de outro dono com o mesmo segmento também não',
+      producao.comPrefixoDosCaminhos('<a href="https://x/cortina-branca-bale-classico/y">', '/breu', PASTAS)
+        === '<a href="https://x/cortina-branca-bale-classico/y">');
+    /* E SEM PASTAS (a produção, onde a escola é servida por HOST) nada disto acontece. */
+    provar('sem lista de pastas, o texto não muda — a produção não sente',
+      producao.comPrefixoDosCaminhos('<a href="/cortina-branca-bale-classico/plano.html">', '', PASTAS)
+        === '<a href="/cortina-branca-bale-classico/plano.html">');
+  }
+
+  /* ── 4c. A PÁGINA SERVIDA — o pacote REAL, e nenhum link de pacote sem a escola ─────────── */
+  console.log('\n4c · o pacote real servido: nenhum documento do pacote fica sem a escola');
+  {
+    /* ESTA SECÇÃO NASCEU DA TELA DELA, não de uma ideia do que poderia faltar. Medido na leaf em
+     * 08/12/2026, com o pacote verdadeiro servido pelo motor verdadeiro: «Ciclos · Planos» tinha
+     * 2 links sem a escola, «Aulas» tinha 13, e «Aulas dadas» também perdia os seus. Os testes
+     * acima usavam um HTML sintético e por isso não os viam — o que prova que uma bancada só
+     * mede o que lhe é dado a medir.
+     *
+     * O `escola.json` do pacote é de onde a lista de pastas sai. */
+    const pub = path.join(__dirname, '..', 'publicacao');
+    const escolaDaVez = fs.existsSync(path.join(pub, 'breu', 'escola.json')) ? 'breu' : null;
+    if (!escolaDaVez) {
+      console.log('  NÃO EXECUTADO  não há `publicacao/breu` montada — corra `node tools/montar-publicacao.js --shard lastro-teste`');
+    } else {
+      const TIPOS = { '.html': 'text/html;charset=utf-8', '.css': 'text/css',
+        '.js': 'application/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
+      const assets = {
+        async fetch(req) {
+          const u = req instanceof URL ? req : new URL(String(req && req.url ? req.url : req));
+          let rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+          if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+          let f = path.join(pub, rel);
+          if (!fs.existsSync(f) && fs.existsSync(f + '.html')) f += '.html';
+          if (!fs.existsSync(f)) return new Response('nao', { status: 404 });
+          return new Response(fs.readFileSync(f), {
+            status: 200, headers: { 'content-type': TIPOS[path.extname(f)] || 'application/octet-stream' },
+          });
+        },
+      };
+      const kvr = criarKv(comMapa({ 'breu.lastro-leaf.workers.dev': 'breu' }));
+      mapaDeEscolas.esquecer(kvr);
+      const envR = Object.assign(ambiente(kvr, [], { porCaminho: 'sim' }), { PACOTE_PARTILHADO: 'sim' });
+      envR.ASSETS = assets;
+      /* AS OITO PÁGINAS QUE O MENU LEVA, e são as que ela listou. */
+      const ROTAS = ['/breu/', '/breu/ciclos/planos/', '/breu/aulas/',
+        '/breu/area-do-professor/aulas-dadas/', '/breu/area-do-professor/anamnese/',
+        '/breu/area-do-professor/plano-de-ensino/', '/breu/area-do-professor/plano-de-observacao/',
+        '/breu/bastidores/estudio'];
+      /* O QUE CONTA COMO QUEBRADO: um `href` absoluto cujo primeiro segmento é a PASTA do pacote —
+       * que a montagem escreve e que, sem a escola, dá 404. As raízes do motor (`/aulas/`, `/assets/`)
+       * e os endereços de outro dono ficam de fora, e a varredura abaixo já os exclui. */
+      const pasta = 'cortina-branca-bale-classico';
+      const quebrados = [];
+      for (const rota of ROTAS) {
+        const r = await producao.fetch(
+          new Request('https://lastro-teste.lastro-leaf.workers.dev' + rota), envR);
+        if (r.status !== 200) { quebrados.push({ rota, status: r.status }); continue; }
+        const html = await r.text();
+        const maus = [...new Set(html.match(new RegExp('href="/' + pasta + '/[^"]*"', 'g')) || [])];
+        for (const m of maus) quebrados.push({ rota, href: m });
+        const bons = (html.match(new RegExp('href="/breu/' + pasta + '/[^"]*"', 'g')) || []).length;
+        provar(rota + ' → 200, e os documentos do pacote levam a escola (' + bons + ' com prefixo, '
+          + maus.length + ' sem)', r.status === 200 && maus.length === 0, maus.slice(0, 3));
+      }
+      provar('nenhuma das ' + ROTAS.length + ' páginas tem um link de pacote sem a escola',
+        quebrados.length === 0, quebrados.slice(0, 4));
+    }
   }
 
   /* ── 5. OS LINKS VOLTAM COM O PREFIXO, E SÓ OS NOSSOS ──────────────────────────────────── */

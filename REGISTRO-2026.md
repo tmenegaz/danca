@@ -71801,3 +71801,68 @@ página de edição (`…/api-tokens/edit/<id>`). Os três do `.env` têm estes:
 **Não revoguei nada, e não é timidez:** revogar o token do Worker derruba o expurgo da produção e o
 aprovisionamento, e revogar o do CI derruba os três deploys. A ordem certa é identificar pelo id,
 depois revogar — e a identificação é do lado do painel, que é onde os nomes estão.
+
+## 08/12/2026 — Os documentos do pacote perdiam a escola no caminho, e eram três listas
+
+**O que ela viu.** Na leaf, com a escola no caminho:
+
+> «eu tô no Lastro Teste, lastro-leaf.workers.dev breu. […] quando eu tento entrar dentro do plano do
+> ciclo, aí ele quebra. […] Tá faltando justamente o barra breu e depois vem o restante. […] A aula
+> também tá com problema. […] A URL tá quebrada em aulas dadas também.»
+
+Medido, e o número é o dela:
+
+| rota | http | links de pacote SEM a escola |
+|:--|:--|:--|
+| `/breu/ciclos/planos/` | 200 | **2** |
+| `/breu/aulas/` | 200 | **13** |
+| `/breu/area-do-professor/aulas-dadas/` | 200 | os de lançamento |
+
+`/cortina-branca-bale-classico/plano.html` → **404**; `/breu/cortina-branca-bale-classico/plano` →
+**200**.
+
+**A causa é a mesma forma de sempre, e por isso foi rápida de achar.** O `comPrefixoDosCaminhos`
+prefixa as `RAIZES_DO_APP` — uma lista de rotas **nomeadas e fixas** (`aulas`, `bastidores`, `api`…).
+O primeiro segmento de um documento de pacote é a **pasta da variante do ciclo**
+(`cortina-branca-bale-classico`), que nasce com a escola e que uma lista fixa não pode prever. O que
+não está previsto passa intacto — e o silêncio é o defeito.
+
+**E não era um sítio: era o contrato da montagem.** O `montar-publicacao.js` escreve os documentos
+com caminho absoluto e sem a escola (`'/' + t.variante + '/plano.html'`), de propósito — a mesma
+página serve em qualquer casa, e é a ponte que põe o segmento à frente. Havia **sete** construções
+assim no gerador, e todas ficavam fora do alcance da reescrita.
+
+**O que foi decidido.**
+
+- **A lista de pastas é DECLARADA, e não inferida.** O `escola.json` do pacote — que já é a
+  identidade da escola — ganha o campo `pastas`, escrito pela montagem a partir das turmas. A
+  ponte lê-o (com cache por escola, como o `identidadeDoPacote`) e passa-o ao prefixador.
+  *Um padrão («um segmento com dois hífens») apanharia endereços alheios no dia em que alguém
+  tivesse uma rota com essa forma — a regra da casa é que o que é do sistema se declara.*
+- **Sem `pastas`, nada muda.** Pacote antigo (sem o campo), ou casa servida por HOST: a lista é
+  vazia e a função devolve o texto intacto. **A produção não sente esta mudança.**
+- **O delimitador ficou mais estreito, e é o que separa um atributo de uma expressão regular.**
+  Com `\s*` depois do delimitador, `var re = /cortina-branca-bale-classico/g` casava — o `= ` da
+  atribuição servia de delimitador — e a regex saía partida (`/breu/cortina…/g`), que é erro de
+  sintaxe na página e nada na consola diz porquê. Sem espaço, só casam as formas em que o caminho
+  está encostado ao delimitador: `href="/…"`, `fetch('/…')`, `url(/…)`.
+
+**Onde entrou.** `motor/servidor/producao.js` — `comPrefixoDosCaminhos(texto, prefixo, pastas)`,
+`pastasDoPacote(env)` com cache por escola, e `comAparencia` a receber `envDoPedido` nos cinco
+pontos que já passavam `prefixo`. `tools/montar-publicacao.js` — `pastas` no `escola.json`.
+
+**Com o quê.** `experimentos/provar-escola-por-caminho.js`, de **37 para 46 asserções**, e com uma
+secção que nasceu da tela e não de uma ideia: a §4c serve o **pacote real** por oito rotas do menu e
+conta os links de pacote sem a escola. As secções anteriores usavam HTML sintético — e é por isso que
+não viam este defeito: *uma bancada só mede o que lhe é dado a medir.*
+
+**A verificação de que a prova mede o defeito:** rodada contra o código de antes, a §4c reprova com
+os números dela — 2 links em «Planos», 13 em «Aulas». Com o código de agora: **46 ok, 0 falhas**, e
+as oito páginas dão 200 sem um único link quebrado.
+
+**O que fica declarado.**
+
+- **`Aulas dadas` e `Anamnese` são geradas em runtime**, e não pela montagem — os links delas
+  (`lancamento.html`) já passam pelo mesmo prefixador, e a §4c mede-as: 200 e zero quebrados.
+- **O `publicacao/` não é versionado** (é saída), e o CI regera-o. O que viaja é o `escola.json` com
+  o campo novo — e ele é produzido pela montagem do mesmo commit.

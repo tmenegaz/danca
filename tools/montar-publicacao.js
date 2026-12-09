@@ -1419,8 +1419,26 @@ function principal() {
    *
    * Vai na raiz do pacote (e não dentro de uma turma) porque a pergunta é da ESCOLA, não do ciclo.
    * Fica fora do `nav.json` de propósito: não é navegação, é identidade. */
+  /* E AS PASTAS QUE ESTE PACOTE PUBLICA (08/12/2026) — `turmas`, e nada mais.
+   *
+   * PORQUE É QUE ELAS SÃO IDENTIDADE. Uma página de lista escreve o endereço de um documento
+   * como `/cortina-branca-bale-classico/plano.html` — absoluto e SEM a escola, que é o contrato da
+   * montagem (a mesma página serve em qualquer casa). Num shard com a escola no caminho, é a
+   * ponte que põe o segmento à frente, e ela faz isso por uma lista de raízes conhecidas. O
+   * primeiro segmento de um documento de pacote é a PASTA DA VARIANTE, que nasce com a escola e
+   * uma lista fixa não pode prever: o resultado medido foi `/cortina-branca-bale-classico/
+   * plano.html` → **404** em «Ciclos · Planos», em cada `aula-NN.html` de «Aulas» e em cada
+   * `lancamento.html` de «Aulas dadas».
+   *
+   * A LISTA VAI AQUI, e não numa heurística da ponte. O que é do sistema declara-se; um padrão
+   * («um segmento com dois hífens») apanharia endereços alheios no dia em que alguém tivesse uma
+   * rota com essa forma. */
   fs.writeFileSync(path.join(destino, 'escola.json'),
-    JSON.stringify({ escola, gerado_em: new Date().toISOString() }, null, 2) + '\n', 'utf8');
+    JSON.stringify({
+      escola,
+      gerado_em: new Date().toISOString(),
+      pastas: (turmas || []).map((t) => String(t.variante || '').trim()).filter(Boolean),
+    }, null, 2) + '\n', 'utf8');
 
   // 4. O ÍNDICE. A barra vem do MESMO desenho que a ponte usa — não de uma segunda construção,
   //    que voltaria a divergir no dia seguinte. Aqui ela é só o estado estático da página; ao

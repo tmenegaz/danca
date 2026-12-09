@@ -234,10 +234,44 @@ const RAIZES_DO_APP_RE = new RegExp(
  *
  * Exportada para a prova medir a decisão, e não uma reconstrução dela.
  */
-function comPrefixoDosCaminhos(texto, prefixo) {
+function comPrefixoDosCaminhos(texto, prefixo, pastas) {
   const p = String(prefixo || '');
   if (!p) return texto;
-  return String(texto)
+  /* AS PASTAS DA ESCOLA SÃO UMA RAIZ A MAIS, E É A QUE FALTAVA (08/12/2026).
+   *
+   * O DEFEITO QUE ELA VIU, e são três listas com o mesmo sintoma. No `…/breu/ciclos/planos/` o
+   * cartão do plano abria `/cortina-branca-bale-classico/plano.html` — **404**. Em `…/breu/aulas/`
+   * acontecia o mesmo com cada `aula-NN.html`, e em `…/aulas-dadas/` com cada `lancamento.html`.
+   * O destino certo, com a escola à frente, responde **200**: `/breu/cortina-branca-bale-classico/
+   * plano` («cortina-branca-bale-classico» é a variante do ciclo, e o primeiro segmento do caminho).
+   *
+   * PORQUE É QUE `RAIZES_DO_APP` NÃO BASTA. Ela é uma lista de rotas NOMEADAS e fixas (`aulas`,
+   * `bastidores`, `api`…). O primeiro segmento de um documento de pacote é a PASTA DA VARIANTE, e
+   * essa nasce com a escola: `cortina-branca-bale-classico`, `breu-piano`, o que o gerador
+   * escrever. Uma lista fixa não a pode prever — e o que não está previsto passa intacto, que é
+   * exactamente o silêncio deste defeito.
+   *
+   * A LISTA VEM DE FORA, e não de uma heurística daqui. `pastas` é o que a escola declara nos
+   * índices dela; inventar um padrão («um segmento com dois hífens») apanharia endereços alheios
+   * no dia em que alguém tivesse uma rota com essa forma. A regra da casa: o que é do sistema
+   * declara-se, não se adivinha. */
+  const daEscola = (Array.isArray(pastas) ? pastas : [])
+    .map((x) => String(x || '').trim()).filter(Boolean);
+  let out = String(texto);
+  if (daEscola.length) {
+    /* SEM `\s*` DEPOIS DO DELIMITADOR, e é o que separa um ATTRIBUTO de uma EXPRESSÃO REGULAR.
+     *
+     * Com espaço permitido, `var re = /cortina-branca-bale-classico/g` casava — o `= ` da
+     * atribuição servia de delimitador — e a expressão regular saía partida
+     * (`/breu/cortina-branca-bale-classico/g`), que é erro de sintaxe na página e nada na consola
+     * diz porquê. Sem espaço, só casam as formas em que o caminho está mesmo encostado ao
+     * delimitador: `href="/…"`, `fetch('/…')`, `url(/…)` — que é onde ele é um endereço. */
+    const re = new RegExp('([="\'`(])/(?!\\/)('
+      + daEscola.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+      + ')(?=[/"\'`?\\s)]|$)', 'g');
+    out = out.replace(re, (tudo, antes, raiz) => antes + p + '/' + raiz);
+  }
+  return out
     /* A BARRA SOZINHA PRIMEIRO, E ELA NÃO PODE ENTRAR NA LISTA DE RAIZES (08/12/2026).
      *
      * O DEFEITO QUE ELA VIU NO ESTÚDIO DA LEAF: com a escola no caminho, a página mora em
@@ -429,7 +463,13 @@ async function comAparencia(resposta, aparencia, extras) {
    * seria prefixado outra vez, mas o `path` que chega aqui já foi despido, e uma página servida
    * por este caminho nunca traz o prefixo. */
   const prefixoDoCaminho = String((extras && extras.prefixo) || '');
-  if (prefixoDoCaminho) texto = comPrefixoDosCaminhos(texto, prefixoDoCaminho);
+  /* AS PASTAS DO PACOTE ENTRAM AQUI, E SÓ QUANDO HÁ CAMINHO DE ESCOLA (08/12/2026). Fora do shard
+   * o prefixo é `''` e a função devolve o texto intacto — a produção não sente esta mudança. */
+  if (prefixoDoCaminho) {
+    const envDoPedido = (extras && extras.envDoPedido) || null;
+    const pastas = (extras && extras.pastas) || await pastasDoPacote(envDoPedido);
+    texto = comPrefixoDosCaminhos(texto, prefixoDoCaminho, pastas);
+  }
 
   /* O CARIMBO DA FOLHA NA URL (04/12/2026) — a terceira vez que o mesmo defeito aparece, e a
    * primeira em que se corta a causa.
@@ -629,7 +669,43 @@ async function identidadeDoPacote(env) {
 }
 
 /** Esquece o pacote lido — só as provas precisam disto (o isolate real morre no deploy). */
-function esquecerPacote() { PACOTE_EM_CACHE.clear(); }
+function esquecerPacote() { PACOTE_EM_CACHE.clear(); PASTAS_EM_CACHE.clear(); }
+
+/* AS PASTAS QUE O PACOTE PUBLICA — a lista que a reescrita dos `href` não podia adivinhar
+ * (08/12/2026).
+ *
+ * O DEFEITO, medido na leaf: em «Ciclos · Planos» o cartão do plano abria
+ * `/cortina-branca-bale-classico/plano.html` — **404**. Em «Aulas», cada `aula-NN.html`; em
+ * «Aulas dadas», cada `lancamento.html`. O destino certo, com a escola à frente, responde
+ * **200**. A ponte já prefixa `/aulas/`, `/assets/`, `/bastidores`…; o que lhe faltava era saber
+ * que o primeiro segmento de um documento de pacote é a PASTA DA VARIANTE — que nasce com a
+ * escola e não está em lista nenhuma fixa.
+ *
+ * A LISTA É DECLARADA PELA MONTAGEM, em `escola.json` (ver `tools/montar-publicacao.js`), e não
+ * inferida aqui. Um padrão («um segmento com dois hífens») apanharia endereços alheios no dia em
+ * que alguém tivesse uma rota com essa forma; a regra da casa é que o que é do sistema se declara.
+ *
+ * CACHE POR ESCOLA, como o `identidadeDoPacote`, e pela mesma razão: no shard um isolate serve N
+ * escolas. Pacote antigo sem o campo devolve `[]`, e `[]` desliga esta passagem — o
+ * comportamento de antes, que é o correcto onde não há caminho de escola.
+ */
+const PASTAS_EM_CACHE = new Map();
+async function pastasDoPacote(env) {
+  const chave = prefixoDaArvore(env);
+  if (PASTAS_EM_CACHE.has(chave)) return PASTAS_EM_CACHE.get(chave);
+  if (!env || !env.ASSETS || typeof env.ASSETS.fetch !== 'function') return [];
+  try {
+    const res = await env.ASSETS.fetch(new URL(chave + '/escola.json', 'https://assets.local'));
+    if (!res.ok) { PASTAS_EM_CACHE.set(chave, []); return []; }
+    const corpo = await res.json();
+    const pastas = (Array.isArray(corpo && corpo.pastas) ? corpo.pastas : [])
+      .map((x) => String(x || '').trim()).filter(Boolean);
+    PASTAS_EM_CACHE.set(chave, pastas);
+    return pastas;
+  } catch (erro) {
+    return [];
+  }
+}
 
 async function menuDaEscola(env) {
   /* UMA CACHE POR ESCOLA (14/11/2026) — a mesma razão do `identidadeDoPacote`: no shard um
@@ -1341,7 +1417,7 @@ async function fetch(request, env) {
   const bast = await bastidores.fetch(request, env, { cadeia, fetchImpl: fetchDoPedido });
   if (bast) {
     return comAparencia(bast, await aparenciaDoEnv(env),
-      { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola });
+      { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola, envDoPedido: env });
   }
 
   /* 0.15 AS AULAS DADAS (06/11/2026) — a lista que faltava, e o índice que ela e o formulário
@@ -1370,7 +1446,7 @@ async function fetch(request, env) {
       });
       return comAparencia(resposta, await aparenciaDoEnv(env),
         { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: '/area-do-professor/aulas-dadas/',
-          prefixo: prefixoDaEscola });
+          prefixo: prefixoDaEscola, envDoPedido: env });
     }
   }
 
@@ -1493,7 +1569,7 @@ async function fetch(request, env) {
         headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store, max-age=0' },
       });
       return comAparencia(resposta, await aparenciaDoEnv(env),
-        { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola });
+        { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola, envDoPedido: env });
     }
   }
 
@@ -1600,7 +1676,7 @@ async function fetch(request, env) {
     return comAparencia(await portaFetch(alvo, env, { prefixo: prefixoDosAssetsDaPorta(env) }),
       await aparenciaDoEnv(env),
       { teste: numeroDoTeste(env.ESCOLA_SLUG), menu,
-        pedido: listasDoAcervo.listaDaPorta(path) || path, prefixo: prefixoDaEscola });
+        pedido: listasDoAcervo.listaDaPorta(path) || path, prefixo: prefixoDaEscola, envDoPedido: env });
   }
 
   // 2. O lançamento do pacote (o `lancamento.html` POSTa em /api/receber), na
@@ -1707,7 +1783,7 @@ async function fetch(request, env) {
     /* O CACHE ENTRA AQUI, no funil por onde passa TUDO o que a escola serve do pacote
      * (`comAparencia` só trata do que é HTML — ver `comCache`). */
     return comCache(await comAparencia(respostaDoAsset, await aparenciaDoEnv(env),
-      { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola }), caminhoNoAsset);
+      { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola, envDoPedido: env }), caminhoNoAsset);
   }
   return new Response(JSON.stringify({ ok: false, erro: 'nao encontrado' }), {
     status: 404,
