@@ -71699,3 +71699,39 @@ a servir a página pública (200).
 **É a primeira limpeza de endereço que a produção faz sem gesto manual desde que as permissões
 entraram** — e a prova de que a resposta a «terei que fazer isso todas as vezes?» deixou de ser
 «sim»: o expurgo passou a poder fazê-lo sozinho.
+
+### 6. Fechado — a leaf e o beta deixaram de alcançar a zona da produção
+
+**O que ela fez, e a hora.** Retirou as permissões de Zona dos dois tokens. Medido às 21:44.
+
+| | leaf | beta | prod |
+|:--|:--|:--|:--|
+| token activo | ok | ok | ok |
+| lista a zona `padd.com.br` | **não (vazia)** | **não (vazia)** | ok |
+| lê o DNS da zona | — | — | ok |
+| lê as rotas da zona | — | — | ok |
+| Workers da casa | ok | ok | ok |
+| KV da casa | ok | ok | ok |
+| a conta | ok | ok | ok |
+
+E a sonda de escrita, que é o que media o defeito:
+
+```
+antes    leaf / beta → DELETE dns_records → 404 «81044 Record does not exist»  (autorização a passar)
+depois   leaf / beta → nem veem a zona    → o pedido não chega a ser feito
+```
+
+**`provar-isolamento-dos-ambientes`: 43/43.** O sinal mudou porque o estado mudou, e o resumo di-lo com
+todas as letras: «a asserção da §E está VERDE: o token da prod não escreve no KV da leaf nem do beta —
+o defeito 1 do `PLANO-AMBIENTES` §3.2 está fechado».
+
+**Nada se perdeu, e isso foi medido antes de se afirmar.** Os quatro instrumentos que trabalham com
+zona — `publicar-dominio`, `ligar-pagina-publica`, `publicar-mapa-de-escolas` e
+`desfazer-placeholder` — leem `CLOUDFLARE_API_TOKEN_PROD`, e o token da produção ficou intacto. Nenhum
+deles usa a credencial da leaf ou do beta. O único sítio que usava os dois tokens para zona era a
+própria prova de isolamento — e era ali que ela tinha de ver a recusa.
+
+**A prova saiu da linha de base de vermelhas no mesmo dia em que entrou.** Entrou às 21:30 com o
+defeito medido, saiu às 21:44 com o defeito fechado. A nota fica no ficheiro porque o mecanismo é
+este, e a prova continua a medir o facto — se a permissão voltar, ela fica vermelha outra vez, sem
+ninguém ter de a acrescentar à mão.
