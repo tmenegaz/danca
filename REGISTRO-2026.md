@@ -72530,3 +72530,35 @@ muda de nome a cada corrida inteira (`provar-eixos-do-po`, depois `provar-compas
 `provar-editar-professor-principal`), e cada uma passa sozinha. A terceira falha também **antes**
 desta alteração, no mesmo sítio — é a linha de base. Fica escrito: **o «regressão» da corrida a seis
 não é um nome estável**, e quem o ler como sinal tem de correr a prova sozinha antes de acreditar.
+
+## 09/12/2026 — «Tami (2)»: a nota debaixo do número repetia o número, e o segundo era de outra coisa
+
+**O que ela perguntou:** «Um elenco e embaixo tá escrito TAMI entre parênteses 2. […] Eu não entendi
+esse 2 entre parênteses. Eu preciso que você me explique. Não faz sentido isso existir.»
+
+**O que ele era.** O número de **alunas do elenco** — `pessoas: 2` = `['Mari','Vavá'].length`, medido
+no `escola/breu/linhas-de-base/tami--20261204-1059.json`. O cartão «Os elencos», logo abaixo, já o
+diz por extenso: «Tami · **2 alunas** · desde 04/12/2026».
+
+**E o defeito era maior do que o parêntese.** Ela viu-o sozinha, e disse-o na mesma frase: «Duas
+salas, embaixo duas salas.» Os dois cartões repetiam o algarismo que já estava por cima —
+`Salas → 2 → «2 salas»` e `Elencos → 1 → «Tami (2)»`. E o «(2)» somava a isso o pior dos dois males:
+é um número **de outra coisa** (alunas) encostado a um nome (elenco), sem dizer de quê. Um algarismo
+entre parênteses ao lado de um nome lê-se como versão, como segunda unidade, como qualquer coisa
+menos «tem duas alunas».
+
+**A regra que passa a valer:** a nota debaixo do número **diz o nome do que foi contado, e só se
+escreve quando acrescenta algo ao número.**
+- `Salas` com todas vigentes → **sem nota**: o «2» já é a resposta. Com substituídas → «1 vigente ·
+  2 substituídas», que é o que o número **não** diz.
+- `Elencos` → **os nomes**, e só os nomes: «Tami», «Tami · Jazz». A contagem de alunas vive no cartão
+  «Os elencos», onde é **nomeada**.
+
+**A prova: `provar-o-painel-das-salas.js`, 33 asserções** — cinco novas, com **controlo positivo**
+para a nota das salas (sem ele, apagar a nota passaria). **Morde:** reposto o `' (' + e.pessoas +
+')'`, falham **2**, e são as duas que nomeiam o defeito.
+
+**O que fica escrito para a próxima vez.** Um número grande com uma nota por baixo é um par, e o par
+só vale quando as duas metades dizem coisas diferentes. Quando a nota repete o número, ela não é
+redundância inofensiva: é **espaço gasto a ensinar a ignorar a nota** — e a nota é onde a informação
+que o número não tem vai viver.

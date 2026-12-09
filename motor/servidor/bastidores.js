@@ -7263,15 +7263,29 @@ function painelInicial(p) {
     caixa('Professores', num(n.professores), n.professores
       ? (n.professoresRegistados ? 'o principal e ' + plural(n.professoresRegistados, 'registado', 'registados') : 'o principal')
       : null) +
+    /* A NOTA DIZ O QUE O NÚMERO NÃO DIZ (09/12/2026).
+     *
+     * «Duas salas, embaixo duas salas. Um elenco e embaixo tá escrito TAMI entre parênteses 2. […]
+     * Eu não entendi esse 2 entre parênteses. […] Não faz sentido isso existir.»
+     *
+     * As duas notas repetiam o número que já estava em cima: «2» e, por baixo, «2 salas»; «1» e, por
+     * baixo, «Tami (2)» — este último a somar ao número das SALAS um número que é de ALUNAS, sem
+     * dizer de quê. Um algarismo entre parênteses ao lado de um nome lê-se como versão, como
+     * segunda unidade, como qualquer coisa menos «tem duas alunas».
+     *
+     * A regra passa a ser: **a nota é o NOME do que foi contado, e só se escreve quando acrescenta
+     * algo ao número.** Sem salas substituídas, o «2» já é a resposta e a nota cala-se; com elas, a
+     * nota diz a diferença («2 vigentes · 1 substituída»), que é o que o número não diz. E o número
+     * de alunas de um elenco vive onde é nomeado — o cartão «Os elencos», que escreve «Tami · 2
+     * alunas · desde 04/12/2026» —, e não encostado a um nome na fila dos números. */
     caixa('Salas', num(n.salas ? n.salas.length : null), n.salasRegistos
       ? (n.salasRegistos === (n.salas || []).length
-        ? plural(n.salasRegistos, 'sala', 'salas')
-        : plural((n.salas || []).length, 'vigente', 'vigentes') + ' · ' + (n.salasRegistos - (n.salas || []).length) + ' substituída' + (n.salasRegistos - (n.salas || []).length === 1 ? '' : 's'))
+        ? null
+        : plural((n.salas || []).length, 'vigente', 'vigentes') + ' · '
+          + plural(n.salasRegistos - (n.salas || []).length, 'substituída', 'substituídas'))
       : null) +
     caixa('Elencos', num(n.elencos ? n.elencos.length : null),
-      (n.elencos && n.elencos.length)
-        ? n.elencos.map((e) => e.nome + ' (' + e.pessoas + ')').join(' · ')
-        : null) +
+      (n.elencos && n.elencos.length) ? n.elencos.map((e) => e.nome).join(' · ') : null) +
     caixa('Modalidades', num(n.modalidades ? n.modalidades.length : null),
       (n.modalidades && n.modalidades.length) ? n.modalidades.map((m) => m.nome).join(', ') : null) +
     '</div></div>';

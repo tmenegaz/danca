@@ -184,6 +184,39 @@ const painelDe = (sala, curadorias) => b.painelDoEstudio({
       && (esquerda.match(/seg, qua, sex/g) || []).length === 0, null);
   }
 
+  /* B2b. A NOTA DEBAIXO DO NÚMERO NÃO REPETE O NÚMERO (09/12/2026).
+   *
+   * «Duas salas, embaixo duas salas. Um elenco e embaixo tá escrito TAMI entre parênteses 2. […]
+   * Eu não entendi esse 2 entre parênteses. […] Não faz sentido isso existir.»
+   *
+   * Duas coisas erradas na mesma fila: a nota das salas repetia o algarismo que estava por cima, e
+   * a dos elencos encostava ao NOME um número que é de ALUNAS, sem dizer de quê — e que já está
+   * escrito, com nome, no cartão «Os elencos». Mede-se o texto das notas, uma a uma. */
+  {
+    const comElenco = await painelDe(SALA);
+    comElenco.elencos = [{ nome: 'Tami', pessoas: 2, professor: 'demi-plie',
+      atualizada: '2026-12-04T10:59:56.034Z' }];
+    const htmlC = b.painelInicial(comElenco);
+    const notaDe = (rotulo) => {
+      const m = new RegExp('painel-numero-k">' + rotulo + '</span>(?:<span class="painel-numero-nota">([^<]*)</span>)?').exec(htmlC);
+      return m ? (m[1] || '') : '(cartão ausente)';
+    };
+    conferir('a nota do cartão dos elencos traz o NOME, e não um algarismo entre parênteses',
+      notaDe('Elencos') === 'Tami', notaDe('Elencos'));
+    conferir('…e o número de alunas não se encosta ao nome na fila dos números',
+      !/\(\d+\)/.test(htmlC), (htmlC.match(/\(\d+\)/g) || []).slice(0, 4));
+    conferir('a nota do cartão das salas não repete o número que está por cima',
+      notaDe('Salas') === '', notaDe('Salas'));
+    conferir('…e o número de alunas do elenco continua onde é NOMEADO, no cartão «Os elencos»',
+      /Tami<\/strong><span class="sub">2 alunas/.test(htmlC), null);
+    /* O CONTROLE POSITIVO: com uma sala substituída, a nota das salas acrescenta o que o número
+     * não diz — e é por isso que ela existe. Sem esta asserção, apagar a nota passaria. */
+    const comSub = await painelDe(SALA);
+    comSub.salasRegistos = 3;
+    conferir('…e quando há sala substituída, a nota diz a DIFERENÇA, que o número não diz',
+      /1 vigente · 2 substituídas/.test(b.painelInicial(comSub)), null);
+  }
+
   /* B3. A GEOMETRIA — «TAM sem espaço duas alunas» (04/12/2026).
    *
    * A marcação estava certa e o texto estava colado: `<strong>TAM</strong><span>2 alunas</span>`
