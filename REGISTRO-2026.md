@@ -72463,3 +72463,29 @@ problema em quatro outras provas. **60 s não esconde nada:** a prova continua a
 **O que a medição impediu de concluir.** A primeira leitura foi «regressão da Fase 0b». Não era: a
 prova mede a Porta em jsdom, e o invólucro do `fetch` que a 0b lhe acrescentou custa microssegundos.
 Foi a corrida a seis, e a prova a dizer a mesma coisa três vezes seguidas sozinha.
+
+## 09/12/2026 — A frase «não foi possível ler» era verdadeira e inútil
+
+**O que se viu, no Estúdio, depois de a 0b entrar no ar.** A página abriu, o portão pediu a senha, o
+`123` entrou, e o Painel apareceu com as alunas, as salas e os elencos certos. **E no topo, uma
+frase vermelha:** «Não foi possível ler o que este professor declara agora — é por isso que o
+Gravar está apagado. Volte a abrir a aba para tentar de novo.»
+
+**Era verdadeira, e não servia para nada.** A leitura de `/api/bastidores/perfil` acontece no
+carregamento, **antes** de a sessão abrir — e o portão, que é novo, respondeu **401**. A tela leu o
+401 como «não consegui», que é o que ele é. Mas a causa não era o dado: era não haver ainda
+credencial. Dizer à pessoa «volte a abrir a aba» é pedir-lhe um gesto para resolver um problema que
+o programa sabe resolver.
+
+**A correcção é a que a página já fazia noutro sítio.** `abrirSessao` já re-pede as fichas dos
+professores quando a sessão chega, com esta razão escrita: «a secção pode já estar à vista quando a
+sessão abre; nesse instante o `TOKEN` ainda está vazio, a leitura recusa-se a sair, e os lugares
+reservados ficavam a «…» para sempre.» As habilitações tinham exactamente o mesmo defeito e não
+tinham a mesma correcção. Agora têm: quando a sessão abre, e se há professor escolhido, a leitura
+repete-se — e a frase some sozinha.
+
+**A lição, e é de desenho e não de código.** Um portão novo transforma em erro tudo o que acontecia
+antes dele sem credencial. **Cada leitura que corria antes do login é agora um 401 a mais**, e cada
+uma precisa de uma de duas respostas: ou entra na lista declarada de leituras abertas, com o motivo,
+ou é repetida quando o bilhete chega. Um portão que não se acompanha desta lista **não fecha: mente**
+— o dado está lá, a página é que diz que não.

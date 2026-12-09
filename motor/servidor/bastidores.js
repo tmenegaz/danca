@@ -13795,6 +13795,16 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  if (secProf && !secProf.hidden && typeof pintarAsFichasDosProfessores === "function") {' +
     '    pintarAsFichasDosProfessores();' +
     '  }' +
+    /* AS HABILITAÇÕES, PELA MESMA RAZÃO (09/12/2026). Com o portão das leituras, a pergunta «o que
+     * este professor já declara?» chega ao servidor sem bilhete se a página a fizer antes de a
+     * sessão abrir — e a resposta é 401, que a tela mostra como «Não foi possível ler». Verdadeiro
+     * e inútil: a leitura não foi recusada por não haver nada, foi recusada por ainda não haver
+     * credencial. Aqui, com o bilhete na mão, ela repete-se — e a frase some sem ninguém recarregar
+     * a aba. */
+    '  if (typeof carregarHabilitacoes === "function") {' +
+    '    var habProf = document.getElementById("hab-professor");' +
+    '    if (habProf && habProf.value) carregarHabilitacoes();' +
+    '  }' +
     '}' +
     'function esquecerSessao() {' +
     '  TOKEN = "";' +
