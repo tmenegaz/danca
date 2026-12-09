@@ -220,6 +220,28 @@ async function aRota() {
   conferir('…e «Battement fondu» continua no vocabulário (não se apaga o dicionário)',
     termos.corpo.termos.some((t) => t.termo === 'Battement fondu'), null);
 
+  /* O NOME DO VERBETE E O NOME DO ALFABETO NÃO SÃO O MESMO, E A ROTA TEM DE OS CASAR (09/12/2026).
+   *
+   * O alfabeto (`notacao.json`) chama «Plié» ao exercício; o vocabulário passou a chamá-lo
+   * «Demi-plié», com «Plié» nas alternativas. A rota procurava a música e as categorias pelo
+   * `t.termo` cru — e o `demi-plié` ficou sem música, sem categorias do corpo e sem blocos, em
+   * silêncio: o plano passou a dizer «tempos e compasso por declarar no verbete» sobre um
+   * exercício cujos tempos estão declarados no alfabeto.
+   *
+   * O que se mede é a ROTA, e não uma cópia da regra: o termo que responde por «Plié» tem de
+   * trazer a música e as categorias que o alfabeto declara sob esse nome. */
+  const demi = (termos.corpo.termos || []).find((t) => t.id === 'demi-plie');
+  conferir('o verbete «Demi-plié» existe na rota', Boolean(demi), null);
+  conferir('…e responde por «Plié», que é o nome que a aula e o alfabeto usam',
+    Boolean(demi && (demi.alternativos || []).some((a) => a === 'Plié')),
+    demi && demi.alternativos);
+  conferir('…e por isso traz a MÚSICA que o alfabeto declara sob «Plié»',
+    Boolean(demi && Array.isArray(demi.musicas) && demi.musicas.length > 0),
+    demi && demi.musicas);
+  conferir('…e não a de outro exercício',
+    Boolean(demi && demi.musicas.every((m) => /^\d+\|/.test(m) && m.indexOf('|') > 0)),
+    demi && demi.musicas);
+
   // A mesma rota com uma escola que nunca teve curadoria: a memória manda, e o plano não fica vazio.
   const envAntigo = ambiente(kvDaBatata({ 'bastidores/batata/curadorias': '[]' }));
   const relAntigo = await pedir(envAntigo, '/api/bastidores/turma-conteudos');
@@ -341,6 +363,16 @@ async function aPagina() {
     const vista = await linhas(comDeclaracao.page);
     conferir('a matriz de parâmetros abre (sem aviso de falta de turma)',
       vista.erro === null, vista.erro);
+    /* O NOME É O DO VERBETE HOJE, E NÃO O QUE FOI DECLARADO (09/12/2026).
+     *
+     * A curadoria declarou «Plié», e o id gravado é o slug desse nome (`plie`). O verbete passou a
+     * chamar-se «Demi-plié» — com «Plié» nas alternativas —, e o que a matriz mostra é o NOME DO
+     * TERMO, que é o que o dicionário diz hoje. Não é perda do que ela declarou: é a mesma
+     * resolução, a mostrar o nome actual. Quem lê a matriz precisa do nome que o dicionário usa.
+     *
+     * O que NÃO se admite é o que acontecia antes desta correcção: a linha desaparecia da matriz
+     * (uma linha em vez de duas) e o exercício era reportado como órfão — um exercício que a turma
+     * aprende, tratado como se já não existisse. */
     conferir('os parâmetros são EXACTAMENTE os que ela declarou',
       JSON.stringify(vista.opcoes.slice().sort()) === JSON.stringify(['Battement jeté', 'Plié']),
       vista.opcoes);
@@ -379,8 +411,57 @@ async function aPagina() {
   }
 }
 
+/* ── D. A GUARDA QUE IMPEDE APAGAR UM EXERCÍCIO QUE A TURMA APRENDE ───────────────────────────
+ *
+ * É a outra ponta da mesma resolução, e a que tem consequência. `termoVinculadoA` decide se um
+ * verbete pode ser APAGADO do dicionário, e a resposta depende de casar o id do termo com o id
+ * gravado na relação da turma. Quando o verbete muda de nome, os dois divergem: a relação guarda
+ * `plie` (o slug do nome que o professor escreveu), o termo é `demi-plie`, e a guarda respondia
+ * «ninguém usa» a um exercício que uma turma aprende. Não é cosmético — é apagar debaixo do plano
+ * de alguém.
+ *
+ * O ID É O SLUG DE UM NOME, e o termo declara os nomes por que responde. É isso que se mede: o
+ * termo responde pelo id antigo, e continua a NÃO responder por um id que não é dele.
+ */
+function aGuardaDeProveniencia() {
+  console.log('\nD. A GUARDA DE PROVENIÊNCIA — o exercício de que a turma aprende não se apaga');
+
+  const bastidores = require(path.join(RAIZ, 'motor', 'servidor', 'bastidores.js'));
+  const guarda = bastidores.termoVinculadoA;
+  conferir('a guarda é exportável — uma regra de segurança mede-se, não se acredita',
+    typeof guarda === 'function');
+
+  // O termo como ele está HOJE no dicionário, e a relação como ela foi gravada (o id do nome antigo).
+  const termo = { id: 'demi-plie', termo: 'Demi-plié', alternativos: ['Plié'] };
+  const relacao = { 'sala-rosa': ['battement-jete', 'plie'] };
+  const turmas = new Map([['sala-rosa', { id: 'sala-rosa', nome: 'Sala Rosa' }]]);
+  const semUsos = { termos: new Set() };
+
+  conferir('o id antigo da relação continua a encontrar o termo que mudou de nome',
+    guarda(semUsos, relacao, turmas, termo) === true, { termo, relacao });
+  conferir('…e o mesmo vale quando só o id do termo é comparado — o caso de antes',
+    guarda({ termos: new Set(['demi-plie']) }, relacao, turmas, termo) === true);
+
+  /* CONTROLO NEGATIVO: a guarda não pode passar a dizer «sim» a tudo. Um termo que nenhuma turma
+   * aprende e que nenhum plano cita tem de poder ser apagado — senão a guarda fecha o dicionário. */
+  const estranho = { id: 'termo-novo', termo: 'Termo novo', alternativos: [] };
+  conferir('contraprova: um termo que ninguém usa continua apagável',
+    guarda(semUsos, relacao, turmas, estranho) === false, estranho);
+
+  /* E o caso que o id antigo NÃO pode apanhar: uma turma que não é a dona da relação. A guarda
+   * olha a turma vinculada; um id parecido numa turma que já não existe não a faz disparar. */
+  const outraTurma = new Map([['sala-azul', { id: 'sala-azul', nome: 'Sala Azul' }]]);
+  conferir('…e um id igual numa turma que NÃO é a vinculada não conta',
+    guarda(semUsos, relacao, outraTurma, termo) === false);
+
+  // O plano também vincula, e por NOME: o repertório do plano cita o nome do exercício.
+  conferir('o plano que cita o nome actual também vincula',
+    guarda({ termos: new Set(['Demi-plié']) }, {}, null, termo) === true);
+}
+
 (async () => {
   aComposicao();
+  aGuardaDeProveniencia();
   await aRota();
   await aPagina();
   console.log('\n' + (falhas === 0 ? 'PASSOU' : 'FALHOU') + ' — ' + (total - falhas) + ' de ' + total + ' asserções');

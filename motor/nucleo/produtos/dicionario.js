@@ -238,6 +238,23 @@ function gerar(entrada) {
         linhas.push('> edição interna.');
       } else {
         linhas.push(descricao || '[Preencher: a definição do que acontece]');
+        /* A OBSERVAÇÃO, LOGO DEPOIS DA DEFINIÇÃO, E PELA MESMA PORTA (09/12/2026).
+         *
+         * Ela vivia no ficheiro e não chegava a documento nenhum — medido: catorze verbetes com
+         * `observacoes` preenchidas, e nenhuma delas em nenhum documento gerado. São as frases que
+         * decidem o uso («não tratar como sinónimo perfeito», «o pé passa à frente»), e sem elas o
+         * dicionário define sem distinguir.
+         *
+         * A COMPOSIÇÃO É A DE `comum.definicaoEmBlocos`, e não uma linha escrita aqui: é a mesma
+         * que o documento do ciclo imprime e a que o relatório da família há-de imprimir. Um
+         * segundo sítio a compor a observação seria uma segunda regra a divergir.
+         *
+         * A `retida` (edição paga sem `fonte`) VALE TAMBÉM AQUI: a observação é texto escrito, como
+         * a definição, e a licença não distingue os dois. Sem procedência, nenhum dos dois entra na
+         * edição que se vende — e o bloco acima já diz porquê. */
+        for (const bloco of comum.definicaoEmBlocos({ observacoes: t.observacoes })) {
+          linhas.push('**' + bloco.rotulo + '.** ' + bloco.texto);
+        }
       }
       linhas.push('');
 

@@ -46,6 +46,50 @@
  * perdem em silêncio: quem gera o produto do catálogo vê-as contadas no manifesto.
  */
 /**
+ * A OBSERVAÇÃO DO VERBETE — o campo opcional que tem de chegar a TODO documento (09/12/2026).
+ *
+ * O QUE ELA É. Uma frase que o dicionário guarda à parte da definição e que serve para decidir
+ * depressa: «O pé/perna que executa o movimento passa ou fecha à frente do pé/perna de apoio.» Ela
+ * não é a definição — é o que sobra depois de a definição ter explicado tudo, e é o que o professor
+ * lê no meio da aula para não confundir `dessus` com `dessous`.
+ *
+ * PORQUE É QUE ISTO É UM MÓDULO, E NÃO UMA LINHA EM CADA GERADOR. Ela pediu uma GARANTIA: «se elas
+ * existirem, tem que aparecer em todos os documentos que são gerados». Uma garantia que depende de
+ * cada gerador se lembrar de a imprimir não é uma garantia — é uma esperança. O que existe aqui é
+ * a única forma de a compor, e os geradores (o dicionário, o documento do ciclo) chamam-na. Quem
+ * escrever o relatório da aluna e da família — que ainda não existe — imprime a MESMA composição,
+ * e é isso que faz a observação aparecer lá sem ninguém se lembrar dela.
+ *
+ * O CAMPO VAZIO NÃO PRODUZ NADA. Sem `observacoes`, `definicaoEmBlocos` devolve só a descrição —
+ * nada de rótulo órfão, nada de linha em branco. É opcional como ela disse, e «opcional» tem de
+ * querer dizer «não aparece», e não «aparece vazio».
+ */
+const ROTULO_DA_OBSERVACAO = 'Observação';
+
+function observacaoDoTermo(termo) {
+  /* UMA LINHA SÓ, E SEM ESPAÇO A MAIS. A observação é curta por natureza — se um dia trouxer uma
+   * quebra de linha, ela não pode partir a tabela do Markdown em duas, que é o modo de falha que
+   * este repositório já pagou duas vezes. */
+  return String((termo && termo.observacoes) || '').replace(/\s*\n\s*/g, ' ').trim();
+}
+
+/**
+ * A DEFINIÇÃO COMO UM DOCUMENTO A IMPRIME — a descrição e, quando existe, a observação.
+ *
+ * Devolve uma lista de `{ rotulo, texto }`: `rotulo` vazio é a definição; `rotulo` preenchido é o
+ * bloco que vem depois dela. Quem imprime decide a forma (parágrafo, blockquote, `<p>`), e não o
+ * conteúdo — a mesma composição serve o Markdown do dicionário, o documento do ciclo e o HTML.
+ */
+function definicaoEmBlocos(termo) {
+  const blocos = [];
+  const descricao = String((termo && termo.descricao) || '').trim();
+  if (descricao) blocos.push({ rotulo: '', texto: descricao });
+  const observacao = observacaoDoTermo(termo);
+  if (observacao) blocos.push({ rotulo: ROTULO_DA_OBSERVACAO, texto: observacao });
+  return blocos;
+}
+
+/**
  * O TERMO RESPONDE POR ESTE NOME? — e a pergunta deixou de ser `===` (09/12/2026).
  *
  * O QUE ACONTECEU. Várias junções do sistema casavam o exercício da aula com o termo do dicionário
@@ -302,6 +346,9 @@ function compassosDasCelulas(celulas, temposDaCelula, numerador) {
 }
 
 module.exports = {
+  ROTULO_DA_OBSERVACAO,
+  observacaoDoTermo,
+  definicaoEmBlocos,
   nomeDoTermo,
   termoRespondePor,
   separarPorEscola,

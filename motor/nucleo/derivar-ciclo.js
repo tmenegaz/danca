@@ -326,6 +326,12 @@ function numeroEmPortugues(n) {
  * dimensão no eixo técnico na aula e na poiesis no cartão. Agora é `motor/nucleo/eixos.js`, lido
  * pelos dois — e pelos três, com o Plano de Observação. */
 const eixosDaDanca = require('./eixos.js');
+/* O VOCABULÁRIO, PARA A OBSERVAÇÃO DO VERBETE (09/12/2026). O `require` é LITERAL porque o
+ * empacotador tem de o seguir em tempo de build — o mesmo motivo e a mesma forma que
+ * `motor/servidor/catalogo-seed.js` já usa. O que aqui se procura é a OBSERVAÇÃO de cada verbete,
+ * que é do TERMO e não da célula da notação: a célula é a frase do trecho, o termo é o verbete. */
+const VOCABULARIO_DO_CATALOGO = require('../../biblioteca/modalidades/bale-classico/vocabulario.json');
+const comumDosProdutos = require('./produtos/comum.js');
 const { blocoDaDimensao, eixoDoBloco, rotuloDoEixo, eixoDaCategoria } = eixosDaDanca;
 
 /**
@@ -2750,6 +2756,26 @@ function derivarNotacao({ plano, contexto }) {
   const ciclo = String((contexto && contexto.ciclo) || 'NN');
   const alfabetoDoCiclo = moduloNotacao.paraNotacao(notacao);
 
+  /* A OBSERVAÇÃO DO VERBETE, PROCURADA PELO NOME DO EXERCÍCIO (09/12/2026).
+   *
+   * A descrição que o documento imprime vem da CÉLULA da notação (a frase do trecho). A
+   * observação é do TERMO — é a frase que decide o uso («o pé passa à frente», «não tratar como
+   * sinónimo perfeito») —, e por isso não está na célula e nunca chegou a este documento. Medido:
+   * catorze verbetes tinham observação e nenhuma aparecia aqui.
+   *
+   * A VISTA É A DA ESCOLA, pela composição de sempre (`separarPorEscola` + `compor`): uma
+   * observação escrita por outra escola não se mostra nesta. E o casamento é por NOME, com as
+   * alternativas — a mesma regra do Estúdio (`termoRespondePor`), senão um verbete que mudou de
+   * nome deixava de ser encontrado pelo exercício da aula.
+   */
+  const daEscola = (() => {
+    const escola = String((contexto && contexto.escola) || '').trim();
+    const { catalogo, adicoes } = comumDosProdutos.separarPorEscola(VOCABULARIO_DO_CATALOGO, escola);
+    return comumDosProdutos.compor(catalogo, adicoes);
+  })();
+  const termoDoExercicio = (nome) => daEscola.find((t) => comumDosProdutos.termoRespondePor(t, nome)) || null;
+  const observacaoDoExercicio = (nome) => comumDosProdutos.observacaoDoTermo(termoDoExercicio(nome));
+
   const saida = [];
   saida.push('---');
   saida.push('projeto: Formação em Balé Clássico');
@@ -2949,6 +2975,25 @@ function derivarNotacao({ plano, contexto }) {
       const subir = fixas.length === 1 && partes.filter((x) => x.lida).length > 0;
       if (subir) {
         saida.push('> **Descrição.** ' + fixas[0]);
+        saida.push('');
+      }
+
+      /* A OBSERVAÇÃO DO VERBETE ENTRA AQUI, E FORA DO `subir` (09/12/2026).
+       *
+       * «essas observações ajudam o professor a tomar a melhor decisão na hora de explicar e
+       * também para o aluno saber» (a pesquisadora). Ela é do TERMO e não do trecho, por isso não
+       * sobe junto com a descrição fixa nem desce para a célula: imprime-se no cabeçalho do
+       * exercício, que é onde quem lê está a decidir como dizer aquilo.
+       *
+       * FORA DO `subir` DE PROPÓSITO. Aquela condição mede se a descrição é a mesma em todas as
+       * células; a observação não depende disso. Prendê-la lá faria o verbete de uma célula só —
+       * o demi-plié, que cobre os quatro tempos com uma — perder exatamente a frase que o
+       * distingue da do lado.
+       *
+       * A COMPOSIÇÃO É A COMUM (`definicaoEmBlocos`): a mesma do dicionário e a que o relatório da
+       * família há-de usar. Sem observação não sai rótulo — nem uma linha vazia. */
+      for (const bloco of comumDosProdutos.definicaoEmBlocos({ observacoes: observacaoDoExercicio(e.exercicio) })) {
+        saida.push('> **' + bloco.rotulo + '.** ' + bloco.texto);
         saida.push('');
       }
 

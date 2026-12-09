@@ -71994,3 +71994,153 @@ célula, uma «frase do trecho» que é uma **terceira cópia** do texto curto a
 `Battement tendu`). Não é a definição do verbete — é a frase que pré-enche a célula de 2 tempos —, e
 o texto novo (798 chars) não serve para esse campo. Fica como está, e fica dito: quem mudar a
 definição do dicionário não muda, com isso, a frase do trecho.
+
+## 09/12/2026 — A observação do verbete existia no ficheiro e não chegava a papel nenhum
+
+**O que motivou.** A pesquisadora pediu que a observação do `Dessus` — «O pé/perna que executa o
+movimento passa ou fecha à frente do pé/perna de apoio» — entrasse no objeto `observacoes` **e** que
+«quando existir observações, isso fique claro lá na descrição quando a gente tem o uso desses verbetes
+dentro do ciclo e do plano de observação», porque «essas observações ajudam o professor a tomar a
+melhor decisão na hora de explicar e também para o aluno saber».
+
+**O que se mediu antes de escrever, e é o achado desta entrada.** O campo `observacoes` **já existia
+no ficheiro desde o primeiro dia, e já estava preenchido em catorze verbetes** — `battement-degage`,
+`battement-glisse`, `battement-tendu-jete`, `battement-jete`, `battement-fondu`, `passe`,
+`quatrieme-position`, `sur-le-cou-de-pied`, `coupe`, as três posições de braços, e agora `dessus` e
+`dessous`. **Nenhuma delas aparecia em documento nenhum**: o dicionário imprimia a definição e calava
+a observação; o documento do ciclo nunca a foi buscar; a lista do Dicionário no Estúdio também não a
+mostrava. O que faltava não era o dado — era quem o imprimisse.
+
+E são justamente as frases que decidem o uso: «o pé/perna passa ou fecha à frente» é o que distingue
+o `dessus` do `dessous`, e «não tratar como sinónimo perfeito» é o que impede tomar o `battement jeté`
+pelo `battement dégagé`. Uma definição sem a sua observação **define sem distinguir**.
+
+**O que foi decidido.**
+
+- A **composição é uma só**: `definicaoEmBlocos(termo)` em `motor/nucleo/produtos/comum.js` devolve
+  `[{rotulo:'', texto: descricao}, {rotulo:'Observação', texto: observacao}]`. Quem imprime decide a
+  forma (parágrafo, blockquote, `<p>`); o **conteúdo** vem de um lugar só. Uma segunda composição
+  seria uma segunda regra a divergir.
+- O **rótulo é um**: `ROTULO_DA_OBSERVACAO`, e o painel tira-o de lá (`COMUM.ROTULO_DA_OBSERVACAO`),
+  em vez de escrever «Observação» à mão. Uma grafia duplicada faria a tela dizer «Nota» e o papel
+  dizer «Observação» sobre a mesma frase.
+- **Vazia não sai.** Sem observação não há rótulo, nem linha vazia: um rótulo órfão promete um texto
+  que não existe.
+- **Uma linha só.** `observacaoDoTermo` colapsa `\s*\n\s*` em espaço — a quebra de linha a partir a
+  tabela do Markdown é o modo de falha que este repositório já pagou duas vezes.
+- **A vista é a da escola.** O documento do ciclo procura o termo pela composição de sempre
+  (`separarPorEscola` + `compor`) e casa por `termoRespondePor` — o mesmo nome-regra do Estúdio.
+  Uma observação escrita por outra escola não aparece neste documento, e um exercício escrito pelo
+  **nome alternativo** («En dessous») encontra a observação do termo que responde por ele.
+- **No documento do ciclo ela entra FORA do `subir`.** Aquela condição mede se a definição é a mesma
+  em todas as células; a observação não depende disso. Prendê-la lá faria o verbete de uma célula só
+  — o `demi-plié`, que cobre os quatro tempos com uma — perder exactamente a frase que o distingue.
+- **No formulário do Estúdio, não.** A linha de referência `#vb-oficial` saiu a 18/11/2026 por pedido
+  dela («o formulário não explica — só rótulo, campo e placeholder», medido pelo `provar-producao`).
+  Pôr lá a observação seria repor a excepção que se retirou. O campo `vb-frase` continua a receber
+  **só** a definição: a observação é do TERMO, e escrevê-la dentro da célula duplicá-la-ia em cada
+  documento e deixá-la-ia a envelhecer quando o verbete mudasse.
+
+**Onde entrou.**
+
+- `motor/nucleo/produtos/comum.js` — `ROTULO_DA_OBSERVACAO`, `observacaoDoTermo`, `definicaoEmBlocos`.
+- `motor/nucleo/produtos/dicionario.js` — a observação impressa logo abaixo da definição, pela
+  composição comum. A condição `retida` da edição `paga` vale também para ela: é texto escrito, como
+  a definição, e a licença não distingue os dois.
+- `motor/nucleo/derivar-ciclo.js` — o bloco do exercício imprime `> **Observação.** …`; o
+  vocabulário é carregado por `require` **literal** (o empacotador tem de o seguir em tempo de build).
+- `motor/servidor/bastidores.js` — a lista do Dicionário mostra a observação entre a definição e os
+  nichos, com o rótulo vindo da constante partilhada. É o ecrã onde ela leu o `demi-plié` com o texto
+  do `tendu`; a observação é a outra metade da mesma leitura.
+- `biblioteca/modalidades/bale-classico/vocabulario.json` — `observacoes` escrita em `dessus` e
+  `dessous`. **Não** se colou a frase ao fim da `descricao`: ela fica no campo dela e é composta na
+  impressão, senão o documento imprimiria a mesma frase duas vezes e o campo deixaria de ser a fonte.
+- `experimentos/provar-a-observacao-do-verbete.js` — **32 asserções**, nova.
+- `porta/index.html` — `conteudoDaTurma` resolve o id gravado pelos nomes que o termo declara.
+- `experimentos/provar-escopo-do-plano.js` — 25 → **35**: a matriz com o nome da escola, a música e
+  as categorias que o alfabeto declara sob «Plié» (medidas na ROTA), e a guarda de proveniência
+  medida directamente.
+- `motor/servidor/bastidores.js` — `musicas`, `categorias` e `blocos` resolvidos pelo conjunto de
+  nomes do termo, e não pelo nome canónico.
+- `experimentos/provar-derivados-da-sequencia.js` — a fixture passa a espelhar a rota (leva
+  `alternativos`, e a música vem pelo nome do alfabeto). 27 asserções, verdes.
+- `porta/index.html` viaja para os três pacotes: a porta foi recopiada com
+  `tools/criar-escola.sh --somente-porta` (as escolas `breu` e `clablun`) e o pacote da
+  `breu-cortina-branca-bale-classico` foi **regerado com `tools/gerar-ciclo.sh`**. Medido, e é uma
+  armadilha que fica dita: `--somente-porta` reinjeta a barra que o `criar-escola` sabe construir, e
+  num pacote com aulas isso **apaga** os submenus de Ciclos, Aulas e Planejamento. O pacote que tem
+  ciclo gerado tem de ser regerado pelo gerador do ciclo.
+- As âncoras de proveniência dos três ciclos foram refeitas (`tools/hash-ciclo.sh`, `--check` verde):
+  o vocabulário e o derivador mudaram, e a cadeia tem de registar isso.
+
+**A prova, e o que ela morde.** §A o dicionário imprime-a depois da definição e antes do «Também
+chamado de»; §B controlo negativo — nenhum rótulo órfão, e **um rótulo por verbete que a declara**
+(14 no ficheiro, 14 no papel: uma prova que só olhasse para o `Dessus` passaria com o gerador a
+imprimir o rótulo em todos); §C o bloco do ciclo traz a do `Dessus` e não traz nada no `Demi-plié`,
+o nome alternativo encontra-a, e a observação de outra escola não vaza; §D a composição e o rótulo
+são os mesmos nos três sítios (medido no texto-fonte, porque uma segunda grafia passaria despercebida
+até alguém comparar dois documentos); §E a quebra de linha não parte a tabela.
+
+Contra o código de ontem: **9 asserções reprovam** — e as duas do cartão do painel reprovam quando
+só essa alteração é revertida. Isto é o que distingue uma prova de uma afirmação.
+
+**E o pre-commit trouxe uma regressão de ontem, que não era desta alteração.** A prova do escopo do
+plano (`provar-escopo-do-plano`) reprovou: numa turma que declara «Plié», a matriz de parâmetros
+mostrava **uma** linha em vez de duas, e reportava `plie` como **órfão** — um exercício que a turma
+aprende, tratado como se já não existisse. A causa é o renomear de `plie` para `demi-plie` (dois
+commits atrás): a relação guarda o id derivado do **nome** que foi declarado, e o id de hoje é outro.
+
+Não é cosmético, e há uma metade de segurança. `termoVinculadoA` — a guarda que decide se um verbete
+pode ser **apagado** do dicionário — compara o id do termo com o id gravado na relação. Com os dois
+divergentes, respondia «ninguém usa» a um exercício que uma turma aprende: apagar debaixo do plano de
+alguém. Dois sítios, a mesma regra em falta — **um termo responde pelo id de qualquer nome que
+declare**:
+
+- `porta/index.html` · `conteudoDaTurma` ganha um segundo índice (o slug de cada nome do termo) e
+  resolve o id antigo por lá. O órfão passa a ser o que deve ser: o termo que já não existe sob nome
+  nenhum;
+- `motor/servidor/bastidores.js` · `termoVinculadoA` compara o **conjunto** de slugs do termo, e não
+  um só. E é exportada: uma regra de segurança que só se mede por dentro de uma rota é uma regra que
+  se parte sem ninguém dar por isso.
+
+A prova do escopo passou a medir as duas pontas: §C a matriz desenha as duas linhas e não reporta
+órfão; §D a guarda, com **controlo negativo** — um termo que ninguém usa continua apagável, senão a
+guarda fechava o dicionário. Contra a guarda de ontem, a asserção do id antigo reprova.
+
+**O nome que a tela mostra é o que a ESCOLA usa, e essa foi a segunda lição.** A primeira tentativa
+resolvia o id antigo para o termo e mostrava o nome canónico («Demi-plié»). Partiu outra coisa: o
+resto da página compara NOMES — a marcação da matriz e o repertório acordado —, e as linhas do
+«Plié» deixaram de ser publicadas. Medido por `provar-derivados-da-sequencia`, que reprovou (7
+asserções) e que **estava verde antes do renomear**. A correcção certa: quando o id gravado é o slug
+de um nome que o termo declara, é **esse** nome que se mostra — o mesmo que a escola escreveu, que o
+plano marcou e que a curadoria acordou.
+
+**E o servidor tinha o mesmo defeito, na rota do vocabulário.** `/api/bastidores/termos` procurava a
+música e as categorias do corpo pelo `t.termo` cru. O alfabeto chama «Plié» ao exercício; o verbete
+passou a «Demi-plié». O `demi-plié` ficou **sem música, sem categorias e sem blocos**, em silêncio —
+e o plano passou a dizer «tempos e compasso por declarar no verbete» sobre um exercício cujos tempos
+estão declarados. A regra é a de sempre (`termoRespondePor`): o termo responde pelos nomes que
+declara. As duas junções passam por ela, e a §B de `provar-escopo-do-plano` mede a **rota** — contra
+a procura pelo nome canónico, a asserção reprova (`musicas → []`).
+
+E a fixture de `provar-derivados-da-sequencia` também estava a mentir: não copiava `alternativos`,
+que a rota manda desde sempre. Uma bancada que serve menos do que a rota mede uma página que não
+existe.
+
+**O que fica declarado, e não é letra pequena.**
+
+- **O relatório para o aluno e para os pais NÃO EXISTE.** Ela fala dele como se existisse —
+  «principalmente quando a gente fizer o relatório que entrega para o aluno, para os pais, né, que
+  tiver o endereço, telefone ou endereço de e-mail cadastrado». Medido: não há documento por aluna
+  gerado nem enviado (o `correio.js` tem seis mensagens e nenhuma é para uma família), e **não se
+  guarda contacto de família nenhum** — a importação de alunas pede nome, CPF, modalidade e professor,
+  e mais nada. A garantia «aparece em todos os documentos que são gerados» fica honrada para os
+  documentos que existem — o dicionário e o documento do ciclo. O relatório tem de ser construído, e
+  o contacto tem de ser guardado: é o assunto que ela anunciou («depois a gente vai falar de um ajuste
+  a respeito do cadastro de aluno que envolve o CSV e o formulário»).
+- **A observação não se edita pela tela.** Não há campo para ela no formulário do Dicionário; ela
+  escreve-se no ficheiro. E está protegida do lado de lá: `editarTermo` preserva-a do termo anterior
+  (`observacoes: antes.observacoes || ''`), com o motivo escrito — «apagar o que não se mostrou é a
+  maneira mais silenciosa de perder dado». Um campo na tela é trabalho por fazer, e não um defeito.
+- **Os pacotes já publicados não a têm.** O `> **Observação.**` só aparece nos documentos gerados
+  depois desta alteração; os ciclos publicados até aqui precisam de ser regerados para a mostrar.

@@ -1707,10 +1707,26 @@ async function carregarTurmasDaEscola() {
     TURMA_CONTEUDOS = rel.ok && r && r.relacoes && typeof r.relacoes === 'object' ? r.relacoes : {};
     const t = termos.dados;
     TERMOS_DA_ESCOLA = termos.ok && t && Array.isArray(t.termos) ? t.termos : [];
+    /* A MÚSICA É PROCURADA PELO NOME QUE A AULA USA, E NÃO SÓ PELO NOME DO VERBETE (09/12/2026).
+     *
+     * O mapa era chaveado pelo nome canónico do termo, e o plano escreve o nome que o professor
+     * usa. Enquanto havia um nome por exercício isso coincidia; quando o verbete passou a
+     * «Demi-plié» — com «Plié» declarado nas alternativas, porque é assim que a aula o chama —, o
+     * `plié` do plano deixou de encontrar a música dele, e a coluna passou a dizer «tempos e
+     * compasso por declarar no verbete» sobre um exercício que tem os tempos declarados.
+     *
+     * O TERMO RESPONDE PELOS NOMES QUE DECLARA — a mesma regra do Estúdio (`termoRespondePor`). A
+     * chave é o nome sem acento, sem caixa e com um espaço só, que é o que faz «Plié» e «plie»
+     * serem o mesmo nome. */
     MUSICAS_DO_TERMO = new Map();
     for (const termo of TERMOS_DA_ESCOLA) {
       const lista = Array.isArray(termo && termo.musicas) ? termo.musicas : [];
-      if (termo && termo.termo && lista.length) MUSICAS_DO_TERMO.set(String(termo.termo), lista.map(String));
+      if (!termo || !lista.length) continue;
+      const nomes = [termo.termo].concat(Array.isArray(termo.alternativos) ? termo.alternativos : []);
+      for (const n of nomes) {
+        const k = nomeCanonico(n);
+        if (k && !MUSICAS_DO_TERMO.has(k)) MUSICAS_DO_TERMO.set(k, lista.map(String));
+      }
     }
   } catch (erro) {
     TURMAS_DA_ESCOLA = [];
@@ -6369,9 +6385,45 @@ function conteudoDaTurma(turmaId) {
   if (!TURMA_CONTEUDOS || typeof TURMA_CONTEUDOS !== 'object' || !Array.isArray(TERMOS_DA_ESCOLA)) return vazio;
   const ids = Array.isArray(TURMA_CONTEUDOS[turmaId]) ? TURMA_CONTEUDOS[turmaId] : [];
   const porId = new Map(TERMOS_DA_ESCOLA.map((t) => [t.id, t]));
+  /* O ID GRAVADO PODE SER O DE UM NOME ANTIGO (09/12/2026).
+   *
+   * A relação guarda o que foi declarado no dia em que foi declarada — o id derivado do NOME que
+   * o professor escreveu. Quando o verbete muda de nome, o id gravado deixa de ser o do termo:
+   * «Plié» virou «Demi-plié» (id `demi-plie`, com «Plié» nas alternativas), e a lista do nível da
+   * turma passou a devolver um ÓRFÃO para um exercício que existe e que a turma aprende — a matriz
+   * de parâmetros ficou com uma linha em vez de duas.
+   *
+   * O ID É O SLUG DE UM NOME, e o termo declara os nomes por que responde. Por isso o segundo
+   * índice é o dos slugs de todos os nomes do termo, e é o mesmo que o Estúdio usa
+   * (`termoRespondePor`). O órfão passa a ser o que ele deve ser: o termo que já não existe sob
+   * nome nenhum. */
+  const slug = (x) => String(x == null ? '' : x)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/-{2,}/g, '-');
+  const porNome = new Map();
+  for (const t of TERMOS_DA_ESCOLA) {
+    if (!t) continue;
+    for (const n of [t.termo].concat(Array.isArray(t.alternativos) ? t.alternativos : [])) {
+      const k = slug(n);
+      if (k && !porNome.has(k)) porNome.set(k, { nome: String(n).trim(), termo: String(t.termo).trim() });
+    }
+  }
   const termos = [];
   const orfaos = [];
   for (const id of ids) {
+    /* O NOME QUE SE MOSTRA É O QUE A ESCOLA USA — e não o canónico do dicionário.
+     *
+     * Resolver o id antigo para o termo não chega: mostrar «Demi-plié» a uma turma cujo plano diz
+     * «Plié» parte as comparações que o resto da página faz por igualdade de nome — a marcação da
+     * matriz e o repertório acordado comparam NOMES, e as linhas do «Plié» deixariam de ser
+     * publicadas. O `Dessus`/`Dessous` já ensinou esta lição: a regra do nome não se aplica num
+     * sítio só.
+     *
+     * O id gravado é o slug de um nome, e o termo declara os nomes por que responde. Quando o id
+     * bate no slug de um desses nomes, é ESSE nome que se mostra: o mesmo que a escola escreveu,
+     * que o plano marcou e que a curadoria acordou. */
+    const achado = porNome.get(String(id));
+    if (achado && achado.termo) { termos.push(achado.nome); continue; }
     const t = porId.get(id);
     if (t && t.termo) { termos.push(t.termo); continue; }
     /* O CANDIDATO, quando é UM SÓ. `rond-de-jambe` deixou de existir quando o termo passou a
@@ -6459,8 +6511,14 @@ function ajustarCompassoDaMusica(el) {
  */
 const COLUNAS_DA_MUSICA = ['Tempos', 'Compasso'];
 
+/** O nome de um termo, sem acento, sem caixa e com um espaço só — a chave por que ele responde. */
+function nomeCanonico(x) {
+  return String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
 function musicasDoExercicio(nome) {
-  const lista = (nome && MUSICAS_DO_TERMO.get(String(nome))) || [];
+  const lista = (nome && MUSICAS_DO_TERMO.get(nomeCanonico(nome))) || [];
   const pares = [];
   for (const m of lista) {
     // O DONO DA MÚSICA NÃO É COMPASSO (03/11/2026). A chave de um verbete de escola é

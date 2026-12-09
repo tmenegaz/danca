@@ -1,7 +1,7 @@
 {
   "ancora": {
     "algoritmo": "SHA-256",
-    "ancorado_em": "2026-12-04",
+    "ancorado_em": "2026-12-09",
     "caminho": "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico.fipp",
     "cobertura": [
       "professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-aula-01.md",
@@ -145,9 +145,9 @@
   },
   "fonte": {
     "arvore": null,
-    "commit": "462b0141"
+    "commit": "3155c800"
   },
-  "gerado_em": "2026-12-08T16:54",
+  "gerado_em": "2026-12-09T14:10",
   "id": "ciclo:demi-plie/01/breu",
   "professor": "demi-plie",
   "versao": 7

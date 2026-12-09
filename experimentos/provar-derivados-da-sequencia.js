@@ -103,11 +103,27 @@ for (const nome of Object.keys(ALFABETO.verbetes || {})) {
  *     repetir-se por isso;
  *   · **Jeté** — existe no vocabulário e NÃO tem verbete: a lacuna é dita por palavras.
  * Criar o verbete do fondu é acto de CONTEÚDO (é dela, P-16), não desta prova. */
-const TERMOS = VOCABULARIO.map((t) => ({
-  id: t.id, termo: t.termo, categoria: t.categoria,
-  descricao: t.descricao || '', fonte: t.fonte || '',
-  musicas: MUSICAS[t.termo] || [],
-}));
+/* A FIXTURE ESPELHA A ROTA, E ESTAVA A MENTIR SOBRE ELA (09/12/2026).
+ *
+ * O verbo «Plié» do alfabeto passou a «Demi-plié» no vocabulário, com «Plié» declarado nas
+ * ALTERNATIVAS — e `/api/bastidores/termos` manda `alternativos` desde sempre. Esta fixture não o
+ * copiava, e por isso a página não tinha como casar o id antigo (`plie`) com o termo: a linha do
+ * «Plié» desaparecia da sequência. O defeito era da fixture — uma bancada que serve menos do que a
+ * rota mede uma página que não existe —, e o da rota (a música procurada só pelo nome canónico)
+ * foi corrigido em `bastidores.js`.
+ *
+ * A MÚSICA VEM PELO NOME DO ALFABETO: o alfabeto ainda chama «Plié» ao verbete, e é lá que a
+ * música está declarada. É o mesmo casamento por nomes que a rota passou a fazer. */
+const TERMOS = VOCABULARIO.map((t) => {
+  const nomes = [t.termo].concat(Array.isArray(t.alternativos) ? t.alternativos : []);
+  const musicas = nomes.map((n) => MUSICAS[n]).filter(Boolean)[0] || [];
+  return {
+    id: t.id, termo: t.termo, categoria: t.categoria,
+    alternativos: Array.isArray(t.alternativos) ? t.alternativos.slice() : [],
+    descricao: t.descricao || '', fonte: t.fonte || '',
+    musicas,
+  };
+});
 const CONTEUDO_DA_TURMA = ['plie', 'battement-tendu', 'jete'];
 const TURMA = {
   id: 't3', nome: 'Turma da prova', frequencia: 2, dias: ['ter', 'qui'], duracaoMin: 60,

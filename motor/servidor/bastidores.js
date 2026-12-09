@@ -333,6 +333,11 @@ const rotuloDaComplexidade = (c) => (String(c || '').trim() ? String(c).trim() :
  * usar. O que NÃO se renomeia são os botões que não gravam um formulário — «Desligar o professor»
  * e «Mover a aluna» dizem o que fazem, e é outra coisa que gravar. */
 const ROTULO_DO_GRAVAR = 'Gravar';
+/* O RÓTULO DA OBSERVAÇÃO DO VERBETE (09/12/2026) — e vem da constante partilhada, não de uma
+ * cópia: é o mesmo rótulo que o dicionário e o documento do ciclo imprimem (`definicaoEmBlocos`).
+ * Uma segunda grafia aqui faria a tela dizer «Nota» e o papel dizer «Observação» sobre a mesma
+ * frase. */
+const ROTULO_DA_OBSERVACAO = COMUM.ROTULO_DA_OBSERVACAO;
 // A RÉGUA DA RUBRICA — o padrão DECLARADO (Regra 10, camada 1: «plano do ciclo piloto»), e
 // a MESMA constante que a derivação do plano usa como reserva. A régua é da TURMA (a escola
 // a edita aqui); esta é a lista que nasce com uma turma nova e o que vale quando nenhuma foi
@@ -3246,8 +3251,26 @@ function termoVinculadoA(usos, relObj, turmasVinculadas, termo) {
   const id = String((termo && termo.id) || '').trim() || idDe(nome);
   if (usos.termos.has(nome) || usos.termos.has(id)) return true;
   if (!turmasVinculadas) return true;
+  /* O ID GRAVADO PODE SER O DE UM NOME ANTIGO (09/12/2026) — e esta é a guarda de segurança.
+   *
+   * O mapa `turma-conteudos` e o `repertorio` das curadorias guardam o que foi declarado NAQUELE
+   * dia: o id derivado do nome que o professor escreveu. Quando o verbete muda de nome — «Plié»
+   * passou a «Demi-plié», com «Plié» declarado nas alternativas —, o id gravado (`plie`) deixa de
+   * ser o id do termo (`demi-plie`), e a comparação por igualdade passa a dizer «ninguém usa este
+   * exercício». A consequência não é cosmética: é esta função que decide se um verbete pode ser
+   * APAGADO do dicionário. Dizer «não está vinculado» a um exercício que uma turma aprende é
+   * apagá-lo debaixo do plano de alguém.
+   *
+   * A REGRA É A MESMA DE `termoRespondePor`: um termo responde pelos NOMES que ele declara. O id
+   * é o `slugificar` de um nome, e por isso o id antigo é o slug de um nome que o termo ainda
+   * reconhece. O que aqui se compara é o CONJUNTO de slugs do termo, e não um só. */
+  const idsDoTermo = new Set([id]);
+  for (const n of [nome].concat(Array.isArray(termo && termo.alternativos) ? termo.alternativos : [])) {
+    const s = idDe(String(n || '').trim());
+    if (s) idsDoTermo.add(s);
+  }
   for (const [turmaId, ids] of Object.entries(relObj || {})) {
-    if (!Array.isArray(ids) || ids.indexOf(id) === -1) continue;
+    if (!Array.isArray(ids) || !ids.some((x) => idsDoTermo.has(String(x).trim()))) continue;
     const t = (turmasVinculadas instanceof Map)
       ? turmasVinculadas.get(turmaId)
       : (turmasVinculadas.has ? turmasVinculadas.has(turmaId) : false);
@@ -22186,6 +22209,19 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * registo É, e é o que ela lê antes de abrir os nichos. Vazia, não se desenha: uma linha em
      * branco promete um texto que não existe. */
     '  var frase = String(t.descricao || "").trim();' +
+    /* A OBSERVAÇÃO VAI LOGO ABAIXO DA DEFINIÇÃO (09/12/2026), e é o que faltava a esta lista.
+     *
+     * «essas observações ajudam o professor a tomar a melhor decisão na hora de explicar». Elas
+     * existiam no ficheiro desde sempre — catorze verbetes — e NÃO chegavam a nenhuma tela nem a
+     * nenhum documento: a lista mostrava a definição e calava a frase que distingue dois verbetes
+     * parecidos. Foi nesta lista que ela viu o demi-plié a mostrar o texto do battement tendu; a
+     * observação é a outra metade da mesma leitura.
+     *
+     * VAI NUMA LINHA PRÓPRIA, com o rótulo em negrito, e NÃO dentro de `frase`: a definição é o
+     * que o verbete É, a observação é o que se precisa de saber para o usar. Juntá-las numa linha
+     * só daria um parágrafo em que a segunda frase deixava de se distinguir da primeira — e é
+     * justamente essa distinção que ela pediu. */
+    '  var observacao = String(t.observacoes || "").trim();' +
     '  return "<li class=\\"trio-plano\\" data-dicionario=\\"" + escHtml(id) + "\\">" +' +
     '    "<div class=\\"trio-linha\\">" +' +
     '    "<span class=\\"trio-nome\\"><b>" + escHtml(nome) + "</b> " + selo + "</span>" +' +
@@ -22196,6 +22232,8 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '        escHtml(id) + "\\" title=\\"Excluir este verbete do dicionário\\">Excluir</button>" +' +
     '    "</span></div>" +' +
     '    (frase ? "<p class=\\"trio-frase\\">" + escHtml(frase) + "</p>" : "") +' +
+    '    (observacao ? "<p class=\\"trio-frase\\">" +' +
+    '      "<b>" + escHtml(' + JSON.stringify(ROTULO_DA_OBSERVACAO) + ') + ".</b> " + escHtml(observacao) + "</p>" : "") +' +
     '    "<div class=\\"trio\\">" +' +
     '      caixaDoDicionario("categoria", "Categoria", cat || "—", "ver a categoria", id) +' +
     '      caixaDoDicionario("tradicao", "Tradição", tra || "—", "ver a tradição", id) +' +
@@ -27590,11 +27628,38 @@ async function fetch(request, env, extras) {
      * folha do lançamento lê. Servida pronta, a página não reescreve a regra nem precisa de carregar
      * o módulo do motor para a ter. */
     const eixos = require('../nucleo/eixos.js');
+    /* O NOME DO ALFABETO NÃO É O NOME DO VERBETE, E ISSO DEIXOU DE SER VERDADE EM SILÊNCIO
+     * (09/12/2026).
+     *
+     * As duas fontes nomeiam o MESMO exercício: o alfabeto (`notacao.json`) chama-lhe «Plié», e o
+     * vocabulário passou a chamá-lo «Demi-plié» — com «Plié» declarado nas alternativas, porque é
+     * assim que a aula e o alfabeto o chamam. Enquanto os dois nomes coincidiram, procurar pelo
+     * `t.termo` funcionava. Deixou de funcionar no dia do renomear: o `demi-plié` ficou sem música,
+     * sem categorias do corpo e sem blocos — e o plano passou a dizer «tempos e compasso por
+     * declarar no verbete» sobre um exercício cujos tempos estão declarados.
+     *
+     * A REGRA É A DE SEMPRE (`termoRespondePor`): o termo responde pelos nomes que declara. Aqui
+     * ela aplica-se ao CONJUNTO de nomes, e a comparação é sem acento e sem caixa — a mesma das
+     * junções do Estúdio. Uma segunda forma de casar nomes divergiria da primeira ao primeiro
+     * verbete renomeado, e foi exactamente isso que aconteceu. */
+    const canonico = (x) => COMUM.nomeDoTermo(x);
+    const porNomeCanonico = (mapa) => {
+      const m = new Map();
+      for (const [k, v] of mapa) { const c = canonico(k); if (c && !m.has(c)) m.set(c, v); }
+      return m;
+    };
+    const doTermo = (mapa, t) => {
+      const nomes = [t.termo].concat(Array.isArray(t.alternativos) ? t.alternativos : []);
+      for (const n of nomes) { const c = canonico(n); if (c && mapa.has(c)) return mapa.get(c); }
+      return [];
+    };
+    const musicaPor = porNomeCanonico(musica);
+    const categoriasPor = porNomeCanonico(categorias);
     const comMusicas = lista.map((t) => Object.assign({}, t,
       {
-        musicas: musica.get(String(t.termo || '')) || [],
-        categorias: categorias.get(String(t.termo || '')) || [],
-        blocos: eixos.blocosQueAsCategoriasDeclaram(categorias.get(String(t.termo || '')) || []),
+        musicas: doTermo(musicaPor, t),
+        categorias: doTermo(categoriasPor, t),
+        blocos: eixos.blocosQueAsCategoriasDeclaram(doTermo(categoriasPor, t)),
         categoriaRotulo: rotuloDaCategoria(t.categoria),
         tradicaoRotulo: t.tradicao ? rotuloDaTradicao(t.tradicao) : '',
       }));
@@ -32469,6 +32534,13 @@ module.exports = {
    * desligadas, as salas substituídas, os elencos com várias versões). Uma conta que só se vê
    * desenhada só se prova por fotografia. */
   painelDoEstudio,
+  /* A GUARDA DE PROVENIÊNCIA, EXPORTADA (09/12/2026). É ela que decide se um verbete pode ser
+   * APAGADO do dicionário — e a resposta depende de casar o id do termo com o id que ficou gravado
+   * na relação da turma. Depois de um verbete mudar de nome esses dois ids divergem, e a guarda
+   * respondia «ninguém usa» a um exercício que uma turma aprende. Uma regra de segurança que só se
+   * mede por dentro de uma rota é uma regra que se parte sem ninguém dar por isso: exportada, a
+   * bancada confronta-a com os dois nomes. */
+  termoVinculadoA,
   /* O DESENHO DO PAINEL, EXPORTADO PELA MESMA RAZÃO DO NÚMERO (04/12/2026). «Um número calculado
    * dentro da marcação não se prova sem abrir a página» — e o cartão da sala passou a dizer duas
    * coisas que se tem de poder medir sem um deploy: a ocupação por faixa e a disponibilidade. A

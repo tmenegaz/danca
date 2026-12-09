@@ -16,7 +16,7 @@ hash: e81a3e1cf08cacc8cb0e0ba9009d1c8b999012c558f948d006d5ddbe32da95f2
 algoritmo: SHA-256
 po: ausente — este ciclo ainda não tem PO declarado
 po_state: 
-ancorado_em: 2026-12-03
+ancorado_em: 2026-12-09
 cobertura:
   - professores/demi-plie/ciclos/ciclo-01-breu.conf
   - professores/demi-plie/ciclos/ciclo-01.conf
