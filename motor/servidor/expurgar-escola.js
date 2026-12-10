@@ -206,6 +206,19 @@ const CHAVES_FIXAS_DA_ESCOLA = [
    * lista) a apanhou já escrita e ainda fora daqui. Ela entra agora, no mesmo dia em que nasce —
    * como devia ter acontecido às duas de 19/11. */
   'importacao-emails',
+  /* AS DUAS DO LINK DE ACESSO (10/12/2026) — e elas entram NO DIA EM QUE NASCEM, que é a lição das
+   * duas de 19/11 escritas acima.
+   *
+   *   · `acessos` — o registo de cada link: o **nome, o e-mail e o telefone** de uma pessoa de fora,
+   *     e, quando ela clica, o **endereço IP do aparelho dela**. Numa escola expurgada isto é a
+   *     lista de quem pediu acesso a uma escola que já não existe — e é exactamente o que a carta
+   *     do expurgo promete ter removido;
+   *   · `ips` — os endereços autorizados da escola (a casa e os aparelhos). Ficarem para trás faria
+   *     a escola NOVA nascer com aparelhos de gente de outra escola autorizados a entrar nela.
+   *
+   * Nenhuma das duas se preserva em caso nenhum: ao contrário do `comercial`, que é história de
+   * pagamento e fica, estas são dados pessoais de quem só pediu para entrar. */
+  'acessos', 'ips',
 ];
 
 /** Os nomes completos das chaves fixas de uma escola. */

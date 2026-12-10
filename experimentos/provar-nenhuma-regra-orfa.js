@@ -71,12 +71,12 @@ const ORFAOS = {
     porque: 'declara a interface que os adaptadores implementam — ninguém o chama porque ele não faz '
       + 'nada, é a assinatura. Não é para ligar: é para cumprir.',
   },
-  'motor/nucleo/liberacao.js': {
-    especie: 'espera-fio',
-    fase: 'fases 4 a 6 do PLANO-DO-CANAL-DE-CHAMADOS.md',
-    porque: 'o registo do acesso e o link pessoal. Liga-se na rota /acesso/<token> e na escrita da '
-      + 'lista de IPs da escola. É o único sítio do sistema onde um IP é escrito.',
-  },
+  /* `motor/nucleo/liberacao.js` SAIU DAQUI A 10/12/2026, e foi a própria guarda que o exigiu.
+   *
+   * Ele era o caso declarado «à espera de fio — fase 4 a 6». As fases 5 e 6 fecharam: o link é
+   * criado por `/api/bastidores/acesso`, aberto por `GET /acesso/<token>`, e a vaga é escrita na
+   * lista de endereços da escola por `motor/servidor/acessos.js`. No dia em que passou a ter
+   * chamador, a prova reprovou sozinha — que é exactamente o que ela existe para fazer. */
 };
 
 /** Onde um chamador pode estar: todo o código que pode fazer `require`. */

@@ -67,7 +67,7 @@ const aulasDadas = require('./aulas-dadas.js');
  * de entrada é a MESMA chave de KV (os dois Workers partilham o namespace), e é por isso que o que
  * se escreve no site de uma escola aparece no painel dela sem sincronização nenhuma. */
 const contatoDoSite = require('./contato-do-site.js');
-const { respostaEstado, esc } = require('./estado-html.js');
+const { respostaEstado, paginaEstado, esc } = require('./estado-html.js');
 const { temProfessor, aparenciaDaEscola, IDS_DAS_PALETAS, PALETA_PADRAO } = bastidores;
 // AS ESCOLAS DE TESTE — os três JSON e o preenchidor. Ver `teste-fixtures.js` e
 // `teste-cliente.js`. Só a escola cujo slug termina em `teste-1/2/3` recebe isto;
@@ -1184,6 +1184,128 @@ function ehEscrita(request, path) {
   return true;
 }
 
+/**
+ * A REDE DO PEDIDO — o endereço de quem clicou, lido UMA vez, na fronteira (10/12/2026).
+ *
+ * É aqui, e não no motor, pela razão que a §6 do `PLANO-DO-CANAL-DE-CHAMADOS.md` já tinha escrito
+ * antes de esta função existir: **o motor não sabe de onde veio um pedido**. `CF-Connecting-IP` e
+ * `request.cf` são preenchidos pela Cloudflare no pedido que chega, e a fronteira é o único sítio
+ * que os vê. Um IP inventado dentro do núcleo seria uma ficção com aparência de medida.
+ *
+ * **ESTE É O ÚNICO SÍTIO DO SISTEMA QUE LÊ UM IP, e lê-lo não é guardá-lo.** Quem decide guardá-lo
+ * é o chamador — hoje, e só, o link de liberação (`motor/servidor/acessos.js`), onde o endereço é
+ * a prova do que se autorizou. As outras rotas não chamam esta função.
+ *
+ * A ORDEM DE PREFERÊNCIA, e a razão de cada uma:
+ *
+ *   1. `CF-Connecting-IP` — o endereço do cliente tal como a Cloudflare o viu. É o único que não
+ *      pode ser forjado por quem pede;
+ *   2. `X-Forwarded-For`, e só o PRIMEIRO endereço da lista — o resto é a cadeia de proxies, e um
+ *      `X-Forwarded-For` inteiro guardado seria um registo de infraestrutura, não de uma pessoa;
+ *   3. nada. Sem endereço, `ip` sai vazio — e o `liberacao.abrir` recusa a abertura em vez de
+ *      gravar um «aberto» sem se saber de onde, que é a única coisa que este mecanismo existe para
+ *      saber.
+ *
+ * A REDE QUE ACOMPANHA (`asn`, `colo`, `pais`) vem do `request.cf`, e é o que distingue «a mesma
+ * rede» de «outra rede» sem guardar mais nada sobre ninguém.
+ */
+function redeDoPedido(request) {
+  const cabecalhos = (request && request.headers) || null;
+  const ler = (nome) => {
+    try { return cabecalhos && typeof cabecalhos.get === 'function' ? String(cabecalhos.get(nome) || '').trim() : ''; }
+    catch (erro) { return ''; }
+  };
+  const doCabecalho = ler('cf-connecting-ip');
+  const encaminhado = ler('x-forwarded-for').split(',')[0].trim();
+  const ip = doCabecalho || encaminhado;
+
+  const cf = request && request.cf;
+  const numero = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+  const texto = (v, tecto) => {
+    const t = String(v == null ? '' : v).trim();
+    return t ? t.slice(0, tecto) : null;
+  };
+  return {
+    ip: ip || '',
+    asn: cf ? numero(cf.asn) : null,
+    colo: cf ? texto(cf.colo, 8) : null,
+    pais: cf ? texto(cf.country, 8) : null,
+  };
+}
+
+/**
+ * A PÁGINA DO LINK — `GET /acesso/<token>` (10/12/2026).
+ *
+ * Três decisões que estão escritas na página e não no código:
+ *
+ * 1. **As recusas são a página, e não um erro.** Um link usado, expirado ou revogado devolve **200
+ *    com a frase** — quem abre isto recebeu um link num WhatsApp e não sabe o que é o Sistema
+ *    Lastro; uma página de erro do servidor não lhe diz o que fazer. O **404** fica para o token
+ *    que não existe, e é deliberadamente seco: dizer «este token não é desta escola» a quem o
+ *    inventou seria um mapa.
+ * 2. **O endereço IP NÃO SE MOSTRA a quem tem o link.** O registo guarda-o (é a prova do que se
+ *    autorizou), e a página diz **quando** o link foi usado — mas um link reencaminhado não deve
+ *    revelar o endereço de quem o usou primeiro. É a diferença entre «a prova existe» e «a prova é
+ *    pública».
+ * 3. **A leitura que falhou é 503**, e a página di-lo. É a mesma regra do painel e da visita:
+ *    «não consegui ler» não é «não existe».
+ *
+ * A escrita acontece ANTES de a página ser montada, e o desfecho dela é o que a página conta: se a
+ * vaga não entrou na lista de endereços da escola, dizer «acesso liberado» seria a mentira que este
+ * mecanismo existe para não contar.
+ */
+async function respostaDoAcesso(request, env, path, prefixo) {
+  const acessos = require('./acessos.js');
+  const fuso = require('../nucleo/fuso.js');
+  const escola = String((env && env.ESCOLA_SLUG) || '').trim();
+  const token = String(path.slice('/acesso/'.length) || '').replace(/\/+$/, '').trim();
+  const voltar = String(prefixo || '') + '/';
+
+  const responder = (titulo, corpoHtml, status) => {
+    const html = comPrefixoDosCaminhos(paginaEstado(titulo, corpoHtml), prefixo);
+    return new Response(html, {
+      status: status || 200,
+      headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store, max-age=0' },
+    });
+  };
+
+  if (!token) {
+    return responder('Acesso', '<p>Este endereço está incompleto. Confira se copiou o link inteiro.</p>', 404);
+  }
+
+  const rede = redeDoPedido(request);
+  const desfecho = await acessos.abrirLink({
+    kv: env && env.PADD_KV, escola, token, rede, quando: new Date().toISOString(),
+  });
+
+  if (desfecho.estado === 'leitura-falhou' || desfecho.estado === 'lista-nao-gravada') {
+    return responder('Não foi possível completar',
+      '<p>Não consegui gravar a liberação agora — nada foi autorizado, e o link continua válido.</p>'
+      + '<p>Abra o link outra vez daqui a pouco, pelo mesmo aparelho.</p>', 503);
+  }
+
+  if (desfecho.estado === 'inexistente') {
+    return responder('Este link não existe',
+      '<p>Confira se copiou o endereço inteiro, ou peça um link novo à escola.</p>', 404);
+  }
+
+  if (!desfecho.ok) {
+    const quando = desfecho.registo && desfecho.registo.abertoEm
+      ? fuso.quandoLocal(desfecho.registo.abertoEm) : '';
+    const usado = desfecho.estado === 'usado'
+      ? '<p>Este link foi usado' + (quando ? ' em <strong>' + esc(quando) + '</strong>' : '')
+        + ', noutro aparelho.</p>'
+      : '<p>' + esc(require('../nucleo/liberacao.js').fraseDoEstado(desfecho.estado)) + '</p>';
+    return responder('Este link já não abre',
+      usado + '<p>Se precisar de entrar de outro aparelho, peça um link novo à escola.</p>');
+  }
+
+  return responder('Acesso liberado',
+    '<p>Este aparelho já pode abrir o Sistema Lastro.</p>'
+    + '<p>Se um dia precisar de entrar de outro aparelho, peça um link novo à escola.</p>'
+    + '<p class="acoes"><a href="' + esc(voltar) + '">Abrir a escola</a></p>');
+}
+
 async function fetch(request, env) {
   env = credenciaisDoAmbiente(env);
   let url = new URL(request.url);
@@ -1385,6 +1507,33 @@ async function fetch(request, env) {
       '<p>Diagnóstico: <code>curl &lt;origin&gt;/api/saude</code></p>', 500);
   }
 
+  /* 0.005 A PORTA DE SERVIÇO — `GET /acesso/<token>` (10/12/2026; fases 5 e 6 da L17).
+   *
+   * «A gente realmente não precisa capturar o IP de quem está a pedir […] Nesse link, quando ela
+   * clicar […] a gente consegue pegar o dado e liberar o acesso, mas tem que ser pelo dispositivo
+   * que ela vai usar.»
+   *
+   * ESTA ROTA VEM ANTES DE TUDO O QUE FECHA A ESCOLA, e é o desenho, não a pressa:
+   *
+   *   · **antes do freio da habilitação** (`ESCOLA_HABILITADA`), porque uma escola desligada para
+   *     consertar problemas é exactamente quando alguém precisa de entrar num aparelho novo;
+   *   · **antes do estado comercial** (`aguardando`, `suspensa`, `expirada`), pela mesma razão —
+   *     um link de acesso não é trabalho de sala: é a chave da porta;
+   *   · e terá de vir **antes do portão da 0a** quando ele existir, que é a exigência declarada da
+   *     §6 daquele plano: *«a rota `/acesso/<token>` responde a qualquer rede, porque é ela que
+   *     CRIA a autorização. Fechá-la seria pedir a chave a quem está a bater à porta.»*
+   *
+   * O que a autentica é o token, e mais nada: não há sessão, não há senha, não há bilhete. É a
+   * única página do sistema que um estranho pode abrir — e por isso a resposta a um token que não
+   * existe **não diz** se ele existe noutro sítio: é um 404 seco, como qualquer caminho inventado.
+   *
+   * O `prefixoDaEscola` entra na página. Sem ele, o botão «Abrir a escola» e o ícone da aba
+   * apontariam para fora do shard — a família de defeito que já custou quatro correcções. */
+  if (path === '/acesso' || path.startsWith('/acesso/')) {
+    const lido = await respostaDoAcesso(request, env, path, prefixoDaEscola);
+    if (lido) return lido;
+  }
+
   // O MENU DA ESCOLA, uma vez por pedido (o isolate guarda-o entre pedidos: só muda em deploy).
   const menu = await menuDaEscola(env);
 
@@ -1571,7 +1720,14 @@ async function fetch(request, env) {
       { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola, envDoPedido: env });
   }
 
-  const bast = await bastidores.fetch(request, env, { cadeia, fetchImpl: fetchDoPedido });
+  /* O PREFIXO VAI JUNTO (10/12/2026). No shard a escola vive no primeiro segmento do caminho, e
+   * esta ponte já o tirou do `request` (ver a nota do `prefixoDaEscola`, acima). Sem o passar, os
+   * Bastidores não têm como compor um endereço absoluto da própria escola — e o link de acesso
+   * sairia sem o `/breu`, que é o defeito que esta casa já pagou quatro vezes. Não é o
+   * `comPrefixoDosCaminhos` que resolve: ele reescreve caminhos dentro de HTML, e um
+   * `https://host/acesso/…` completo não é um caminho. */
+  const bast = await bastidores.fetch(request, env,
+    { cadeia, fetchImpl: fetchDoPedido, prefixo: prefixoDaEscola });
   if (bast) {
     return comAparencia(bast, await aparenciaDoEnv(env),
       { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola, envDoPedido: env });
@@ -1983,6 +2139,11 @@ module.exports = {
   /* OS CAMINHOS ABSOLUTOS COM A ESCOLA À FRENTE (06/12/2026) — exportada pela mesma razão que
    * `caminhoNaArvore`: a prova mede a decisão, e reconstruí-la mediria a prova. */
   comPrefixoDosCaminhos,
+  /* A REDE DO PEDIDO, exportada para a prova (10/12/2026). É o único sítio do sistema que LÊ um
+   * IP, e a prova mede três coisas que não se vêem na página: que o `CF-Connecting-IP` ganha ao
+   * `X-Forwarded-For`, que da cadeia se guarda só o primeiro endereço, e que sem cabeçalho nenhum
+   * o valor é vazio — e nunca inventado. */
+  redeDoPedido,
   /* A MONTAGEM DA CADEIA, exportada para a prova (09/11/2026). A prova mede a MESMA função que
    * a ponte usa — reconstruí-la na bancada mediria a bancada, não a ligação. */
   montarCadeia,

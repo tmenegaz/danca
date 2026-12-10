@@ -26322,6 +26322,99 @@ async function fetch(request, env, extras) {
     return json(200, { ok: true, em: new Date().toISOString() });
   }
 
+  /* ===================================================================================
+   * O LINK QUE ABRE UM APARELHO — AS TRÊS ROTAS DA DIREÇÃO (10/12/2026; fases 5 e 6 da L17).
+   *
+   * «Quando pedem para mim para abrir acesso para alguém usar, eu vou pedir o e-mail, tenho que
+   * colocar obrigatoriamente o contato dessa pessoa, né, o e-mail e o telefone, o nome completo da
+   * pessoa. E eu vou mandar um link para ela, para ela acessar.»
+   *
+   * AS TRÊS PEDEM O BILHETE DA DIREÇÃO, e a de listagem é a que mais precisa dele: a lista tem
+   * nomes, e-mails e telefones de pessoas de fora da escola. É o `autorizacaoDirecaoOk`, o mesmo
+   * guarda das outras escritas — e por isso estas rotas não aparecem em `LEITURAS_ABERTAS`, que é
+   * uma lista de rotas que NÃO nomeiam ninguém.
+   *
+   * O LINK SAI DAQUI UMA VEZ SÓ, e é a consequência de o KV guardar apenas o hash: o token não se
+   * recupera, e o registo não o conhece. Um link perdido reemite-se — e o perdido fica sem valor
+   * no dia em que o novo nasce? NÃO: os dois valem, porque o antigo não foi revogado. Quem quiser
+   * anular o antigo revoga-o na lista, e é por isso que a revogação existe como gesto próprio.
+   * =================================================================================== */
+  if (path === '/api/bastidores/acesso' && request.method === 'POST') {
+    const autorizado = await autorizacaoDirecaoOk(env, {
+      token: tokenDoPedido(request),
+    });
+    if (!autorizado) return json(401, { ok: false, erro: 'entre no Estúdio para gerar um link de acesso' });
+
+    let corpo = null;
+    try { corpo = await request.json(); } catch { corpo = {}; }
+    const acessos = require('./acessos.js');
+    const feito = await acessos.criarLink({
+      kv, escola, corpo: corpo || {}, quando: new Date().toISOString(),
+    });
+    if (!feito.ok) return json(400, { ok: false, erros: feito.erros || [], erro: (feito.erros || [])[0] && (feito.erros || [])[0].erro });
+
+    /* O PREFIXO DA ESCOLA ENTRA NO LINK. No shard a escola vive no primeiro segmento, e esta ponte
+     * já o tirou do `request` — por isso ele vem em `extras.prefixo` (ver a nota em `producao.js`).
+     * Sem isto o link nasceria `…/acesso/<token>` e daria 404 a quem o abrisse: é a quarta
+     * ocorrência da mesma família de defeito, e a primeira que teria sido VISÍVEL só do lado de
+     * quem recebe o link. */
+    const origem = new URL(request.url).origin;
+    const prefixo = String((extras && extras.prefixo) || '');
+    return json(201, {
+      ok: true,
+      id: feito.registo.id,
+      expiraEm: feito.registo.expiraEm,
+      link: origem + prefixo + '/acesso/' + feito.token,
+      /* O TOKEN VAI NO CORPO PORQUE O LINK JÁ O LEVA. Não é um segundo sítio do mesmo segredo: é o
+       * mesmo valor, e a tela pode querer copiá-lo para mandar por WhatsApp sem a moldura do
+       * endereço. */
+      token: feito.token,
+    });
+  }
+
+  // GET /api/bastidores/acessos — a lista, para a direção ver e revogar.
+  if (path === '/api/bastidores/acessos' && request.method === 'GET') {
+    const autorizado = await autorizacaoDirecaoOk(env, { token: tokenDoPedido(request) });
+    if (!autorizado) return json(401, { ok: false, erro: 'entre no Estúdio para ver os acessos desta escola' });
+    const acessos = require('./acessos.js');
+    const liberacaoDoNucleo = require('../nucleo/liberacao.js');
+    const [lidos, ips] = await Promise.all([acessos.lerAcessos(kv, escola), acessos.lerIps(kv, escola)]);
+    if (!lidos.ok) return json(503, { ok: false, erro: lidos.erro });
+    const agora = new Date().toISOString();
+    return json(200, {
+      ok: true,
+      agora,
+      acessos: acessos.paraATela(lidos.lista, agora),
+      /* AS DUAS ESPÉCIES DE LINHA, separadas na resposta porque são coisas diferentes: a casa não
+       * expira e o aparelho é uma vaga. Juntá-las na tela faria revogar uma vaga parecer que se
+       * está a tirar a escola da rede. */
+      enderecos: {
+        casa: (ips.lista || []).filter((l) => l && l.tipo === 'casa'),
+        aparelhos: (ips.lista || []).filter((l) => !l || l.tipo !== 'casa'),
+      },
+      vagas: {
+        ocupadas: liberacaoDoNucleo.vagasOcupadas(lidos.lista),
+        maximo: liberacaoDoNucleo.MAXIMO_DE_ACESSOS,
+      },
+    });
+  }
+
+  // POST /api/bastidores/acesso-revogar — o gesto que fecha uma vaga.
+  if (path === '/api/bastidores/acesso-revogar' && request.method === 'POST') {
+    const autorizado = await autorizacaoDirecaoOk(env, { token: tokenDoPedido(request) });
+    if (!autorizado) return json(401, { ok: false, erro: 'entre no Estúdio para revogar um acesso' });
+    let corpo = null;
+    try { corpo = await request.json(); } catch { corpo = {}; }
+    const id = String((corpo && corpo.id) || '').trim();
+    if (!id) return json(400, { ok: false, erro: 'informe o acesso a revogar' });
+    const acessos = require('./acessos.js');
+    const feito = await acessos.revogarLink({
+      kv, escola, id, motivo: (corpo && corpo.motivo) || '', quando: new Date().toISOString(),
+    });
+    if (!feito.ok) return json(400, { ok: false, erro: feito.erro });
+    return json(200, { ok: true, mudou: feito.mudou !== false });
+  }
+
   // GET /api/bastidores/perfil?professor=<slug> — o perfil de um professor da escola.
   if (path === '/api/bastidores/perfil' && request.method === 'GET') {
     const alvo = String(url.searchParams.get('professor') || '').trim();

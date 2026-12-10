@@ -2372,3 +2372,19 @@ validacoes/**/*.pdf
 # um ficheiro que só existia no disco de quem o escreveu. Uma prova que não está no repositório não é
 # a prova de ninguém — é rascunho. `experimentos/*` ignora tudo, e cada prova se declara aqui.
 !experimentos/provar-o-sino-no-telemovel.js
+
+# O LINK QUE ABRE UM APARELHO (10/12/2026) — as fases 5 e 6 da L17.
+#
+# «Nesse link, quando ela clicar […] a gente consegue pegar o dado e liberar o acesso, mas tem que
+# ser pelo dispositivo que ela vai usar.» São 68 asserções: o token nasce e o KV guarda só o hash
+# (a asserção é a negativa — o token não aparece no que foi gravado); o link serve uma vez, e a
+# segunda abertura diz quando foi a primeira em vez de reescrever o registo; sem endereço de rede a
+# abertura é RECUSADA e não se grava um «aberto» sem se saber de onde; a vaga entra na lista da
+# escola com a pessoa a quem foi dada; a revogação tira a vaga e deixa a rede da casa; o token de
+# VISITA não abre um registo de liberação; o link de outra escola não abre neste Worker; a página
+# abre com a escola DESLIGADA e diz «Acesso liberado» sem mostrar o IP a quem tem o link; e no
+# shard o botão «Abrir a escola» leva o `/breu`.
+#
+# Duas asserções desta prova nasceram de mutações que ela NÃO apanhava: a escrita da vaga sem
+# endereço passava em todas as 67, e a página a mostrar o IP do aparelho também. As duas entraram.
+!experimentos/provar-o-link-que-abre-um-aparelho.js
