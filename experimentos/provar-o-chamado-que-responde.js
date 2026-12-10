@@ -1,0 +1,368 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * provar-o-chamado-que-responde.js — o chamado passa a ter resposta dos dois lados (10/12/2026).
+ *
+ * O QUE ELA PEDIU, e é o que se mede:
+ *
+ *   «Aí quando acontece isso, vai mandar um feedback que é em análise. Aí você vai colocar um botão
+ *   aqui pra mim de ação numa coluna de ações […] Aí depois que eu li vai ficar habilitado um outro
+ *   botão, que é o botão de concluir chamado.»
+ *
+ *   «A gente vai colocar um outro que é chamados. Quando eu clicar no chamados, abre o nicho, vai
+ *   aparecer então uma listagem dizendo qual foi o chamado, a mensagem. […] E aí chega do lado dizendo
+ *   que o chamado tá em análise […] Tem que dizer a data. […] Você não vai trocar um pelo outro.»
+ *
+ *   «A gente vai colocar à esquerda da palavra bastidores ali no menu um sino. Esse sino ele vai ficar
+ *   desabilitado em princípio e só vai ficar habilitado com um link que leva direto pra esse nicho.»
+ *
+ * AS SEIS FORMAS DE ISTO FALHAR EM SILÊNCIO, e cada uma tem a sua asserção:
+ *
+ *   1. **o estado não sai do sítio** — o e-mail diz «em análise» e o painel continua a dizer «novo»;
+ *   2. **conclui-se o que ninguém leu** — e o feedback mente sobre o caminho;
+ *   3. **um chamado concluído reabre** — e perde-se o registo de que alguém o fechou;
+ *   4. **a escola vê o chamado de outra** — o pior erro que esta lista podia cometer;
+ *   5. **a data da conclusão substitui a da leitura** — ela pediu as duas, empilhadas;
+ *   6. **o sino aparece sem número** — «desabilitado em princípio» quer dizer sem link nenhum.
+ *
+ *   node experimentos/provar-o-chamado-que-responde.js
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+const raiz = path.resolve(__dirname, '..');
+const contato = require(path.join(raiz, 'motor/nucleo/contato.js'));
+const chamados = require(path.join(raiz, 'motor/nucleo/chamados.js'));
+const painel = require(path.join(raiz, 'motor/servidor/painel-html.js'));
+const bastidores = require(path.join(raiz, 'motor/servidor/bastidores.js'));
+
+let ok = 0;
+const ko = [];
+function provar(titulo, condicao, dado) {
+  if (condicao) { ok += 1; console.log('  ok    ' + titulo); return; }
+  ko.push(titulo + (dado === undefined ? '' : '  → ' + JSON.stringify(dado)));
+  console.log('  FALHA ' + titulo + (dado === undefined ? '' : '  → ' + JSON.stringify(dado)));
+}
+
+const QUANDO = '2026-12-10T11:00:00.000Z';
+const DEPOIS = '2026-12-10T12:30:00.000Z';
+
+const ENTRADA = {
+  quando: QUANDO, nome: 'Ana', escola: 'Breu', escolaSlug: 'breu', email: 'ana@exemplo.com',
+  telefone: '53999990000', mensagem: 'liberar app de teste',
+  tipo: 'mais-um-aparelho', onde: null, oQue: 'pedido-proprio',
+  estado: 'aberto', lido: false, aviso: { enviado: true },
+};
+
+(async () => {
+  console.log('\nA. O estado do chamado — três passos, e o terceiro é final');
+  {
+    const r1 = contato.mudarEstadoDaEntrada([ENTRADA], QUANDO, 'em-atendimento');
+    provar('ler leva o chamado a «em-atendimento»', r1.ok && r1.entrada.estado === 'em-atendimento', r1);
+    provar('…e grava o instante da leitura', r1.ok && Boolean(r1.entrada.lidoEm), r1.entrada && r1.entrada.lidoEm);
+    provar('…sem tocar no instante em que o pedido chegou',
+      r1.ok && r1.entrada.quando === QUANDO, r1.entrada && r1.entrada.quando);
+    provar('…e o `lido` antigo continua a ser escrito, para as leituras velhas do painel',
+      r1.ok && r1.entrada.lido === true, r1.entrada && r1.entrada.lido);
+
+    const r2 = contato.mudarEstadoDaEntrada(r1.lista, QUANDO, 'resolvido');
+    provar('concluir leva a «resolvido»', r2.ok && r2.entrada.estado === 'resolvido', r2);
+    provar('…e grava a conclusão', r2.ok && Boolean(r2.entrada.concluidoEm), r2.entrada && r2.entrada.concluidoEm);
+    /* O PONTO 5: os DOIS instantes ficam. Ela pediu-os empilhados, e não um no lugar do outro. */
+    /* OS DOIS FICAM, e o da leitura é o MESMO que a leitura gravou. Comparar os dois para «serem
+     * diferentes» seria medir o relógio (num teste rápido caem no mesmo milissegundo) em vez da
+     * regra — a regra é que a conclusão não apaga o que a leitura escreveu. */
+    provar('…e NÃO apaga o instante da leitura — os dois ficam',
+      r2.ok && Boolean(r2.entrada.lidoEm) && Boolean(r2.entrada.concluidoEm)
+      && r2.entrada.lidoEm === r1.entrada.lidoEm,
+      { lidoEm: r2.entrada.lidoEm, esperado: r1.entrada.lidoEm, concluidoEm: r2.entrada.concluidoEm });
+
+    const r3 = contato.mudarEstadoDaEntrada(r2.lista, QUANDO, 'em-atendimento');
+    provar('um chamado concluído NÃO reabre', r3.ok === false, r3);
+    provar('…e a recusa diz o caminho, em vez de «transição inválida»',
+      /chamado novo/.test(String(r3.erro || '')), r3.erro);
+
+    /* A RÓTULO DA ESCOLA, e não o da fila: «Em atendimento» leria-se como «alguém está a falar
+     * comigo». */
+    provar('a escola lê «Em análise» e «Concluído», e não «Em atendimento» e «Resolvido»',
+      chamados.rotuloDoPedido('em-atendimento') === 'Em análise'
+      && chamados.rotuloDoPedido('resolvido') === 'Concluído', {
+        em: chamados.rotuloDoPedido('em-atendimento'),
+        fim: chamados.rotuloDoPedido('resolvido'),
+      });
+  }
+
+  console.log('\nB. A entrada antiga — sem `estado`, e sem invenção');
+  {
+    /* As entradas anteriores a 10/12/2026 só têm `lido`. A dedução é declarada: lida → em análise;
+     * por ler → aberta. O que NÃO se faz é inventar um «concluído» retroativo. */
+    provar('uma entrada por ler é «aberto»', contato.estadoDaEntrada({ quando: QUANDO, lido: false }) === 'aberto', null);
+    provar('uma entrada lida é «em-atendimento»', contato.estadoDaEntrada({ quando: QUANDO, lido: true }) === 'em-atendimento', null);
+    provar('…e nunca «resolvido» — ninguém concluiu nada', contato.estadoDaEntrada({ quando: QUANDO, lido: true }) !== 'resolvido', null);
+  }
+
+  console.log('\nC. O e-mail de resposta — os dois, e com a data da casa');
+  {
+    const emAnalise = contato.comporResposta(ENTRADA, { estado: 'em-atendimento', quando: QUANDO });
+    provar('o aviso de «em análise» vai para quem abriu o pedido',
+      emAnalise.para.length === 1 && emAnalise.para[0] === 'ana@exemplo.com', emAnalise.para);
+    provar('…diz o estado na língua da escola', /EM ANÁLISE/.test(emAnalise.texto), emAnalise.texto.slice(0, 80));
+    provar('…e a data no fuso da casa, não em UTC — 08:26 e não 11:26',
+      /10\/12\/2026 às 08:00/.test(emAnalise.texto), emAnalise.texto.split('\n').slice(0, 8));
+    provar('…e reconhece o pedido pelo que a pessoa escolheu',
+      /Liberar mais um aparelho/.test(emAnalise.texto), null);
+
+    const concluido = contato.comporResposta(ENTRADA, { estado: 'resolvido', quando: DEPOIS });
+    provar('o aviso de «concluído» é outro, e di-lo', /CONCLUÍDO/.test(concluido.texto), concluido.texto.slice(0, 80));
+    provar('…e os dois assuntos são diferentes, para se acharem na caixa',
+      emAnalise.assunto !== concluido.assunto, { em: emAnalise.assunto, fim: concluido.assunto });
+
+    /* SEM E-MAIL NÃO SE INVENTA UM DESTINO. */
+    const semEmail = contato.comporResposta(Object.assign({}, ENTRADA, { email: '' }), { estado: 'resolvido' });
+    provar('um pedido sem e-mail não ganha destinatário nenhum', semEmail.para.length === 0, semEmail.para);
+  }
+
+  console.log('\nD. O painel — a coluna das ações, e o botão que só abre depois');
+  {
+    const lista = [
+      ENTRADA,
+      Object.assign({}, ENTRADA, {
+        quando: '2026-12-09T10:00:00.000Z', tipo: 'erro-no-cadastro', mensagem: '',
+        estado: 'em-atendimento', lido: true, lidoEm: '2026-12-09T11:00:00.000Z',
+      }),
+      Object.assign({}, ENTRADA, {
+        quando: '2026-12-08T10:00:00.000Z', tipo: 'nao-consigo-acessar', mensagem: 'não abre',
+        estado: 'resolvido', lido: true, lidoEm: '2026-12-08T11:00:00.000Z',
+        concluidoEm: '2026-12-08T12:00:00.000Z',
+      }),
+    ];
+    const h = painel.paginaDosContatos({ contatos: lista });
+
+    provar('há uma coluna de ações', /<th>Ações<\/th>/.test(h), null);
+    provar('…com o «Marcar como lido» para o que ainda não foi lido',
+      /data-lido="2026-12-10T11:00:00\.000Z"/.test(h), null);
+    provar('…e ele NÃO aparece no que já foi lido',
+      !/data-lido="2026-12-09T10:00:00\.000Z"/.test(h), null);
+
+    /* O BOTÃO DE CONCLUIR NASCE DESABILITADO — e o `title` diz porquê. Um botão apagado sem
+     * explicação é um botão que parece avariado. */
+    const doAberto = h.match(/<button[^>]*data-concluir="2026-12-10T11:00:00\.000Z"[^>]*>/);
+    const doLido = h.match(/<button[^>]*data-concluir="2026-12-09T10:00:00\.000Z"[^>]*>/);
+    const doFim = h.match(/<button[^>]*data-concluir="2026-12-08T10:00:00\.000Z"[^>]*>/);
+    provar('no pedido por ler, o «Concluir» está DESABILITADO',
+      Boolean(doAberto) && /\bdisabled\b/.test(doAberto[0]), doAberto && doAberto[0]);
+    provar('…e diz porque: «marque como lido primeiro»',
+      Boolean(doAberto) && /marque como lido primeiro/i.test(doAberto[0]), doAberto && doAberto[0]);
+    provar('no pedido lido, o «Concluir» está ABILITADO',
+      Boolean(doLido) && !/\bdisabled\b/.test(doLido[0]), doLido && doLido[0]);
+    provar('no pedido concluído não há botão nenhum — está encerrado',
+      doFim === null, doFim && doFim[0]);
+
+    provar('o estado aparece com as três palavras dela',
+      /Recebido/.test(h) && /Em análise/.test(h) && /Concluído/.test(h), null);
+    provar('…e o concluído empilha os DOIS instantes, a conclusão em cima',
+      /concluído em[\s\S]{0,80}lido em/.test(h), null);
+    provar('…e diz o assunto que a pessoa escolheu', /Liberar mais um aparelho/.test(h), null);
+  }
+
+  console.log('\nE. O nicho da escola — cada uma vê o seu, e nada mais');
+  {
+    const kv = {
+      async get(k) {
+        if (k !== 'contatos/entradas') return null;
+        return JSON.stringify([
+          ENTRADA,
+          Object.assign({}, ENTRADA, { quando: '2026-12-09T10:00:00.000Z', escolaSlug: 'viva', mensagem: 'da outra escola' }),
+          Object.assign({}, ENTRADA, { quando: '2026-12-07T10:00:00.000Z', escolaSlug: '', mensagem: 'da página pública' }),
+        ]);
+      },
+      async put() {}, async delete() {}, async list() { return { keys: [] }; },
+    };
+    const env = {
+      ESCOLA_SLUG: 'breu', ESCOLA_HABILITADA: 'sim', PADD_KV: kv,
+      ASSETS: { async fetch() { return { ok: false, status: 404, json: async () => ({}), text: async () => '' }; } },
+      SENHA_ADMIN: 's', SENHA_PROFESSOR: 'p', PROFESSOR_SLUG: 'demi-plie',
+      PROFESSOR_NOME: 'Demi Plié', SENHA_CRIPTO: 'c',
+    };
+    const r = await bastidores.fetch(new Request('https://breu.exemplo.com/bastidores/estudio'), env);
+    const h = await r.text();
+
+    provar('há um nicho «Chamados» no cartão da escola', /data-balao="chamados"/.test(h), null);
+    provar('…e ele é o ÚLTIMO, depois do «Pagar»',
+      h.indexOf('data-balao="pagar"') < h.indexOf('data-balao="chamados"'), null);
+    provar('…com o painel próprio, ao lado dos outros três',
+      /id="es-painel-chamados"/.test(h), null);
+    provar('…e o contador diz quantos estão à espera', /selo alerta contador[^>]*>1</.test(h), null);
+
+    provar('a listagem mostra o que a pessoa escolheu', /Liberar mais um aparelho/.test(h), null);
+    provar('…e a mensagem dela', /liberar app de teste/.test(h), null);
+    provar('…e o estado ao lado', /Em análise|Recebido/.test(h), null);
+    provar('o chamado de OUTRA escola não aparece', !/da outra escola/.test(h), null);
+    provar('…nem o da página pública, que não tem escola', !/da página pública/.test(h), null);
+
+    /* O SINO. O número vem no `<html>`, e é o mesmo do contador do nicho. */
+    const cabecalho = (h.match(/<html[^>]*>/) || [])[0] || '';
+    provar('o Estúdio declara o número no `<html>`, para o sino', /data-chamados="1"/.test(cabecalho), cabecalho);
+  }
+
+  console.log('\nF. O sino no menu — a peça, a posição e o estado');
+  {
+    const nav = fs.readFileSync(path.join(raiz, 'tools/templates/nav.js'), 'utf8');
+    const css = fs.readFileSync(path.join(raiz, 'tools/templates/ciclo.css'), 'utf8');
+
+    provar('o sino é desenhado pelo `nav.js`, a partir do atributo — sem pedido à rede',
+      /data-chamados/.test(nav) && /sino/.test(nav), null);
+    provar('…e nasce sem número: sem `data-chamados`, não há sino nenhum',
+      /if \(!n \|\| n < 1\) return null;/.test(nav), null);
+    provar('…e o número usa a peça do contador, que é a que tem margem',
+      /class="selo alerta contador"/.test(nav), null);
+    provar('…e é um LINK para o nicho, com a caixa já pedida no endereço',
+      /\/bastidores\/estudio\?abrir=chamados#a-escola/.test(nav), null);
+    provar('…e vai À ESQUERDA do grupo do Bastidores',
+      /insertBefore\(caixa, alvo\)/.test(nav) && /Bastidores/.test(nav), null);
+
+    provar('a folha desenha o sino', /^\.topnav \.sino \{/m.test(css), null);
+    /* O DEFEITO QUE ELA VIU: o número encostado à palavra. */
+    /* O BLOCO INTEIRO DA REGRA, e não uma janela de caracteres: o comentário que lá está dentro
+     * («o número encostava à palavra») é mais longo do que a janela que a primeira versão desta
+     * asserção usava — e ela reprovava a regra certa por causa do comentário que a explica. */
+    const blocoDoContador = (css.match(/\.selo\.contador \{[^}]*\}/) || [''])[0];
+    provar('…e o contador tem margem — o defeito do número em cima do «S»',
+      /margin-left: var\(--esp-2\)/.test(blocoDoContador), blocoDoContador.slice(0, 120));
+    const contatos = fs.readFileSync(path.join(raiz, 'raiz/index.html'), 'utf8');
+    provar('…e o «Contatos» do painel passou a usar essa peça, e não o selo sem margem',
+      /id="contatos-por-ler"/.test(contatos) && /selo alerta contador/.test(contatos), null);
+    provar('a folha desenha a lista de chamados da escola',
+      /^\.chamado-linha \{/m.test(css) && /^\.chamado-lista \{/m.test(css), null);
+
+    /* E O SINO É MEDIDO EM PÁGINA, e não só lido no fonte: o `nav.js` é um script, e o que ele faz
+     * depende do que a página declara. Um `data-chamados` que o script não leia é um atributo. */
+    const { JSDOM } = require('jsdom');
+    const comSino = (atributos) => {
+      const barra = '<nav class="topnav"><a class="marca" href="/">marca</a>'
+        + '<details class="menu atual"><summary>Bastidores</summary>'
+        + '<ul><li><a href="/bastidores/estudio">Estúdio</a></li></ul></details></nav>';
+      const dom = new JSDOM('<!doctype html><html lang="pt-BR" ' + atributos + '><head></head><body>'
+        + barra + '</body></html>', {
+        runScripts: 'dangerously', pretendToBeVisual: true,
+        beforeParse(w) { w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); },
+      });
+      const sc = dom.window.document.createElement('script');
+      sc.textContent = nav;
+      dom.window.document.body.appendChild(sc);
+      return dom.window.document;
+    };
+
+    const comDois = comSino('data-escola-nome="Breu" data-chamados="2"');
+    const sino = comDois.querySelector('.sino');
+    provar('com número, o sino aparece na barra', Boolean(sino), null);
+    provar('…e é um LINK para o nicho, com a caixa pedida no endereço',
+      Boolean(sino) && sino.querySelector('a')
+      && sino.querySelector('a').getAttribute('href') === '/bastidores/estudio?abrir=chamados#a-escola',
+      sino && sino.querySelector('a') && sino.querySelector('a').getAttribute('href'));
+    provar('…com o número dentro, na peça do contador',
+      Boolean(sino) && sino.querySelector('.selo.contador')
+      && sino.querySelector('.selo.contador').textContent === '2', null);
+    provar('…e ele fica ANTES do grupo do Bastidores, que é «à esquerda da palavra»',
+      Boolean(sino) && sino.nextElementSibling
+      && /Bastidores/.test(sino.nextElementSibling.querySelector('summary').textContent), null);
+
+    /* «DESABILITADO EM PRINCÍPIO»: sem número não há sino — e não há um sino apagado a ocupar
+     * espaço, que seria um aviso permanente de que não há aviso. */
+    const semNumero = comSino('data-escola-nome="Breu"');
+    provar('sem número, não há sino nenhum', semNumero.querySelector('.sino') === null, null);
+    const paginaDaRaiz = comSino('');
+    provar('…e na raiz, que não tem escola, também não', paginaDaRaiz.querySelector('.sino') === null, null);
+  }
+
+  console.log('\nF2. A ESCRITA DUPLA QUE APAGAVA O PEDIDO');
+  {
+    /* O DEFEITO QUE EU ACHEI AO CONSTRUIR O DUBLÊ, e que este dublê reproduz: a rota grava o pedido
+     * e, no fim, grava o desfecho. Se a segunda gravação RELER o KV, e a leitura não vir a primeira
+     * escrita, ela escreve por cima da lista antiga — e o pedido desaparece.
+     *
+     * O KV de verdade é eventualmente consistente: o repositório já pagou esse comportamento nos
+     * expurgos («um DELETE só desaparece das leituras depois de ~40 s»). O dublê abaixo porta-se
+     * como ele: guarda, mas devolve o valor anterior durante uma leitura.
+     */
+    const contatoDoSite = require(path.join(raiz, 'motor/servidor/contato-do-site.js'));
+    /* «A LEITURA LOGO A SEGUIR A UMA ESCRITA DEVOLVE O VALOR ANTERIOR» — é o que o KV faz quando a
+     * consistência ainda não chegou. As duas escritas da rota passam por aqui, e é a segunda que
+     * apagava o pedido. Um dublê que só atrasa a PRIMEIRA leitura não reproduz o defeito: deixa a
+     * segunda ver o que a primeira gravou, e a prova aprova o código com o defeito lá dentro. */
+    let guardado = null;
+    let anterior = null;
+    let acabouDeEscrever = false;
+    const kv = {
+      async get(k) {
+        if (k !== 'contatos/entradas') return null;
+        if (acabouDeEscrever) { acabouDeEscrever = false; return anterior; }
+        return guardado;
+      },
+      async put(k, v) { anterior = guardado; guardado = v; acabouDeEscrever = true; },
+      async delete() {}, async list() { return { keys: [] }; },
+    };
+    await contatoDoSite.responderContato(new Request('https://breu.exemplo.com/api/contato', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nome: 'Ana', escola: 'Breu', email: 'a@b.test', telefone: '53999990000',
+        tipo: 'mais-um-aparelho',
+      }),
+    }), { PADD_KV: kv, ESCOLA_SLUG: 'breu' }, { enviar: async () => ({ enviado: true }) });
+
+    const lista = JSON.parse(guardado || '[]');
+    provar('o pedido sobrevive a uma leitura atrasada do KV — não se apaga a si próprio',
+      lista.length === 1, lista.length);
+    provar('…e o desfecho do aviso ficou gravado no mesmo pedido',
+      Boolean(lista[0] && lista[0].aviso && lista[0].aviso.enviado), lista[0] && lista[0].aviso);
+  }
+
+  console.log('\nG. A escola que assina o pedido — e a que não se sabe de quem é');
+  {
+    /* O `escolaSlug` é escrito pela ROTA, a partir do `env`, e nunca pelo corpo do pedido. */
+    const contatoDoSite = require(path.join(raiz, 'motor/servidor/contato-do-site.js'));
+    provar('a rota do contacto carimba a escola', /escolaSlug/.test(fs.readFileSync(path.join(raiz, 'motor/servidor/contato-do-site.js'), 'utf8')), null);
+    /* UM KV QUE GUARDA (10/12/2026). A primeira versão deste dublê devolvia sempre `null`, e a
+     * rota grava DUAS vezes — a segunda escrevia por cima da primeira, porque relia uma lista vazia.
+     * Com o dublê a fingir de KV, a asserção media o dublê. */
+    let gravado = null;
+    const kv = {
+      async get(k) { return k === 'contatos/entradas' ? gravado : null; },
+      async put(k, v) { gravado = v; },
+      async delete() {}, async list() { return { keys: [] }; },
+    };
+    const envDaEscola = { PADD_KV: kv, ESCOLA_SLUG: 'breu' };
+    await contatoDoSite.responderContato(new Request('https://breu.exemplo.com/api/contato', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nome: 'Ana', escola: 'Outra', email: 'a@b.test', telefone: '53999990000',
+        tipo: 'mais-um-aparelho', escolaSlug: 'viva',
+      }),
+    }), envDaEscola, { enviar: async () => ({ enviado: true }) });
+    const salvo = JSON.parse(gravado || '[]')[0] || {};
+    provar('…e o corpo do pedido NÃO decide de que escola é', salvo.escolaSlug === 'breu', salvo.escolaSlug);
+
+    /* Sem `ESCOLA_SLUG` (a raiz), fica sem slug — e é o que a mantém fora dos nichos. */
+    let gravadoNaRaiz = null;
+    await contatoDoSite.responderContato(new Request('https://lastro.exemplo.com/api/contato', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome: 'Bia', escola: 'Breu', email: 'b@b.test', telefone: '53999990000', mensagem: 'oi' }),
+    }), { PADD_KV: {
+      async get(k) { return k === 'contatos/entradas' ? gravadoNaRaiz : null; },
+      async put(k, v) { gravadoNaRaiz = v; },
+    } }, { enviar: async () => ({ enviado: true }) });
+    const salvoNaRaiz = JSON.parse(gravadoNaRaiz || '[]')[0] || {};
+    provar('na página pública a entrada fica sem escola — e fora de todos os nichos',
+      !salvoNaRaiz.escolaSlug, salvoNaRaiz.escolaSlug);
+  }
+
+  if (ko.length) {
+    console.log('\nFALHAS (' + ko.length + '):\n');
+    ko.forEach((f, i) => console.log('  ' + (i + 1) + '. ' + f + '\n'));
+    console.log('O chamado que responde reprovou: ' + ok + ' passaram, ' + ko.length + ' falharam.\n');
+    process.exit(1);
+  }
+  console.log('\nO chamado que responde: ' + ok + ' de ' + ok + ' asserções.\n');
+})();

@@ -319,11 +319,15 @@ const PAGINA = '<!doctype html><html lang="pt-BR" data-paleta="bordo"><head><met
           _fechar: estavam,
         };
       });
-      conferir('o cartão de «A escola» tem três caixas: Contrato, Situação e Pagar',
-        cartao && cartao.caixas === 3
-          && cartao.nomes.join('|') === 'Contrato|Situação|Pagar',
+      /* A QUARTA CAIXA ENTROU A 10/12/2026 — «Chamados», e é dela: «a gente vai colocar um outro que
+       * é chamados […] Esse nicho vai ficar depois do pagar à direita.» A asserção que dizia «três
+       * caixas» media a contagem de então; o que ela guarda é a FORMA — as caixas da casa, na mesma
+       * linha, na ordem em que ela as leu. A contagem passou a quatro, e a ordem passou a incluí-la. */
+      conferir('o cartão de «A escola» tem as quatro caixas: Contrato, Situação, Pagar e Chamados',
+        cartao && cartao.caixas === 4
+          && cartao.nomes.join('|') === 'Contrato|Situação|Pagar|Chamados',
         cartao && cartao.nomes);
-      conferir('…e as três ficam na MESMA linha, como as caixas do cartão da casa',
+      conferir('…e as quatro ficam na MESMA linha, como as caixas do cartão da casa',
         cartao && cartao.topo === 1, cartao && cartao.topo);
       conferir('…e os painéis abrem ABAIXO da fila (não dentro, nem ao lado)',
         cartao && cartao.paineisAbaixo === true, cartao && cartao.paineisAbaixo);

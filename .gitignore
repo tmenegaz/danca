@@ -2356,3 +2356,4 @@ validacoes/**/*.pdf
 # momento em que as regras passam a ser usadas» ser um commit obrigatório, e não uma promessa.
 !experimentos/provar-nenhuma-regra-orfa.js
 !experimentos/provar-o-fale-conosco-das-escolas.js
+!experimentos/provar-o-chamado-que-responde.js

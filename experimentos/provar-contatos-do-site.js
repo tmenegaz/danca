@@ -252,7 +252,12 @@ const PEDIDO = {
     provar('…e a mensagem', /companhia/.test(pagina.texto));
     /* O AVISO POR E-MAIL, LINHA A LINHA — a pergunta dela: «chega a passar pelo e-mail ou não?» */
     provar('…e diz que o aviso por e-mail saiu', /class="selo ok">enviado</.test(pagina.texto));
-    provar('…e o selo «novo»', /class="selo alerta">novo</.test(pagina.texto));
+    /* O SELO PASSOU A DIZER O ESTADO DO CHAMADO (10/12/2026): «Recebido», e não «novo». A palavra
+     * mudou porque o pedido passou a ter um caminho — recebido, em análise, concluído —, e «novo»
+     * dizia só que ninguém lhe tocara. O que a asserção guarda é o que ela sempre guardou: que o
+     * painel distingue o que ainda não foi lido, pela cor do selo. */
+    provar('…e o selo do que ainda não foi lido',
+      /class="selo alerta">Recebido</.test(pagina.texto), pagina.texto.match(/class="selo [a-z]+">[^<]+</g));
     provar('…e um botão para marcar como lido', /data-lido="/.test(pagina.texto));
   }
 

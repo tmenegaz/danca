@@ -73241,3 +73241,109 @@ lido» funcionou, e **o e-mail chegou**. Nada disso foi tocado.
 **As mutações, e o que cada uma reprova:** o tipo a deixar de bloquear → **4**; o «onde» a voltar a ser
 obrigatório no `recolher` → **1**; o núcleo a deixar de impor o «pedido-proprio» → **2**; o «onde» a
 voltar a ser obrigatório no servidor → **3**.
+
+## 10/12/2026 — O chamado passa a ter resposta: dois avisos, uma coluna de ações, o nicho e o sino
+
+**Ela fechou o ciclo do canal.** Até aqui o pedido chegava; agora ele **volta** — aos dois lados, e
+com os instantes que ela pediu.
+
+### O estado, e a língua em que se diz a cada um
+
+O chamado passou a ter caminho: **recebido → em análise → concluído**. O primeiro passo é «marcar
+como lido», o segundo é «concluir chamado», e cada um deles **manda um e-mail** a quem abriu o
+pedido: *«vai mandar um feedback que é em análise […] vai mudar para concluído. Aí já tem feedback de
+concluído.»*
+
+**As transições não foram inventadas outra vez.** O `chamados.js` já tinha os cinco estados e as
+transições que existem e as que não existem — e é ele que as governa. O que faltava era **a língua de
+quem abre o pedido**: a fila diz «Em atendimento», e a escola leria isso como «alguém está a falar
+comigo». `ROTULOS_DO_PEDIDO` acrescenta a segunda língua («Em análise», «Concluído»), e só três
+estados estão escritos — inventar palavras para estados que ninguém vê seria escrever ficção.
+
+**`resolvido` é final, e a prova mede a recusa.** Um chamado concluído não reabre: se o problema
+voltou, é um chamado novo, e o antigo fica com a história do que se fez.
+
+### A coluna de ações, e o botão que só abre depois
+
+«Marcar como lido» e «Concluir chamado», numa coluna própria. **O «Concluir» nasce desabilitado**, e
+não escondido — um botão que aparece do nada não se sabe de onde veio; um botão cinzento com o
+`title` «marque como lido primeiro» ensina o caminho.
+
+**Os dois pedem confirmação**, e o texto diz o que vai acontecer — «a escola recebe um e-mail». Um
+clique que manda e-mail a terceiros tem de dizer que manda.
+
+**E os dois instantes ficam, empilhados**: a leitura em baixo, a conclusão em cima, como ela desenhou
+— «você não vai trocar um pelo outro».
+
+### O nicho na escola, e o número
+
+Quarta caixa do cartão de «A escola», **depois do «Pagar»**: «Chamados». Abre uma listagem com o que
+a pessoa escolheu («O que você quer falar conosco», e não a mensagem solta), a mensagem dela quando
+existe, e do lado o estado com as datas.
+
+**E o número no contador, que era a outra metade do pedido** — «vai ter um contadorzinho igual você
+colocou pra mim aqui no contatos […] cuidado com isso».
+
+**O cuidado tinha razão de ser, e ela viu o defeito antes de mim:** o número do «Contatos» usava
+`.selo alerta` **sem margem nenhuma**, e encostava ao «S» da palavra. Resolvido de uma vez para os
+dois: a peça do número é `.selo.contador` — a que já existia para um algarismo dentro de um botão —, e
+a margem dela passou de 4px para 8px.
+
+### O sino, e o que ele resolve
+
+> «Quem tá usando o sistema Lastro com o seu cadastro de escola só vai conseguir ver que chegou uma
+> mensagem se ele acessar o espaço a escola […] Pra evitar esse tipo de coisa, a gente vai colocar à
+> esquerda da palavra bastidores ali no menu um sino.»
+
+O número **não vem de uma chamada à rede**: vem no `<html>` (`data-chamados`), escrito pelo servidor
+que já sabe a escola — o mesmo caminho do `data-escola-nome`. Um sino que aparece meio segundo depois
+de a página abrir é um sino que pisca.
+
+**Sem número não há sino nenhum** — «desabilitado em princípio» quer dizer exactamente isso, e não
+um sino apagado a ocupar espaço a anunciar que não há nada. Com número, é um `<a>` de verdade, que se
+copia, se abre noutra aba, e leva ao nicho com a caixa já pedida no endereço
+(`?abrir=chamados#a-escola`, o mecanismo do «Pagar» de 17/11).
+
+**Só nas páginas da Porta.** As páginas publicadas do pacote não levam o sino: não é informação de
+quem as abre, e um número a mais numa página pública é um número a mais a explicar.
+
+### O defeito que eu achei a construir o dublê — e que apagava pedidos
+
+Ao escrever a prova, o dublê de KV devolvia sempre `null`, e o teste mostrou um `[]` gravado onde
+devia estar o pedido. **A causa não era do dublê.**
+
+A rota do contacto grava **duas vezes**: o pedido, e depois o desfecho do e-mail. A segunda gravação
+**relia** a chave — para não escrever por cima de um pedido que tivesse entrado entretanto. Só que o
+KV é **eventualmente consistente**: uma leitura logo a seguir a uma escrita pode devolver o valor
+anterior, e nesse caso a releitura não trazia o pedido que se acabara de gravar, e a segunda escrita
+**apagava-o**.
+
+O sintoma seria o pior possível: a pessoa recebe «pedido registado» e o pedido não existe em lista
+nenhuma. O desfecho passou a ser escrito **sobre a lista que já está em memória**. O risco que a
+releitura cobria — duas submissões simultâneas — continua a existir e é o mesmo de antes (última
+escrita ganha). O que deixa de existir é o pedido a apagar-se a si próprio.
+
+**E o dublê ensinou-me uma coisa sobre provas:** o primeiro que escrevi atrasava só a PRIMEIRA
+leitura, e com ele a prova **aprovava o código com o defeito lá dentro**. Um dublê que não imita o
+defeito que se quer apanhar é uma prova que passa em branco.
+
+### As medidas
+
+`provar-o-chamado-que-responde.js` — **60 asserções**, em sete secções: o estado e a recusa de
+reabrir; a entrada antiga lida pelo `lido` (sem «concluído» retroativo); os dois e-mails, com a data
+no fuso da casa; a coluna de ações e o botão que só abre depois; o nicho, com o isolamento entre
+escolas; o sino, medido em página; e a escrita dupla.
+
+**As mutações, e o que cada uma reprova:** a segunda escrita a reler o KV → **2**; concluir a apagar o
+instante da leitura → **1**; a escola a deixar de recortar pelo slug → **5**; o «Concluir» a deixar de
+nascer desabilitado → **2**.
+
+**Duas asserções minhas estavam a medir o instrumento, e foram corrigidas:** a primeira pedia que os
+dois instantes fossem *diferentes* — isso mede o relógio, não a regra (num teste rápido caem no mesmo
+milissegundo); a segunda procurava a margem do contador dentro de uma janela de 400 caracteres, e o
+comentário que explica a regra é mais longo do que a janela — reprovava a regra certa por causa do
+comentário que a explica.
+
+**E o `chamados.js` saiu da lista de órfãos pela terceira e última vez** — agora com três chamadores
+(`contato.js`, `bastidores.js`, `painel-html.js`). A lista andou nos dois sentidos três vezes, e em
+todas foi a prova que obrigou a mexer nela.
