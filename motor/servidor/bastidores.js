@@ -6352,31 +6352,78 @@ function painelDosChamadosDaEscola(lista) {
      * ler. Enquanto não há chamado, diz-se que não há. */
     return '<p class="trio-frase">Nenhum chamado desta escola ainda.</p>';
   }
+  /* AS TRÊS ETIQUETAS DO FILTRO, NO TOPO DO NICHO (10/12/2026).
+   *
+   * «A gente vai colocar três filtros em forma de etiqueta. […] Se não tiver nenhum recebido, esse
+   * filtro fica desabilitado, ele não pode ser usado.»
+   *
+   * A ETIQUETA VAZIA NASCE DESABILITADA, e a conta que o decide é a do núcleo
+   * (`contagemPorFaixa`), não uma soma feita aqui: a faixa de cada entrada é uma regra do domínio —
+   * `aguardando` e `virou-tarefa` contam como «em análise» —, e uma segunda soma nesta função
+   * poderia discordar dela.
+   *
+   * SEM NÚMERO NA ETIQUETA. O rótulo é o do selo da linha («Recebido», «Em análise», «Concluído»)
+   * e mais nada: um algarismo ao lado repetiria, em contagem, o que as linhas já dizem uma a uma —
+   * e a pergunta que a etiqueta responde é «quero ver só estes», não «quantos são».
+   *
+   * O `aria-label` das desabilitadas diz PORQUE estão desabilitadas: um `title` não chega, porque
+   * um botão desabilitado não recebe o ponteiro e o `title` nunca aparece.
+   *
+   * ABAIXO DAS ETIQUETAS A LISTA NÃO MUDA — as linhas nascem TODAS, e o filtro esconde as que não
+   * são da faixa acesa. Filtrar no servidor obrigaria a um pedido por clique, e a lista é pequena. */
+  const contagem = contatoDoNucleo.contagemPorFaixa(pedidos);
+  const etiquetas = contatoDoNucleo.FAIXAS_DO_CHAMADO.map((faixa) => {
+    const quantos = contagem[faixa.id] || 0;
+    const rotulo = contatoDoNucleo.rotuloDaFaixa(faixa.id);
+    return '<button type="button" class="filtro-etiqueta" data-faixa="' + esc(faixa.id) + '"'
+      + ' aria-pressed="false"'
+      + (quantos ? '' : ' disabled aria-disabled="true"')
+      + ' aria-label="' + esc(rotulo + (quantos ? '' : ' — nenhum chamado com este estado')) + '"'
+      + ' title="' + esc(quantos ? 'mostrar só: ' + rotulo.toLowerCase() : 'nenhum chamado nesta situação') + '"'
+      + '>' + esc(rotulo) + '</button>';
+  }).join('');
   /* O MAIS NOVO PRIMEIRO: nesta lista procura-se o que acabou de acontecer, e não o mais antigo que
    * ainda espera (essa é a ordem da fila dela, no painel da raiz — são perguntas diferentes). */
   const ordenados = pedidos.slice().sort((x, y) => String(y.quando || '').localeCompare(String(x.quando || '')));
+  /* O SELO DA LINHA DIZ A MESMA PALAVRA QUE A ETIQUETA, e não o estado cru (10/12/2026).
+   *
+   * Palavras dela, que são a razão: «Aí chega do lado dizendo que o chamado tá em análise, né? […]
+   * não consigo acessar o sistema. Aí do lado, em análise. Ou erro no cadastro, em análise.» A
+   * escola lê TRÊS palavras; a fila é que precisa das cinco.
+   *
+   * Sem isto, um chamado `aguardando` — que a etiqueta põe em «Em análise» — apareceria, dentro
+   * dessa etiqueta, com o selo «Aguardando terceiros». Duas palavras diferentes para o mesmo
+   * chamado no mesmo bloco é a leitura a perguntar qual é a boa.
+   *
+   * A COR SAI DA MESMA FAIXA, e não do estado: um selo «Em análise» pintado de alerta diz uma
+   * coisa e mostra outra. Uma decisão, um sítio. */
+  const aparenciaDaFaixa = { 'recebido': 'alerta', 'em-analise': 'discreto', 'concluido': 'ok' };
   const linhas = ordenados.map((e) => {
     const titulo = contatoDoNucleo.tituloDaEntrada(e);
     const mensagem = String((e && e.mensagem) || '').trim();
-    const classe = e && e.estado === 'resolvido' ? 'ok' : (e && e.estado === 'em-atendimento' ? 'discreto' : 'alerta');
+    const faixa = contatoDoNucleo.faixaDaEntrada(e);
+    const classe = aparenciaDaFaixa[faixa] || 'discreto';
     const instantes = [];
     if (e && e.concluidoEm) instantes.push('<span class="sub">concluído em ' + esc(quandoHumano(e.concluidoEm)) + '</span>');
     if (e && e.lidoEm) instantes.push('<span class="sub">em análise desde ' + esc(quandoHumano(e.lidoEm)) + '</span>');
     if (!instantes.length) instantes.push('<span class="sub">recebido em ' + esc(quandoHumano(e && e.quando)) + '</span>');
-    return '<li class="chamado-linha" data-estado="' + esc(contatoDoNucleo.estadoDaEntrada(e)) + '">'
+    return '<li class="chamado-linha" data-estado="' + esc(contatoDoNucleo.estadoDaEntrada(e)) + '"'
+      + ' data-faixa="' + esc(faixa) + '">'
       + '<div class="chamado-texto"><b>' + esc(titulo) + '</b>'
       /* A MENSAGEM SÓ SE FOR OUTRA COISA que o título — repetir a mesma frase duas vezes numa linha
        * é ruído, e a linha já tem pouco espaço no telemóvel. */
       + (mensagem && mensagem !== titulo ? '<br><span class="sub">' + esc(mensagem) + '</span>' : '')
       + '</div>'
       + '<div class="chamado-estado"><span class="selo ' + classe + '">'
-      + esc(chamadosDoNucleo.rotuloDoPedido(contatoDoNucleo.estadoDaEntrada(e))) + '</span><br>'
+      + esc(contatoDoNucleo.rotuloDaFaixa(faixa)) + '</span><br>'
       + instantes.join('<br>') + '</div>'
       + '</li>';
   }).join('');
   /* A NOTA DE BAIXO SAIU TAMBÉM (10/12/2026). Ela explicava o mecanismo a quem já o está a ver
    * funcionar — dois parágrafos a dizer o que as linhas já dizem. A lista é a lista. */
-  return '<ul class="chamado-lista">' + linhas + '</ul>';
+  return '<div class="filtro-etiquetas" role="group" aria-label="filtrar os chamados pelo estado">'
+    + etiquetas + '</div>'
+    + '<ul class="chamado-lista">' + linhas + '</ul>';
 }
 
 /** O que a escola CONTRATOU — a antiga aba «O contrato e o pagamento», sem o extrato. */
@@ -7727,6 +7774,55 @@ function painelInicial(p) {
  * coisa que a pessoa veria a seguir a importar seria a lista nova, e não quantas linhas foram
  * recusadas nem por quê — que é a metade útil do relatório.
  */
+/* O FILTRO DO NICHO DOS CHAMADOS (10/12/2026) — três etiquetas, e a lista a obedecer-lhes.
+ *
+ * «A gente vai colocar três filtros em forma de etiqueta. Quando eu clicar em recebido nessa
+ * etiqueta, aí ele vai listar somente os recebidos. […] Se não tiver nenhum recebido, esse filtro
+ * fica desabilitado, ele não pode ser usado.»
+ *
+ * A LISTA JÁ ESTÁ TODA NA PÁGINA: as linhas nascem todas, cada uma com a sua `data-faixa`, e o que
+ * este script faz é ESCONDER as que não são da faixa acesa. Um filtro servido pela rede seria um
+ * pedido por clique para uma lista de meia dúzia de linhas — e a página já as tem.
+ *
+ * ACENDER E APAGAR É O MESMO GESTO. Clicar na etiqueta acesa apaga-a e a lista volta inteira; sem
+ * isso, um filtro seria um caminho de ida sem volta, e a única forma de ver tudo outra vez seria
+ * recarregar a página. O `title` da acesa diz isso mesmo («mostrar todos outra vez»), porque um
+ * botão de alternar que não o diz é uma armadilha.
+ *
+ * O ESTADO É O `aria-pressed`, e só ele: é o que o leitor de ecrã anuncia («Recebido, premido») e o
+ * que a folha pinta. Um `data-acesa` a par seria o segundo sítio do mesmo estado, e um deles
+ * ficaria para trás — a mesma regra do `aria-expanded` do cartão.
+ *
+ * AS DESABILITADAS NÃO SÃO ESCUTADAS: o `disabled` já as impede de receber o clique, e a guarda
+ * fica escrita para quem chegar aqui por teclado ou por um `dispatchEvent` de teste.
+ */
+const SCRIPT_DO_FILTRO_DOS_CHAMADOS =
+  '(function(){' +
+  '  var barra = document.querySelector(".filtro-etiquetas");' +
+  '  if (!barra) return;' +
+  '  var nicho = barra.closest(".trio-painel") || barra.parentNode;' +
+  '  barra.addEventListener("click", function(e){' +
+  '    var alvo = e.target.closest ? e.target.closest(".filtro-etiqueta") : null;' +
+  '    if (!alvo || alvo.disabled) return;' +
+  '    var acesa = alvo.getAttribute("aria-pressed") === "true";' +
+  '    var todas = barra.querySelectorAll(".filtro-etiqueta");' +
+  '    for (var i = 0; i < todas.length; i++) {' +
+  '      todas[i].setAttribute("aria-pressed", "false");' +
+  '      todas[i].setAttribute("title", "mostrar só: " + todas[i].textContent.toLowerCase());' +
+  '    }' +
+  '    var faixa = "";' +
+  '    if (!acesa) {' +
+  '      alvo.setAttribute("aria-pressed", "true");' +
+  '      alvo.setAttribute("title", "mostrar todos outra vez");' +
+  '      faixa = alvo.getAttribute("data-faixa") || "";' +
+  '    }' +
+  '    var linhas = nicho ? nicho.querySelectorAll(".chamado-linha") : [];' +
+  '    for (var j = 0; j < linhas.length; j++) {' +
+  '      linhas[j].hidden = Boolean(faixa) && linhas[j].getAttribute("data-faixa") !== faixa;' +
+  '    }' +
+  '  });' +
+  '})();';
+
 const SCRIPT_DA_CARGA_DE_ALUNAS =
   '(function(){' +
   '  var botao = document.getElementById("alunas-importar");' +
@@ -25917,6 +26013,11 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * começo e fim, e ela só existe nesta página. Ele vem DEPOIS do script grande porque usa
      * `TOKEN`, `avisar` e `avisarDepoisDaRecarga`, que nascem lá. */
     '<script>' + SCRIPT_DA_CARGA_DE_ALUNAS + '</script>' +
+    /* O FILTRO DOS CHAMADOS — um `<script>` próprio, e o mais pequeno desta página. Ele não depende
+     * de nada do script grande (não usa `TOKEN`, nem `avisar`, nem a recarga), e por isso pode
+     * correr sozinho: é o que permite à prova medi-lo isolado, e é o que o mantém a funcionar se um
+     * dia a página for servida sem o resto. */
+    '<script>' + SCRIPT_DO_FILTRO_DOS_CHAMADOS + '</script>' +
     // O PREENCHEDOR NÃO ENTRA MAIS AQUI (19/11/2026) — ver a nota no alto de `paginaProducao`.
     // Ele continua a ser servido em `/scripts/teste-preenchimento.js` e injetado nas páginas da
     // porta; o que deixou de existir é a versão que preenchia os formulários da Produção.
@@ -33192,6 +33293,10 @@ module.exports = {
    * Exportado em vez de copiado para a prova, pela razão de sempre: um cartão escrito à mão na
    * bancada mediria a bancada. */
   cartaoDaEscola,
+  /* O FILTRO DO NICHO, exportado pela mesma razão do cartão (10/12/2026): a bancada corre os bytes
+   * que a página serve contra a marcação que a página serve. Um filtro copiado para a prova mediria
+   * a prova. */
+  SCRIPT_DO_FILTRO_DOS_CHAMADOS,
   /* A PÁGINA DO MÊS A MÊS, exportada para a prova (17/11/2026): ela recebe o dado já lido e
    * devolve a página — a bancada pode desenhá-la sem subir o Worker, como faz com o cartão. */
   paginaFinanceiro,

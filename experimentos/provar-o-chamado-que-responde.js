@@ -218,6 +218,20 @@ const ENTRADA = {
     /* O SINO. O número vem no `<html>`, e é o mesmo do contador do nicho. */
     const cabecalho = (h.match(/<html[^>]*>/) || [])[0] || '';
     provar('o Estúdio declara o número no `<html>`, para o sino', /data-chamados="1"/.test(cabecalho), cabecalho);
+
+    /* O FILTRO DAS ETIQUETAS CHEGA À PÁGINA — a marcação E o script. Um filtro que a bancada corre
+     * e a página não emite é um alívio falso: as etiquetas apareceriam e não fariam nada. */
+    provar('o Estúdio emite as três etiquetas do filtro no nicho',
+      (h.match(/class="filtro-etiqueta"/g) || []).length === 3,
+      (h.match(/class="filtro-etiqueta"/g) || []).length);
+    provar('…e emite o script que as escuta',
+      h.indexOf('querySelector(".filtro-etiquetas")') !== -1, null);
+    /* Com um pedido só, e por ler: uma etiqueta usável e duas desabilitadas. É a regra dele, medida
+     * na página que ela abre. */
+    provar('…com a de «Recebido» usável, e as duas vazias desabilitadas',
+      !/data-faixa="recebido"[^>]*disabled/.test(h)
+      && /data-faixa="em-analise"[^>]*disabled/.test(h)
+      && /data-faixa="concluido"[^>]*disabled/.test(h), null);
   }
 
   console.log('\nE1. O PREFIXO — o pedido tem de saber para onde ir');
@@ -525,6 +539,150 @@ const ENTRADA = {
     const salvoNaRaiz = JSON.parse(gravadoNaRaiz || '[]')[0] || {};
     provar('na página pública a entrada fica sem escola — e fora de todos os nichos',
       !salvoNaRaiz.escolaSlug, salvoNaRaiz.escolaSlug);
+  }
+
+  console.log('\nH. O filtro do nicho — três etiquetas, e as vazias desabilitadas');
+  {
+    /* «A gente vai colocar três filtros em forma de etiqueta. Quando eu clicar em recebido nessa
+     * etiqueta, aí ele vai listar somente os recebidos. […] Se não tiver nenhum recebido, esse
+     * filtro fica desabilitado, ele não pode ser usado.»
+     *
+     * AS DUAS ARMADILHAS QUE ESTA SECÇÃO MEDE, e as duas são de perda silenciosa:
+     *
+     *   1. **um chamado fora das três etiquetas** — o núcleo tem cinco estados e a escola lê três
+     *      palavras; um filtro sobre os cinco deixaria `aguardando` e `virou-tarefa` fora de todas
+     *      as etiquetas, e o chamado sumiria assim que ela acendesse qualquer uma;
+     *   2. **a etiqueta que diz uma palavra e a linha que diz outra** — dentro de «Em análise», um
+     *      selo «Aguardando terceiros».
+     */
+    const lista = [
+      Object.assign({}, ENTRADA, { estado: 'aberto' }),
+      Object.assign({}, ENTRADA, {
+        quando: '2026-12-09T10:00:00.000Z', tipo: 'erro-no-cadastro', estado: 'em-atendimento',
+        lido: true, lidoEm: '2026-12-09T11:00:00.000Z',
+      }),
+      Object.assign({}, ENTRADA, {
+        quando: '2026-12-08T10:00:00.000Z', tipo: 'nao-consigo-acessar', estado: 'aguardando',
+        lido: true, lidoEm: '2026-12-08T11:00:00.000Z',
+      }),
+      Object.assign({}, ENTRADA, {
+        quando: '2026-12-07T10:00:00.000Z', tipo: 'outra-coisa', estado: 'resolvido',
+        lido: true, lidoEm: '2026-12-07T11:00:00.000Z', concluidoEm: '2026-12-07T12:00:00.000Z',
+      }),
+    ];
+    const cartao = bastidores.cartaoDaEscola({
+      escola: 'breu', cadastro: { escolaNome: 'Breu' },
+      situacao: { situacao: 'em-dia', meses: [] },
+      chamados: lista, chamadosVisto: '',
+    });
+
+    /* A FAIXA DE CADA ESTADO — a regra do núcleo, medida directamente. */
+    provar('o `aberto` é «recebido»', contato.faixaDaEntrada({ estado: 'aberto' }) === 'recebido', null);
+    provar('o `em-atendimento` é «em análise»',
+      contato.faixaDaEntrada({ estado: 'em-atendimento' }) === 'em-analise', null);
+    provar('o `resolvido` é «concluído»',
+      contato.faixaDaEntrada({ estado: 'resolvido' }) === 'concluido', null);
+    /* OS DOIS QUE NÃO TÊM ETIQUETA PRÓPRIA — e é o que impede um chamado de desaparecer. */
+    provar('o `aguardando` também é «em análise» — não fica fora de todas as etiquetas',
+      contato.faixaDaEntrada({ estado: 'aguardando' }) === 'em-analise', null);
+    provar('…e o `virou-tarefa` também',
+      contato.faixaDaEntrada({ estado: 'virou-tarefa' }) === 'em-analise', null);
+    /* QUALQUER estado que o futuro acrescente cai do lado de «em análise», e nunca no vazio. */
+    provar('…e um estado que ainda não existe também não fica sem faixa',
+      contato.faixaDaEntrada({ estado: 'estado-do-futuro' }) === 'em-analise', null);
+
+    const contagem = contato.contagemPorFaixa(lista);
+    provar('a conta por faixa soma o que a lista tem',
+      contagem.recebido === 1 && contagem['em-analise'] === 2 && contagem.concluido === 1, contagem);
+
+    /* AS TRÊS ETIQUETAS NA MARCAÇÃO, pela ordem em que ela as pediu. */
+    const etiquetas = [...cartao.matchAll(/<button[^>]*class="filtro-etiqueta"[^>]*>([^<]*)<\/button>/g)];
+    provar('o nicho tem TRÊS etiquetas de filtro', etiquetas.length === 3, etiquetas.length);
+    provar('…e são «Recebido», «Em análise» e «Concluído», por esta ordem',
+      etiquetas.map((m) => m[1]).join('|') === 'Recebido|Em análise|Concluído',
+      etiquetas.map((m) => m[1]));
+    provar('…e cada uma traz a faixa a que manda',
+      etiquetas.map((m) => (m[0].match(/data-faixa="([^"]*)"/) || [])[1]).join('|')
+        === 'recebido|em-analise|concluido',
+      etiquetas.map((m) => (m[0].match(/data-faixa="([^"]*)"/) || [])[1]));
+    /* O RÓTULO É O MESMO DO SELO, e vem da mesma função — duas palavras para o mesmo estado
+     * divergiriam na primeira revisão. */
+    provar('…e o rótulo é o mesmo que o selo da linha usa',
+      contato.rotuloDaFaixa('em-analise') === chamados.rotuloDoPedido('em-atendimento'), null);
+
+    /* NENHUMA DESABILITADA quando há chamados nas três. */
+    provar('com chamados nas três, nenhuma etiqueta está desabilitada',
+      !/class="filtro-etiqueta"[^>]*disabled/.test(cartao), null);
+
+    /* E AS VAZIAS DESABILITAM — o caso real: uma escola com um pedido só, ainda por ler. */
+    const soRecebido = bastidores.cartaoDaEscola({
+      escola: 'breu', cadastro: { escolaNome: 'Breu' },
+      situacao: { situacao: 'em-dia', meses: [] },
+      chamados: [Object.assign({}, ENTRADA, { estado: 'aberto' })], chamadosVisto: '',
+    });
+    const porFaixa = (html, faixa) =>
+      (html.match(new RegExp('<button[^>]*data-faixa="' + faixa + '"[^>]*>')) || [])[0] || '';
+    provar('a etiqueta com chamado fica usável',
+      !/disabled/.test(porFaixa(soRecebido, 'recebido')), porFaixa(soRecebido, 'recebido'));
+    provar('…e a de «Em análise», sem nenhum, nasce DESABILITADA',
+      /\bdisabled\b/.test(porFaixa(soRecebido, 'em-analise')), porFaixa(soRecebido, 'em-analise'));
+    provar('…e a de «Concluído» também',
+      /\bdisabled\b/.test(porFaixa(soRecebido, 'concluido')), porFaixa(soRecebido, 'concluido'));
+    /* O PORQUE DA DESABILITAÇÃO VAI NO `aria-label`: um `title` num botão desabilitado nunca
+     * aparece, porque o ponteiro não lhe chega. */
+    provar('…e ela diz PORQUE está desabilitada, num sítio que se lê',
+      /aria-label="Em análise — nenhum chamado com este estado"/.test(porFaixa(soRecebido, 'em-analise')),
+      porFaixa(soRecebido, 'em-analise'));
+
+    /* A LINHA DENTRO DA ETIQUETA DIZ A MESMA PALAVRA. */
+    provar('o chamado «aguardando» aparece na lista como «Em análise», e não com a palavra da fila',
+      /data-faixa="em-analise"[\s\S]{0,400}?selo discreto">Em análise</.test(cartao), null);
+    provar('…e não sobra a palavra da fila em nenhuma linha do nicho',
+      !/Aguardando terceiros|Virou tarefa/.test(cartao), null);
+
+    /* O FILTRO A FUNCIONAR — a marcação e o script que a PÁGINA serve, num documento. */
+    const { JSDOM } = require('jsdom');
+    /* O NICHO INTEIRO, do `data-painel="chamados"` até ao fim do cartão. A primeira versão desta
+     * extracção parava no primeiro `</div></li>` — que é o fim da PRIMEIRA linha, porque cada
+     * `li.chamado-linha` acaba assim —, e media um nicho de uma linha só: das quatro, uma. */
+    const inicioDoNicho = cartao.indexOf('<div class="trio-painel" data-painel="chamados"');
+    const nicho = inicioDoNicho === -1 ? ''
+      : cartao.slice(inicioDoNicho, cartao.indexOf('</li></ul>', inicioDoNicho) + 9);
+    const dom = new JSDOM('<!doctype html><html lang="pt-BR"><head></head><body>'
+      + nicho + '</body></html>', { runScripts: 'dangerously', pretendToBeVisual: true });
+    const sc = dom.window.document.createElement('script');
+    sc.textContent = bastidores.SCRIPT_DO_FILTRO_DOS_CHAMADOS;
+    dom.window.document.body.appendChild(sc);
+
+    const d = dom.window.document;
+    const visiveis = () => [...d.querySelectorAll('.chamado-linha')].map((li) => li.hidden);
+    const clicar = (faixa) => d.querySelector('.filtro-etiqueta[data-faixa="' + faixa + '"]')
+      .dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+
+    provar('o nicho renderizado tem as quatro linhas, todas à vista',
+      visiveis().join(',') === 'false,false,false,false', visiveis());
+    clicar('em-analise');
+    const daFaixa = [...d.querySelectorAll('.chamado-linha')]
+      .filter((li) => !li.hidden).map((li) => li.getAttribute('data-faixa'));
+    provar('clicar em «Em análise» deixa só as duas dessa faixa',
+      daFaixa.join(',') === 'em-analise,em-analise', daFaixa);
+    provar('…e a etiqueta fica acesa',
+      d.querySelector('.filtro-etiqueta[data-faixa="em-analise"]').getAttribute('aria-pressed') === 'true',
+      null);
+    provar('…e o `title` dela passa a dizer como se volta atrás',
+      /mostrar todos outra vez/.test(d.querySelector('.filtro-etiqueta[data-faixa="em-analise"]').getAttribute('title')),
+      d.querySelector('.filtro-etiqueta[data-faixa="em-analise"]').getAttribute('title'));
+    clicar('recebido');
+    const trocada = [...d.querySelectorAll('.chamado-linha')]
+      .filter((li) => !li.hidden).map((li) => li.getAttribute('data-faixa'));
+    provar('acender outra troca o filtro, e não soma',
+      trocada.join(',') === 'recebido', trocada);
+    provar('…e a anterior apaga',
+      d.querySelector('.filtro-etiqueta[data-faixa="em-analise"]').getAttribute('aria-pressed') === 'false', null);
+    clicar('recebido');
+    provar('clicar na etiqueta acesa devolve a lista inteira — ida e volta',
+      visiveis().join(',') === 'false,false,false,false', visiveis());
+    provar('…e nenhuma fica acesa', !/aria-pressed="true"/.test(d.body.innerHTML), null);
   }
 
   if (ko.length) {

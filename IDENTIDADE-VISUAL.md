@@ -1884,6 +1884,55 @@ borda esquerda do ☰; a 1280px é o de dentro que está à vista, e continua im
 do Bastidores; com a gaveta aberta o de fora continua fora; e as duas cópias levam o mesmo número e o
 mesmo endereço, com o prefixo da escola.
 
+## A etiqueta que filtra — três estados, e a vazia desabilitada *(10/12/2026)*
+
+> «A gente vai colocar três filtros em forma de etiqueta. Quando eu clicar em recebido nessa etiqueta,
+> aí ele vai listar somente os recebidos. Se não tiver nenhum recebido, esse filtro fica desabilitado,
+> ele não pode ser usado.»
+
+**A ETIQUETA É A PÍLULA DA CASA**, e não uma segunda pílula: o desenho está declarado uma vez, na
+regra da «escolha em pílulas», e `.filtro-etiqueta` entra na mesma lista de seletores. Duas pílulas
+com o mesmo raio, o mesmo filete e o mesmo recheio seriam a mesma peça escrita duas vezes — e a
+segunda a divergir na primeira correção.
+
+**O QUE MUDA É O QUE ELA É.** Uma escolha de formulário (`.escolha`, `<label>` + `<input>`) marca uma
+opção; um filtro **acende e apaga uma vista da mesma lista**, e o estado dele é «está a filtrar ou
+não» — que é exatamente o que o `aria-pressed` diz a quem não vê a cor. A peça é um `<button>` com
+`aria-pressed`, dentro de um `role="group"` com nome.
+
+| estado | como se lê |
+|:--|:--|
+| apagada | fundo da superfície, filete do campo |
+| **acesa** (`aria-pressed="true"`) | fundo e filete da marca, texto de destaque |
+| **vazia** (`disabled`) | esbatida a 40%, cursor `not-allowed`, e o `aria-label` diz *porque* |
+
+**O «vazia» não é um botão avariado.** Sem chamados numa faixa, a etiqueta nasce desabilitada e o
+`aria-label` explica-o («Em análise — nenhum chamado com este estado»). O `title` não serve: um botão
+desabilitado não recebe o ponteiro, e o `title` nunca chega a aparecer.
+
+**Acender e apagar é o mesmo gesto.** Clicar na etiqueta acesa devolve a lista inteira — e o `title`
+dela passa a dizer «mostrar todos outra vez». Sem isso o filtro seria um caminho de ida sem volta, e a
+única forma de voltar a ver tudo seria recarregar a página.
+
+**A etiqueta diz a MESMA palavra que o selo da linha dentro dela.** Um chamado `aguardando` — que a
+etiqueta põe em «Em análise» — não pode aparecer, dentro dessa etiqueta, com o selo «Aguardando
+terceiros»: duas palavras para a mesma linha, no mesmo bloco, é a leitura a perguntar qual é a boa.
+A escola lê três palavras; as cinco do núcleo são da fila.
+
+**O que uma etiqueta não leva: número.** O rótulo é o do selo e mais nada; um algarismo ao lado
+repetiria, em contagem, o que as linhas já dizem uma a uma — e a pergunta que a etiqueta responde é
+«quero ver só estes», não «quantos são».
+
+**Como se mede.** `experimentos/provar-o-chamado-que-responde.js`, secção H (as faixas do núcleo, as
+três etiquetas pela ordem dela, a vazia desabilitada com o porquê, o `aguardando` dentro de «Em
+análise», e o clique a filtrar e a voltar) · `provar-o-sino-no-telemovel.js`, secção G (a geometria
+num navegador: as três numa linha a 390 e em duas a 320, alvo de toque ≥ 30px, a acesa a mudar de cor,
+e a data do estado a não se partir ao meio quando a linha quebra).
+
+**A cor da acesa mede-se DEPOIS da transição.** A folha dá `transition: background-color .15s` a todo
+o `button` (`:where(button)`, na regra da `.acao`): medir no instante do clique lê a cor que ela está
+a **deixar**. A primeira versão da secção G fez isso e reprovou a peça certa.
+
 ## O «Gravar» que só acende quando algo muda *(23/11/2026)*
 
 > «Quando eu abro a aba habilitações, ela já carrega as habilitações iniciais do professor. Ela já

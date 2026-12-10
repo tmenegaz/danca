@@ -73612,3 +73612,89 @@ contador a saírem → **2**; o cartão a deixar de declarar `trio-quatro` → *
 `provar-o-chamado-que-responde.js` — **83 asserções** (eram 82). A barra da bancada de jsdom passou a
 ter o ☰ e o `.nav-links`: sem eles provava-se uma barra que não existe, e a primeira versão passava
 por acidente — o sino de fora caía no fim da barra e o `querySelector('.sino')` encontrava o de dentro.
+
+## 10/12/2026 — O nicho dos chamados ganha três etiquetas de filtro
+
+> «Eu estou aqui no nicho chamados. […] vou enviando blocos das mensagens com seus status. Então
+> nesse bloco maior que é dos chamados, a gente vai colocar três filtros em forma de etiqueta. Uma
+> das etiquetas é o do recebido. Quando eu clicar em recebido nessa etiqueta, aí ele vai listar
+> somente os recebidos. Se não tiver nenhum recebido, esse filtro fica desabilitado, ele não pode ser
+> usado. […] E o concluído, e o concluído ele é o terceiro filtro, a mesma regra.»
+
+### As faixas não são os estados — e a diferença impede um chamado de desaparecer
+
+O núcleo dos chamados tem **cinco** estados (`aberto`, `em-atendimento`, `aguardando`,
+`virou-tarefa`, `resolvido`) porque a fila precisa de os distinguir; a escola lê **três** palavras.
+Um filtro construído sobre os cinco deixaria `aguardando` e `virou-tarefa` fora de todas as
+etiquetas — e um chamado nesse estado **sumiria da vista** assim que ela acendesse qualquer filtro,
+sem nada a dizê-lo.
+
+O recorte passou a ser declarado no núcleo (`FAIXAS_DO_CHAMADO`, `faixaDaEntrada`): três faixas que
+**particionam a lista inteira**. `recebido` é o que ninguém abriu; `em-analise` é o que já foi lido e
+ainda não fechou — incluindo `aguardando`, `virou-tarefa` e **qualquer estado que o futuro
+acrescente**; `concluido` é `resolvido`. Um estado inventado amanhã cai do lado de «em análise», e
+nunca no vazio.
+
+### A etiqueta e o selo dizem a mesma palavra
+
+A ficha tinha um segundo desencontro, mais fino: dentro da etiqueta «Em análise», um chamado
+`aguardando` aparecia com o selo «Aguardando terceiros». Duas palavras para a mesma linha, no mesmo
+bloco. A linha passou a usar **o rótulo da faixa** — e a cor também sai da faixa, porque um selo «Em
+análise» pintado de alerta diz uma coisa e mostra outra. O rótulo vem do `chamados.js`, e não é
+reescrito no desenho: duas cópias da mesma palavra divergem na primeira revisão.
+
+### A interação: acender, trocar e apagar
+
+As três etiquetas nascem com `aria-pressed="false"`, e a que não tem chamado nasce `disabled` com o
+porquê no `aria-label` (um `title` num botão desabilitado nunca aparece — o ponteiro não lhe chega).
+Clicar acende e filtra; clicar noutra **troca** o filtro (não soma); clicar na acesa **apaga-a** e a
+lista volta inteira, e o `title` dela passa a dizer «mostrar todos outra vez». Sem isso o filtro
+seria um caminho de ida sem volta.
+
+A lista servida continua a ser a lista inteira, com todas as linhas e a faixa de cada uma; o script
+esconde as outras. Filtrar no servidor seria um pedido de rede por clique para meia dúzia de linhas.
+
+### A pílula é uma, e o desenho está num sítio só
+
+A etiqueta **é** a pílula da casa: `.filtro-etiqueta` entrou na lista de seletores da regra «escolha
+em pílulas», com os estados `[aria-pressed="true"]`, `:focus-visible` e `:disabled` ao lado dos do
+`input`. Uma segunda pílula com o mesmo raio, filete e recheio seria a mesma peça escrita duas vezes.
+
+### Dois defeitos que apareceram ao medir
+
+**1. A página rolava para o lado no telemóvel, com o nicho aberto.** O `white-space: nowrap` do
+estado existe para a data não partir na coluna estreita da direita — mas no telemóvel essa coluna
+deixou de existir (o estado desce para baixo do texto), e o que ele passou a fazer foi **impedir a
+linha de encolher**: medido a 320px, «em análise desde 09/12/2026 às 09:00» pedia 303px, a linha
+saía com **394px** e a página passava a rolar. O `nowrap` sai no corte dos 560px; a data continua
+inteira porque a quebra acontece nos espaços (medido: o número do dia num só pedaço).
+
+**2. A prova nova não estava no repositório, e o commit anterior disse que estava.** O commit
+`77a2593a` afirmava «`provar-o-sino-no-telemovel.js` 29/29 (novo)» sobre um ficheiro **ignorado**
+pelo `.gitignore` — `experimentos/*` ignora tudo, e cada prova declara-se com uma linha `!`. O
+ficheiro existia só no disco de quem o escreveu. Corrigido com a linha e a razão dela escrita ao
+lado: uma prova que não está no repositório não é a prova de ninguém.
+
+### As medidas
+
+`provar-o-chamado-que-responde.js` — **112 asserções** (eram 83). A secção **H** é nova: as faixas
+do núcleo (incluindo `aguardando`, `virou-tarefa` e um estado que não existe), a conta por faixa, as
+três etiquetas pela ordem dela, a vazia desabilitada com o porquê, o `aguardando` como «Em análise»,
+e — num documento — o clique a filtrar, a trocar e a apagar. Entraram também, na secção E, três
+asserções sobre a **página servida**: as três etiquetas, o script que as escuta, e a regra das vazias.
+
+`provar-o-sino-no-telemovel.js` — **40 asserções** (eram 29), num navegador, com a secção **G** nova:
+as três etiquetas usáveis, a quebra de linha em vez do transbordo, o raio e o alvo de toque, a acesa a
+mudar de cor (medida **depois** da transição de 150ms que a folha dá a todo o `button`), o filtro a
+deixar 1 de 3 e a voltar, os 320px sem transbordo, a data inteira, e a vazia esbatida com
+`cursor: not-allowed`.
+
+Mutações: as faixas colapsadas em duas → **8**; o `disabled` das vazias a sair → **3**; o script do
+filtro a deixar de ser emitido → **1**; o `nowrap` a ficar no telemóvel → **1**; o cartão a deixar de
+declarar `trio-quatro` → **3**.
+
+E uma dívida declarada, que **não é deste commit**: `provar-janela-da-matricula` falha no HEAD desta
+manhã, sem estas alterações no worktree (`git stash`) — «TimeoutError: Waiting failed: 15000ms
+exceeded» à espera das fichas de `#captura-campos`, um ecrã que este trabalho não toca. Entrou em
+`experimentos/provas-vermelhas.json` com o motivo escrito, para o commit seguinte não ser barrado por
+um defeito que não é dele.

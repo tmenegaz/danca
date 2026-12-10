@@ -2357,3 +2357,18 @@ validacoes/**/*.pdf
 !experimentos/provar-nenhuma-regra-orfa.js
 !experimentos/provar-o-fale-conosco-das-escolas.js
 !experimentos/provar-o-chamado-que-responde.js
+
+# O SINO SAI DA GAVETA, E O QUARTO NICHO PASSA A DUAS COLUNAS (10/12/2026).
+#
+# «O sino com o contador não aparece quando eu estou no modo de tela de celular» e «a partir do
+# quarto nichos você vai ter que colocar com duas colunas». São 40 asserções num navegador, a 390,
+# 1280 e 320px: o sino de fora está dentro da caixa da barra e à esquerda do ☰; a 1280 é o de dentro
+# que está à vista, colado ao grupo do Bastidores; com a gaveta aberta o de fora continua fora; as
+# duas cópias levam o mesmo número e o mesmo endereço; os quatro nichos dão duas esquerdas e dois
+# topos, os três dão três esquerdas e um topo; o contador do nicho só aparece na fila de duas; e as
+# três etiquetas do filtro acendem, filtram e voltam.
+#
+# SEM ESTA LINHA A PROVA FICOU FORA DO REPOSITÓRIO, e o commit 77a2593a disse «29/29 (novo)» sobre
+# um ficheiro que só existia no disco de quem o escreveu. Uma prova que não está no repositório não é
+# a prova de ninguém — é rascunho. `experimentos/*` ignora tudo, e cada prova se declara aqui.
+!experimentos/provar-o-sino-no-telemovel.js

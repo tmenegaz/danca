@@ -467,6 +467,60 @@ function novidadesDaEscola(lista, slug, vistoEm) {
 }
 
 /**
+ * AS TRÊS FAIXAS DO CHAMADO — o que a escola filtra no nicho (10/12/2026).
+ *
+ * «A gente vai colocar três filtros em forma de etiqueta. […] Se não tiver nenhum recebido, esse
+ * filtro fica desabilitado, ele não pode ser usado.»
+ *
+ * AS FAIXAS NÃO SÃO OS ESTADOS, e a diferença é o que impede um chamado de desaparecer. O núcleo
+ * dos chamados tem cinco estados (`aberto`, `em-atendimento`, `aguardando`, `virou-tarefa`,
+ * `resolvido`) porque a FILA dela precisa de os distinguir; a escola lê três palavras. Um filtro
+ * construído sobre os cinco deixaria `aguardando` e `virou-tarefa` fora de todas as etiquetas — e
+ * um chamado nesse estado sumiria da vista assim que ela acendesse qualquer filtro, sem nada a
+ * dizê-lo. Por isso o recorte é declarado aqui: **três faixas que particionam a lista inteira**, e
+ * nada fica de fora.
+ *
+ *   · `recebido` — o que ninguém abriu ainda (`aberto`);
+ *   · `em-analise` — o que já foi lido e ainda não fechou: `em-atendimento`, `aguardando`,
+ *     `virou-tarefa`, e qualquer estado que o futuro acrescente. É a faixa do «já estou a ver»;
+ *   · `concluido` — `resolvido`, que é final.
+ *
+ * O RÓTULO VEM DO `chamados.js`, e não é escrito aqui uma segunda vez: a etiqueta tem de dizer a
+ * MESMA palavra que o selo da linha, e duas cópias da mesma palavra divergem na primeira revisão.
+ * O `representante` é o estado cujo rótulo a faixa herda.
+ */
+const FAIXAS_DO_CHAMADO = [
+  { id: 'recebido', representante: 'aberto' },
+  { id: 'em-analise', representante: 'em-atendimento' },
+  { id: 'concluido', representante: 'resolvido' },
+];
+
+/** A que faixa pertence uma entrada — sempre uma, e nunca nenhuma. */
+function faixaDaEntrada(e) {
+  const estado = estadoDaEntrada(e);
+  if (estado === 'resolvido') return 'concluido';
+  if (estado === 'aberto') return 'recebido';
+  return 'em-analise';
+}
+
+/** O rótulo de uma faixa, na língua de quem abriu o pedido — o mesmo do selo da linha. */
+function rotuloDaFaixa(id) {
+  const chamados = require('./chamados.js');
+  const faixa = FAIXAS_DO_CHAMADO.find((f) => f.id === String(id == null ? '' : id));
+  return faixa ? chamados.rotuloDoPedido(faixa.representante) : '';
+}
+
+/** Quantos pedidos em cada faixa — a conta que decide que etiqueta nasce desabilitada. */
+function contagemPorFaixa(lista) {
+  const conta = {};
+  for (const faixa of FAIXAS_DO_CHAMADO) conta[faixa.id] = 0;
+  for (const e of (Array.isArray(lista) ? lista : [])) {
+    conta[faixaDaEntrada(e)] += 1;
+  }
+  return conta;
+}
+
+/**
  * MUDA O ESTADO DE UM PEDIDO — e a transição passa pelo `chamados.js`, que é quem sabe quais
  * existem. A alternativa era uma segunda tabela de transições aqui, e duas tabelas da mesma regra
  * divergem na primeira correcção.
@@ -801,6 +855,10 @@ module.exports = {
   daEscola,
   porConcluir,
   novidadesDaEscola,
+  FAIXAS_DO_CHAMADO,
+  faixaDaEntrada,
+  rotuloDaFaixa,
+  contagemPorFaixa,
   mudarEstadoDaEntrada,
   marcarAviso,
   quantosPorLer,
