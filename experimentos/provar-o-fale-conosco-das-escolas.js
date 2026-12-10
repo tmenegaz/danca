@@ -154,22 +154,45 @@ async function abrir(attrs) {
       semTexto.ok && semTexto.entrada);
 
     const outra = contato.lerEntrada(Object.assign({}, base, {
-      tipo: 'outra-coisa', onde: 'nao-sei', oQue: 'nada-deu-errado',
+      tipo: 'outra-coisa', onde: 'nao-sei', oQue: 'pedido-proprio',
     }));
     provar('«outra coisa» SEM texto é recusada — é o único tipo em que as palavras são tudo',
       outra.ok === false && /outra coisa/i.test(outra.erro || ''), outra.erro);
 
+    /* A REGRA DELA, NO NÚCLEO — que é quem manda, porque a tela pode ser contornada. */
+    provar('o «onde» deixou de ser obrigatório: o chamado sai sem ele',
+      contato.lerEntrada(Object.assign({}, base, { tipo: 'nao-consigo-acessar' })).ok === true, null);
+    provar('…e sem o «o que» também',
+      contato.lerEntrada(Object.assign({}, base, { tipo: 'apoio-na-configuracao' })).ok === true, null);
+    const doAparelho = contato.lerEntrada(Object.assign({}, base, {
+      tipo: 'mais-um-aparelho', onde: 'painel-inicial', oQue: 'pagina-nao-abre',
+    }));
+    provar('…e num pedido de aparelho o servidor DESCARTA o «onde» e IMPÕE o «É um pedido meu»',
+      doAparelho.ok && doAparelho.entrada.onde === null
+      && doAparelho.entrada.oQue === 'pedido-proprio',
+      doAparelho.ok && { onde: doAparelho.entrada.onde, oQue: doAparelho.entrada.oQue });
+    provar('…e um pedido de aparelho sem «o que» fica com o «É um pedido meu» na mesma',
+      contato.lerEntrada(Object.assign({}, base, { tipo: 'mais-um-aparelho' })).ok
+      && contato.lerEntrada(Object.assign({}, base, { tipo: 'mais-um-aparelho' })).entrada.oQue === 'pedido-proprio',
+      null);
+    provar('a frase «nada deu errado» não existe em lista nenhuma',
+      ![...contato.TIPOS, ...contato.itensDoOnde(), ...contato.O_QUE]
+        .some((x) => /nada deu errado/i.test(x.rotulo)), null);
+
     const tipoInventado = contato.lerEntrada(Object.assign({}, base, {
-      tipo: 'quero-falar-com-o-dono', onde: 'nao-sei', oQue: 'nada-deu-errado',
+      tipo: 'quero-falar-com-o-dono', onde: 'nao-sei', oQue: 'pedido-proprio',
     }));
     provar('um tipo inventado é recusado com a lista ao lado',
       tipoInventado.ok === false && /nao-consigo-acessar/.test(tipoInventado.erro || ''), tipoInventado.erro);
 
-    const semOnde = contato.lerEntrada(Object.assign({}, base, {
-      tipo: 'nao-consigo-acessar', onde: '', oQue: 'senha-nao-aceita',
+    /* «NÃO ESCOLHI» PASSA; «ESCOLHI UMA COISA QUE NÃO EXISTE» NÃO. São coisas diferentes, e a
+     * segunda é erro de quem chamou: aceitá-la em silêncio guardaria no registo uma categoria que
+     * ninguém sabe filtrar. */
+    const ondeInventado = contato.lerEntrada(Object.assign({}, base, {
+      tipo: 'nao-consigo-acessar', onde: 'na-lua',
     }));
-    provar('…e «não escolhi» é recusado, em vez de passar como vazio',
-      semOnde.ok === false && semOnde.campo === 'onde', semOnde);
+    provar('…e um lugar que não existe na lista é recusado, com a lista ao lado',
+      ondeInventado.ok === false && ondeInventado.campo === 'onde', ondeInventado);
 
     /* O DEFEITO QUE TERIA APAGADO CHAMADOS: a lista descartava a entrada sem `mensagem`. */
     /* A IDA E VOLTA AO KV, QUE É ONDE O DEFEITO MORDIA. O filtro das duas listas era
@@ -327,6 +350,87 @@ async function abrir(attrs) {
        * página que qualquer um abre. A ponte da escola escreve o NOME e mais nada. */
       provar('a ponte da escola não recebe e-mail nem telefone',
         typeof bastidores.identidadeDoContato === 'function', null);
+    }
+  }
+
+  console.log('\nC2. A VALIDAÇÃO DELA — «liberar mais um aparelho» tranca o «onde» e marca o pedido');
+  {
+    const { doc, win, problemas } = await abrir(
+      ' data-escola-nome="Escola Breu" data-escola-email="contato@breu.test"'
+      + ' data-escola-telefone="+55 54 99999-0000"');
+    const tipo = doc.getElementById('fale-tipo');
+    const onde = doc.getElementById('fale-onde');
+    const oQue = doc.getElementById('fale-oque');
+
+    /** Escolher um tipo como o faria uma pessoa: mudar o valor e avisar a página. */
+    const escolher = (id) => {
+      tipo.value = id;
+      tipo.dispatchEvent(new win.Event('change', { bubbles: true }));
+    };
+
+    onde.value = 'painel-inicial';
+    oQue.value = 'pagina-nao-abre';
+    provar('antes de escolher o tipo, o «onde» está livre', onde.disabled === false, null);
+
+    escolher('mais-um-aparelho');
+    provar('ao escolher «liberar mais um aparelho», o «onde» fica BLOQUEADO',
+      onde.disabled === true, { disabled: onde.disabled });
+    provar('…e é ESVAZIADO — não segue um lugar que já não se aplica',
+      onde.value === '', onde.value);
+    provar('…e o «o que você viu na tela» passa a «É um pedido meu», sozinho',
+      oQue.value === 'pedido-proprio', oQue.value);
+    const rotulo = doc.querySelector('label[for="fale-onde"]');
+    provar('…e o rótulo do «onde» diz porque está bloqueado, em vez de parecer avariado',
+      Boolean(rotulo) && /não se aplica/i.test(rotulo.textContent || ''),
+      rotulo && rotulo.textContent);
+
+    escolher('nao-consigo-acessar');
+    provar('ao escolher outro tipo, o «onde» volta a estar livre', onde.disabled === false, null);
+    provar('…e o rótulo volta ao que era',
+      Boolean(rotulo) && !/não se aplica/i.test(rotulo.textContent || ''),
+      rotulo && rotulo.textContent);
+
+    /* «PARA OS DEMAIS FICA TUDO LIBERADO» — e é o que se mede, tipo a tipo. */
+    const bloqueados = contato.TIPOS.filter((t) => t.id !== contato.TIPO_SEM_ONDE).filter((t) => {
+      escolher(t.id);
+      return onde.disabled === true;
+    }).map((t) => t.id);
+    provar('…e nenhum outro tipo bloqueia nada', bloqueados.length === 0, bloqueados);
+
+    provar('a página não escreveu erro nenhum ao mudar de tipo', problemas.length === 0, problemas.slice(0, 2));
+  }
+
+  console.log('\nC3. O «onde» deixou de ser obrigatório — e o pedido SAI sem ele');
+  {
+    /* COM OS TRÊS DA ESCOLA DECLARADOS, para o pedido não parar num campo que não é o que se mede:
+     * o que esta secção mede é o «onde», e a falta dele. */
+    const { doc, win } = await abrir(
+      ' data-escola-nome="Escola Breu" data-escola-email="contato@breu.test"'
+      + ' data-escola-telefone="+55 54 99999-0000"');
+    const escrever = (id, v) => {
+      const e = doc.getElementById(id);
+      if (e) { e.value = v; e.dispatchEvent(new win.Event('input', { bubbles: true })); }
+    };
+    escrever('fale-nome', 'Ana');
+    escrever('fale-tipo', 'nao-consigo-acessar');
+    doc.getElementById('fale-tipo').dispatchEvent(new win.Event('change', { bubbles: true }));
+
+    const enviados = [];
+    win.fetch = (alvo, opcoes) => {
+      enviados.push(JSON.parse(String((opcoes && opcoes.body) || '{}')));
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true, enviado: true }) });
+    };
+    doc.getElementById('form-fale').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise((r) => setTimeout(r, 40));
+
+    /* ELA TOPOU COM ISTO NO TESTE: «eu não consigo enviar por e-mail. Aparece o alerta de que falta
+     * onde aconteceu. […] ele é desnecessário.» Um chamado que não se pode mandar por falta de um
+     * dado que ninguém tem é um chamado que não chega. */
+    provar('sem «onde» e sem «o que», o pedido SAI', enviados.length === 1, enviados);
+    if (enviados.length === 1) {
+      provar('…e o corpo leva o tipo, com as duas listas vazias — e não as inventa',
+        enviados[0].tipo === 'nao-consigo-acessar'
+        && !enviados[0].onde && !enviados[0].oQue, enviados[0]);
     }
   }
 

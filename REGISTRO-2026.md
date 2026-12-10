@@ -73168,3 +73168,76 @@ Corrigido: a ponte **não toca** no que a página já declarou (`jaDeclarou`), e
 que não declaram nada. Duas asserções novas, e as mutações que as medem: repor a linha que apagava o
 e-mail → reprova «a ponte NÃO apaga o contacto que a página do Estúdio já declarou»; desligar o
 `jaDeclarou` → reprova «não duplica o nome da escola».
+
+## 10/12/2026 — A validação do «liberar mais um aparelho», e o campo que eu tornei obrigatório sem razão
+
+**O teste dela deu o que tinha de dar — e deu dois defeitos, um dos quais ela diagnosticou com uma
+frase:**
+
+> «Você colocou que o onde aconteceu ele é obrigatório. Então eu não consigo enviar por e-mail.
+> Aparece o alerta de que falta onde aconteceu. […] Vou marcar não sei dizer. Só porque é obrigatório
+> para poder fazer o teste. Mas ele é desnecessário.»
+
+**Estava certo e o erro era de desenho meu.** O tipo já diz o assunto; o «onde» e o «o que» afinam a
+leitura, mas não são a condição para o pedido existir. Um chamado que não se pode mandar por falta de
+um dado que ninguém tem é um chamado que **não chega** — e é o pior defeito possível num canal cuja
+razão de existir é chegar. Obrigatório passa a ser **o tipo** (e a mensagem, em «outra coisa»).
+
+**O que NÃO se perdeu com isso, e é o que impede a lista de virar texto livre:** um valor que venha e
+**não exista** na lista continua a ser recusado. «Não escolhi» e «escrevi uma coisa que não existe»
+são coisas diferentes; aceitar a segunda em silêncio guardaria no registo uma categoria que ninguém
+sabe filtrar.
+
+### A validação que ela pediu, e a razão dela é de facto
+
+> «Se for liberar mais um aparelho, onde aconteceu fica bloqueado. E o que você viu na tela
+> automaticamente muda […] Todos os que tem ali o que você quer falar conosco, você só vai fazer a
+> validação quando for liberar mais um aparelho.»
+
+**Um pedido de acesso não aconteceu em página nenhuma.** Não há falha a localizar, há um aparelho a
+autorizar — e perguntar «onde» é pedir uma resposta que não existe. A pessoa responde «Não sei dizer»
+só para o formulário a deixar passar, que é literalmente o que ela fez no teste.
+
+| com o tipo «Liberar mais um aparelho» | o que acontece |
+|:--|:--|
+| **o «onde aconteceu»** | fica bloqueado, e é **esvaziado** — não segue um lugar que já não se aplica |
+| **o «o que você viu na tela»** | passa sozinho a «É um pedido meu» |
+| o rótulo do «onde» | muda para «Onde aconteceu (não se aplica)» — um campo cinzento sem explicação parece avariado |
+| **todos os outros tipos** | as duas listas ficam **livres**, e é o que a prova mede tipo a tipo |
+
+**A regra vive em dois sítios, e é de propósito: no núcleo, que manda, e na tela, que obedece.** A da
+tela pode ser contornada com a consola do navegador — e por isso o núcleo **descarta** o «onde» e
+**impõe** o «o que» outra vez, do lado de lá. Uma regra que só existisse no `nav.js` seria uma
+sugestão, porque o corpo de um pedido pode vir de qualquer sítio. O valor imposto não é sugerido:
+quem escolheu «liberar mais um aparelho» já disse o que quer, e deixá-lo marcar «a página não abre»
+seria aceitar uma contradição.
+
+**O «onde» é DESCARTADO e não recusado**, e a diferença importa: quem o preencheu pode ter escolhido o
+tipo **depois**, e recusar seria castigar a ordem dos cliques.
+
+### A frase, que ela mandou trocar
+
+> «Só que você vai mudar essa frase, o nada deu errado não se tira. […] Pode colocar pedido próprio,
+> alguma coisa assim.»
+
+Era **«Nada deu errado — é um pedido meu»**, e passou a **«É um pedido meu»**. A razão é de leitura,
+não de gosto: uma lista de opções que começa por uma negação obriga a ler a negação para chegar ao
+que a pessoa quer dizer. O `id` foi atrás (`nada-deu-errado` → `pedido-proprio`), porque é ele que
+fica no registo e é ele que alguém lê daqui a um ano.
+
+### O que o teste dela confirmou que funcionava
+
+O contador dos Contactos acendeu, a lista encheu-se com a escola, o tipo e o «enviado», o «marcar como
+lido» funcionou, e **o e-mail chegou**. Nada disso foi tocado.
+
+### As medidas
+
+`provar-o-fale-conosco-das-escolas.js` — **71 asserções** (eram 55), com duas secções novas:
+
+* **C2** — a validação na tela: o «onde» bloqueado e esvaziado, o «o que» marcado sozinho, o rótulo a
+  explicar, a volta atrás a desbloquear, e **nenhum outro tipo a bloquear nada**;
+* **C3** — o pedido **sai** sem «onde» e sem «o que», e o corpo não inventa os campos.
+
+**As mutações, e o que cada uma reprova:** o tipo a deixar de bloquear → **4**; o «onde» a voltar a ser
+obrigatório no `recolher` → **1**; o núcleo a deixar de impor o «pedido-proprio» → **2**; o «onde» a
+voltar a ser obrigatório no servidor → **3**.

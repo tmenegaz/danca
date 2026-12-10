@@ -1234,9 +1234,21 @@
     ['data-ou-horario-errado', 'A data ou o horário da aula está errado'],
     ['turma-errada', 'A turma que aparece está errada'],
     ['nao-achei', 'Não achei onde é'],
-    ['nada-deu-errado', 'Nada deu errado — é um pedido meu']
+    ['pedido-proprio', 'É um pedido meu']
   ];
 
+
+  /* O TIPO QUE NÃO TEM «ONDE» (10/12/2026) — a MESMA regra que o núcleo aplica, e é ele que manda.
+   *
+   * «Se for liberar mais um aparelho, onde aconteceu fica bloqueado. E o que você viu na tela
+   * automaticamente muda.» Um pedido de acesso não aconteceu em página nenhuma: não há falha a
+   * localizar, há um aparelho a autorizar. Perguntar «onde» é pedir uma resposta que não existe.
+   *
+   * Aqui a regra é a da TELA — bloquear e preencher. A do servidor está em
+   * `motor/nucleo/contato.js` e é a que vale: esta pode ser contornada com a consola do navegador, e
+   * por isso o núcleo descarta o «onde» e impõe o «o que» outra vez, do lado de lá. */
+  var TIPO_SEM_ONDE = 'mais-um-aparelho';
+  var O_QUE_DO_PEDIDO = 'pedido-proprio';
 
   /** Um `<select>` de uma lista fechada, com a primeira opção vazia — nada escolhido por omissão. */
   function lista(id, rotulo, itens, grupos) {
@@ -1415,6 +1427,10 @@
   }
   function abrir() {
     caixa.hidden = false;
+    /* AO REABRIR, O ESTADO DO TIPO É RECALCULADO. A janela guarda o que se escreveu da vez anterior
+     * (o `reset` só acontece no envio com sucesso); sem esta linha, um «liberar mais um aparelho»
+     * deixaria o «onde» bloqueado na abertura seguinte, mesmo com outro tipo escolhido. */
+    sincronizarComOTipo();
     dizer('', '');
     recado.hidden = true;
     var primeiro = document.getElementById('fale-nome');
@@ -1428,6 +1444,35 @@
    * e-mail e o telefone e mensagem para poder enviar». A ordem das perguntas é a
    * ordem das mensagens, e a validação de verdade é a do servidor (a mesma regra,
    * uma vez só): aqui evita-se a viagem de ida e volta e diz-se o que falta. */
+  /**
+   * O ESTADO QUE O TIPO IMPÕE — chamado quando o tipo muda e quando a janela abre.
+   *
+   * O «onde» fica BLOQUEADO e vazio (um select bloqueado não se submete, e o valor é limpo para não
+   * seguir por um `form` que alguém desbloqueie a meio). O «o que» passa a «É um pedido meu» — e
+   * fica escolhido, não apenas sugerido: quem escolheu «liberar mais um aparelho» já disse o que
+   * quer, e deixá-lo marcar «a página não abre» seria aceitar uma contradição.
+   *
+   * AO VOLTAR ATRÁS, o «onde» é DESBLOQUEADO e o «o que» fica como está: apagar a escolha da pessoa
+   * ao mudar de ideias seria perder o que ela já tinha dito. Se ela quiser, muda.
+   */
+  function sincronizarComOTipo() {
+    var tipo = document.getElementById('fale-tipo');
+    var onde = document.getElementById('fale-onde');
+    var oQue = document.getElementById('fale-oque');
+    if (!tipo) return;
+    var semOnde = tipo.value === TIPO_SEM_ONDE;
+    if (onde) {
+      onde.disabled = semOnde;
+      if (semOnde) onde.value = '';
+      /* O RÓTULO DIZ PORQUE ESTÁ BLOQUEADO, e não é prosa: é a etiqueta do próprio campo, que muda
+       * de texto quando o campo muda de estado. Sem ela, um campo cinzento é um campo que parece
+       * avariado. */
+      var rotulo = document.querySelector('label[for="fale-onde"]');
+      if (rotulo) rotulo.textContent = semOnde ? 'Onde aconteceu (não se aplica)' : 'Onde aconteceu';
+    }
+    if (oQue && semOnde) oQue.value = O_QUE_DO_PEDIDO;
+  }
+
   function recolher() {
     var d = {
       nome: valor('fale-nome'),
@@ -1453,9 +1498,11 @@
       [d.telefone, 'o seu telefone', 'fale-telefone'],
     ];
     if (estruturado) {
+      /* SÓ O TIPO É OBRIGATÓRIO AQUI (10/12/2026). «Onde» e «o que» afinam a leitura do chamado, mas
+       * não são a condição para ele existir — e ela topou com isso no teste: «eu não consigo enviar
+       * por e-mail […] ele é desnecessário». Um chamado que não se pode mandar por falta de um dado
+       * que ninguém tem é um chamado que não chega. */
       faltas.push([d.tipo, 'o tipo do chamado', 'fale-tipo']);
-      faltas.push([d.onde, 'onde aconteceu', 'fale-onde']);
-      faltas.push([d.oQue, 'o que aconteceu', 'fale-oque']);
       /* O TEXTO É OPCIONAL — MENOS EM «OUTRA COISA». É a mesma regra do núcleo, e ela é dita aqui
        * só para a pessoa não descobrir a recusa depois de carregar em «Enviar». A autoridade
        * continua a ser o servidor: duas cópias de uma regra divergem, e a que manda é a de lá. */
@@ -1528,4 +1575,9 @@
   });
   var form = document.getElementById('form-fale');
   if (form) form.addEventListener('submit', function (e) { e.preventDefault(); enviar(); });
+  var seletorDoTipo = document.getElementById('fale-tipo');
+  if (seletorDoTipo) {
+    seletorDoTipo.addEventListener('change', sincronizarComOTipo);
+    sincronizarComOTipo();
+  }
 })();

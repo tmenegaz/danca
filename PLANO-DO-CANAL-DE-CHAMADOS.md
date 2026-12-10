@@ -153,7 +153,16 @@ iniciais em leitura.
 | `senha-nao-aceite` | A senha não foi aceite |
 | `dado-diferente` | Aparece uma informação diferente da que eu lancei |
 | `nao-achei` | Não achei onde é |
-| `nada-deu-errado` | Nada deu errado — é um pedido meu |
+| `pedido-proprio` | É um pedido meu |
+
+**E há UMA regra condicional, que é dela e é de facto** (10/12/2026): quando o tipo é **«Liberar mais
+um aparelho»**, o «onde aconteceu» fica **bloqueado** — um pedido de acesso não aconteceu em página
+nenhuma, não há falha a localizar — e o «o que você viu na tela» passa sozinho a **«É um pedido
+meu»**. Todos os outros tipos deixam as duas listas livres.
+
+A frase antiga da última opção era «Nada deu errado — é um pedido meu», e ela cortou-a: uma lista que
+começa por uma negativa obriga a ler a negação para chegar ao que a pessoa quer dizer. «É um pedido
+meu» diz o que é.
 
 **É esta a lista que responde ao «erro 500, erro 400» dela.** O número não desaparece — a primeira
 linha existe exactamente para o caso em que ele aparece —, mas **não é o nome da opção**: quem está

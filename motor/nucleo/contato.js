@@ -136,8 +136,47 @@ const O_QUE = [
   { id: 'data-ou-horario-errado', rotulo: 'A data ou o horário da aula está errado' },
   { id: 'turma-errada', rotulo: 'A turma que aparece está errada' },
   { id: 'nao-achei', rotulo: 'Não achei onde é' },
-  { id: 'nada-deu-errado', rotulo: 'Nada deu errado — é um pedido meu' },
+  /* «NADA DEU ERRADO» NÃO SE DIZ (10/12/2026). Palavras dela: «o nada deu errado não se tira. Você
+   * vai colocar apenas solicitação enviada […] Pode colocar pedido próprio, alguma coisa assim.»
+   *
+   * A frase antiga começava por uma negativa — e uma lista de opções que começa por «nada deu
+   * errado» obriga a ler a negação para chegar ao que a pessoa quer dizer: que veio pedir, não
+   * relatar. O rótulo passou a ser a afirmação do que é. O `id` mudou com ele porque é ele que vai
+   * para o registo, e `pedido-proprio` diz o que a linha é a quem lê o KV daqui a um ano. */
+  { id: 'pedido-proprio', rotulo: 'É um pedido meu' },
 ];
+
+/**
+ * O TIPO QUE NÃO TEM «ONDE» — «Liberar mais um aparelho» (10/12/2026).
+ *
+ * Palavras dela: «se eu pedir no o que você quer falar conosco, se for liberar mais um aparelho, onde
+ * aconteceu fica bloqueado. E o que você viu na tela automaticamente muda».
+ *
+ * **A RAZÃO É DE FACTO, e não de formulário:** um pedido de acesso não ACONTECEU em página nenhuma —
+ * não há falha a localizar, há um aparelho a autorizar. Perguntar «onde» é pedir uma resposta que não
+ * existe, e a pessoa responde «Não sei dizer» só para o formulário a deixar passar. Foi exactamente
+ * o que ela fez no teste, e disse-o: «vou marcar não sei dizer. Só porque é obrigatório para poder
+ * fazer o teste. Mas ele é desnecessário.»
+ *
+ * O «o que você viu na tela» não fica em branco: passa a «É um pedido meu», que é a verdade do
+ * pedido. E o valor é IMPOSTO, não sugerido — quem escolhe «liberar mais um aparelho» já disse o que
+ * quer, e deixá-lo marcar «a página não abre» seria aceitar uma contradição.
+ *
+ * A regra vive AQUI, no núcleo, e a tela obedece-lhe: uma regra que só existisse no `nav.js` seria
+ * uma sugestão, porque o corpo de um pedido pode vir de qualquer sítio.
+ */
+const TIPO_SEM_ONDE = 'mais-um-aparelho';
+const O_QUE_DO_PEDIDO = 'pedido-proprio';
+
+/** O «o que» que o tipo impõe, ou `null` quando o tipo deixa escolher. */
+function oQueImpostoPeloTipo(tipo) {
+  return String(tipo == null ? '' : tipo).trim() === TIPO_SEM_ONDE ? O_QUE_DO_PEDIDO : null;
+}
+
+/** Este tipo dispensa o «onde aconteceu»? */
+function dispensaOnde(tipo) {
+  return String(tipo == null ? '' : tipo).trim() === TIPO_SEM_ONDE;
+}
 
 /** A lista do «onde» achatada — a validação não quer saber de grupos, a tela quer. */
 function itensDoOnde() {
@@ -219,15 +258,40 @@ function lerEntrada(dados) {
     if (!t) {
       return { ok: false, campo: 'tipo', erro: 'escolha o tipo do chamado — ' + idsDe(TIPOS).join(' · ') };
     }
-    const o = porId(itensDoOnde(), dados.onde);
-    if (!o) {
-      return { ok: false, campo: 'onde', erro: 'diga onde aconteceu — ' + idsDe(itensDoOnde()).join(' · ') };
+    tipo = t.id;
+
+    /* «ONDE» E «O QUE» NÃO SÃO OBRIGATÓRIOS (10/12/2026). Ela topou com isso no teste: «Você colocou
+     * que o onde aconteceu ele é obrigatório. Então eu não consigo enviar por e-mail. […] ele é
+     * desnecessário.» E é: o TIPO já diz o assunto, e as duas listas seguintes afinam a leitura —
+     * não são a condição para o pedido existir. Quem não souber onde, ou não souber dizer o que viu,
+     * manda na mesma, e o chamado vale. Obrigatório é o tipo (e a mensagem, em «outra coisa»).
+     *
+     * O QUE NÃO SE PERDE COM ISSO: um valor que VENHA e não exista na lista continua a ser recusado.
+     * «Não escolhi» e «escrevi uma coisa que não existe» são coisas diferentes, e a segunda é erro
+     * de quem chamou — aceitá-la em silêncio guardaria no registo uma categoria que ninguém sabe
+     * filtrar. */
+    if (String(dados.onde == null ? '' : dados.onde).trim()) {
+      const o = porId(itensDoOnde(), dados.onde);
+      if (!o) {
+        return { ok: false, campo: 'onde', erro: 'esse lugar não existe na lista — ' + idsDe(itensDoOnde()).join(' · ') };
+      }
+      onde = o.id;
     }
-    const q = porId(O_QUE, dados.oQue);
-    if (!q) {
-      return { ok: false, campo: 'oQue', erro: 'diga o que aconteceu — ' + idsDe(O_QUE).join(' · ') };
+    if (String(dados.oQue == null ? '' : dados.oQue).trim()) {
+      const q = porId(O_QUE, dados.oQue);
+      if (!q) {
+        return { ok: false, campo: 'oQue', erro: 'essa opção não existe na lista — ' + idsDe(O_QUE).join(' · ') };
+      }
+      oQue = q.id;
     }
-    tipo = t.id; onde = o.id; oQue = q.id;
+
+    /* A VALIDAÇÃO DELA, e ela é de facto: «Liberar mais um aparelho» não aconteceu em página nenhuma.
+     * O «onde» é DESCARTADO (não é recusado — quem o mandou pode ter escolhido o tipo depois de o
+     * preencher, e recusar seria castigar a ordem dos cliques) e o «o que» é IMPOSTO. */
+    if (dispensaOnde(tipo)) {
+      onde = null;
+      oQue = O_QUE_DO_PEDIDO;
+    }
     /* O TEXTO É OPCIONAL — COM UMA EXCEPÇÃO, E ELA É A RAZÃO DE A REGRA EXISTIR.
      *
      * «Outra coisa» é o único tipo SEM formulário que o explique: é ali que a pessoa diz o que não
@@ -458,6 +522,10 @@ module.exports = {
   itensDoOnde,
   idsDe,
   temConteudo,
+  TIPO_SEM_ONDE,
+  O_QUE_DO_PEDIDO,
+  oQueImpostoPeloTipo,
+  dispensaOnde,
   MINIMO_DO_TEXTO_DE_OUTRA_COISA,
   DESTINO_DO_PEDIDO,
   MAXIMO_NA_LISTA,
