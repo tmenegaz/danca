@@ -72834,3 +72834,90 @@ passa sozinha e passa **seis vezes em paralelo com ela mesma**. A linha de base 
 `origin/main` num worktree separado (251 verdes, mais duas provas NÃO EXECUTADO por não haver `.env`
 lá), e a conclusão é a de sempre: sob contenção, este número flutua — e a resposta é repetir, não
 atribuir.
+
+## 09/12/2026 — O chamado não tem formulário novo: é o «Fale conosco» que já está em todas as páginas
+
+**A correcção, nas palavras dela:** «A respeito do chamado, nós já temos, né, o fale conosco. A gente
+precisa apenas incluir uma lista nesse fale conosco pra poder classificar qual é o tipo de chamado
+[…] Vamos aproveitar o fale conosco porque ele já tá pronto. A gente só precisa estruturar ele.»
+
+**Não é contradição, é revisão — e as duas frases são dela, com datas diferentes.** O
+`PLANO-DO-CANAL-DE-CHAMADOS.md` §2 nasceu de «Clicou ali, leva pra um outro caminho», e a fase 2
+construiu o endereço próprio. Depois de o ver, ela quis o que já existe. **A segunda frase vale
+porque é posterior**, e o plano regista-o em §0.2 em vez de reescrever o §2 e fingir que nunca disse
+a primeira.
+
+**O argumento que fecha a questão não é de economia, é de cobertura.** O «Fale conosco» vive em
+`tools/templates/nav.js` e entra no rodapé de **qualquer** tela — a raiz, os Bastidores, o site da
+escola, a página da aluna. Um formulário novo existiria só onde alguém se lembrasse de o pôr; o do
+rodapé **já está onde o problema acontece**.
+
+### O que muda na prática
+
+| peça | desfecho |
+|:--|:--|
+| `motor/nucleo/contato.js` e a caixa `contatos/entradas` | **ficam** — é o chamado que passa a viver aqui |
+| `motor/nucleo/chamados.js` (cinco estados, transições, fila) | **fica** — são os estados do chamado, e o `contato` não os tinha |
+| a página, a rota e a chave da fase 2 | **morrem** — duas superfícies para a mesma coisa, e duas listas são duas filas |
+| o botão «Abrir chamado» | **fica**, e passa a **abrir a janela** em vez de navegar |
+| a página pública (`lastro.padd.com.br`) | **fica sem a lista**: «Este não vai ter essa lista de chamado, porque afinal de contas não é um chamado.» |
+
+**O que se aproveita da fase 2 é o que importava: a regra.** Morre a casa (a página, a rota, a chave);
+fica o regimento (os cinco estados, as transições que existem e as que não existem, a fila por
+antiguidade) — e o `provar-os-estados-do-chamado.js` continua a medir o mesmo, com as suas 57
+asserções.
+
+### As três listas, e a regra que decide o texto
+
+Escritas na língua de quem usa o sistema, **conferidas contra as páginas que existem** — o `nav.json`
+de uma escola, o menu do Estúdio e as rotas do Worker —, e não contra uma ideia do que existiria.
+
+1. **O que você quer falar comigo** — seis: não consigo entrar · alguma coisa não está funcionando ·
+   **uma informação está errada** (nova) · liberar mais um aparelho · não entendi como se faz · outra
+   coisa.
+2. **Onde você estava** — quatro grupos (na escola · na área do professor · no Estúdio · na página da
+   aluna), mais «Não sei dizer», e **abre já marcada na página onde a pessoa está**. São 3 + 7 + 12 +
+   **1**, contadas no plano e não estimadas: o grupo da família tem **uma** linha, porque «a página da
+   aluna» e «o relatório» são do `PLANO-DOS-RELATORIOS.md` e **não existem** — medido, o
+   `publicacao/breu/` não tem nenhuma das duas. Uma opção que aponta para uma página que ninguém pode
+   abrir é uma pergunta sem resposta.
+3. **O que aconteceu** — oito: apareceu uma mensagem de erro **com um número** · apareceu um aviso
+   **sem número** · cliquei e nada aconteceu · a página ficou a carregar e não abriu · a senha não foi
+   aceite · aparece uma informação diferente da que eu lancei · não achei onde é · nada deu errado.
+
+**É a terceira lista que responde ao «erro 500, erro 400, enfim, numa linguagem humana».** O número
+não desaparece — a primeira linha existe exactamente para ele —, mas não é o **nome** da opção: quem
+está com pressa reconhece «apareceu um aviso com um número» e não reconhece «HTTP 500». E a
+distinção entre com número e sem número é a única que muda o que se faz a seguir: com número há rasto
+no registo do Worker; sem número, não há.
+
+**A regra do texto, e a razão é dela:** «o texto passa a ser opcional, porque às vezes as pessoas não
+se comunicam muito bem escrevendo o texto». Portanto o texto é **opcional sempre que houver
+formulário** — é o formulário que estrutura — e **obrigatório só em «outra coisa»**, porque nesse tipo
+não há formulário nenhum e as palavras são tudo o que se tem. Sem essa excepção, «outra coisa» com o
+texto vazio é um chamado que não diz nada e não se pode responder.
+
+**E o «somente leitura» pede um dado que a página hoje não dá.** O `nav.js` é igual em todas as casas
+— é o que faz uma correcção chegar a todas as escolas de uma vez —, e por isso não pode levar o nome
+de uma escola dentro. O `<html>` do Estúdio leva `data-modo`, `data-paleta`, `data-modo-fonte` e
+`data-escola-teste`; **não leva o slug nem o nome**. É essa a linha que falta, e sem ela o «preenchido
+e em leitura» não tem de onde ler.
+
+### O preço, declarado antes de se pagar
+
+`tools/templates/nav.js` é **congelado** (`CONGELAMENTO.md`): a janela que ganha as três listas exige
+**motivo declarado, entrada neste registo e commit próprio**. E as cópias — `raiz/assets/nav.js` e as
+três em `professores/**/assets/nav.js` — têm de ser regeneradas, senão o `check-identidade` reprova,
+que é precisamente o que ele existe para fazer: as cópias são conferidas **byte a byte**, e uma
+divergência de um caractere entre a folha e a cópia servida é a mesma peça a fingir que é duas.
+
+**Duas decisões ficam abertas e são dela:** (1) a caixa de entrada tem tecto de 200 e passa a ter
+pedidos de venda **e** chamados a disputá-lo — a recomendação é separar o tecto por natureza,
+mantendo uma lista só na tela; (2) na página da aluna não há sessão, e quem escreve pode ser a mãe, o
+pai, a avó ou a aluna — a recomendação é o nome ficar livre ali e só a escola vir em leitura, porque
+a escola é um facto e o nome de quem escreve é uma pergunta.
+
+**As fases 2.1 a 2.3 do plano substituem a metade que morre**, e a ordem é a do custo crescente:
+primeiro o núcleo puro (`contato.js`), depois a janela (o commit congelado), depois a injeção da
+escola e o botão. Nada disto foi feito ainda — ela está a testar a fase 2, e o pedido foi **pontuar**
+antes de prosseguir.

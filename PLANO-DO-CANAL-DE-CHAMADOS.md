@@ -34,6 +34,165 @@ Palavras dela, que resolveram isto em duas frases:
 
 ---
 
+## 0.2 A segunda correcção: o chamado não tem formulário novo — é o «Fale conosco» (09/12/2026)
+
+A primeira correcção (§0) tirou o IP do chamado. **Esta tira-lhe a superfície.** O §2 desenha um
+endereço próprio (`/bastidores/estudio/chamados/novo`) e um formulário novo, e a fase 2 construiu-o.
+Ela viu-o e disse o contrário, com uma razão que é de economia e de hábito:
+
+> *«A respeito do chamado, nós já temos, né, o fale conosco. A gente precisa apenas incluir uma lista
+> nesse fale conosco pra poder classificar qual é o tipo de chamado, o tipo de fala que a pessoa quer
+> ter comigo. […] Vamos aproveitar o fale conosco porque ele já tá pronto. A gente só precisa
+> estruturar ele pra ter os dados do chamado de acordo com o tipo de chamado.»*
+
+**E não é contradição dela, é revisão — e vale dizer as duas coisas com a data.** O §2 nasceu de
+outra frase, também dela: *«Clicou ali, leva pra um outro caminho.»* Um endereço próprio era o que
+ela queria **antes de ver**. Depois de ver, quis o que já existe. As duas frases são verdadeiras, e a
+segunda vale porque é posterior: quem decide é quem usa.
+
+**E há um segundo argumento, que é o que fecha a questão: o «Fale conosco» já está em todas as
+páginas.** Ele é do `tools/templates/nav.js`, entra no rodapé de qualquer tela que carregue o
+script — a raiz, os Bastidores, o site de cada escola e as páginas de aula dos pacotes (medido:
+`publicacao/breu/plano-observacao/index.html` carrega `/assets/nav.js`). **Um formulário novo só existiria onde alguém
+se lembrasse de o pôr**; o do rodapé já está onde o problema acontece, e é lá que a pessoa está
+quando se irrita.
+
+### O que fica, o que muda, o que morre
+
+| peça | desfecho |
+|:--|:--|
+| `motor/nucleo/contato.js` — validar, carimbar, a lista, o tecto, o aviso por e-mail | **fica**, e é ele que ganha os campos novos |
+| `contatos/entradas` — a caixa de entrada única, lida no painel da raiz em `/contatos` | **fica**, e é ela que passa a guardar o chamado |
+| `motor/nucleo/chamados.js` — os cinco estados, as transições, a fila | **fica**: são os estados do chamado, e o `contato` não os tem |
+| `paginaDoChamadoNovo`, `SCRIPT_DO_CHAMADO` | **morre.** É a segunda superfície para a mesma coisa |
+| `GET /bastidores/estudio/chamados/novo` e `POST /api/bastidores/chamados` | **morrem** com ela |
+| `padd/<escola>/chamados` | **morre.** Duas listas de chamados são duas filas, e uma delas fica por ler |
+| o botão «Abrir chamado» em «A escola» | **fica**, e passa a **abrir a janela do «Fale conosco»** em vez de navegar |
+| a página pública (`lastro.padd.com.br`) | **fica como está**: **sem** a lista de tipos. Palavras dela: *«Este não vai ter essa lista de chamado, porque afinal de contas não é um chamado.»* |
+
+**Isto não é desperdício, e o que se aproveita da fase 2 é o que importava.** O que ela deu foi a
+**regra** — os cinco estados, as transições que existem e as que não existem (um `resolvido` não
+reabre), a fila por antigüidade, o resumo sem os resolvidos — e essa regra é a mesma quer o chamado
+chegue por um formulário novo quer pelo rodapé. Morre a **casa**; fica o **regimento**. E o
+`provar-os-estados-do-chamado.js` (57 asserções) continua a medir o que sempre mediu.
+
+### Os campos iniciais tornam-se leitura, e o texto passa a ser opcional
+
+> *«Aqueles campos iniciais que tem, eles vão continuar existindo e já podem ser preenchidos
+> automaticamente quando vem de uma escola e eles se tornam somente leitura. E aí quando escolhe o
+> tipo de chamado, aí abre ou não um formulário pra isso, né? […] E assim o texto ele passa a ser
+> opcional, porque às vezes as pessoas não se comunicam muito bem escrevendo o texto.»*
+
+| campo | na página pública | dentro de uma escola |
+|:--|:--|:--|
+| **nome** | preenchido à mão, obrigatório | **preenchido e em leitura** quando se sabe quem está; à mão quando não se sabe (a página da aluna) |
+| **escola** | à mão, obrigatório | **preenchido e em leitura** — a casa sabe o próprio nome |
+| **e-mail** e **telefone** | à mão, obrigatórios | **em leitura** quando o registo os tem; à mão quando não tem |
+| **mensagem** | **obrigatória** (é tudo o que há) | **opcional**, excepto em «outra coisa» |
+
+**A regra do texto, e a razão dela é a frase acima:** o texto é opcional **sempre que houver
+formulário**, porque é o formulário que estrutura; e é **obrigatório em «outra coisa»**, porque nesse
+tipo não há formulário nenhum e as palavras são tudo o que se tem. Sem essa excepção, «outra coisa»
+com o texto vazio é um chamado que não diz nada e não se pode responder.
+
+### As três listas, na língua de quem usa o sistema
+
+**Nada aqui é terminologia de programador.** «Erro 500» e «rota» não aparecem; «a página ficou a
+carregar e não abriu» sim. As listas são **fechadas no núcleo**, como os tipos já são: um valor que
+não está aqui é recusado com a lista ao lado, porque uma lista que cresce sem disciplina deixa de
+poder filtrar-se.
+
+#### Lista 1 — «O que você quer falar comigo?»
+
+| id | o que se lê | quando é esta |
+|:--|:--|:--|
+| `nao-consigo-entrar` | Não consigo entrar | a tela pede a senha e não aceita, ou o link não abre |
+| `alguma-coisa-quebrou` | Alguma coisa não está funcionando | um botão não responde, uma página não abre, apareceu um aviso |
+| `informacao-errada` | Uma informação está errada | aparece na tela um dado diferente do que foi lançado |
+| `mais-um-aparelho` | Liberar mais um aparelho | um professor ou uma família precisa de entrar de outro telemóvel |
+| `nao-entendi` | Não entendi como se faz | quer fazer alguma coisa e não acha onde |
+| `outra-coisa` | Outra coisa | o que não cabe nas outras — **e aqui o texto é obrigatório** |
+
+São **seis**, e não cinco: `informacao-errada` entrou porque um dado trocado não é uma falha do
+sistema nem uma dúvida de uso, e é o tipo que ela vai querer contar à parte. **«Quero pedir uma coisa
+nova» ficou de fora de propósito**: um pedido e uma falha separam-se no **estado** («virou tarefa») e
+não no tipo — o tipo diz o que a pessoa quer dizer, o estado diz o que se fez com isso.
+
+#### Lista 2 — «Onde você estava?» (sempre com «Não sei dizer» à frente do resto)
+
+Sai das páginas que existem, e não de uma ideia do que existiria — cada linha foi conferida no
+`nav.json` de uma escola, no menu do Estúdio e nas rotas do Worker.
+
+| grupo | o que se lê |
+|:--|:--|
+| **Na escola** (o site que qualquer um abre) | A página inicial da escola · A apresentação do sistema · Os planos de ensino dos ciclos |
+| **Na área do professor** (a que pede a senha) | A tela da senha · A anamnese do aluno · O plano de ensino de um aluno · O Plano de Observação · A lista de aulas · As aulas dadas · A condução da aula |
+| **No Estúdio** (a direção) | A tela da senha do Estúdio · O painel inicial · Aparência · A escola (cadastro, plano, pagamento) · Professores · Alunas · Salas · Audição · Dicionário · Estilo · Turmas · Financeiro |
+| **Na página da aluna** (o que a família abre) | A anamnese que a família preencheu — **é a única que existe hoje** |
+| **Não sei dizer** | Não sei / não me lembro |
+
+**Três linhas que ela quer e que ainda não têm página ficam de fora, e não por esquecimento:** «a
+página da aluna» e «o relatório» são do `PLANO-DOS-RELATORIOS.md` e não existem ainda — medi, e o
+`publicacao/breu/` não tem nenhuma das duas. Uma opção de lista que aponta para uma página que
+ninguém pode abrir é uma pergunta sem resposta; entram quando as páginas entrarem, e o sítio delas na
+lista já está feito.
+
+**E a lista abre já na página onde a pessoa está** — quem está no Estúdio vê «O painel inicial»
+marcado; quem está na página da aluna vê «A página da aluna». Um campo que se preenche sozinho com a
+verdade é melhor do que um que se preenche sozinho com um palpite, e é o mesmo princípio dos campos
+iniciais em leitura.
+
+#### Lista 3 — «O que aconteceu?»
+
+| id | o que se lê |
+|:--|:--|
+| `erro-com-numero` | Apareceu uma mensagem de erro com um número |
+| `aviso-sem-numero` | Apareceu um aviso, mas sem número |
+| `cliquei-e-nada` | Cliquei e nada aconteceu |
+| `ficou-a-carregar` | A página ficou a carregar e não abriu |
+| `senha-nao-aceite` | A senha não foi aceite |
+| `dado-diferente` | Aparece uma informação diferente da que eu lancei |
+| `nao-achei` | Não achei onde é |
+| `nada-deu-errado` | Nada deu errado — é um pedido meu |
+
+**É esta a lista que responde ao «erro 500, erro 400» dela.** O número não desaparece — a primeira
+linha existe exactamente para o caso em que ele aparece —, mas **não é o nome da opção**: quem está
+com pressa reconhece «apareceu um aviso com um número» e não reconhece «HTTP 500». A distinção entre
+com número e sem número é a única que muda o que se faz a seguir: com número há um rasto no registo
+do Worker; sem número, não há.
+
+### O que isto obriga a mudar, e o preço declarado
+
+| onde | o que muda | o preço |
+|:--|:--|:--|
+| `motor/nucleo/contato.js` | os três campos novos, as listas fechadas, e a regra do texto opcional | é núcleo puro: mede-se sem Worker, e é a primeira coisa a fazer |
+| `motor/nucleo/chamados.js` | o estado passa a viver na **mesma** entrada de contacto | os cinco estados deixam de ter lista própria |
+| `tools/templates/nav.js` | a janela ganha as três listas, os campos em leitura e o formulário por tipo | **`tools/` é congelado**: exige motivo declarado, entrada no REGISTO e **commit próprio** |
+| `raiz/assets/nav.js` e as três cópias em `professores/**/assets/nav.js` | regenerar com `tools/gerar-raiz.sh` e `cp`, senão o `check-identidade` reprova | as cópias são conferidas **byte a byte**, e é isso que impede a divergência |
+| `motor/servidor/bastidores.js` | **sai** a página e a rota do chamado; **fica** o botão, a abrir a janela | — |
+| `motor/servidor/producao.js` + `raiz.js` | a página tem de **dizer à janela** qual é a escola, para os campos virem preenchidos | hoje o `<html>` não leva o slug nem o nome: é uma injeção nova, e é ela que dá sentido ao «somente leitura» |
+| `motor/servidor/painel-html.js` | a lista de `/contatos` ganha as colunas do tipo, do onde e do estado | — |
+| `experimentos/provar-fale-conosco.js` (51 asserções) | passa a medir as listas, o preenchimento e a leitura | é a prova que já existe, e cresce em vez de nascer outra |
+
+**A injeção da escola é o ponto mais delicado, e vale dizer porquê.** O `nav.js` é um script **igual
+em todas as casas** — é o que faz uma correcção chegar a todas as escolas de uma vez. Ele não pode
+levar o nome de uma escola dentro. O que ele pode é **ler** o que a página lhe diz, e hoje a página
+não diz nada: o `<html>` do Estúdio leva `data-modo`, `data-paleta`, `data-modo-fonte` e
+`data-escola-teste`, e **não** leva o slug nem o nome. É essa a linha que falta.
+
+### Duas decisões que ficam abertas, e são dela
+
+1. **A caixa de entrada é uma só, e tem tecto de 200.** Um pedido de venda e um chamado de suporte
+   passam a disputar as mesmas duzentas vagas, e o mais antigo sai. **A recomendação é separar o
+   tecto por natureza** — duzentos chamados e duzentos pedidos de contacto —, mantendo **uma lista
+   só** na tela; o que muda é a conta do que se descarta, não a página.
+2. **O «somente leitura» do nome, na página da aluna.** Ali não há sessão: quem escreve pode ser a
+   mãe, o pai, a avó ou a própria aluna. **A recomendação é o nome ficar livre nessa página** e só a
+   **escola** vir preenchida e em leitura — porque a escola é um facto e o nome de quem escreve é
+   uma pergunta.
+
+---
+
 ## 1. Duas coisas, e a diferença entre elas
 
 | | **o chamado** | **a liberação de acesso** |
@@ -43,7 +202,7 @@ Palavras dela, que resolveram isto em duas frases:
 | **o que leva** | o tipo, o texto, a escola, a hora | o nome, o e-mail e o telefone da pessoa; o **link** com token |
 | **o que se captura** | **nada de rede.** Nada de IP | o IP e a rede **do aparelho que clicou** |
 | **quando se captura** | nunca | **no instante em que o link é aberto** |
-| **onde vive** | `padd/<escola>/chamados` | `padd/<escola>/acessos` |
+| **onde vive** | `contatos/entradas` — **uma caixa só**, a mesma do «Fale conosco» (§0.2) | `padd/<escola>/acessos` |
 | **quem responde** | ela, na fila do painel da raiz | o próprio sistema, sozinho |
 
 **A regra que sai da tabela e vale a pena dizer em voz alta:** *o chamado não sabe de rede; a
@@ -53,6 +212,12 @@ fila humana seria uma porta que só abre quando alguém está acordado.
 ---
 
 ## 2. O chamado — o que a escola vê
+
+> **⚠ SUBSTITUÍDO PELA §0.2 (09/12/2026).** O endereço próprio e o formulário novo que este capítulo
+> desenha **não se fazem**: o chamado é o «Fale conosco» do rodapé, que já está em todas as páginas.
+> O que **continua válido** neste capítulo: os tipos na língua de quem usa o sistema, o princípio de
+> que a imagem não entra aqui, e a lista dos três campos — que passam a ser três **listas** mais os
+> campos iniciais em leitura. Lê-se o §0.2 primeiro.
 
 **O botão.** Na linha do título **«A escola»**, na **extremidade direita**, na mesma linha —
 palavras dela: *«Pode ficar na mesma linha do título A escola do lado direito, na extremidade oposta,
@@ -242,13 +407,15 @@ divergiriam — é a mesma família do `fetchDoPedido` contar subpedidos separad
 
 | peça | caminho | género |
 |:--|:--|:--|
-| o botão, o formulário e a lista | `motor/servidor/bastidores.js` (a secção «A escola») | página da escola |
-| a fila e os estados | `motor/servidor/raiz.js` | painel da raiz |
-| a regra dos estados | `motor/nucleo/chamados.js` | **novo** — o núcleo puro |
+| **a janela com as três listas** | `tools/templates/nav.js` — o «Fale conosco» (§0.2) | **congelado**: commit próprio, com motivo |
+| **o formulário, as listas e a regra do texto** | `motor/nucleo/contato.js` | o núcleo puro que já existe, e cresce |
+| o botão «Abrir chamado» | `motor/servidor/bastidores.js` (a secção «A escola») | abre a janela; **não** navega |
+| a fila e os estados | `motor/servidor/raiz.js` e `motor/servidor/painel-html.js` (`/contatos`) | painel da raiz |
+| a regra dos estados | `motor/nucleo/chamados.js` | o núcleo puro que já existe |
 | a liberação | `motor/nucleo/liberacao.js` | **novo** — o núcleo puro |
 | o âmbito novo | `motor/nucleo/segredo.js` (`AMBITOS`) | uma linha |
 | a rota do link | `motor/servidor/producao.js` | a ponte, ao lado do portão |
-| as provas | `experimentos/provar-o-canal-de-chamados.js`, `provar-a-liberacao-de-acesso.js` | prova, com a negativa |
+| as provas | `experimentos/provar-fale-conosco.js` (cresce), `provar-os-estados-do-chamado.js`, `provar-a-liberacao-de-acesso.js` | prova, com a negativa |
 
 **As duas peças de núcleo são puras**, e é isso que as torna prováveis sem servidor: recebem listas,
 devolvem listas. A regra de «que estados podem ir para onde» e a regra de «este token vale» medem-se
@@ -261,7 +428,10 @@ sem um Worker, sem KV e sem rede — que é a disciplina que o `consultores.js` 
 | # | o que | o que se mede no fim |
 |:--|:--|:--|
 | **1** ✅ | `motor/nucleo/chamados.js` — os cinco estados, as transições permitidas e as recusadas | a prova reprova a transição inventada · **feito, 57 asserções** |
-| **2** ✅ | O botão, a rota e o formulário na escola; a chave `padd/<escola>/chamados` | abre-se um chamado na leaf, e ele está no KV com a escola e a hora · **feito, 50 + 12 asserções** |
+| **2** ◐ | O botão, a rota e o formulário na escola | **feito, 50 + 12 asserções — e desfeito em parte pela §0.2**: a rota e a página morrem, o botão fica a abrir a janela |
+| **2.1** | `motor/nucleo/contato.js` — as três listas fechadas, os campos, e a regra do texto (§0.2) | «outra coisa» sem texto é recusada; com formulário, o texto vazio passa; um tipo inventado é recusado com a lista ao lado |
+| **2.2** | A janela do «Fale conosco» — as listas, os campos em leitura, o formulário por tipo | **commit próprio**, com motivo: `tools/` é congelado |
+| **2.3** | A página diz à janela qual é a escola; o Estúdio abre a janela pelo botão | na página da escola o nome vem preenchido e não se edita; a página pública não tem lista nenhuma |
 | **3** | A fila no painel da raiz — lista, estados, mudança de estado | muda-se um estado e a mudança persiste; um chamado de outra escola não aparece |
 | **4** ✅ | `motor/nucleo/liberacao.js` — o token, o prazo, o uso único, a reemissão | o mesmo token não vale duas vezes; expirado não vale; reemitido invalida o anterior |
 | **5** ◐ | O âmbito `liberacao` no `segredo.js`, e a rota `/acesso/<token>` | um token de visita **não** abre uma liberação — e a prova mede a negativa |
@@ -274,6 +444,11 @@ provado (o mesmo token dá hashes diferentes por âmbito — é aritmética, nã
 a **rota `/acesso/<token>` não existe**: `grep` em `motor/servidor/` não a encontra, a 09/12/2026. A
 fase 6 é que a constrói. Marcar a 5 como fechada seria dizer «está feito» sobre o que não foi medido
 — e o número que aqui se escrevesse não teria onde ser conferido.
+
+**A fase 2 foi refeita a meio, e é o próprio método a funcionar.** Ela viu a página e disse que o
+chamado já tem casa — o «Fale conosco» do rodapé. A §0.2 regista a correcção, e as fases **2.1 a
+2.3** substituem a metade que morre. O que se perde está declarado (a página e a rota); o que se
+mantém é o que a fase 2 tinha de substância: a regra dos estados e a chave de leitura do painel.
 
 **A fase 2 pediu DUAS provas, e a razão vale para as restantes.** A marcação («o `<a>` é filho do
 `<h2>`, e existe o `margin-left:auto`») não é o que ela pediu — ela pediu um **lugar na tela**. Por
