@@ -290,6 +290,10 @@ const ENTRADA = {
       /class="selo alerta contador"/.test(nav), null);
     provar('…e é um LINK para o nicho, com a caixa já pedida no endereço',
       /\/bastidores\/estudio\?abrir=chamados#a-escola/.test(nav), null);
+    /* E O LINK LEVA O PREFIXO. Medido na página real da leaf: o sino aparecia com o número certo e o
+     * endereço apontava para `/bastidores/…`, que no shard não é página nenhuma — 404 no clique. */
+    provar('…e o endereço do sino leva o prefixo da escola',
+      /esc\(RAIZ_DO_PEDIDO\) \+ '\/bastidores\/estudio\?abrir=chamados/.test(nav), null);
     provar('…e vai À ESQUERDA do grupo do Bastidores',
       /insertBefore\(caixa, alvo\)/.test(nav) && /Bastidores/.test(nav), null);
 
@@ -325,12 +329,12 @@ const ENTRADA = {
       return dom.window.document;
     };
 
-    const comDois = comSino('data-escola-nome="Breu" data-chamados="2"');
+    const comDois = comSino('data-escola-nome="Breu" data-chamados="2" data-raiz="/breu"');
     const sino = comDois.querySelector('.sino');
     provar('com número, o sino aparece na barra', Boolean(sino), null);
     provar('…e é um LINK para o nicho, com a caixa pedida no endereço',
       Boolean(sino) && sino.querySelector('a')
-      && sino.querySelector('a').getAttribute('href') === '/bastidores/estudio?abrir=chamados#a-escola',
+      && sino.querySelector('a').getAttribute('href') === '/breu/bastidores/estudio?abrir=chamados#a-escola',
       sino && sino.querySelector('a') && sino.querySelector('a').getAttribute('href'));
     provar('…com o número dentro, na peça do contador',
       Boolean(sino) && sino.querySelector('.selo.contador')

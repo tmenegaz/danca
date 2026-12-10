@@ -73405,6 +73405,19 @@ se ela procurava no painel do Brevo, é lá que não estão. **O que não se pod
 caixa** — isso é entrega, e entrega não se mede daqui. O que se mede — e é o que falta saber se um dia
 não chegar — é que a API os aceitou.
 
+### E o sino tinha o mesmo defeito no endereço
+
+Medido na página real da leaf, em `jsdom` com o `nav.js` de verdade: **o sino aparecia, com o número
+certo — e o link apontava para `/bastidores/estudio?abrir=chamados#a-escola`**, sem o `/breu`. No
+shard isso é 404: o número estava certo e o clique não ia a lado nenhum.
+
+É o mesmo buraco do `fetch`, no mesmo ficheiro, e escapou à primeira correcção porque eu não o fui
+medir — corrigi o `fetch`, vi o sino a aparecer, e não olhei para onde ele levava. **O número certo
+tapa o endereço errado**: quem vê «1» no sino não vê que o link está partido.
+
+O `href` passou a ser composto com o prefixo, e a asserção que o mede reprova duas quando o prefixo
+sai.
+
 ### O texto do vazio
 
 > «Nenhum chamado desta escola ainda. Apenas isso que tem que estar aqui dentro. O restante você tira.»

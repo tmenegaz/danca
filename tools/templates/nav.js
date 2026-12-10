@@ -1225,7 +1225,10 @@
     var caixa = document.createElement('div');
     caixa.className = 'sino';
     caixa.innerHTML =
-      '<a href="/bastidores/estudio?abrir=chamados#a-escola" class="sino-ligacao"'
+      /* O CAMINHO LEVA O PREFIXO DA ESCOLA — a mesma razão do `fetch` do «Fale conosco»: no shard
+       * a escola vive no primeiro segmento, e um `/bastidores/…` absoluto é 404. Medido na página
+       * real da leaf: o sino aparecia com o número certo e o link apontava para fora da escola. */
+      '<a href="' + esc(RAIZ_DO_PEDIDO) + '/bastidores/estudio?abrir=chamados#a-escola" class="sino-ligacao"'
       + ' title="' + esc(n + (n === 1 ? ' chamado à espera de resposta' : ' chamados à espera de resposta'))
       + '" aria-label="' + esc(n + (n === 1 ? ' chamado à espera de resposta' : ' chamados à espera de resposta'))
       + '">'
