@@ -1171,6 +1171,20 @@
     try { return String(RAIZ_DO_DOC.getAttribute('data-' + nome) || '').trim(); } catch (e) { return ''; }
   };
   var ESCOLA = { nome: DADO('escola-nome'), email: DADO('escola-email'), telefone: DADO('escola-telefone') };
+  /* O PREFIXO DA ESCOLA NO CAMINHO (10/12/2026) — e sem ele o pedido perde a escola.
+   *
+   * O DEFEITO, medido na leaf com os dois pedidos que ela criou: os dois ficaram com
+   * `escolaSlug: null`, porque este ficheiro fazia `fetch('/api/contato')` — um caminho ABSOLUTO
+   * —, e no shard a escola vive no PRIMEIRO SEGMENTO (`/breu/…`). O pedido ia para `/api/contato`
+   * sem escola nenhuma, o Worker que o recebia não sabia de quem era, e o nicho da escola e o sino
+   * ficavam vazios — para sempre, porque o registo já tinha nascido sem a marca.
+   *
+   * O PREFIXO VEM DA PÁGINA, como tudo o resto: `data-raiz`, escrito pelo servidor que já o
+   * calculou (`prefixoDaEscola`, em `producao.js`). Este ficheiro continua a não levar o nome de
+   * nenhuma escola dentro — leva o caminho, que é do pedido.
+   *
+   * Sem `data-raiz` (a raiz, o lastro) o valor é `''` e o caminho é o de sempre. */
+  var RAIZ_DO_PEDIDO = DADO('raiz');
   /* «HÁ ESCOLA» É O NOME: é o único atributo que a ponte de todas as páginas de escola escreve. */
   var TEM_ESCOLA = ESCOLA.nome !== '';
 
@@ -1580,7 +1594,7 @@
     if (!d) return;
     if (botaoEnviar) { botaoEnviar.disabled = true; botaoEnviar.textContent = 'A enviar…'; }
     dizer('', '');
-    fetch('/api/contato', {
+    fetch(RAIZ_DO_PEDIDO + '/api/contato', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(d),
