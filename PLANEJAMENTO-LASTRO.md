@@ -3,7 +3,7 @@
 > **Resumo (para o HANDOFF):** o mapa de evolução do **Sistema Lastro** (o nome comercial do
 > produto; `Projeto Ciclo` segue como o nome do protótipo e deste repositório). Diagnóstico do
 > que existe hoje — as três fontes, o envelope, as famílias de chave, os identificadores, os
-> relacionamentos, os índices, o versionamento e o comercial — e **dezasseis frentes** com objetivo,
+> relacionamentos, os índices, o versionamento e o comercial — e **dezassete frentes** com objetivo,
 > lacunas, dependências, entregas, critérios verificáveis, riscos e prioridade. Nada foi
 > implementado: este documento é o mapa, não a obra.
 >
@@ -1348,6 +1348,7 @@ visual** —, em **§8**.
 | **L13** | A identidade visual como escolha: o catálogo das doze combinações | **P3** | — (não destranca frente nenhuma) | o contrato de forma (`IDENTIDADE-VISUAL.md`) · **C15 decidida em 18/10/2026: a preferência é da escola**, e o mecanismo é o servidor · o *quando* (*A × B*) continua aberto, e decide **onde o valor mora** |
 | **L14** | O catálogo de turmas prontas — a oferta que se vende | **P3** | uma fonte de receita nova, e o primeiro conteúdo vendável | L8 (o valor) · L9 (a trava) · L11/L12 (a venda) · **decisão C19** (o que é «turma pronta») · **o ritmo do catálogo** (ver a frente) |
 | **L16** | **A nota fiscal de serviço** — a Lastro para a escola, e cada professor para a escola que o contrata | **P4** | a conformidade fiscal do produto e dos professores | **a verificação da norma** (§L16) · L8 (o valor) · L11 (quem paga, e quanto) · o emitente municipal e o certificado (externos) |
+| **L17** | **O canal de chamados** — a escola pede a liberação de acesso, e o pedido leva o IP, a rede e o aparelho de quem pediu | **P2** | a campainha do portão da 0a, e o pedido de liberação de dispositivo | **L14** (o portão por escola) · a **API da Meta** (só para a metade do WhatsApp) |
 
 > **A trilha mais curta até valor entregue:** L1 + L2 → L3 → L4 → **T01 ou P01** (as duas únicas
 > perguntas do catálogo que ficam viáveis sem decisão de conteúdo — §7). O resto do catálogo
@@ -3682,6 +3683,83 @@ mas fora desta conta, que é a dos minutos.
 
 ---
 
+### L17 — O canal de chamados: a escola pede, e o pedido traz consigo a prova
+
+- **Objetivo e justificativa.** Dar à escola **um caminho para pedir**, dentro do Estúdio, e fazer
+  esse pedido chegar a quem decide — **sem e-mail, sem telefone, sem «fala com a administração»**.
+  A frente existe porque a anterior a tornou necessária: a **Fase 0a** fecha o endereço de cada
+  escola a uma lista de IPs, e a lista nasce com o IP de quem criou a escola. **No dia em que a
+  escola abrir de outra rede — a professora em casa, o telefone no 4G, a diretora na praia — a
+  página não abre**, e hoje não há como pedir a liberação a não ser por fora do sistema. Quem fecha
+  um portão tem de construir a campainha.
+
+  **Origem, palavra por palavra (09/12/2026):** *«tem que ter um canal de comunicação no bastidores
+  estúdio, na parte da escola. Ali tem que ter uma forma de comunicação, abrir um chamado. E aí uma
+  lista de tipos de chamado […] a mensagem vai chegar lá no meu painel raiz. E aí tem ali a
+  mensagem, ela tem que ser instantânea. E também vai para o meu WhatsApp […] e vai ter uma fila, se
+  tiver muito chamado para atender.»*
+
+- **Situação atual.** **Nada existe** (CONFIRMADO, medido a 09/12/2026): não há rota, nem chave de
+  KV, nem botão. O que existe é o **contrário** dele — a frase do painel que manda a escola resolver
+  por fora: «Para pagar, fale com a administração do Sistema Lastro». E existe o **canal de
+  contato** da raiz (`/api/contato`, com e-mail por Resend), que é o **precedente mais próximo** e
+  não serve: ele é anónimo (não sabe de que escola vem), não tem tipo, não tem estado, e não tem
+  fila.
+
+- **O que o chamado tem de carregar, e é a razão de a frente valer.** A pergunta dela, na letra:
+  *«que informações são essas que eu vou precisar pra poder liberar o dispositivo?»* A resposta é
+  uma lista curta, e **o chamado é o único sítio onde ela é apanhada**:
+
+  | o que ela precisa saber | de onde sai | existe hoje? |
+  |:--|:--|:--|
+  | **o IP** de quem está a pedir | `CF-Connecting-IP`, no pedido que abre o chamado | **não** — o cabeçalho nunca é lido (0 ocorrências no `motor/`, medido a 09/12/2026) |
+  | **a rede** — operadora e região | `request.cf` → `asn`, `colo`, `country` | **sim** — medido pela sonda: `{pais: BR, colo: GRU, asn: 28573}` |
+  | **quem** — a pessoa, professor ou direção | o bilhete da sessão (`papel` + o slug) | **parcialmente** — o bilhete diz o papel; o slug do professor **ainda não viaja** nele |
+  | **quando** | o carimbo do próprio chamado | **sim** |
+  | **de que aparelho** — navegador e sistema | `User-Agent` | **sim** (medido na sonda) |
+
+  **A consequência de desenho, e é ela que dá sentido à frente:** um **registo de acessos** — «quem
+  acessou, quando, de que IP» — **não existe**, e construí-lo é uma decisão à parte (guardar IP de
+  pessoa é dado pessoal, e a casa não guarda o que não precisa). O que a frente faz é mais barato e
+  mais honesto: **o chamado leva o IP de quem o abriu**, porque nesse instante a pessoa está a pedir
+  que aquele IP seja autorizado. **O pedido é a autorização da captura** — e não há log nenhum a
+  manter, a expurgar e a proteger.
+
+- **Lacunas.** (a) **O tipo de chamado é vocabulário de gente, não de motor** — «liberar acesso»,
+  «incluir um novo dispositivo», «falha», «chamado técnico»: a lista tem de ser escrita na língua
+  dela e poder crescer sem migração; (b) **o print** — ela pediu «printar a tela pra colar»; uma
+  imagem colada no navegador é um `paste` de `clipboardData`, e guardá-la custa um objecto no KV ou
+  no R2, que o sistema não usa; **a primeira versão aceita texto e o endereço da página**, e a
+  imagem fica declarada como lacuna em vez de prometida; (c) **a entrega no WhatsApp** não depende desta
+  frente nem da nota fiscal: depende da **API da Meta** (a Fase D do `PLANO-DOS-RELATORIOS.md`), que
+  ainda não existe. Até lá o chamado aparece no painel da raiz, e a metade do WhatsApp fica
+  declarada por fazer em vez de prometida; (d) **o «instantâneo»** —
+  o painel da raiz não tem hoje nenhum canal aberto; «instantâneo» quer dizer **sondagem de poucos
+  segundos** ou **streaming**, e a escolha é dela quando a frente abrir; (e) **a fila** — um chamado
+  tem estado (`novo` → `em atendimento` → `resolvido`), e quem o move é ela.
+
+- **Entregas.** (1) O botão **«Abrir chamado»** na linha do título «A escola», na extremidade
+  direita; (2) a **rota do chamado** — um caminho próprio, como ela pediu («leva pra um outro
+  caminho»), com a lista de tipos, a mensagem e o envio; (3) a **chave no KV** (`padd/<escola>/
+  chamados`, com o prefixo da escola para o expurgo o levar); (4) o **painel da raiz** com a fila e
+  os estados; (5) a **captura do IP, da rede e do aparelho** no instante do envio; (6) a prova, com
+  um chamado aberto de uma rede e lido do outro lado.
+
+- **Critérios verificáveis.** Um chamado aberto na leaf **aparece no painel da raiz** com o IP, a
+  rede, o aparelho, a escola e a hora; **o IP registado é o de quem enviou**, e não o do Worker;
+  um chamado de uma escola **não aparece** na fila de outra; o chamado **sobrevive ao expurgo da
+  escola** só enquanto a escola existir (o prefixo é dela); e a lista de tipos **recusa** um tipo
+  que não está declarado, dizendo quais são.
+
+- **Riscos.** O maior não é técnico: **um canal de pedidos é uma promessa de resposta**. Se a fila
+  encher e ninguém a atender, a escola aprende que pedir não serve — e nesse dia o portão da 0a
+  passa a ser um muro. O segundo: **o IP no chamado é dado pessoal**, e é o primeiro sítio do
+  sistema onde ele é guardado de propósito; fica no KV (que o expurgo leva), nunca num índice, e
+  com a mesma regra do `check-indices` — fora de qualquer ficheiro versionado.
+
+- **Prioridade: P2** — depende de **L14** (a 0a, o portão por escola) para ter razão de existir, e
+  é o que impede a 0a de ser um muro. **Sem esta frente, a 0a não sai.**
+
 ## 5. Sequência sugerida
 
 **Por camadas** — cada camada só começa quando a de baixo está fechada:
@@ -3696,6 +3774,8 @@ mas fora desta conta, que é a dos minutos.
 | **5 — a porta** | **L11** (o lado público, o adaptador e a simulação — E1, E2) · **L12** (a oferta, o período gratuito e a comunicação) | **corre em paralelo a tudo o resto**: não depende do dado nem do provedor. O que ela tem de comercial — **E3** o valor, e toda a **L12** — só entra depois de **L8/C8**; e a integração real (**E8**) só entra quando o provedor responder. **J1 e J3 de L12 não dependem de nada externo** e podem começar desde já |
 | **6 — a forma** | **L13** (a identidade visual como escolha — o catálogo das doze combinações) | **corre em paralelo a tudo o resto**, e é a camada mais independente do documento: não depende do dado, nem do provedor, nem do valor, nem da porta. O que ela espera **não é uma frente** — é a decisão de **C15** (a preferência é de quem), que **precede** o desenho da persistência — **decidida em 18/10/2026: da escola**. **As duas camadas 5 e 6 são as únicas cujo começo não espera por outra camada** |
 | **7 — o copiloto** | **L15** (o agente por ferramentas) | depende de **L1/L2** (as chaves que as ferramentas procuram) e de **L6** (o catálogo a que uma das oito ferramentas encaminha); dá matéria ao medidor de **L7** e só vira produto pago com **L9/L11**. Pode começar pelo **encanamento** (binding, registo, MCP, prova) sem esperar por L6 completo — o que **não** pode é prometer consultas que o catálogo ainda não responde |
+
+| **9 — a campainha** | **L17** (o canal de chamados) | **tem de vir JUNTO com L14, e não depois.** A 0a fecha o endereço de cada escola a uma lista de IPs; sem um caminho para a escola pedir a liberação, o portão vira muro no primeiro dia em que alguém abrir de outra rede. A metade do WhatsApp depende da API da Meta e pode vir depois; a fila no painel da raiz, não |
 
 | **8 — a conformidade** | **L16** (a nota fiscal de serviço) | **não depende de nenhuma camada anterior para começar** — o primeiro trabalho é verificar a norma, e isso não é código. Para *entregar*, depende de **L8** (o valor) e de **L11** (quem paga, e quanto), e de dois elementos externos: o emitente municipal e o certificado. Entra na pauta **agora** e implementa-se **depois**, porque a reforma é do ano seguinte e uma frente pensada com pressa faz-se sobre a norma de ontem |
 

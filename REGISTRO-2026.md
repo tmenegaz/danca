@@ -72562,3 +72562,33 @@ para a nota das salas (sem ele, apagar a nota passaria). **Morde:** reposto o `'
 só vale quando as duas metades dizem coisas diferentes. Quando a nota repete o número, ela não é
 redundância inofensiva: é **espaço gasto a ensinar a ignorar a nota** — e a nota é onde a informação
 que o número não tem vai viver.
+
+## 09/12/2026 — «A chave Pix não aparece»: não há bug, há um dado que só existe na produção
+
+**O que ela reportou:** «na chave não tá aparecendo nada e a chave Pix tá configurada, viu? Isso é
+um bug. Isso é um erro. Tá errado isso. Ela tava aparecendo, não tá mais. Tem que ver o que
+aconteceu. Ou será que foi na produção que eu vi isso? Agora não me lembro.»
+
+**Ela lembrou bem: foi na produção.** Medido nos três KV, a 09/12/2026, na chave `financeiro/pix`:
+
+| ambiente | o que a chave responde |
+|:--|:--|
+| **leaf** | `key not found` |
+| **beta** | `key not found` |
+| **produção** | `{"chave":"0a99ab5c-…","titular":"Tiago Angelo Menegaz","atualizadoEm":"2026-12-01T12:08:57.943Z","atualizadoPor":"proprietario"}` |
+
+**A chave existe, está configurada, e está só na produção** — foi lá que ela a cadastrou, a 01/12.
+Na leaf não existe, e a frase que o painel mostra — «A chave Pix ainda não está configurada no
+sistema» — é **verdadeira**, não um defeito. Confirmado ao vivo na leaf.
+
+**O que isto deixa dito, e é o que interessa.** A chave Pix **não é dado de teste**: é o CPF dela, e
+copiá-la para a leaf seria pôr dado pessoal numa casa de ensaio. **Se ela quiser ver a chave no
+painel da leaf, tem de a cadastrar lá** — e pode ser uma chave de ensaio, que não pertença a
+ninguém. O que não se faz é propagá-la pela promoção.
+
+**E uma segunda leitura, que é a que vale a pena guardar:** o painel mostrou o **vazio declarado** em
+vez de um zero ou de uma linha em branco. Foi por isso que a dúvida se resolveu em dois minutos: a
+frase dizia o que faltava. **Um vazio que se explica poupa uma investigação.**
+
+**E o que NÃO se fez.** Não se tocou em `financeiro/pix` em ambiente nenhum, e não se copiou nada
+da produção para a leaf.
