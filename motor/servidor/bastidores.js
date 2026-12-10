@@ -5818,8 +5818,8 @@ function sessaoNaBarra() {
  */
 async function identidadeDaCasa({ env, kv, escola, dadosDaEscola, slugDoDono } = {}) {
   const cadastro = (dadosDaEscola && dadosDaEscola.cadastro) || {};
-  let email = String(cadastro.escolaEmail || '').trim();
-  let telefone = String(cadastro.escolaTelefone || '').trim();
+  let email = String(cadastro.email || cadastro.escolaEmail || '').trim();
+  let telefone = String(cadastro.telefone || cadastro.escolaTelefone || '').trim();
   if (!email || !telefone) {
     const alvo = String(slugDoDono || '').trim();
     if (alvo && kv && typeof kv.get === 'function') {
@@ -5854,8 +5854,12 @@ function identidadeDoContato(dados) {
    *
    * A ORDEM É DELIBERADA: o da ESCOLA primeiro, porque um chamado de uma escola responde-se à
    * escola. O do professor é o recurso, e só quando não há outro. */
-  const email = String(c.escolaEmail || c.professorEmail || '').trim();
-  const telefone = String(c.escolaTelefone || c.professorTelefone || '').trim();
+  /* OS NOMES DOS CAMPOS SÃO OS DO CADASTRO, e o primeiro é `email` — não `escolaEmail`
+   * (09/12/2026). O cartão de «A escola» já os lia assim (`c.email || c.escolaEmail`), e eu tinha
+   * escrito só a segunda forma: o efeito foi o formulário abrir vazio numa escola que TEM o
+   * contacto. A ordem é a do cartão, copiada — duas ordens para a mesma coisa divergem. */
+  const email = String(c.email || c.escolaEmail || c.professorEmail || '').trim();
+  const telefone = String(c.telefone || c.escolaTelefone || c.professorTelefone || '').trim();
   return (nome ? ' data-escola-nome="' + esc(nome) + '"' : '')
     + (email ? ' data-escola-email="' + esc(email) + '"' : '')
     + (telefone ? ' data-escola-telefone="' + esc(telefone) + '"' : '');

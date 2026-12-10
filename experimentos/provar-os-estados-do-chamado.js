@@ -50,11 +50,11 @@ function verdade(cond, nome, detalhe) {
 }
 
 const CTX = { escola: 'breu', quando: '2026-12-09T21:40:00.000Z' };
-/* OS `id` DOS TIPOS MUDARAM A 09/12/2026 (a lista passou a seis, na língua dela), e a prova anda
- * com eles: `falha` passou a chamar-se `alguma-coisa-quebrou`, porque «uma falha» não é o que uma
- * pessoa procura numa lista — «alguma coisa não está funcionando» é. A lista vive numa casa só
- * (`motor/nucleo/contato.js`), e este módulo lê-a de lá. */
-const BOM = { tipo: 'alguma-coisa-quebrou', mensagem: 'A lista das alunas não abriu hoje de manhã.' };
+/* OS `id` DOS TIPOS MUDARAM DUAS VEZES A 09/12/2026, e a prova anda com eles porque a lista vive
+ * numa casa só (`motor/nucleo/contato.js`) — este módulo lê-a de lá. `falha` → `alguma-coisa-quebrou`
+ * → e, quando ela leu as frases e cortou duas, `nao-consigo-acessar` («Não consigo acessar o
+ * sistema», que é como se diz no Brasil). A frase é dela; o `id` é o que o registo guarda. */
+const BOM = { tipo: 'nao-consigo-acessar', mensagem: 'A lista das alunas não abriu hoje de manhã.' };
 
 // ------------------------------------------------------------------ A: a criação
 
@@ -70,7 +70,7 @@ const BOM = { tipo: 'alguma-coisa-quebrou', mensagem: 'A lista das alunas não a
   /* O TIPO É FECHADO. Um tipo inventado é recusado com a lista ao lado — não com «inválido». */
   const mau = chamados.criar(Object.assign({}, BOM, { tipo: 'inventado' }), CTX);
   verdade(mau.ok === false, 'A7 · um tipo que não existe é recusado');
-  verdade(/os que existem são: nao-consigo-entrar/.test(mau.erros[0].erro),
+  verdade(/os que existem são: nao-consigo-acessar/.test(mau.erros[0].erro),
     'A8 · …e a recusa NOMEIA os que existem', mau.erros[0].erro);
 
   /* OS ERROS DE UMA VEZ, e não o primeiro. Quem preenche um formulário quer vê-los todos.
@@ -94,9 +94,9 @@ const BOM = { tipo: 'alguma-coisa-quebrou', mensagem: 'A lista das alunas não a
    *
    * A EXCEPÇÃO É «OUTRA COISA», e é ela que a asserção seguinte mede: ali não há formulário nenhum,
    * e sem palavras o chamado não diz nada. */
-  const curta = chamados.criar({ tipo: 'alguma-coisa-quebrou', mensagem: 'erro' }, CTX);
+  const curta = chamados.criar({ tipo: 'nao-consigo-acessar', mensagem: 'erro' }, CTX);
   verdade(curta.ok === true, 'A11 · quatro caracteres bastam quando há formulário a classificar');
-  const semTexto = chamados.criar({ tipo: 'alguma-coisa-quebrou', mensagem: '' }, CTX);
+  const semTexto = chamados.criar({ tipo: 'nao-consigo-acessar', mensagem: '' }, CTX);
   verdade(semTexto.ok === true, 'A11b · e nem uma palavra é precisa nesse caso');
   const outraCurta = chamados.criar({ tipo: 'outra-coisa', mensagem: 'erro' }, CTX);
   verdade(outraCurta.ok === false, 'A12 · mas em «outra coisa» o texto é obrigatório');

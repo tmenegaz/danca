@@ -1179,11 +1179,10 @@
    * Se um dia divergirem, o servidor recusa o chamado inteiro com a lista ao lado — e é essa recusa
    * que impede a cópia de viver em silêncio. */
   var TIPOS = [
-    ['nao-consigo-entrar', 'Não consigo entrar'],
-    ['alguma-coisa-quebrou', 'Alguma coisa não está funcionando'],
-    ['informacao-errada', 'Uma informação está errada'],
+    ['nao-consigo-acessar', 'Não consigo acessar o sistema'],
+    ['erro-no-cadastro', 'Erro no cadastro'],
     ['mais-um-aparelho', 'Liberar mais um aparelho'],
-    ['nao-entendi', 'Não entendi como se faz'],
+    ['apoio-na-configuracao', 'Apoio na configuração do sistema'],
     ['outra-coisa', 'Outra coisa']
   ];
   var ONDE = [
@@ -1216,7 +1215,7 @@
       ['financeiro', 'Financeiro']
     ]],
     ['Na página da aluna', [
-      ['anamnese-da-familia', 'A anamnese que a família preencheu']
+      ['pagina-da-aluna', 'A página da aluna (o link que a família recebe)']
     ]],
     ['', [
       ['nao-sei', 'Não sei dizer']
@@ -1226,12 +1225,18 @@
     ['erro-com-numero', 'Apareceu uma mensagem de erro com um número'],
     ['aviso-sem-numero', 'Apareceu um aviso, mas sem número'],
     ['cliquei-e-nada', 'Cliquei e nada aconteceu'],
-    ['ficou-a-carregar', 'A página ficou a carregar e não abriu'],
-    ['senha-nao-aceite', 'A senha não foi aceite'],
+    ['pagina-nao-carrega', 'A página não carrega'],
+    ['pagina-nao-abre', 'A página não abre'],
+    ['senha-nao-aceita', 'A senha não foi aceita'],
     ['dado-diferente', 'Aparece uma informação diferente da que eu lancei'],
+    ['ciclo-errado', 'O ciclo que aparece está errado'],
+    ['elenco-errado', 'O elenco que aparece está errado'],
+    ['data-ou-horario-errado', 'A data ou o horário da aula está errado'],
+    ['turma-errada', 'A turma que aparece está errada'],
     ['nao-achei', 'Não achei onde é'],
     ['nada-deu-errado', 'Nada deu errado — é um pedido meu']
   ];
+
 
   /** Um `<select>` de uma lista fechada, com a primeira opção vazia — nada escolhido por omissão. */
   function lista(id, rotulo, itens, grupos) {

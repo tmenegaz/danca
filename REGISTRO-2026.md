@@ -73075,3 +73075,75 @@ voltar a ser obrigatório sempre → 2; o «outra coisa» a deixar de o exigir �
 frase colada **dentro do parágrafo de um campo** não era apanhada, porque o parágrafo tinha um campo
 e portanto não era «prosa». Agora mede-se por **texto solto** — tira-se do formulário tudo o que tem
 de ter texto (rótulos, opções, botões) e exige-se que não sobre nada. Com o defeito reposto, reprova.
+
+## 09/12/2026 — As frases das listas, e o campo que eu não estava a ler
+
+**Ela leu as três listas em voz alta, uma a uma, e corrigiu.** Ficam as correcções com a razão, porque
+quase todas são de língua e uma é de facto.
+
+### A que era de facto, e não de palavra: «a família nunca preenche anamnese»
+
+> «A família nunca vai preencher uma anamnese. A anamnese que eu me referi que vai até a família é a
+> anamnese que já pertence ao aluno, que já foi feita pelo professor para aquela aluna. […] De onde
+> você tirou isso? Está completamente errado.»
+
+**Estava errado, e o erro era de leitura do sistema, não de redacção.** A anamnese é preenchida pelo
+**professor que a escola indicou** — é para ele que o e-mail dispara quando a aluna entra, e isso já
+está pronto e medido. O que chega à família é a anamnese **já feita**, que pertence àquela aluna. A
+opção dizia o contrário do que o sistema faz.
+
+**E ela deu o que pode estar lá**, que é o que faltava: o ciclo errado, o elenco divergente, a data ou
+o horário da aula trocados, a turma trocada. As quatro passaram a ser opções da lista «O que você viu
+na tela» — são coisas que uma família vê e quer contar, e não há formulário que as explique.
+
+### As frases, e o verbo do Brasil
+
+| antes | agora | porquê |
+|:--|:--|:--|
+| Não consigo entrar | **Não consigo acessar o sistema** | «não é uma boa frase» |
+| Alguma coisa não está funcionando | **— saiu** | «também não é boa frase, não é adequada» |
+| Uma informação está errada | **Erro no cadastro** | «mais adequado» |
+| Não entendi como se faz | **Apoio na configuração do sistema** | «não é boa frase também» |
+| A página ficou a carregar e não abriu | **A página não carrega** · **A página não abre** | «são coisas diferentes» — e «a carregar» é de Portugal |
+| A senha não foi aceite | **A senha não foi aceita** | «aceite também é português de Portugal» |
+
+**A separação de «não carrega» e «não abre» é a única que muda o que se faz a seguir**, como a de
+«com número» e «sem número»: o ecrã em branco a rodar e a página que não vem são falhas diferentes.
+
+**E é por isso que a lista de tipos passou a ter CINCO e não seis:** «alguma coisa não está
+funcionando» não diz nada a quem está com pressa, e a que sobra — «não consigo acessar o sistema» —
+diz. Uma opção que não se reconhece é uma opção que não se escolhe.
+
+### O campo que eu não estava a ler — e o dado sempre esteve lá
+
+> «O telefone da escola ele é o 54991752662. […] E o contato da escola é o e-mail […] Ele tá aqui, nos
+> dados estão aqui da escola. Então pode preencher. Tem esses dados, eles existem.»
+
+**Estavam.** O cadastro guarda `email` e `telefone` — e eu lia `escolaEmail` e `escolaTelefone`, que
+são os nomes do **formulário de criação**, não os do registo. O cartão de «A escola» já os lia assim
+(`c.email || c.escolaEmail`), e eu copiei a segunda metade da expressão e não a primeira.
+
+**A consequência foi medida na leaf:** o `<html>` saía com `data-escola-nome="Breu"` e mais nada, e o
+formulário abria com dois campos vazios numa escola que tem os dois dados. **O erro não foi do
+cadastro — foi meu, e a medição ao vivo apanhou-o porque fui ver.**
+
+**A regra que fica:** quando uma expressão já existe num sítio (`c.email || c.escolaEmail`), copia-se
+**inteira**. Copiar metade é inventar uma segunda ordem para o mesmo dado — e a segunda ordem ganha
+silêncio, porque não falha: só devolve vazio.
+
+### A página pública não se toca
+
+> «A gente não mexe nada no lastro.padd.com.br. Fale conosco dele. A gente não mexe nada disso.»
+
+Está como estava: os cinco campos livres, sem lista nenhuma. A prova mede-o (B), e o servidor não
+escreve lá atributo de escola nenhum — é o `nav.js` que, sem `data-escola-nome`, não desenha listas.
+
+### As medidas
+
+`provar-o-fale-conosco-das-escolas.js` — **53 asserções** (eram 50), com duas novas secções de
+verificação das frases dela: «as frases são as que ela escreveu, com o verbo do Brasil», «nenhuma
+opção diz que a família preenche a anamnese», e «o que uma família vê errado na página dela tem opção
+própria».
+
+**As mutações, e o que cada uma reprova:** «não consigo entrar» a voltar → **9**; a anamnese da
+família a voltar → **2**; «carrega» e «abre» a voltarem a ser uma só → **2**.

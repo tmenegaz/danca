@@ -102,7 +102,7 @@ async function abrir(attrs) {
   console.log('\nA. O núcleo — as três listas, e a regra do texto');
   {
     provar('as três listas existem, e são fechadas',
-      contato.TIPOS.length === 6 && contato.itensDoOnde().length >= 20 && contato.O_QUE.length === 8,
+      contato.TIPOS.length === 5 && contato.itensDoOnde().length >= 20 && contato.O_QUE.length === 13,
       { tipos: contato.TIPOS.length, onde: contato.itensDoOnde().length, oQue: contato.O_QUE.length });
     provar('…e nenhum rótulo é terminologia de programador',
       ![...contato.TIPOS, ...contato.itensDoOnde(), ...contato.O_QUE]
@@ -112,6 +112,31 @@ async function abrir(attrs) {
     provar('…e o número do erro aparece onde ele aparece de facto, dito em português',
       contato.O_QUE.some((x) => /mensagem de erro com um número/.test(x.rotulo)), null);
 
+    /* AS FRASES DELA, E AS DUAS QUE ELA CORRIGIU POR SEREM DE PORTUGAL (09/12/2026):
+     * «Não consigo entrar» → «Não consigo acessar o sistema»; «a página ficou a carregar e não
+     * abriu» → duas, «A página não carrega» e «A página não abre»; «aceite» → «aceita». */
+    const rotulos = [...contato.TIPOS, ...contato.itensDoOnde(), ...contato.O_QUE].map((x) => x.rotulo);
+    provar('…e as frases são as que ela escreveu, com o verbo do Brasil',
+      rotulos.indexOf('Não consigo acessar o sistema') !== -1
+      && rotulos.indexOf('Erro no cadastro') !== -1
+      && rotulos.indexOf('Apoio na configuração do sistema') !== -1
+      && rotulos.indexOf('A senha não foi aceita') !== -1
+      && rotulos.indexOf('A página não carrega') !== -1
+      && rotulos.indexOf('A página não abre') !== -1,
+      rotulos);
+
+    /* «A FAMÍLIA NUNCA PREENCHE ANAMNESE» — a anamnese é do professor, e o que chega à família é a
+     * que ele já fez. A opção que dizia o contrário saiu, e não voltou com outro nome. */
+    provar('…e nenhuma opção diz que a família preenche a anamnese',
+      !rotulos.some((r) => /família preencheu|família preenche/i.test(r)), rotulos);
+
+    /* AS QUATRO QUE ELA NOMEOU PARA A PÁGINA DA ALUNA, e o ciclo, o elenco, a data/horário e a turma
+     * são o que uma família vê errado. Não há formulário que as explique: são opção. */
+    provar('…e o que uma família vê errado na página dela tem opção própria',
+      ['ciclo-errado', 'elenco-errado', 'data-ou-horario-errado', 'turma-errada']
+        .every((id) => contato.O_QUE.some((x) => x.id === id)),
+      contato.O_QUE.map((x) => x.id));
+
     const base = { nome: 'Ana', escola: 'Breu', email: 'ana@exemplo.com', telefone: '53999990000' };
     provar('pela página pública (sem listas) o texto continua OBRIGATÓRIO',
       contato.lerEntrada(base).ok === false, contato.lerEntrada(base).erro);
@@ -119,13 +144,13 @@ async function abrir(attrs) {
       /escreva a sua mensagem/.test(contato.lerEntrada(base).erro || ''), contato.lerEntrada(base).erro);
 
     const semTexto = contato.lerEntrada(Object.assign({}, base, {
-      tipo: 'nao-consigo-entrar', onde: 'senha-do-estudio', oQue: 'senha-nao-aceite',
+      tipo: 'nao-consigo-acessar', onde: 'senha-do-estudio', oQue: 'senha-nao-aceita',
     }));
     provar('com formulário, o texto é OPCIONAL — «às vezes as pessoas não se comunicam bem escrevendo»',
       semTexto.ok === true, semTexto.erro);
     provar('…e o chamado fica com as três respostas, mesmo sem uma palavra',
-      semTexto.ok && semTexto.entrada.tipo === 'nao-consigo-entrar'
-      && semTexto.entrada.onde === 'senha-do-estudio' && semTexto.entrada.oQue === 'senha-nao-aceite',
+      semTexto.ok && semTexto.entrada.tipo === 'nao-consigo-acessar'
+      && semTexto.entrada.onde === 'senha-do-estudio' && semTexto.entrada.oQue === 'senha-nao-aceita',
       semTexto.ok && semTexto.entrada);
 
     const outra = contato.lerEntrada(Object.assign({}, base, {
@@ -138,10 +163,10 @@ async function abrir(attrs) {
       tipo: 'quero-falar-com-o-dono', onde: 'nao-sei', oQue: 'nada-deu-errado',
     }));
     provar('um tipo inventado é recusado com a lista ao lado',
-      tipoInventado.ok === false && /nao-consigo-entrar/.test(tipoInventado.erro || ''), tipoInventado.erro);
+      tipoInventado.ok === false && /nao-consigo-acessar/.test(tipoInventado.erro || ''), tipoInventado.erro);
 
     const semOnde = contato.lerEntrada(Object.assign({}, base, {
-      tipo: 'nao-consigo-entrar', onde: '', oQue: 'senha-nao-aceite',
+      tipo: 'nao-consigo-acessar', onde: '', oQue: 'senha-nao-aceita',
     }));
     provar('…e «não escolhi» é recusado, em vez de passar como vazio',
       semOnde.ok === false && semOnde.campo === 'onde', semOnde);
@@ -157,8 +182,8 @@ async function abrir(attrs) {
      * classificação ficaria só no painel — e o aviso existe para se saber sem abrir nada. */
     const aviso = contato.comporAviso(semTexto.ok ? semTexto.entrada : {});
     provar('o aviso por e-mail leva a classificação, com os rótulos e não os `id`s',
-      /Não consigo entrar/.test(aviso.texto) && /A tela da senha do Estúdio/.test(aviso.texto)
-      && /A senha não foi aceite/.test(aviso.texto) && !/nao-consigo-entrar/.test(aviso.texto),
+      /Não consigo acessar o sistema/.test(aviso.texto) && /A tela da senha do Estúdio/.test(aviso.texto)
+      && /A senha não foi aceita/.test(aviso.texto) && !/nao-consigo-acessar/.test(aviso.texto),
       aviso.texto.split('\n').slice(0, 6));
     provar('…e diz que não houve texto, em vez de deixar um vazio a fingir de resposta',
       /não escreveu nada/.test(aviso.texto), null);
@@ -167,7 +192,7 @@ async function abrir(attrs) {
     const entradaSemPalavras = semTexto.ok ? semTexto.entrada : null;
     const idaEVolta = contato.lerLista(JSON.stringify(contato.acrescentar([], entradaSemPalavras)));
     provar('um chamado sem uma palavra sobrevive à ida e volta ao KV',
-      idaEVolta.length === 1 && idaEVolta[0] && idaEVolta[0].tipo === 'nao-consigo-entrar',
+      idaEVolta.length === 1 && idaEVolta[0] && idaEVolta[0].tipo === 'nao-consigo-acessar',
       idaEVolta);
   }
 
@@ -227,13 +252,13 @@ async function abrir(attrs) {
       { tipo: tipo && tipo.tagName, onde: onde && onde.tagName, oQue: oQue && oQue.tagName });
 
     const valores = (sel) => (sel ? [...sel.querySelectorAll('option')].map((o) => o.value).filter(Boolean) : []);
-    provar('…a do tipo traz os seis do núcleo, pelos `id`s',
+    provar('…a do tipo traz os cinco do núcleo, pelos `id`s',
       JSON.stringify(valores(tipo)) === JSON.stringify(contato.TIPOS.map((t) => t.id)),
       valores(tipo));
     provar('…a do onde traz os do núcleo, e o «Não sei dizer» está lá',
       contato.itensDoOnde().every((i) => valores(onde).indexOf(i.id) !== -1)
       && valores(onde).indexOf('nao-sei') !== -1, valores(onde).length);
-    provar('…e a do «o que aconteceu» traz os oito',
+    provar('…e a do «o que aconteceu» traz os treze',
       JSON.stringify(valores(oQue)) === JSON.stringify(contato.O_QUE.map((x) => x.id)), valores(oQue));
     const primeira = (sel) => (sel && sel.querySelector('option') ? sel.querySelector('option').value : 'sem lista');
     provar('…e a primeira opção de cada uma está vazia, para não haver escolha por omissão',

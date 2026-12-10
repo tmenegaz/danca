@@ -66,11 +66,10 @@ const { normalizarEmail, normalizarTelefone, normalizarNome } = require('./cadas
  * quando as páginas entrarem.
  */
 const TIPOS = [
-  { id: 'nao-consigo-entrar', rotulo: 'Não consigo entrar' },
-  { id: 'alguma-coisa-quebrou', rotulo: 'Alguma coisa não está funcionando' },
-  { id: 'informacao-errada', rotulo: 'Uma informação está errada' },
+  { id: 'nao-consigo-acessar', rotulo: 'Não consigo acessar o sistema' },
+  { id: 'erro-no-cadastro', rotulo: 'Erro no cadastro' },
   { id: 'mais-um-aparelho', rotulo: 'Liberar mais um aparelho' },
-  { id: 'nao-entendi', rotulo: 'Não entendi como se faz' },
+  { id: 'apoio-na-configuracao', rotulo: 'Apoio na configuração do sistema' },
   { id: 'outra-coisa', rotulo: 'Outra coisa' },
 ];
 
@@ -103,8 +102,13 @@ const ONDE = [
     { id: 'turmas', rotulo: 'Turmas' },
     { id: 'financeiro', rotulo: 'Financeiro' },
   ] },
+  /* «A FAMÍLIA NUNCA PREENCHE ANAMNESE» (09/12/2026). O que aqui estava — «a anamnese que a família
+   * preencheu» — estava errado de facto, e não de palavra: a anamnese é preenchida **pelo professor
+   * que a escola indicou**, e é ele que recebe o e-mail quando a aluna entra. O que chega à família é
+   * a anamnese JÁ FEITA, que pertence àquela aluna. Corrigido, o grupo tem a página, e não um acto
+   * que não existe. */
   { grupo: 'Na página da aluna', itens: [
-    { id: 'anamnese-da-familia', rotulo: 'A anamnese que a família preencheu' },
+    { id: 'pagina-da-aluna', rotulo: 'A página da aluna (o link que a família recebe)' },
   ] },
   { grupo: '', itens: [
     { id: 'nao-sei', rotulo: 'Não sei dizer' },
@@ -115,9 +119,22 @@ const O_QUE = [
   { id: 'erro-com-numero', rotulo: 'Apareceu uma mensagem de erro com um número' },
   { id: 'aviso-sem-numero', rotulo: 'Apareceu um aviso, mas sem número' },
   { id: 'cliquei-e-nada', rotulo: 'Cliquei e nada aconteceu' },
-  { id: 'ficou-a-carregar', rotulo: 'A página ficou a carregar e não abriu' },
-  { id: 'senha-nao-aceite', rotulo: 'A senha não foi aceite' },
+  /* «A PÁGINA NÃO CARREGA» E «A PÁGINA NÃO ABRE» SÃO COISAS DIFERENTES (09/12/2026), e estavam
+   * juntas numa só — «a página ficou a carregar e não abriu», que é português de Portugal e uma
+   * descrição confusa de duas falhas distintas. Quem está com o telemóvel na mão sabe qual das duas
+   * é: o ecrã em branco a rodar, ou a página que não vem. */
+  { id: 'pagina-nao-carrega', rotulo: 'A página não carrega' },
+  { id: 'pagina-nao-abre', rotulo: 'A página não abre' },
+  /* «ACEITA», E NÃO «ACEITE» — é português do Brasil, que é a língua desta casa. */
+  { id: 'senha-nao-aceita', rotulo: 'A senha não foi aceita' },
   { id: 'dado-diferente', rotulo: 'Aparece uma informação diferente da que eu lancei' },
+  /* AS QUATRO DO QUE SE VÊ ERRADO NA PÁGINA DA ALUNA (09/12/2026), dadas por ela ao explicar o que
+   * ali pode acontecer: o ciclo, o elenco, a data ou o horário, e a turma. São coisas que ela vai
+   * querer contar à parte, e por isso são opções e não texto solto. */
+  { id: 'ciclo-errado', rotulo: 'O ciclo que aparece está errado' },
+  { id: 'elenco-errado', rotulo: 'O elenco que aparece está errado' },
+  { id: 'data-ou-horario-errado', rotulo: 'A data ou o horário da aula está errado' },
+  { id: 'turma-errada', rotulo: 'A turma que aparece está errada' },
   { id: 'nao-achei', rotulo: 'Não achei onde é' },
   { id: 'nada-deu-errado', rotulo: 'Nada deu errado — é um pedido meu' },
 ];
