@@ -1202,9 +1202,27 @@
    * aparece, e nasce `disabled` — «desabilitado em princípio». Com número, é um `<a>` de verdade:
    * um link que se copia, se abre noutra aba e funciona sem JavaScript, como qualquer outro.
    *
-   * A POSIÇÃO É «à esquerda da palavra bastidores», e o alvo é o `<details>` que a barra desenha com
-   * esse rótulo. Se a barra não tiver um Bastidores (a raiz, o lastro), não há sino — e não há
-   * remendo: o sino é da escola.
+   * A POSIÇÃO, NO COMPUTADOR, É «à esquerda da palavra bastidores»: o alvo é o `<details>` que a
+   * barra desenha com esse rótulo. Se a barra não tiver um Bastidores (a raiz, o lastro), não há
+   * sino de menu — e não há remendo: o sino é da escola.
+   *
+   * NO TELEMÓVEL O SINO NÃO PODE MORAR ALI (10/12/2026).
+   *
+   * «O sininho vai ficar fora desse hambúrguer, tá? Do lado de fora do hambúrguer. […] Não importa
+   * onde eu esteja, vai aparecer o sino, mesmo se eu estiver num endereço …/breu.»
+   *
+   * O `.nav-links` É a gaveta: abaixo de 768px a folha esconde-o inteiro, e abaixo de 1140 com
+   * coluna também. Um sino que seja filho dele desaparece com ele — foi o defeito medido: no
+   * retrato do telefone a barra tinha marca e ☰, e mais nada.
+   *
+   * A CASA DO SINO PASSA A SER DUAS, E O MESMO SINO. Um elemento não pode estar dentro e fora da
+   * gaveta ao mesmo tempo, e a alternativa — movê-lo por JavaScript a cada mudança de largura — seria
+   * um salto de layout no telefone, que é exactamente o que a nota do `resize` do iOS, mais abaixo
+   * neste ficheiro, existe para evitar. São dois `<div class="sino">` iguais, gerados pela mesma
+   * função: um dentro do `.nav-links` (o do computador), outro filho directo do `.topnav`, antes do
+   * ☰ (o do telefone). Quem escolhe é a folha, pela posição — `.topnav > .sino` é o de fora, e
+   * `.nav-links .sino` é o de dentro. O que o leitor de ecrã vê é um só: o que estiver escondido
+   * por `display:none` não entra na árvore de acessibilidade.
    */
   var SINO = (function () {
     var quantos = DADO('chamados');
@@ -1212,6 +1230,38 @@
     if (!n || n < 1) return null;
     var barra = document.querySelector('.topnav');
     if (!barra) return null;
+
+    var rotulo = n + (n === 1 ? ' chamado à espera de resposta' : ' chamados à espera de resposta');
+    var peca = function () {
+      var caixa = document.createElement('div');
+      caixa.className = 'sino';
+      caixa.innerHTML =
+        /* O CAMINHO LEVA O PREFIXO DA ESCOLA — a mesma razão do `fetch` do «Fale conosco»: no shard
+         * a escola vive no primeiro segmento, e um `/bastidores/…` absoluto é 404. Medido na página
+         * real da leaf: o sino aparecia com o número certo e o link apontava para fora da escola. */
+        '<a href="' + esc(RAIZ_DO_PEDIDO) + '/bastidores/estudio?abrir=chamados#a-escola" class="sino-ligacao"'
+        + ' title="' + esc(rotulo) + '" aria-label="' + esc(rotulo) + '">'
+        /* O SINO, DESENHADO. Traço de 1.6 no mesmo `stroke-linecap` dos outros ícones da casa, e
+         * `currentColor` para ele herdar a tinta da barra como o resto. */
+        + '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">'
+        + '<path d="M12 3.2a5.4 5.4 0 0 0-5.4 5.4v3.1l-1.5 2.6h13.8l-1.5-2.6V8.6A5.4 5.4 0 0 0 12 3.2z"'
+        + ' fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+        + '<path d="M10 17.4a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6"'
+        + ' stroke-linecap="round"/>'
+        + '</svg>'
+        + '<span class="selo alerta contador">' + n + '</span>'
+        + '</a>';
+      return caixa;
+    };
+
+    /* A CASA DE FORA, ANTES DE TUDO — ela é a única que existe em qualquer página com barra, e é a
+     * que o telefone vê. Fica antes do ☰ porque o ☰ tem `margin-left:auto`: o vão que sobra vai
+     * para a margem dele, e o sino pousa encostado à esquerda do botão. */
+    var hamburguer = barra.querySelector('.hamburger');
+    var foraDaGaveta = peca();
+    if (hamburguer) barra.insertBefore(foraDaGaveta, hamburguer);
+    else barra.appendChild(foraDaGaveta);
+
     /* O GRUPO DO BASTIDORES, achado pelo TEXTO do `summary` — é ele que a barra escreve. Um
      * `data-…` seria mais estável, mas o `nav.json` de cada escola é versionado, e uma escola antiga
      * não o teria: o sino ficaria sem casa justamente nas escolas que já existem. */
@@ -1221,29 +1271,10 @@
       var resumo = grupos[i].querySelector('summary');
       if (resumo && /^\s*Bastidores\s*$/i.test(resumo.textContent || '')) { alvo = grupos[i]; break; }
     }
-    if (!alvo) return null;
-    var caixa = document.createElement('div');
-    caixa.className = 'sino';
-    caixa.innerHTML =
-      /* O CAMINHO LEVA O PREFIXO DA ESCOLA — a mesma razão do `fetch` do «Fale conosco»: no shard
-       * a escola vive no primeiro segmento, e um `/bastidores/…` absoluto é 404. Medido na página
-       * real da leaf: o sino aparecia com o número certo e o link apontava para fora da escola. */
-      '<a href="' + esc(RAIZ_DO_PEDIDO) + '/bastidores/estudio?abrir=chamados#a-escola" class="sino-ligacao"'
-      + ' title="' + esc(n + (n === 1 ? ' chamado à espera de resposta' : ' chamados à espera de resposta'))
-      + '" aria-label="' + esc(n + (n === 1 ? ' chamado à espera de resposta' : ' chamados à espera de resposta'))
-      + '">'
-      /* O SINO, DESENHADO. Traço de 1.6 no mesmo `stroke-linecap` dos outros ícones da casa, e
-       * `currentColor` para ele herdar a tinta da barra como o resto. */
-      + '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">'
-      + '<path d="M12 3.2a5.4 5.4 0 0 0-5.4 5.4v3.1l-1.5 2.6h13.8l-1.5-2.6V8.6A5.4 5.4 0 0 0 12 3.2z"'
-      + ' fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
-      + '<path d="M10 17.4a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6"'
-      + ' stroke-linecap="round"/>'
-      + '</svg>'
-      + '<span class="selo alerta contador">' + n + '</span>'
-      + '</a>';
-    alvo.parentNode.insertBefore(caixa, alvo);
-    return caixa;
+    if (!alvo) return foraDaGaveta;
+    var noMenu = peca();
+    alvo.parentNode.insertBefore(noMenu, alvo);
+    return noMenu;
   })();
 
   /* AS TRÊS LISTAS — e elas são DADO, não desenho: a mesma lista fechada que o núcleo valida

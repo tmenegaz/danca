@@ -338,18 +338,29 @@ async function comAparencia(resposta, aparencia, extras) {
    * só vai conseguir ver que chegou uma mensagem se ele acessar o espaço a escola […] Pra evitar
    * esse tipo de coisa, a gente vai colocar à esquerda da palavra bastidores ali no menu um sino.»
    *
-   * A CONTA É A MESMA DO NICHO — o número dos chamados não concluídos da escola —, e é calculada
+   * A CONTA É A MESMA DO NICHO — o número dos chamados que a escola ainda não viu —, e é calculada
    * AQUI, uma vez por página, e escrita no `<html>` como os outros atributos da casa. O `nav.js`, que
    * é igual em todas as casas, desenha o sino a partir dela.
    *
-   * SÓ NAS PÁGINAS DA PORTA (`data-tela="porta"`), e a razão é dupla: são as páginas onde a escola
-   * trabalha, e são as únicas em que vale a pena gastar uma leitura de KV por pedido. As páginas
-   * publicadas do pacote não levam o sino — não é informação de quem as abre, e um número a mais
-   * numa página pública é um número a mais a explicar.
-   */
-  const contagemDosChamados = texto.indexOf('data-tela="porta"') !== -1
-    ? await chamadosDaEscola(extras && extras.envDoPedido) : null;
+   * ALCANCE ALARGADO A 10/12/2026, e o alargamento é o pedido dela: «na tela do celular ele vai
+   * ficar fora do hambúrguer […] Não importa onde eu esteja, vai aparecer o sino, mesmo se eu estiver
+   * num endereço …/breu. […] Não é somente quando eu tô em estúdio bastidores.» Antes só as páginas
+   * da PORTA levavam o número, e no telefone o sino piscava — aparecia numas páginas e desaparecia
+   * noutras conforme ela andava. O critério passa a ser UM e sem lista a manter: **toda página em que
+   * a barra é desenhada** (`assets/nav.js`), que é exactamente onde o sino pode aparecer.
+   *
+   * O PREÇO, dito: são duas leituras de KV por página com barra (a caixa de entrada e a marca de «já
+   * olhei»). É o mesmo preço que a linha ao lado já paga pelo NOME da escola no rodapé, e o número é
+   * uma contagem — não o conteúdo dos chamados. A alternativa era uma lista de tipos de página, e
+   * uma lista dessas esquece-se do tipo seguinte em silêncio.
+   *
+   * A PÁGINA QUE JÁ DECLAROU MANDA (o Estúdio escreve o seu próprio número): aí não se lê nada e não
+   * se escreve nada — duas ocorrências do atributo deixariam a primeira valer, e a segunda seria
+   * trabalho pago para o lixo. */
   const trazRodape = texto.indexOf('assets/nav.js') !== -1;
+  const jaTemChamados = /\sdata-chamados="/i.test(texto);
+  const contagemDosChamados = trazRodape && !jaTemChamados
+    ? await chamadosDaEscola(extras && extras.envDoPedido) : null;
   /* A PÁGINA QUE JÁ DECLAROU A ESCOLA MANDA (09/12/2026). Esta função repõe `data-modo`,
    * `data-paleta` e `data-modo-fonte` em todas as páginas — e, ao fazê-lo, LIMPAVA também os três
    * atributos do «Fale conosco» para escrever só o nome. Só que ela passa por cima de TODAS as

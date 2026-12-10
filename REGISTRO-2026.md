@@ -73523,3 +73523,92 @@ rota a gravar sem bilhete → **2**; a chave a sair do prefixo da escola → **4
 **Uma asserção minha era tautológica e foi corrigida:** comparava
 `'bastidores/breu/chamados-visto'` com `'bastidores/breu/chamados-visto'` — sempre verdade, e passaria
 com a chave a mudar no produto. Passou a chamar `chaveDoVisto`, que se exportou para isso.
+
+## 10/12/2026 — O sino não aparecia no telefone, e o quarto nicho passa a duas colunas
+
+> «O sino com o contador não aparece quando eu estou no modo de tela de celular. Tem que corrigir
+> isso. […] O sininho vai ficar fora desse hambúrguer, tá? Do lado de fora do hambúrguer. […] Não
+> importa onde eu esteja, vai aparecer o sino, mesmo se eu estiver num endereço …/breu. […] Não é
+> somente quando eu tô em estúdio bastidores.»
+
+> «No modo de tela de celular, quando tiver três nichos, fica bom. Pode deixar eles alinhados na
+> horizontal. Agora a partir do quarto nichos você vai ter que colocar com duas colunas. […] E aí sim
+> eu acho que dá pra colocar o contador no chamadas. Aí eu acho que tem espaço.»
+
+### O sino não estava escondido: estava DENTRO da gaveta
+
+**A causa não é o sino nem o número.** O sino era filho do `.nav-links`, e o `.nav-links` **é** a
+gaveta do ☰ — a folha esconde-a inteira abaixo de 768px, e abaixo de 1140 com coluna. Um elemento
+dentro de um contentor escondido não tem `display` que o salve. No retrato do telefone a barra tinha
+marca e ☰, e mais nada.
+
+**A casa passa a ser duas, e a peça continua a ser uma.** Um elemento não pode estar dentro e fora da
+gaveta ao mesmo tempo, e a alternativa — movê-lo por JavaScript a cada mudança de largura — seria um
+salto de layout no telefone: exactamente o que a nota do `resize` do iOS, mais abaixo no `nav.js`,
+existe para evitar. São **dois `<div class="sino">` gerados pela mesma função**: um dentro do
+`.nav-links` (o do computador, à esquerda da palavra «Bastidores») e outro filho directo do `.topnav`,
+antes do ☰ (o do telefone). **A folha distingue-os pela POSIÇÃO** — `.topnav > .sino` é o de fora,
+`.nav-links .sino` é o de dentro —, e não por um segundo nome de classe para a mesma peça. O leitor de
+ecrã vê um só: o que está escondido não entra na árvore de acessibilidade.
+
+**Nunca os dois à vista.** Com a gaveta aberta apareciam dois sinos com o mesmo número na mesma tela —
+um na barra, outro no fim da lista —, e a leitura perguntaria qual é o bom. O de dentro sai quando o
+de fora entra, pela mesma condição.
+
+**O número passou a existir em todas as páginas com barra.** Antes só as da Porta
+(`data-tela="porta"`) levavam `data-chamados`, e no telefone o sino piscava: aparecia numas páginas e
+desaparecia noutras conforme ela andava. O critério passou a ser um e sem lista a manter — **toda
+página em que a barra é desenhada** (`assets/nav.js`), que é exactamente onde o sino pode aparecer. O
+preço, dito: duas leituras de KV por página com barra, o mesmo que a linha ao lado já paga pelo NOME
+da escola no rodapé; e o número é uma contagem, não o conteúdo dos chamados. A página que já declarou
+(a do Estúdio) não paga nada: não se lê e não se escreve.
+
+### Os nichos: três numa fila, do quarto em diante duas colunas
+
+**É regra, e não o ajuste de um cartão** — está em `IDENTIDADE-VISUAL.md`, secção «Os nichos: três
+numa fila, do quarto em diante duas colunas». Três cabem numa fila; do quarto em diante a fila aperta
+cada caixa até o valor deixar de se ler, e o desenho passa a duas colunas.
+
+**Quem conta os nichos é a marcação, e não a folha.** O `auto-fit` conta **colunas que cabem**, não
+filhos: com `minmax(0, 1fr)` nunca transborda e por isso nunca vira sozinho. A quarta caixa trouxe a
+classe `trio-quatro`, e o critério é o mesmo do `.trio-duo`. A cedência dos 360px teve de ser escrita
+outra vez: `.trio.trio-quatro` tem duas classes e vence a regra de uma coluna, tenha ela `@media` ou
+não.
+
+**O contador de um nicho só cabe na fila de duas.** Numa fila de três a 390px cada nicho fica com
+124px, e o algarismo empurra o rótulo para a reticência — e o rótulo já diz «1 chamado». Nas duas
+colunas há largura, e ele volta. A regra é do telefone; no computador fica sempre.
+
+### Uma asserção verde por acidente, que ficou vermelha com isto
+
+Em `provar-salas-e-elencos.js`, a asserção «o cartão usa a forma de TRÊS (`trio`)» procurava
+`class="trio"` numa janela de 4000 caracteres a contar do nome da sala — e a janela chegava ao cartão
+da **escola**, que usa a peça. Passava por acidente. Quando o cartão da escola ganhou `trio-quatro`, o
+acidente desfez-se. **O defeito já lá estava; o verde é que era falso.** A asserção passou a medir o
+cartão da sala na janela dele, e diz o que a sala usa hoje: as duas colunas de `.sala-colunas`. (As
+três asserções seguintes da mesma secção continuam vermelhas, e são da mesma decisão adiada — a
+listagem da sala.)
+
+### As medidas
+
+`experimentos/provar-o-sino-no-telemovel.js` — **29 asserções**, num navegador, a 390, 1280 e 320px:
+
+- a 390px o sino de fora está à vista, **dentro da caixa da barra** e com a borda direita à esquerda
+  da borda esquerda do ☰ (geometria, não `display`);
+- a 1280px é o de dentro que está à vista, e continua imediatamente antes do grupo do Bastidores;
+- com a gaveta aberta o de fora continua fora, e o de dentro não aparece;
+- as duas cópias levam o mesmo número e o mesmo endereço, com o prefixo da escola;
+- o cartão de quatro dá **duas esquerdas e dois topos** distintos a 390px, e o de três dá três
+  esquerdas e um topo; o contador está à vista no primeiro e escondido no segundo; a 320px os quatro
+  caem a uma coluna, sem transbordar a tela.
+
+**Conta-se a geometria das caixas, e não os pedaços da string de `grid-template-columns`:** com
+`auto-fit` ela sai com todas as pistas resolvidas — as vazias como `0px`, **34 entradas para três
+colunas** na primeira versão desta prova. Isso mede a serialização do navegador, não o desenho.
+
+Mutações: o sino de fora a deixar de aparecer no telefone → **6**; a regra das duas colunas e a do
+contador a saírem → **2**; o cartão a deixar de declarar `trio-quatro` → **3**.
+
+`provar-o-chamado-que-responde.js` — **83 asserções** (eram 82). A barra da bancada de jsdom passou a
+ter o ☰ e o `.nav-links`: sem eles provava-se uma barra que não existe, e a primeira versão passava
+por acidente — o sino de fora caía no fim da barra e o `querySelector('.sino')` encontrava o de dentro.

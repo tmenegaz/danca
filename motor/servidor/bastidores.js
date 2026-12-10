@@ -6275,6 +6275,26 @@ function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas, 
     + '<span class="trio-v">' + esc(valor) + '</span>'
     + '<span class="trio-q" aria-hidden="true">?</span></button>';
 
+  /* A FILA, EM LISTA, PORQUE O NÚMERO DE NICHOIS PASSA A SER LIDO (10/12/2026). «A partir do quarto
+   * nichos você vai ter que colocar com duas colunas.» Quem sabe quantos são é esta função; a folha
+   * não os conta (o `auto-fit` conta colunas que cabem, e `:has()` seria a folha a adivinhar). */
+  const nichos = [
+    caixa('contrato', 'Contrato', s.planoNome || s.plano || '—'),
+    caixa('situacao', 'Situação', valorDaSituacao),
+    caixa('pagar', 'Pagar', pix && pix.chave ? 'Pix' : 'sem chave'),
+    /* «Esse nicho vai ficar depois do pagar à direita» — é o que esta linha faz: a fila é a mesma, e
+     * ele é o último. */
+    /* O VALOR DA CAIXA DIZ O QUE HÁ, e não repete o número do contador. «1 em aberto» ao lado do
+     * algarismo «1» era o mesmo dado duas vezes na mesma caixa — e depois de a marca existir, «em
+     * aberto» passou a ser falso: um chamado em análise está aberto e já foi lido. A caixa diz o
+     * total; o contador diz o que é novo. */
+    caixa('chamados', 'Chamados',
+      Array.isArray(chamados) && chamados.length
+        ? (chamados.length === 1 ? '1 chamado' : chamados.length + ' chamados')
+        : 'nenhum',
+      emAberto),
+  ];
+
   return '<ul class="lb-cartoes" id="es-lista">'
     + '<li class="trio-plano" id="es-cartao">'
     + '<div class="trio-linha"><span class="trio-nome"><b>' + esc(nome) + '</b>'
@@ -6284,21 +6304,8 @@ function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas, 
       ? '<div class="fatos">' + fatos.map((f) => '<span>' + esc(f) + '</span>').join('') + '</div>'
       : '')
     + (contexto ? '<div class="trio-dono">' + esc(contexto) + '</div>' : '')
-    + '<div class="trio">'
-    + caixa('contrato', 'Contrato', s.planoNome || s.plano || '—')
-    + caixa('situacao', 'Situação', valorDaSituacao)
-    + caixa('pagar', 'Pagar', pix && pix.chave ? 'Pix' : 'sem chave')
-    /* «Esse nicho vai ficar depois do pagar à direita» — é o que esta linha faz: a fila é a mesma, e
-     * ele é o último. */
-    /* O VALOR DA CAIXA DIZ O QUE HÁ, e não repete o número do contador. «1 em aberto» ao lado do
-     * algarismo «1» era o mesmo dado duas vezes na mesma caixa — e depois de a marca existir, «em
-     * aberto» passou a ser falso: um chamado em análise está aberto e já foi lido. A caixa diz o
-     * total; o contador diz o que é novo. */
-    + caixa('chamados', 'Chamados',
-      Array.isArray(chamados) && chamados.length
-        ? (chamados.length === 1 ? '1 chamado' : chamados.length + ' chamados')
-        : 'nenhum',
-      emAberto)
+    + '<div class="trio' + (nichos.length >= 4 ? ' trio-quatro' : '') + '">'
+    + nichos.join('')
     + '</div>'
     /* OS PAINÉIS VÊM DEPOIS DA FILA, e não dentro dela: é a `.trio-painel` que a folha desenha
      * abaixo das três caixas, e um painel dentro de uma caixa partiria a fila em três. */

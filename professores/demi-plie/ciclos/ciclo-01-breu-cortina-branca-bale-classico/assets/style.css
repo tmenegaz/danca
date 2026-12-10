@@ -649,6 +649,41 @@ body {
 .topnav .sino a:hover { background: var(--marca-fundo-hover); }
 .topnav .sino svg { display: block; }
 
+/* ---------- O SINO SAI DA GAVETA NO TELEMÓVEL (10/12/2026) ---------------------------
+
+   «O sininho vai ficar fora desse hambúrguer, tá? Do lado de fora do hambúrguer. […] Não importa
+   onde eu esteja, vai aparecer o sino, mesmo se eu estiver num endereço …/breu.»
+
+   O `.nav-links` é a gaveta do ☰, e abaixo de 768px a folha esconde-o INTEIRO — um sino que seja
+   filho dele desaparece com ele. Por isso o `nav.js` desenha o mesmo sino DUAS vezes: uma dentro do
+   `.nav-links` (que é onde ele fica à esquerda da palavra «Bastidores», no computador) e outra filha
+   directa do `.topnav`, antes do ☰. A POSIÇÃO NO DOM É O QUE OS DISTINGUE — `.topnav > .sino` é o
+   de fora, `.nav-links .sino` é o de dentro —, e não um segundo nome de classe para a mesma peça.
+
+   A REGRA É UMA: o sino de fora aparece exactamente onde a gaveta está a ser usada. A orla que
+   esconde o `.nav-links` já existe nesta folha, e o sino segue-a em vez de inventar um corte novo —
+   dois cortes a dizer a mesma coisa divergem no dia em que um deles mudar. */
+.topnav > .sino { display: none; }
+@media (max-width: 1140px) {
+  body:has(> .coluna) .topnav > .sino { display: inline-flex; }
+  /* A MESMA RAZÃO DAS DUAS REGRAS DA GAVETA, ESCRITAS EM SEPARADO: um navegador que não conhece
+     `:has()` descarta a lista de seletores inteira. O `data-tem-coluna` é o segundo caminho. */
+  [data-tem-coluna="sim"] .topnav > .sino { display: inline-flex; }
+  /* E O DE DENTRO SAI QUANDO O DE FORA ENTRA — senão, com a gaveta aberta, apareciam DOIS sinos
+     iguais na mesma tela: um na barra e outro no fim da lista. A conta é uma só, e o número é o
+     mesmo; dois desenhos da mesma coisa é a leitura a perguntar qual é o bom. */
+  body:has(> .coluna) .topnav .nav-links .sino { display: none; }
+  [data-tem-coluna="sim"] .topnav .nav-links .sino { display: none; }
+}
+@media (max-width: 768px) {
+  .topnav > .sino { display: inline-flex; }
+  .topnav .nav-links .sino { display: none; }
+}
+/* E SEM GRUPO «BASTIDORES» NÃO HÁ SINO DE MENU — o de fora fica a ser o único, e mostra-se a
+   qualquer largura. Hoje nenhuma barra com escola cai nisto (o `navSistema` tem sempre o grupo); a
+   regra existe para o dia em que uma barra nova não o tenha, e o silêncio não seja a resposta. */
+.topnav:not(:has(.nav-links .sino)) > .sino { display: inline-flex; }
+
 .topnav details { position: relative; }
 .topnav details.menu[open] > summary { background: var(--marca-fundo-hover); }
 .topnav summary {
@@ -2756,6 +2791,36 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
    regra de uma do bloco de cima, tenha ela `@media` ou não — a especificidade não olha para a
    largura. Sem esta linha, o cartão da sala ficaria com duas colunas num telefone de 320px. */
 @media (max-width: 360px) { .trio.trio-duo { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- A PARTIR DO QUARTO NICHO, DUAS COLUNAS NO TELEMÓVEL (10/12/2026) -----------
+
+   «No modo de tela de celular, quando tiver três nichos, fica bom. Pode deixar eles alinhados na
+   horizontal. Agora a partir do quarto nichos você vai ter que colocar com duas colunas. Então vai
+   ficar duas linhas e duas colunas a partir do quarto nicho.»
+
+   É uma REGRA, e não o ajuste de um cartão: três nichos cabem numa fila; do quarto em diante a fila
+   aperta cada caixa até o valor deixar de se ler, e o desenho passa a duas colunas — duas linhas de
+   duas, e o quinto (se um dia houver) na terceira linha.
+
+   QUEM CONTA OS NICHOIS É A MARCAÇÃO, e não a folha. O `auto-fit` conta COLUNAS QUE CABEM, não
+   filhos: com `minmax(0, 1fr)` ele nunca transborda e por isso nunca vira sozinho (é o que a nota do
+   `.trio`, acima, explica). `:has()` contaria os filhos, mas a folha já decidiu — duas notas atrás —
+   que o desenho não adivinha quantos filhos tem: quem emite a marcação sabe, e diz. É o mesmo
+   critério do `.trio-duo`, e o nome segue o mesmo feitio. */
+@media (max-width: 768px) { .trio.trio-quatro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* A CEDÊNCIA DE 360px, outra vez e pela mesma razão: `.trio.trio-quatro` vence a regra de uma
+   coluna de cima, e num telefone de 320px duas colunas de nicho não cabem. */
+@media (max-width: 360px) { .trio.trio-quatro { grid-template-columns: minmax(0, 1fr); } }
+
+/* O CONTADOR SÓ CABE NA FILA DE DUAS (10/12/2026). «O contador não precisa aparecer na tela do
+   celular quando eu estou no nicho das chamadas. […] Basta dizer que tem uma chamada em aberto
+   quando tá aparecendo já tá bom. O contador não precisa porque não tem espaço.» Numa fila de três
+   a 390px cada nicho fica com 124px, e o algarismo empurra o rótulo para a reticência — e o rótulo
+   já diz «1 chamado». Nas duas colunas há largura, e ele volta. */
+@media (max-width: 768px) {
+  .trio .selo.contador { display: none; }
+  .trio.trio-quatro .selo.contador { display: inline-block; }
+}
 
 /* A CÉLULA É O CONTROLE. Na Produção era uma `<div>` com um `<button class="q">` de 20px
    dentro; o alvo de toque medido era o do «?», e não o da caixa. Um alvo de 20px num telefone

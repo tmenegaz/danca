@@ -370,8 +370,12 @@ const ENTRADA = {
      * endereço apontava para `/bastidores/…`, que no shard não é página nenhuma — 404 no clique. */
     provar('…e o endereço do sino leva o prefixo da escola',
       /esc\(RAIZ_DO_PEDIDO\) \+ '\/bastidores\/estudio\?abrir=chamados/.test(nav), null);
+    /* A CASA DE DENTRO DO MENU (10/12/2026). A construção passou a fazer DUAS cópias — uma
+     * dentro do `.nav-links`, outra filha da barra —, e a que vive antes do Bastidores é a de
+     * dentro. A asserção segue a posição nova; a geometria das duas é medida em
+     * `provar-o-sino-no-telemovel.js`, que é onde um navegador responde. */
     provar('…e vai À ESQUERDA do grupo do Bastidores',
-      /insertBefore\(caixa, alvo\)/.test(nav) && /Bastidores/.test(nav), null);
+      /insertBefore\(noMenu, alvo\)/.test(nav) && /Bastidores/.test(nav), null);
 
     provar('a folha desenha o sino', /^\.topnav \.sino \{/m.test(css), null);
     /* O DEFEITO QUE ELA VIU: o número encostado à palavra. */
@@ -391,9 +395,16 @@ const ENTRADA = {
      * depende do que a página declara. Um `data-chamados` que o script não leia é um atributo. */
     const { JSDOM } = require('jsdom');
     const comSino = (atributos) => {
+      /* A BARRA DA PROVA TEM O ☰ (10/12/2026): o sino passou a ter DUAS casas, e a de fora ancora-se no
+       * hambúrguer. Uma barra sem ele provaria uma barra que não existe — e a primeira versão deste
+       * bloco, sem o botão, passava por acidente: o sino de fora caía no fim da barra, e o
+       * `querySelector('.sino')` encontrava o de dentro. */
       const barra = '<nav class="topnav"><a class="marca" href="/">marca</a>'
+        + '<button class="hamburger" aria-expanded="false" aria-controls="nav-links">'
+        + '<span></span><span></span><span></span></button>'
+        + '<div class="nav-links" id="nav-links">'
         + '<details class="menu atual"><summary>Bastidores</summary>'
-        + '<ul><li><a href="/bastidores/estudio">Estúdio</a></li></ul></details></nav>';
+        + '<ul><li><a href="/bastidores/estudio">Estúdio</a></li></ul></details></div></nav>';
       const dom = new JSDOM('<!doctype html><html lang="pt-BR" ' + atributos + '><head></head><body>'
         + barra + '</body></html>', {
         runScripts: 'dangerously', pretendToBeVisual: true,
@@ -406,7 +417,11 @@ const ENTRADA = {
     };
 
     const comDois = comSino('data-escola-nome="Breu" data-chamados="2" data-raiz="/breu"');
-    const sino = comDois.querySelector('.sino');
+    const sino = comDois.querySelector('.nav-links .sino');
+    /* AS DUAS CASAS (10/12/2026) — a de dentro, antes do Bastidores, e a de fora, ao lado do ☰. Quem
+     * as esconde é a folha, pela posição; aqui afirma-se que as duas nascem, e a geometria das duas
+     * mede-se em `provar-o-sino-no-telemovel.js`, que é onde há um navegador. */
+    const sinoDeFora = comDois.querySelector('.topnav > .sino');
     provar('com número, o sino aparece na barra', Boolean(sino), null);
     provar('…e é um LINK para o nicho, com a caixa pedida no endereço',
       Boolean(sino) && sino.querySelector('a')
@@ -418,6 +433,10 @@ const ENTRADA = {
     provar('…e ele fica ANTES do grupo do Bastidores, que é «à esquerda da palavra»',
       Boolean(sino) && sino.nextElementSibling
       && /Bastidores/.test(sino.nextElementSibling.querySelector('summary').textContent), null);
+    provar('…e nasce também a cópia de fora da gaveta, ao lado do ☰ (a que o telemóvel vê)',
+      Boolean(sinoDeFora) && sinoDeFora.nextElementSibling
+      && /hamburger/.test(sinoDeFora.nextElementSibling.className),
+      sinoDeFora && sinoDeFora.nextElementSibling && sinoDeFora.nextElementSibling.className);
 
     /* «DESABILITADO EM PRINCÍPIO»: sem número não há sino — e não há um sino apagado a ocupar
      * espaço, que seria um aviso permanente de que não há aviso. */

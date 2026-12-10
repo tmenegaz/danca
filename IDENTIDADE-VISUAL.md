@@ -1819,6 +1819,71 @@ certa) ·
 `provar-cadastro-do-professor` (a ficha chegou) · `provar-saida-da-aluna` e `provar-cadastro-da-aluna`
 (o nicho do vínculo).
 
+### Os nichos: três numa fila, do quarto em diante duas colunas *(10/12/2026)*
+
+> «No modo de tela de celular, quando tiver três nichos, fica bom. Pode deixar eles alinhados na
+> horizontal. Agora a partir do quarto nichos você vai ter que colocar com duas colunas. Então vai
+> ficar duas linhas e duas colunas a partir do quarto nicho. E aí sim eu acho que dá pra colocar o
+> contador no chamadas. Aí eu acho que tem espaço.»
+
+**É uma regra, e não o ajuste de um cartão.** Três nichos cabem numa fila; do quarto em diante a fila
+aperta cada caixa até o valor deixar de se ler, e o desenho passa a **duas colunas** — duas linhas de
+duas, e o quinto (se um dia houver) numa terceira linha.
+
+| nichos | no computador | no telefone (≤768px) |
+|:--|:--|:--|
+| **2** | `.trio.trio-duo` — duas colunas | duas colunas |
+| **3** | `.trio` — três numa fila | três numa fila |
+| **4 ou mais** | `.trio.trio-quatro` — uma fila | **duas colunas, duas linhas** |
+| ≤ 360px | uma coluna | uma coluna |
+
+**Quem conta os nichos é a marcação, e não a folha.** O `auto-fit` conta **colunas que cabem**, não
+filhos: com `minmax(0, 1fr)` ele nunca transborda e por isso nunca vira sozinho. Quem emite a
+marcação sabe quantos são, e diz — é o mesmo critério (e o mesmo feitio de nome) do `.trio-duo`.
+
+**O contador de um nicho só cabe na fila de duas.** Numa fila de três a 390px cada nicho fica com
+124px, e o algarismo empurra o rótulo para a reticência — e o rótulo já diz «1 chamado». Nas duas
+colunas há largura, e ele volta. A regra é do telefone; no computador o contador fica sempre.
+
+**Como se mede.** `experimentos/provar-o-sino-no-telemovel.js`, secções F e G: a 390px o cartão de
+quatro dá **duas esquerdas e dois topos** distintos (duas colunas, duas linhas) e o de três dá três
+esquerdas e um topo; o contador está à vista no primeiro e escondido no segundo; e a 320px os quatro
+caem a uma coluna, sem transbordar a tela. Conta-se a **geometria das caixas**, e não os pedaços da
+string de `grid-template-columns` — com `auto-fit` ela sai com todas as pistas resolvidas (as vazias
+como `0px`, 34 entradas para três colunas), e isso mede a serialização do navegador, não o desenho.
+
+## O sino dos chamados — e no telefone ele sai da gaveta *(10/12/2026)*
+
+> «O sino com o contador não aparece quando eu estou no modo de tela de celular. […] O sininho vai
+> ficar fora desse hambúrguer, tá? Do lado de fora do hambúrguer. […] Não importa onde eu esteja, vai
+> aparecer o sino, mesmo se eu estiver num endereço …/breu. […] Não é somente quando eu tô em estúdio
+> bastidores.»
+
+**A peça é uma só** (`.sino`, desenhada na folha, montada pelo `nav.js`): o desenho do sino e o
+número na pílula do `.selo.contador`. O que muda é **onde ela mora**:
+
+| largura | casa do sino |
+|:--|:--|
+| computador | dentro do `.nav-links`, **imediatamente à esquerda** da palavra «Bastidores» |
+| telefone (≤768px), e ≤1140px com coluna | **fora** da gaveta: filha da barra, encostada à esquerda do ☰ |
+
+**Uma peça, dois lugares, e a folha escolhe pela posição.** Um elemento não pode estar dentro e fora
+da gaveta ao mesmo tempo; a alternativa — movê-lo por JavaScript a cada mudança de largura — seria um
+salto de layout no telefone, que é o que a nota do `resize` do iOS (`tools/templates/nav.js`) existe
+para evitar. São dois elementos iguais gerados pela mesma função, e o seletor distingue-os pelo pai:
+`.topnav > .sino` é o de fora, `.nav-links .sino` é o de dentro. **Nunca os dois à vista**: com a
+gaveta aberta apareceriam dois sinos com o mesmo número na mesma tela, e a leitura perguntaria qual é
+o bom.
+
+**Sem número não há sino.** `data-chamados` ausente ou zero não desenha nada — «desabilitado em
+princípio» não é um sino apagado a ocupar espaço, é nenhum sino.
+
+**Como se mede.** `experimentos/provar-o-sino-no-telemovel.js`, secções B a E, num navegador: a
+390px o sino de fora está à vista, **dentro da caixa da barra** e com a borda direita à esquerda da
+borda esquerda do ☰; a 1280px é o de dentro que está à vista, e continua imediatamente antes do grupo
+do Bastidores; com a gaveta aberta o de fora continua fora; e as duas cópias levam o mesmo número e o
+mesmo endereço, com o prefixo da escola.
+
 ## O «Gravar» que só acende quando algo muda *(23/11/2026)*
 
 > «Quando eu abro a aba habilitações, ela já carrega as habilitações iniciais do professor. Ela já

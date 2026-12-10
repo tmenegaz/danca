@@ -173,8 +173,21 @@ const RITMO = {
   })();
   conferir('o cartão da sala está na página', trecho.length > 0);
 
-  conferir('o cartão usa a forma de TRÊS (`trio`), e já não a de dois',
-    /class="trio"/.test(trecho) && !/class="trio trio-duo"/.test(trecho), trecho.slice(0, 200));
+  /* O CARTÃO DA SALA JÁ NÃO É UMA `.trio` — E ESTA ASSERÇÃO MEDIA A CAIXA ERRADA (10/12/2026).
+   *
+   * Ela procurava `class="trio"` numa janela de 4000 caracteres a contar do nome da sala, e a janela
+   * chegava ao cartão da ESCOLA, que usa a peça: passava por acidente. Quando o cartão da escola
+   * ganhou a quarta caixa e a classe `trio-quatro`, o acidente desfez-se e ela reprovou — o defeito
+   * já lá estava, e o verde é que era falso.
+   *
+   * O que a sala usa hoje são as DUAS COLUNAS da peça (`sala-colunas`: os ocupados à esquerda, os
+   * livres à direita), como ela pediu. A janela passa a ser a do cartão — 1200 caracteres, que é
+   * onde ele acaba —, para não voltar a medir o vizinho. As três asserções seguintes (o ritmo, a
+   * régua e o nicho do professor) continuam vermelhas, e são da mesma decisão adiada. */
+  const cartaoDaSala = html.slice(html.indexOf('Sala de Prova'), html.indexOf('Sala de Prova') + 1200);
+  conferir('o cartão da sala usa as duas colunas da peça (`sala-colunas`), e já não a `.trio`',
+    /class="sala-colunas"/.test(cartaoDaSala) && !/class="trio/.test(cartaoDaSala),
+    cartaoDaSala.slice(0, 200));
   conferir('…e continua a dizer o RITMO', /data-balao="ritmo"/.test(trecho), null);
   conferir('…e a RÉGUA', /data-balao="regua"/.test(trecho), null);
   conferir('…e NÃO diz «Conteúdos»', !/data-balao="conteudos"/.test(trecho),
