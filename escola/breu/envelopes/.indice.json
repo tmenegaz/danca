@@ -15,6 +15,7 @@
     "plano-20261203-2117.json",
     "plano-20261204-0800.json",
     "plano-20261204-1911.json",
+    "plano-20261210-1802.json",
     "po-20261202-2312.json",
     "po-20261202-2338.json",
     "po-20261203-0944.json",
@@ -269,6 +270,25 @@
       "ciclo": "01",
       "ajuste_de": "plano-20261204-0800",
       "gerado_em": "2026-12-04T19:11",
+      "variante": "breu-cortina-branca-bale-classico",
+      "objetivo": "Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.",
+      "turma": "Cortina branca",
+      "repertorio": [
+        "Battement jeté",
+        "Battement tendu",
+        "Plié",
+        "Relevé"
+      ],
+      "professorNome": "demi-plie"
+    },
+    "plano-20261210-1802.json": {
+      "id": "plano-20261210-1802",
+      "fonte": "plano",
+      "escola": "breu",
+      "professor": "demi-plie",
+      "ciclo": "01",
+      "ajuste_de": "plano-20261204-1911",
+      "gerado_em": "2026-12-10T18:02",
       "variante": "breu-cortina-branca-bale-classico",
       "objetivo": "Objetivo de teste 3: consolidar o alinhamento e a transferência de peso na turma Balé Nível 1 — Teste 3, com musicalidade e controle do movimento.",
       "turma": "Cortina branca",
