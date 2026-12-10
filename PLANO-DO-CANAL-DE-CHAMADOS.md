@@ -444,16 +444,16 @@ sem um Worker, sem KV e sem rede — que é a disciplina que o `consultores.js` 
 | **2.4** ✅ | As três etiquetas de filtro no nicho dos chamados (10/12/2026) | listar só os recebidos, só os em análise, só os concluídos; a etiqueta de uma faixa vazia nasce **desabilitada**; clicar na acesa devolve a lista inteira · **feito, 112 asserções no `provar-o-chamado-que-responde` (secção H) e 40 no `provar-o-sino-no-telemovel` (secção G)** — e é a mesma regra que está em `IDENTIDADE-VISUAL.md` §«A etiqueta que filtra» |
 | **3** ✅ | A fila no painel da raiz — lista, estados, mudança de estado | muda-se um estado e a mudança persiste; um chamado de outra escola não aparece · **feito, 10/12, commit `23cb36c0`** · testado à mão por ela a 10/12 |
 | **4** ✅ | `motor/nucleo/liberacao.js` — o token, o prazo, o uso único, a reemissão | o mesmo token não vale duas vezes; expirado não vale; reemitido invalida o anterior · **feito, 72 asserções** |
-| **5** ◐ | O âmbito `liberacao` no `segredo.js`, e a rota `/acesso/<token>` | um token de visita **não** abre uma liberação — e a prova mede a negativa |
-| **6** | A captura do IP **no aparelho que clica**, e a escrita na lista de IPs da escola | o IP gravado é o de quem clicou, e não o do Worker |
+| **5** ✅ | O âmbito `liberacao` no `segredo.js`, e a rota `/acesso/<token>` | um token de visita **não** abre uma liberação — e a prova mede a negativa · **feito, 10/12, commit `c4c5526f`**: a rota existe em `motor/servidor/producao.js` e é servida **antes** de todos os portões |
+| **6** ✅ | A captura do IP **no aparelho que clica**, e a escrita na lista de IPs da escola | o IP gravado é o de quem clicou, e não o do Worker · **feito, 10/12, commit `c4c5526f`**: `redeDoPedido` é o único lugar do sistema que **lê** um endereço, e sem endereço a abertura é **recusada** |
+| **6.1** ✅ | O lugar do gesto: o bloco escondido de **quem vai usar o aparelho** no «Fale conosco», e o botão que gera o link no painel da raiz | o bloco só existe para «Liberar mais um aparelho», e os três campos são exigidos **só** nesse tipo; o link nasce na raiz, vai para o e-mail e para o WhatsApp **do destino**, e a entrada do chamado guarda o **id**, nunca o link · **feito, 10/12, commits `e157a531` (`tools/`, congelado) e `7f06e123`, 33 asserções** |
 | **7** | O alerta no painel da raiz com os links, e a entrega no WhatsApp | o alerta chega; o link do WhatsApp leva à mensagem |
 | **8** | A 0a, com a excepção da rota `/acesso/<token>` declarada | a escola abre da rede autorizada e dá 404 fora; **o link do acesso abre de qualquer rede** |
 
-**◐ = metade medida, e a outra metade não.** O âmbito `liberacao` está em `segredo.js` e está
-provado (o mesmo token dá hashes diferentes por âmbito — é aritmética, não convenção de nomes), mas
-a **rota `/acesso/<token>` não existe**: `grep` em `motor/servidor/` não a encontra, a 09/12/2026. A
-fase 6 é que a constrói. Marcar a 5 como fechada seria dizer «está feito» sobre o que não foi medido
-— e o número que aqui se escrevesse não teria onde ser conferido.
+**◐ não sobrou nenhum, a 10/12/2026.** O âmbito `liberacao` estava em `segredo.js` desde a fase 4,
+mas a **rota `/acesso/<token>` não existia** — e essa metade ficou escrita como meio até a fase 6 a
+construir. Construída, e mais: a rota é servida antes de todos os portões, porque uma escola desligada
+para consertar um problema é exactamente quando alguém precisa de entrar num aparelho novo.
 
 **A fase 2 foi refeita a meio, e é o próprio método a funcionar.** Ela viu a página e disse que o
 chamado já tem casa — o «Fale conosco» do rodapé. A §0.2 regista a correcção, e as fases **2.1 a
@@ -499,5 +499,6 @@ do §8.0 do `PLANO-DOS-RELATORIOS.md`.
 | **D3** | a liberação serve **uma vez**, ou serve até expirar? | **uma vez**, e a §4 diz o que se vê na segunda | um link que serve muitas vezes é uma rede inteira a entrar por um telefone emprestado |
 | **D4** | o prazo do link de liberação — sete dias? | **sete**, contra os trinta da visita | um link de visita espera uma decisão; um link de acesso espera um clique |
 | **D5** | quem pode **revogar** uma vaga — ela, na raiz, ou também a direção da escola? | **as duas**, com registo de quem revogou | a escola é dona do próprio elenco; ela é dona da infraestrutura |
-| **D6** | o chamado «mais um aparelho» **gera o link sozinho**, ou é ela que o cria ao atender? | **ela**, ao atender | um link que nasce de um pedido ainda não lido seria uma porta aberta por quem pediu |
+| **D6** ✅ | o chamado «mais um aparelho» **gera o link sozinho**, ou é ela que o cria ao atender? | **ela**, ao atender | um link que nasce de um pedido ainda não lido seria uma porta aberta por quem pediu · **decidido por ela a 10/12/2026, e o sítio também**: *«a escola não libera nada, quem libera sou eu»* — o gesto vive no painel da raiz, na linha do chamado, e não num nicho novo da escola |
+| **D8** | o link do aparelho leva também um **código de seis dígitos**, como o acesso da aluna (§10.4 do `PLANO-DOS-RELATORIOS.md`)? | **não**, e o código fica para a aluna | o link já é pessoal, de uso único e com sete dias: um código a mais sobre um link que só se abre uma vez não acrescenta segurança, acrescenta um passo a quem já está com o telemóvel na mão. Para a aluna é outro caso — lá o link viaja por WhatsApp para uma família, e o código é o que impede que quem vê a mensagem entre |
 | **D7** | quantos chamados abertos ao mesmo tempo por escola? | **sem tecto**, e a fila ordena | um tecto transformaria um problema em recusa |

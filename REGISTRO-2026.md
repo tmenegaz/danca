@@ -73819,3 +73819,86 @@ mostrar o IP → **1**; a chave `ips` fora da lista do expurgo → **2**.
 
 `correr-provas --mudou` com `--paralelo=2`: **0 regressões**. A `provar-a-dobra-so-onde-ela-pediu`
 falhou uma vez com `--paralelo=4` e passa sozinha em **5 segundos** — é contenção, não defeito.
+
+## 10/12/2026 — O link nasce no «Fale conosco»: quem libera é ela, e o destino é quem vai usar o aparelho
+
+**O que motivou.** As fases 5 e 6 fecharam com as três rotas provadas e a página a abrir, e ficaram
+com uma pergunta por decidir: **onde vive o gesto**. A 10/12 apresentei três hipóteses — o quinto
+nicho «Acessos» no cartão da escola, a ação na linha do chamado, ou as duas. A resposta veio como
+correção, e é uma frase que vale mais do que as três hipóteses juntas:
+
+> «A escola não libera nada, quem libera sou eu.»
+
+O quinto nicho no cartão da escola não era só desajeitado: era **conceptual errado**. Quem libera um
+aparelho é a proprietária da infraestrutura, não a escola que pediu. E um sítio novo também não — o
+espaço de comunicação com ela já existe, é o «Fale conosco» com as suas listas fechadas, e criar
+outro seria a segunda superfície para a mesma coisa que a §0.2 deste plano já tinha morto.
+
+**O que foi decidido.**
+
+- **O gesto vive no «Fale conosco»**, e não num nicho novo. Escolhido o tipo «Liberar mais um
+  aparelho», **um bloco escondido se abre** — e o que ele pede é o contacto de **quem vai usar o
+  aparelho**, não o da escola. É a dona Maria que vai abrir a página no telemóvel dela, e é para lá
+  que o link tem de ir. Os campos da escola já estão no topo, somente leitura.
+- **Os três campos do destino são exigidos só nesse tipo.** `pedeDestino()` responde; a validação do
+  `contato.js` exige nome, e-mail e telefone **quando e apenas quando** o tipo é esse. Os outros seis
+  tipos continuam sem bloco e sem exigência, e escolher outro tipo depois **limpa** o bloco.
+- **O link nasce na raiz.** `POST /api/contatos/acesso` procura a entrada, recusa tipo que não é
+  deste, recusa destino incompleto, recusa entrada sem escola, cria o link no cofre **daquela**
+  escola, compõe o endereço com `painel.baseDasEscolas` — o `/breu` que já custou caro a esquecer — e
+  manda o e-mail.
+- **Na entrada fica o id do acesso, nunca o link.** Um link guardado é um link a mais em cada leitura
+  do KV, e neste sistema o token não se guarda em sítio nenhum: só o hash. A entrada leva
+  `acesso: {id, em, email}`.
+- **O painel não recarrega ao gerar.** `gerarLinkDeAcesso()` insere o bloco de copiar e colar na
+  própria linha. O link existe **uma vez** — recarregar a página seria mostrá-lo a ninguém.
+- **O WhatsApp continua manual**, e está dito: o botão abre `wa.me` com a mensagem pronta. A API da
+  Meta (fase D do `PLANO-DOS-RELATORIOS.md`) não existe.
+
+**Onde entrou.**
+
+- `motor/nucleo/contato.js` — `TIPO_COM_DESTINO`, `pedeDestino()`, o bloco `destino` validado com os
+  normalizadores da casa, e `comporLinkDeAcesso()`.
+- `motor/servidor/raiz.js` — `POST /api/contatos/acesso`: o link, o e-mail, e a marca na entrada.
+- `motor/servidor/painel-html.js` — o destino debaixo do Assunto, a ação `data-acesso`, e
+  `numeroDoWhatsapp` exportado.
+- `tools/templates/nav.js` — o bloco `#fale-destino`, `sincronizarComOTipo()` a levantá-lo e a
+  limpá-lo, e a validação do lado do cliente.
+- `experimentos/provar-o-pedido-que-vira-link.js` — **novo**, 33 asserções, do formulário ao
+  telemóvel da dona Maria num caminho só.
+
+**Motivo declarado — os congelados.** Este trabalho toca `tools/templates/nav.js`, que
+`CONGELAMENTO.md` congela. O motivo: **sem o bloco escondido não há pedido de aparelho** — o
+formulário não tem onde recolher o contacto de quem vai usar o telemóvel, e o link não tem para onde
+ir. A alteração é **acrescento de comportamento numa peça que já existe**, e o que **não muda** fica
+dito: a fórmula do `hash-ciclo.sh`, a cobertura dos validadores, as regras de `REGRAS.md`, as pétreas
+de `PROTOCOLO.md` e a geometria das peças da folha. Foi em **commit próprio** (`e157a531`), separado
+do `estrutura` (`7f06e123`), como o congelamento exige.
+
+**Com o quê.** `motor/nucleo/contato.js`, `motor/servidor/raiz.js`, `motor/servidor/painel-html.js`,
+`tools/templates/nav.js`, `.gitignore` (a declaração `!experimentos/provar-o-pedido-que-vira-link.js`,
+sem a qual a prova existiria só no meu disco), `experimentos/provar-o-chamado-que-responde.js` (112),
+`experimentos/provar-o-fale-conosco-das-escolas.js` (79), `PLANO-DO-CANAL-DE-CHAMADOS.md` §8 e §10.
+
+**Referências.** `PLANO-DO-CANAL-DE-CHAMADOS.md` §4 (o link pessoal), §5 (a conta dos aparelhos) e
+§10 D6; `CONGELAMENTO.md`; `motor/nucleo/liberacao.js` (as 72 asserções que já estavam certas).
+
+**As medidas.** `provar-o-pedido-que-vira-link.js` — **33 asserções**, e **duas mutações mordem**:
+guardar o link na entrada do chamado → **1**; tirar o botão do painel → **3**.
+`provar-o-chamado-que-responde` em 112, `provar-o-fale-conosco-das-escolas` em 79, e
+`correr-provas --mudou` sem regressões.
+
+**Uma falha que se explica não se repete às cegas.** O `pre-commit` do commit de `tools/` reprovou a
+`provar-compasso-limpo`, que **passa sozinha** e passou em **três reproduções seguidas** sob as
+mesmas condições. É contenção — o `pre-commit` corre as provas dos módulos tocados com um tecto
+apertado. O commit foi repetido e passou. Fica escrito porque a próxima sessão vai ver a mesma coisa
+e precisa de saber que já foi medida.
+
+**O que ainda não está feito.**
+
+- **Ela ainda não testou à mão.** O caminho está provado em 33 asserções, mas a regra do §8 é o teste
+  dela na leaf, e esse não aconteceu.
+- **A entrega no WhatsApp é manual** (`wa.me`). A API da Meta não existe.
+- **O código de seis dígitos não entra neste link** — fica para o acesso da aluna (§10.4 do
+  `PLANO-DOS-RELATORIOS.md`), e a razão está em §10 D8 do plano dos chamados.
+- **O portão de IPs da 0a continua a não existir.** A lista `ips` é escrita e nada a consulta ainda.
