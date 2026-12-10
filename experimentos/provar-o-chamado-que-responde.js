@@ -277,6 +277,82 @@ const ENTRADA = {
       !/Fale conosco/.test(miolo) && !/acompanha a resposta/.test(miolo), miolo.trim());
   }
 
+  console.log('\nE3. O CONTADOR ZERA AO ABRIR — a marca de «já olhei»');
+  {
+    /* «Depois que eu abri o nicho, o contador não tá atualizado. Ele continua marcando um. Eu já
+     * abri, já cliquei. Então se foi feito o clique, zera o contador.»
+     *
+     * O PRIMEIRO NÚMERO ERA «quantos não estão concluídos» — e ler não conclui, portanto nunca
+     * zerava. Passou a ser «o que mudou desde a última vez que olhei». */
+    const ENTRADA_BREU = Object.assign({}, ENTRADA, { atualizadoEm: QUANDO });
+    provar('sem nunca ter olhado, todas as novidades contam',
+      contato.novidadesDaEscola([ENTRADA_BREU], 'breu', '') === 1, null);
+    provar('depois de olhar (marca posterior), o contador ZERA',
+      contato.novidadesDaEscola([ENTRADA_BREU], 'breu', '2026-12-10T13:00:00.000Z') === 0, null);
+    provar('…e volta a contar quando o estado muda outra vez',
+      contato.novidadesDaEscola(
+        [Object.assign({}, ENTRADA_BREU, { atualizadoEm: '2026-12-10T14:00:00.000Z' })],
+        'breu', '2026-12-10T13:00:00.000Z') === 1, null);
+    provar('…e o pedido de outra escola nunca conta',
+      contato.novidadesDaEscola([Object.assign({}, ENTRADA_BREU, { escolaSlug: 'viva' })], 'breu', '') === 0, null);
+    /* A ENTRADA ANTIGA NÃO TEM `atualizadoEm`: o último instante é o `quando` da criação. */
+    provar('a entrada antiga usa o carimbo da criação para «quando mudou»',
+      contato.novidadesDaEscola([{ quando: QUANDO, escolaSlug: 'breu' }], 'breu', '2026-12-10T10:00:00.000Z') === 1
+      && contato.novidadesDaEscola([{ quando: QUANDO, escolaSlug: 'breu' }], 'breu', '2026-12-10T12:00:00.000Z') === 0,
+      null);
+
+    /* E A ROTA QUE GRAVA A MARCA, com o bilhete da direção. */
+    let gravado = null;
+    const kv = {
+      async get(k) {
+        if (k === 'contatos/entradas') return JSON.stringify([ENTRADA_BREU]);
+        if (k === 'bastidores/breu/chamados-visto') return gravado;
+        return null;
+      },
+      async put(k, v) { if (k === 'bastidores/breu/chamados-visto') gravado = v; },
+      async delete() {}, async list() { return { keys: [] }; },
+    };
+    const env = {
+      ESCOLA_SLUG: 'breu', ESCOLA_HABILITADA: 'sim', PADD_KV: kv,
+      ASSETS: { async fetch() { return { ok: false, status: 404, json: async () => ({}), text: async () => '' }; } },
+      SENHA_ADMIN: 'senha-da-direcao', SENHA_PROFESSOR: 'p', PROFESSOR_SLUG: 'demi-plie',
+      PROFESSOR_NOME: 'Demi Plié', SENHA_CRIPTO: 'c',
+    };
+    const semBilhete = await bastidores.fetch(new Request('https://breu.exemplo.com/api/bastidores/chamados-visto', { method: 'POST' }), env);
+    provar('sem bilhete, a marca não é gravada', Boolean(semBilhete) && semBilhete.status === 401, semBilhete && semBilhete.status);
+    provar('…e nada foi escrito', gravado === null, gravado);
+
+    const entrada = await bastidores.fetch(new Request('https://breu.exemplo.com/api/bastidores/validar-producao', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha: 'senha-da-direcao' }),
+    }), env);
+    const bilhete = (await entrada.json()).token;
+    const comBilhete = await bastidores.fetch(new Request('https://breu.exemplo.com/api/bastidores/chamados-visto', {
+      method: 'POST', headers: { 'x-lastro-token': bilhete },
+    }), env);
+    provar('com o bilhete da direção, a marca é gravada', Boolean(comBilhete) && comBilhete.status === 200,
+      comBilhete && comBilhete.status);
+    /* A CHAVE, MEDIDA NA FUNÇÃO — e não comparada com uma string escrita aqui. A primeira versão
+     * desta asserção era tautológica: `'bastidores/breu/chamados-visto' === 'bastidores/breu/
+     * chamados-visto'` é sempre verdade, e passaria com a chave a mudar no produto. O que importa é
+     * o PREFIXO: é `bastidores/<escola>/` que o expurgo enumera para saber se ainda há dado, e é
+     * ele que apaga. Uma marca fora dele sobreviveria à escola. */
+    provar('…e ela vive no prefixo que o expurgo enumera e apaga',
+      bastidores.chaveDoVisto('breu') === 'bastidores/breu/chamados-visto',
+      bastidores.chaveDoVisto('breu'));
+    provar('…e sem escola não há chave nenhuma', bastidores.chaveDoVisto('') === '', bastidores.chaveDoVisto(''));
+    provar('…e a marca foi mesmo gravada', gravado !== null, gravado);
+
+    /* O ESTÚDIO, com a marca gravada: nem sino nem contador. */
+    const h = await (await bastidores.fetch(new Request('https://breu.exemplo.com/bastidores/estudio'), env)).text();
+    provar('com a marca gravada, o Estúdio já não acende o sino',
+      !/data-chamados="/.test((h.match(/<html[^>]*>/) || [])[0] || ''), (h.match(/<html[^>]*>/) || [])[0]);
+    provar('…nem mostra o número na caixa',
+      !/data-balao="chamados"[\s\S]{0,300}?selo alerta contador/.test(h), null);
+    provar('…e o valor da caixa diz o TOTAL, não o que é novo',
+      /data-balao="chamados"[\s\S]{0,400}?trio-v">1 chamado</.test(h), null);
+  }
+
   console.log('\nF. O sino no menu — a peça, a posição e o estado');
   {
     const nav = fs.readFileSync(path.join(raiz, 'tools/templates/nav.js'), 'utf8');

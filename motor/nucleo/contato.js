@@ -431,9 +431,39 @@ function daEscola(lista, slug) {
   return (Array.isArray(lista) ? lista : []).filter((e) => e && String(e.escolaSlug || '').trim() === alvo);
 }
 
-/** Quantos pedidos de uma escola ainda não estão concluídos — o número do sino. */
+/** Quantos pedidos de uma escola ainda não estão concluídos — o número do vaco da caixa. */
 function porConcluir(lista) {
   return (Array.isArray(lista) ? lista : []).filter((e) => e && !estaConcluida(e)).length;
+}
+
+/**
+ * AS NOVIDADES — o número do SINO, e é outra conta (10/12/2026).
+ *
+ * Palavras dela, e são o defeito: «depois que eu abri o nicho, o contador não tá atualizado. Ele
+ * continua marcando um. Eu já abri, já cliquei. Então se foi feito o clique, zera o contador.»
+ *
+ * O PRIMEIRO NÚMERO ERA «quantos não estão concluídos», e por isso não zerava ao abrir: ler não
+ * conclui, e um chamado em análise nunca deixaria de contar. Esse número responde «quanto trabalho
+ * tenho», e é o número d'ELA, na fila do painel da raiz.
+ *
+ * O da escola responde outra pergunta: **o que mudou desde a última vez que olhei**. Uma escola não
+ * tem fila — tem um recado. O sino acende quando há recado novo e apaga quando ela o lê, e volta a
+ * acender quando o estado muda outra vez (é a direção a responder-lhe).
+ *
+ * A marca é `vistoEm`, escrita quando o nicho abre, e vive por escola
+ * (`bastidores/<escola>/chamados-visto`) — o prefixo que o expurgo enumera e apaga.
+ *
+ * «Mudou» é o ÚLTIMO instante de cada pedido: `atualizadoEm`, e `quando` nas entradas antigas, que
+ * não o têm. Um pedido criado depois da marca conta; um pedido em análise desde antes dela, não.
+ */
+function novidadesDaEscola(lista, slug, vistoEm) {
+  const pedidos = daEscola(lista, slug);
+  const marca = String(vistoEm == null ? '' : vistoEm).trim();
+  if (!marca) return pedidos.length;
+  return pedidos.filter((e) => {
+    const ultimo = String((e && (e.atualizadoEm || e.quando)) || '');
+    return ultimo > marca;
+  }).length;
 }
 
 /**
@@ -770,6 +800,7 @@ module.exports = {
   estaConcluida,
   daEscola,
   porConcluir,
+  novidadesDaEscola,
   mudarEstadoDaEntrada,
   marcarAviso,
   quantosPorLer,

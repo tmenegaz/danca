@@ -5807,6 +5807,43 @@ function sessaoNaBarra() {
  * não tem contacto», que é diferente de «não se sabe».
  */
 /**
+ * A MARCA DE «JÁ OLHEI» — quando a escola abriu o nicho dos chamados pela última vez.
+ *
+ * Vive em `bastidores/<escola>/chamados-visto`, e o prefixo é o que importa: é **esse** que o
+ * expurgo enumera para saber se ainda há dado da escola, e é ele que apaga. Uma marca guardada
+ * fora dele sobreviveria à escola.
+ *
+ * O QUE ELA RESPONDE, e é a diferença que ela veio fazer: o sino conta **o que mudou desde esta
+ * marca**, e não «quantos não estão concluídos». Palavras dela: «depois que eu abri o nicho, o
+ * contador não tá atualizado. Ele continua marcando um. Eu já abri, já cliquei. Então se foi feito
+ * o clique, zera o contador.»
+ */
+function chaveDoVisto(escola) {
+  const alvo = String(escola || '').trim();
+  return alvo ? 'bastidores/' + alvo + '/chamados-visto' : '';
+}
+
+async function lerVisto(kv, escola) {
+  const chave = chaveDoVisto(escola);
+  if (!chave || !kv || typeof kv.get !== 'function') return '';
+  try {
+    const bruto = await kv.get(chave);
+    const dados = bruto ? JSON.parse(bruto) : null;
+    return String((dados && dados.em) || '').trim();
+  } catch (erro) { return ''; }
+}
+
+async function gravarVisto(kv, escola, quando) {
+  const chave = chaveDoVisto(escola);
+  if (!chave || !kv || typeof kv.put !== 'function') return false;
+  const em = String(quando || new Date().toISOString());
+  try {
+    await kv.put(chave, JSON.stringify({ em }));
+    return true;
+  } catch (erro) { return false; }
+}
+
+/**
  * O CONTACTO DA CASA, LIDO DE ONDE ELE ESTIVER (09/12/2026) — e não só do cadastro.
  *
  * A `breu` da leaf foi criada antes de a escola ter e-mail próprio, e o cadastro dela não tem
@@ -6047,6 +6084,8 @@ async function dadosDaEscolaParaAProducao(env, kv, escola) {
    * fora — não se sabe de quem são, e mostrar a de uma escola na página de outra é o pior erro que
    * esta lista podia cometer. */
   const chamados = contatoDoNucleo.daEscola(contatoDoNucleo.lerLista(await ler(contatoDoNucleo.CHAVE, true)), escola);
+  /* QUANDO ESTA ESCOLA OLHOU O NICHO PELA ÚLTIMA VEZ — o sino conta o que mudou desde então. */
+  const chamadosVisto = await lerVisto(kv, escola);
   /* O MODO DE ENSAIO — o relógio comprimido, por escola e desligado por omissão (17/11/2026).
    *
    * «Vamos colocar que um plano, ao invés de ser mensal, ele dura apenas 3 minutos, que daí eu vou
@@ -6119,6 +6158,7 @@ async function dadosDaEscolaParaAProducao(env, kv, escola) {
     contrato,
     /* OS CHAMADOS DESTA ESCOLA, para o nicho novo de «A escola» — recortados pelo `escolaSlug`. */
     chamados,
+    chamadosVisto,
     pix: pix && pix.chave ? pix : null,
     /* AS COBRANÇAS DESTA ESCOLA, todas — `{ 'AAAA-MM': {texto, em} }`. O LEITOR ENTREGA O FACTO e
      * cada consumidor aplica a sua regra: o cartão «Pagar» mostra só as dos meses em aberto (uma
@@ -6166,7 +6206,7 @@ async function dadosDaEscolaParaAProducao(env, kv, escola) {
  * O QUE ELE NÃO PODE FAZER: escrever. Não há botão que mude o estado comercial, o plano ou o
  * pagamento. Quem habilita é ela, no painel do `danca`; quem concilia é ela, à mão.
  */
-function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas, chamados }) {
+function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas, chamados, chamadosVisto }) {
   const c = cadastro || {};
   const s = situacao || {};
   const nome = String(c.escolaNome || escola || '').trim();
@@ -6214,7 +6254,16 @@ function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas, 
    * SÓ APARECE QUANDO HÁ O QUE ANUNCIAR: um «0» ao lado de uma palavra é ruído, e é a regra que o
    * `contatos-por-ler` já segue. O número é o dos chamados NÃO CONCLUÍDOS — um chamado concluído já
    * não pede nada a ninguém. */
-  const emAberto = contatoDoNucleo.porConcluir(chamados);
+  /* O NÚMERO DO SINO, E O QUE ELE CONTA (10/12/2026).
+   *
+   * Era `porConcluir` — «quantos não estão concluídos» —, e por isso não zerava ao abrir: ler não
+   * conclui, e um chamado em análise nunca deixaria de contar. Palavras dela: «Eu já abri, já
+   * cliquei. Então se foi feito o clique, zera o contador.»
+   *
+   * Passou a contar **o que mudou desde a última vez que ela olhou** — `novidadesDaEscola`, com a
+   * marca `chamadosVisto` que se grava quando o nicho abre. Um sininho de escola não é uma fila de
+   * trabalho: é um recado que se apaga quando é lido, e que volta a acender quando há outro. */
+  const emAberto = contatoDoNucleo.novidadesDaEscola(chamados, escola, chamadosVisto);
   const caixa = (balao, rotulo, valor, contagem) =>
     '<button type="button" class="trio-item" data-balao="' + balao + '" aria-expanded="false"'
     + ' aria-controls="es-painel-' + balao + '" aria-label="ver ' + rotulo.toLowerCase()
@@ -6241,9 +6290,14 @@ function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas, 
     + caixa('pagar', 'Pagar', pix && pix.chave ? 'Pix' : 'sem chave')
     /* «Esse nicho vai ficar depois do pagar à direita» — é o que esta linha faz: a fila é a mesma, e
      * ele é o último. */
+    /* O VALOR DA CAIXA DIZ O QUE HÁ, e não repete o número do contador. «1 em aberto» ao lado do
+     * algarismo «1» era o mesmo dado duas vezes na mesma caixa — e depois de a marca existir, «em
+     * aberto» passou a ser falso: um chamado em análise está aberto e já foi lido. A caixa diz o
+     * total; o contador diz o que é novo. */
     + caixa('chamados', 'Chamados',
-      emAberto ? (emAberto === 1 ? '1 em aberto' : emAberto + ' em aberto')
-        : ((Array.isArray(chamados) && chamados.length) ? 'nenhum em aberto' : 'nenhum'),
+      Array.isArray(chamados) && chamados.length
+        ? (chamados.length === 1 ? '1 chamado' : chamados.length + ' chamados')
+        : 'nenhum',
       emAberto)
     + '</div>'
     /* OS PAINÉIS VÊM DEPOIS DA FILA, e não dentro dela: é a `.trio-painel` que a folha desenha
@@ -9925,8 +9979,10 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     /* O SINO DOS CHAMADOS no Estúdio (10/12/2026) — o mesmo atributo que a ponte escreve na Porta, e
      * o mesmo desenho no `nav.js`. Aqui o número já está à mão: é a lista que o nicho acabou de
      * receber. */
-    + (contatoDoNucleo.porConcluir(dadosDaEscola && dadosDaEscola.chamados) > 0
-      ? ' data-chamados="' + contatoDoNucleo.porConcluir(dadosDaEscola && dadosDaEscola.chamados) + '"'
+    + (contatoDoNucleo.novidadesDaEscola(
+      dadosDaEscola && dadosDaEscola.chamados, escola, dadosDaEscola && dadosDaEscola.chamadosVisto) > 0
+      ? ' data-chamados="' + contatoDoNucleo.novidadesDaEscola(
+        dadosDaEscola && dadosDaEscola.chamados, escola, dadosDaEscola && dadosDaEscola.chamadosVisto) + '"'
       : '')) +
     '<style>' +
     // A IDENTIDADE É A MESMA DA RAIZ («criar nova escola») e do pacote do ciclo: as
@@ -23822,6 +23878,34 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * tradições diferentes em cada um, e a pergunta é sobre ESTA sala. Lê-se o mapa por id (é o
      * que o perfil guarda) a partir do nome (é o que a sala guarda) — o mesmo par que o passo 2
      * resolve com `idDaModalidadeDoCatalogo`. */
+    /* ABRIR O NICHO DOS CHAMADOS É O GESTO QUE APAGA O SINO (10/12/2026).
+     *
+     * «Se foi feito o clique, zera o contador.» Grava-se a marca e apaga-se o número SEM recarregar
+     * a página: recarregar fecharia o nicho que a pessoa acabou de abrir, e ela veria a lista
+     * piscar. O número desaparece dos dois sítios que o mostram — o contador da caixa e o
+     * `data-chamados` que o `nav.js` já desenhou como sino.
+     *
+     * A ESCRITA É BEST-EFFORT, e é de propósito: se falhar, o nicho continua aberto e a lista
+     * continua à vista. Perder a marca é um sino que acende outra vez; impedir a leitura seria pior
+     * do que o defeito que isto veio corrigir.
+     *
+     * O `TOKEN` da página não precisa de ser passado à mão: o embrulho do `fetch` (o portão da
+     * Fase 0b) já põe o bilhete em todo o pedido a `/api/bastidores/`. */
+    '  if (alvo === "chamados" && !abertoAgora) {' +
+    '    try {' +
+    '      fetch("/api/bastidores/chamados-visto", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })' +
+    '        .then(function(r){ return r.ok; })' +
+    '        .then(function(ok){' +
+    '          if (!ok) return;' +
+    '          var selos = li ? li.querySelectorAll(".selo.contador") : [];' +
+    '          for (var k = 0; k < selos.length; k++) selos[k].parentNode.removeChild(selos[k]);' +
+    '          document.documentElement.removeAttribute("data-chamados");' +
+    '          var sino = document.querySelector(".sino");' +
+    '          if (sino && sino.parentNode) sino.parentNode.removeChild(sino);' +
+    '        })' +
+    '        .catch(function(){});' +
+    '    } catch (e) {}' +
+    '  }' +
     '  if (alvo === "professor" && !abertoAgora && li) {' +
     '    var alvosTrad = li.querySelectorAll("[data-tradicao-de]");' +
     '    Array.prototype.slice.call(alvosTrad).forEach(function(el){' +
@@ -26104,6 +26188,31 @@ async function fetch(request, env, extras) {
    * (`bastidores/<escola>/`), e o expurgo leva-o consigo. Guardar ali a habilitação faria dela um
    * dado do tenant — a competência da pessoa sairia com o contrato.
    * =================================================================================== */
+
+  /* O NICHO DOS CHAMADOS FOI ABERTO — a marca de «já olhei» (10/12/2026).
+   *
+   * «Depois que eu abri o nicho, o contador não tá atualizado. Ele continua marcando um. Eu já abri,
+   * já cliquei. Então se foi feito o clique, zera o contador.»
+   *
+   * É um `POST` porque ESCREVE, e por isso o portão das leituras não lhe toca (ele só olha `GET`).
+   * Mas o bilhete é exigido: quem grava a marca é alguém dentro da escola, e o `autorizacaoDirecaoOk`
+   * é o mesmo guarda das outras escritas da direção.
+   *
+   * QUEM PODE: a direção (o Estúdio) e o professor (a Porta). O sino existe nas duas superfícies, e
+   * o nicho — que é onde os chamados se leem — só na primeira. Marcar «vi» a partir da Porta sem
+   * poder ler seria apagar um aviso sem ver o recado; por isso o pedido do professor é RECUSADO, e
+   * a resposta di-lo com todas as letras em vez de fingir que gravou. */
+  if (path === '/api/bastidores/chamados-visto' && request.method === 'POST') {
+    const autorizado = await autorizacaoDirecaoOk(env, {
+      token: String((request.headers && request.headers.get('x-lastro-token')) || '').trim(),
+    });
+    if (!autorizado) {
+      return json(401, { ok: false, erro: 'entre no Estúdio para ver os chamados da escola' });
+    }
+    const gravado = await gravarVisto(kv, escola, new Date().toISOString());
+    if (!gravado) return json(503, { ok: false, erro: 'não foi possível gravar a marca agora' });
+    return json(200, { ok: true, em: new Date().toISOString() });
+  }
 
   // GET /api/bastidores/perfil?professor=<slug> — o perfil de um professor da escola.
   if (path === '/api/bastidores/perfil' && request.method === 'GET') {
@@ -32971,6 +33080,7 @@ const ROTAS_QUE_PRECISAM_DA_CADEIA = [
 module.exports = {
   identidadeDoContato,
   identidadeDaCasa,
+  chaveDoVisto,
   /* O PORTÃO DAS LEITURAS — a política fica aqui, ao lado das rotas que governa; quem a aplica é
    * a fronteira de rede (`producao.js`), que é o único chamador do motor em produção. */
   portaoDasLeituras,

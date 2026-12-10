@@ -661,8 +661,18 @@ async function chamadosDaEscola(env) {
   if (!kv || typeof kv.get !== 'function' || !escola) return null;
   try {
     const contato = require('../nucleo/contato.js');
-    const lista = contato.daEscola(contato.lerLista(await kv.get(contato.CHAVE)), escola);
-    const quantos = contato.porConcluir(lista);
+    /* AS DUAS LEITURAS EM PARALELO (10/12/2026): a caixa de entrada e a marca de «já olhei». São
+     * chaves diferentes e independentes — em série seria o dobro do tempo de relógio por uma
+     * diferença que não existe. */
+    const [bruto, marca] = await Promise.all([
+      kv.get(contato.CHAVE),
+      kv.get('bastidores/' + escola + '/chamados-visto'),
+    ]);
+    let vistoEm = '';
+    try { vistoEm = String((JSON.parse(marca || '{}') || {}).em || ''); } catch (erro) { vistoEm = ''; }
+    const lista = contato.daEscola(contato.lerLista(bruto), escola);
+    /* O NÚMERO É O DAS NOVIDADES, e não o dos não concluídos (ver `novidadesDaEscola`). */
+    const quantos = contato.novidadesDaEscola(lista, escola, vistoEm);
     return quantos > 0 ? String(quantos) : null;
   } catch (erro) {
     return null;

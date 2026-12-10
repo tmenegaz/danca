@@ -73436,3 +73436,90 @@ correcção certa, porque o comentário que explica o defeito cita o `fetch` ant
 
 Mutações: o envio a voltar ao caminho absoluto → **2**; a ponte a deixar de declarar o prefixo → **1**;
 a frase do vazio a voltar a explicar → **2**; a nota debaixo da lista a voltar → **1**.
+
+## 10/12/2026 — O link do sino perdia o prefixo, e o contador não zerava porque contava a coisa errada
+
+### O link: ela clicou antes de o deploy chegar
+
+Ela testou e o sino levou a `/bastidores/estudio?abrir=chamados#a-escola` — sem o `/breu`. **Esse
+defeito já estava corrigido e commitado** (`5ea49b54`), mas o deploy da leaf ainda não tinha
+chegado quando ela clicou. Medido depois, na página real: o href é
+`/breu/bastidores/estudio?abrir=chamados#a-escola`.
+
+**A lição, e é sobre o método e não sobre o código:** eu corrigi o `fetch`, vi o sino aparecer com o
+número certo, e **não fui olhar para onde ele levava**. O número certo tapa o endereço errado — quem
+vê «1» no sino não vê que o link está partido. O `href` só foi medido quando ela o clicou.
+
+**E a pergunta dela é a pergunta certa:** *«toda hora tem que corrigir na mão essa URL, porque sempre
+falta o barra breu. É lá no Cloudflare?»* Não é — e a resposta está abaixo, porque ela é a raiz de
+três defeitos iguais em dois dias.
+
+### Porque é que o `/breu` falta uma e outra vez — e não é no Cloudflare
+
+**No Cloudflare não se pode pôr.** O subdomínio é um nome de máquina (`lastro-teste.lastro-leaf.
+workers.dev`), e um nome de máquina não leva caminho: o `/` não é aceite, e não é limitação de
+interface — um *host* não tem barra. O `/breu` **só pode existir dentro do Worker**, que é quem
+recebe o caminho e decide.
+
+**O que existe hoje é uma escolha, e é boa:** um Worker serve N escolas, e cada escola vive no
+primeiro segmento (`/breu/…`). É o que faz o produto caber num Worker só. **O que falta não é o
+Cloudflare — é o código saber sempre em que segmento está.** E o padrão dos três defeitos é o mesmo:
+
+| o que faltou | onde | porquê |
+|:--|:--|:--|
+| `href="/"` e `/assets/…` | HTML | a reescrita de caminhos não cobria a barra sozinha (08/12) |
+| pastas das variantes | HTML | `RAIZES_DO_APP` é uma lista fixa e a pasta nasce com a escola (08/12) |
+| `fetch('/api/contato')` | **JavaScript** | a reescrita só toca em HTML, e um script é corpo servido |
+| `href="/bastidores/…"` do sino | **JavaScript** | o mesmo sítio, agora num `href` montado à mão |
+
+**A causa não é distracção: é haver dois mundos.** O HTML é reescrito por uma função que sabe o
+prefixo; o JavaScript não é reescrito por ninguém, e cada caminho escrito lá dentro tem de se lembrar
+sozinho. **A regra que fica, e vale para o próximo:** *nenhum caminho absoluto se escreve dentro de um
+script — o prefixo vem da página (`data-raiz`) e compõe-se.* A prova mede os dois que existem hoje, e
+um terceiro vai bater na mesma parede se a regra não for seguida.
+
+### O contador: não era um bug de actualização, era a conta errada
+
+> «Depois que eu abri o nicho, o contador não tá atualizado. Ele continua marcando um. Eu já abri, já
+> cliquei. Então se foi feito o clique, zera o contador.»
+
+**O número estava a responder a outra pergunta.** Contava **quantos chamados não estão concluídos** —
+e ler não conclui, portanto um chamado em análise nunca deixaria de contar. Nenhuma actualização o
+faria zerar; a conta é que estava errada.
+
+**São dois números, e são de pessoas diferentes:**
+
+| número | pergunta | de quem é |
+|:--|:--|:--|
+| **não concluídos** | «quanto trabalho tenho» | dela, na fila do painel da raiz |
+| **novidades** | «o que mudou desde a última vez que olhei» | da escola, no sino |
+
+Uma escola **não tem fila — tem um recado.** O sino acende quando há recado novo, apaga quando ela o
+lê, e torna a acender quando o estado muda outra vez (é a resposta a chegar-lhe).
+
+**A marca** (`vistoEm`) grava-se quando o nicho abre, por um `POST` que exige o bilhete da direção —
+e vive em `bastidores/<escola>/chamados-visto`, porque **é esse prefixo que o expurgo enumera** para
+saber se ainda há dado da escola. Uma marca fora dele sobreviveria à escola.
+
+**Ao abrir, o número desaparece sem recarregar a página:** recarregar fecharia o nicho que a pessoa
+acabou de abrir, e ela veria a lista piscar. Apaga-se dos dois sítios que o mostram — o contador da
+caixa e o `data-chamados` de que o `nav.js` já desenhou o sino. A escrita é *best-effort*: se falhar,
+o nicho continua aberto e a lista à vista — perder a marca é um sino que acende outra vez; impedir a
+leitura seria pior do que o defeito.
+
+**E o valor da caixa mudou com isto.** Dizia «1 em aberto» ao lado do algarismo «1» — o mesmo dado
+duas vezes. E depois da marca existir, «em aberto» passou a ser falso: um chamado em análise está
+aberto e já foi lido. A caixa diz o **total** («1 chamado»); o contador diz o que é **novo**.
+
+### As medidas
+
+`provar-o-chamado-que-responde.js` — **82 asserções** (eram 68), com a secção **E3** nova: a conta
+das novidades (sem marca, com marca posterior, com o estado a mudar outra vez, a outra escola, a
+entrada antiga sem `atualizadoEm`), a rota com e sem bilhete, e o Estúdio já sem sino e sem contador.
+
+Mutações: o número a voltar a «não concluídos» → **4**; a marca a deixar de ser considerada → **4**; a
+rota a gravar sem bilhete → **2**; a chave a sair do prefixo da escola → **4**.
+
+**Uma asserção minha era tautológica e foi corrigida:** comparava
+`'bastidores/breu/chamados-visto'` com `'bastidores/breu/chamados-visto'` — sempre verdade, e passaria
+com a chave a mudar no produto. Passou a chamar `chaveDoVisto`, que se exportou para isso.
