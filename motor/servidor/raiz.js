@@ -5022,6 +5022,113 @@ async function fetch(request, env) {
       headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' },
     });
   }
+  /* O LINK DE ACESSO, GERADO AQUI — porque quem o gera e o manda é ela (10/12/2026).
+   *
+   * «A escola pede pra mim. E a escola não libera nada, quem libera sou eu. […] Eu gero o link no
+   * raiz com esses dados que já vieram e aí vai, dispara pra esse WhatsApp e pra esse e-mail o link
+   * com o token de acesso. […] Esse link nem passa pela escola. A escola não toma nenhum
+   * conhecimento disso. Quem manda sou eu.»
+   *
+   * PORTANTO: a rota vive na RAIZ, e não nos Bastidores da escola; o contacto que a usa é o do
+   * `destino` da entrada (quem vai usar o aparelho), e não o de quem escreveu o chamado. O registo,
+   * esse, fica no cofre da ESCOLA (`bastidores/<escola>/acessos`), porque é a lista de endereços
+   * dela que a 0a vai consultar e é com ela que o expurgo o leva.
+   *
+   * O LINK E O QUE VAI NO CORPO: a rota devolve-o uma vez — o KV só guarda o hash, e depois desta
+   * resposta ele não se recupera. É por isso que o painel NÃO RECARREGA a seguir: uma recarga
+   * apagaria o único sítio onde o link existe.
+   *
+   * O E-MAIL SAI DAQUI (Resend, o mesmo dos avisos) e o WhatsApp sai como um link `wa.me` com a
+   * mensagem composta — a API da Meta não existe neste repositório (é a Fase D do
+   * `PLANO-DOS-RELATORIOS.md`), e um botão que fingisse enviar seria pior do que um que abre o
+   * WhatsApp com a mensagem pronta a enviar.
+   */
+  if (url.pathname === '/api/contatos/acesso' && request.method === 'POST') {
+    let corpo = {};
+    try { corpo = await request.json(); } catch (erro) { corpo = {}; }
+    const json = (obj, status) => new Response(JSON.stringify(obj), {
+      status: status || 200,
+      headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' },
+    });
+    const kv = env && env.PADD_KV;
+    if (!kv) return json({ ok: false, erro: 'sem KV nesta instalação' }, 503);
+
+    const lista = contato.lerLista(await kv.get(contato.CHAVE));
+    const alvo = String(corpo.quando || '').trim();
+    const entrada = lista.find((e) => e && e.quando === alvo);
+    if (!entrada) return json({ ok: false, erro: 'esse pedido já não está na lista' }, 409);
+
+    /* SÓ UM PEDIDO DE APARELHO GERA LINK. Sem esta guarda, um clique na linha errada gastaria um
+     * e-mail a uma pessoa que nunca pediu acesso — e um link que abre a escola. */
+    if (!contato.pedeDestino(entrada.tipo)) {
+      return json({ ok: false, erro: 'este pedido não é de liberação de aparelho' }, 409);
+    }
+    const destino = entrada.destino || null;
+    if (!destino || !destino.email) {
+      return json({ ok: false, erro: 'o pedido não trouxe o e-mail de quem vai usar o aparelho' }, 409);
+    }
+    const escolaDoPedido = String(entrada.escolaSlug || '').trim();
+    if (!escolaDoPedido) {
+      return json({ ok: false, erro: 'o pedido não diz de que escola é — não há onde gravar o acesso' }, 409);
+    }
+
+    const acessos = require('./acessos.js');
+    const feito = await acessos.criarLink({
+      kv, escola: escolaDoPedido,
+      corpo: {
+        nome: destino.nome, email: destino.email, telefone: destino.telefone,
+        motivo: 'pedido de ' + (entrada.escola || escolaDoPedido) + ' em ' + (entrada.quando || ''),
+      },
+      quando: new Date().toISOString(),
+    });
+    if (!feito.ok) {
+      const primeiro = (feito.erros || [])[0] || {};
+      return json({ ok: false, erro: primeiro.erro || 'não foi possível gerar o link' }, 400);
+    }
+
+    /* O ENDEREÇO DA ESCOLA VEM DA FUNÇÃO QUE JÁ O SABE — a mesma que a lista das escolas usa, com
+     * as duas formas (o host da produção e o caminho do shard). Escrever aqui `slug + '.padd.com.br'`
+     * ligaria a leaf ao endereço da produção, que é o defeito corrigido a 08/12. */
+    const base = painel.urlDaEscola(escolaDoPedido, painel.baseDasEscolas(env));
+    const link = base.replace(/\/+$/, '') + '/acesso/' + feito.token;
+
+    /* A MENSAGEM, e ela vai para QUEM VAI USAR — não para quem escreveu. */
+    const mensagem = contato.comporLinkDeAcesso(entrada, {
+      link, quando: feito.registo.criadoEm, expiraEm: feito.registo.expiraEm,
+    });
+
+    let email = { enviado: false, motivo: 'não tentado' };
+    try {
+      const desfecho = await enviarEContar({ env, mensagem });
+      email = { enviado: Boolean(desfecho && desfecho.enviado), motivo: (desfecho && desfecho.motivo) || null };
+    } catch (erro) {
+      email = { enviado: false, motivo: (erro && erro.message) || String(erro) };
+    }
+
+    /* O PEDIDO FICA MARCADO COM O ACESSO QUE GEROU — e SEM o link. Guardá-lo seria escrever no KV o
+     * token em claro, que é exactamente o que o `hashDoToken` existe para evitar: quem lê o KV
+     * poderia abrir o link, e a prova de que só o hash se guarda deixaria de valer. */
+    const marcada = lista.map((e) => (e && e.quando === alvo
+      ? Object.assign({}, e, { acesso: { id: feito.registo.id, em: feito.registo.criadoEm, email } })
+      : e));
+    await kv.put(contato.CHAVE, JSON.stringify(marcada));
+
+    /* A MENSAGEM DO WHATSAPP, curta — o `wa.me` tem um limite prático, e o texto é para ser lido
+     * antes de enviar, não arquivado. */
+    const texto = 'Olá' + (destino.nome ? ', ' + destino.nome : '') + '. A escola '
+      + (entrada.escola || escolaDoPedido) + ' liberou o acesso ao Sistema Lastro. Abra este link '
+      + 'no aparelho que você vai usar — ele só serve uma vez: ' + link;
+    return json({
+      ok: true,
+      id: feito.registo.id,
+      expiraEm: feito.registo.expiraEm,
+      link,
+      whatsapp: 'https://wa.me/' + painel.numeroDoWhatsapp(destino.telefone)
+        + '?text=' + encodeURIComponent(texto),
+      email,
+    }, 201);
+  }
+
   /* O SININHO (18/11/2026) — «vale a pena colocar um sininho aqui em contatos sinalizando para mim
    * que chegou uma mensagem […], sempre sinalizando que chegou uma mensagem».
    *

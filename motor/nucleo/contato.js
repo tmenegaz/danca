@@ -168,6 +168,32 @@ const O_QUE = [
 const TIPO_SEM_ONDE = 'mais-um-aparelho';
 const O_QUE_DO_PEDIDO = 'pedido-proprio';
 
+/**
+ * O PEDIDO DE UM APARELHO NOVO TRAZ O CONTACTO DE QUEM O VAI RECEBER (10/12/2026).
+ *
+ * Palavras dela, e são a correcção de uma coisa que eu tinha percebido ao contrário:
+ *
+ * «Quando a opção for a de gerar um link de acesso, ali a gente abre um formulário que fica
+ * escondido. Só vai aparecer nesses casos. Não são os dados que já vêm que são da escola […] São os
+ * de quem pediu, né? […] lá nos contatos, na mensagem, quando chega pra mim, chega esse pedido e
+ * dizendo pra quem é. E aí eu gero o link no raiz com esses dados que já vieram e aí vai, dispara
+ * pra esse WhatsApp e pra esse e-mail o link.»
+ *
+ * A DISTINÇÃO É A COISA IMPORTANTE, e é a razão de estes campos existirem à parte do `email` e do
+ * `telefone` da entrada: esses são de QUEM ESCREVE (a direção, o professor, a secretária — a
+ * pessoa da escola que abre o «Fale conosco»); estes são de QUEM VAI USAR o aparelho, que pode ser
+ * outra pessoa por completo («digamos que a dona Maria pediu»).
+ *
+ * São obrigatórios NESTE TIPO e em nenhum outro, e é por isso que não entram na validação dos cinco
+ * campos de sempre: um pedido de «erro no cadastro» não tem a quem entregar um link.
+ */
+const TIPO_COM_DESTINO = TIPO_SEM_ONDE;
+
+/** Este tipo pede o contacto de quem vai receber o link? */
+function pedeDestino(tipo) {
+  return String(tipo == null ? '' : tipo).trim() === TIPO_COM_DESTINO;
+}
+
 /** O «o que» que o tipo impõe, ou `null` quando o tipo deixa escolher. */
 function oQueImpostoPeloTipo(tipo) {
   return String(tipo == null ? '' : tipo).trim() === TIPO_SEM_ONDE ? O_QUE_DO_PEDIDO : null;
@@ -292,6 +318,24 @@ function lerEntrada(dados) {
       onde = null;
       oQue = O_QUE_DO_PEDIDO;
     }
+
+    /* O DESTINO DO LINK — obrigatório quando o pedido é para abrir um aparelho, e só aí.
+     *
+     * Um pedido destes sem o contacto de quem o vai receber não serve para nada: é ela quem gera o
+     * link e o manda, e sem o e-mail e o WhatsApp de quem pediu não há para onde mandar. Recusar
+     * aqui é o que impede o pedido de chegar ao painel a dizer «libere um aparelho» sem dizer de
+     * quem. */
+    if (pedeDestino(tipo)) {
+      if (!String(dados.destinoNome == null ? '' : dados.destinoNome).trim()) {
+        return { ok: false, campo: 'destinoNome', erro: 'escreva o nome de quem vai usar o aparelho' };
+      }
+      if (!String(dados.destinoEmail == null ? '' : dados.destinoEmail).trim()) {
+        return { ok: false, campo: 'destinoEmail', erro: 'escreva o e-mail de quem vai usar o aparelho' };
+      }
+      if (!String(dados.destinoTelefone == null ? '' : dados.destinoTelefone).trim()) {
+        return { ok: false, campo: 'destinoTelefone', erro: 'escreva o WhatsApp de quem vai usar o aparelho' };
+      }
+    }
     /* O TEXTO É OPCIONAL — COM UMA EXCEPÇÃO, E ELA É A RAZÃO DE A REGRA EXISTIR.
      *
      * «Outra coisa» é o único tipo SEM formulário que o explique: é ali que a pessoa diz o que não
@@ -310,6 +354,19 @@ function lerEntrada(dados) {
   } else if (!texto) {
     /* A PÁGINA PÚBLICA NÃO TEM LISTAS: ali o texto continua a ser tudo o que há, e é obrigatório. */
     return { ok: false, campo: 'mensagem', erro: 'escreva a sua mensagem' };
+  }
+
+  /* O DESTINO, normalizado pelas MESMAS funções do cadastro — o e-mail e o telefone da casa têm
+   * uma forma só, e uma segunda normalização divergiria na primeira correcção. */
+  let destino = null;
+  if (temFormulario && pedeDestino(tipo)) {
+    const dn = normalizarNome(dados.destinoNome, { de: 'nome de quem vai usar o aparelho' });
+    if (!dn.ok) return { ok: false, campo: 'destinoNome', erro: dn.erro };
+    const dm = normalizarEmail(dados.destinoEmail, { de: 'e-mail de quem vai usar o aparelho' });
+    if (!dm.ok) return { ok: false, campo: 'destinoEmail', erro: dm.erro };
+    const df = normalizarTelefone(dados.destinoTelefone, { de: 'WhatsApp de quem vai usar o aparelho' });
+    if (!df.ok) return { ok: false, campo: 'destinoTelefone', erro: df.erro };
+    destino = { nome: dn.valor, email: dm.valor, telefone: df.valor };
   }
 
   const n = normalizarNome(nome, { de: 'nome' });
@@ -342,6 +399,10 @@ function lerEntrada(dados) {
       tipo: tipo,
       onde: onde,
       oQue: oQue,
+      /* PARA QUEM É O LINK (10/12/2026) — `null` em todos os tipos menos o do aparelho, e é isso
+       * que faz a diferença entre «não foi perguntado» e «foi perguntado e não respondeu» (o
+       * segundo já foi recusado acima). */
+      destino: destino,
       /* O ESTADO DO CHAMADO (10/12/2026) — o mesmo vocabulário de `chamados.js`, e é ele que manda
        * nas transições: `aberto` → `em-atendimento` (o «em análise» que ela pediu) → `resolvido` (o
        * «concluído»). O `lido` fica ao lado porque as entradas anteriores a hoje não têm `estado` e
@@ -800,6 +861,87 @@ function comporResposta(entrada, { estado, quando } = {}) {
 }
 
 /**
+ * O E-MAIL QUE LEVA O LINK DE ACESSO (10/12/2026).
+ *
+ * «E aí eu gero o link no raiz com esses dados que já vieram e aí vai, dispara pra esse WhatsApp e
+ * pra esse e-mail o link com o token de acesso.»
+ *
+ * ESCREVE-SE PARA QUEM VAI USAR O APARELHO, e não para quem abriu o chamado — o destinatário é o
+ * `destino` da entrada, e é por isso que ele é obrigatório neste tipo. O nome no cumprimento também
+ * é o dele: quem recebe é a dona Maria, não a secretária que escreveu.
+ *
+ * O PRAZO VAI DITO, em dias, e não em «uma semana»: sete é o número que o registo guarda, e a
+ * pessoa tem de poder contá-lo. E vai dito que **serve uma vez** — é a regra do link (D3), e
+ * descobri-la ao segundo clique seria uma surpresa má.
+ *
+ * NENHUMA PALAVRA TÉCNICA: não há token, hash, IP nem «vaga». Há um link, um prazo e uma instrução.
+ */
+function comporLinkDeAcesso(entrada, { link, quando, expiraEm } = {}) {
+  const e = entrada || {};
+  const destino = (e && e.destino) || {};
+  const nome = String(destino.nome || '').trim() || String(e.nome || '').trim() || '';
+  const escola = String(e.escola || '').trim() || '(sem escola)';
+  const endereco = String(link || '').trim();
+  const em = String(quando || new Date().toISOString());
+  const prazo = String(expiraEm || '').trim();
+  const dias = prazo && Number.isFinite(new Date(prazo).getTime())
+    ? Math.max(0, Math.round((new Date(prazo).getTime() - new Date(em).getTime()) / 86400000))
+    : null;
+
+  const linhas = [];
+  linhas.push(nome ? 'Olá, ' + nome + '.' : 'Olá.');
+  linhas.push('');
+  linhas.push('A escola ' + escola + ' pediu a liberação de um aparelho para você abrir o Sistema '
+    + 'Lastro, e a liberação foi autorizada.');
+  linhas.push('');
+  linhas.push('ABRA ESTE LINK NO APARELHO QUE VOCÊ VAI USAR:');
+  linhas.push('');
+  linhas.push(endereco);
+  linhas.push('');
+  linhas.push('Abra pelo telemóvel ou pelo computador em que você vai trabalhar. É esse aparelho que '
+    + 'fica autorizado — e o link só serve uma vez.');
+  if (dias !== null) {
+    linhas.push('');
+    linhas.push('O link vale por ' + dias + (dias === 1 ? ' dia' : ' dias') + '.');
+  }
+  linhas.push('');
+  linhas.push('Se precisar de entrar de outro aparelho, peça um link novo à escola.');
+  linhas.push('');
+  linhas.push('Este aviso é automático. Se precisar de falar com o sistema, escreva para '
+    + DESTINO_DO_PEDIDO + '.');
+
+  const escapar = (t) => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const html = [
+    '<div style="font-family:Georgia,serif;color:#2b2b2b;line-height:1.55;max-width:34rem">',
+    '<p style="margin:0 0 12px">' + (nome ? 'Olá, ' + escapar(nome) + '.' : 'Olá.') + '</p>',
+    '<p style="margin:0 0 16px">A escola <strong>' + escapar(escola) + '</strong> pediu a liberação '
+      + 'de um aparelho para você abrir o <strong>Sistema Lastro</strong>, e a liberação foi '
+      + 'autorizada.</p>',
+    '<p style="margin:0 0 8px">Abra este link <strong>no aparelho que você vai usar</strong>:</p>',
+    '<p style="margin:0 0 16px"><a href="' + escapar(endereco) + '" '
+      + 'style="display:inline-block;padding:10px 16px;border:1px solid #6b1f2e;border-radius:12px;'
+      + 'background:#6b1f2e;color:#fbf8f3;text-decoration:none;font-family:system-ui,sans-serif">'
+      + 'Abrir o Sistema Lastro</a></p>',
+    '<p style="margin:0 0 8px;word-break:break-all;color:#5a5a5a">' + escapar(endereco) + '</p>',
+    '<p style="margin:0 0 16px">É esse aparelho que fica autorizado — e o link '
+      + '<strong>só serve uma vez</strong>.'
+      + (dias !== null ? ' Ele vale por ' + dias + (dias === 1 ? ' dia' : ' dias') + '.' : '')
+      + '</p>',
+    '<p style="margin:0;color:#5a5a5a">Se precisar de entrar de outro aparelho, peça um link novo '
+      + 'à escola.</p>',
+    '</div>',
+  ].join('');
+
+  return {
+    para: [String(destino.email || '').trim()].filter(Boolean),
+    assunto: 'O seu acesso ao Sistema Lastro — link de liberação',
+    texto: linhas.join('\n'),
+    html,
+  };
+}
+
+/**
  * A DATA DO AVISO — e não é uma formatação nova: é a da casa (`fuso.quandoLocal`, «10/12/2026 às
  * 08:26», no fuso da instalação).
  *
@@ -838,6 +980,8 @@ module.exports = {
   idsDe,
   temConteudo,
   TIPO_SEM_ONDE,
+  TIPO_COM_DESTINO,
+  pedeDestino,
   O_QUE_DO_PEDIDO,
   oQueImpostoPeloTipo,
   dispensaOnde,
@@ -864,6 +1008,7 @@ module.exports = {
   quantosPorLer,
   comporAviso,
   comporResposta,
+  comporLinkDeAcesso,
   classificacaoDe,
   tituloDaEntrada,
   formatarQuando,

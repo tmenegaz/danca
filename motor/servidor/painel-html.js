@@ -1918,6 +1918,30 @@ function paginaDosContatos({ contatos } = {}) {
         + (pode ? '' : ' disabled title="marque como lido primeiro"')
         + '>Concluir chamado</button>');
     }
+    /* O TERCEIRO GESTO — «GERAR LINK DE ACESSO» (10/12/2026), e só nos pedidos que o justificam.
+     *
+     * «Aí eu gero o link no raiz com esses dados que já vieram e aí vai, dispara pra esse WhatsApp e
+     * pra esse e-mail o link com o token de acesso.»
+     *
+     * APARECE SÓ NO PEDIDO DE APARELHO, e só quando ele trouxe o contacto de quem vai usar: um botão
+     * para gerar um link que não tem para onde ir é um botão que só sabe falhar. E diz, ao lado,
+     * se o link já foi gerado — porque o link NÃO SE VOLTA A MOSTRAR (o sistema guarda o hash), e
+     * quem não se lembra pede outro. */
+    if (contato.pedeDestino(e.tipo)) {
+      const ja = e.acesso || null;
+      if (ja) {
+        partes.push('<span class="selo discreto" title="o link só se mostra uma vez — para outro, '
+          + 'gere um novo">link gerado</span>');
+        partes.push('<button class="acao secundario pequena" data-acesso="' + chave + '" type="button">'
+          + 'Gerar outro link</button>');
+      } else if (e.destino && e.destino.email) {
+        partes.push('<button class="acao pequena" data-acesso="' + chave + '" type="button">'
+          + 'Gerar link de acesso</button>');
+      } else {
+        partes.push('<span class="selo alerta" title="o pedido não trouxe o e-mail de quem vai usar '
+          + 'o aparelho">sem contacto</span>');
+      }
+    }
     return partes.join('<br>');
   };
 
@@ -1952,7 +1976,17 @@ function paginaDosContatos({ contatos } = {}) {
            * de repetir a mensagem que já está na coluna seguinte. */
           '<td>' + (contato.classificacaoDe(e).tipo
             ? esc(contato.classificacaoDe(e).tipo)
-            : '<span class="selo discreto">sem assunto</span>') + '</td>' +
+            : '<span class="selo discreto">sem assunto</span>')
+            /* PARA QUEM É O LINK (10/12/2026) — «quando chega pra mim, chega esse pedido e dizendo
+             * pra quem é». Vai DENTRO da célula do assunto, e não numa coluna nova: a tabela já tem
+             * nove, e o destino é uma segunda linha do mesmo assunto. */
+            + (e.destino
+              ? '<br><span class="sub">para <strong>' + esc(e.destino.nome) + '</strong>'
+                + '<br>' + esc(e.destino.email)
+                + (e.destino.telefone ? '<br>' + esc(e.destino.telefone) : '')
+                + '</span>'
+              : '')
+            + '</td>' +
           '<td style="overflow-wrap:anywhere">' + (String(e.mensagem || '').trim()
             ? esc(e.mensagem)
             : '<em>(não escreveu nada)</em>') + '</td>' +
@@ -1974,13 +2008,69 @@ function paginaDosContatos({ contatos } = {}) {
       'feedback que ele fica a ter. Um chamado concluído não reabre: se o problema voltar, é um ' +
       'pedido novo.</p>' +
       '<script>' +
+      /* O LINK DE ACESSO — gerado, mostrado UMA vez, e mandado por dois canais (10/12/2026).
+       *
+       * «Aí eu gero o link no raiz com esses dados que já vieram e aí vai, dispara pra esse WhatsApp
+       * e pra esse e-mail o link com o token de acesso.»
+       *
+       * O E-MAIL SAI DO SERVIDOR, e a resposta diz se saiu. O WHATSAPP NÃO SAI DAQUI: não há API da
+       * Meta neste sistema (é a Fase D do PLANO-DOS-RELATORIOS), e o botão abre a conversa com a
+       * mensagem pronta — um «enviado» que não saiu seria a mentira que este canal existe para não
+       * contar.
+       *
+       * O BLOCO ENTRA NA LINHA e a página NÃO recarrega: o link tem o token, o servidor guarda só o
+       * hash, e recarregar destruiria a única cópia que existe. Fechar a página antes de o copiar é
+       * perder o link — e é por isso que ele vem com o aviso ao lado. */
+      'function gerarLinkDeAcesso(botao) {' +
+      '  var chave = botao.getAttribute("data-acesso");' +
+      '  if (!confirm("Gerar o link e mandar por e-mail para quem vai usar o aparelho? O link só se mostra uma vez.")) return;' +
+      '  botao.disabled = true;' +
+      '  fetch("/api/contatos/acesso", {' +
+      '    method: "POST", headers: { "Content-Type": "application/json" },' +
+      '    body: JSON.stringify({ quando: chave }) })' +
+      '    .then(function (r) { return r.json(); })' +
+      '    .then(function (d) {' +
+      '      if (!d || !d.ok) { botao.disabled = false; alert((d && d.erro) || "Não foi possível agora."); return; }' +
+      '      var linha = botao.closest("td") || botao.parentNode;' +
+      '      var bloco = document.createElement("div");' +
+      '      bloco.className = "caixa nota";' +
+      '      bloco.innerHTML = "<p><strong>Link de acesso</strong> — copie agora: ele não se volta a mostrar.</p>";' +
+      '      var campo = document.createElement("input");' +
+      '      campo.readOnly = true; campo.value = d.link; campo.style.width = "100%";' +
+      '      bloco.appendChild(campo);' +
+      '      var copiar = document.createElement("button");' +
+      '      copiar.type = "button"; copiar.className = "acao secundario pequena"; copiar.textContent = "Copiar";' +
+      '      copiar.onclick = function () {' +
+      '        campo.select();' +
+      '        try { document.execCommand("copy"); copiar.textContent = "Copiado"; } catch (erro) {}' +
+      '      };' +
+      '      bloco.appendChild(copiar);' +
+      '      var zap = document.createElement("a");' +
+      '      zap.className = "acao secundario pequena"; zap.href = d.whatsapp;' +
+      '      zap.target = "_blank"; zap.rel = "noopener"; zap.textContent = "Abrir o WhatsApp";' +
+      '      bloco.appendChild(zap);' +
+      '      var estado = document.createElement("p");' +
+      '      estado.className = "sub";' +
+      '      estado.textContent = d.email && d.email.enviado' +
+      '        ? "O e-mail com o link saiu para quem vai usar o aparelho."' +
+      '        : "O e-mail NÃO saiu (" + ((d.email && d.email.motivo) || "motivo não declarado") + ") — mande pelo WhatsApp, que é o link aqui em cima.";' +
+      '      bloco.appendChild(estado);' +
+      '      linha.appendChild(bloco);' +
+      '      botao.style.display = "none";' +
+      '    })' +
+      '    .catch(function () { botao.disabled = false; });' +
+      '}' +
       /* OS DOIS GESTOS, UM SÓ OUVINTE (10/12/2026). Um `addEventListener` por botão seria uma
        * ligação por linha da tabela — e a tabela pagina, portanto as linhas mudam sem a página
        * recarregar. O ouvinte no documento sobrevive a isso, que é a mesma razão do delegado do
        * «Fale conosco». */
       'document.addEventListener("click", function (e) {' +
-      '  var alvo = e.target.closest && e.target.closest("[data-lido],[data-concluir]");' +
+      '  var alvo = e.target.closest && e.target.closest("[data-lido],[data-concluir],[data-acesso]");' +
       '  if (!alvo) return;' +
+      /* O TERCEIRO GESTO TEM O SEU PRÓPRIO CAMINHO, e sai aqui (10/12/2026): os outros dois
+       * recarregam a página no fim, e este NÃO PODE — o link só existe naquela resposta, e uma
+       * recarga apagava o único sítio onde ele está. */
+      '  if (alvo.hasAttribute("data-acesso")) { gerarLinkDeAcesso(alvo); return; }' +
       '  var lido = alvo.hasAttribute("data-lido");' +
       '  var chave = lido ? alvo.getAttribute("data-lido") : alvo.getAttribute("data-concluir");' +
       '  if (lido && !confirm("Marcar como lido? A escola recebe um e-mail a dizer que o pedido está em análise.")) return;' +
@@ -4310,6 +4400,10 @@ function paginaDaVisita({ situacao, consultor, escolaNome, token, catalogo } = {
 
 module.exports = {
   esc, dia, diaOuTraco, quando,
+  /* O NÚMERO NO FORMATO DO `wa.me` (10/12/2026) — exportado porque a rota que gera o link de acesso
+   * (`raiz.js`) tem de o compor AQUI e enviá-lo no corpo, e uma segunda conversão divergiria no dia
+   * em que uma delas ganhasse uma regra nova (o `+55` já está nesta). */
+  numeroDoWhatsapp,
   MARCADOR, MARCADOR_INDICE, tabelaDeEscolas, tabelaDeProfessores, blocoDeEscolas,
   indiceDaPagina, urlDaEscola, baseDasEscolas, listaDeLigacoes, nomeDoProfessor,
   pagina, resposta, paginaDasApagadas, paginaDasVivas, paginaDosProfessores, paginaDoRegistro, paginaSemToken,

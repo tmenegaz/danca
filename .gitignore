@@ -2388,3 +2388,17 @@ validacoes/**/*.pdf
 # Duas asserções desta prova nasceram de mutações que ela NÃO apanhava: a escrita da vaga sem
 # endereço passava em todas as 67, e a página a mostrar o IP do aparelho também. As duas entraram.
 !experimentos/provar-o-link-que-abre-um-aparelho.js
+
+# O PEDIDO QUE VIRA LINK (10/12/2026) — o caminho inteiro, do «Fale conosco» ao aparelho autorizado.
+#
+# «Lá nos contatos, na mensagem, quando chega pra mim, chega esse pedido e dizendo pra quem é. E aí eu
+# gero o link no raiz com esses dados que já vieram e aí vai, dispara pra esse WhatsApp e pra esse
+# e-mail o link. […] Esse link nem passa pela escola.» São 33 asserções: o pedido chega com o
+# contacto de QUEM VAI USAR (e não o de quem escreve); o painel diz «para quem é» e só oferece o
+# botão ao pedido que o justifica; a raiz gera o link no endereço da escola; o token NÃO aparece em
+# sítio nenhum do que foi gravado; o clique autoriza aquele aparelho e a vaga nomeia a dona Maria; e
+# no shard o endereço que ela manda é o endereço que abre.
+#
+# Duas mutações provaram que ela morde: guardar o link no pedido → 1 falha; tirar o botão do painel
+# → 3.
+!experimentos/provar-o-pedido-que-vira-link.js

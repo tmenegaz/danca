@@ -164,7 +164,15 @@ async function abrir(attrs) {
       contato.lerEntrada(Object.assign({}, base, { tipo: 'nao-consigo-acessar' })).ok === true, null);
     provar('…e sem o «o que» também',
       contato.lerEntrada(Object.assign({}, base, { tipo: 'apoio-na-configuracao' })).ok === true, null);
-    const doAparelho = contato.lerEntrada(Object.assign({}, base, {
+    /* O PEDIDO DE APARELHO PASSOU A PEDIR O CONTACTO DE QUEM VAI RECEBER O LINK (10/12/2026):
+     * «Não são os dados que já vêm que são da escola […] São os de quem pediu.» O `base` é o de
+     * QUEM ESCREVE — a direção —, e sem o destino o pedido não serve para nada: é ela quem gera o
+     * link e o manda, e sem e-mail e WhatsApp não há para onde mandar. As duas asserções seguintes
+     * passaram a levar o destino, e a de baixo mede a recusa quando ele falta. */
+    const DESTINO = {
+      destinoNome: 'Ana Souza', destinoEmail: 'ana@exemplo.com', destinoTelefone: '53988887777',
+    };
+    const doAparelho = contato.lerEntrada(Object.assign({}, base, DESTINO, {
       tipo: 'mais-um-aparelho', onde: 'painel-inicial', oQue: 'pagina-nao-abre',
     }));
     provar('…e num pedido de aparelho o servidor DESCARTA o «onde» e IMPÕE o «É um pedido meu»',
@@ -172,9 +180,21 @@ async function abrir(attrs) {
       && doAparelho.entrada.oQue === 'pedido-proprio',
       doAparelho.ok && { onde: doAparelho.entrada.onde, oQue: doAparelho.entrada.oQue });
     provar('…e um pedido de aparelho sem «o que» fica com o «É um pedido meu» na mesma',
-      contato.lerEntrada(Object.assign({}, base, { tipo: 'mais-um-aparelho' })).ok
-      && contato.lerEntrada(Object.assign({}, base, { tipo: 'mais-um-aparelho' })).entrada.oQue === 'pedido-proprio',
+      contato.lerEntrada(Object.assign({}, base, DESTINO, { tipo: 'mais-um-aparelho' })).ok
+      && contato.lerEntrada(Object.assign({}, base, DESTINO, { tipo: 'mais-um-aparelho' })).entrada.oQue === 'pedido-proprio',
       null);
+
+    /* O DESTINO — obrigatório neste tipo, e só nele. */
+    provar('o pedido de aparelho guarda o destino, que é de quem vai usar e não de quem escreve',
+      doAparelho.entrada.destino && doAparelho.entrada.destino.nome === 'Ana Souza'
+      && doAparelho.entrada.destino.email === 'ana@exemplo.com'
+      && doAparelho.entrada.destino.telefone === '53988887777',
+      doAparelho.entrada.destino);
+    const semDestino = contato.lerEntrada(Object.assign({}, base, { tipo: 'mais-um-aparelho' }));
+    provar('…e sem o destino o pedido é RECUSADO, dizendo qual campo falta',
+      semDestino.ok === false && semDestino.campo === 'destinoNome', semDestino);
+    provar('…e os outros tipos não têm destino nenhum (nem o perguntam)',
+      contato.lerEntrada(Object.assign({}, base, { tipo: 'erro-no-cadastro' })).entrada.destino === null, null);
     provar('a frase «nada deu errado» não existe em lista nenhuma',
       ![...contato.TIPOS, ...contato.itensDoOnde(), ...contato.O_QUE]
         .some((x) => /nada deu errado/i.test(x.rotulo)), null);
@@ -396,6 +416,40 @@ async function abrir(attrs) {
       return onde.disabled === true;
     }).map((t) => t.id);
     provar('…e nenhum outro tipo bloqueia nada', bloqueados.length === 0, bloqueados);
+
+    /* O DESTINO DO LINK — o bloco escondido, e a regra que o levanta (10/12/2026).
+     *
+     * «Quando a opção for a de gerar um link de acesso, ali a gente abre um formulário que fica
+     * escondido. Só vai aparecer nesses casos. Não são os dados que já vêm que são da escola […]
+     * São os de quem pediu.»
+     *
+     * Mede-se com o TIPO ESCOLHIDO, e não com o texto do ficheiro: o `hidden` é posto por um script,
+     * e um atributo no fonte diz o que alguém escreveu, não o que a janela faz. */
+    const bloco = doc.getElementById('fale-destino');
+    const doDestino = ['fale-destino-nome', 'fale-destino-email', 'fale-destino-telefone']
+      .map((id) => doc.getElementById(id));
+    provar('o bloco do destino existe e nasce ESCONDIDO', Boolean(bloco) && bloco.hidden === true,
+      Boolean(bloco) && bloco.hidden);
+    provar('…e traz os três campos de quem vai usar o aparelho',
+      doDestino.every(Boolean), doDestino.map((c) => Boolean(c)));
+    provar('…e nenhum deles nasce preenchido com os dados da escola',
+      doDestino.every((c) => c && c.value === ''), doDestino.map((c) => c && c.value));
+
+    escolher('mais-um-aparelho');
+    provar('ao escolher «liberar mais um aparelho», o bloco do destino APARECE',
+      bloco.hidden === false, bloco.hidden);
+
+    /* O EMAIL DA DONA MARIA NÃO PODE SOBREVIVER A UMA TROCA DE IDEIAS: se ela preenche o destino e
+     * depois muda o tipo, o contacto de uma pessoa de fora ficaria escondido no formulário a viajar
+     * no próximo pedido. */
+    doDestino[0].value = 'Ana Souza';
+    doDestino[1].value = 'ana@exemplo.com';
+    doDestino[2].value = '53988887777';
+    escolher('erro-no-cadastro');
+    provar('…e ao trocar de tipo ele esconde, e os campos são LIMPOS',
+      bloco.hidden === true && doDestino.every((c) => c.value === ''),
+      { escondido: bloco.hidden, valores: doDestino.map((c) => c.value) });
+    escolher('mais-um-aparelho');
 
     provar('a página não escreveu erro nenhum ao mudar de tipo', problemas.length === 0, problemas.slice(0, 2));
   }

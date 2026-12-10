@@ -492,6 +492,10 @@ const ENTRADA = {
       body: JSON.stringify({
         nome: 'Ana', escola: 'Breu', email: 'a@b.test', telefone: '53999990000',
         tipo: 'mais-um-aparelho',
+        /* O DESTINO PASSOU A SER OBRIGATÓRIO NESTE TIPO (10/12/2026): é ele que diz para quem vai
+         * o link, e sem ele o pedido não serve para nada. Sem os três campos o pedido é recusado —
+         * e a prova mediria «o pedido sobreviveu» sobre um pedido que nunca nasceu. */
+        destinoNome: 'Ana Souza', destinoEmail: 'ana@exemplo.com', destinoTelefone: '53988887777',
       }),
     }), { PADD_KV: kv, ESCOLA_SLUG: 'breu' }, { enviar: async () => ({ enviado: true }) });
 
@@ -522,6 +526,7 @@ const ENTRADA = {
       body: JSON.stringify({
         nome: 'Ana', escola: 'Outra', email: 'a@b.test', telefone: '53999990000',
         tipo: 'mais-um-aparelho', escolaSlug: 'viva',
+        destinoNome: 'Ana Souza', destinoEmail: 'ana@exemplo.com', destinoTelefone: '53988887777',
       }),
     }), envDaEscola, { enviar: async () => ({ enviado: true }) });
     const salvo = JSON.parse(gravado || '[]')[0] || {};
