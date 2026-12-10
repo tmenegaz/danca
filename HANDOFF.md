@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-09T16:32:38-0300`
-Commit atual: `cf5b5c5c` — docs(estrutura): a nota fiscal entra no mapa do produto como frente, não como código
+Gerado em: `2026-12-10T18:12:13-0300`
+Commit atual: `c4c5526f` — feat(estrutura): o link que abre um aparelho — a rota, o IP de quem clica, e a vaga na lista
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -80,31 +80,31 @@ sapatilha-de-ponta (18)
 - **`ARQUITETURA-PE.md`** — Especificação da arquitetura de integração entre o repositório atual (implementação do PO) e o repositório separado **"dança e elicitação"** (módulo PE), utilizando descoberta por variável de ambiente (`.env`) e degradação graciosa.
 - **`IDEIA-CAPTURA.md`** — formulário dinâmico com JSON por ciclo — substitui as capturas, relatórios e acompanhamentos `.md` individuais. Não implementado.
 - **`IDEIA-PAINEL-ESCOLA.md`** — o Bastidores é o ambiente da direção da escola: um grupo de menu com duas vistas — o Estúdio de Dança (que a direção partilha com o professor) e a Produção (só da direção) —, regido pelo princípio cena × bastidores, pela regra da reverberação (o que a escola declara desce para os documentos da cena) e pela proveniência própria da escola.
-- **`PLANEJAMENTO-LASTRO.md`** — o mapa de evolução do **Sistema Lastro** (o nome comercial do produto; `Projeto Ciclo` segue como o nome do protótipo e deste repositório). Diagnóstico do que existe hoje — as três fontes, o envelope, as famílias de chave, os identificadores, os relacionamentos, os índices, o versionamento e o comercial — e **dezasseis frentes** com objetivo, lacunas, dependências, entregas, critérios verificáveis, riscos e prioridade. Nada foi implementado: este documento é o mapa, não a obra.
+- **`PLANEJAMENTO-LASTRO.md`** — o mapa de evolução do **Sistema Lastro** (o nome comercial do produto; `Projeto Ciclo` segue como o nome do protótipo e deste repositório). Diagnóstico do que existe hoje — as três fontes, o envelope, as famílias de chave, os identificadores, os relacionamentos, os índices, o versionamento e o comercial — e **dezassete frentes** com objetivo, lacunas, dependências, entregas, critérios verificáveis, riscos e prioridade. Nada foi implementado: este documento é o mapa, não a obra.
 
 ## Últimos commits
 
 ```
-cf5b5c5c docs(estrutura): a nota fiscal entra no mapa do produto como frente, não como código
-ee416985 fix(biblioteca): a observação chega ao documento do ciclo que já existe
-37c31bc5 fix(biblioteca): a observação do verbete existia no ficheiro e não chegava a papel nenhum
-3155c800 fix(biblioteca): as definições do demi-plié, grand plié, dessus e dessous
-31772708 docs(registro): a lista dos verbetes que ainda não têm descrição
-a4eaf25f fix(biblioteca): o demi-plié mostrava a definição do tendu, e havia verbetes repetidos
-d8fbfb79 fix(estrutura): os documentos do pacote levam a escola à frente — plano, aula e lançamento
-b59ce48a docs(registro): dos dois tokens sem nome, um é nosso e o outro não é de ninguém
-b50f5cf8 docs(registro): a sonda que mede Workers Scripts Edit, para as permissões não terem ido de mais
-e8327b46 fix(experimentos): a leaf e o beta já não alcançam a zona da produção — a prova fica verde
-08b852d2 docs(registro): os dois registos DNS órfãos da produção saíram, com a guarda do sistema
-f0ba3d67 fix(experimentos): a prova do isolamento passa a medir a escrita, e é ela que grita
-927b2978 fix(tools): a cache da zona respondia pelo token errado, e a leaf era acusada de um defeito que não tem
-1a5c3222 fix(estrutura): o expurgo passa a gravar no elo o que aconteceu ao DNS e à rota
-cd48f419 docs(registro): o «← Sistema Lastro» ia à raiz do Worker, e a criação devolvia `null`
-ebc3caa7 fix(estrutura): a escola que nasce na leaf já sabe o endereço em que abre
-a0546776 fix(estrutura): o «← Sistema Lastro» do Estúdio leva ao início da ESCOLA, não à raiz do Worker
-9e313400 docs(registro): a produção não recebeu a correção, e o motivo não é dela
-c8971433 fix(estrutura): a ligação de uma escola leva ao endereço da casa em que se está
-ad92d6fb feat(template): o «Voltar ao painel» sobe para a barra, e as abas ficam presas no topo
+c4c5526f feat(estrutura): o link que abre um aparelho — a rota, o IP de quem clica, e a vaga na lista
+953a54ba docs(estrutura): o canal de chamados testado à mão por ela — e a tabela de fases, corrigida
+72c66cdb chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+580cac9a chore(estrutura): fechar os derivados — âncoras e índices
+e6e5893a feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
+ced80f38 feat(acervo): envelope/po-20261210-1802.json
+500953e8 feat(acervo): envelope/.indice.json
+b8959376 feat(plano): o elo da cadeia automática
+eaf8d573 feat(acervo): envelope/plano-20261210-1802.json
+abc48cbb feat(acervo): envelope/.indice.json
+8ada3861 feat(estrutura): habilitar demi-plie em bale-classico, contemporaneo
+72c2d443 feat(estrutura): as três etiquetas do nicho dos chamados — e o chamado que não pode desaparecer
+38c4b6fb feat(tools): a etiqueta que filtra — a pílula da casa, e o nowrap que punha a página a rolar
+77a2593a fix(tools): o sino sai da gaveta no telefone, e o quarto nicho passa a duas colunas
+75d381e1 fix(estrutura): o contador do sino zera ao abrir o nicho — contava a coisa errada
+5ea49b54 fix(tools): o link do sino levava o número certo para um endereço que não existe
+c3c32163 fix(tools): o «Fale conosco» compõe o caminho do pedido com o prefixo da escola
+aeb0feef fix(estrutura): o pedido perdia a escola no caminho — o nicho ficava vazio para sempre
+1ce6cf36 feat(tools): o sino da barra, a lista de chamados e o número que deixou de encostar à palavra
+23cb36c0 feat(estrutura): o chamado passa a ter resposta — dois avisos, o nicho e o sino
 ```
 
 ## Por professor
@@ -133,7 +133,7 @@ ad92d6fb feat(template): o «Voltar ao painel» sobe para a barra, e as abas fic
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `07b83a1f07b4` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `ecb5993dbbaa` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -214,48 +214,97 @@ ad92d6fb feat(template): o «Voltar ao painel» sobe para a barra, e as abas fic
 
 ## Última entrada do REGISTRO
 
-## 09/12/2026 — O plano dos relatórios entra no repositório, e a fotografia diz o que NÃO foi revisto
+## 10/12/2026 — O link que abre um aparelho: as fases 5 e 6 da L17, e o que falta (o botão)
 
-**O que é.** O [PLANO-DOS-RELATORIOS.md](PLANO-DOS-RELATORIOS.md) responde a uma pergunta que ela fez
-a 09/12/2026 — os cinco produtos do ciclo viram quantos? — e responde **dois**, um do professor e um
-do aluno, com abas. Não é um resumo: é um plano com fases, contratos de conteúdo, e uma tabela de
-teste de mão por fase.
+> «Nesse link, quando ela clicar, que é aquilo que a gente já conversou, a gente consegue pegar o
+> dado e liberar o acesso, mas tem que ser pelo dispositivo que ela vai usar, né? Isso tem que ficar
+> bem claro.»
 
-**Porque é que ele é versionado, e não deixado de fora.** Ele ficou por versionar durante todas as
-voltas de revisão. A convenção do repositório não é ambígua: **quinze** `PLANO-*.md` estão
-versionados, todos entrados com o mesmo tipo de commit (`docs(estrutura): …`), e o
-`PLANO-DO-CONSULTOR.md` é o precedente directo — plano, entrada no registo, e a prova em
-`experimentos/` quando há prova. Deixá-lo fora do Git punha o artefacto de que a fase seguinte
-depende a perder-se num `git clean` ou num worktree novo.
+### O que existia, e o que faltava
 
-**O que ele NÃO é.** Não é código. Não tem `experimentos/provar-*` — o precedente tem, mas o que ele
-prova é o *plano*, e um plano não tem comportamento a medir. As cinco provas desta matéria vêm
-**depois**, uma por fase, e cada uma reprova o código de ontem antes de aprovar o de hoje.
+O `motor/nucleo/liberacao.js` estava provado em **72 asserções** desde 09/12 e **não tinha
+chamador** — era o órfão declarado «à espera de fio, fases 4 a 6». Faltava o fio, e só isso é o que
+`motor/servidor/acessos.js` acrescenta: gera o token, guarda o hash, lê e escreve a lista, carimba
+a hora. **Nenhuma regra nova** — uma segunda cópia da regra divergiria no dia em que a primeira
+mudasse.
 
-**E o que fica declarado por fazer.** O `ESTADO-ATUAL.md` estava a **224 commits** de distância da
-última passagem (03/12/2026). Actualizei **só a §10** — o sítio onde o plano novo pertence —, e pus
-no cabeçalho uma linha que diz **qual é a actualização parcial e que a fotografia completa está por
-fazer**. A alternativa era escrever «09/12/2026» no cabeçalho e deixar o resto do documento a falar
-de 03/12: uma fotografia a afirmar mais do que mediu. **A passagem completa aos 224 commits fica
-como trabalho declarado**, e não como trabalho feito.
+### As três rotas, e a que responde a quem está do lado de fora
 
-**Onde entrou.** `PLANO-DOS-RELATORIOS.md` (novo), `ESTADO-ATUAL.md` §10 e a linha de actualização
-parcial no cabeçalho. O `HANDOFF.md` foi regenerado por `tools/gerar-handoff.sh`, não à mão.
+| rota | quem pode | o que faz |
+|:--|:--|:--|
+| `POST /api/bastidores/acesso` | a direção, com bilhete | cria o link; devolve-o **uma vez** |
+| `GET /acesso/<token>` | **qualquer um, sem bilhete** | abre o link, lê o IP, escreve a vaga |
+| `GET /api/bastidores/acessos` | a direção, com bilhete | a lista e as vagas |
+| `POST /api/bastidores/acesso-revogar` | a direção, com bilhete | fecha a vaga |
+
+**A página do link vem ANTES de tudo o que fecha a escola** — a habilitação, o estado comercial, e
+(quando existir) o portão da 0a. É o desenho e não a pressa: uma escola desligada para consertar
+problemas é exactamente quando alguém precisa de entrar num aparelho novo, e a §6 do plano já o
+tinha escrito — *«fechá-la seria pedir a chave a quem está a bater à porta»*.
+
+### O IP vem do pedido, e nunca do motor
+
+`redeDoPedido` é o **único sítio do sistema que lê um endereço**: `CF-Connecting-IP` primeiro, o
+**primeiro** da cadeia do `X-Forwarded-For` como último recurso (o resto é a cadeia de proxies, e
+guardá-la seria um registo de infraestrutura), e vazio quando não vem nada. E quando não vem nada, a
+abertura é **recusada** — um «aberto» sem se saber de onde é a única coisa que este mecanismo existe
+para saber.
+
+**A página não mostra o IP a quem tem o link.** O registo guarda-o (é a prova do que se autorizou) e
+a página diz **quando** o link foi usado — mas um link reencaminhado não deve revelar o endereço de
+quem o usou primeiro. É a diferença entre «a prova existe» e «a prova é pública».
+
+### As duas espécies de linha, e porque a distinção importa
+
+`bastidores/<escola>/ips` guarda a **casa** (a rede da escola, sem prazo) e o **aparelho** (uma
+vaga, com prazo e com a pessoa a quem foi dada). Sem as duas, revogar uma vaga apagaria a rede da
+escola. E **o mesmo endereço duas vezes não são duas vagas**: duas pessoas no mesmo escritório
+ocupam uma linha, com os dois nomes — caso contrário duas das quatro vagas queimavam-se no mesmo
+endereço.
+
+As duas chaves — `acessos` e `ips` — entraram em `CHAVES_FIXAS_DA_ESCOLA` **no dia em que nascem**:
+sem elas, um expurgo sem `kv.list` deixaria a lista de quem pediu acesso a uma escola que já não
+existe, com nome, e-mail, telefone e o IP do aparelho.
+
+### A guarda das órfãs mordeu sozinha
+
+`provar-nenhuma-regra-orfa` reprovou no primeiro commit desta fase: *«`liberacao.js` já é chamado
+por `acessos.js`, `bastidores.js`, `producao.js`»*. A linha do órfão saiu no mesmo commit que o
+ligou — que é exactamente o que a prova existe para obrigar.
+
+### Duas asserções que nasceram de mutações
+
+A prova fechou em 67 e **duas mutações passavam limpas**, o que quer dizer que havia dois buracos
+cegos:
+
+1. **a escrita da vaga sem endereço** — `anotarOAparelho` com um registo sem IP entrava em silêncio
+   (uma autorização sem nada que autorize, a pior espécie de defeito desta função);
+2. **a página a mostrar o IP** a quem tem o link — o registo estava protegido, a página não.
+
+As duas asserções entraram, e a prova está em **68**.
+
+### Ainda não se testa à mão: falta o botão
+
+As três rotas existem, a página abre, e as 68 asserções medem o caminho inteiro. **O lugar onde ela
+pede o link não existe**, e não foi inventado: a escolha do sítio é dela. Ficam as três hipóteses
+sobre a mesa — o quinto nicho «Acessos» no cartão da escola, a ação na linha do chamado de tipo
+«Liberar mais um aparelho» (que já traz nome, e-mail e telefone), ou as duas.
+
+### As medidas
+
+`provar-o-link-que-abre-um-aparelho.js` — **68 asserções**, em nove secções: o token e o hash (a
+asserção negativa: o token não aparece no que foi gravado), o uso único, a recusa sem endereço, a
+vaga e a revogação, o âmbito que não confere, a escola que não vê o link da outra, a rede lida do
+pedido, as três rotas com e sem bilhete, a página servida com a escola **desligada**, o prefixo no
+shard, e as duas chaves no expurgo.
+
+Mutações: a vaga sem endereço a passar em silêncio → **1** (depois de a asserção entrar); a página a
+mostrar o IP → **1**; a chave `ips` fora da lista do expurgo → **2**.
+
+`correr-provas --mudou` com `--paralelo=2`: **0 regressões**. A `provar-a-dobra-so-onde-ela-pediu`
+falhou uma vez com `--paralelo=4` e passa sozinha em **5 segundos** — é contenção, não defeito.
 
 ## O que está pendente
-
-## 08/12/2026 — O resíduo da `clablun` sai da produção inteira
-
-
-- **`monitor/cache` ainda tem uma linha `chaves.clablun`.** É o cache da contagem de bytes por escola
-  e roda sozinho; não é mostrado em página nenhuma e não afirma nada. Ficou, declarado.
-- **`professores/*/contato` na produção são seis**, e três deles são de professores de ensaio
-  (`prova-do-shard`, `segunda-posicao`, `cupe-bom`). Não são da `clablun`, não foram tocados, e
-  continuam por decidir.
-- **`cadastros/breu` e `bastidores/breu/cadastro` continuam na produção** — é dado pessoal de uma
-  escola purgada. Ficam porque a `breu` tem pagamento registado nesta casa e o cartão dela mostra o
-  cadastro; se ela quiser o cadastro fora, é uma decisão dela e não a tomo por analogia com a
-  `clablun`, que não tinha receita nenhuma.
 
 ## 08/12/2026 — A produção nasce vazia: um repositório, um KV, dois Workers
 
@@ -315,6 +364,13 @@ parcial no cabeçalho. O `HANDOFF.md` foi regenerado por `tools/gerar-handoff.sh
   endereço. É a mesma pendência do `Workers Routes: Edit` já registada.
 
 ### A produção não recebeu esta correção, e o motivo não é dela
+
+## 09/12/2026 — L17, fases 1, 4 e 5: as duas peças puras, e as sete decisões
+
+O botão, a rota, a fila no painel, a rota
+`/acesso/<token>` e a escrita na lista de IPs da escola — nada disso foi tocado. **O que existe agora
+são as regras, e só as regras** — que é exactamente o que a fase 1 prometia, e o que se pode medir
+sem um Worker.
 
 ## Pendências anteriores (índice)
 
@@ -873,6 +929,7 @@ parcial no cabeçalho. O `HANDOFF.md` foi regenerado por `tools/gerar-handoff.sh
 - **06/12/2026** — O passo 7: a promoção, o guarda, e o que a árvore… → `REGISTRO-2026.md` L69454
 - **08/12/2026** — O consultor de ensaio estava na produção, e a produção… → `REGISTRO-2026.md` L70823
 - **08/12/2026** — O pagamento que ela marcou ficou, e as três cópias existem → `REGISTRO-2026.md` L70896
+- **08/12/2026** — O resíduo da `clablun` sai da produção inteira → `REGISTRO-2026.md` L70932
 - **demi-plie · ciclo 01:** aulas escritas em detalhe: 6 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 

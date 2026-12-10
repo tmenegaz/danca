@@ -73729,3 +73729,93 @@ outras como estavam, seria a tabela a contar a história de ontem.
 - **a metade do WhatsApp** (a fase 7): depende da API da Meta, que não existe neste repositório, e
   continua **declarada, não prometida**;
 - **a 0a** (a fase 8): o portão por lista de IPs, que é a razão de a L17 existir.
+
+## 10/12/2026 — O link que abre um aparelho: as fases 5 e 6 da L17, e o que falta (o botão)
+
+> «Nesse link, quando ela clicar, que é aquilo que a gente já conversou, a gente consegue pegar o
+> dado e liberar o acesso, mas tem que ser pelo dispositivo que ela vai usar, né? Isso tem que ficar
+> bem claro.»
+
+### O que existia, e o que faltava
+
+O `motor/nucleo/liberacao.js` estava provado em **72 asserções** desde 09/12 e **não tinha
+chamador** — era o órfão declarado «à espera de fio, fases 4 a 6». Faltava o fio, e só isso é o que
+`motor/servidor/acessos.js` acrescenta: gera o token, guarda o hash, lê e escreve a lista, carimba
+a hora. **Nenhuma regra nova** — uma segunda cópia da regra divergiria no dia em que a primeira
+mudasse.
+
+### As três rotas, e a que responde a quem está do lado de fora
+
+| rota | quem pode | o que faz |
+|:--|:--|:--|
+| `POST /api/bastidores/acesso` | a direção, com bilhete | cria o link; devolve-o **uma vez** |
+| `GET /acesso/<token>` | **qualquer um, sem bilhete** | abre o link, lê o IP, escreve a vaga |
+| `GET /api/bastidores/acessos` | a direção, com bilhete | a lista e as vagas |
+| `POST /api/bastidores/acesso-revogar` | a direção, com bilhete | fecha a vaga |
+
+**A página do link vem ANTES de tudo o que fecha a escola** — a habilitação, o estado comercial, e
+(quando existir) o portão da 0a. É o desenho e não a pressa: uma escola desligada para consertar
+problemas é exactamente quando alguém precisa de entrar num aparelho novo, e a §6 do plano já o
+tinha escrito — *«fechá-la seria pedir a chave a quem está a bater à porta»*.
+
+### O IP vem do pedido, e nunca do motor
+
+`redeDoPedido` é o **único sítio do sistema que lê um endereço**: `CF-Connecting-IP` primeiro, o
+**primeiro** da cadeia do `X-Forwarded-For` como último recurso (o resto é a cadeia de proxies, e
+guardá-la seria um registo de infraestrutura), e vazio quando não vem nada. E quando não vem nada, a
+abertura é **recusada** — um «aberto» sem se saber de onde é a única coisa que este mecanismo existe
+para saber.
+
+**A página não mostra o IP a quem tem o link.** O registo guarda-o (é a prova do que se autorizou) e
+a página diz **quando** o link foi usado — mas um link reencaminhado não deve revelar o endereço de
+quem o usou primeiro. É a diferença entre «a prova existe» e «a prova é pública».
+
+### As duas espécies de linha, e porque a distinção importa
+
+`bastidores/<escola>/ips` guarda a **casa** (a rede da escola, sem prazo) e o **aparelho** (uma
+vaga, com prazo e com a pessoa a quem foi dada). Sem as duas, revogar uma vaga apagaria a rede da
+escola. E **o mesmo endereço duas vezes não são duas vagas**: duas pessoas no mesmo escritório
+ocupam uma linha, com os dois nomes — caso contrário duas das quatro vagas queimavam-se no mesmo
+endereço.
+
+As duas chaves — `acessos` e `ips` — entraram em `CHAVES_FIXAS_DA_ESCOLA` **no dia em que nascem**:
+sem elas, um expurgo sem `kv.list` deixaria a lista de quem pediu acesso a uma escola que já não
+existe, com nome, e-mail, telefone e o IP do aparelho.
+
+### A guarda das órfãs mordeu sozinha
+
+`provar-nenhuma-regra-orfa` reprovou no primeiro commit desta fase: *«`liberacao.js` já é chamado
+por `acessos.js`, `bastidores.js`, `producao.js`»*. A linha do órfão saiu no mesmo commit que o
+ligou — que é exactamente o que a prova existe para obrigar.
+
+### Duas asserções que nasceram de mutações
+
+A prova fechou em 67 e **duas mutações passavam limpas**, o que quer dizer que havia dois buracos
+cegos:
+
+1. **a escrita da vaga sem endereço** — `anotarOAparelho` com um registo sem IP entrava em silêncio
+   (uma autorização sem nada que autorize, a pior espécie de defeito desta função);
+2. **a página a mostrar o IP** a quem tem o link — o registo estava protegido, a página não.
+
+As duas asserções entraram, e a prova está em **68**.
+
+### Ainda não se testa à mão: falta o botão
+
+As três rotas existem, a página abre, e as 68 asserções medem o caminho inteiro. **O lugar onde ela
+pede o link não existe**, e não foi inventado: a escolha do sítio é dela. Ficam as três hipóteses
+sobre a mesa — o quinto nicho «Acessos» no cartão da escola, a ação na linha do chamado de tipo
+«Liberar mais um aparelho» (que já traz nome, e-mail e telefone), ou as duas.
+
+### As medidas
+
+`provar-o-link-que-abre-um-aparelho.js` — **68 asserções**, em nove secções: o token e o hash (a
+asserção negativa: o token não aparece no que foi gravado), o uso único, a recusa sem endereço, a
+vaga e a revogação, o âmbito que não confere, a escola que não vê o link da outra, a rede lida do
+pedido, as três rotas com e sem bilhete, a página servida com a escola **desligada**, o prefixo no
+shard, e as duas chaves no expurgo.
+
+Mutações: a vaga sem endereço a passar em silêncio → **1** (depois de a asserção entrar); a página a
+mostrar o IP → **1**; a chave `ips` fora da lista do expurgo → **2**.
+
+`correr-provas --mudou` com `--paralelo=2`: **0 regressões**. A `provar-a-dobra-so-onde-ela-pediu`
+falhou uma vez com `--paralelo=4` e passa sozinha em **5 segundos** — é contenção, não defeito.
