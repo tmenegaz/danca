@@ -240,7 +240,6 @@ const { estadoDaTurma, podeEditarNoLugar, motivoDaRecusa, turmasCuradas,
 const ocupacao = require('../nucleo/ocupacao.js');
 /* O CANAL DE CHAMADOS (09/12/2026) — a fase 2 da L17 liga as regras puras à tela. O módulo de
  * núcleo decide (os cinco estados, o tipo, a mensagem); este ficheiro desenha e grava. */
-const chamadosDoNucleo = require('../nucleo/chamados.js');
 // O CONTEÚDO MUDOU DE CASA (03/11/2026) — vive na curadoria, e a turma lê a UNIÃO do que ficou
 // gravado no mapa antigo (`turma-conteudos`) com o que as curadorias dela declaram.
 const conteudos = require('../nucleo/conteudos.js');
@@ -5787,7 +5786,34 @@ function sessaoNaBarra() {
  *
  * O `data-escola-teste` continua a existir na PORTA (anamnese, plano de ensino, plano de
  * observação), onde o preenchedor ficou: é o `producao.js` que o escreve, ao servir aquelas páginas. */
-function cabecalhoDaVista(titulo, aparencia) {
+/**
+ * A ESCOLA, PARA O «FALE CONOSCO» DO RODAPÉ — os atributos que o `nav.js` lê (09/12/2026).
+ *
+ * Palavras dela: «Quando a gente abre o palimpsesto, ele já coloca aqui o nome da escola […] O nome
+ * da escola já aparece preenchido, isso somente leitura. O e-mail é o e-mail de contato que eu vou
+ * responder. Já aparece também preenchido, somente leitura. E o telefone de WhatsApp também.»
+ *
+ * PORQUE É QUE ISTO É UMA FUNÇÃO E NÃO TRÊS `replace` ESPALHADOS: o `nav.js` é o MESMO ficheiro em
+ * todas as casas, e por isso não pode levar o nome de uma escola dentro — o que ele faz é ler o que
+ * a página declara. Quem declara é esta função, num sítio só, e com o `esc` da casa: o nome vem do
+ * cadastro, é escrito por quem cria a escola, e uma aspa lá dentro partiria o atributo.
+ *
+ * O `escola` (o slug) é o mínimo: quando não há cadastro, é o que se tem, e a página não inventa um
+ * nome bonito. O e-mail e o telefone só entram quando existem — um atributo vazio diria «a escola
+ * não tem contacto», que é diferente de «não se sabe».
+ */
+function identidadeDoContato(dados) {
+  const d = dados || {};
+  const c = d.cadastro || {};
+  const nome = String(c.escolaNome || d.escola || '').trim();
+  const email = String(c.escolaEmail || '').trim();
+  const telefone = String(c.escolaTelefone || '').trim();
+  return (nome ? ' data-escola-nome="' + esc(nome) + '"' : '')
+    + (email ? ' data-escola-email="' + esc(email) + '"' : '')
+    + (telefone ? ' data-escola-telefone="' + esc(telefone) + '"' : '');
+}
+
+function cabecalhoDaVista(titulo, aparencia, identidade) {
   // A APARÊNCIA VEM DO SERVIDOR (18/10/2026), nos DOIS eixos. Ela entra no `<html>` antes de a
   // página sair, e o `data-modo-fonte="escola"` diz de QUEM é a decisão: é esse atributo que
   // faz o `assets/nav.js` não aplicar por cima a escolha antiga do navegador. O «anti-flash»
@@ -5801,7 +5827,7 @@ function cabecalhoDaVista(titulo, aparencia) {
   const ap = aparenciaDaVez(aparencia);
   const modo = ap.modo;
   return '<!doctype html><html lang="pt-BR" data-modo="' + modo + '" data-paleta="' +
-    esc(ap.paleta) + '" data-modo-fonte="escola">' +
+    esc(ap.paleta) + '" data-modo-fonte="escola"' + String(identidade || '') + '>' +
     '<head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<title>' + esc(titulo) + '</title>' +
@@ -6389,253 +6415,25 @@ function painelDoPixDaEscola(pix, s, nomeDaEscola, cobrancas) {
  * O CASCO É O DO ESTÚDIO (a página de `/bastidores/estudio`): a mesma barra, a mesma folha, e um `<main>` próprio —
  * não a grade de duas colunas da Produção, que aqui só deixaria meia página vazia.
  */
-/**
- * A PÁGINA DO CHAMADO — `GET /bastidores/estudio/chamados/novo` (09/12/2026, fase 2 da L17).
+/* A PÁGINA DO CHAMADO EXISTIU POR UM DIA, E SAIU (09/12/2026). Fica o registo do que ela ensinou,
+ * porque o que se aprendeu não sai com o código.
  *
- * ── PORQUE É UM CAMINHO E NÃO UMA GAVETA ────────────────────────────────────────────────────────
+ * Ela viu a página e disse: «vamos abandonar essa página aqui, chamados novos. Não vamos mais usar
+ * isso não. Vamos ficar na escola.» E depois, sobre o que ela custou: «essa página nova que você
+ * criou, e você tem que documentar isso, você criou uma página nova, tem que colocar o token. Ela
+ * falha quando eu tento navegar, sair dela.»
  *
- * Palavras dela: «Clicou ali, leva pra um outro caminho.» Um formulário que substitui a página
- * inteira pode ser **guardado, reaberto e citado**; uma gaveta que abre por cima, não. É a mesma
- * razão que fez a página do PO e a do plano nascerem em caminho próprio — e é a mesma razão por que
- * o «voltar» leva a `#a-escola`, e não a `#chamados`: a pessoa volta ao sítio de onde veio.
+ * A LIÇÃO, e é ela que fica: **uma página nova dentro dos Bastidores é um cliente novo do portão.**
+ * O bilhete vive na memória da página que o recebeu, e uma rota própria que não o peça — ou que o
+ * peça de um sítio que ainda não o tem — abre e não navega. Não é um defeito do portão: é o preço
+ * de haver duas superfícies onde podia haver uma. O «Fale conosco» do rodapé já estava em todas as
+ * telas, e é ele que responde a isto — uma superfície, nenhum bilhete a transportar.
  *
- * ── A PÁGINA NÃO PEDE NADA À REDE PARA SE DESENHAR ─────────────────────────────────────────────
- *
- * Os cinco tipos vêm do núcleo, na marcação. Não há `fetch` para os carregar: um formulário que
- * espera por uma resposta para mostrar as opções é um formulário que abre vazio numa rede lenta, e
- * este abre com tudo. O que o script faz é **um** `POST`, no fim.
- *
- * ── A IMAGEM NÃO ENTRA, E A PÁGINA DIZ ONDE ELA VAI ────────────────────────────────────────────
- *
- * Decisão dela: «Nós não temos imagem, não usamos imagem. […] o sistema não vai trabalhar com
- * imagem.» Portanto não há `<input type="file">`, e a nota ao lado do campo diz o caminho de quem
- * tem uma imagem para mandar: **por e-mail ou WhatsApp, depois**. Prometer um campo que não existe
- * era pior do que não o ter.
+ * Por isso não há aqui `paginaDoChamadoNovo`, `SCRIPT_DO_CHAMADO`, `chaveDosChamados`,
+ * `lerChamados` nem `registrarChamado`. O chamado vive em `contatos/entradas`, pela mesma rota
+ * pública do «Fale conosco» (`motor/servidor/contato-do-site.js`), e a regra dos estados continua
+ * em `motor/nucleo/chamados.js` à espera da fila do painel (fase 3).
  */
-/**
- * A CHAVE DOS CHAMADOS DE UMA ESCOLA — `padd/<escola>/chamados`.
- *
- * O PREFIXO DA ESCOLA É DELIBERADO: o expurgo de uma escola leva tudo o que vive debaixo de
- * `padd/<escola>/`, e um chamado é da escola. Guardá-lo numa chave global deixaria chamados de uma
- * escola apagada a viver para sempre no KV de outra casa.
- *
- * O TECTO `LIMITE` é o mesmo desenho do `sonda-do-navegador`: uma lista que cresce sem fim num KV
- * que é do produto acaba por custar leitura a todos os pedidos. `MAXIMO_DE_REGISTOS` do núcleo diz
- * quantos ficam; os mais antigos e já resolvidos são os que saem primeiro.
- */
-function chaveDosChamados(escola) {
-  const alvo = String(escola || '').trim();
-  return alvo ? 'padd/' + alvo + '/chamados' : '';
-}
-
-async function lerChamados(kv, escola) {
-  const chave = chaveDosChamados(escola);
-  if (!chave || !kv || typeof kv.get !== 'function') return [];
-  try {
-    const texto = await kv.get(chave);
-    if (!texto) return [];
-    const d = JSON.parse(texto);
-    return Array.isArray(d) ? d : [];
-  } catch (erro) { return []; }
-}
-
-/**
- * GRAVAR UM CHAMADO — e a validação NÃO é feita aqui.
- *
- * A regra do que é um chamado (o tipo fechado, a mensagem mínima, o registo sem IP) vive no
- * `motor/nucleo/chamados.js`, que é puro e provado. Este ficheiro só faz três coisas: **lê o
- * corpo**, **pede ao núcleo que decida**, e **grava o que ele devolveu**. Se a validação estivesse
- * aqui, haveria duas — e a que responde mal é sempre a que ninguém olha.
- *
- * A AUTENTICAÇÃO é a das escritas (`autorizacaoDirecaoOk`): o bilhete no cabeçalho ou a senha no
- * corpo. Sem ela, qualquer pessoa com o endereço abria chamados em nome da escola — e a fila da
- * administração enchia-se de ruído que ninguém pediu.
- */
-async function registrarChamado(env, kv, escola, request) {
-  let corpo = {};
-  try { corpo = await request.json(); } catch (erro) { corpo = {}; }
-
-  const bilhete = String((request.headers && request.headers.get('x-lastro-token')) || '').trim();
-  const autorizado = await autorizacaoDirecaoOk(env, Object.assign({}, corpo, { token: bilhete || corpo.token }));
-  if (!autorizado) {
-    return { status: 401, corpo: { ok: false, erro: 'entre no Estúdio para abrir um chamado' } };
-  }
-
-  const decidido = chamadosDoNucleo.criar(corpo, { escola, quando: new Date().toISOString() });
-  if (!decidido.ok) {
-    /* A FRASE DA RECUSA É A DO NÚCLEO, e vem com a lista de campos que faltam — porque quem
-     * preencheu o formulário quer saber o que corrigir, e não que «os dados são inválidos». */
-    return {
-      status: 400,
-      corpo: {
-        ok: false,
-        erro: decidido.erros.map((e) => e.erro).join(' · '),
-        erros: decidido.erros,
-      },
-    };
-  }
-
-  const lista = await lerChamados(kv, escola);
-  lista.push(decidido.chamado);
-  /* O TECTO — os RESOLVIDOS mais antigos saem primeiro, e é a única ordem que não apaga trabalho
-   * por fazer. Um chamado aberto nunca é descartado por causa do tecto: se a lista estiver toda
-   * aberta, ela cresce, e é o preço certo — o tecto existe contra a lista que cresce sozinha, não
-   * contra a que tem trabalho por fazer. */
-  const limite = 400;
-  let guardar = lista;
-  if (guardar.length > limite) {
-    const resolvidos = guardar.filter((c) => c && c.estado === 'resolvido');
-    const outros = guardar.filter((c) => !c || c.estado !== 'resolvido');
-    const sobra = guardar.length - limite;
-    guardar = outros.concat(resolvidos.slice(sobra));
-  }
-
-  try {
-    await kv.put(chaveDosChamados(escola), JSON.stringify(guardar));
-  } catch (erro) {
-    return { status: 503, corpo: { ok: false, erro: 'não foi possível guardar o chamado agora — tente outra vez' } };
-  }
-
-  return { status: 200, corpo: { ok: true, chamado: decidido.chamado } };
-}
-
-function paginaDoChamadoNovo(escola, contexto, aparencia) {
-  const tipos = chamadosDoNucleo.TIPOS.map((t) =>
-    '<div class="escolha">'
-    + '<input type="radio" id="tipo-' + esc(t.id) + '" name="tipo" value="' + esc(t.id) + '">'
-    + '<label for="tipo-' + esc(t.id) + '"><strong>' + esc(t.rotulo) + '</strong>'
-    + '<span class="sub">' + esc(t.ajuda) + '</span></label>'
-    + '</div>').join('');
-
-  return cabecalhoDaVista('Bastidores · Estúdio · Abrir chamado · ' + escola, aparencia) +
-    '<style>' +
-    ESTILO_DA_PAGINA_DE_TRABALHO +
-    'body{background:var(--fundo);margin:0;}' +
-    '.abrir-chamado{max-width:44rem;margin:0;}' +
-    '.abrir-chamado h1{color:var(--marca);font-size:1.5rem;margin:0 0 .2rem;}' +
-    '.abrir-chamado .sub{margin:0 0 .6rem;}' +
-    '.abrir-chamado .voltar{display:inline-block;margin:0 0 1rem;}' +
-    '</style></head><body data-layout="painel" data-tela="bastidores">' +
-    topnav(contexto, 'estudio') +
-    '<div class="corpo">' +
-    lateralDaProducao({
-      prefixo: '/bastidores/estudio',
-      atual: 'a-escola',
-      grupoDeHoje: 'Configuração',
-      paginaDeHoje: 'Abrir chamado',
-    }) +
-    '<div class="principal">' +
-    '<main class="abrir-chamado">' +
-    '<a class="acao secundario pequena voltar" href="' + RAIZ + '/bastidores/estudio#a-escola">'
-    + '\u2190 A escola</a>' +
-    '<h1>Abrir chamado</h1>' +
-    '<p class="sub">' + esc(escola) + '</p>' +
-    '<p class="aviso">Escreva o que aconteceu. O chamado vai para a administração do Sistema '
-    + 'Lastro, que responde por e-mail ou por WhatsApp. <strong>Se tiver uma imagem</strong>, mande-a '
-    + 'por esses canais — o sistema não recebe imagens.</p>' +
-    '<form id="form-chamado" class="caixa">' +
-    '<p class="campo-rotulo">O tipo do chamado</p>' +
-    '<div class="escolhas">' + tipos + '</div>' +
-    '<label class="campo-rotulo" for="chamado-mensagem">O que aconteceu</label>' +
-    '<textarea id="chamado-mensagem" name="mensagem" rows="6" maxlength="'
-    + chamadosDoNucleo.MAXIMO_DA_MENSAGEM + '"'
-    + ' placeholder="Escreva com as suas palavras — o suficiente para se entender o que aconteceu."'
-    + '></textarea>' +
-    /* A PÁGINA DE ONDE SE ABRIU O BOTÃO — preenchida pelo script, e invisível: não é uma pergunta,
-     * é um dado que o sistema já tem. Vai num `hidden` para o formulário ficar completo sem um
-     * campo que ninguém saberia preencher. */
-    '<input type="hidden" id="chamado-pagina" name="pagina" value="">' +
-    '<p><button class="acao" type="submit" id="chamado-enviar">Enviar o chamado</button></p>' +
-    '<div class="res" id="res-chamado"></div>' +
-    '</form>' +
-    '</main>' +
-    '</div></div>' +
-    '<script>' + SCRIPT_DAS_FUNCOES_DO_MENU + SCRIPT_DO_GESTO_DO_MENU + '</script>' +
-    '<script>' + SCRIPT_DO_CHAMADO + '</script>' +
-    '</body></html>';
-}
-
-/**
- * O SCRIPT DO FORMULÁRIO — um `POST`, e o endereço de origem.
- *
- * ── O BILHETE VAI, E VAI COMO TODAS AS OUTRAS LEITURAS ────────────────────────────────────────
- *
- * A rota do chamado é uma **escrita**, e as escritas já autenticam pelo corpo
- * (`autorizacaoDirecaoOk` aceita o bilhete ou a senha). Aqui o bilhete vai no CABEÇALHO
- * `x-lastro-token`, pela mesma razão que as leituras: ele já existe na aba, e o corpo é do
- * formulário. A rota aceita os dois.
- *
- * ── O QUE A PÁGINA DIZ QUANDO FALHA, E QUANDO ACERTA ─────────────────────────────────────────
- *
- * Uma frase do servidor, sempre. E depois de acertar, o formulário **fecha-se** e aparece o número
- * do chamado com o caminho de volta: um formulário que fica aberto depois de enviar convida a
- * enviar duas vezes, e um chamado duplicado é trabalho a dobrar para quem atende.
- */
-const SCRIPT_DO_CHAMADO =
-  '(function(){' +
-  '  var forma = document.getElementById("form-chamado");' +
-  '  if (!forma) return;' +
-  '  var res = document.getElementById("res-chamado");' +
-  '  var botao = document.getElementById("chamado-enviar");' +
-  '  var pagina = document.getElementById("chamado-pagina");' +
-  /* A ORIGEM VAI NO CAMPO ESCONDIDO, e é a página de onde o botão foi tocado — não a do formulário,
-   * que já é outra. Ela viaja no `sessionStorage` entre os dois ecrãs, e não no endereço: um
-   * `?de=` seria um segundo caminho para o mesmo dado, e o visível ficaria a mentir. */
-  '  try { if (pagina) pagina.value = sessionStorage.getItem("chamado:origem") || ""; } catch (e) {}' +
-  /* O BOTÃO GUARDA A ORIGEM ANTES DE NAVEGAR (09/12/2026). O `data-origem` está no link, e o
-   * formulário lê-o do `sessionStorage` — que é o único sítio que sobrevive a uma navegação sem
-   * aparecer no endereço. Sem esta linha, o campo ia vazio e o chamado não diria de que página
-   * veio; com ela, diz, e a página não ganha um parâmetro que alguém possa estragar à mão. */
-  '  var gatilho = document.getElementById("abrir-chamado");' +
-  '  if (gatilho) gatilho.addEventListener("click", function () {' +
-  '    try { sessionStorage.setItem("chamado:origem", gatilho.getAttribute("data-origem") || ""); } catch (e) {}' +
-  '  });' +
-  '  forma.addEventListener("submit", function (ev) {' +
-  '    ev.preventDefault();' +
-  '    var escolhido = forma.querySelector("input[name=tipo]:checked");' +
-  '    var texto = (document.getElementById("chamado-mensagem") || {}).value || "";' +
-  '    if (!escolhido) { recado("escolha o tipo do chamado"); return; }' +
-  '    if (texto.trim().length < ' + chamadosDoNucleo.MINIMO_DA_MENSAGEM + ') {' +
-  '      recado("escreva pelo menos ' + chamadosDoNucleo.MINIMO_DA_MENSAGEM + ' caracteres"); return;' +
-  '    }' +
-  '    if (botao) { botao.disabled = true; botao.textContent = "a enviar\u2026"; }' +
-  '    var cabecalhos = { "Content-Type": "application/json" };' +
-  '    try {' +
-  '      var bilhete = sessionStorage.getItem("producao:token");' +
-  '      if (bilhete) cabecalhos["x-lastro-token"] = bilhete;' +
-  '    } catch (e) {}' +
-  '    fetch("/api/bastidores/chamados", {' +
-  '      method: "POST", headers: cabecalhos,' +
-  '      body: JSON.stringify({' +
-  '        tipo: escolhido.value,' +
-  '        mensagem: texto,' +
-  '        pagina: pagina ? pagina.value : ""' +
-  '      })' +
-  '    }).then(function (r) { return r.json().catch(function () { return {}; }); })' +
-  '      .then(function (d) {' +
-  '        if (d && d.ok) {' +
-  '          forma.hidden = true;' +
-  '          if (res) {' +
-  '            res.className = "res ok";' +
-  '            res.textContent = "Chamado " + (d.chamado && d.chamado.id ? d.chamado.id : "") ' +
-  '              + " enviado. A administração responde por e-mail ou WhatsApp.";' +
-  '          }' +
-  '          return;' +
-  '        }' +
-  '        if (botao) { botao.disabled = false; botao.textContent = "Enviar o chamado"; }' +
-  '        recado((d && d.erro) ? d.erro : "n\u00e3o foi poss\u00edvel enviar \u2014 tente outra vez");' +
-  '      })' +
-  '      .catch(function () {' +
-  '        if (botao) { botao.disabled = false; botao.textContent = "Enviar o chamado"; }' +
-  '        recado("n\u00e3o foi poss\u00edvel enviar \u2014 tente outra vez");' +
-  '      });' +
-  '  });' +
-  '  function recado(texto) {' +
-  '    if (!res) return;' +
-  '    res.className = "res erro";' +
-  '    res.textContent = texto;' +
-  '  }' +
-  '})();';
 
 function paginaFinanceiro(escola, contexto, aparencia, dados) {
   const s = (dados && dados.situacao) || {};
@@ -6981,7 +6779,8 @@ function paginaFinanceiro(escola, contexto, aparencia, dados) {
    *
    * A `.mes-a-mes` perde o `padding` que tinha: quem o dá agora é o `.corpo`, e dois paddings
    * somados afastariam a tabela da coluna sem motivo. */
-  return cabecalhoDaVista('Bastidores · Estúdio · Mês a mês · ' + escola, aparencia) +
+  return cabecalhoDaVista('Bastidores · Estúdio · Mês a mês · ' + escola, aparencia,
+    identidadeDoContato({ escola: escola, cadastro: c })) +
     '<style>' +
     ESTILO_DA_PAGINA_DE_TRABALHO +
     'body{background:var(--fundo);margin:0;}' +
@@ -9973,7 +9772,8 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
       }).join('')
     : '<li class="vazia">(nenhuma turma atribuída)</li>';
 
-  return cabecalhoDaVista('Bastidores · Estúdio · ' + escola, { modo: modo, paleta: paleta }) +
+  return cabecalhoDaVista('Bastidores · Estúdio · ' + escola, { modo: modo, paleta: paleta },
+    identidadeDoContato({ escola: escola, cadastro: dadosDaEscola && dadosDaEscola.cadastro })) +
     '<style>' +
     // A IDENTIDADE É A MESMA DA RAIZ («criar nova escola») e do pacote do ciclo: as
     // variáveis vêm de `/assets/style.css` (a folha do ciclo, carregada acima), e o que
@@ -10060,10 +9860,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     // centra numa linha só (42px de caixa, 32 de seta: 5px em cima e 5px em baixo), ela lê-se
     // igual com uma linha e com duas.
     '.secao-titulo>.alternar-form{margin-top:.3rem;}' +
-    /* O «ABRIR CHAMADO» NA OUTRA PONTA (09/12/2026) — «na mesma linha do título A escola do lado
-     * direito, na extremidade oposta». O `margin-left:auto` é o que o empurra: o `.secao-titulo` é
-     * um `flex`, e o `auto` come a folga toda entre o nome e o botão. */
-    '.secao-titulo>.acao{margin-left:auto;flex:none;}' +
     // RECOLHIDO, A LISTAGEM OCUPA A LARGURA TODA. A coluna do formulário deixa de existir
     // como coluna — é a diferença entre «encolher» e «sair da frente», a mesma regra das
     // turmas. O estado vive na `.secao` porque é ELA que tem a grade, e uma grade não se
@@ -10996,24 +10792,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * cartão vem inteiro do servidor: não há aqui nada que um script tenha de buscar, e por isso
      * ela abre mesmo com a rede lenta — o dado já veio na página. */
     '<section class="secao" id="sec-a-escola" hidden>' +
-    /* O BOTÃO «ABRIR CHAMADO», NA MESMA LINHA E NA EXTREMIDADE OPOSTA (09/12/2026).
-     *
-     * Palavras dela: «Pode ficar na mesma linha do título A escola do lado direito, na extremidade
-     * oposta, né, do lado direito, abrir chamado.» O `.secao-titulo` já é um `flex` com `gap`, e é
-     * ele que segura a linha — o botão entra como último filho e o `margin-left:auto` empurra-o
-     * para a outra ponta. Não se inventa uma segunda linha de título: a peça é a mesma.
-     *
-     * O `data-origem` é o que o script do formulário lê para saber de onde o chamado foi aberto.
-     * Vai no atributo, e não num `?de=` no endereço: um parâmetro a mais seria um segundo caminho
-     * para o mesmo dado, e o visível ficaria a mentir quando alguém abrisse o link a meio. */
-    '<h2 class="secao-titulo"><span class="secao-nome">A escola</span>'
-    + '<a class="acao secundario pequena" id="abrir-chamado"'
-    /* O ENDEREÇO É ABSOLUTO, e não leva o `RAIZ`: aquele é o prefixo das CHAVES do KV
-     * (`bastidores/<escola>/…`), não o dos caminhos. Concatená-lo aqui deu
-     * `/bastidores/bastidores/estudio/…`, e foi a prova da fase 2 que o apanhou antes da tela. */
-    + ' href="/bastidores/estudio/chamados/novo"'
-    + ' data-origem="/bastidores/estudio#a-escola"'
-    + '>Abrir chamado</a></h2>' +
+    '<h2>A escola</h2>' +
     cartaoDaEscola(Object.assign({ escola }, dadosDaEscola || {})) +
     '</section>' +
     '<section class="secao" id="sec-professores" data-recolhido="sim" hidden>' +
@@ -26049,18 +25828,6 @@ async function fetch(request, env, extras) {
     ]);
     return html(paginaFinanceiro(escola, contexto, aparenciaDoMes, dadosDoMes));
   }
-  /* O CANAL DE CHAMADOS (09/12/2026, fase 2 da L17).
-   *
-   * A PÁGINA e a ROTA ficam aqui, junto das outras do Estúdio, porque é aqui que a escola está
-   * autenticada — e um chamado sem escola não é um chamado, é uma mensagem anónima. */
-  if (path === '/bastidores/estudio/chamados/novo') {
-    const aparenciaDoChamado = await aparenciaDaEscola(kv, escola);
-    return html(paginaDoChamadoNovo(escola, contexto, aparenciaDoChamado));
-  }
-  if (path === '/api/bastidores/chamados' && request.method === 'POST') {
-    const veredicto = await registrarChamado(env, kv, escola, request);
-    return json(veredicto.status, veredicto.corpo);
-  }
   if (path === '/bastidores/estudio') {
     const [profs, aluns, trms, trmos, rbs] = await Promise.all([
       professores(kv, escola), alunas(kv, escola), turmas(kv, escola), termos(kv, escola),
@@ -33043,6 +32810,7 @@ const ROTAS_QUE_PRECISAM_DA_CADEIA = [
 ];
 
 module.exports = {
+  identidadeDoContato,
   /* O PORTÃO DAS LEITURAS — a política fica aqui, ao lado das rotas que governa; quem a aplica é
    * a fronteira de rede (`producao.js`), que é o único chamador do motor em produção. */
   portaoDasLeituras,

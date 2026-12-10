@@ -50,7 +50,11 @@ function verdade(cond, nome, detalhe) {
 }
 
 const CTX = { escola: 'breu', quando: '2026-12-09T21:40:00.000Z' };
-const BOM = { tipo: 'falha', mensagem: 'A lista das alunas não abriu hoje de manhã.' };
+/* OS `id` DOS TIPOS MUDARAM A 09/12/2026 (a lista passou a seis, na língua dela), e a prova anda
+ * com eles: `falha` passou a chamar-se `alguma-coisa-quebrou`, porque «uma falha» não é o que uma
+ * pessoa procura numa lista — «alguma coisa não está funcionando» é. A lista vive numa casa só
+ * (`motor/nucleo/contato.js`), e este módulo lê-a de lá. */
+const BOM = { tipo: 'alguma-coisa-quebrou', mensagem: 'A lista das alunas não abriu hoje de manhã.' };
 
 // ------------------------------------------------------------------ A: a criação
 
@@ -69,21 +73,35 @@ const BOM = { tipo: 'falha', mensagem: 'A lista das alunas não abriu hoje de ma
   verdade(/os que existem são: nao-consigo-entrar/.test(mau.erros[0].erro),
     'A8 · …e a recusa NOMEIA os que existem', mau.erros[0].erro);
 
-  /* OS TRÊS ERROS DE UMA VEZ, e não o primeiro. Quem preenche um formulário quer ver os três. */
-  const vazio = chamados.criar({}, CTX);
+  /* OS ERROS DE UMA VEZ, e não o primeiro. Quem preenche um formulário quer vê-los todos.
+   *
+   * O QUE MUDOU A 09/12/2026, e a asserção com ele: a mensagem deixou de ser obrigatória, portanto um
+   * corpo vazio já não dá dois erros por essa via. O que continua a somar são o TIPO e a ESCOLA — e
+   * é com esses dois que se mede «não devolve só o primeiro». */
+  const vazio = chamados.criar({}, { quando: CTX.quando });
   verdade(vazio.ok === false && vazio.erros.length >= 2,
-    'A9 · sem tipo e sem mensagem, a recusa traz os dois problemas de uma vez', vazio.erros.map((e) => e.campo));
+    'A9 · sem tipo e sem escola, a recusa traz os dois problemas de uma vez',
+    vazio.erros.map((e) => e.campo));
 
   /* SEM ESCOLA NÃO HÁ CHAMADO — e é o erro que apanharia um `env` mal montado. */
   const semEscola = chamados.criar(BOM, { quando: CTX.quando });
   verdade(semEscola.ok === false && semEscola.erros.some((e) => e.campo === 'escola'),
     'A10 · sem `ESCOLA_SLUG` o chamado não é criado', semEscola.erros);
 
-  /* A MENSAGEM CURTA É RECUSADA, e a frase diz quanto é o mínimo em vez de dizer «inválida». */
-  const curta = chamados.criar({ tipo: 'falha', mensagem: 'erro' }, CTX);
-  verdade(curta.ok === false, 'A11 · uma mensagem de quatro caracteres não é um chamado');
-  verdade(new RegExp('pelo menos ' + chamados.MINIMO_DA_MENSAGEM).test(curta.erros[0].erro),
-    'A12 · …e a recusa diz o mínimo', curta.erros[0].erro);
+  /* O TEXTO É OPCIONAL DESDE 09/12/2026 — AS TRÊS LISTAS É QUE DIZEM O QUE É PRECISO. «Às vezes as
+   * pessoas não se comunicam muito bem escrevendo o texto», e é por isso que a classificação passou
+   * a carregar o sentido. Uma mensagem de quatro caracteres num tipo que tem formulário é aceite.
+   *
+   * A EXCEPÇÃO É «OUTRA COISA», e é ela que a asserção seguinte mede: ali não há formulário nenhum,
+   * e sem palavras o chamado não diz nada. */
+  const curta = chamados.criar({ tipo: 'alguma-coisa-quebrou', mensagem: 'erro' }, CTX);
+  verdade(curta.ok === true, 'A11 · quatro caracteres bastam quando há formulário a classificar');
+  const semTexto = chamados.criar({ tipo: 'alguma-coisa-quebrou', mensagem: '' }, CTX);
+  verdade(semTexto.ok === true, 'A11b · e nem uma palavra é precisa nesse caso');
+  const outraCurta = chamados.criar({ tipo: 'outra-coisa', mensagem: 'erro' }, CTX);
+  verdade(outraCurta.ok === false, 'A12 · mas em «outra coisa» o texto é obrigatório');
+  verdade(new RegExp('pelo menos ' + chamados.MINIMO_DA_MENSAGEM).test(outraCurta.erros[0].erro),
+    'A12b · …e a recusa diz o mínimo', outraCurta.erros[0].erro);
 
   /* AS QUEBRAS DE LINHA FICAM (é texto de gente), e o resto é aparado. */
   const multi = chamados.criar({ tipo: 'outra-coisa', mensagem: '  linha um\n\nlinha dois   ' }, CTX);

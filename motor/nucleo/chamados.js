@@ -93,18 +93,15 @@ const TRANSICOES = {
  * O `id` é o que vai para o KV e para a URL; o `rotulo` é o que a escola lê. Os dois são separados
  * para que mudar a palavra não obrigue a migrar registos.
  */
-const TIPOS = [
-  { id: 'nao-consigo-entrar', rotulo: 'Não consigo entrar',
-    ajuda: 'A página não abre, ou pede a senha e não aceita.' },
-  { id: 'falha', rotulo: 'Uma falha',
-    ajuda: 'Algo apareceu errado, ou não respondeu como devia.' },
-  { id: 'mais-um-aparelho', rotulo: 'Mais um aparelho',
-    ajuda: 'Um professor ou um aluno precisa de entrar de outro telemóvel.' },
-  { id: 'duvida', rotulo: 'Uma dúvida',
-    ajuda: 'Como se faz isto — o sistema não explica em algum sítio.' },
-  { id: 'outra-coisa', rotulo: 'Outra coisa',
-    ajuda: 'O que não cabe nas outras. Escreva à vontade.' },
-];
+/* A LISTA DE TIPOS NÃO MORA AQUI (09/12/2026). Ela nasceu neste ficheiro a 09/12 e mudou de casa no
+ * mesmo dia, quando o chamado passou a ser o «Fale conosco» do rodapé: quem valida o formulário é
+ * `contato.js`, e **duas listas fechadas da mesma coisa divergem na primeira correcção** — a de lá
+ * cresceu para seis tipos («uma informação está errada») e a daqui ficaria com cinco a jurar que
+ * era a verdade. Um chamado sem tipo válido é recusado por quem o recebe, e é lá que a lista vive.
+ *
+ * O que fica aqui é o que este módulo é: **os cinco estados, as transições e a fila.** */
+const contato = require('./contato.js');
+const TIPOS = contato.TIPOS;
 
 /** Os limites do texto. Uma mensagem de dez mil caracteres não é um chamado, é um anexo. */
 const MINIMO_DA_MENSAGEM = 10;
@@ -177,12 +174,23 @@ function criar(corpo, contexto) {
     });
   }
 
+  /* O TEXTO DEIXOU DE SER OBRIGATÓRIO A 09/12/2026, e esta regra andou atrás da decisão dela:
+   * «o texto passa a ser opcional, porque às vezes as pessoas não se comunicam muito bem escrevendo
+   * o texto». As três listas passaram a dizer o que é preciso saber, e o texto ficou para quem
+   * quiser explicar melhor. A EXCEPÇÃO É «OUTRA COISA» — o único tipo em que não há formulário que
+   * o explique, e onde um chamado sem palavras não diz nada.
+   *
+   * A regra é a MESMA de `contato.lerEntrada`, e a cópia é declarada: quem válida o formulário é o
+   * `contato`; este `criar` é o daqui, e existe para o registo poder ser criado sem passar pelo
+   * formulário (uma importação, uma prova). Duas cópias divergem — por isso a condição é curta e
+   * está aqui à vista, em vez de espalhada. */
   const mensagem = limparMensagem(p.mensagem);
-  if (mensagem.length < MINIMO_DA_MENSAGEM) {
+  const minimo = tipo && tipo.id === 'outra-coisa' ? MINIMO_DA_MENSAGEM : 0;
+  if (mensagem.length < minimo) {
     erros.push({
       campo: 'mensagem',
-      erro: 'escreva pelo menos ' + MINIMO_DA_MENSAGEM + ' caracteres — o suficiente para se '
-        + 'entender o que aconteceu',
+      erro: 'em «outra coisa» escreva pelo menos ' + MINIMO_DA_MENSAGEM + ' caracteres — o '
+        + 'suficiente para se entender o que aconteceu',
     });
   }
 

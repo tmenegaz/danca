@@ -328,15 +328,24 @@ async function comAparencia(resposta, aparencia, extras) {
   }
   // Se a página já traz o atributo (servida antes desta versão, ou uma vista dos Bastidores),
   // ele é REPOSTO, não duplicado: duas ocorrências de `data-modo` deixariam a primeira valer.
+  /* O NOME DA ESCOLA PARA O RODAPÉ (09/12/2026). Lido UMA vez por resposta, e só quando a página
+   * traz o rodapé — um `data-escola-nome` numa página sem `nav.js` seria um atributo a prometer o
+   * que ninguém lê. */
+  const trazRodape = texto.indexOf('assets/nav.js') !== -1;
+  const nomeDaCasa = trazRodape ? await nomeDaEscolaParaOContato(extras && extras.envDoPedido) : '';
   texto = texto.replace(/<html([^>]*)>/i, (tudo, attrs) => {
     const limpos = String(attrs)
       .replace(/\sdata-modo="[^"]*"/gi, '')
       .replace(/\sdata-paleta="[^"]*"/gi, '')
       .replace(/\sdata-modo-fonte="[^"]*"/gi, '')
-      .replace(/\sdata-escola-teste="[^"]*"/gi, '');
+      .replace(/\sdata-escola-teste="[^"]*"/gi, '')
+      .replace(/\sdata-escola-nome="[^"]*"/gi, '')
+      .replace(/\sdata-escola-email="[^"]*"/gi, '')
+      .replace(/\sdata-escola-telefone="[^"]*"/gi, '');
     return '<html' + limpos + ' data-modo="' + modo + '" data-paleta="' + paleta +
       '" data-modo-fonte="escola"' +
-      (teste ? ' data-escola-teste="' + teste + '"' : '') + '>';
+      (teste ? ' data-escola-teste="' + teste + '"' : '') +
+      atributoDoHtml('escola-nome', nomeDaCasa) + '>';
   });
 
   // O PREENCHEDOR DAS ESCOLAS DE TESTE (19/10/2026). Ele só entra na PORTA
@@ -566,6 +575,43 @@ function caminhoDaPorta(path, prefixo) {
 /* A CACHE DO MENU, POR ESCOLA (14/11/2026): `Map` de prefixo → menu, com `false` a marcar
  * «não há ficheiro» — a mesma convenção de antes, agora com uma entrada por escola. */
 const MENU_EM_CACHE = new Map();
+
+/* O NOME DA ESCOLA, PARA O «FALE CONOSCO» DO RODAPÉ (09/12/2026).
+ *
+ * O `nav.js` é igual em todas as casas — é isso que faz uma correcção chegar a todas as escolas de
+ * uma vez —, e por isso não leva o nome de nenhuma dentro: lê o que a página declara. Nas páginas
+ * que este Worker serve, quem declara é o `comAparencia`, e o nome vem do cadastro.
+ *
+ * A CACHE É POR ESCOLA, como a do menu, e pela mesma razão: no shard um isolate serve N escolas.
+ * Fica uma leitura de KV por escola e por isolate — não uma por página.
+ *
+ * E SÓ O NOME ENTRA AQUI. O e-mail e o telefone de contacto da escola NÃO se publicam numa página
+ * que qualquer um abre: o nome é um facto público, o endereço dela não é. No Estúdio, que está
+ * atrás da senha da direcção, os três entram — é lá que ela os quer ver preenchidos. */
+const NOME_EM_CACHE = new Map();
+async function nomeDaEscolaParaOContato(env) {
+  if (!env || !env.PADD_KV || typeof env.PADD_KV.get !== 'function') return String((env && env.ESCOLA_SLUG) || '');
+  const escola = String(env.ESCOLA_SLUG || '').trim();
+  if (!escola) return '';
+  if (NOME_EM_CACHE.has(escola)) return NOME_EM_CACHE.get(escola);
+  try {
+    const bruto = await env.PADD_KV.get('bastidores/' + escola + '/cadastro');
+    const cadastro = bruto ? JSON.parse(bruto) : null;
+    const nome = String((cadastro && cadastro.escolaNome) || escola).trim();
+    NOME_EM_CACHE.set(escola, nome);
+    return nome;
+  } catch (erro) {
+    return escola;
+  }
+}
+
+/** Um atributo `data-…` com o valor escapado — o nome vem do cadastro, e uma aspa parte um atributo. */
+function atributoDoHtml(nome, valor) {
+  const t = String(valor == null ? '' : valor).trim();
+  if (!t) return '';
+  const limpo = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return ' data-' + nome + '="' + limpo + '"';
+}
 /**
  * QUE ESCOLA É O PACOTE PUBLICADO NESTE WORKER (13/11/2026).
  *

@@ -19,10 +19,13 @@
  *   1. **o contrato** — `armazenamento.js` declara a interface que os adaptadores implementam.
  *      Ninguém o chama porque ele não faz nada: é a assinatura, e a assinatura não é usada, é
  *      cumprida. **Legítimo**, e fica declarado com o motivo.
- *   2. **a regra à espera de fio** — `liberacao.js`. **Legítimo só enquanto a fase que o liga não
- *      existir**, e é por isso que ele declara **a fase** que o vai chamar. Quando a fase fecha, o
- *      módulo ganha chamador, e a linha daqui **tem de sair** — foi o que aconteceu a
- *      `chamados.js` a 09/12/2026, quando a fase 2 lhe deu o botão, a rota e a chave.
+ *   2. **a regra à espera de fio** — `chamados.js` e `liberacao.js`. **Legítimo só enquanto a fase
+ *      que os liga não existir**, e é por isso que cada um declara **a fase** que o vai chamar.
+ *      Quando a fase fecha, o módulo ganha chamador, e a linha daqui **tem de sair** — foi o que
+ *      aconteceu a `chamados.js` a 09/12/2026, quando a fase 2 lhe deu o botão, a rota e a chave.
+ *      **E foi o que voltou atrás no mesmo dia**, quando a fase 2 foi desfeita: a linha voltou, com
+ *      a fase 3 no lugar da 2. Uma lista que só sabe crescer seria uma promessa; esta anda nos dois
+ *      sentidos, e é por isso que se pode confiar nela.
  *
  *      E a saída **não é opcional nem pode atrasar-se**: a asserção B3 falha no instante em que o
  *      módulo ganha chamador. Esta prova não deixa a lista envelhecer em silêncio.
@@ -65,6 +68,20 @@ const ORFAOS = {
     especie: 'contrato',
     porque: 'declara a interface que os adaptadores implementam — ninguém o chama porque ele não faz '
       + 'nada, é a assinatura. Não é para ligar: é para cumprir.',
+  },
+  /* O `chamados.js` VOLTOU A SER ÓRFÃO A 09/12/2026, e a lista diz porquê (era o que ela queria
+   * saber: «você tem, na fase, o momento que você vai retomar as regras?»).
+   *
+   * Ele esteve ligado por um dia, à página do chamado — e a página saiu, porque o chamado é o «Fale
+   * conosco» do rodapé e havia duas superfícies onde podia haver uma. A REGRA NÃO SAIU COM ELA: os
+   * cinco estados e a fila passam a governar as entradas de `contatos/entradas` na fase 3, a fila do
+   * painel da raiz. Enquanto essa fase não existir, estas regras continuam medidas e não usadas — e
+   * agora isso está escrito num sítio que reprova quando mudar. */
+  'motor/nucleo/chamados.js': {
+    especie: 'espera-fio',
+    fase: 'fase 3 do PLANO-DO-CANAL-DE-CHAMADOS.md — a fila no painel da raiz',
+    porque: 'os cinco estados, as transições e a fila. O chamado passou a viver em '
+      + '`contatos/entradas` (é o «Fale conosco» do rodapé), e é a fila da raiz que lhe dá estado.',
   },
   'motor/nucleo/liberacao.js': {
     especie: 'espera-fio',

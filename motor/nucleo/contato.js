@@ -43,6 +43,100 @@
 
 const { normalizarEmail, normalizarTelefone, normalizarNome } = require('./cadastro-da-escola.js');
 
+/* ── AS TRÊS LISTAS DO CHAMADO (09/12/2026) ────────────────────────────────────────────────────
+ *
+ * Palavras dela: «a gente precisa apenas incluir uma lista nesse fale conosco pra poder classificar
+ * qual é o tipo de chamado […] uma coisa que precisa existir também é a gente colocar uma lista
+ * também de onde aconteceu o problema […] Se o tipo de chamado ele é de configuração, se ele é de
+ * sistema quebrado, erro 500, erro 400, enfim, o que que é, né? Só que numa linguagem humana, uma
+ * linguagem que não é a nossa aqui de programador.»
+ *
+ * AS TRÊS SÃO FECHADAS, e a razão é a mesma dos tipos de chamado: uma lista que cresce sem
+ * disciplina deixa de poder filtrar-se. Um valor que não está aqui é recusado **com a lista ao
+ * lado**, para quem chamou saber o que existe.
+ *
+ * E NÃO SÃO «OS TIPOS DO SISTEMA»: não há «erro 500» em nenhuma delas. O número aparece onde ele
+ * aparece de facto — na opção «apareceu uma mensagem de erro com um número» —, porque quem está com
+ * pressa reconhece o que viu na tela e não reconhece o nome técnico do que aconteceu.
+ *
+ * A LISTA DO «ONDE» NASCE DAS PÁGINAS QUE EXISTEM, e não de uma ideia do que existiria: cada linha
+ * foi conferida no `nav.json` de uma escola, no menu do Estúdio e nas rotas do Worker. «A página da
+ * aluna» e «o relatório» **não estão aqui** porque ainda não existem (`PLANO-DOS-RELATORIOS.md`) —
+ * e uma opção que aponta para uma página que ninguém pode abrir é uma pergunta sem resposta. Entram
+ * quando as páginas entrarem.
+ */
+const TIPOS = [
+  { id: 'nao-consigo-entrar', rotulo: 'Não consigo entrar' },
+  { id: 'alguma-coisa-quebrou', rotulo: 'Alguma coisa não está funcionando' },
+  { id: 'informacao-errada', rotulo: 'Uma informação está errada' },
+  { id: 'mais-um-aparelho', rotulo: 'Liberar mais um aparelho' },
+  { id: 'nao-entendi', rotulo: 'Não entendi como se faz' },
+  { id: 'outra-coisa', rotulo: 'Outra coisa' },
+];
+
+const ONDE = [
+  { grupo: 'Na escola', itens: [
+    { id: 'inicio-da-escola', rotulo: 'A página inicial da escola' },
+    { id: 'sistema-apresentacao', rotulo: 'A apresentação do sistema' },
+    { id: 'planos-de-ensino', rotulo: 'Os planos de ensino dos ciclos' },
+  ] },
+  { grupo: 'Na área do professor', itens: [
+    { id: 'senha-do-professor', rotulo: 'A tela da senha' },
+    { id: 'anamnese', rotulo: 'A anamnese do aluno' },
+    { id: 'plano-de-ensino', rotulo: 'O plano de ensino de um aluno' },
+    { id: 'plano-de-observacao', rotulo: 'O Plano de Observação' },
+    { id: 'aulas', rotulo: 'A lista de aulas' },
+    { id: 'aulas-dadas', rotulo: 'As aulas dadas' },
+    { id: 'conducao', rotulo: 'A condução da aula' },
+  ] },
+  { grupo: 'No Estúdio', itens: [
+    { id: 'senha-do-estudio', rotulo: 'A tela da senha do Estúdio' },
+    { id: 'painel-inicial', rotulo: 'O painel inicial' },
+    { id: 'aparencia', rotulo: 'Aparência' },
+    { id: 'a-escola', rotulo: 'A escola (cadastro, plano, pagamento)' },
+    { id: 'professores', rotulo: 'Professores' },
+    { id: 'alunas', rotulo: 'Alunas' },
+    { id: 'salas', rotulo: 'Salas' },
+    { id: 'audicao', rotulo: 'Audição' },
+    { id: 'dicionario', rotulo: 'Dicionário' },
+    { id: 'estilo', rotulo: 'Estilo' },
+    { id: 'turmas', rotulo: 'Turmas' },
+    { id: 'financeiro', rotulo: 'Financeiro' },
+  ] },
+  { grupo: 'Na página da aluna', itens: [
+    { id: 'anamnese-da-familia', rotulo: 'A anamnese que a família preencheu' },
+  ] },
+  { grupo: '', itens: [
+    { id: 'nao-sei', rotulo: 'Não sei dizer' },
+  ] },
+];
+
+const O_QUE = [
+  { id: 'erro-com-numero', rotulo: 'Apareceu uma mensagem de erro com um número' },
+  { id: 'aviso-sem-numero', rotulo: 'Apareceu um aviso, mas sem número' },
+  { id: 'cliquei-e-nada', rotulo: 'Cliquei e nada aconteceu' },
+  { id: 'ficou-a-carregar', rotulo: 'A página ficou a carregar e não abriu' },
+  { id: 'senha-nao-aceite', rotulo: 'A senha não foi aceite' },
+  { id: 'dado-diferente', rotulo: 'Aparece uma informação diferente da que eu lancei' },
+  { id: 'nao-achei', rotulo: 'Não achei onde é' },
+  { id: 'nada-deu-errado', rotulo: 'Nada deu errado — é um pedido meu' },
+];
+
+/** A lista do «onde» achatada — a validação não quer saber de grupos, a tela quer. */
+function itensDoOnde() {
+  return ONDE.reduce((todos, g) => todos.concat(g.itens), []);
+}
+
+function porId(lista, id) {
+  const alvo = String(id == null ? '' : id).trim();
+  return lista.find((x) => x.id === alvo) || null;
+}
+
+/** Os ids válidos de uma lista, para a recusa os poder nomear. */
+function idsDe(lista) {
+  return lista.map((x) => x.id);
+}
+
 /* A CHAVE É UMA SÓ, e não uma por contacto (18/11/2026).
  *
  * A alternativa era uma chave por pedido (`contatos/<carimbo>.json`) e o `kv.list` para os ler —
@@ -64,6 +158,9 @@ const MAXIMO_NA_LISTA = 200;
 /** O comprimento máximo de uma mensagem — acima disto não é uma mensagem, é um anexo. */
 const MAXIMO_DA_MENSAGEM = 2000;
 
+/** O mínimo do texto quando o tipo é «outra coisa» — o único caso em que o texto é obrigatório. */
+const MINIMO_DO_TEXTO_DE_OUTRA_COISA = 10;
+
 /**
  * A ENTRADA, validada e carimbada.
  *
@@ -77,11 +174,61 @@ const MAXIMO_DA_MENSAGEM = 2000;
  * procura é o mesmo dado que o e-mail da escola, e duas regras para o mesmo dado divergem no dia em
  * que uma delas muda.
  */
-function lerEntrada({ nome, escola, email, telefone, mensagem, quando } = {}) {
+function lerEntrada(dados) {
+  const { nome, escola, email, telefone, mensagem, quando } = dados || {};
+
+  /* O FORMULÁRIO ESTRUTURADO, E COMO SE SABE QUE É ELE (09/12/2026).
+   *
+   * Palavras dela: «o texto passa a ser opcional, porque às vezes as pessoas não se comunicam muito
+   * bem escrevendo o texto. Não dá pra saber direito o que elas querem. Acho que por formulário a
+   * gente consegue estruturar melhor.»
+   *
+   * A DISTINÇÃO É PELA PRESENÇA DA CHAVE, e não pelo valor: a janela de uma escola MANDA sempre as
+   * três (`tipo`, `onde`, `oQue`), mesmo que venham vazias — e vazio é erro, não silêncio. A página
+   * pública NÃO AS MANDA, porque não as tem. É a diferença entre «não escolheu» e «não lhe foi
+   * perguntado», e as duas não podem dar o mesmo resultado. */
+  const temFormulario = Boolean(dados) && ('tipo' in dados || 'onde' in dados || 'oQue' in dados);
+
   const texto = String(mensagem == null ? '' : mensagem).trim().replace(/[ \t]+/g, ' ');
-  if (!texto) return { ok: false, erro: 'escreva a sua mensagem' };
   if (texto.length > MAXIMO_DA_MENSAGEM) {
     return { ok: false, erro: 'a mensagem é longa de mais (máximo ' + MAXIMO_DA_MENSAGEM + ' caracteres)' };
+  }
+
+  let tipo = null;
+  let onde = null;
+  let oQue = null;
+  if (temFormulario) {
+    const t = porId(TIPOS, dados.tipo);
+    if (!t) {
+      return { ok: false, campo: 'tipo', erro: 'escolha o tipo do chamado — ' + idsDe(TIPOS).join(' · ') };
+    }
+    const o = porId(itensDoOnde(), dados.onde);
+    if (!o) {
+      return { ok: false, campo: 'onde', erro: 'diga onde aconteceu — ' + idsDe(itensDoOnde()).join(' · ') };
+    }
+    const q = porId(O_QUE, dados.oQue);
+    if (!q) {
+      return { ok: false, campo: 'oQue', erro: 'diga o que aconteceu — ' + idsDe(O_QUE).join(' · ') };
+    }
+    tipo = t.id; onde = o.id; oQue = q.id;
+    /* O TEXTO É OPCIONAL — COM UMA EXCEPÇÃO, E ELA É A RAZÃO DE A REGRA EXISTIR.
+     *
+     * «Outra coisa» é o único tipo SEM formulário que o explique: é ali que a pessoa diz o que não
+     * cabe nos outros. Com o texto vazio, esse chamado não diz nada e não há a quem responder. Em
+     * todos os outros, as três listas já dizem o que é preciso para começar a olhar. */
+    if (tipo === 'outra-coisa') {
+      if (texto.length < MINIMO_DO_TEXTO_DE_OUTRA_COISA) {
+        return {
+          ok: false,
+          campo: 'mensagem',
+          erro: 'em «outra coisa» escreva o que precisa (pelo menos '
+            + MINIMO_DO_TEXTO_DE_OUTRA_COISA + ' caracteres)',
+        };
+      }
+    }
+  } else if (!texto) {
+    /* A PÁGINA PÚBLICA NÃO TEM LISTAS: ali o texto continua a ser tudo o que há, e é obrigatório. */
+    return { ok: false, campo: 'mensagem', erro: 'escreva a sua mensagem' };
   }
 
   const n = normalizarNome(nome, { de: 'nome' });
@@ -108,6 +255,12 @@ function lerEntrada({ nome, escola, email, telefone, mensagem, quando } = {}) {
       email: mail.valor,
       telefone: fone.valor,
       mensagem: texto,
+      /* AS TRÊS LISTAS VÃO PARA O REGISTO, e vão como `id` — o rótulo muda de palavra, o `id` não.
+       * `null` quer dizer «não lhe foi perguntado» (a página pública), e é diferente de uma string
+       * vazia, que seria «perguntaram e não respondeu» — e essa já foi recusada acima. */
+      tipo: tipo,
+      onde: onde,
+      oQue: oQue,
       lido: false,
       /* O DESFECHO DO AVISO POR E-MAIL VAI JUNTO, e é escrito por quem envia. `null` quer dizer
        * «ainda não se sabe» — e não «não foi enviado»: são coisas diferentes, e o painel di-lo
@@ -123,8 +276,22 @@ function lerEntrada({ nome, escola, email, telefone, mensagem, quando } = {}) {
  * Devolve uma lista NOVA: quem chama não perde a que tinha se a escrita falhar. A ordem é a da
  * caixa de entrada (o de agora primeiro), e não a do arquivo.
  */
+/**
+ * UMA ENTRADA TEM CONTEÚDO? — e a pergunta mudou a 09/12/2026, por um defeito que teria apagado
+ * chamados em silêncio.
+ *
+ * O filtro era `e.quando && e.mensagem`. Com o texto passando a OPCIONAL, um chamado estruturado
+ * sem uma palavra — «não consigo entrar / no Estúdio / a senha não foi aceite» — seria **descartado
+ * na escrita**: entrava na lista e desaparecia no `JSON.stringify` seguinte, sem erro e sem rasto.
+ * A condição passou a ser «tem texto OU tem tipo», e as duas listas de leitura usam-na.
+ */
+function temConteudo(e) {
+  return Boolean(e) && Boolean(e.quando) && Boolean(
+    String(e.mensagem == null ? '' : e.mensagem).trim() || String(e.tipo == null ? '' : e.tipo).trim());
+}
+
 function acrescentar(lista, entrada) {
-  const antes = Array.isArray(lista) ? lista.filter((e) => e && e.quando && e.mensagem) : [];
+  const antes = Array.isArray(lista) ? lista.filter(temConteudo) : [];
   return [entrada].concat(antes).slice(0, MAXIMO_NA_LISTA);
 }
 
@@ -133,7 +300,7 @@ function lerLista(bruto) {
   if (!bruto) return [];
   try {
     const dados = typeof bruto === 'string' ? JSON.parse(bruto) : bruto;
-    return Array.isArray(dados) ? dados.filter((e) => e && e.quando && e.mensagem) : [];
+    return Array.isArray(dados) ? dados.filter(temConteudo) : [];
   } catch (erro) {
     return [];
   }
@@ -184,18 +351,35 @@ function comporAviso(entrada, { para } = {}) {
   const escola = String(e.escola || '').trim() || '(sem escola)';
   const mensagem = String(e.mensagem || '').trim();
 
+  /* A CLASSIFICAÇÃO VAI NO AVISO, E EM PORTUGUÊS (09/12/2026). Sem ela, o e-mail diria «chegou um
+   * chamado» e a pessoa teria de abrir o painel para saber o que é e onde — e o aviso existe
+   * precisamente para se saber sem abrir nada. Vai o RÓTULO, e não o `id`: quem lê o correio não tem
+   * de traduzir `nao-consigo-entrar`. Um campo ausente (a página pública, que não tem listas) não
+   * escreve linha nenhuma — um traço a fingir de resposta é pior do que o silêncio. */
+  const comoSeLe = (lista, id) => {
+    const achado = porId(lista, id);
+    return achado ? achado.rotulo : '';
+  };
+  const tipo = comoSeLe(TIPOS, e.tipo);
+  const onde = comoSeLe(itensDoOnde(), e.onde);
+  const oQue = comoSeLe(O_QUE, e.oQue);
+
   const linhas = [];
-  linhas.push('Pedido de contacto pelo site do Sistema Lastro.');
+  linhas.push(tipo ? 'Chamado aberto pelo «Fale conosco» de uma escola.' : 'Pedido de contacto pelo site do Sistema Lastro.');
   linhas.push('');
+  if (tipo) linhas.push('Tipo:     ' + tipo);
+  if (onde) linhas.push('Onde:     ' + onde);
+  if (oQue) linhas.push('O que:    ' + oQue);
+  if (tipo || onde || oQue) linhas.push('');
   linhas.push('Nome:     ' + nome);
   linhas.push('Escola:   ' + escola);
   linhas.push('E-mail:   ' + (e.email || '(não informado)'));
   linhas.push('WhatsApp: ' + (e.telefone || '(não informado)'));
   linhas.push('Quando:   ' + (e.quando || ''));
   linhas.push('');
-  linhas.push('Mensagem:');
+  linhas.push(mensagem ? 'Mensagem:' : 'Mensagem: (não escreveu nada — o chamado vai pelas listas)');
   linhas.push('');
-  linhas.push(mensagem);
+  if (mensagem) linhas.push(mensagem);
   linhas.push('');
   /* O `reply-to` não é um campo do Resend que este sistema use; responder ao e-mail chega ao
    * endereço da casa — e por isso o endereço de quem escreveu vai escrito no corpo, em cima. */
@@ -206,8 +390,13 @@ function comporAviso(entrada, { para } = {}) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const html = [
     '<div style="font-family:Georgia,serif;color:#2b2b2b;line-height:1.55;max-width:34rem">',
-    '<p style="margin:0 0 16px">Pedido de contacto pelo site do Sistema Lastro.</p>',
+    '<p style="margin:0 0 16px">' + escapar(tipo
+      ? 'Chamado aberto pelo «Fale conosco» de uma escola.'
+      : 'Pedido de contacto pelo site do Sistema Lastro.') + '</p>',
     '<table style="border-collapse:collapse;margin:0 0 16px;font-size:15px">',
+    (tipo ? '<tr><td style="padding:2px 12px 2px 0;color:#5a5a5a">Tipo</td><td><strong>' + escapar(tipo) + '</strong></td></tr>' : ''),
+    (onde ? '<tr><td style="padding:2px 12px 2px 0;color:#5a5a5a">Onde</td><td>' + escapar(onde) + '</td></tr>' : ''),
+    (oQue ? '<tr><td style="padding:2px 12px 2px 0;color:#5a5a5a">O que</td><td>' + escapar(oQue) + '</td></tr>' : ''),
     '<tr><td style="padding:2px 12px 2px 0;color:#5a5a5a">Nome</td><td><strong>' + escapar(nome) + '</strong></td></tr>',
     '<tr><td style="padding:2px 12px 2px 0;color:#5a5a5a">Escola</td><td>' + escapar(escola) + '</td></tr>',
     '<tr><td style="padding:2px 12px 2px 0;color:#5a5a5a">E-mail</td><td>' + escapar(e.email || '—') + '</td></tr>',
@@ -215,7 +404,8 @@ function comporAviso(entrada, { para } = {}) {
     '<tr><td style="padding:2px 12px 2px 0;color:#5a5a5a">Quando</td><td>' + escapar(e.quando || '—') + '</td></tr>',
     '</table>',
     '<p style="margin:0 0 8px;color:#5a5a5a">Mensagem</p>',
-    '<p style="margin:0 0 16px;white-space:pre-wrap">' + escapar(mensagem) + '</p>',
+    '<p style="margin:0 0 16px;white-space:pre-wrap">' + escapar(mensagem
+      || '(não escreveu nada — o chamado vai pelas listas)') + '</p>',
     '<p style="margin:0;color:#5a5a5a">Para responder, escreva a ' + escapar(e.email || '(sem e-mail)') + '.</p>',
     '</div>',
   ].join('');
@@ -245,6 +435,13 @@ function marcarAviso(lista, quando, aviso) {
 
 module.exports = {
   CHAVE,
+  TIPOS,
+  ONDE,
+  O_QUE,
+  itensDoOnde,
+  idsDe,
+  temConteudo,
+  MINIMO_DO_TEXTO_DE_OUTRA_COISA,
   DESTINO_DO_PEDIDO,
   MAXIMO_NA_LISTA,
   MAXIMO_DA_MENSAGEM,
