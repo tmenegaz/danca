@@ -300,6 +300,9 @@ function comPrefixoDosCaminhos(texto, prefixo, pastas) {
 
 async function comAparencia(resposta, aparencia, extras) {
   const menu = (extras && extras.menu) || null;
+  /* O PREFIXO DA ESCOLA NO CAMINHO — o mesmo que `comPrefixoDosCaminhos` usa para os `href`, e o
+   * que o «Fale conosco» escreve no `<html>` para saber para onde mandar o pedido. */
+  const prefixoDaEscolaDoPedido = String((extras && extras.prefixo) || '');
   const ap = aparencia || {};
   const teste = Number((extras && extras.teste) || 0);
   const modo = ap.modo === 'noturna' ? 'noturna' : 'clara';
@@ -370,7 +373,13 @@ async function comAparencia(resposta, aparencia, extras) {
     return '<html' + limpos + ' data-modo="' + modo + '" data-paleta="' + paleta +
       '" data-modo-fonte="escola"' +
       (teste ? ' data-escola-teste="' + teste + '"' : '') +
-      atributoDoHtml('chamados', contagemDosChamados) + '>';
+      atributoDoHtml('chamados', contagemDosChamados) +
+      /* O PREFIXO DA ESCOLA, PARA O «FALE CONOSCO» SABER PARA ONDE MANDAR (10/12/2026). No shard
+       * a escola vive no primeiro segmento do caminho, e o `fetch('/api/contato')` do `nav.js` ia
+       * para a raiz do Worker — sem escola, e o pedido nascia sem a marca dela. Com o prefixo
+       * escrito na página, o script compõe `/breu/api/contato` e o Worker que o recebe sabe de quem
+       * é. Ver `nucleo/contato.js`, `escolaSlug`. */
+      atributoDoHtml('raiz', prefixoDaEscolaDoPedido) + '>';
   });
   /* E O NOME, QUANDO É ESTA PONTE QUE O ESCREVE — num segundo passo, para o `replace` acima não
    * tocar no que já lá está. */

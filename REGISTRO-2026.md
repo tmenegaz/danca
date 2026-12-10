@@ -73347,3 +73347,79 @@ comentário que a explica.
 **E o `chamados.js` saiu da lista de órfãos pela terceira e última vez** — agora com três chamadores
 (`contato.js`, `bastidores.js`, `painel-html.js`). A lista andou nos dois sentidos três vezes, e em
 todas foi a prova que obrigou a mexer nela.
+
+## 10/12/2026 — O nicho estava vazio porque o pedido perdia a escola no caminho
+
+**O sintoma que ela viu:** dois chamados criados dentro da escola, e o nicho «Chamados» a dizer
+«Nenhum chamado desta escola ainda». Sem sino, sem lista.
+
+**O diagnóstico não estava no nicho — estava no ENVIO, e medi-o no KV a sério:**
+
+```
+2026-12-10T11:47:37Z | slug= None | estado= em-atendimento
+2026-12-10T11:06:59Z | slug= None | estado= resolvido
+```
+
+**As duas entradas existem, o estado mudou, e nenhuma tem `escolaSlug`.** O `nav.js` fazia
+`fetch('/api/contato')` — um caminho **absoluto** —, e no shard a escola vive no **primeiro segmento**
+(`/breu/…`). O pedido ia para `/api/contato`, o Worker que o recebia não tinha escola nenhuma, e o
+registo nascia órfão — para sempre, porque o buraco acontece no instante em que o pedido é gravado.
+
+**O conserto tem duas metades, e as duas são medidas:**
+
+* a **página declara o prefixo** (`data-raiz="/breu"`, escrito pelo `comAparencia`, que já o
+  calculava para os `href`), como declara o nome da escola e o número do sino;
+* o **`nav.js` compõe o caminho** com ele: `fetch(RAIZ_DO_PEDIDO + '/api/contato')`. Sem o atributo —
+  a raiz, o lastro — o valor é `''` e o caminho é o de sempre.
+
+**É a terceira vez que este mesmo buraco morde**: os irmãos `/`, `/assets/…` e as pastas das
+variantes já tinham caído nele, e cada um foi corrigido no sítio onde apareceu. O que faltava era o
+`fetch`, que vive num **ficheiro `.js`** — e a reescrita de caminhos só toca em HTML. Um script é
+corpo servido, e um caminho absoluto dentro dele não passa por ninguém.
+
+### A reparação dos dois pedidos, declarada
+
+As duas entradas já gravadas não podiam ficar invisíveis para sempre. Reparei-as **no KV da leaf**,
+com uma regra estreita e conferida antes de correr:
+
+* só as entradas **sem** `escolaSlug`;
+* só quando o **nome escrito no formulário é exactamente o nome registado da escola** (`Breu`,
+  normalizado);
+* e confirmei que a outra escola da leaf se chama **Clablun** — não há colisão possível.
+
+Duas entradas reparadas. **Isto é uma reparação de dados, não uma funcionalidade**: não há código no
+produto a adivinhar a escola de um pedido antigo, e não deve haver — o nome escrito à mão não é
+identidade.
+
+### O e-mail: saiu, e o número está medido
+
+Ela disse que não chegou nada. Medi o contador do correio no KV da leaf:
+
+```
+{'dia': '2026-12-10', 'enviados': 2, 'falhados': 0, 'destinatarios': 2}
+```
+
+**Os dois avisos saíram e o provedor aceitou-os** — um de «em análise», um de «concluído», ambos para
+o endereço de contacto da escola. O sistema envia por **Resend** (`api.resend.com`), e não por Brevo;
+se ela procurava no painel do Brevo, é lá que não estão. **O que não se pode afirmar é que chegaram à
+caixa** — isso é entrega, e entrega não se mede daqui. O que se mede — e é o que falta saber se um dia
+não chegar — é que a API os aceitou.
+
+### O texto do vazio
+
+> «Nenhum chamado desta escola ainda. Apenas isso que tem que estar aqui dentro. O restante você tira.»
+
+Ficou uma frase só, e a nota que vivia debaixo da lista também saiu — ela explicava o mecanismo a quem
+já o estava a ver. A asserção que mede isto **estava no painel da raiz**, que nunca teve essa nota:
+media o sítio errado e aprovava o defeito. Passou para o nicho do Estúdio, e com a mutação reposta
+reprova.
+
+### As medidas
+
+`provar-o-chamado-que-responde.js` — **67 asserções** (eram 60), com a secção **E1** nova: a ponte
+declara o prefixo, a raiz não o declara, e o `nav.js` compõe o caminho com ele. A negativa («o caminho
+absoluto não ficou no código») **tira os comentários antes de olhar** — a primeira versão reprovava a
+correcção certa, porque o comentário que explica o defeito cita o `fetch` antigo.
+
+Mutações: o envio a voltar ao caminho absoluto → **2**; a ponte a deixar de declarar o prefixo → **1**;
+a frase do vazio a voltar a explicar → **2**; a nota debaixo da lista a voltar → **1**.

@@ -165,6 +165,7 @@ const ENTRADA = {
     provar('…e o concluído empilha os DOIS instantes, a conclusão em cima',
       /concluído em[\s\S]{0,80}lido em/.test(h), null);
     provar('…e diz o assunto que a pessoa escolheu', /Liberar mais um aparelho/.test(h), null);
+
   }
 
   console.log('\nE. O nicho da escola — cada uma vê o seu, e nada mais');
@@ -196,15 +197,84 @@ const ENTRADA = {
       /id="es-painel-chamados"/.test(h), null);
     provar('…e o contador diz quantos estão à espera', /selo alerta contador[^>]*>1</.test(h), null);
 
+    /* O NICHO VAZIO QUE ELA VIU (10/12/2026): dois pedidos criados dentro da escola e nenhum
+     * aparecia ali. A causa não estava no nicho — estava no ENVIO: o `nav.js` fazia
+     * `fetch('/api/contato')`, um caminho absoluto, e no shard a escola vive no primeiro segmento.
+     * O pedido ia para a raiz do Worker, sem escola, e nascia com `escolaSlug: null` para sempre.
+     *
+     * As asserções abaixo medem os dois lados do conserto: a página DECLARA o prefixo, e o script
+     * o usa. E medem a frase do vazio, que ela cortou. */
     provar('a listagem mostra o que a pessoa escolheu', /Liberar mais um aparelho/.test(h), null);
     provar('…e a mensagem dela', /liberar app de teste/.test(h), null);
     provar('…e o estado ao lado', /Em análise|Recebido/.test(h), null);
+    /* A NOTA DEBAIXO DA LISTA SAIU (10/12/2026) — e é AQUI que se mede, no nicho do Estúdio: ela
+     * vivia aqui, e é o sítio onde tem de não voltar. A asserção anterior estava no painel da raiz,
+     * que nunca teve esta nota — media o sítio errado e aprovava o defeito. */
+    provar('…e não acrescenta a nota que explicava o mecanismo a quem o está a ver',
+      !/É por aqui que se acompanha/.test(h), null);
     provar('o chamado de OUTRA escola não aparece', !/da outra escola/.test(h), null);
     provar('…nem o da página pública, que não tem escola', !/da página pública/.test(h), null);
 
     /* O SINO. O número vem no `<html>`, e é o mesmo do contador do nicho. */
     const cabecalho = (h.match(/<html[^>]*>/) || [])[0] || '';
     provar('o Estúdio declara o número no `<html>`, para o sino', /data-chamados="1"/.test(cabecalho), cabecalho);
+  }
+
+  console.log('\nE1. O PREFIXO — o pedido tem de saber para onde ir');
+  {
+    /* AS DUAS METADES DO DEFEITO. A página declara `data-raiz`; o `nav.js` compõe o caminho com ele.
+     * Sem a primeira, o pedido sai sem escola; sem a segunda, o atributo é uma promessa. */
+    const producao = require(path.join(raiz, 'motor/servidor/producao.js'));
+    const corpo = '<!doctype html><html lang="pt-BR"><head><script src="/assets/nav.js"></script>'
+      + '</head><body>x</body></html>';
+    const comPrefixo = await producao.comAparencia(new Response(corpo, {
+      status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' },
+    }), { modo: 'clara', paleta: 'bordo' }, { prefixo: '/breu', envDoPedido: {} });
+    const hCom = await comPrefixo.text();
+    provar('a ponte declara o prefixo da escola no `<html>`',
+      /data-raiz="\/breu"/.test((hCom.match(/<html[^>]*>/) || [])[0] || ''),
+      (hCom.match(/<html[^>]*>/) || [])[0]);
+
+    const semPrefixo = await producao.comAparencia(new Response(corpo, {
+      status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' },
+    }), { modo: 'clara', paleta: 'bordo' }, { prefixo: '', envDoPedido: {} });
+    const hSem = await semPrefixo.text();
+    provar('…e na raiz, que não tem prefixo, o atributo não aparece',
+      !/data-raiz=/.test((hSem.match(/<html[^>]*>/) || [])[0] || ''),
+      (hSem.match(/<html[^>]*>/) || [])[0]);
+
+    const nav = fs.readFileSync(path.join(raiz, 'tools/templates/nav.js'), 'utf8');
+    provar('…e o `nav.js` compõe o caminho do pedido com ele',
+      /fetch\(RAIZ_DO_PEDIDO \+ '\/api\/contato'/.test(nav), null);
+    /* O CÓDIGO, E NÃO OS COMENTÁRIOS. A primeira versão desta asserção reprovava a correcção certa:
+     * o comentário que EXPLICA o defeito cita `fetch('/api/contato')`, e a expressão regular
+     * encontrava-o ali. Tiram-se os comentários de bloco antes de olhar — e este próprio texto não
+     * pode escrever os delimitadores, senão fecha o comentário em que vive. */
+    const semComentarios = nav.replace(/\/\*[\s\S]*?\*\//g, '');
+    provar('…e o caminho absoluto que perdia a escola não ficou no código',
+      !/fetch\('\/api\/contato'/.test(semComentarios), null);
+  }
+
+  console.log('\nE2. O nicho sem chamados — uma frase, e só ela');
+  {
+    const kv = {
+      async get(k) { return k === 'contatos/entradas' ? JSON.stringify([]) : null; },
+      async put() {}, async delete() {}, async list() { return { keys: [] }; },
+    };
+    const env = {
+      ESCOLA_SLUG: 'breu', ESCOLA_HABILITADA: 'sim', PADD_KV: kv,
+      ASSETS: { async fetch() { return { ok: false, status: 404, json: async () => ({}), text: async () => '' }; } },
+      SENHA_ADMIN: 's', SENHA_PROFESSOR: 'p', PROFESSOR_SLUG: 'demi-plie',
+      PROFESSOR_NOME: 'Demi Plié', SENHA_CRIPTO: 'c',
+    };
+    const h = await (await bastidores.fetch(new Request('https://breu.exemplo.com/bastidores/estudio'), env)).text();
+    const miolo = (h.match(/id="es-painel-chamados"[^>]*>([\s\S]*?)<\/div><\/li>/) || [])[1] || '';
+
+    provar('sem chamados, o nicho diz só «Nenhum chamado desta escola ainda.»',
+      /^<p class="trio-frase">Nenhum chamado desta escola ainda\.<\/p>$/.test(miolo.trim()), miolo.trim());
+    /* «O RESTANTE VOCÊ TIRA» — as duas frases que explicavam o mecanismo a quem já o ia ver. */
+    provar('…e não explica de onde vêm os chamados nem para que serve o nicho',
+      !/Fale conosco/.test(miolo) && !/acompanha a resposta/.test(miolo), miolo.trim());
   }
 
   console.log('\nF. O sino no menu — a peça, a posição e o estado');

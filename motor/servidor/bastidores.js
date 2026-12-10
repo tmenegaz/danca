@@ -6285,8 +6285,11 @@ function quandoHumano(iso) {
 function painelDosChamadosDaEscola(lista) {
   const pedidos = Array.isArray(lista) ? lista : [];
   if (!pedidos.length) {
-    return '<p class="trio-frase">Nenhum chamado desta escola ainda. O «Fale conosco» do rodapé é '
-      + 'que abre um — e é por aqui que se acompanha a resposta.</p>';
+    /* UMA FRASE, E SÓ ELA (10/12/2026). A versão anterior explicava de onde vinham os chamados e
+     * para que servia o nicho — «o restante você tira», e ela tem razão: uma caixa vazia que
+     * explica o que faria se não estivesse vazia ocupa o sítio da única coisa que ali se precisa de
+     * ler. Enquanto não há chamado, diz-se que não há. */
+    return '<p class="trio-frase">Nenhum chamado desta escola ainda.</p>';
   }
   /* O MAIS NOVO PRIMEIRO: nesta lista procura-se o que acabou de acontecer, e não o mais antigo que
    * ainda espera (essa é a ordem da fila dela, no painel da raiz — são perguntas diferentes). */
@@ -6310,9 +6313,9 @@ function painelDosChamadosDaEscola(lista) {
       + instantes.join('<br>') + '</div>'
       + '</li>';
   }).join('');
-  return '<ul class="chamado-lista">' + linhas + '</ul>'
-    + '<p class="trio-nota">É por aqui que se acompanha o que a escola pediu. Cada mudança de estado '
-    + 'manda um e-mail a quem abriu o chamado — é o feedback que ele fica a ter.</p>';
+  /* A NOTA DE BAIXO SAIU TAMBÉM (10/12/2026). Ela explicava o mecanismo a quem já o está a ver
+   * funcionar — dois parágrafos a dizer o que as linhas já dizem. A lista é a lista. */
+  return '<ul class="chamado-lista">' + linhas + '</ul>';
 }
 
 /** O que a escola CONTRATOU — a antiga aba «O contrato e o pagamento», sem o extrato. */
