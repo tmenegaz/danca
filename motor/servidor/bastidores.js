@@ -5802,6 +5802,46 @@ function sessaoNaBarra() {
  * nome bonito. O e-mail e o telefone só entram quando existem — um atributo vazio diria «a escola
  * não tem contacto», que é diferente de «não se sabe».
  */
+/**
+ * O CONTACTO DA CASA, LIDO DE ONDE ELE ESTIVER (09/12/2026) — e não só do cadastro.
+ *
+ * A `breu` da leaf foi criada antes de a escola ter e-mail próprio, e o cadastro dela não tem
+ * `escolaEmail` nem `professorEmail`: medido, o `<html>` saía com o nome e mais nada, e os dois
+ * campos do «Fale conosco» abriam vazios — quando ela os quer preenchidos.
+ *
+ * A ORDEM É A QUE A CASA JÁ USA PARA O E-MAIL DO PROFESSOR (`emailDoProfessor`), e não uma nova:
+ * `professores/<slug>/contato` → o registo → o cadastro. Aqui acrescenta-se à frente o e-mail da
+ * ESCOLA, porque um chamado de uma escola se responde à escola — e o do professor é o recurso.
+ *
+ * Custa uma leitura de KV por página do Estúdio, e só quando o cadastro não traz o contacto. É o
+ * preço de não deixar dois campos vazios num formulário que ela vai testar.
+ */
+async function identidadeDaCasa({ env, kv, escola, dadosDaEscola, slugDoDono } = {}) {
+  const cadastro = (dadosDaEscola && dadosDaEscola.cadastro) || {};
+  let email = String(cadastro.escolaEmail || '').trim();
+  let telefone = String(cadastro.escolaTelefone || '').trim();
+  if (!email || !telefone) {
+    const alvo = String(slugDoDono || '').trim();
+    if (alvo && kv && typeof kv.get === 'function') {
+      try {
+        const bruto = await kv.get('professores/' + alvo + '/contato');
+        const ficha = bruto ? JSON.parse(bruto) : null;
+        if (!email) email = String((ficha && ficha.email) || '').trim();
+        if (!telefone) telefone = String((ficha && ficha.telefone) || '').trim();
+      } catch (e) { /* sem ficha legível: cai no cadastro */ }
+    }
+    if (!email) email = String(cadastro.professorEmail || '').trim();
+    if (!telefone) telefone = String(cadastro.professorTelefone || '').trim();
+  }
+  return {
+    escola: escola,
+    cadastro: Object.assign({}, cadastro, {
+      escolaEmail: email || cadastro.escolaEmail,
+      escolaTelefone: telefone || cadastro.escolaTelefone,
+    }),
+  };
+}
+
 function identidadeDoContato(dados) {
   const d = dados || {};
   const c = d.cadastro || {};
@@ -7757,7 +7797,7 @@ const SCRIPT_DA_CARGA_DE_ALUNAS =
   '  ondeParou();' +
   '})();';
 
-function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, trmos, rel, curs, rbs, pares, usosDosEnvelopes, aparencia, turmaEmFoco, linhas, alunasObservadas, dadosDaEscola, matriculasDaEscola, registoDoDonoPrincipal, registosDeAlunas, anamnesesDaEscola, painel) {
+function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, trmos, rel, curs, rbs, pares, usosDosEnvelopes, aparencia, turmaEmFoco, linhas, alunasObservadas, dadosDaEscola, matriculasDaEscola, registoDoDonoPrincipal, registosDeAlunas, anamnesesDaEscola, painel, identidade) {
   /* O ID DE CADA ALUNA, À MÃO PARA O CARTÃO (18/11/2026). Ver `idLegadoDaAluna`: o vínculo é
    * filtrado pelo id, e não pelo apelido, porque o apelido pode ter pertencido a outra pessoa.
    * O mapa é derivado da lista de registos que a rota já leu — nenhuma leitura nova, e o default
@@ -9781,7 +9821,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     : '<li class="vazia">(nenhuma turma atribuída)</li>';
 
   return cabecalhoDaVista('Bastidores · Estúdio · ' + escola, { modo: modo, paleta: paleta },
-    identidadeDoContato({ escola: escola, cadastro: dadosDaEscola && dadosDaEscola.cadastro })) +
+    identidadeDoContato(identidade || { escola: escola, cadastro: dadosDaEscola && dadosDaEscola.cadastro })) +
     '<style>' +
     // A IDENTIDADE É A MESMA DA RAIZ («criar nova escola») e do pacote do ciclo: as
     // variáveis vêm de `/assets/style.css` (a folha do ciclo, carregada acima), e o que
@@ -25898,9 +25938,14 @@ async function fetch(request, env, extras) {
        * e o que estava errado. */
       curadorias: curs,
     });
+    /* O CONTACTO DA CASA, COMPOSTO AQUI (09/12/2026) — o cadastro pode não o ter, e o `nav.js`
+     * precisa dele para o «Fale conosco» abrir preenchido. Ver `identidadeDaCasa`. */
+    const identidade = await identidadeDaCasa({
+      env, kv, escola, dadosDaEscola, slugDoDono: slugDoDono(env),
+    });
     return html(paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, trmos, rel, curs, rbs, pares, usos,
       aparencia, turmaEmFoco, linhas, alunasObservadas, dadosDaEscola, matriculasDaEscola,
-      registoDoDonoPrincipal, registosDasAlunas, anamnesesDaEscola, painel));
+      registoDoDonoPrincipal, registosDasAlunas, anamnesesDaEscola, painel, identidade));
   }
 
   // GET /api/bastidores/alunas — a lista para o seletor da anamnese.
@@ -32819,6 +32864,7 @@ const ROTAS_QUE_PRECISAM_DA_CADEIA = [
 
 module.exports = {
   identidadeDoContato,
+  identidadeDaCasa,
   /* O PORTÃO DAS LEITURAS — a política fica aqui, ao lado das rotas que governa; quem a aplica é
    * a fronteira de rede (`producao.js`), que é o único chamador do motor em produção. */
   portaoDasLeituras,

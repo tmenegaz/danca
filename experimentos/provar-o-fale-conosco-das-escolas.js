@@ -305,6 +305,39 @@ async function abrir(attrs) {
     }
   }
 
+  console.log('\nD1. O CONTACTO COMPOSTO — quando o cadastro não o tem, procura-se onde ele está');
+  {
+    provar('há uma função que compõe o contacto da casa, e ela é exportada',
+      typeof bastidores.identidadeDaCasa === 'function', typeof bastidores.identidadeDaCasa);
+    if (typeof bastidores.identidadeDaCasa === 'function') {
+      const kv = {
+        async get(k) {
+          if (k === 'professores/demi-plie/contato') {
+            return JSON.stringify({ email: 'direcao@breu.test', telefone: '+55 54 90000-0000' });
+          }
+          return null;
+        },
+        async put() {}, async delete() {}, async list() { return { keys: [] }; },
+      };
+      /* O CASO DA LEAF, medido: cadastro sem contacto, e a ficha do professor com ele. */
+      const composto = await bastidores.identidadeDaCasa({
+        env: {}, kv, escola: 'breu', dadosDaEscola: { cadastro: { escolaNome: 'Breu' } },
+        slugDoDono: 'demi-plie',
+      });
+      const attrs = bastidores.identidadeDoContato(composto);
+      provar('sem contacto no cadastro, ele vem da ficha do professor principal',
+        /data-escola-email="direcao@breu\.test"/.test(attrs) && /data-escola-telefone="/.test(attrs), attrs);
+
+      const comCadastro = await bastidores.identidadeDaCasa({
+        env: {}, kv, escola: 'breu',
+        dadosDaEscola: { cadastro: { escolaEmail: 'escola@breu.test', escolaTelefone: '+55 54 91111-1111' } },
+        slugDoDono: 'demi-plie',
+      });
+      provar('…e quando o cadastro o tem, não se vai buscar nada a mais',
+        /data-escola-email="escola@breu\.test"/.test(bastidores.identidadeDoContato(comCadastro)), null);
+    }
+  }
+
   console.log('\nD2. A PONTE DA ESCOLA — o nome entra, o contacto NÃO');
   {
     const producao = require(path.join(RAIZ, 'motor/servidor/producao.js'));

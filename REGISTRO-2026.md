@@ -73019,11 +73019,17 @@ O seu nome fica **livre** — «pode até deixar o seu nome, pessoa preenche» �
 `readonly` (que ainda se selecciona e copia).
 
 **E um recurso que só se descobre ao medir na leaf:** a `breu` foi criada antes de a escola ter
-e-mail próprio, e o único contacto que existe é o do **professor principal**. O campo ficaria vazio —
-e um campo vazio não responde a ninguém. O contacto vem `escolaEmail || professorEmail`, e o da
-escola ganha quando há os dois, porque um chamado de uma escola responde-se à escola. Medido a
-09/12/2026 na leaf: `data-escola-nome="Breu"` sem e-mail — e por isso este recurso é a diferença
-entre o formulário funcionar hoje e ficar à espera de um cadastro que ninguém sabe que falta.
+e-mail próprio. Medido a 09/12/2026 no endereço ao vivo: o `<html>` saía com
+`data-escola-nome="Breu"` **e mais nada** — nem `data-escola-email`, nem `data-escola-telefone`. Os
+dois campos abririam vazios, e um campo vazio não responde a ninguém.
+
+`identidadeDaCasa` compõe o contacto pela ordem que a casa **já** usa para o e-mail do professor
+(`emailDoProfessor`) — e não por uma nova: o e-mail da **escola**; depois `professores/<slug>/contato`
+(a ficha do professor principal); depois o registo; depois o cadastro. O da escola ganha quando há os
+dois, porque um chamado de uma escola se responde à escola.
+
+É a diferença entre o formulário abrir preenchido hoje e ficar à espera de um cadastro que ninguém
+sabe que falta.
 
 ### O aviso por e-mail passou a dizer o que é e onde
 
