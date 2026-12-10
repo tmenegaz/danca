@@ -29,8 +29,15 @@
  * gera, derruba e compara. Quem decide «este token ainda vale» é quem conhece o registo.
  */
 
-/** Os âmbitos que existem. Um âmbito inventado é um erro de programação, e diz-se alto. */
-const AMBITOS = ['convite', 'acesso', 'visita'];
+/**
+ * Os âmbitos que existem. Um âmbito inventado é um erro de programação, e diz-se alto.
+ *
+ * `liberacao` ENTROU A 09/12/2026, e é o que separa o link que abre um aparelho do link que abre uma
+ * visita de consultor. O âmbito entra no texto hasheado, portanto um token de `visita` **não
+ * confere** num registo de `liberacao` — a separação não é uma convenção de nomes, é aritmética.
+ * É o mesmo `novoToken()` e o mesmo `hashDoToken()`; só o âmbito muda.
+ */
+const AMBITOS = ['convite', 'acesso', 'visita', 'liberacao'];
 
 /** 32 caracteres hex = 16 bytes = 128 bits. O CSPRNG do runtime, nunca o `Math.random`. */
 function novoToken() {

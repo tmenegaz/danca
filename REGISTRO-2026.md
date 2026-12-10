@@ -72641,3 +72641,58 @@ pedir a chave a quem está a bater à porta.
 uma vez ou muitas, o prazo de sete dias, quem revoga a vaga, se o chamado gera o link sozinho, e se
 há tecto de chamados por escola. Cada uma leva a recomendação e o porquê ao lado — e **nenhuma delas
 bloqueia a fase 1**, que é a regra dos estados e mede-se sem servidor.
+
+## 09/12/2026 — L17, fases 1, 4 e 5: as duas peças puras, e as sete decisões
+
+**As recomendações foram aceites** — «vai com as tuas recomendações» —, portanto as sete decisões
+abertas da §10 do `PLANO-DO-CANAL-DE-CHAMADOS.md` estão fechadas. Ficam registadas com o número que
+lhes dei, para não se perderem:
+
+| # | decidido |
+|:--|:--|
+| **D1** | a lista dos tipos **nasce com cinco** e cresce com disciplina — um tipo inventado é recusado com a lista ao lado |
+| **D2** | **sondagem** de 10 s, não streaming — a fila não é um chat, e dez segundos não mudam decisão nenhuma |
+| **D3** | o link serve **uma vez** — abrir duas vezes não acrescenta vaga |
+| **D4** | o prazo é **sete dias**, contra os trinta da visita |
+| **D5** | revogam **as duas** — a escola e ela —, com registo de quem revogou |
+| **D6** | o link **não nasce do pedido**: ela cria-o ao atender |
+| **D7** | **sem tecto** de chamados por escola; a fila ordena |
+
+**O que foi construído, e é núcleo puro — sem KV, sem rede, sem página:**
+
+| módulo | o que decide | prova |
+|:--|:--|:--|
+| `motor/nucleo/chamados.js` | os **cinco estados**, as transições que existem **e as que não**, a fila e o resumo | `provar-os-estados-do-chamado.js`, **57** |
+| `motor/nucleo/liberacao.js` | o **registo do acesso**, o prazo, o uso único, a revogação, as vagas | `provar-a-liberacao-de-acesso.js`, **72** |
+| `motor/nucleo/segredo.js` | o âmbito **`liberacao`**, o quarto | as duas de cima |
+
+**E as duas peças dizem coisas opostas sobre a rede, de propósito.** O chamado **não guarda IP
+nenhum** — a asserção é a **negativa**, e é a que protege a decisão de 09/12. A liberação guarda-o,
+porque é ela que autoriza **aquele** aparelho, e o IP é a prova do que foi autorizado. As duas
+provas medem a sua metade: uma recusa `ip`/`rede`/`asn`/`ua` no corpo de um chamado; a outra exige o
+IP para abrir e recusa abrir sem ele.
+
+**A asserção que faz a separação dos âmbitos ser real** — e não uma convenção de nomes: o mesmo
+token, passado por `hashDoToken('liberacao', …)` e por `hashDoToken('visita', …)`, dá **hashes
+diferentes**. Portanto o link do consultor **não abre** uma liberação. Medido, não deduzido.
+
+**O que as provas mordem, e é o que lhes dá valor.** Introduzi cada defeito de propósito e medi:
+
+| defeito reposto | asserções que falham |
+|:--|:--|
+| `resolvido` reabre | **3** |
+| `virou-tarefa` volta a `em-atendimento` | **2** |
+| a fila ordena pelo mais recente | **1** |
+| o chamado guarda o `ip` | **2** |
+| o link serve duas vezes | **4** |
+| revogado deixa de fechar | **3** |
+| abre sem IP | **3** |
+| o prazo deixa de ser verificado | **1** |
+| a vaga conta o link nunca usado | **2** |
+
+**Nove defeitos, nove reprovações.** Repostos os ficheiros, 57 e 72.
+
+**O que ainda não existe, e é a fase seguinte.** O botão, a rota, a fila no painel, a rota
+`/acesso/<token>` e a escrita na lista de IPs da escola — nada disso foi tocado. **O que existe agora
+são as regras, e só as regras** — que é exactamente o que a fase 1 prometia, e o que se pode medir
+sem um Worker.

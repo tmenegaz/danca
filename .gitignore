@@ -2333,3 +2333,15 @@ validacoes/**/*.pdf
 # / papel trocado não abrem. Sem esta linha fica fora do repositório a única coisa que sabe dizer
 # se a política ainda fecha — e uma política que só parece fechada é pior do que nenhuma.
 !experimentos/provar-o-portao-das-leituras.js
+
+# AS PROVAS DO CANAL DE CHAMADOS (09/12/2026) — as fases 1, 4 e 5 da L17. São 129 asserções no
+# total, e cada uma morde nos defeitos que a sua peça existe para impedir:
+#
+#   · provar-os-estados-do-chamado (57) — «resolvido» não reabre, «virou-tarefa» não volta a
+#     «em-atendimento», a fila põe o mais antigo à frente, e o corpo de um chamado NÃO guarda
+#     ip/rede/asn/ua (a asserção negativa da privacidade);
+#   · provar-a-liberacao-de-acesso (72) — o âmbito «liberacao» não confere com o de «visita», o
+#     link serve uma vez, um acesso revogado não abre, sem IP não se abre, e o registo guarda o
+#     HASH (64 hex) e nunca o token (32).
+!experimentos/provar-os-estados-do-chamado.js
+!experimentos/provar-a-liberacao-de-acesso.js
