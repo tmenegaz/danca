@@ -2322,6 +2322,25 @@ async function lerContadoresDoCorreio(kv) {
  * envio e não impede a resposta — se o KV recusar a escrita, o e-mail já saiu e o desfecho é o que
  * interessa; perde-se a linha do contador, e o contador é uma aproximação declarada.
  */
+/**
+ * O AVISO A QUEM ABRIU O PEDIDO — o e-mail que diz «em análise» ou «concluído» (10/12/2026).
+ *
+ * Não lança e não bloqueia: devolve `{ enviado, motivo }`, e quem chama grava primeiro e conta
+ * depois, como a matrícula e o aviso de contacto. Um pedido sem e-mail de resposta não tem para onde
+ * ir, e diz-se: `{ enviado: false, motivo: 'sem e-mail de quem escreveu' }` — não se inventa um
+ * destino.
+ */
+async function avisarQuemAbriu({ env, entrada, estado }) {
+  const mensagem = contato.comporResposta(entrada, { estado });
+  if (!mensagem.para.length) return { enviado: false, motivo: 'sem e-mail de quem escreveu' };
+  try {
+    const desfecho = await enviarEContar({ env, mensagem });
+    return { enviado: Boolean(desfecho && desfecho.enviado), motivo: (desfecho && desfecho.motivo) || null };
+  } catch (erro) {
+    return { enviado: false, motivo: (erro && erro.message) || String(erro) };
+  }
+}
+
 async function enviarEContar({ env, mensagem }) {
   const desfecho = await correio.enviar({
     mensagem,
@@ -4938,6 +4957,17 @@ async function fetch(request, env) {
   /* MARCAR COMO LIDO — o único gesto desta página, e é `POST` porque escreve. A marca é do
    * CARIMBO e não da posição: a lista muda a cada pedido novo, e um índice apontaria para o
    * vizinho. */
+  /* MARCAR COMO LIDO — o primeiro passo do chamado, e ele AVISA QUEM O ABRIU (10/12/2026).
+   *
+   * Palavras dela: «quando acontece isso, vai mandar um feedback que é em análise». Portanto o gesto
+   * não é só uma marca no painel: grava o estado (`em-atendimento`, que a escola lê como «Em
+   * análise»), o instante da leitura, e manda o e-mail.
+   *
+   * A ORDEM É A MESMA DA MATRÍCULA: GRAVAR ANTES DE ENVIAR. Se o e-mail falhar, o estado fica
+   * gravado e a resposta diz as duas coisas separadas (`registado` e `enviado`) — a página escolhe o
+   * que dizer. Um aviso enviado sobre uma marca que não ficou faria a pessoa receber «está em
+   * análise» e o painel continuar a mostrá-lo como novo.
+   */
   if (url.pathname === '/api/contatos/lido' && request.method === 'POST') {
     let corpo = {};
     try { corpo = await request.json(); } catch (erro) { corpo = {}; }
@@ -4948,9 +4978,46 @@ async function fetch(request, env) {
       });
     }
     const lista = contato.lerLista(await kv.get(contato.CHAVE));
+    const antes = lista.find((e) => e && e.quando === String(corpo.quando || '').trim());
     const marcada = contato.marcarLido(lista, corpo.quando);
     await kv.put(contato.CHAVE, JSON.stringify(marcada));
-    return new Response(JSON.stringify({ ok: true }), {
+    const aviso = antes ? await avisarQuemAbriu({ env, entrada: antes, estado: 'em-atendimento' }) : null;
+    return new Response(JSON.stringify({ ok: true, registado: true, enviado: Boolean(aviso && aviso.enviado), motivo: aviso && aviso.motivo }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' },
+    });
+  }
+
+  /* CONCLUIR O CHAMADO — o segundo passo, e o segundo aviso (10/12/2026).
+   *
+   * Só se conclui o que já foi lido: a máquina de estados (`chamados.js`) permite `aberto` →
+   * `resolvido`, mas o painel não oferece esse atalho — ele lê-se «concluí o que nem cheguei a
+   * olhar», e não é o que ela descreveu. Quem quiser fechar sem ler tem o caminho de sempre: ler e
+   * concluir, dois cliques.
+   *
+   * `resolvido` é FINAL. Um chamado concluído não reabre — se o problema voltou, é um chamado novo,
+   * e este fica com a história do que se fez. A recusa vem do núcleo, com a frase que diz o caminho.
+   */
+  if (url.pathname === '/api/contatos/concluir' && request.method === 'POST') {
+    let corpo = {};
+    try { corpo = await request.json(); } catch (erro) { corpo = {}; }
+    const kv = env && env.PADD_KV;
+    if (!kv) {
+      return new Response(JSON.stringify({ ok: false, erro: 'sem KV nesta instalação' }), {
+        status: 503, headers: { 'Content-Type': 'application/json;charset=utf-8' },
+      });
+    }
+    const lista = contato.lerLista(await kv.get(contato.CHAVE));
+    const antes = lista.find((e) => e && e.quando === String(corpo.quando || '').trim());
+    const feito = contato.mudarEstadoDaEntrada(lista, corpo.quando, 'resolvido');
+    if (!feito.ok) {
+      return new Response(JSON.stringify({ ok: false, erro: feito.erro }), {
+        status: 409, headers: { 'Content-Type': 'application/json;charset=utf-8' },
+      });
+    }
+    await kv.put(contato.CHAVE, JSON.stringify(feito.lista));
+    const aviso = antes ? await avisarQuemAbriu({ env, entrada: antes, estado: 'resolvido' }) : null;
+    return new Response(JSON.stringify({ ok: true, registado: true, enviado: Boolean(aviso && aviso.enviado), motivo: aviso && aviso.motivo }), {
       status: 200,
       headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' },
     });

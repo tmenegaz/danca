@@ -498,6 +498,10 @@ const { SCRIPT_DO_COPIAR } = require('../nucleo/copiar.js');
  * ASSETS (que aqui existe) e mantém a cópia de factos que a raiz lê. */
 const { criarContadorDaEscola } = require('./contador-da-escola.js');
 const fusoDoNucleo = require('../nucleo/fuso.js');
+/* O NICHO DOS CHAMADOS (10/12/2026) — a escola vê os seus, e o estado deles. A leitura do `id` para
+ * rótulo é do núcleo, e o vocabulário com que se fala à escola também: duas cópias divergiriam. */
+const contatoDoNucleo = require('../nucleo/contato.js');
+const chamadosDoNucleo = require('../nucleo/chamados.js');
 
 /** Um sal aleatório (16 bytes) em hex — para nunca guardar a senha em claro. */
 const gerarSal = salAleatorio;
@@ -6023,17 +6027,26 @@ async function contagensDaConsultoria({ env, kv, escola, contagem }) {
 }
 
 async function dadosDaEscolaParaAProducao(env, kv, escola) {
-  const vazio = { ok: false, cadastro: null, contrato: null, situacao: null, pix: null };
+  const vazio = { ok: false, cadastro: null, contrato: null, situacao: null, pix: null, chamados: [] };
   if (!kv || typeof kv.get !== 'function' || !escola) return vazio;
-  const ler = async (chave) => {
+  /* O `cru` SERVE A LISTA DE CHAMADOS, que já é JSON — sem ele, o `JSON.parse` era feito duas vezes
+   * e a segunda lançava sobre um objecto, caindo no `catch` e devolvendo `null` em silêncio. */
+  const ler = async (chave, cru) => {
     try {
       const texto = await kv.get(chave);
-      return texto ? JSON.parse(texto) : null;
+      if (!texto) return null;
+      return cru ? texto : JSON.parse(texto);
     } catch (erro) { return null; }
   };
   const cadastro = await ler(RAIZ + '/' + escola + '/cadastro');
   const contrato = await ler(RAIZ + '/' + escola + '/comercial');
   const pix = await ler('financeiro/pix');
+  /* OS CHAMADOS DA ESCOLA (10/12/2026) — do nicho novo de «A escola». A caixa de entrada é UMA
+   * (`contatos/entradas`, partilhada pelos dois Workers), e o recorte é pelo `escolaSlug`: é ele que
+   * impede a escola de ver o pedido de outra. As entradas anteriores a hoje não têm slug e ficam de
+   * fora — não se sabe de quem são, e mostrar a de uma escola na página de outra é o pior erro que
+   * esta lista podia cometer. */
+  const chamados = contatoDoNucleo.daEscola(contatoDoNucleo.lerLista(await ler(contatoDoNucleo.CHAVE, true)), escola);
   /* O MODO DE ENSAIO — o relógio comprimido, por escola e desligado por omissão (17/11/2026).
    *
    * «Vamos colocar que um plano, ao invés de ser mensal, ele dura apenas 3 minutos, que daí eu vou
@@ -6104,6 +6117,8 @@ async function dadosDaEscolaParaAProducao(env, kv, escola) {
     ok: true,
     cadastro,
     contrato,
+    /* OS CHAMADOS DESTA ESCOLA, para o nicho novo de «A escola» — recortados pelo `escolaSlug`. */
+    chamados,
     pix: pix && pix.chave ? pix : null,
     /* AS COBRANÇAS DESTA ESCOLA, todas — `{ 'AAAA-MM': {texto, em} }`. O LEITOR ENTREGA O FACTO e
      * cada consumidor aplica a sua regra: o cartão «Pagar» mostra só as dos meses em aberto (uma
@@ -6151,7 +6166,7 @@ async function dadosDaEscolaParaAProducao(env, kv, escola) {
  * O QUE ELE NÃO PODE FAZER: escrever. Não há botão que mude o estado comercial, o plano ou o
  * pagamento. Quem habilita é ela, no painel do `danca`; quem concilia é ela, à mão.
  */
-function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas }) {
+function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas, chamados }) {
   const c = cadastro || {};
   const s = situacao || {};
   const nome = String(c.escolaNome || escola || '').trim();
@@ -6188,11 +6203,26 @@ function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas }
   const contexto = [c.cnpj ? 'CNPJ ' + c.cnpj : null,
     c.responsavel ? 'responsável ' + c.responsavel : null].filter(Boolean).join(' · ');
 
-  const caixa = (balao, rotulo, valor) =>
+  /* O CONTADOR DA CAIXA (10/12/2026) — «vai ter um contadorzinho igual você colocou pra mim aqui no
+   * contatos […] cuidado com isso quando você fizer esse novo nicho com o contador da mensagem».
+   *
+   * A PEÇA É A DO CONTATOS, e ela tinha um defeito: aquele número usa `.selo alerta` sem margem
+   * nenhuma, e encostava ao `S` da palavra. Aqui usa-se `.selo.contador`, que é a peça da folha para
+   * um número dentro de um botão — com `margin-left`. E o `.selo` dentro de um `<span class="trio-k">`
+   * não herda o versalete da etiqueta, porque o `.selo.contador` o desliga.
+   *
+   * SÓ APARECE QUANDO HÁ O QUE ANUNCIAR: um «0» ao lado de uma palavra é ruído, e é a regra que o
+   * `contatos-por-ler` já segue. O número é o dos chamados NÃO CONCLUÍDOS — um chamado concluído já
+   * não pede nada a ninguém. */
+  const emAberto = contatoDoNucleo.porConcluir(chamados);
+  const caixa = (balao, rotulo, valor, contagem) =>
     '<button type="button" class="trio-item" data-balao="' + balao + '" aria-expanded="false"'
     + ' aria-controls="es-painel-' + balao + '" aria-label="ver ' + rotulo.toLowerCase()
     + ' da escola">'
-    + '<span class="trio-k">' + rotulo + '</span>'
+    + '<span class="trio-k">' + rotulo
+    + (contagem ? '<span class="selo alerta contador" title="chamados à espera de resposta">'
+      + contagem + '</span>' : '')
+    + '</span>'
     + '<span class="trio-v">' + esc(valor) + '</span>'
     + '<span class="trio-q" aria-hidden="true">?</span></button>';
 
@@ -6209,6 +6239,12 @@ function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas }
     + caixa('contrato', 'Contrato', s.planoNome || s.plano || '—')
     + caixa('situacao', 'Situação', valorDaSituacao)
     + caixa('pagar', 'Pagar', pix && pix.chave ? 'Pix' : 'sem chave')
+    /* «Esse nicho vai ficar depois do pagar à direita» — é o que esta linha faz: a fila é a mesma, e
+     * ele é o último. */
+    + caixa('chamados', 'Chamados',
+      emAberto ? (emAberto === 1 ? '1 em aberto' : emAberto + ' em aberto')
+        : ((Array.isArray(chamados) && chamados.length) ? 'nenhum em aberto' : 'nenhum'),
+      emAberto)
     + '</div>'
     /* OS PAINÉIS VÊM DEPOIS DA FILA, e não dentro dela: é a `.trio-painel` que a folha desenha
      * abaixo das três caixas, e um painel dentro de uma caixa partiria a fila em três. */
@@ -6219,7 +6255,64 @@ function cartaoDaEscola({ escola, cadastro, contrato, situacao, pix, cobrancas }
     + '<div class="trio-painel" data-painel="pagar" id="es-painel-pagar" hidden>'
     + painelDoPixDaEscola(pix, s, nome,
       cobrancasDoNucleo.emAberto(cobrancas, s.meses)) + '</div>'
+    + '<div class="trio-painel" data-painel="chamados" id="es-painel-chamados" hidden>'
+    + painelDosChamadosDaEscola(chamados) + '</div>'
     + '</li></ul>';
+}
+
+/**
+ * O NICHO «CHAMADOS» — a quarta caixa do cartão da escola, e a listagem que ela abre (10/12/2026).
+ *
+ * Palavras dela: «Nós temos o nicho dentro de a escola, que é o contrato, a situação e o pagar. A
+ * gente vai colocar um outro que é chamados. Quando eu clicar no chamados, abre o nicho, vai aparecer
+ * então uma listagem dizendo qual foi o chamado, a mensagem. […] E aí chega do lado dizendo que o
+ * chamado tá em análise […] Tem que dizer a data. Então isso vai ampliar, tá? Você não vai trocar um
+ * pelo outro.»
+ *
+ * O QUE A LINHA DIZ, e por esta ordem: **o que a pessoa escolheu** («O que você quer falar conosco»),
+ * a mensagem dela quando existe, e do lado o **estado com os dois instantes empilhados** — a leitura
+ * em baixo, a conclusão em cima, porque é a conclusão que se procura primeiro.
+ *
+ * `contato.tituloDaEntrada` é quem decide o título, e não esta função: a regra é a mesma que o painel
+ * da raiz usa, e duas cópias da mesma escolha divergiriam na primeira opção nova.
+ */
+/** A data como a escola a lê — «10/12/2026 às 08:26», pelo `fuso.js` da casa. */
+function quandoHumano(iso) {
+  const texto = fusoDoNucleo.quandoLocal(String(iso || ''));
+  return texto === '—' ? String(iso || '—') : texto;
+}
+
+function painelDosChamadosDaEscola(lista) {
+  const pedidos = Array.isArray(lista) ? lista : [];
+  if (!pedidos.length) {
+    return '<p class="trio-frase">Nenhum chamado desta escola ainda. O «Fale conosco» do rodapé é '
+      + 'que abre um — e é por aqui que se acompanha a resposta.</p>';
+  }
+  /* O MAIS NOVO PRIMEIRO: nesta lista procura-se o que acabou de acontecer, e não o mais antigo que
+   * ainda espera (essa é a ordem da fila dela, no painel da raiz — são perguntas diferentes). */
+  const ordenados = pedidos.slice().sort((x, y) => String(y.quando || '').localeCompare(String(x.quando || '')));
+  const linhas = ordenados.map((e) => {
+    const titulo = contatoDoNucleo.tituloDaEntrada(e);
+    const mensagem = String((e && e.mensagem) || '').trim();
+    const classe = e && e.estado === 'resolvido' ? 'ok' : (e && e.estado === 'em-atendimento' ? 'discreto' : 'alerta');
+    const instantes = [];
+    if (e && e.concluidoEm) instantes.push('<span class="sub">concluído em ' + esc(quandoHumano(e.concluidoEm)) + '</span>');
+    if (e && e.lidoEm) instantes.push('<span class="sub">em análise desde ' + esc(quandoHumano(e.lidoEm)) + '</span>');
+    if (!instantes.length) instantes.push('<span class="sub">recebido em ' + esc(quandoHumano(e && e.quando)) + '</span>');
+    return '<li class="chamado-linha" data-estado="' + esc(contatoDoNucleo.estadoDaEntrada(e)) + '">'
+      + '<div class="chamado-texto"><b>' + esc(titulo) + '</b>'
+      /* A MENSAGEM SÓ SE FOR OUTRA COISA que o título — repetir a mesma frase duas vezes numa linha
+       * é ruído, e a linha já tem pouco espaço no telemóvel. */
+      + (mensagem && mensagem !== titulo ? '<br><span class="sub">' + esc(mensagem) + '</span>' : '')
+      + '</div>'
+      + '<div class="chamado-estado"><span class="selo ' + classe + '">'
+      + esc(chamadosDoNucleo.rotuloDoPedido(contatoDoNucleo.estadoDaEntrada(e))) + '</span><br>'
+      + instantes.join('<br>') + '</div>'
+      + '</li>';
+  }).join('');
+  return '<ul class="chamado-lista">' + linhas + '</ul>'
+    + '<p class="trio-nota">É por aqui que se acompanha o que a escola pediu. Cada mudança de estado '
+    + 'manda um e-mail a quem abriu o chamado — é o feedback que ele fica a ter.</p>';
 }
 
 /** O que a escola CONTRATOU — a antiga aba «O contrato e o pagamento», sem o extrato. */
@@ -9825,7 +9918,13 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     : '<li class="vazia">(nenhuma turma atribuída)</li>';
 
   return cabecalhoDaVista('Bastidores · Estúdio · ' + escola, { modo: modo, paleta: paleta },
-    identidadeDoContato(identidade || { escola: escola, cadastro: dadosDaEscola && dadosDaEscola.cadastro })) +
+    identidadeDoContato(identidade || { escola: escola, cadastro: dadosDaEscola && dadosDaEscola.cadastro })
+    /* O SINO DOS CHAMADOS no Estúdio (10/12/2026) — o mesmo atributo que a ponte escreve na Porta, e
+     * o mesmo desenho no `nav.js`. Aqui o número já está à mão: é a lista que o nicho acabou de
+     * receber. */
+    + (contatoDoNucleo.porConcluir(dadosDaEscola && dadosDaEscola.chamados) > 0
+      ? ' data-chamados="' + contatoDoNucleo.porConcluir(dadosDaEscola && dadosDaEscola.chamados) + '"'
+      : '')) +
     '<style>' +
     // A IDENTIDADE É A MESMA DA RAIZ («criar nova escola») e do pacote do ciclo: as
     // variáveis vêm de `/assets/style.css` (a folha do ciclo, carregada acima), e o que

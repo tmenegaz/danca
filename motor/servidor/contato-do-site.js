@@ -69,13 +69,28 @@ async function responderContato(request, env, { enviar, fetchImpl } = {}) {
   }
   const entrada = lido.entrada;
 
+  /* A ESCOLA É ESCRITA POR QUEM SABE QUAL É (10/12/2026) — e não pelo corpo do pedido.
+   *
+   * O campo `escola` é o NOME que a pessoa vê escrito no formulário; o `escolaSlug` é a identidade
+   * de quem serviu a página, e é o único dado em que o nicho da escola se pode fiar. Se viesse no
+   * corpo, uma escola pediria para ser outra e veria os chamados dela.
+   *
+   * No Worker da raiz (`lastro.padd.com.br`) não há `ESCOLA_SLUG`, e a entrada fica sem slug — é o
+   * que a mantém fora de todos os nichos de escola, e visível só no painel de quem lê tudo. */
+  const slugDaCasa = String((env && env.ESCOLA_SLUG) || '').trim();
+  if (slugDaCasa) entrada.escolaSlug = slugDaCasa;
+
   /* 1 e 2 — GRAVAR ANTES DE ENVIAR. Se a escrita falhar, não se envia nada: um aviso por e-mail
    * sobre um pedido que não ficou registado faria a proprietária responder a alguém que não está
    * em lista nenhuma, e o rasto perder-se-ia no dia seguinte. */
   let lista;
+  /* A LISTA COM A ENTRADA NOVA FICA À MÃO (10/12/2026) — e não se relê o KV para a voltar a
+   * gravar. Ver a nota no passo 4: reler era o que podia apagar o pedido que se acabou de aceitar. */
+  let comEntrada;
   try {
     lista = contato.lerLista(await kv.get(contato.CHAVE));
-    await kv.put(contato.CHAVE, JSON.stringify(contato.acrescentar(lista, entrada)));
+    comEntrada = contato.acrescentar(lista, entrada);
+    await kv.put(contato.CHAVE, JSON.stringify(comEntrada));
   } catch (erro) {
     return JSON_OK({
       ok: false,
@@ -105,12 +120,24 @@ async function responderContato(request, env, { enviar, fetchImpl } = {}) {
 
   /* 4 — O DESFECHO NO PEDIDO. O que se guarda é o mínimo que responde à pergunta do painel —
    * «este chegou-me à caixa de correio?» —, e não o id do provedor, que não serve a ninguém aqui. */
+  /* O DESFECHO É ESCRITO SOBRE A LISTA QUE JÁ TEMOS, e não sobre uma releitura (10/12/2026).
+   *
+   * O DEFEITO QUE ISTO FECHA, medido com um KV que se porta como o de verdade: esta linha RELIA a
+   * chave para não escrever por cima de um pedido que tivesse entrado entretanto. Só que o KV é
+   * **eventualmente consistente** — uma leitura logo a seguir a uma escrita pode devolver o valor
+   * ANTERIOR —, e nesse caso a releitura não trazia o pedido que se acabara de gravar, e esta
+   * escrita **apagava-o**. O sintoma seria o pior possível: a pessoa recebia o e-mail de «pedido
+   * registado» e o pedido não existia em lista nenhuma.
+   *
+   * O risco que a releitura cobria — duas submissões simultâneas — continua a existir e é o mesmo
+   * de antes (última escrita ganha). O que deixa de existir é o pedido a apagar-se a si próprio.
+   */
   try {
-    const actual = contato.lerLista(await kv.get(contato.CHAVE));
-    await kv.put(contato.CHAVE, JSON.stringify(contato.marcarAviso(actual, entrada.quando, {
+    const comDesfecho = contato.marcarAviso(comEntrada || lista || [], entrada.quando, {
       enviado,
       motivo: enviado ? null : String((desfecho && desfecho.motivo) || 'motivo não declarado'),
-    })));
+    });
+    await kv.put(contato.CHAVE, JSON.stringify(comDesfecho));
   } catch (erro) { /* o pedido está gravado; só o desfecho é que não — e `null` diz «não se sabe» */ }
 
   return JSON_OK({

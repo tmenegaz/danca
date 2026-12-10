@@ -630,6 +630,25 @@ body {
 .topnav a { color: var(--sobre-marca); text-decoration: none; padding: var(--esp-2) var(--esp-3); border-radius: 4px; }
 .topnav a:hover { background: var(--marca-fundo-hover); }
 .topnav a.ativo { background: var(--ativo-fundo); color: var(--ativo-texto); font-weight: bold; }
+/* ---------- O SINO DOS CHAMADOS (10/12/2026) ------------------------------------------
+
+   «A gente vai colocar à esquerda da palavra bastidores ali no menu um sino.»
+
+   Ele é um irmão do grupo do Bastidores, e não um filho: um `<details>` dentro de outro abriria o
+   menu da escola ao clicar no sino. Como irmão, herda o `gap` da barra e alinha-se sozinho.
+
+   O NÚMERO É O `.selo.contador` — a peça que já existe para um algarismo dentro de um botão —, e é
+   ele que resolve o defeito que ela viu no «Contatos»: aquele número era um `.selo` sem margem e
+   encostava ao `S` da palavra. */
+.topnav .sino { display: inline-flex; align-items: center; }
+.topnav .sino a {
+  display: inline-flex; align-items: center; gap: var(--esp-1);
+  padding: var(--esp-2) var(--esp-2); border-radius: 4px;
+  color: var(--sobre-marca); text-decoration: none;
+}
+.topnav .sino a:hover { background: var(--marca-fundo-hover); }
+.topnav .sino svg { display: block; }
+
 .topnav details { position: relative; }
 .topnav details.menu[open] > summary { background: var(--marca-fundo-hover); }
 .topnav summary {
@@ -2500,7 +2519,34 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
 .selo.contador {
   text-transform: none; letter-spacing: 0;
   min-width: 18px; box-sizing: border-box; padding: 0 var(--esp-1);
-  margin-left: var(--esp-1); text-align: center; font-variant-numeric: tabular-nums;
+  /* O NÚMERO ENCOSTAVA À PALAVRA (10/12/2026). «No contatos tem um problema, o número tá acavalado
+   * com o final da palavra contatos. Ele tá em cima do S. Tem que dar um espaço maior.» Com 4px o
+   * algarismo lia-se como a última letra do rótulo; 8px separam sem afastar. E o `.selo` do CONTATOS
+   * nem esta margem tinha — passou a usar esta peça, que é a que existe para um número. */
+  margin-left: var(--esp-2); text-align: center; font-variant-numeric: tabular-nums;
+}
+
+/* ---------- A LISTA DE CHAMADOS DA ESCOLA (10/12/2026) -------------------------------
+
+   «Vai aparecer então uma listagem dizendo qual foi o chamado, a mensagem […] E aí chega do lado
+   dizendo que o chamado tá em análise.»
+
+   Duas colunas: o que se pediu à esquerda, o estado e os instantes à direita. No telemóvel a
+   segunda coluna desce para baixo do texto — ler «em análise» antes de saber o que é não diz nada.
+
+   É uma `.trio-lista`? Não: aquela é a fila de três caixas, e esta é uma lista de linhas com dois
+   lados. Peça própria, com o mesmo filete e o mesmo raio das outras — a diferença é o arranjo. */
+.chamado-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-2); }
+.chamado-linha {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-1) var(--esp-3);
+  align-items: start; padding: var(--esp-2) var(--esp-3);
+  border: 1px solid var(--borda-campo); border-radius: var(--raio-2); background: var(--fundo-suave);
+}
+.chamado-linha .chamado-texto { min-width: 0; overflow-wrap: anywhere; }
+.chamado-linha .chamado-estado { text-align: right; white-space: nowrap; }
+@media (max-width: 560px) {
+  .chamado-linha { grid-template-columns: minmax(0, 1fr); }
+  .chamado-linha .chamado-estado { text-align: left; }
 }
 
 /* ---------- O TRIO DE NÚMEROS e a lista que o usa (23/10/2026) -----------------------
@@ -2673,7 +2719,19 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
 }
 .paginas-info { font: 13px/1 var(--ui); letter-spacing: .04em; }
 
-.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .6rem 0 0; }
+/* A FILA DO CARTÃO DA ESCOLA PASSOU A QUATRO (10/12/2026), e a forma não mudou: a mesma `.trio`,
+   com uma coluna por caixa. «Esse nicho vai ficar depois do pagar à direita. E aí todos eles ficam
+   ajustados na tela corretamente.»
+ *
+ * `auto-fit` com um mínimo em vez do `repeat(3, …)` fixo: a fila de três continua a dar três (o
+ * espaço de sobra não estica além de `1fr` cada), e a de quatro dá quatro numa linha larga e duas
+ * de duas numa estreita — em vez de a quarta cair sozinha numa segunda linha com três vazios ao
+ * lado. A 360px a regra de baixo continua a mandar (uma coluna), porque `minmax(0, 1fr)` deixa o
+ * `auto-fit` colapsar.
+ *
+ * O mínimo é 0 e não um número em `px` de propósito: com `minmax(0, 1fr)` o `auto-fit` distribui as
+ * colunas pelo número de filhos e pela largura disponível, sem nunca transbordar. */
+.trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: .5rem; margin: .6rem 0 0; }
 /* EM 320px TRÊS COLUNAS NÃO CABEM: cada uma fica com 78px, e o rótulo a .66rem com
    `letter-spacing` precisa de mais do que isso — medido, transbordava 7px. Abaixo de 360 a fila
    passa a uma coluna e a célula fica larga; é o único ponto em que o desenho cede à largura em

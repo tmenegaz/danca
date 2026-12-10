@@ -342,6 +342,16 @@ function lerEntrada(dados) {
       tipo: tipo,
       onde: onde,
       oQue: oQue,
+      /* O ESTADO DO CHAMADO (10/12/2026) — o mesmo vocabulário de `chamados.js`, e é ele que manda
+       * nas transições: `aberto` → `em-atendimento` (o «em análise» que ela pediu) → `resolvido` (o
+       * «concluído»). O `lido` fica ao lado porque as entradas anteriores a hoje não têm `estado` e
+       * o painel continua a mostrá-las; `estadoDaEntrada` sabe ler as duas formas.
+       *
+       * O `escolaSlug` é o que torna o nicho da escola CONFIÁVEL: o campo `escola` é o nome escrito
+       * à mão, e dois nomes iguais em escolas diferentes confundiriam as listas. Quem o escreve é a
+       * rota, que sabe em que Worker está — e não o corpo do pedido, que vem de fora. */
+      estado: 'aberto',
+      escolaSlug: null,
       lido: false,
       /* O DESFECHO DO AVISO POR E-MAIL VAI JUNTO, e é escrito por quem envia. `null` quer dizer
        * «ainda não se sabe» — e não «não foi enviado»: são coisas diferentes, e o painel di-lo
@@ -388,6 +398,78 @@ function lerLista(bruto) {
 }
 
 /**
+ * O ESTADO DE UMA ENTRADA — lido de `estado`, ou deduzido do `lido` nas anteriores a 10/12/2026.
+ *
+ * A DEDUÇÃO É DECLARADA E NÃO É ADIVINHAÇÃO: antes de o estado existir, a única marca que havia era
+ * `lido`, e é dela que sai o que se sabe. Uma entrada antiga marcada como lida passa a «em análise» —
+ * que é exactamente o que ela estava; uma por ler fica «aberta». O que NÃO se faz é inventar um
+ * «concluído» retroativo: ninguém concluiu nada.
+ */
+function estadoDaEntrada(e) {
+  if (!e) return 'aberto';
+  const dito = String(e.estado == null ? '' : e.estado).trim();
+  if (dito) return dito;
+  return e.lido ? 'em-atendimento' : 'aberto';
+}
+
+/** A entrada já está fechada? `resolvido` é final, e é o que a tira da lista de pendentes. */
+function estaConcluida(e) {
+  return estadoDaEntrada(e) === 'resolvido';
+}
+
+/**
+ * OS PEDIDOS DE UMA ESCOLA — pelo SLUG, e nunca pelo nome escrito à mão.
+ *
+ * É a chave que faz o nicho da escola ser confiável. As entradas anteriores a 10/12/2026 não têm
+ * `escolaSlug` e por isso **não aparecem em nicho nenhum**: não se sabe de que escola são, e mostrar
+ * a de uma escola na página de outra é o pior erro que esta lista podia cometer. Ficam no painel da
+ * raiz, que é de quem lê tudo.
+ */
+function daEscola(lista, slug) {
+  const alvo = String(slug == null ? '' : slug).trim();
+  if (!alvo) return [];
+  return (Array.isArray(lista) ? lista : []).filter((e) => e && String(e.escolaSlug || '').trim() === alvo);
+}
+
+/** Quantos pedidos de uma escola ainda não estão concluídos — o número do sino. */
+function porConcluir(lista) {
+  return (Array.isArray(lista) ? lista : []).filter((e) => e && !estaConcluida(e)).length;
+}
+
+/**
+ * MUDA O ESTADO DE UM PEDIDO — e a transição passa pelo `chamados.js`, que é quem sabe quais
+ * existem. A alternativa era uma segunda tabela de transições aqui, e duas tabelas da mesma regra
+ * divergem na primeira correcção.
+ *
+ * O CARIMBO DA LEITURA E O DA CONCLUSÃO SÃO CAMPOS PRÓPRIOS, e não se sobrepõem: ela pediu os dois
+ * na lista — «vai ter do lado o dia e a hora em que aconteceu a leitura […] desce e vai pra cima,
+ * chega no topo da pilha o dia e a hora em que foi concluído». O histórico guarda a ordem; os dois
+ * campos guardam o que a linha mostra sem ter de o procurar.
+ */
+function mudarEstadoDaEntrada(lista, quando, novo) {
+  const chamados = require('./chamados.js');
+  const alvo = String(quando == null ? '' : quando).trim();
+  if (!alvo) return { ok: false, erro: 'a entrada não tem carimbo — não se sabe qual é' };
+  const arr = Array.isArray(lista) ? lista.slice() : [];
+  const i = arr.findIndex((e) => e && e.quando === alvo);
+  if (i === -1) return { ok: false, erro: 'esse pedido já não está na lista' };
+
+  const actual = arr[i];
+  const mudado = chamados.mudarEstado(
+    Object.assign({}, actual, { estado: estadoDaEntrada(actual) }), novo);
+  if (!mudado.ok) return mudado;
+
+  const em = String(mudado.chamado.atualizadoEm || new Date().toISOString());
+  const proximo = Object.assign({}, mudado.chamado);
+  /* O `lido` continua a ser escrito para as leituras antigas do painel não mentirem, e o campo
+   * próprio de cada passo fica com o instante em que aconteceu. */
+  if (novo === 'em-atendimento') { proximo.lido = true; proximo.lidoEm = em; }
+  if (novo === 'resolvido') { proximo.lido = true; proximo.lidoEm = proximo.lidoEm || em; proximo.concluidoEm = em; }
+  arr[i] = proximo;
+  return { ok: true, lista: arr, entrada: proximo };
+}
+
+/**
  * MARCA UM PEDIDO COMO LIDO — e a marca é do CARIMBO, não da posição.
  *
  * A posição muda quando entra um pedido novo, e uma marca por índice passaria a apontar para o
@@ -397,12 +479,22 @@ function lerLista(bruto) {
 function marcarLido(lista, quando) {
   const alvo = String(quando || '').trim();
   if (!alvo) return Array.isArray(lista) ? lista.slice() : [];
-  return (Array.isArray(lista) ? lista : []).map((e) => (e && e.quando === alvo
-    ? Object.assign({}, e, { lido: true })
-    : e));
+  /* A MARCA PASSOU A SER O ESTADO (10/12/2026): «ler» é o primeiro passo do chamado, e o painel
+   * mostra-o por isso mesmo. A função fica com o nome porque a rota a chama, e ela continua a fazer
+   * o que fazia — só que agora pelo caminho que grava o instante e o histórico. */
+  const r = mudarEstadoDaEntrada(lista, alvo, 'em-atendimento');
+  if (r.ok) return r.lista;
+  /* Um pedido já lido (ou já concluído) não é erro: a marca é idempotente para quem clica duas
+   * vezes. Devolve-se a lista como está. */
+  return Array.isArray(lista) ? lista.slice() : [];
 }
 
 /** Quantos ainda não foram lidos — o número do selo no botão do painel. */
+function concluir(lista, quando) {
+  const r = mudarEstadoDaEntrada(lista, quando, 'resolvido');
+  return r.ok ? r.lista : (Array.isArray(lista) ? lista.slice() : []);
+}
+
 function quantosPorLer(lista) {
   return (Array.isArray(lista) ? lista : []).filter((e) => e && !e.lido).length;
 }
@@ -426,6 +518,48 @@ function quantosPorLer(lista) {
  */
 const DESTINO_DO_PEDIDO = 'lastro@padd.com.br';
 
+/**
+ * AS TRÊS RESPOSTAS DE UM PEDIDO, EM RÓTULOS — e é a MESMA leitura que o aviso, a lista e o e-mail
+ * de resposta usam. Três cópias da mesma tradução `id → rótulo` divergiriam na primeira opção nova;
+ * uma só, aqui, serve as três.
+ *
+ * Devolve `''` para o que a pessoa não escolheu — e uma string vazia não se escreve em linha
+ * nenhuma, porque um traço a fingir de resposta é pior do que o silêncio.
+ */
+function classificacaoDe(e) {
+  const entrada = e || {};
+  const comoSeLe = (lista, id) => {
+    const achado = porId(lista, id);
+    return achado ? achado.rotulo : '';
+  };
+  return {
+    tipo: comoSeLe(TIPOS, entrada.tipo),
+    onde: comoSeLe(itensDoOnde(), entrada.onde),
+    oQue: comoSeLe(O_QUE, entrada.oQue),
+  };
+}
+
+/**
+ * O TÍTULO DA LINHA — o que se lê primeiro numa lista de chamados.
+ *
+ * Palavras dela: «vai aparecer então uma listagem dizendo qual foi o chamado, a mensagem […] Ah, se
+ * não tiver texto e tal, aí você vai usar um dos outros campos do fale conosco que estiver
+ * habilitado ali. Eu acho que seria melhor usar o que você quer falar conosco.»
+ *
+ * Portanto: **o tipo primeiro**, que é a resposta à pergunta «o que você quer falar conosco»; e a
+ * mensagem como segunda linha, quando existe. A ordem é essa e não a contrária porque o tipo é o
+ * que se pode filtrar e comparar entre chamados; a mensagem é o que a pessoa escreveu, e duas
+ * mensagens nunca dizem o mesmo.
+ *
+ * Sem tipo (uma entrada da página pública, ou das antigas), cai na mensagem — e sem nenhum dos dois,
+ * num traço. Nunca numa frase inventada.
+ */
+function tituloDaEntrada(e) {
+  const c = classificacaoDe(e);
+  const mensagem = String((e && e.mensagem) || '').trim().replace(/\s+/g, ' ');
+  return c.tipo || mensagem || '—';
+}
+
 function comporAviso(entrada, { para } = {}) {
   const e = entrada || {};
   const nome = String(e.nome || '').trim() || '(sem nome)';
@@ -437,13 +571,10 @@ function comporAviso(entrada, { para } = {}) {
    * precisamente para se saber sem abrir nada. Vai o RÓTULO, e não o `id`: quem lê o correio não tem
    * de traduzir `nao-consigo-entrar`. Um campo ausente (a página pública, que não tem listas) não
    * escreve linha nenhuma — um traço a fingir de resposta é pior do que o silêncio. */
-  const comoSeLe = (lista, id) => {
-    const achado = porId(lista, id);
-    return achado ? achado.rotulo : '';
-  };
-  const tipo = comoSeLe(TIPOS, e.tipo);
-  const onde = comoSeLe(itensDoOnde(), e.onde);
-  const oQue = comoSeLe(O_QUE, e.oQue);
+  const lido = classificacaoDe(e);
+  const tipo = lido.tipo;
+  const onde = lido.onde;
+  const oQue = lido.oQue;
 
   const linhas = [];
   linhas.push(tipo ? 'Chamado aberto pelo «Fale conosco» de uma escola.' : 'Pedido de contacto pelo site do Sistema Lastro.');
@@ -500,6 +631,106 @@ function comporAviso(entrada, { para } = {}) {
 }
 
 /**
+ * A RESPOSTA A QUEM ABRIU O PEDIDO — os dois avisos que ela pediu (10/12/2026).
+ *
+ * «Aí quando acontece isso, vai mandar um feedback que é em análise. […] e quando eu clicar nesse
+ * botão vai mudar o status lá que estava em análise, né? Vai mudar para concluído. Aí já tem feedback
+ * de concluído.»
+ *
+ * O QUE VAI NO CORPO, e é o mínimo que responde «o que é que se passou com o meu pedido?»: o que a
+ * pessoa tinha escolhido (para ela reconhecer o pedido), o estado novo, e a data. Nada de «a nossa
+ * equipa» nem de promessas de prazo que ninguém mediu.
+ *
+ * O ESTADO VAI NA LÍNGUA DELA — `chamados.rotuloDoPedido` —, e não no vocabulário da fila: quem
+ * recebe este e-mail é a escola, e «Em atendimento» leria-se como «alguém está a falar comigo».
+ */
+function comporResposta(entrada, { estado, quando } = {}) {
+  const chamados = require('./chamados.js');
+  const e = entrada || {};
+  const lido = classificacaoDe(e);
+  const nome = String(e.nome || '').trim() || '(sem nome)';
+  const escola = String(e.escola || '').trim() || '(sem escola)';
+  const mensagem = String(e.mensagem || '').trim();
+  const rotulo = chamados.rotuloDoPedido(estado);
+  const em = String(quando || new Date().toISOString());
+  const quandoHumano = formatarQuando(em);
+
+  const linhas = [];
+  linhas.push('Olá, ' + nome + '.');
+  linhas.push('');
+  if (estado === 'resolvido') {
+    linhas.push('O seu pedido ao Sistema Lastro está CONCLUÍDO.');
+  } else {
+    linhas.push('O seu pedido ao Sistema Lastro está EM ANÁLISE.');
+  }
+  linhas.push('');
+  linhas.push('Estado:   ' + rotulo);
+  linhas.push('Quando:   ' + quandoHumano);
+  linhas.push('');
+  if (lido.tipo) linhas.push('Assunto:  ' + lido.tipo);
+  if (lido.onde) linhas.push('Onde:     ' + lido.onde);
+  if (lido.oQue) linhas.push('O que:    ' + lido.oQue);
+  if (mensagem) {
+    linhas.push('');
+    linhas.push('O que você escreveu:');
+    linhas.push('');
+    linhas.push(mensagem);
+  }
+  linhas.push('');
+  linhas.push(escola);
+  linhas.push('Este aviso é automático. Se precisar de acrescentar algo, escreva para '
+    + DESTINO_DO_PEDIDO + '.');
+
+  const escapar = (t) => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const linha = (k, v) => (v ? '<tr><td style="padding:2px 12px 2px 0;color:#5a5a5a">' + escapar(k)
+    + '</td><td>' + escapar(v) + '</td></tr>' : '');
+  const html = [
+    '<div style="font-family:Georgia,serif;color:#2b2b2b;line-height:1.55;max-width:34rem">',
+    '<p style="margin:0 0 12px">Olá, ' + escapar(nome) + '.</p>',
+    '<p style="margin:0 0 16px">' + (estado === 'resolvido'
+      ? 'O seu pedido ao Sistema Lastro está <strong>CONCLUÍDO</strong>.'
+      : 'O seu pedido ao Sistema Lastro está <strong>EM ANÁLISE</strong>.') + '</p>',
+    '<table style="border-collapse:collapse;margin:0 0 16px;font-size:15px">',
+    linha('Estado', rotulo),
+    linha('Quando', quandoHumano),
+    linha('Assunto', lido.tipo),
+    linha('Onde', lido.onde),
+    linha('O que', lido.oQue),
+    '</table>',
+    mensagem ? '<p style="margin:0 0 8px;color:#5a5a5a">O que você escreveu</p>'
+      + '<p style="margin:0 0 16px;white-space:pre-wrap">' + escapar(mensagem) + '</p>' : '',
+    '<p style="margin:0;color:#5a5a5a">' + escapar(escola) + ' · Este aviso é automático.</p>',
+    '</div>',
+  ].join('');
+
+  return {
+    para: [String(e.email || '').trim()].filter(Boolean),
+    /* O ASSUNTO LEVA O ESTADO, porque é por ele que se encontra o e-mail na caixa: «em análise» e
+     * «concluído» são duas mensagens diferentes sobre o mesmo pedido. */
+    assunto: 'O seu pedido no Sistema Lastro — ' + rotulo.toLowerCase()
+      + (lido.tipo ? ' (' + lido.tipo + ')' : ''),
+    texto: linhas.join('\n'),
+    html,
+  };
+}
+
+/**
+ * A DATA DO AVISO — e não é uma formatação nova: é a da casa (`fuso.quandoLocal`, «10/12/2026 às
+ * 08:26», no fuso da instalação).
+ *
+ * A primeira versão desta linha escrevia o ISO em UTC à mão, e o resultado foi o e-mail dizer
+ * **11h26** quando eram 08h26 em São Paulo — três horas a mais, num aviso que a escola lê para
+ * saber quando é que o pedido dela foi olhado. O erro não foi de conta: foi escrever uma segunda
+ * forma de dizer a data quando já havia uma.
+ */
+function formatarQuando(iso) {
+  const fuso = require('./fuso.js');
+  const texto = fuso.quandoLocal(String(iso || ''));
+  return texto === '—' ? String(iso || '') : texto;
+}
+
+/**
  * GRAVA O DESFECHO DO AVISO NO PEDIDO — e é pelo carimbo, pela mesma razão que `marcarLido`.
  *
  * PORQUE É QUE ISTO EXISTE: o pedido fica na caixa de entrada mesmo quando o e-mail não sai (sem
@@ -534,7 +765,17 @@ module.exports = {
   acrescentar,
   lerLista,
   marcarLido,
+  concluir,
+  estadoDaEntrada,
+  estaConcluida,
+  daEscola,
+  porConcluir,
+  mudarEstadoDaEntrada,
   marcarAviso,
   quantosPorLer,
   comporAviso,
+  comporResposta,
+  classificacaoDe,
+  tituloDaEntrada,
+  formatarQuando,
 };

@@ -1174,6 +1174,61 @@
   /* «HÁ ESCOLA» É O NOME: é o único atributo que a ponte de todas as páginas de escola escreve. */
   var TEM_ESCOLA = ESCOLA.nome !== '';
 
+  /* ── O SINO DOS CHAMADOS (10/12/2026) ──────────────────────────────────────────────────────────
+   *
+   * «A gente vai colocar à esquerda da palavra bastidores ali no menu um sino. Esse sino ele vai
+   * ficar desabilitado em princípio e só vai ficar habilitado com um link que leva direto pra esse
+   * nicho novo, onde tem as mensagens, se ali aparecer um número no contador.»
+   *
+   * O NÚMERO VEM NO `<html>` (`data-chamados`), escrito pelo servidor que já sabe a escola — o mesmo
+   * caminho do `data-escola-nome`. Não há pedido à rede: um sino que aparece meio segundo depois de
+   * a página abrir é um sino que pisca.
+   *
+   * SEM NÚMERO NÃO HÁ SINO: ele existe no HTML só para não haver um salto de layout quando o número
+   * aparece, e nasce `disabled` — «desabilitado em princípio». Com número, é um `<a>` de verdade:
+   * um link que se copia, se abre noutra aba e funciona sem JavaScript, como qualquer outro.
+   *
+   * A POSIÇÃO É «à esquerda da palavra bastidores», e o alvo é o `<details>` que a barra desenha com
+   * esse rótulo. Se a barra não tiver um Bastidores (a raiz, o lastro), não há sino — e não há
+   * remendo: o sino é da escola.
+   */
+  var SINO = (function () {
+    var quantos = DADO('chamados');
+    var n = parseInt(quantos, 10);
+    if (!n || n < 1) return null;
+    var barra = document.querySelector('.topnav');
+    if (!barra) return null;
+    /* O GRUPO DO BASTIDORES, achado pelo TEXTO do `summary` — é ele que a barra escreve. Um
+     * `data-…` seria mais estável, mas o `nav.json` de cada escola é versionado, e uma escola antiga
+     * não o teria: o sino ficaria sem casa justamente nas escolas que já existem. */
+    var grupos = barra.querySelectorAll('details');
+    var alvo = null;
+    for (var i = 0; i < grupos.length; i++) {
+      var resumo = grupos[i].querySelector('summary');
+      if (resumo && /^\s*Bastidores\s*$/i.test(resumo.textContent || '')) { alvo = grupos[i]; break; }
+    }
+    if (!alvo) return null;
+    var caixa = document.createElement('div');
+    caixa.className = 'sino';
+    caixa.innerHTML =
+      '<a href="/bastidores/estudio?abrir=chamados#a-escola" class="sino-ligacao"'
+      + ' title="' + esc(n + (n === 1 ? ' chamado à espera de resposta' : ' chamados à espera de resposta'))
+      + '" aria-label="' + esc(n + (n === 1 ? ' chamado à espera de resposta' : ' chamados à espera de resposta'))
+      + '">'
+      /* O SINO, DESENHADO. Traço de 1.6 no mesmo `stroke-linecap` dos outros ícones da casa, e
+       * `currentColor` para ele herdar a tinta da barra como o resto. */
+      + '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">'
+      + '<path d="M12 3.2a5.4 5.4 0 0 0-5.4 5.4v3.1l-1.5 2.6h13.8l-1.5-2.6V8.6A5.4 5.4 0 0 0 12 3.2z"'
+      + ' fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+      + '<path d="M10 17.4a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6"'
+      + ' stroke-linecap="round"/>'
+      + '</svg>'
+      + '<span class="selo alerta contador">' + n + '</span>'
+      + '</a>';
+    alvo.parentNode.insertBefore(caixa, alvo);
+    return caixa;
+  })();
+
   /* AS TRÊS LISTAS — e elas são DADO, não desenho: a mesma lista fechada que o núcleo valida
    * (`motor/nucleo/contato.js`) chega aqui copiada, e a prova confere que os `id`s são os mesmos.
    * Se um dia divergirem, o servidor recusa o chamado inteiro com a lista ao lado — e é essa recusa

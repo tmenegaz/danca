@@ -59,6 +59,31 @@ const ROTULOS = {
 };
 
 /**
+ * O MESMO ESTADO, DITO À ESCOLA (10/12/2026) — e são duas línguas de propósito.
+ *
+ * A `ROTULOS` acima fala com QUEM ATENDE: «Em atendimento», «Aguardando terceiros», «Virou tarefa».
+ * Estas falam com QUEM ABRIU o pedido, e dizem só o que ele precisa de saber: que chegou, que está a
+ * ser olhado, que está fechado. «Em atendimento» para a escola soaria a «alguém está a falar comigo»
+ * — e é «Em análise», que é a palavra dela: «vai mandar um feedback que é em análise».
+ *
+ * SÓ TRÊS ESTÃO ESCRITOS, e é o que o fluxo da escola usa hoje. Os outros caem na `ROTULOS` por
+ * omissão: um dia em que a escola veja um chamado «aguardando», ela lê «Aguardando terceiros» — que
+ * é verdade, ainda que seja a língua de dentro. Inventar aqui palavras para estados que ninguém vê
+ * seria escrever ficção.
+ */
+const ROTULOS_DO_PEDIDO = {
+  'aberto': 'Recebido',
+  'em-atendimento': 'Em análise',
+  'resolvido': 'Concluído',
+};
+
+/** O rótulo de um estado, na língua de quem abriu o pedido. */
+function rotuloDoPedido(estado) {
+  const alvo = String(estado == null ? '' : estado).trim();
+  return ROTULOS_DO_PEDIDO[alvo] || ROTULOS[alvo] || alvo;
+}
+
+/**
  * AS TRANSIÇÕES QUE EXISTEM — e, mais importante, as que não existem.
  *
  * Dois estados são de ENTRADA e dois são de SAÍDA, e é isso que impede a fila de mentir:
@@ -314,6 +339,8 @@ function resumo(lista) {
 module.exports = {
   ESTADOS,
   ROTULOS,
+  ROTULOS_DO_PEDIDO,
+  rotuloDoPedido,
   TRANSICOES,
   TIPOS,
   MINIMO_DA_MENSAGEM,

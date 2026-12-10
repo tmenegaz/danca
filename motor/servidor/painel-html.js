@@ -36,6 +36,10 @@ const { navDoPainel } = require('../../tools/templates/nav-html.js');
 const dominio = require('./dominio-da-escola.js');
 /* O RELÓGIO DA CASA (16/11/2026) — uma linha, e todas as datas desta página passam por ela. */
 const fuso = require('../nucleo/fuso.js');
+/* O CONTACTO E OS SEUS ESTADOS (10/12/2026). A página dos contatos passou a mostrá-los, e a regra
+ * de «o que é estar aberto» é do núcleo — não se repete aqui. */
+const contato = require('../nucleo/contato.js');
+const chamados = require('../nucleo/chamados.js');
 /* A CLÁUSULA DE QUITAÇÃO vem do núcleo, e não se escreve outra vez nesta página: é o núcleo que
  * decide o que é um mês quitado, e a frase que o explica é dele. */
 const mensalidades = require('../nucleo/mensalidades.js');
@@ -1858,6 +1862,65 @@ function paginaDosContatos({ contatos } = {}) {
     return '<span class="selo alerta" title="' + esc(e.aviso.motivo || 'motivo não declarado') + '">não saiu</span>';
   };
 
+  /* O ESTADO DO CHAMADO, E OS DOIS INSTANTES (10/12/2026).
+   *
+   * «Aí quando acontece isso, vai mandar um feedback que é em análise […] vai mudar para concluído
+   * […] Tem que dizer a data. Então isso vai ampliar […] vai ter do lado o dia e a hora em que
+   * aconteceu a leitura. […] Desce e vai pra cima, chega no topo da pilha o dia e a hora em que foi
+   * concluído.»
+   *
+   * A pilha é a ordem em que os instantes se empilham: a leitura em baixo, a conclusão em cima. O
+   * estado vai à frente, com o selo, porque é ele que se procura ao percorrer a coluna.
+   *
+   * As entradas anteriores a hoje não têm `estado`: `estadoDaEntrada` lê o `lido` delas, e o painel
+   * mostra-as como «Em análise» — que é o que elas estavam. Nada de «concluído» retroativo. */
+  const estadoDe = (e) => {
+    const bruto = contato.estadoDaEntrada(e);
+    const classe = bruto === 'resolvido' ? 'ok' : (bruto === 'aberto' ? 'alerta' : 'discreto');
+    return '<span class="selo ' + classe + '">' + esc(chamados.rotuloDoPedido(bruto)) + '</span>';
+  };
+
+  const instantesDe = (e) => {
+    const linhas = [];
+    if (e && e.lidoEm) {
+      linhas.push('lido em ' + esc(quando(e.lidoEm)));
+    }
+    /* A CONCLUSÃO ENTRA POR CIMA, e é uma linha própria — não substitui a da leitura. */
+    if (e && e.concluidoEm) {
+      linhas.unshift('<strong>concluído em ' + esc(quando(e.concluidoEm)) + '</strong>');
+    }
+    return linhas.length ? linhas.join('<br>') : '<span class="selo discreto">sem data</span>';
+  };
+
+  /* AS ACÇÕES, e a ordem em que elas se abrem (10/12/2026).
+   *
+   * «Eu vou colocar um botão aqui pra mim de ação numa coluna de ações […] esse botão pra marcar que
+   * li vai ficar nessa coluna de ações. Aí depois que eu li vai ficar habilitado um outro botão, que
+   * é o botão de concluir chamado.»
+   *
+   * 「Concluir」 nasce DESABILITADO e não escondido: um botão que aparece do nada depois de um clique
+   * não se sabe de onde veio; um botão cinzento ao lado do que o acende ensina o caminho. O `title`
+   * diz porque está cinzento — «marque como lido primeiro» —, e é o que falta a um botão apagado. */
+  const acoesDe = (e) => {
+    const bruto = contato.estadoDaEntrada(e);
+    const chave = esc(e.quando);
+    const partes = [];
+    if (bruto === 'aberto') {
+      partes.push('<button class="acao secundario pequena" data-lido="' + chave + '" type="button">Marcar como lido</button>');
+    } else {
+      partes.push('<span class="selo discreto" title="o pedido já foi lido">lido</span>');
+    }
+    if (bruto === 'resolvido') {
+      partes.push('<span class="selo discreto">encerrado</span>');
+    } else {
+      const pode = bruto === 'em-atendimento';
+      partes.push('<button class="acao pequena" data-concluir="' + chave + '" type="button"'
+        + (pode ? '' : ' disabled title="marque como lido primeiro"')
+        + '>Concluir chamado</button>');
+    }
+    return partes.join('<br>');
+  };
+
   /* A LISTA DOS PEDIDOS É PAGINADA (19/11/2026) — e é a que mais precisava: o registo guarda os
    * ÚLTIMOS 200 pedidos, e 200 linhas numa tabela só não se leem. A peça é a da casa (`.paginas` +
    * «por página»), a mesma das escolas e dos professores.
@@ -1866,8 +1929,8 @@ function paginaDosContatos({ contatos } = {}) {
    * mês a mês do Financeiro. */
   const corpo = lista.length
     ? tabelaPaginada('pa-lista-contatos', '<table>' +
-      '<thead><tr><th>Quando</th><th>Nome</th><th>Escola</th><th>Como falar</th><th>Mensagem</th>' +
-      '<th>Aviso</th><th>Estado</th></tr></thead>' +
+      '<thead><tr><th>Quando</th><th>Nome</th><th>Escola</th><th>Como falar</th><th>Assunto</th>' +
+      '<th>Mensagem</th><th>Aviso</th><th>Situação</th><th>Ações</th></tr></thead>' +
       '<tbody>' + lista.map((e) => {
         const quem = [
           e.email ? '<a href="mailto:' + esc(e.email) + '">' + esc(e.email) + '</a>' : '',
@@ -1884,14 +1947,18 @@ function paginaDosContatos({ contatos } = {}) {
           '<td>' + (e.nome ? esc(e.nome) : diaOuTraco(e.nome)) + '</td>' +
           '<td>' + (e.escola ? esc(e.escola) : diaOuTraco(e.escola)) + '</td>' +
           '<td>' + quem + '</td>' +
-          '<td style="overflow-wrap:anywhere">' + esc(e.mensagem) + '</td>' +
+          /* O ASSUNTO — «o que você quer falar conosco» —, e a mensagem ao lado. Sem tipo (as
+           * entradas da página pública, e as anteriores a hoje), a célula diz o traço da casa em vez
+           * de repetir a mensagem que já está na coluna seguinte. */
+          '<td>' + (contato.classificacaoDe(e).tipo
+            ? esc(contato.classificacaoDe(e).tipo)
+            : '<span class="selo discreto">sem assunto</span>') + '</td>' +
+          '<td style="overflow-wrap:anywhere">' + (String(e.mensagem || '').trim()
+            ? esc(e.mensagem)
+            : '<em>(não escreveu nada)</em>') + '</td>' +
           '<td>' + avisoDe(e) + '</td>' +
-          '<td>' + (e.lido
-            ? '<span class="selo discreto">lido</span>'
-            : '<span class="selo alerta">novo</span>') +
-            (e.lido ? '' : '<br><button class="acao secundario pequena" data-lido="' + esc(e.quando) +
-              '" type="button">Marcar como lido</button>') +
-          '</td>' +
+          '<td>' + estadoDe(e) + '<br>' + instantesDe(e) + '</td>' +
+          '<td>' + acoesDe(e) + '</td>' +
           '</tr>';
       }).join('') + '</tbody></table>' +
       /* O `.aviso` e o script do «lido» ficam DENTRO do embrulho: são do bloco, como o parágrafo
@@ -1900,16 +1967,38 @@ function paginaDosContatos({ contatos } = {}) {
       'aqui <strong>e</strong> o aviso é enviado por e-mail para lastro@padd.com.br — a coluna ' +
       '«Aviso» diz se ele saiu. Um pedido com «não saiu» está nesta lista e não na sua caixa de ' +
       'correio: é a esta página que se volta. A lista guarda os últimos 200 pedidos.</p>' +
+      /* A COLUNA «AÇÕES» EXPLICADA, porque ela faz duas coisas que ninguém adivinha: muda o estado
+       * E manda e-mail. Quem clica tem de saber que manda. */
+      '<p class="aviso">«Marcar como lido» passa o pedido a <strong>em análise</strong>; ' +
+      '«Concluir chamado» fecha-o. Cada um dos dois manda um e-mail a quem abriu o pedido — é o ' +
+      'feedback que ele fica a ter. Um chamado concluído não reabre: se o problema voltar, é um ' +
+      'pedido novo.</p>' +
       '<script>' +
+      /* OS DOIS GESTOS, UM SÓ OUVINTE (10/12/2026). Um `addEventListener` por botão seria uma
+       * ligação por linha da tabela — e a tabela pagina, portanto as linhas mudam sem a página
+       * recarregar. O ouvinte no documento sobrevive a isso, que é a mesma razão do delegado do
+       * «Fale conosco». */
       'document.addEventListener("click", function (e) {' +
-      '  var b = e.target.closest && e.target.closest("[data-lido]");' +
-      '  if (!b) return;' +
-      '  b.disabled = true;' +
-      '  fetch("/api/contatos/lido", { method: "POST", headers: { "Content-Type": "application/json" },' +
-      '    body: JSON.stringify({ quando: b.getAttribute("data-lido") }) })' +
+      '  var alvo = e.target.closest && e.target.closest("[data-lido],[data-concluir]");' +
+      '  if (!alvo) return;' +
+      '  var lido = alvo.hasAttribute("data-lido");' +
+      '  var chave = lido ? alvo.getAttribute("data-lido") : alvo.getAttribute("data-concluir");' +
+      '  if (lido && !confirm("Marcar como lido? A escola recebe um e-mail a dizer que o pedido está em análise.")) return;' +
+      '  if (!lido && !confirm("Concluir o chamado? A escola recebe um e-mail a dizer que está concluído, e isto não se desfaz.")) return;' +
+      '  alvo.disabled = true;' +
+      '  fetch(lido ? "/api/contatos/lido" : "/api/contatos/concluir", {' +
+      '    method: "POST", headers: { "Content-Type": "application/json" },' +
+      '    body: JSON.stringify({ quando: chave }) })' +
       '    .then(function (r) { return r.json(); })' +
-      '    .then(function (d) { if (d && d.ok) location.reload(); else b.disabled = false; })' +
-      '    .catch(function () { b.disabled = false; });' +
+      '    .then(function (d) {' +
+      '      if (!d || !d.ok) { alvo.disabled = false; alert((d && d.erro) || "Não foi possível agora."); return; }' +
+      /* O AVISO QUE NÃO SAIU NÃO IMPEDE O ESTADO DE MUDAR — mas dizer «feito» sem o dizer seria
+       * mentir a quem conta com o e-mail para saber. */
+      '      if (!d.enviado) alert("O estado ficou gravado, mas o e-mail para quem abriu o pedido não saiu'
+      + ' (" + (d.motivo || "motivo não declarado") + ").");' +
+      '      location.reload();' +
+      '    })' +
+      '    .catch(function () { alvo.disabled = false; });' +
       '});' +
       '</script>', 'Pedidos por página')
     : '<div class="caixa nota">' +

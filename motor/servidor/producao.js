@@ -331,6 +331,21 @@ async function comAparencia(resposta, aparencia, extras) {
   /* O NOME DA ESCOLA PARA O RODAPÉ (09/12/2026). Lido UMA vez por resposta, e só quando a página
    * traz o rodapé — um `data-escola-nome` numa página sem `nav.js` seria um atributo a prometer o
    * que ninguém lê. */
+  /* O SINO DOS CHAMADOS (10/12/2026). «Quem tá usando o sistema Lastro com o seu cadastro de escola
+   * só vai conseguir ver que chegou uma mensagem se ele acessar o espaço a escola […] Pra evitar
+   * esse tipo de coisa, a gente vai colocar à esquerda da palavra bastidores ali no menu um sino.»
+   *
+   * A CONTA É A MESMA DO NICHO — o número dos chamados não concluídos da escola —, e é calculada
+   * AQUI, uma vez por página, e escrita no `<html>` como os outros atributos da casa. O `nav.js`, que
+   * é igual em todas as casas, desenha o sino a partir dela.
+   *
+   * SÓ NAS PÁGINAS DA PORTA (`data-tela="porta"`), e a razão é dupla: são as páginas onde a escola
+   * trabalha, e são as únicas em que vale a pena gastar uma leitura de KV por pedido. As páginas
+   * publicadas do pacote não levam o sino — não é informação de quem as abre, e um número a mais
+   * numa página pública é um número a mais a explicar.
+   */
+  const contagemDosChamados = texto.indexOf('data-tela="porta"') !== -1
+    ? await chamadosDaEscola(extras && extras.envDoPedido) : null;
   const trazRodape = texto.indexOf('assets/nav.js') !== -1;
   /* A PÁGINA QUE JÁ DECLAROU A ESCOLA MANDA (09/12/2026). Esta função repõe `data-modo`,
    * `data-paleta` e `data-modo-fonte` em todas as páginas — e, ao fazê-lo, LIMPAVA também os três
@@ -354,7 +369,8 @@ async function comAparencia(resposta, aparencia, extras) {
       .replace(/\sdata-escola-teste="[^"]*"/gi, '');
     return '<html' + limpos + ' data-modo="' + modo + '" data-paleta="' + paleta +
       '" data-modo-fonte="escola"' +
-      (teste ? ' data-escola-teste="' + teste + '"' : '') + '>';
+      (teste ? ' data-escola-teste="' + teste + '"' : '') +
+      atributoDoHtml('chamados', contagemDosChamados) + '>';
   });
   /* E O NOME, QUANDO É ESTA PONTE QUE O ESCREVE — num segundo passo, para o `replace` acima não
    * tocar no que já lá está. */
@@ -617,6 +633,30 @@ async function nomeDaEscolaParaOContato(env) {
     return nome;
   } catch (erro) {
     return escola;
+  }
+}
+
+/**
+ * QUANTOS CHAMADOS A ESCOLA TEM À ESPERA — o número do sino, lido da caixa de entrada única.
+ *
+ * Devolve `null` quando não há o que contar (sem KV, sem escola, sem chamados): um atributo
+ * `data-chamados="0"` e um atributo ausente dariam o mesmo sino apagado, mas só um dos dois diz a
+ * verdade — e é o ausente, porque «não há nada a anunciar» não é um número.
+ *
+ * O recorte é pelo `escolaSlug`, como no nicho: as entradas anteriores a 10/12/2026 não o têm, e
+ * ficam de fora de todas as escolas — só o painel da raiz as vê.
+ */
+async function chamadosDaEscola(env) {
+  const kv = env && env.PADD_KV;
+  const escola = String((env && env.ESCOLA_SLUG) || '').trim();
+  if (!kv || typeof kv.get !== 'function' || !escola) return null;
+  try {
+    const contato = require('../nucleo/contato.js');
+    const lista = contato.daEscola(contato.lerLista(await kv.get(contato.CHAVE)), escola);
+    const quantos = contato.porConcluir(lista);
+    return quantos > 0 ? String(quantos) : null;
+  } catch (erro) {
+    return null;
   }
 }
 
