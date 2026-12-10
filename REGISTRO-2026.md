@@ -72592,3 +72592,52 @@ frase dizia o que faltava. **Um vazio que se explica poupa uma investigação.**
 
 **E o que NÃO se fez.** Não se tocou em `financeiro/pix` em ambiente nenhum, e não se copiou nada
 da produção para a leaf.
+
+## 09/12/2026 — A campainha estava do lado de fora da porta: a L17 corrigida, e o plano
+
+**O que eu tinha escrito horas antes, e estava errado.** A primeira versão da frente L17 punha **o
+chamado a transportar o IP** de quem o abria — «o pedido é a autorização da captura», dizia, e a
+frase era bonita. **A Fase 0a fecha o endereço de cada escola a uma lista de IPs. Quem está fora da
+lista não abre a página — logo não abre o chamado.** A campainha ficava do lado de fora da porta, e
+a porta é que estava trancada. Não era um pormenor de implementação: era **a razão de ser da frente
+a apontar para o lado errado**.
+
+**Ela corrigiu em três frases**, e são elas que dão o desenho: *«a gente realmente não precisa
+capturar o IP de quem está a pedir, quem é professor ou direção. A gente não precisa saber de nada
+disso. A gente vai usar o mesmo mecanismo que já temos pensado, né, para solucionar esse problema
+quando a gente quer disparar para aluno. […] É o que a gente já usa com o consultor.»*
+
+**O que passa a valer — são duas coisas, e nunca foram uma:**
+
+| | **o chamado** | **a liberação** |
+|:--|:--|:--|
+| abre-se | de dentro, na rede autorizada | **de fora**, por link pessoal |
+| captura | **nada** — nenhum IP | o IP **do aparelho que clica** |
+| serve | falha, dúvida, mais um aparelho | autorizar **aquele** aparelho |
+
+**A imagem nunca entra no sistema** — decisão dela, e resolve uma lacuna que a versão anterior
+carregava: *«Nós não temos imagem, não usamos imagem. […] o sistema não vai trabalhar com imagem.»*
+A imagem viaja pelo e-mail e pelo WhatsApp, que já a sabem transportar; o painel mostra **o alerta e
+os links**, e nunca a guarda.
+
+**E o mecanismo não se inventa.** Medido a 09/12/2026: `motor/nucleo/segredo.js` já faz as três
+coisas — `novoToken()` (32 hex, CSPRNG), `hashDoToken(âmbito, token)` (**só o hash fica no KV**), e
+`validadeDe()`. Tem três âmbitos (`convite`, `acesso`, `visita`); a liberação pede o **quarto**,
+`liberacao`. **O âmbito dentro do hash é o que faz a separação ser real** e não uma convenção: um
+token de visita não confere num registo de liberação.
+
+**O que o plano acrescenta, e é dele:** os **cinco estados** de um chamado (`aberto`, `em
+atendimento`, `aguardando terceiros`, **`virou tarefa`**, `resolvido`) — e «virou tarefa» é um
+**estado e não uma nota**, porque um chamado que vira obra **muda de fila** e continua a ser o mesmo
+registo; **a distinção das duas espécies de linha** na lista de IPs (a **casa** e as **vagas**), sem
+a qual revogar uma vaga apagaria a rede da escola; e **a exigência que a 0a tem de cumprir**: a rota
+`/acesso/<token>` responde a **qualquer rede**, porque é ela que cria a autorização — fechá-la seria
+pedir a chave a quem está a bater à porta.
+
+**Onde entrou.** `PLANO-DO-CANAL-DE-CHAMADOS.md` (novo, 11 secções, 7 decisões abertas) e a frente
+**L17** do `PLANEJAMENTO-LASTRO.md` reescrita — 11 itens, duas tabelas, e a frase errada apagada.
+
+**Sete decisões ficam abertas**, e são dela: a lista dos tipos, sondagem × streaming, o link servir
+uma vez ou muitas, o prazo de sete dias, quem revoga a vaga, se o chamado gera o link sozinho, e se
+há tecto de chamados por escola. Cada uma leva a recomendação e o porquê ao lado — e **nenhuma delas
+bloqueia a fase 1**, que é a regra dos estados e mede-se sem servidor.

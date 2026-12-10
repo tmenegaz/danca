@@ -3706,56 +3706,97 @@ mas fora desta conta, que é a dos minutos.
   não serve: ele é anónimo (não sabe de que escola vem), não tem tipo, não tem estado, e não tem
   fila.
 
-- **O que o chamado tem de carregar, e é a razão de a frente valer.** A pergunta dela, na letra:
-  *«que informações são essas que eu vou precisar pra poder liberar o dispositivo?»* A resposta é
-  uma lista curta, e **o chamado é o único sítio onde ela é apanhada**:
+- **O chamado NÃO transporta a liberação — e essa distinção é a frente.** A primeira versão desta
+  secção punha o chamado a levar o IP de quem o abria, com uma frase que parecia elegante («o pedido
+  é a autorização da captura»). **Estava errada, e o erro é fatal:** com o portão da 0a fechado, a
+  página **não abre** para quem está fora da rede — portanto **o chamado não pode ser aberto por
+  quem precisa dele**. A campainha ficaria do lado de fora da porta, e a porta é que estava trancada.
+  Palavras dela, que resolvem isto: *«a gente realmente não precisa capturar o IP de quem está a
+  pedir, quem é professor ou direção. A gente não precisa saber de nada disso.»*
 
-  | o que ela precisa saber | de onde sai | existe hoje? |
+  São **duas coisas**, e cada uma com o seu caminho:
+
+  | | **o chamado** | **a liberação de acesso** |
   |:--|:--|:--|
-  | **o IP** de quem está a pedir | `CF-Connecting-IP`, no pedido que abre o chamado | **não** — o cabeçalho nunca é lido (0 ocorrências no `motor/`, medido a 09/12/2026) |
-  | **a rede** — operadora e região | `request.cf` → `asn`, `colo`, `country` | **sim** — medido pela sonda: `{pais: BR, colo: GRU, asn: 28573}` |
-  | **quem** — a pessoa, professor ou direção | o bilhete da sessão (`papel` + o slug) | **parcialmente** — o bilhete diz o papel; o slug do professor **ainda não viaja** nele |
-  | **quando** | o carimbo do próprio chamado | **sim** |
-  | **de que aparelho** — navegador e sistema | `User-Agent` | **sim** (medido na sonda) |
+  | **para que serve** | a escola pede **qualquer coisa** — uma falha, uma dúvida, uma impressão errada, mais um dispositivo | autorizar **um aparelho** a abrir a escola |
+  | **de onde se abre** | de dentro, na rede autorizada | **de fora**, por um **link pessoal** que ela manda |
+  | **o que leva** | o tipo, o texto, a escola, a hora | nome, e-mail e telefone da pessoa; o **link** com token |
+  | **o que se captura** | **nada de rede.** Nada de IP | o IP e a rede **do aparelho que clicou** — e só no instante em que clica |
+  | **onde vive** | `padd/<escola>/chamados` | `padd/<escola>/acessos` |
 
-  **A consequência de desenho, e é ela que dá sentido à frente:** um **registo de acessos** — «quem
-  acessou, quando, de que IP» — **não existe**, e construí-lo é uma decisão à parte (guardar IP de
-  pessoa é dado pessoal, e a casa não guarda o que não precisa). O que a frente faz é mais barato e
-  mais honesto: **o chamado leva o IP de quem o abriu**, porque nesse instante a pessoa está a pedir
-  que aquele IP seja autorizado. **O pedido é a autorização da captura** — e não há log nenhum a
-  manter, a expurgar e a proteger.
+- **A liberação usa o mecanismo que já existe, e não inventa nenhum.** É o que ela pediu por
+  palavras: *«a gente vai usar o mesmo mecanismo que já temos pensado, né, para solucionar esse
+  problema quando a gente quer disparar para aluno. […] É o que a gente já usa com o consultor.»*
+  Medido a 09/12/2026, o mecanismo é um só e está em `motor/nucleo/segredo.js`:
+  **`novoToken()`** (32 hex, CSPRNG), **`hashDoToken(âmbito, token)`** — o KV guarda **só o hash**,
+  nunca o token —, **`validadeDe(agora, dias)`**, e o âmbito **dentro do texto hasheado**, que é o
+  que impede um token de um uso servir noutro. Já há três âmbitos (`convite`, `acesso`, `visita`);
+  a liberação pede um quarto, **`liberacao`**.
 
-- **Lacunas.** (a) **O tipo de chamado é vocabulário de gente, não de motor** — «liberar acesso»,
-  «incluir um novo dispositivo», «falha», «chamado técnico»: a lista tem de ser escrita na língua
-  dela e poder crescer sem migração; (b) **o print** — ela pediu «printar a tela pra colar»; uma
-  imagem colada no navegador é um `paste` de `clipboardData`, e guardá-la custa um objecto no KV ou
-  no R2, que o sistema não usa; **a primeira versão aceita texto e o endereço da página**, e a
-  imagem fica declarada como lacuna em vez de prometida; (c) **a entrega no WhatsApp** não depende desta
-  frente nem da nota fiscal: depende da **API da Meta** (a Fase D do `PLANO-DOS-RELATORIOS.md`), que
-  ainda não existe. Até lá o chamado aparece no painel da raiz, e a metade do WhatsApp fica
-  declarada por fazer em vez de prometida; (d) **o «instantâneo»** —
-  o painel da raiz não tem hoje nenhum canal aberto; «instantâneo» quer dizer **sondagem de poucos
-  segundos** ou **streaming**, e a escolha é dela quando a frente abrir; (e) **a fila** — um chamado
-  tem estado (`novo` → `em atendimento` → `resolvido`), e quem o move é ela.
+  **E o token aparece UMA vez**, no instante em que nasce — é a consequência de guardar só o hash, e
+  é a mesma regra que a página do consultor já pratica («aparece uma vez só», com um «Copiar»). Um
+  link perdido reemite-se; o perdido deixa de valer quando o novo nasce.
+
+- **O que a imagem nunca faz, e é decisão dela.** *«Nós não temos imagem, não usamos imagem. […] o
+  sistema não vai trabalhar com imagem. Não tem nenhuma imagem no sistema.»* O que o painel mostra é
+  o **alerta** — «alguém abriu um chamado» — e **os links** para onde a mensagem de facto vive:
+  o e-mail e o WhatsApp, que a API da Meta entrega. **A imagem viaja fora do sistema, pelos canais
+  que já a sabem transportar**, e nunca é guardada aqui. É o que apaga a lacuna do print que a
+  versão anterior deste documento carregava: não há `clipboardData`, não há R2, não há objecto no KV.
+
+- **Os estados de um chamado, e são cinco.** *«eu tenho o chamado aberto e o chamado resolvido […]
+  E também tem um chamado que de repente depende de uma outra solução. […] E chamado também pode
+  virar tarefa de desenvolvimento.»*
+
+  | estado | o que quer dizer | quem o move |
+  |:--|:--|:--|
+  | **aberto** | chegou, e ninguém lhe tocou | quem abre; e ela, ao pegar |
+  | **em atendimento** | ela pegou, e está a responder | ela |
+  | **aguardando terceiros** | depende de uma solução que não é desta casa — a escola, um fornecedor, a Meta | ela |
+  | **virou tarefa** | deixou de ser pedido e passou a ser trabalho de desenvolvimento | ela |
+  | **resolvido** | fechado, com a frase do que se fez | ela |
+
+  **«Virou tarefa» é um estado e não uma nota**, e a diferença importa: um chamado que virou tarefa
+  **sai da fila de atendimento e entra na fila de obra** — e continua a ser o mesmo registo, com a
+  mesma história, para que «de onde é que isto veio?» tenha resposta um ano depois.
+
+- **Lacunas.** (a) **O tipo de chamado é vocabulário de gente, não de motor** — «falha», «dúvida»,
+  «mais um dispositivo», «chamado técnico»: a lista tem de ser escrita na língua dela e poder
+  crescer sem migração; (b) **a entrega no WhatsApp** não depende desta frente nem da nota fiscal:
+  depende da **API da Meta** (a Fase D do `PLANO-DOS-RELATORIOS.md`), que ainda não existe — até lá
+  o chamado aparece no painel da raiz e a metade do WhatsApp fica **declarada**, não prometida;
+  (c) **o «instantâneo»** — o painel da raiz não tem hoje canal aberto, e «instantâneo» quer dizer
+  **sondagem de poucos segundos** ou **streaming**: a escolha é dela quando a frente abrir;
+  (d) **a escola que muda de rede inteira** não consegue abrir chamado nenhum, porque a página não
+  abre — e é por isso que o canal de fora (e-mail, WhatsApp directo) **não é dispensável**, e fica
+  declarado na interface em vez de escondido; (e) **quantos aparelhos** uma liberação abre, e se o
+  link serve uma vez ou várias — a decisão de 09/12 foi **quatro dispositivos** por aluno e
+  «qualquer um dentro da rede da escola»; a liberação de um aparelho é **uma vaga**, e não a lista
+  inteira.
 
 - **Entregas.** (1) O botão **«Abrir chamado»** na linha do título «A escola», na extremidade
   direita; (2) a **rota do chamado** — um caminho próprio, como ela pediu («leva pra um outro
-  caminho»), com a lista de tipos, a mensagem e o envio; (3) a **chave no KV** (`padd/<escola>/
-  chamados`, com o prefixo da escola para o expurgo o levar); (4) o **painel da raiz** com a fila e
-  os estados; (5) a **captura do IP, da rede e do aparelho** no instante do envio; (6) a prova, com
-  um chamado aberto de uma rede e lido do outro lado.
+  caminho»), com a lista de tipos, o texto e o envio; (3) a chave **`padd/<escola>/chamados`**, com
+  o prefixo da escola para o expurgo a levar; (4) o **painel da raiz** com a fila e os cinco
+  estados; (5) o **link de liberação** — o quarto âmbito do `segredo.js`, a chave
+  `padd/<escola>/acessos`, e a captura do IP e da rede **no aparelho que clica**; (6) a prova, com
+  um chamado aberto e lido do outro lado, e um link que liberta um aparelho e não outro.
 
-- **Critérios verificáveis.** Um chamado aberto na leaf **aparece no painel da raiz** com o IP, a
-  rede, o aparelho, a escola e a hora; **o IP registado é o de quem enviou**, e não o do Worker;
-  um chamado de uma escola **não aparece** na fila de outra; o chamado **sobrevive ao expurgo da
-  escola** só enquanto a escola existir (o prefixo é dela); e a lista de tipos **recusa** um tipo
-  que não está declarado, dizendo quais são.
+- **Critérios verificáveis.** Um chamado aberto na leaf **aparece no painel da raiz** com a escola,
+  o tipo e a hora; um chamado de uma escola **não aparece** na fila de outra; **o chamado não guarda
+  IP nenhum** (a asserção é a negativa, e é ela que protege a decisão); o link de liberação
+  **autoriza o aparelho que o abriu, e não outro**; o link **não vale depois de expirado**, nem
+  depois de reemitido; **o token só é mostrado uma vez** e o KV só guarda o hash; e a lista de
+  tipos **recusa** um tipo que não está declarado, dizendo quais são.
 
 - **Riscos.** O maior não é técnico: **um canal de pedidos é uma promessa de resposta**. Se a fila
   encher e ninguém a atender, a escola aprende que pedir não serve — e nesse dia o portão da 0a
-  passa a ser um muro. O segundo: **o IP no chamado é dado pessoal**, e é o primeiro sítio do
-  sistema onde ele é guardado de propósito; fica no KV (que o expurgo leva), nunca num índice, e
-  com a mesma regra do `check-indices` — fora de qualquer ficheiro versionado.
+  passa a ser um muro. O segundo: **o IP guardado na liberação é dado pessoal**, e é o primeiro
+  sítio do sistema onde ele existe de propósito; vive no KV da escola (que o expurgo leva), **nunca
+  num índice**, e com a regra do `check-indices` — fora de qualquer ficheiro versionado. O terceiro,
+  e é o que a 0a tem de resolver **junto**: a liberação só serve a quem consegue abrir a página do
+  link — e essa página é servida pelo Worker da escola. **Se o portão fechar antes de a liberação
+  existir, o link também não abre.**
 
 - **Prioridade: P2** — depende de **L14** (a 0a, o portão por escola) para ter razão de existir, e
   é o que impede a 0a de ser um muro. **Sem esta frente, a 0a não sai.**
