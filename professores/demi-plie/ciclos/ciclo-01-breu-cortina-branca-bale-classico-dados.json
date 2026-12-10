@@ -2,8 +2,8 @@
   "ciclo": "01",
   "escola": "breu",
   "professor": "demi-plie",
-  "criado_em": "2026-12-04",
-  "po": "po-20261204-1912",
+  "criado_em": "2026-12-10",
+  "po": "po-20261210-1802",
   "apelidos": {
     "vava": "Vavá",
     "mari": "Mari"
@@ -501,12 +501,5 @@
       "ultimo_lancamento": "2026-12-04T19:25"
     }
   },
-  "_nota": "JSON de dados do ciclo: `aulas` traz as 5 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO.",
-  "ajustes": [
-    "aula 06.linha_de_base.mari: [object Object],[object Object],[object Object] → [object Object],[object Object],[object Object]"
-  ],
-  "motivo": "Teste",
-  "ajustado_por": "Eu",
-  "ajustado_em": "2026-12-04T19:25",
-  "ajuste_de": "ciclo-01-breu-cortina-branca-bale-classico-dados-2026-12-04T1923.json"
+  "_nota": "JSON de dados do ciclo: `aulas` traz as 6 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO."
 }
