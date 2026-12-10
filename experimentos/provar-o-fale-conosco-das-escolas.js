@@ -391,6 +391,29 @@ async function abrir(attrs) {
       /data-escola-nome="Escola Breu"/.test(h), (h.match(/<html[^>]*>/) || [])[0]);
     provar('…e NÃO escreve o e-mail nem o telefone — não se publicam numa página aberta',
       !/data-escola-email/.test(h) && !/data-escola-telefone/.test(h), (h.match(/<html[^>]*>/) || [])[0]);
+    /* A PONTE NÃO PODE APAGAR O QUE A PÁGINA JÁ DECLAROU — e apagava (09/12/2026).
+     *
+     * `comAparencia` passa por cima de TODAS as respostas HTML do Worker da escola, incluindo a do
+     * Estúdio. Ela limpava os três atributos do «Fale conosco» para escrever só o nome, e o
+     * resultado era o Estúdio perder nome, e-mail e telefone que já tinha escrito — o formulário
+     * abria com dois campos vazios numa escola que tem os dois dados.
+     *
+     * SÓ SE VIU AO VIVO, e é a razão de esta asserção existir: localmente eu chamava
+     * `bastidores.fetch` e media o HTML antes da ponte. A ponte não estava no caminho. */
+    const doEstudio = await producao.comAparencia(new Response(
+      '<!doctype html><html lang="pt-BR" data-escola-nome="Breu" data-escola-email="a@b.test"'
+      + ' data-escola-telefone="54"><head><script src="/assets/nav.js"></script></head>'
+      + '<body>x</body></html>',
+      { status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' } }),
+    { modo: 'clara', paleta: 'bordo' }, { envDoPedido: env, pedido: '/' });
+    const hEstudio = await doEstudio.text();
+    provar('a ponte NÃO apaga o contacto que a página do Estúdio já declarou',
+      /data-escola-email="a@b\.test"/.test(hEstudio) && /data-escola-telefone="54"/.test(hEstudio),
+      (hEstudio.match(/<html[^>]*>/) || [])[0]);
+    provar('…e não duplica o nome da escola',
+      (hEstudio.match(/data-escola-nome/g) || []).length === 1,
+      (hEstudio.match(/<html[^>]*>/) || [])[0]);
+
     provar('…e uma página sem `nav.js` não leva atributo nenhum',
       !/data-escola-nome/.test(await (async () => {
         const semRodape = await producao.comAparencia(new Response(

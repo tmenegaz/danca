@@ -332,21 +332,36 @@ async function comAparencia(resposta, aparencia, extras) {
    * traz o rodapé — um `data-escola-nome` numa página sem `nav.js` seria um atributo a prometer o
    * que ninguém lê. */
   const trazRodape = texto.indexOf('assets/nav.js') !== -1;
-  const nomeDaCasa = trazRodape ? await nomeDaEscolaParaOContato(extras && extras.envDoPedido) : '';
+  /* A PÁGINA QUE JÁ DECLAROU A ESCOLA MANDA (09/12/2026). Esta função repõe `data-modo`,
+   * `data-paleta` e `data-modo-fonte` em todas as páginas — e, ao fazê-lo, LIMPAVA também os três
+   * atributos do «Fale conosco» para escrever só o nome. Só que ela passa por cima de TODAS as
+   * respostas HTML, incluindo a do Estúdio, que os tinha escrito com nome, e-mail e telefone: o
+   * resultado era o Estúdio perder o contacto que já tinha, e o formulário abrir com dois campos
+   * vazios numa escola que tem os dois.
+   *
+   * A REGRA CERTA é a que a privacidade pedia desde o início: esta ponte escreve o NOME nas páginas
+   * que não declaram nada — as públicas —, e **não toca** no que a página já declarou. O Estúdio
+   * está atrás da senha da direcção e é ele que decide o que mostra; a página pública não declara, e
+   * recebe o nome e mais nada. */
+  const jaDeclarou = /\sdata-escola-nome="/i.test(texto);
+  const nomeDaCasa = !jaDeclarou && trazRodape
+    ? await nomeDaEscolaParaOContato(extras && extras.envDoPedido) : '';
   texto = texto.replace(/<html([^>]*)>/i, (tudo, attrs) => {
     const limpos = String(attrs)
       .replace(/\sdata-modo="[^"]*"/gi, '')
       .replace(/\sdata-paleta="[^"]*"/gi, '')
       .replace(/\sdata-modo-fonte="[^"]*"/gi, '')
-      .replace(/\sdata-escola-teste="[^"]*"/gi, '')
-      .replace(/\sdata-escola-nome="[^"]*"/gi, '')
-      .replace(/\sdata-escola-email="[^"]*"/gi, '')
-      .replace(/\sdata-escola-telefone="[^"]*"/gi, '');
+      .replace(/\sdata-escola-teste="[^"]*"/gi, '');
     return '<html' + limpos + ' data-modo="' + modo + '" data-paleta="' + paleta +
       '" data-modo-fonte="escola"' +
-      (teste ? ' data-escola-teste="' + teste + '"' : '') +
-      atributoDoHtml('escola-nome', nomeDaCasa) + '>';
+      (teste ? ' data-escola-teste="' + teste + '"' : '') + '>';
   });
+  /* E O NOME, QUANDO É ESTA PONTE QUE O ESCREVE — num segundo passo, para o `replace` acima não
+   * tocar no que já lá está. */
+  if (nomeDaCasa) {
+    texto = texto.replace(/<html([^>]*)>/i, (tudo, attrs) => '<html' + attrs
+      + atributoDoHtml('escola-nome', nomeDaCasa) + '>');
+  }
 
   // O PREENCHEDOR DAS ESCOLAS DE TESTE (19/10/2026). Ele só entra na PORTA
   // (`data-tela="porta"`) e só quando o slug casa. A página do pacote (índice,

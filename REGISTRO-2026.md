@@ -73147,3 +73147,24 @@ própria».
 
 **As mutações, e o que cada uma reprova:** «não consigo entrar» a voltar → **9**; a anamnese da
 família a voltar → **2**; «carrega» e «abre» a voltarem a ser uma só → **2**.
+
+### E o defeito que só se viu ao vivo: a ponte apagava o que a página já tinha escrito
+
+**Depois de corrigir os nomes dos campos, medi outra vez na leaf — e continuava sem contacto.** Local
+funcionava; ao vivo, não. A diferença estava no caminho:
+
+O `comAparencia` (`producao.js`) passa por cima de **todas** as respostas HTML do Worker da escola —
+incluindo a do Estúdio. Ele limpava `data-escola-nome`, `data-escola-email` e `data-escola-telefone`
+do `<html>` para escrever só o nome, e a regra de privacidade que eu tinha desenhado (nome nas
+páginas públicas, os três no Estúdio) era **executada ao contrário**: o Estúdio escrevia os três e a
+ponte apagava dois.
+
+**A asserção local não via isto porque media o HTML antes da ponte.** Chamava `bastidores.fetch` e
+lia o resultado — e a ponte não estava no caminho. É o mesmo género de erro que o `provar-o-portao`
+teve de resolver quando o portão se mudou para a fronteira de rede: **medir o sítio errado da
+fronteira dá verde**.
+
+Corrigido: a ponte **não toca** no que a página já declarou (`jaDeclarou`), e escreve o nome só nas
+que não declaram nada. Duas asserções novas, e as mutações que as medem: repor a linha que apagava o
+e-mail → reprova «a ponte NÃO apaga o contacto que a página do Estúdio já declarou»; desligar o
+`jaDeclarou` → reprova «não duplica o nome da escola».
