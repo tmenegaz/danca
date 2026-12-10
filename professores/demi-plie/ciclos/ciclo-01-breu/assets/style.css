@@ -2428,7 +2428,11 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
   cursor: pointer;
 }
 .escolha input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.escolha span {
+/* A ETIQUETA DE UM FILTRO ENTRA NA MESMA PÍLULA (10/12/2026) — ver a nota dela, mais abaixo.
+   Uma segunda pílula com o mesmo raio, o mesmo filete e o mesmo recheio seria esta peça escrita
+   outra vez, e a segunda a divergir na primeira correção. */
+.escolha span,
+.filtro-etiqueta {
   /* O `--esp-2` vertical NÃO é gordura: com `--esp-1` a pílula ficava com 29px, e o
      alvo de toque no celular é o que se quer generoso — são sete pílulas seguidas nos
      dias da semana, e quem erra o toque marca o dia errado. Com 8px em cima e em baixo
@@ -2439,7 +2443,8 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
   background: var(--superficie); color: var(--marca-texto);
   font: 500 .87rem/1.35 var(--ui);
 }
-.escolha input:checked + span {
+.escolha input:checked + span,
+.filtro-etiqueta[aria-pressed="true"] {
   background: var(--marca-fundo); border-color: var(--marca-fundo);
   /* `--texto-destaque-marca` e não `--sobre-marca`: é o MESMO par que a pílula já usava
      nas sete pílulas dos dias da semana, e o desenho não muda ao subir para a folha. Os
@@ -2449,8 +2454,10 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
 }
 /* O FOCO VAI PARA O `<span>`, porque é ele que se vê. O input está a 1px e
    invisível: um `outline` nele seria um anel em volta de nada. */
-.escolha input:focus-visible + span { outline: 2px solid var(--foco); outline-offset: var(--esp-1); }
-.escolha input:disabled + span { opacity: .4; cursor: not-allowed; }
+.escolha input:focus-visible + span,
+.filtro-etiqueta:focus-visible { outline: 2px solid var(--foco); outline-offset: var(--esp-1); }
+.escolha input:disabled + span,
+.filtro-etiqueta:disabled { opacity: .4; cursor: not-allowed; }
 
 /* ---------- barra de uma cota (17/11/2026) ---------------------------------
    A DISTÂNCIA ATÉ UM TETO, desenhada. Nasceu com o painel de Monitoramento, onde
@@ -2571,6 +2578,24 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
 
    É uma `.trio-lista`? Não: aquela é a fila de três caixas, e esta é uma lista de linhas com dois
    lados. Peça própria, com o mesmo filete e o mesmo raio das outras — a diferença é o arranjo. */
+/* AS TRÊS ETIQUETAS DO FILTRO, NO TOPO DO NICHO (10/12/2026).
+ *
+ * «A gente vai colocar três filtros em forma de etiqueta. […] Se não tiver nenhum recebido, esse
+ * filtro fica desabilitado, ele não pode ser usado.»
+ *
+ * A ETIQUETA É A PÍLULA DA CASA, e não uma segunda pílula: o desenho está declarado UMA vez, na
+ * regra da `.escolha` («escolha em pílulas», acima), e esta peça entra na mesma lista de seletores.
+ * O que muda é o que ela É — aqui um `<button>` com `aria-pressed`, e não um `<label>` com um
+ * `<input>` dentro: uma escolha marca uma opção de um formulário; um filtro ACENDE E APAGA uma
+ * vista da mesma lista, e o estado dele é «está a filtrar ou não», que é o que o `aria-pressed` diz
+ * a quem não vê a cor.
+ *
+ * A LINHA QUEBRA, e não rola: são três etiquetas curtas, e no telemóvel cabem em duas linhas
+ * (verificado a 320px). `margin: 0` no botão porque o `<button>` traz a sua, e aqui quem dá o ar é
+ * o contentor. */
+.filtro-etiquetas { display: flex; flex-wrap: wrap; gap: var(--esp-2); margin: 0 0 var(--esp-3); }
+.filtro-etiqueta { margin: 0; cursor: pointer; }
+
 .chamado-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-2); }
 .chamado-linha {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-1) var(--esp-3);
@@ -2582,6 +2607,16 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
 @media (max-width: 560px) {
   .chamado-linha { grid-template-columns: minmax(0, 1fr); }
   .chamado-linha .chamado-estado { text-align: left; }
+  /* O `nowrap` DO ESTADO SAI NO TELEMÓVEL — e era ele que punha a página a rolar para o lado.
+   *
+   * O `nowrap` existe para a data não partir ao meio na coluna estreita da direita. Só que no
+   * telemóvel essa coluna deixou de existir — o estado desce para baixo do texto —, e o que ele
+   * passou a fazer foi IMPEDIR a linha de encolher: medido a 320px, «em análise desde 09/12/2026 às
+   * 09:00» pedia 303px, a linha saía com 394px e a barra da página passava a rolar. É o defeito da
+   * §«Em telemóvel, a página não passa da tela», outra vez.
+   *
+   * Aqui há largura para a data quebrar entre as palavras, e é o que se deixa acontecer. */
+  .chamado-linha .chamado-estado { white-space: normal; }
 }
 
 /* ---------- O TRIO DE NÚMEROS e a lista que o usa (23/10/2026) -----------------------
