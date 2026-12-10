@@ -441,8 +441,9 @@ sem um Worker, sem KV e sem rede — que é a disciplina que o `consultores.js` 
 | **2.1** ✅ | `motor/nucleo/contato.js` — as três listas fechadas, os campos, e a regra do texto (§0.2) | «outra coisa» sem texto é recusada; com formulário, o texto vazio passa; um tipo inventado é recusado com a lista ao lado · **feito, 45 asserções** |
 | **2.2** ✅ | A janela do «Fale conosco» — as listas, os campos em leitura, e nenhuma prosa | **commit próprio**, com motivo: `tools/` é congelado · **feito** |
 | **2.3** ✅ | A página diz à janela qual é a escola | no Estúdio vêm nome, e-mail e telefone em leitura; nas páginas de escola só o nome; a página pública não tem lista nenhuma · **feito** |
-| **3** | A fila no painel da raiz — lista, estados, mudança de estado | muda-se um estado e a mudança persiste; um chamado de outra escola não aparece |
-| **4** ✅ | `motor/nucleo/liberacao.js` — o token, o prazo, o uso único, a reemissão | o mesmo token não vale duas vezes; expirado não vale; reemitido invalida o anterior |
+| **2.4** ✅ | As três etiquetas de filtro no nicho dos chamados (10/12/2026) | listar só os recebidos, só os em análise, só os concluídos; a etiqueta de uma faixa vazia nasce **desabilitada**; clicar na acesa devolve a lista inteira · **feito, 112 asserções no `provar-o-chamado-que-responde` (secção H) e 40 no `provar-o-sino-no-telemovel` (secção G)** — e é a mesma regra que está em `IDENTIDADE-VISUAL.md` §«A etiqueta que filtra» |
+| **3** ✅ | A fila no painel da raiz — lista, estados, mudança de estado | muda-se um estado e a mudança persiste; um chamado de outra escola não aparece · **feito, 10/12, commit `23cb36c0`** · testado à mão por ela a 10/12 |
+| **4** ✅ | `motor/nucleo/liberacao.js` — o token, o prazo, o uso único, a reemissão | o mesmo token não vale duas vezes; expirado não vale; reemitido invalida o anterior · **feito, 72 asserções** |
 | **5** ◐ | O âmbito `liberacao` no `segredo.js`, e a rota `/acesso/<token>` | um token de visita **não** abre uma liberação — e a prova mede a negativa |
 | **6** | A captura do IP **no aparelho que clica**, e a escrita na lista de IPs da escola | o IP gravado é o de quem clicou, e não o do Worker |
 | **7** | O alerta no painel da raiz com os links, e a entrega no WhatsApp | o alerta chega; o link do WhatsApp leva à mensagem |

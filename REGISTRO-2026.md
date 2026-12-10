@@ -73698,3 +73698,34 @@ manhã, sem estas alterações no worktree (`git stash`) — «TimeoutError: Wai
 exceeded» à espera das fichas de `#captura-campos`, um ecrã que este trabalho não toca. Entrou em
 `experimentos/provas-vermelhas.json` com o motivo escrito, para o commit seguinte não ser barrado por
 um defeito que não é dele.
+
+## 10/12/2026 — O canal de chamados, testado à mão por ela: está bom
+
+> «Toda essa etapa que nós fizemos do help, né, fale conosco e monitoramento dessas mensagens, eu
+> testei e estão funcionando muito bem. Você pode marcar aí, tá? Que tá certo, que tá ok.»
+
+**É a primeira vez que a L17 fecha um ciclo inteiro nas mãos dela**, e não numa bancada. O que ela
+testou, e o que fica registado como *o que ela viu*:
+
+| o que | como ela o viu |
+|:--|:--|
+| o «Fale conosco» das escolas | o formulário abre na janela do rodapé, com nome da escola, e-mail e telefone em leitura; as três listas escolhem-se; o texto é opcional |
+| o chamado a chegar | o contador acende, o sino aparece à esquerda de «Bastidores», e o clique leva ao nicho com a caixa já aberta |
+| o nicho | a lista diz o que a pessoa escolheu, a mensagem e o estado, com a leitura e a conclusão empilhadas |
+| as três etiquetas | filtram, desabilitam quando a faixa está vazia, e voltam a mostrar tudo ao segundo clique |
+| a resposta | «marcar como lido» põe o chamado em análise e avisa quem o abriu; «concluir» fecha e avisa outra vez |
+| o painel da raiz | a coluna de ações, e o sino/nicho do lado da escola |
+
+**A marcação na tabela de fases do `PLANO-DO-CANAL-DE-CHAMADOS.md` foi corrigida no mesmo gesto**, e
+duas linhas dela estavam desactualizadas havia horas: a **fase 3** (a fila no painel da raiz) estava
+como pendente e foi implementada a 10/12 no commit `23cb36c0`; e o **filtro do nicho** — que ela
+pediu depois, e que é a 2.4 — não tinha linha nenhuma. Marcar só o que ela confirmou, e deixar as
+outras como estavam, seria a tabela a contar a história de ontem.
+
+**O que esta confirmação NÃO fecha**, e é o que fica para as fases seguintes:
+
+- **a liberação de acesso** (as fases 5 e 6): o `liberacao.js` existe e está provado em 72
+  asserções, mas **não tem rota** — o link que abre um aparelho ainda não se pode gerar nem abrir;
+- **a metade do WhatsApp** (a fase 7): depende da API da Meta, que não existe neste repositório, e
+  continua **declarada, não prometida**;
+- **a 0a** (a fase 8): o portão por lista de IPs, que é a razão de a L17 existir.
