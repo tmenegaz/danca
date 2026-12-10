@@ -2345,3 +2345,13 @@ validacoes/**/*.pdf
 #     HASH (64 hex) e nunca o token (32).
 !experimentos/provar-os-estados-do-chamado.js
 !experimentos/provar-a-liberacao-de-acesso.js
+
+# O GUARDA DAS REGRAS ÓRFÃS (09/12/2026). 17 asserções, e a pergunta que o criou foi dela: «você tem,
+# na fase, o momento que você vai retomar as regras para seguir adiante o uso delas?» Medido: nada
+# chamava chamados.js nem liberacao.js — regras provadas em 129 asserções que não governavam nada, e
+# o repositório não tinha como o dizer (havia já um terceiro nessa situação).
+#
+# A lista é AUTO-LIMPANTE: um módulo declarado como órfão que passe a ter chamador faz a prova
+# falhar. Portanto a linha tem de sair no mesmo commit que liga o módulo — e é isso que faz «o
+# momento em que as regras passam a ser usadas» ser um commit obrigatório, e não uma promessa.
+!experimentos/provar-nenhuma-regra-orfa.js

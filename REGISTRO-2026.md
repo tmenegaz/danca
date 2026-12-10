@@ -72696,3 +72696,55 @@ diferentes**. Portanto o link do consultor **não abre** uma liberação. Medido
 `/acesso/<token>` e a escrita na lista de IPs da escola — nada disso foi tocado. **O que existe agora
 são as regras, e só as regras** — que é exactamente o que a fase 1 prometia, e o que se pode medir
 sem um Worker.
+
+## 09/12/2026 — A pergunta que faltava: e o momento em que as regras passam a ser usadas?
+
+**A pergunta dela, e era a certa:** *«Você fez as regras, ok? Entendi isso. Mas você tem, na tarefa
+a fase, o momento que você vai retomar as regras para seguir adiante o uso delas?»*
+
+**A resposta medida era desconfortável.** Nada chamava `chamados.js` nem `liberacao.js`: procura de
+`require` em `motor/`, `workers/`, `tools/`, `porta/` e `raiz/`, fora das provas → **nada**. Eram
+**129 asserções de regras que não governavam nada**, e o repositório **não tinha como o dizer**.
+
+**E não eram só as minhas duas.** A mesma varredura encontrou um terceiro módulo na mesma situação,
+anterior a este trabalho: **`motor/nucleo/armazenamento.js`**, sem nenhum chamador e sem que nada
+avisasse. Ele é legítimo — é um **contrato**, declara a interface que os adaptadores cumprem, e um
+contrato não é chamado, é cumprido — mas **ninguém sabia distinguir os dois casos**, e é essa a
+doença.
+
+**O que foi construído: `experimentos/provar-nenhuma-regra-orfa.js`, 17 asserções.** Distingue as
+**três espécies** e obriga cada uma a declarar-se:
+
+| espécie | exemplo | o que a prova exige |
+|:--|:--|:--|
+| **contrato** | `armazenamento.js` | o motivo, e o motivo diz «não é para ligar, é para cumprir» |
+| **espera-fio** | `chamados.js`, `liberacao.js` | **a fase que os liga**, por nome |
+| **código morto** | — (nenhum, hoje) | não tem declaração possível: a cura é apagar |
+
+**O que faz isto não apodrecer é a propriedade auto-limpante, e é a resposta à pergunta dela.** Um
+módulo declarado como órfão que **passe a ter chamador** faz a prova **falhar**. Portanto a linha
+**tem de sair no mesmo commit que liga o módulo** — ou o commit não passa. **O momento em que as
+regras passam a ser usadas é um commit que esta prova obriga a fazer**, e não uma promessa escrita
+num plano.
+
+**A medida foi testada nos dois sentidos, e nos dois morde:**
+
+| defeito reposto | o que reprova |
+|:--|:--|
+| um módulo novo, sem chamador e sem declaração | **1** — «nenhum módulo está sem chamador e sem declaração» |
+| uma declaração a apontar para um módulo que **já é chamado** | **1** — e diz quem o chama: `bastidores.js`, `cadeia.js`, `compor-conf.js` |
+
+**E tem controlo positivo, que é o que impede a prova de aprovar por omissão:** antes de medir os
+órfãos, ela mede um módulo **que se sabe usado** (`ocupacao.js`) e exige encontrar os seus chamadores
+— incluindo o servidor. Sem isso, uma expressão regular mal escrita devolveria «ninguém chama nada»
+e a prova passaria em branco. É o `.every` sobre a leitura vazia outra vez, e este repositório já o
+pagou.
+
+**O que fica declarado como fio pendente:** `chamados.js` liga-se na **fase 2** (o botão, a rota e a
+fila) e `liberacao.js` nas **fases 4 a 6** (a rota `/acesso/<token>` e a escrita na lista de IPs da
+escola). Enquanto essas fases não existirem, estas regras continuam a ser **medidas e não usadas** —
+e agora isso está escrito num sítio que reprova quando mudar.
+
+**E um pormenor de operação que vale guardar:** a suíte **só corre provas versionadas** (`git
+ls-files`). O guarda não aparecia porque ainda não estava commitado — o que é o comportamento certo:
+o que não está no repositório não é conferência de ninguém.
