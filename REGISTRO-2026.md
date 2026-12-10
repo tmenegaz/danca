@@ -72921,3 +72921,144 @@ a escola é um facto e o nome de quem escreve é uma pergunta.
 primeiro o núcleo puro (`contato.js`), depois a janela (o commit congelado), depois a injeção da
 escola e o botão. Nada disto foi feito ainda — ela está a testar a fase 2, e o pedido foi **pontuar**
 antes de prosseguir.
+
+## 09/12/2026 — O chamado mudou de casa: é o «Fale conosco», com as três listas
+
+**Ela viu o que eu tinha feito e disse o que estava errado, ponto por ponto.** Ficam as palavras e o
+que cada uma mudou, porque a lista é o registo do que se aprendeu:
+
+> «Você criou um caminho novo, né, pra chamado e a gente já tem o fale conosco. […] Vamos abandonar
+> essa página aqui, chamados novos. Não vamos mais usar isso não. […] E pode tirar esse botão de
+> abrir chamado. O que a gente vai usar é o palimpsesto.»
+
+A página, a rota, a chave `padd/<escola>/chamados`, o botão «Abrir chamado» e as duas provas da fase
+2 **saíram** (2 156 linhas de `bastidores.js`, 305 de prova). O que **ficou** é o que importava: a
+regra dos cinco estados, em `motor/nucleo/chamados.js`, à espera da fila do painel (fase 3).
+
+> «Você colocou algo que tá proibido […] Escreva o que aconteceu. O chamado vai para a administração
+> do Sistema Lastro que responde por e-mail ou por WhatsApp se tiver uma imagem. […] Isso aqui é
+> completamente desnecessário e proibido. É só o formulário.»
+
+**A regra existe, escrita, e eu não a tinha aplicado:** `IDENTIDADE-VISUAL.md` §10 — *«um formulário
+não traz prosa: dentro dele há rótulo, campo e placeholder, e mais nada»*, com o critério que a torna
+mensurável: **prosa é o parágrafo sem `id`**.
+
+**E aqui está o achado que importa mais do que o defeito:** a prova que devia guardar essa regra
+**cimentava a violação**. `provar-fale-conosco.js` afirmava, com todas as letras, que a janela tinha
+«uma linha de introdução» — «Escreva aqui como quer falar conosco.» Uma prova que exige o defeito não
+é uma prova: é uma autorização. As duas asserções foram **corrigidas**, não contornadas, e o ficheiro
+di-lo com a data.
+
+> «Você colocou aqui o tipo de chamado, algumas marcas que não são formulário, não são lista pra eu
+> escolher o que é. Tem que colocar em uma lista, é uma listagem o que eu pedi.»
+
+Eu tinha feito `input type="radio"` com etiquetas e um texto de ajuda por baixo. São **selects** com
+os `id`s do núcleo, e a prova confere os dois lados: os valores da página e a lista que o servidor
+valida.
+
+### As três listas, na língua dela
+
+| lista | quantas | exemplo |
+|:--|:--|:--|
+| **O que você quer falar conosco** | 6 | «Alguma coisa não está funcionando» · «Uma informação está errada» |
+| **Onde aconteceu** | 24 em 5 grupos | «A tela da senha do Estúdio» · «Não sei dizer» |
+| **O que você viu na tela** | 8 | «Apareceu uma mensagem de erro **com um número**» · «…**sem número**» |
+
+**A terceira é a resposta ao «erro 500, erro 400, numa linguagem humana».** O número não desaparece —
+a primeira opção existe exactamente para ele —, mas não é o **nome** da opção: quem está com pressa
+reconhece «apareceu um aviso com número» e não reconhece «HTTP 500». E a distinção com/sem número é a
+única que muda o que se faz a seguir: com número há rasto no registo do Worker; sem número, não há.
+
+**A lista do «onde» foi medida contra as páginas que existem** — o `nav.json` de uma escola, o menu do
+Estúdio e as rotas do Worker —, e **não** contra uma ideia do que existiria: «a página da aluna» e «o
+relatório» são do `PLANO-DOS-RELATORIOS.md` e **não existem** (`publicacao/breu/` não tem nenhuma das
+duas). Uma opção que aponta para uma página que ninguém pode abrir é uma pergunta sem resposta.
+
+### O texto passou a ser opcional, com uma excepção
+
+> «O texto ele passa a ser opcional, porque às vezes as pessoas não se comunicam muito bem escrevendo
+> o texto.»
+
+O texto é opcional **sempre que houver formulário** — as listas é que dizem o que é preciso — e
+**obrigatório em «outra coisa»**, porque nesse tipo não há formulário nenhum e as palavras são tudo o
+que se tem. Sem a excepção, «outra coisa» vazio é um chamado que não se pode responder.
+
+**E a distinção entre os dois mundos é pela PRESENÇA da chave, não pelo valor** (`'tipo' in corpo`): a
+janela de uma escola manda sempre as três, mesmo vazias — e vazio é erro; a página pública não as
+manda, porque não as tem. «Não escolheu» e «não lhe foi perguntado» não podem dar o mesmo resultado.
+
+### O defeito que teria apagado chamados em silêncio
+
+As duas listas de leitura do `contato.js` filtravam por `e.quando && e.mensagem`. Com o texto a passar
+a opcional, um chamado classificado e sem uma palavra — «não consigo entrar / no Estúdio / a senha não
+foi aceite» — era **descartado na leitura seguinte**, sem erro e sem rasto. O filtro passou a ser
+«tem texto **ou** tem tipo».
+
+**A primeira asserção que escrevi para isto não media nada:** media a escrita, e a escrita aceita
+sempre o que lhe dão. Com o defeito reposto, ela passava. Passou a medir a **ida e volta ao KV**, que
+é o percurso que a produção faz — e aí morde.
+
+### O «somente leitura» precisava de um dado que a página não dava
+
+> «Quando a gente abre o palimpsesto, ele já coloca aqui o nome da escola […] já aparece preenchido,
+> isso somente leitura. O e-mail é o e-mail de contato que eu vou responder. Já aparece também
+> preenchido, somente leitura. E o telefone de WhatsApp também.»
+
+O `nav.js` é **igual em todas as casas** — é isso que faz uma correcção chegar a todas as escolas de
+uma vez — e por isso não pode levar o nome de uma escola dentro: ele **lê** o que a página declara. O
+`<html>` do Estúdio não declarava nada disso. Agora declara, por uma função só
+(`identidadeDoContato`, no `bastidores.js`):
+
+* **Estúdio e Financeiro**: nome, e-mail e telefone — estão atrás da senha da direcção;
+* **páginas de escola** (`producao.js`): **só o nome**. O nome da escola é um facto público; o
+  endereço de contacto dela não é, e escrevê-lo num atributo era dá-lo a quem varre;
+* **página pública da raiz**: nada, e por isso não há listas — *«Este não vai ter essa lista de
+  chamado, porque afinal de contas não é um chamado.»*
+
+O seu nome fica **livre** — «pode até deixar o seu nome, pessoa preenche» —, e os outros três vêm
+`readonly` (que ainda se selecciona e copia).
+
+### O aviso por e-mail passou a dizer o que é e onde
+
+Antes dizia «chegou um pedido de contacto». Agora leva **tipo, onde e o que** com os rótulos — e não
+os `id`s, porque quem lê o correio não tem de traduzir `nao-consigo-entrar`. E quando não houve uma
+palavra escrita, di-lo: «(não escreveu nada — o chamado vai pelas listas)». Um vazio a fingir de
+resposta é pior do que o silêncio declarado.
+
+### Uma lista de tipos, não duas
+
+O `chamados.js` tinha nascido com os seus cinco tipos, e o `contato.js` cresceu para seis. **Duas
+listas fechadas da mesma coisa divergem na primeira correcção** — e a de lá ficaria a jurar cinco
+quando a verdade passou a ser seis. O `chamados.js` passou a **ler a lista do `contato.js`**, e o que
+fica dele é o que ele é: os cinco estados, as transições e a fila. Duas asserções da sua prova
+diziam «a mensagem curta é recusada»; com o texto opcional, passaram a dizer o contrário, e a
+excepção do «outra coisa» ganhou asserção própria.
+
+### A lição que ela mandou documentar
+
+> «Essa página nova que você criou, e você tem que documentar isso, você criou uma página nova, tem
+> que colocar o token. Ela falha quando eu tento navegar, sair dela.»
+
+**Uma página nova dentro dos Bastidores é um cliente novo do portão.** O bilhete vive na memória da
+página que o recebeu; uma rota própria que não o peça — ou que o peça de um sítio que ainda não o tem
+— abre e não navega. Não é um defeito do portão: é o preço de haver duas superfícies onde podia haver
+uma. O «Fale conosco» já estava em todas as telas, e é ele que responde a isto — **uma superfície,
+nenhum bilhete a transportar**. A nota está no `bastidores.js`, no lugar onde a página viveu.
+
+### As medidas
+
+| prova | asserções |
+|:--|:--|
+| `provar-o-fale-conosco-das-escolas.js` (**nova**) | **45** — as três listas, os campos em leitura, a prosa, e a página que já não existe |
+| `provar-fale-conosco.js` | **59** (eram 58) — duas asserções corrigidas, e a prosa passou a ser proibida em vez de exigida |
+| `provar-os-estados-do-chamado.js` | **59** (eram 57) — os `id` novos, a regra do texto, e a excepção do «outra coisa» |
+| `provar-nenhuma-regra-orfa.js` | **17** — o `chamados.js` voltou à lista, com a fase 3 |
+
+**As mutações, e o que cada uma reprova:** a prosa a voltar → 2; a escola a ficar editável → 1; as
+listas a entrarem na página pública → 1; o filtro a exigir mensagem → 1 (na ida e volta); o texto a
+voltar a ser obrigatório sempre → 2; o «outra coisa» a deixar de o exigir → 1.
+
+**E uma mutação que passou na primeira versão da prova, e por isso a prova foi endurecida:** uma
+frase colada **dentro do parágrafo de um campo** não era apanhada, porque o parágrafo tinha um campo
+e portanto não era «prosa». Agora mede-se por **texto solto** — tira-se do formulário tudo o que tem
+de ter texto (rótulos, opções, botões) e exige-se que não sobre nada. Com o defeito reposto, reprova.

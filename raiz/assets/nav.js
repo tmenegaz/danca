@@ -1149,6 +1149,121 @@
   if (document.querySelector('[data-fale-conosco]')) return;
 
   var EMAIL = 'lastro@padd.com.br';
+
+  /* ── A ESCOLA, LIDA DO `<html>` (09/12/2026) ────────────────────────────────────────────────
+   *
+   * «Quando a gente abre o palimpsesto, ele já coloca aqui o nome da escola […] O nome da escola já
+   * aparece preenchido, isso somente leitura. O e-mail é o e-mail de contato que eu vou responder. Já
+   * aparece também preenchido, somente leitura. E o telefone de WhatsApp também.»
+   *
+   * ESTE FICHEIRO É IGUAL EM TODAS AS CASAS — é isso que faz uma correcção chegar a todas as escolas
+   * de uma vez —, e por isso ele NÃO PODE LEVAR O NOME DE UMA ESCOLA DENTRO. O que ele pode é LER o
+   * que a página lhe diz, e é o servidor que o diz: `data-escola-nome` (e, no Estúdio, também
+   * `data-escola-email` e `data-escola-telefone`). Sem esses atributos — a raiz, a página pública do
+   * lastro — não há escola, não há listas, e o formulário é o de sempre.
+   *
+   * PORQUE É QUE O E-MAIL E O TELEFONE SÓ ENTRAM NO ESTÚDIO: são o contacto da escola, e o Estúdio
+   * está atrás da senha da direcção. Numa página que qualquer um abre, o nome da escola é um facto
+   * público — o endereço de e-mail dela não é, e publicá-lo num atributo era dá-lo a quem varre.
+   */
+  var RAIZ_DO_DOC = document.documentElement;
+  var DADO = function (nome) {
+    try { return String(RAIZ_DO_DOC.getAttribute('data-' + nome) || '').trim(); } catch (e) { return ''; }
+  };
+  var ESCOLA = { nome: DADO('escola-nome'), email: DADO('escola-email'), telefone: DADO('escola-telefone') };
+  /* «HÁ ESCOLA» É O NOME: é o único atributo que a ponte de todas as páginas de escola escreve. */
+  var TEM_ESCOLA = ESCOLA.nome !== '';
+
+  /* AS TRÊS LISTAS — e elas são DADO, não desenho: a mesma lista fechada que o núcleo valida
+   * (`motor/nucleo/contato.js`) chega aqui copiada, e a prova confere que os `id`s são os mesmos.
+   * Se um dia divergirem, o servidor recusa o chamado inteiro com a lista ao lado — e é essa recusa
+   * que impede a cópia de viver em silêncio. */
+  var TIPOS = [
+    ['nao-consigo-entrar', 'Não consigo entrar'],
+    ['alguma-coisa-quebrou', 'Alguma coisa não está funcionando'],
+    ['informacao-errada', 'Uma informação está errada'],
+    ['mais-um-aparelho', 'Liberar mais um aparelho'],
+    ['nao-entendi', 'Não entendi como se faz'],
+    ['outra-coisa', 'Outra coisa']
+  ];
+  var ONDE = [
+    ['Na escola', [
+      ['inicio-da-escola', 'A página inicial da escola'],
+      ['sistema-apresentacao', 'A apresentação do sistema'],
+      ['planos-de-ensino', 'Os planos de ensino dos ciclos']
+    ]],
+    ['Na área do professor', [
+      ['senha-do-professor', 'A tela da senha'],
+      ['anamnese', 'A anamnese do aluno'],
+      ['plano-de-ensino', 'O plano de ensino de um aluno'],
+      ['plano-de-observacao', 'O Plano de Observação'],
+      ['aulas', 'A lista de aulas'],
+      ['aulas-dadas', 'As aulas dadas'],
+      ['conducao', 'A condução da aula']
+    ]],
+    ['No Estúdio', [
+      ['senha-do-estudio', 'A tela da senha do Estúdio'],
+      ['painel-inicial', 'O painel inicial'],
+      ['aparencia', 'Aparência'],
+      ['a-escola', 'A escola (cadastro, plano, pagamento)'],
+      ['professores', 'Professores'],
+      ['alunas', 'Alunas'],
+      ['salas', 'Salas'],
+      ['audicao', 'Audição'],
+      ['dicionario', 'Dicionário'],
+      ['estilo', 'Estilo'],
+      ['turmas', 'Turmas'],
+      ['financeiro', 'Financeiro']
+    ]],
+    ['Na página da aluna', [
+      ['anamnese-da-familia', 'A anamnese que a família preencheu']
+    ]],
+    ['', [
+      ['nao-sei', 'Não sei dizer']
+    ]]
+  ];
+  var O_QUE = [
+    ['erro-com-numero', 'Apareceu uma mensagem de erro com um número'],
+    ['aviso-sem-numero', 'Apareceu um aviso, mas sem número'],
+    ['cliquei-e-nada', 'Cliquei e nada aconteceu'],
+    ['ficou-a-carregar', 'A página ficou a carregar e não abriu'],
+    ['senha-nao-aceite', 'A senha não foi aceite'],
+    ['dado-diferente', 'Aparece uma informação diferente da que eu lancei'],
+    ['nao-achei', 'Não achei onde é'],
+    ['nada-deu-errado', 'Nada deu errado — é um pedido meu']
+  ];
+
+  /** Um `<select>` de uma lista fechada, com a primeira opção vazia — nada escolhido por omissão. */
+  function lista(id, rotulo, itens, grupos) {
+    var corpo = '<option value="">Escolha</option>';
+    if (grupos) {
+      for (var g = 0; g < itens.length; g++) {
+        var grupo = itens[g];
+        var dentro = grupo[1].map(function (par) {
+          return '<option value="' + esc(par[0]) + '">' + esc(par[1]) + '</option>';
+        }).join('');
+        corpo += grupo[0]
+          ? '<optgroup label="' + esc(grupo[0]) + '">' + dentro + '</optgroup>'
+          : dentro;
+      }
+    } else {
+      corpo = corpo + itens.map(function (par) {
+        return '<option value="' + esc(par[0]) + '">' + esc(par[1]) + '</option>';
+      }).join('');
+    }
+    return '<p class="etapa-campo largo">'
+      + '<label class="campo-rotulo" for="' + id + '">' + esc(rotulo) + '</label>'
+      + '<select id="' + id + '" name="' + id.replace('fale-', '') + '">' + corpo + '</select>'
+      + '</p>';
+  }
+
+  /** Um campo que já vem preenchido e não se edita — `readonly`, que ainda se selecciona e copia. */
+  function campoPreso(id, rotulo, valor) {
+    return '<p class="etapa-campo">'
+      + '<label class="campo-rotulo" for="' + id + '">' + esc(rotulo) + '</label>'
+      + '<input id="' + id + '" value="' + esc(valor) + '" readonly aria-readonly="true">'
+      + '</p>';
+  }
   /* O `wa.me` quer os dígitos com o país: 55 (Brasil) + 54 (o DDD) + o número.
    * Escrito à mão como `+55 (54) 99175-2662` o link não abre — e é por isso que o
    * endereço legível e o endereço que funciona vivem separados. */
@@ -1211,6 +1326,57 @@
   caixa.className = 'modal';
   caixa.id = 'modal-fale';
   caixa.hidden = true;
+  /* O FORMULÁRIO — E NADA ALÉM DELE (09/12/2026).
+   *
+   * «Aquele texto é completamente desnecessário e proibido. É só o formulário.» A regra já estava
+   * escrita, em IDENTIDADE-VISUAL §10: **um formulário não traz prosa** — dentro dele há rótulo,
+   * campo e placeholder, e mais nada. O parágrafo que aqui vivia («Escreva aqui como quer falar
+   * conosco.») saiu com os outros, e a prova confere-o pelo critério do documento: prosa é o
+   * parágrafo sem `id`.
+   *
+   * AS TRÊS LISTAS SÓ EXISTEM NUMA PÁGINA DE ESCOLA. Na página pública do lastro o «Fale conosco»
+   * não é um chamado — palavras dela: «Este não vai ter essa lista de chamado, porque afinal de
+   * contas não é um chamado.» Ali a pessoa escreve, e é o texto que a leva até nós.
+   */
+  var campos = '';
+  campos += '<p class="etapa-campo">'
+    + '<label class="campo-rotulo" for="fale-nome">Seu nome</label>'
+    + '<input id="fale-nome" autocomplete="name" placeholder="Nome e sobrenome">'
+    + '</p>';
+  campos += TEM_ESCOLA
+    ? campoPreso('fale-escola', 'Nome da escola', ESCOLA.nome)
+    : '<p class="etapa-campo">'
+      + '<label class="campo-rotulo" for="fale-escola">Nome da escola</label>'
+      + '<input id="fale-escola" autocomplete="organization" placeholder="A escola onde você trabalha">'
+      + '</p>';
+  campos += ESCOLA.email
+    ? campoPreso('fale-email', 'E-mail de contato', ESCOLA.email)
+    : '<p class="etapa-campo">'
+      + '<label class="campo-rotulo" for="fale-email">Seu e-mail</label>'
+      + '<input type="email" id="fale-email" autocomplete="email" placeholder="voce@exemplo.com.br">'
+      + '</p>';
+  /* O TELEFONE NÃO É `type="tel"`: a folha desenha os campos por TIPO, e `tel` nunca esteve na
+   * lista — o campo saía com o desenho cru do navegador no meio de uma janela desenhada, e ela
+   * viu-o e chamou-lhe «muito feio, destoante». A convenção da casa é `inputmode="tel"` num campo
+   * de texto: teclado numérico no celular, campo da folha no ecrã. */
+  campos += ESCOLA.telefone
+    ? campoPreso('fale-telefone', 'Telefone (WhatsApp)', ESCOLA.telefone)
+    : '<p class="etapa-campo">'
+      + '<label class="campo-rotulo" for="fale-telefone">Seu telefone (WhatsApp)</label>'
+      + '<input id="fale-telefone" autocomplete="off" inputmode="tel" placeholder="(51) 99999-0000">'
+      + '</p>';
+  if (TEM_ESCOLA) {
+    campos += lista('fale-tipo', 'O que você quer falar conosco', TIPOS, false);
+    campos += lista('fale-onde', 'Onde aconteceu', ONDE, true);
+    campos += lista('fale-oque', 'O que você viu na tela', O_QUE, false);
+  }
+  campos += '<p class="etapa-campo largo">'
+    + '<label class="campo-rotulo" for="fale-mensagem">O que aconteceu</label>'
+    + '<textarea id="fale-mensagem" rows="4"'
+    + ' placeholder="Escreva com as suas palavras — o suficiente para se entender o que aconteceu."></textarea>'
+    + '</p>'
+    + '<p class="etapa-campo largo res" id="fale-res"></p>';
+
   caixa.innerHTML =
     '<div class="modal-fundo" data-fechar-fale></div>'
     + '<div class="modal-caixa modal-largo" role="dialog" aria-modal="true" aria-labelledby="fale-titulo">'
@@ -1220,34 +1386,7 @@
     + '  </div>'
     + '  <form class="form" id="form-fale" novalidate>'
     + '    <div class="etapa-campos">'
-    + '      <p class="etapa-campo largo">Escreva aqui como quer falar conosco.</p>'
-    + '      <p class="etapa-campo">'
-    + '        <label class="campo-rotulo" for="fale-nome">Seu nome</label>'
-    + '        <input id="fale-nome" autocomplete="name" placeholder="Nome e sobrenome">'
-    + '      </p>'
-    + '      <p class="etapa-campo">'
-    + '        <label class="campo-rotulo" for="fale-escola">Nome da escola</label>'
-    + '        <input id="fale-escola" autocomplete="organization" placeholder="A escola onde você trabalha">'
-    + '      </p>'
-    + '      <p class="etapa-campo">'
-    + '        <label class="campo-rotulo" for="fale-email">Seu e-mail</label>'
-    + '        <input type="email" id="fale-email" autocomplete="email" placeholder="voce@exemplo.com.br">'
-    + '      </p>'
-    + '      <p class="etapa-campo">'
-    /* O TELEFONE NÃO É `type="tel"`: a folha desenha os campos por TIPO, e `tel`
-     * nunca esteve na lista — o campo saía com o desenho cru do navegador no meio
-     * de uma janela desenhada, e ela viu-o e chamou-lhe «muito feio, destoante». A
-     * convenção da casa é `inputmode="tel"` num campo de texto, como no cadastro
-     * da escola: teclado numérico no celular, campo da folha no ecrã. */
-    + '        <label class="campo-rotulo" for="fale-telefone">Seu telefone (WhatsApp)</label>'
-    + '        <input id="fale-telefone" autocomplete="off" inputmode="tel" placeholder="(51) 99999-0000">'
-    + '      </p>'
-    + '      <p class="etapa-campo largo">'
-    + '        <label class="campo-rotulo" for="fale-mensagem">Mensagem</label>'
-    + '        <textarea id="fale-mensagem" rows="4"'
-    + '          placeholder="Conte o que você precisa ou autorize que um consultor entre em contato com você."></textarea>'
-    + '      </p>'
-    + '      <p class="etapa-campo largo res" id="fale-res"></p>'
+    + campos
     + '    </div>'
     + '    <div class="modal-acoes">'
     + '      <button class="acao" id="fale-enviar" type="submit">Enviar por e-mail</button>'
@@ -1292,13 +1431,33 @@
       telefone: valor('fale-telefone'),
       mensagem: valor('fale-mensagem'),
     };
+    /* AS TRÊS LISTAS SÓ VÃO NO CORPO QUANDO A PÁGINA AS TEM. O servidor distingue os dois mundos
+     * pela PRESENÇA da chave (`'tipo' in corpo`), e não pelo valor — por isso elas têm de ser
+     * enviadas mesmo vazias quando existem, e não podem ser enviadas de todo quando não existem. */
+    var estruturado = TEM_ESCOLA && document.getElementById('fale-tipo');
+    if (estruturado) {
+      d.tipo = valor('fale-tipo');
+      d.onde = valor('fale-onde');
+      d.oQue = valor('fale-oque');
+    }
+
     var faltas = [
       [d.nome, 'o seu nome', 'fale-nome'],
       [d.escola, 'o nome da escola', 'fale-escola'],
       [d.email, 'o seu e-mail', 'fale-email'],
       [d.telefone, 'o seu telefone', 'fale-telefone'],
-      [d.mensagem, 'a sua mensagem', 'fale-mensagem'],
     ];
+    if (estruturado) {
+      faltas.push([d.tipo, 'o tipo do chamado', 'fale-tipo']);
+      faltas.push([d.onde, 'onde aconteceu', 'fale-onde']);
+      faltas.push([d.oQue, 'o que aconteceu', 'fale-oque']);
+      /* O TEXTO É OPCIONAL — MENOS EM «OUTRA COISA». É a mesma regra do núcleo, e ela é dita aqui
+       * só para a pessoa não descobrir a recusa depois de carregar em «Enviar». A autoridade
+       * continua a ser o servidor: duas cópias de uma regra divergem, e a que manda é a de lá. */
+      if (d.tipo === 'outra-coisa') faltas.push([d.mensagem, 'o que você precisa', 'fale-mensagem']);
+    } else {
+      faltas.push([d.mensagem, 'a sua mensagem', 'fale-mensagem']);
+    }
     for (var i = 0; i < faltas.length; i++) {
       if (faltas[i][0]) continue;
       dizer('aviso', 'Falta ' + faltas[i][1] + ' — todos os campos são necessários para lhe respondermos.');

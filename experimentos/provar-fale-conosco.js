@@ -220,12 +220,28 @@ const CAMPOS = {
       Boolean(telefone) && telefone.getAttribute('inputmode') === 'tel',
       telefone && telefone.getAttribute('inputmode'));
     const mensagem = doc.getElementById('fale-mensagem') || { getAttribute: () => null };
-    provar('o placeholder da mensagem convida a pedir contacto',
-      /autorize que um consultor entre em contato/i.test(mensagem.getAttribute('placeholder') || ''),
+    /* O PLACEHOLDER MUDOU A 09/12/2026, E A ASSERÇÃO COM ELE. O antigo — «autorize que um consultor
+     * entre em contato com você» — era o do formulário de VENDAS, e o chamado passou a ser de outra
+     * coisa: quem escreve já é cliente e já quer falar. O que ela aprovou, na letra, foi o texto
+     * abaixo («a parte do texto, o que aconteceu, esse placeholder tá bom»). */
+    provar('o placeholder da mensagem pede o que aconteceu, em palavras de quem escreve',
+      /com as suas palavras/i.test(mensagem.getAttribute('placeholder') || ''),
       mensagem.getAttribute('placeholder'));
-    provar('a janela tem uma linha de introdução, e só uma',
-      /Escreva aqui como quer falar conosco\./.test(modal.textContent)
-      && !/Nada é enviado sem você mandar/.test(modal.textContent),
+    /* A PROSA, E ESTA ASSERÇÃO ESTAVA AO CONTRÁRIO (09/12/2026).
+     *
+     * Ela exigia que a janela TIVESSE uma linha de introdução — «Escreva aqui como quer falar
+     * conosco.» —, e essa linha é prosa dentro de um formulário: IDENTIDADE-VISUAL §10, «um
+     * formulário não traz prosa: há rótulo, campo e placeholder, e mais nada». A prova estava a
+     * CIMENTAR o defeito, e por isso não o apanhou quando ele apareceu maior numa página nova —
+     * pelo contrário, deu-lhe companhia.
+     *
+     * O critério é o do documento, e é o que se mede: **prosa é o parágrafo sem `id`**, porque o
+     * que não tem `id` não é reescrito por ninguém e está na página a explicar o acto. */
+    const prosa = [...modal.querySelectorAll('form p')]
+      .filter((p) => !p.id && !p.querySelector('input, select, textarea, button'))
+      .map((p) => (p.textContent || '').trim()).filter(Boolean);
+    provar('a janela NÃO tem linha de introdução — um formulário não traz prosa', prosa.length === 0, prosa);
+    provar('…e a frase de vendas não voltou', !/Nada é enviado sem você mandar/.test(modal.textContent),
       modal.textContent.replace(/\s+/g, ' ').slice(0, 120));
     provar('a página não escreveu erro nenhum', problemas.length === 0, problemas.slice(0, 2));
     fechar();

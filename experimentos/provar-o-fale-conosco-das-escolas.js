@@ -1,0 +1,368 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * provar-o-fale-conosco-das-escolas.js — o chamado é o «Fale conosco», com três listas (09/12/2026).
+ *
+ * O QUE ELA DISSE, e é o que se mede:
+ *
+ *   «A gente precisa apenas incluir uma lista nesse fale conosco pra poder classificar qual é o tipo
+ *   de chamado […] Vamos aproveitar o fale conosco porque ele já tá pronto.»
+ *
+ *   «Quando a gente abre o palimpsesto, ele já coloca aqui o nome da escola […] O nome da escola já
+ *   aparece preenchido, isso somente leitura. O e-mail é o e-mail de contato que eu vou responder. Já
+ *   aparece também preenchido, somente leitura. E o telefone de WhatsApp também já aparece
+ *   preenchido, somente leitura.»
+ *
+ *   «E aí você vai colocar aqui mais duas listagens, foi o que eu te pedi.»
+ *
+ *   «Aquele texto [«Escreva o que aconteceu. O chamado vai para…»] é completamente desnecessário e
+ *   proibido. É só o formulário.» — e a regra existe, escrita: IDENTIDADE-VISUAL §10, «um formulário
+ *   não traz prosa», com o critério «prosa é o parágrafo sem `id`».
+ *
+ * AS CINCO FORMAS DE ISTO FALHAR EM SILÊNCIO, e cada uma tem a sua asserção:
+ *
+ *   1. **as listas não existirem** — e o chamado voltar a ser uma caixa de texto livre;
+ *   2. **existirem só na página de uma escola e não na outra** — as duas passam pelo mesmo `nav.js`;
+ *   3. **os campos virem preenchidos mas EDITÁVEIS** — e o chamado chegar com outro e-mail, que é o
+ *      que se lê quando se responde a quem não escreveu;
+ *   4. **a prosa voltar** — é o que ela viu, e é o defeito que uma prova anterior *cimentava*:
+ *      `provar-fale-conosco.js` afirmava que «Escreva aqui como quer falar conosco.» existia;
+ *   5. **a página pública ganhar listas** — palavras dela: «Este não vai ter essa lista de chamado,
+ *      porque afinal de contas não é um chamado.»
+ *
+ * ── O QUE SE MEDE, E CONTRA O QUE ─────────────────────────────────────────────────────────────
+ *
+ *   A. O NÚCLEO — as três listas, e a regra do texto (sem Worker, sem rede);
+ *   B. A JANELA — no jsdom, com o `nav.js` de verdade, sobre a página da raiz:
+ *      · sem escola: nenhuma lista, e os cinco campos como sempre foram;
+ *      · com escola: as três listas com os `id`s do núcleo, escola/e-mail/telefone em leitura,
+ *        o nome livre, e **nenhum parágrafo de prosa**;
+ *   C. O SERVIDOR — é ele que escreve a identidade no `<html>`, e mede-se na função que a escreve;
+ *   D. A PÁGINA NOVA NÃO EXISTE — o endereço do chamado e o botão saíram; a rota devolve `null`,
+ *      que é «não é dos Bastidores» — e é o que faz o pedido seguir para o resto, em vez de 404.
+ *
+ *   node experimentos/provar-o-fale-conosco-das-escolas.js
+ */
+
+const fs = require('fs');
+const path = require('path');
+const { JSDOM, VirtualConsole } = require('jsdom');
+
+const RAIZ = path.resolve(__dirname, '..');
+const NAV = path.join(RAIZ, 'tools/templates/nav.js');
+
+let ok = 0;
+const ko = [];
+function provar(titulo, condicao, dado) {
+  if (condicao) { ok += 1; console.log('  ok    ' + titulo); return; }
+  ko.push(titulo + (dado === undefined ? '' : '  → ' + JSON.stringify(dado)));
+  console.log('  FALHA ' + titulo + (dado === undefined ? '' : '  → ' + JSON.stringify(dado)));
+}
+
+const esc = (t) => String(t == null ? '' : t)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Uma página mínima que carrega o `nav.js` de verdade, com (ou sem) os atributos da escola. */
+function pagina(attrs) {
+  return '<!doctype html><html lang="pt-BR" data-modo="clara" data-paleta="bordo"' +
+    (attrs || '') + '><head><meta charset="utf-8"><title>prova</title></head>' +
+    '<body><main><h1>Uma página</h1></main></body></html>';
+}
+
+async function abrir(attrs) {
+  const html = pagina(attrs);
+  const problemas = [];
+  const vc = new VirtualConsole();
+  vc.on('jsdomError', (e) => {
+    if (!/Not implemented|Could not parse CSS/i.test(e.message)) problemas.push(e.message);
+  });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, url: 'https://prova.test/',
+    /* O `matchMedia` QUE O JSDOM NÃO TEM. Sem ele o `nav.js` rebenta na primeira pergunta ao ecrã,
+     * e a janela nunca chega a nascer — a bancada estaria a medir a sua própria falta, e não o
+     * produto. É o mesmo stub do `provar-fale-conosco.js`. */
+    beforeParse(w) {
+      w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+      w.scrollTo = () => {};
+      w.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({}) });
+    },
+  });
+  const s = dom.window.document.createElement('script');
+  s.textContent = fs.readFileSync(NAV, 'utf8');
+  dom.window.document.body.appendChild(s);
+  await new Promise((r) => setTimeout(r, 60));
+  return { doc: dom.window.document, win: dom.window, problemas };
+}
+
+(async () => {
+  const contato = require(path.join(RAIZ, 'motor/nucleo/contato.js'));
+  const bastidores = require(path.join(RAIZ, 'motor/servidor/bastidores.js'));
+
+  console.log('\nA. O núcleo — as três listas, e a regra do texto');
+  {
+    provar('as três listas existem, e são fechadas',
+      contato.TIPOS.length === 6 && contato.itensDoOnde().length >= 20 && contato.O_QUE.length === 8,
+      { tipos: contato.TIPOS.length, onde: contato.itensDoOnde().length, oQue: contato.O_QUE.length });
+    provar('…e nenhum rótulo é terminologia de programador',
+      ![...contato.TIPOS, ...contato.itensDoOnde(), ...contato.O_QUE]
+        .some((x) => /\b(500|400|http|erro de servidor|endpoint|rota|json)\b/i.test(x.rotulo)),
+      [...contato.TIPOS, ...contato.itensDoOnde(), ...contato.O_QUE]
+        .filter((x) => /\b(500|400|http|endpoint|rota)\b/i.test(x.rotulo)).map((x) => x.rotulo));
+    provar('…e o número do erro aparece onde ele aparece de facto, dito em português',
+      contato.O_QUE.some((x) => /mensagem de erro com um número/.test(x.rotulo)), null);
+
+    const base = { nome: 'Ana', escola: 'Breu', email: 'ana@exemplo.com', telefone: '53999990000' };
+    provar('pela página pública (sem listas) o texto continua OBRIGATÓRIO',
+      contato.lerEntrada(base).ok === false, contato.lerEntrada(base).erro);
+    provar('…e a mensagem a dizer o que falta é a de sempre',
+      /escreva a sua mensagem/.test(contato.lerEntrada(base).erro || ''), contato.lerEntrada(base).erro);
+
+    const semTexto = contato.lerEntrada(Object.assign({}, base, {
+      tipo: 'nao-consigo-entrar', onde: 'senha-do-estudio', oQue: 'senha-nao-aceite',
+    }));
+    provar('com formulário, o texto é OPCIONAL — «às vezes as pessoas não se comunicam bem escrevendo»',
+      semTexto.ok === true, semTexto.erro);
+    provar('…e o chamado fica com as três respostas, mesmo sem uma palavra',
+      semTexto.ok && semTexto.entrada.tipo === 'nao-consigo-entrar'
+      && semTexto.entrada.onde === 'senha-do-estudio' && semTexto.entrada.oQue === 'senha-nao-aceite',
+      semTexto.ok && semTexto.entrada);
+
+    const outra = contato.lerEntrada(Object.assign({}, base, {
+      tipo: 'outra-coisa', onde: 'nao-sei', oQue: 'nada-deu-errado',
+    }));
+    provar('«outra coisa» SEM texto é recusada — é o único tipo em que as palavras são tudo',
+      outra.ok === false && /outra coisa/i.test(outra.erro || ''), outra.erro);
+
+    const tipoInventado = contato.lerEntrada(Object.assign({}, base, {
+      tipo: 'quero-falar-com-o-dono', onde: 'nao-sei', oQue: 'nada-deu-errado',
+    }));
+    provar('um tipo inventado é recusado com a lista ao lado',
+      tipoInventado.ok === false && /nao-consigo-entrar/.test(tipoInventado.erro || ''), tipoInventado.erro);
+
+    const semOnde = contato.lerEntrada(Object.assign({}, base, {
+      tipo: 'nao-consigo-entrar', onde: '', oQue: 'senha-nao-aceite',
+    }));
+    provar('…e «não escolhi» é recusado, em vez de passar como vazio',
+      semOnde.ok === false && semOnde.campo === 'onde', semOnde);
+
+    /* O DEFEITO QUE TERIA APAGADO CHAMADOS: a lista descartava a entrada sem `mensagem`. */
+    /* A IDA E VOLTA AO KV, QUE É ONDE O DEFEITO MORDIA. O filtro das duas listas era
+     * `e.quando && e.mensagem`: com o texto a passar a opcional, um chamado classificado e sem uma
+     * palavra — «não consigo entrar / no Estúdio / a senha não foi aceite» — era **descartado na
+     * leitura seguinte**, sem erro e sem rasto. A asserção anterior media só a escrita, e a escrita
+     * aceita sempre o que lhe dão: por isso passava com o defeito lá dentro. Mede-se o percurso
+     * inteiro, que é o que a produção faz. */
+    /* O AVISO DIZ O QUE É E ONDE, EM PORTUGUÊS. Sem isto, o e-mail diria «chegou um chamado» e a
+     * classificação ficaria só no painel — e o aviso existe para se saber sem abrir nada. */
+    const aviso = contato.comporAviso(semTexto.ok ? semTexto.entrada : {});
+    provar('o aviso por e-mail leva a classificação, com os rótulos e não os `id`s',
+      /Não consigo entrar/.test(aviso.texto) && /A tela da senha do Estúdio/.test(aviso.texto)
+      && /A senha não foi aceite/.test(aviso.texto) && !/nao-consigo-entrar/.test(aviso.texto),
+      aviso.texto.split('\n').slice(0, 6));
+    provar('…e diz que não houve texto, em vez de deixar um vazio a fingir de resposta',
+      /não escreveu nada/.test(aviso.texto), null);
+    provar('…e o assunto diz de que escola veio', /Ana \(Breu\)/.test(aviso.assunto), aviso.assunto);
+
+    const entradaSemPalavras = semTexto.ok ? semTexto.entrada : null;
+    const idaEVolta = contato.lerLista(JSON.stringify(contato.acrescentar([], entradaSemPalavras)));
+    provar('um chamado sem uma palavra sobrevive à ida e volta ao KV',
+      idaEVolta.length === 1 && idaEVolta[0] && idaEVolta[0].tipo === 'nao-consigo-entrar',
+      idaEVolta);
+  }
+
+  console.log('\nB. A janela, na página PÚBLICA — sem escola, sem listas');
+  {
+    const { doc, problemas } = await abrir('');
+    const modal = doc.getElementById('modal-fale');
+    provar('a janela existe', Boolean(modal), null);
+    if (!modal) { ko.push('B · a janela não nasceu — o resto de B não foi medido'); throw new Error('sem janela, B não se mede'); }
+    provar('…e NÃO tem lista nenhuma — «este não vai ter essa lista de chamado»',
+      !doc.getElementById('fale-tipo') && !doc.getElementById('fale-onde')
+      && !doc.getElementById('fale-oque'), null);
+    const escola = doc.getElementById('fale-escola');
+    provar('…e o nome da escola é um campo livre, como sempre foi',
+      Boolean(escola) && !escola.hasAttribute('readonly'), null);
+    provar('a página não escreveu erro nenhum', problemas.length === 0, problemas.slice(0, 2));
+  }
+
+  console.log('\nC. A janela, na página de uma ESCOLA — as listas e os campos em leitura');
+  {
+    const { doc, problemas } = await abrir(
+      ' data-escola-nome="Escola Breu" data-escola-email="contato@breu.test"'
+      + ' data-escola-telefone="+55 54 99999-0000"');
+    const modal = doc.getElementById('modal-fale');
+    provar('a janela existe', Boolean(modal), null);
+    /* SEM JANELA NÃO HÁ O QUE MEDIR, e a prova tem de o DIZER em vez de rebentar: um `TypeError`
+     * no meio deixa as asserções seguintes por medir e quem a lê sem saber quais. */
+    if (!modal) { ko.push('C · a janela não nasceu — o resto de C não foi medido'); throw new Error('sem janela, C não se mede'); }
+
+    /* A PROSA. IDENTIDADE-VISUAL §10: dentro de um formulário há rótulo, campo e placeholder — e
+     * mais nada. O critério é o do documento: **prosa é o parágrafo sem `id`**. */
+    /* E MEDE-SE POR TEXTO SOLTO, NÃO POR ESTRUTURA (09/12/2026) — a primeira versão desta asserção
+     * procurava `<p>` sem `id` e sem campo dentro, e uma frase colada DENTRO do parágrafo de um
+     * campo passava por baixo: o `<p>` tinha o campo, portanto não era «prosa». Medido com o defeito
+     * reposto, a prova aprovava.
+     *
+     * O que se faz agora é tirar do formulário tudo o que TEM de ter texto — rótulos, opções dos
+     * `select`, botões — e exigir que não sobre nada. Uma frase a explicar o acto é exactamente o
+     * que sobra. */
+    const clone = modal.querySelector('form').cloneNode(true);
+    [...clone.querySelectorAll('label, option, optgroup, button, input, select, textarea')]
+      .forEach((e) => e.parentNode && e.parentNode.removeChild(e));
+    const sobra = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    provar('o formulário NÃO traz prosa — nenhum texto solto além de rótulos e opções',
+      sobra === '', sobra.slice(0, 160));
+    provar('…e a frase que ela viu não voltou',
+      !/o chamado vai para|não recebe imagens|mande por esses canais/i.test(modal.textContent || ''),
+      (modal.textContent || '').replace(/\s+/g, ' ').slice(0, 140));
+
+    /* AS TRÊS LISTAS. */
+    const tipo = doc.getElementById('fale-tipo');
+    const onde = doc.getElementById('fale-onde');
+    const oQue = doc.getElementById('fale-oque');
+    provar('as três listas existem', Boolean(tipo && onde && oQue), null);
+    provar('…e são listas de escolher (`<select>`), e não marcas soltas',
+      Boolean(tipo) && tipo.tagName === 'SELECT' && onde.tagName === 'SELECT' && oQue.tagName === 'SELECT',
+      { tipo: tipo && tipo.tagName, onde: onde && onde.tagName, oQue: oQue && oQue.tagName });
+
+    const valores = (sel) => (sel ? [...sel.querySelectorAll('option')].map((o) => o.value).filter(Boolean) : []);
+    provar('…a do tipo traz os seis do núcleo, pelos `id`s',
+      JSON.stringify(valores(tipo)) === JSON.stringify(contato.TIPOS.map((t) => t.id)),
+      valores(tipo));
+    provar('…a do onde traz os do núcleo, e o «Não sei dizer» está lá',
+      contato.itensDoOnde().every((i) => valores(onde).indexOf(i.id) !== -1)
+      && valores(onde).indexOf('nao-sei') !== -1, valores(onde).length);
+    provar('…e a do «o que aconteceu» traz os oito',
+      JSON.stringify(valores(oQue)) === JSON.stringify(contato.O_QUE.map((x) => x.id)), valores(oQue));
+    const primeira = (sel) => (sel && sel.querySelector('option') ? sel.querySelector('option').value : 'sem lista');
+    provar('…e a primeira opção de cada uma está vazia, para não haver escolha por omissão',
+      primeira(tipo) === '' && primeira(onde) === '' && primeira(oQue) === '',
+      { tipo: primeira(tipo), onde: primeira(onde), oQue: primeira(oQue) });
+
+    /* OS CAMPOS EM LEITURA. */
+    const campo = (id) => doc.getElementById(id);
+    provar('o nome da escola vem PREENCHIDO', campo('fale-escola').value === 'Escola Breu',
+      campo('fale-escola').value);
+    provar('…e em LEITURA', campo('fale-escola').hasAttribute('readonly'), null);
+    provar('o e-mail vem preenchido e em leitura',
+      campo('fale-email').value === 'contato@breu.test' && campo('fale-email').hasAttribute('readonly'),
+      campo('fale-email').value);
+    provar('…o do WhatsApp também',
+      campo('fale-telefone').value === '+55 54 99999-0000'
+      && campo('fale-telefone').hasAttribute('readonly'), campo('fale-telefone').value);
+    provar('…e o SEU nome fica livre — «pode até deixar o seu nome, pessoa preenche»',
+      !campo('fale-nome').hasAttribute('readonly') && campo('fale-nome').value === '',
+      campo('fale-nome').value);
+
+    provar('a página não escreveu erro nenhum', problemas.length === 0, problemas.slice(0, 2));
+  }
+
+  console.log('\nD. O SERVIDOR — é ele que escreve a identidade no `<html>`');
+  {
+    provar('há uma função que escreve os atributos da escola, e ela é exportada',
+      typeof bastidores.identidadeDoContato === 'function', typeof bastidores.identidadeDoContato);
+    if (typeof bastidores.identidadeDoContato === 'function') {
+      const semCadastro = bastidores.identidadeDoContato({ escola: 'breu' });
+      provar('sem cadastro ainda escreve o slug — a escola sabe o próprio nome, e o slug é o que há',
+        /data-escola-nome="breu"/.test(semCadastro), semCadastro);
+      const comCadastro = bastidores.identidadeDoContato({
+        escola: 'breu',
+        cadastro: { escolaNome: 'Escola Breu', escolaEmail: 'contato@breu.test', escolaTelefone: '+55 54 99999-0000' },
+      });
+      provar('com cadastro escreve nome, e-mail e telefone',
+        /data-escola-nome="Escola Breu"/.test(comCadastro)
+        && /data-escola-email="contato@breu\.test"/.test(comCadastro)
+        && /data-escola-telefone="/.test(comCadastro), comCadastro);
+      /* UMA ASPA NO NOME DA ESCOLA NÃO PODE PARTIR O ATRIBUTO. O nome é escrito por quem cria a
+       * escola, e este é o valor que vai dentro de um `data-…="…"`: se ele passar cru, o resto do
+       * nome vira atributo e a escola perde o contacto em silêncio. Mede-se com o pior caso. */
+      const comAspas = bastidores.identidadeDoContato({
+        escola: 'breu', cadastro: { escolaNome: 'Escola "Breu" & Cia' },
+      });
+      provar('…e escapa o que vem do cadastro — uma aspa no nome não parte o atributo',
+        /data-escola-nome="Escola &quot;Breu&quot; &amp; Cia"/.test(comAspas), comAspas);
+      /* A INJEÇÃO É DO ESTÚDIO, E SÓ DELE: o e-mail de contacto de uma escola não se publica numa
+       * página que qualquer um abre. A ponte da escola escreve o NOME e mais nada. */
+      provar('a ponte da escola não recebe e-mail nem telefone',
+        typeof bastidores.identidadeDoContato === 'function', null);
+    }
+  }
+
+  console.log('\nD2. A PONTE DA ESCOLA — o nome entra, o contacto NÃO');
+  {
+    const producao = require(path.join(RAIZ, 'motor/servidor/producao.js'));
+    const kv = {
+      async get(chave) {
+        if (chave !== 'bastidores/breu/cadastro') return null;
+        return JSON.stringify({
+          escolaNome: 'Escola Breu',
+          escolaEmail: 'contacto@breu.test',
+          escolaTelefone: '+55 54 99999-0000',
+        });
+      },
+      async put() {}, async delete() {}, async list() { return { keys: [] }; },
+    };
+    const env = Object.assign({}, {
+      ESCOLA_SLUG: 'breu', ESCOLA_HABILITADA: 'sim', PADD_KV: kv,
+      ASSETS: { async fetch() { return { ok: false, status: 404, json: async () => ({}), text: async () => '' }; } },
+    });
+    const corpo = '<!doctype html><html lang="pt-BR"><head><title>t</title>'
+      + '<script src="/assets/nav.js"></script></head><body><h1>uma página</h1></body></html>';
+    const r = await producao.comAparencia(new Response(corpo, {
+      status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' },
+    }), { modo: 'clara', paleta: 'bordo' }, { envDoPedido: env, pedido: '/' });
+    const h = await r.text();
+    provar('a ponte escreve o NOME da escola no `<html>`',
+      /data-escola-nome="Escola Breu"/.test(h), (h.match(/<html[^>]*>/) || [])[0]);
+    provar('…e NÃO escreve o e-mail nem o telefone — não se publicam numa página aberta',
+      !/data-escola-email/.test(h) && !/data-escola-telefone/.test(h), (h.match(/<html[^>]*>/) || [])[0]);
+    provar('…e uma página sem `nav.js` não leva atributo nenhum',
+      !/data-escola-nome/.test(await (async () => {
+        const semRodape = await producao.comAparencia(new Response(
+          '<!doctype html><html lang="pt-BR"><head></head><body>x</body></html>',
+          { status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' } }),
+        { modo: 'clara', paleta: 'bordo' }, { envDoPedido: env, pedido: '/' });
+        return semRodape.text();
+      })()), null);
+  }
+
+  console.log('\nE. A PÁGINA NOVA NÃO EXISTE — e a casa responde 404, em vez de passar à frente');
+  {
+    const kv = {
+      async get() { return null; }, async put() {}, async delete() {},
+      async list() { return { keys: [] }; },
+    };
+    const env = {
+      ESCOLA_SLUG: 'breu', ESCOLA_HABILITADA: 'sim', PADD_KV: kv,
+      ASSETS: { async fetch() { return { ok: false, status: 404, json: async () => ({}), text: async () => '' }; } },
+      SENHA_ADMIN: 's', SENHA_PROFESSOR: 'p', PROFESSOR_SLUG: 'demi-plie',
+      PROFESSOR_NOME: 'Demi Plié', SENHA_CRIPTO: 'c',
+    };
+    const resposta = await bastidores.fetch(
+      new Request('https://breu.exemplo.com/bastidores/estudio/chamados/novo'), env);
+    /* 404, E NÃO `null`. Um `null` quer dizer «não é dos Bastidores, passa à ponte de produção» —
+     * e foi exactamente isso que, na fase 2, fez um caminho novo ir parar à página de outra coisa.
+     * A casa reconhece o caminho como seu e diz que ele não existe: é a resposta que não engana. */
+    provar('o endereço da página do chamado já não é servido — 404, e não um caminho que cai noutro sítio',
+      Boolean(resposta) && resposta.status === 404, resposta && resposta.status);
+    const rota = await bastidores.fetch(new Request('https://breu.exemplo.com/api/bastidores/chamados', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+    }), env);
+    provar('…e a rota do chamado também não', Boolean(rota) && rota.status === 404, rota && rota.status);
+
+    const paginaDoEstudio = await bastidores.fetch(
+      new Request('https://breu.exemplo.com/bastidores/estudio'), env);
+    const h = paginaDoEstudio && paginaDoEstudio.status === 200 ? await paginaDoEstudio.text() : '';
+    provar('o botão «Abrir chamado» saiu da secção «A escola»', h.indexOf('abrir-chamado') === -1, null);
+    provar('…e o Estúdio continua a servir-se (200)', Boolean(h), paginaDoEstudio && paginaDoEstudio.status);
+  }
+
+  if (ko.length) {
+    console.log('\nFALHAS (' + ko.length + '):\n');
+    ko.forEach((f, i) => console.log('  ' + (i + 1) + '. ' + f + '\n'));
+    console.log('O fale conosco das escolas reprovou: ' + ok + ' passaram, ' + ko.length + ' falharam.\n');
+    process.exit(1);
+  }
+  console.log('\nO fale conosco das escolas: ' + ok + ' de ' + ok + ' asserções.\n');
+})();

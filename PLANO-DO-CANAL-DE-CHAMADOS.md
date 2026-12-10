@@ -428,10 +428,10 @@ sem um Worker, sem KV e sem rede — que é a disciplina que o `consultores.js` 
 | # | o que | o que se mede no fim |
 |:--|:--|:--|
 | **1** ✅ | `motor/nucleo/chamados.js` — os cinco estados, as transições permitidas e as recusadas | a prova reprova a transição inventada · **feito, 57 asserções** |
-| **2** ◐ | O botão, a rota e o formulário na escola | **feito, 50 + 12 asserções — e desfeito em parte pela §0.2**: a rota e a página morrem, o botão fica a abrir a janela |
-| **2.1** | `motor/nucleo/contato.js` — as três listas fechadas, os campos, e a regra do texto (§0.2) | «outra coisa» sem texto é recusada; com formulário, o texto vazio passa; um tipo inventado é recusado com a lista ao lado |
-| **2.2** | A janela do «Fale conosco» — as listas, os campos em leitura, o formulário por tipo | **commit próprio**, com motivo: `tools/` é congelado |
-| **2.3** | A página diz à janela qual é a escola; o Estúdio abre a janela pelo botão | na página da escola o nome vem preenchido e não se edita; a página pública não tem lista nenhuma |
+| **2** ✗ | O botão, a rota e o formulário na escola | **desfeito a 09/12/2026.** A página, a rota, a chave e o botão saíram; as duas provas também. A lição (uma página nova é um cliente novo do portão) está registada no `bastidores.js` |
+| **2.1** ✅ | `motor/nucleo/contato.js` — as três listas fechadas, os campos, e a regra do texto (§0.2) | «outra coisa» sem texto é recusada; com formulário, o texto vazio passa; um tipo inventado é recusado com a lista ao lado · **feito, 45 asserções** |
+| **2.2** ✅ | A janela do «Fale conosco» — as listas, os campos em leitura, e nenhuma prosa | **commit próprio**, com motivo: `tools/` é congelado · **feito** |
+| **2.3** ✅ | A página diz à janela qual é a escola | no Estúdio vêm nome, e-mail e telefone em leitura; nas páginas de escola só o nome; a página pública não tem lista nenhuma · **feito** |
 | **3** | A fila no painel da raiz — lista, estados, mudança de estado | muda-se um estado e a mudança persiste; um chamado de outra escola não aparece |
 | **4** ✅ | `motor/nucleo/liberacao.js` — o token, o prazo, o uso único, a reemissão | o mesmo token não vale duas vezes; expirado não vale; reemitido invalida o anterior |
 | **5** ◐ | O âmbito `liberacao` no `segredo.js`, e a rota `/acesso/<token>` | um token de visita **não** abre uma liberação — e a prova mede a negativa |
