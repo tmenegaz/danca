@@ -72748,3 +72748,89 @@ e agora isso está escrito num sítio que reprova quando mudar.
 **E um pormenor de operação que vale guardar:** a suíte **só corre provas versionadas** (`git
 ls-files`). O guarda não aparecia porque ainda não estava commitado — o que é o comportamento certo:
 o que não está no repositório não é conferência de ninguém.
+
+## 09/12/2026 — L17, fase 2: o botão, a página e a rota — e as duas provas que separam marcação de lugar
+
+**O que ficou ligado.** O `chamados.js` deixou de ser regra sem uso. Nasceram três peças, e cada uma
+tem o seu defeito próprio em vez de uma confiança partilhada:
+
+| peça | o que faz | onde |
+|:--|:--|:--|
+| **o botão** | «Abrir chamado», na mesma linha do título «A escola», na extremidade oposta | `motor/servidor/bastidores.js`, `#abrir-chamado` |
+| **a página** | `/bastidores/estudio/chamados/novo` — os cinco tipos vêm do núcleo, e não de uma cópia | `paginaDoChamadoNovo` |
+| **a rota** | `POST /api/bastidores/chamados` — exige bilhete, grava em `padd/<escola>/chamados` | `registrarChamado` |
+
+**A escolha do lugar foi dela, e está registada com as palavras:** «Pode ficar na mesma linha do
+título A escola do lado direito, na extremidade oposta, né, do lado direito, abrir chamado.» O botão
+nasce da peça do catálogo (`.acao pequena secundario`) e o empurrão para a outra ponta é o
+`margin-left:auto` no `.secao-titulo`, que já era um `flex`.
+
+**Dois erros meus, apanhados antes da tela — e por provas diferentes.**
+
+1. **`RAIZ` não é o prefixo dos caminhos, é o das chaves.** Escrevi `RAIZ + '/bastidores/estudio/…'`
+   e o botão passou a apontar para `/bastidores/bastidores/estudio/chamados/novo`. A prova de
+   marcação apanhou-o na primeira corrida. `RAIZ` vale `bastidores`, e é o prefixo de
+   `bastidores/<escola>/…` no KV — um nome que se lê como «raiz de endereços» e não é.
+2. **A família do Estúdio não entrava na casa.** `ehBastidores` era uma lista de **caminhos
+   exactos**, e `/bastidores/estudio/chamados/novo` ficou de fora: a função devolvia `null`, isto é,
+   «não é dos Bastidores», e o pedido ia para a ponte de produção — que devolvia outra página. Um
+   caminho novo debaixo do Estúdio **é** do Estúdio, e agora o prefixo diz isso de uma vez
+   (`path.startsWith('/bastidores/estudio/')`) em vez de pedir uma linha a cada página que nasça.
+
+**A fase 2 tem DUAS provas, e a separação é a lição.**
+
+- `experimentos/provar-o-canal-de-chamados.js` — **50 asserções**, sobre a marcação e o comportamento:
+  o botão existe e aponta ao caminho certo; a página tem os cinco tipos do núcleo (lidos do núcleo,
+  não copiados), o tecto da mensagem vindo do núcleo, e **nenhum campo de imagem**; a rota responde
+  **401 sem bilhete** e 200 com ele; a recusa do núcleo chega à tela com os erros por campo; a chave é
+  `padd/<escola>/chamados`; um chamado da `viva` **não** aparece na `breu`; e um `POST` que traz
+  `ip`, `asn`, `ua`, e-mail e telefone **não guarda nenhum deles** — os campos continuam a ser os
+  nove do núcleo.
+- `experimentos/provar-o-lugar-do-botao.js` — **12 asserções**, no navegador, sobre a página que o
+  servidor entrega. Porque «na mesma linha» e «na extremidade oposta» **são geometria**, e um
+  `margin-left:auto` num `flex` que quebrou a linha deixa de funcionar sem que nada no fonte mude.
+  Mede o alinhamento do topo, a folga entre o nome e o botão, a igualdade das duas folgas (a da
+  esquerda e a da direita), o não-transbordo, e repete tudo a 360px.
+
+**As duas mordem, e a medida foi feita a repor defeitos.** Na de marcação: tirar o `id` do botão
+reprova A2/A5; desligar a autorização reprova C1; guardar o `ip` reprova E1 **e** E2; tirar o
+prefixo da escola da chave reprova sete (C9–C12, D2, D4, E2). Na de geometria: remover o
+`margin-left:auto` reprova «a folga à direita é a mesma que o título tem à esquerda»; pôr o botão
+antes do nome reprova quatro.
+
+**E uma mutação que NÃO é defeito, e por isso a prova não a apanha — o que é o comportamento certo.**
+Pôr `flex-wrap:wrap` no título não faz o botão quebrar a 360px, porque «A escola» é curto. A asserção
+que acrescentei («continua na MESMA linha do nome») existe porque as duas anteriores **passavam com o
+botão na segunda linha** — a linha cresce para o conter e ele continua «dentro». Mas com este
+conteúdo a segunda linha nunca acontece, e uma prova não deve reprovar o que não está errado.
+
+**A trava auto-limpante do commit anterior fez o trabalho dela.** No instante em que `chamados.js`
+ganhou chamador, `provar-nenhuma-regra-orfa.js` passou a reprovar:
+
+```
+B3 · nenhum módulo declarado como órfão já tem chamador — a linha tem de sair no commit que o liga
+     → ["motor/nucleo/chamados.js já é chamado por motor/servidor/bastidores.js"]
+```
+
+A linha saiu no mesmo commit. Fica declarado o que continua à espera de fio: `liberacao.js`, nas
+fases 4 a 6.
+
+**Duas lições de método que esta fase deu, e que servem para as próximas:**
+
+1. **Uma prova que rebenta não diz o que falhou.** A primeira versão fazia `JSON.parse` da chave sem
+   guardar; com a chave errada lançava uma excepção e a corrida morria sem nomear asserção nenhuma.
+   Um `listaDe(kv, chave)` que devolve `[]` quando a chave falta transformou um crash em sete
+   asserções com nome. Um `TypeError` é um diagnóstico pior do que uma frase.
+2. **`visivel` mede-se, não se presume.** A primeira corrida da prova de geometria deu **oito
+   asserções verdes e três caixas de zero**: o `#conteudo` só abre depois do portão, e nenhuma caixa
+   tinha área. O que forçou a encontrar isso foi a asserção «o botão tem área» — sem ela, a prova
+   teria aprovado uma página sem botão nenhum. A bancada põe o conteúdo à vista e **declara-o**: o
+   que se mede é a linha, não o portão — o portão é o objecto de `provar-o-portao-das-leituras`.
+
+**A suíte, medida duas vezes, e uma flutuação de contenção.** 254 de 351 verdes, 96 falhas
+conhecidas e **uma** «regressão» que é `provar-eixos-do-po` a passar do tecto de 60 s com seis provas
+em paralelo. Na primeira corrida `provar-compasso-limpo` também apareceu — e **não é regressão**: ela
+passa sozinha e passa **seis vezes em paralelo com ela mesma**. A linha de base foi medida no
+`origin/main` num worktree separado (251 verdes, mais duas provas NÃO EXECUTADO por não haver `.env`
+lá), e a conclusão é a de sempre: sob contenção, este número flutua — e a resposta é repetir, não
+atribuir.

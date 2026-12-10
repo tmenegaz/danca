@@ -260,14 +260,27 @@ sem um Worker, sem KV e sem rede — que é a disciplina que o `consultores.js` 
 
 | # | o que | o que se mede no fim |
 |:--|:--|:--|
-| **1** | `motor/nucleo/chamados.js` — os cinco estados, as transições permitidas e as recusadas | a prova reprova a transição inventada |
-| **2** | O botão, a rota e o formulário na escola; a chave `padd/<escola>/chamados` | abre-se um chamado na leaf, e ele está no KV com a escola e a hora |
+| **1** ✅ | `motor/nucleo/chamados.js` — os cinco estados, as transições permitidas e as recusadas | a prova reprova a transição inventada · **feito, 57 asserções** |
+| **2** ✅ | O botão, a rota e o formulário na escola; a chave `padd/<escola>/chamados` | abre-se um chamado na leaf, e ele está no KV com a escola e a hora · **feito, 50 + 12 asserções** |
 | **3** | A fila no painel da raiz — lista, estados, mudança de estado | muda-se um estado e a mudança persiste; um chamado de outra escola não aparece |
-| **4** | `motor/nucleo/liberacao.js` — o token, o prazo, o uso único, a reemissão | o mesmo token não vale duas vezes; expirado não vale; reemitido invalida o anterior |
-| **5** | O âmbito `liberacao` no `segredo.js`, e a rota `/acesso/<token>` | um token de visita **não** abre uma liberação — e a prova mede a negativa |
+| **4** ✅ | `motor/nucleo/liberacao.js` — o token, o prazo, o uso único, a reemissão | o mesmo token não vale duas vezes; expirado não vale; reemitido invalida o anterior |
+| **5** ◐ | O âmbito `liberacao` no `segredo.js`, e a rota `/acesso/<token>` | um token de visita **não** abre uma liberação — e a prova mede a negativa |
 | **6** | A captura do IP **no aparelho que clica**, e a escrita na lista de IPs da escola | o IP gravado é o de quem clicou, e não o do Worker |
 | **7** | O alerta no painel da raiz com os links, e a entrega no WhatsApp | o alerta chega; o link do WhatsApp leva à mensagem |
 | **8** | A 0a, com a excepção da rota `/acesso/<token>` declarada | a escola abre da rede autorizada e dá 404 fora; **o link do acesso abre de qualquer rede** |
+
+**◐ = metade medida, e a outra metade não.** O âmbito `liberacao` está em `segredo.js` e está
+provado (o mesmo token dá hashes diferentes por âmbito — é aritmética, não convenção de nomes), mas
+a **rota `/acesso/<token>` não existe**: `grep` em `motor/servidor/` não a encontra, a 09/12/2026. A
+fase 6 é que a constrói. Marcar a 5 como fechada seria dizer «está feito» sobre o que não foi medido
+— e o número que aqui se escrevesse não teria onde ser conferido.
+
+**A fase 2 pediu DUAS provas, e a razão vale para as restantes.** A marcação («o `<a>` é filho do
+`<h2>`, e existe o `margin-left:auto`») não é o que ela pediu — ela pediu um **lugar na tela**. Por
+isso a fase 2 fechou com `provar-o-canal-de-chamados.js` (marcação e comportamento, 50) **e**
+`provar-o-lugar-do-botao.js` (geometria, no navegador, sobre a página que o servidor entrega, 12).
+Uma pergunta de geometria não se responde no fonte: um `margin-left:auto` num `flex` que quebrou a
+linha deixa de funcionar sem que uma só letra do fonte mude.
 
 **As fases 1 a 6 fecham a L17. A 8 é a 0a**, e vem depois — é o que ela decidiu: *«pode fazer a L17
 primeiro e aí você cria o seu plano […] e aí então a gente depois faz volta pra zero A e finaliza pra

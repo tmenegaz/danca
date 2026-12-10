@@ -2355,3 +2355,5 @@ validacoes/**/*.pdf
 # falhar. Portanto a linha tem de sair no mesmo commit que liga o módulo — e é isso que faz «o
 # momento em que as regras passam a ser usadas» ser um commit obrigatório, e não uma promessa.
 !experimentos/provar-nenhuma-regra-orfa.js
+!experimentos/provar-o-canal-de-chamados.js
+!experimentos/provar-o-lugar-do-botao.js

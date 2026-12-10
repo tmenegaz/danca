@@ -19,9 +19,13 @@
  *   1. **o contrato** — `armazenamento.js` declara a interface que os adaptadores implementam.
  *      Ninguém o chama porque ele não faz nada: é a assinatura, e a assinatura não é usada, é
  *      cumprida. **Legítimo**, e fica declarado com o motivo.
- *   2. **a regra à espera de fio** — `chamados.js` e `liberacao.js`. **Legítimo só enquanto a fase
- *      que os liga não existir**, e é por isso que cada um declara **a fase** que o vai chamar.
- *      Quando a fase fecha, o módulo ganha chamador, e a linha daqui **tem de sair**.
+ *   2. **a regra à espera de fio** — `liberacao.js`. **Legítimo só enquanto a fase que o liga não
+ *      existir**, e é por isso que ele declara **a fase** que o vai chamar. Quando a fase fecha, o
+ *      módulo ganha chamador, e a linha daqui **tem de sair** — foi o que aconteceu a
+ *      `chamados.js` a 09/12/2026, quando a fase 2 lhe deu o botão, a rota e a chave.
+ *
+ *      E a saída **não é opcional nem pode atrasar-se**: a asserção B3 falha no instante em que o
+ *      módulo ganha chamador. Esta prova não deixa a lista envelhecer em silêncio.
  *   3. **o código morto** — ninguém chama, ninguém sabe porquê, e não há fase nenhuma. **Doença**, e
  *      a única cura é apagar.
  *
@@ -61,13 +65,6 @@ const ORFAOS = {
     especie: 'contrato',
     porque: 'declara a interface que os adaptadores implementam — ninguém o chama porque ele não faz '
       + 'nada, é a assinatura. Não é para ligar: é para cumprir.',
-  },
-  'motor/nucleo/chamados.js': {
-    especie: 'espera-fio',
-    fase: 'fase 2 do PLANO-DO-CANAL-DE-CHAMADOS.md',
-    porque: 'os cinco estados e a fila. Liga-se no botão «Abrir chamado», na rota do chamado e na '
-      + 'fila do painel da raiz. Enquanto essa fase não existir, estas regras são medidas e não '
-      + 'governam nada.',
   },
   'motor/nucleo/liberacao.js': {
     especie: 'espera-fio',
