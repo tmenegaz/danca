@@ -280,6 +280,22 @@ async function abrir(attrs) {
       const comAspas = bastidores.identidadeDoContato({
         escola: 'breu', cadastro: { escolaNome: 'Escola "Breu" & Cia' },
       });
+      /* O RECURSO AO CONTACTO DO PROFESSOR, e ele existe por uma escola concreta: a `breu` da leaf
+       * foi criada antes de a escola ter e-mail próprio, e o único contacto que há é o do professor
+       * principal. Um campo vazio não responde a ninguém; o contacto que está, responde. */
+      const semEmailDaEscola = bastidores.identidadeDoContato({
+        escola: 'breu',
+        cadastro: { escolaNome: 'Breu', professorEmail: 'direcao@breu.test' },
+      });
+      provar('sem e-mail da escola, o do professor principal é o contacto — e não um vazio',
+        /data-escola-email="direcao@breu\.test"/.test(semEmailDaEscola), semEmailDaEscola);
+      const comOsDois = bastidores.identidadeDoContato({
+        escola: 'breu',
+        cadastro: { escolaEmail: 'escola@breu.test', professorEmail: 'direcao@breu.test' },
+      });
+      provar('…e com os dois, ganha o da ESCOLA — é à escola que se responde',
+        /data-escola-email="escola@breu\.test"/.test(comOsDois), comOsDois);
+
       provar('…e escapa o que vem do cadastro — uma aspa no nome não parte o atributo',
         /data-escola-nome="Escola &quot;Breu&quot; &amp; Cia"/.test(comAspas), comAspas);
       /* A INJEÇÃO É DO ESTÚDIO, E SÓ DELE: o e-mail de contacto de uma escola não se publica numa

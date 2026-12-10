@@ -5806,8 +5806,16 @@ function identidadeDoContato(dados) {
   const d = dados || {};
   const c = d.cadastro || {};
   const nome = String(c.escolaNome || d.escola || '').trim();
-  const email = String(c.escolaEmail || '').trim();
-  const telefone = String(c.escolaTelefone || '').trim();
+  /* O CONTACTO, E O QUE FAZER QUANDO O DA ESCOLA NÃO ESTÁ PREENCHIDO (09/12/2026). O registo tem
+   * dois pares — o da escola e o do professor principal —, e há escolas, como a `breu` na leaf,
+   * criadas antes de a escola ter e-mail próprio. Ali o contacto que existe é o do professor, e é a
+   * esse que ela responde. «O e-mail é o e-mail de contato que eu vou responder»: é este, o que
+   * está; um campo vazio não responde a ninguém.
+   *
+   * A ORDEM É DELIBERADA: o da ESCOLA primeiro, porque um chamado de uma escola responde-se à
+   * escola. O do professor é o recurso, e só quando não há outro. */
+  const email = String(c.escolaEmail || c.professorEmail || '').trim();
+  const telefone = String(c.escolaTelefone || c.professorTelefone || '').trim();
   return (nome ? ' data-escola-nome="' + esc(nome) + '"' : '')
     + (email ? ' data-escola-email="' + esc(email) + '"' : '')
     + (telefone ? ' data-escola-telefone="' + esc(telefone) + '"' : '');
