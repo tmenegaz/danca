@@ -1489,6 +1489,34 @@
     campos += lista('fale-tipo', 'O que você quer falar conosco', TIPOS, false);
     campos += lista('fale-onde', 'Onde aconteceu', ONDE, true);
     campos += lista('fale-oque', 'O que você viu na tela', O_QUE, false);
+    /* O DESTINO DO LINK — ESCONDIDO, E SÓ PARA UM TIPO (10/12/2026).
+     *
+     * «Quando a opção for a de gerar um link de acesso, ali a gente abre um formulário que fica
+     * escondido. Só vai aparecer nesses casos. Não são os dados que já vêm que são da escola […]
+     * São os de quem pediu.»
+     *
+     * PORQUE É QUE ESTES TRÊS CAMPOS EXISTEM, e os de cima não bastam: os de cima são de QUEM
+     * ESCREVE — a direção, o professor, a secretária. Estes são de QUEM VAI USAR o aparelho, que
+     * pode ser outra pessoa por completo («digamos que a dona Maria pediu»). É ela que abre o
+     * «Fale conosco» e escreve o e-mail e o WhatsApp da dona Maria, porque é para lá que o link vai.
+     *
+     * O `hidden` é o estado de nascença, e quem o levanta é o `sincronizarComOTipo` — o mesmo
+     * sítio que já bloqueia o «onde» para este tipo. Um segundo lugar a decidir o mesmo seria o
+     * segundo a divergir. */
+    campos += '<div id="fale-destino" hidden>'
+      + '<p class="etapa-campo largo">'
+      + '<label class="campo-rotulo" for="fale-destino-nome">Quem vai usar o aparelho</label>'
+      + '<input id="fale-destino-nome" autocomplete="off" placeholder="o nome completo de quem vai receber o link">'
+      + '</p>'
+      + '<p class="etapa-campo">'
+      + '<label class="campo-rotulo" for="fale-destino-email">E-mail de quem vai usar</label>'
+      + '<input id="fale-destino-email" autocomplete="off" inputmode="email" placeholder="nome@exemplo.com">'
+      + '</p>'
+      + '<p class="etapa-campo">'
+      + '<label class="campo-rotulo" for="fale-destino-telefone">WhatsApp de quem vai usar</label>'
+      + '<input id="fale-destino-telefone" autocomplete="off" inputmode="tel" placeholder="(51) 99999-0000">'
+      + '</p>'
+      + '</div>';
   }
   campos += '<p class="etapa-campo largo">'
     + '<label class="campo-rotulo" for="fale-mensagem">O que aconteceu</label>'
@@ -1562,8 +1590,22 @@
     var tipo = document.getElementById('fale-tipo');
     var onde = document.getElementById('fale-onde');
     var oQue = document.getElementById('fale-oque');
+    var destino = document.getElementById('fale-destino');
     if (!tipo) return;
     var semOnde = tipo.value === TIPO_SEM_ONDE;
+    /* O DESTINO DO LINK (10/12/2026) — o bloco aparece para o tipo do aparelho e desaparece para
+     * os outros. OS CAMPOS SÃO LIMPOS AO SAIR: um bloco escondido com o e-mail da dona Maria lá
+     * dentro seria um dado pessoal a viajar no próximo pedido sem ninguém o ter escrito de novo —
+     * e, pior, a pessoa a pensar que o pedido de «erro no cadastro» levava aquele contacto. */
+    if (destino) {
+      destino.hidden = !semOnde;
+      if (!semOnde) {
+        ['fale-destino-nome', 'fale-destino-email', 'fale-destino-telefone'].forEach(function (id) {
+          var c = document.getElementById(id);
+          if (c) c.value = '';
+        });
+      }
+    }
     if (onde) {
       onde.disabled = semOnde;
       if (semOnde) onde.value = '';
@@ -1592,6 +1634,14 @@
       d.tipo = valor('fale-tipo');
       d.onde = valor('fale-onde');
       d.oQue = valor('fale-oque');
+      /* O DESTINO SÓ VAI QUANDO O BLOCO ESTÁ À VISTA. Mandá-lo escondido seria escrever no registo
+       * um contacto que ninguém confirmou; e o servidor recusa o tipo do aparelho sem ele, que é a
+       * autoridade. */
+      if (d.tipo === TIPO_SEM_ONDE) {
+        d.destinoNome = valor('fale-destino-nome');
+        d.destinoEmail = valor('fale-destino-email');
+        d.destinoTelefone = valor('fale-destino-telefone');
+      }
     }
 
     var faltas = [
@@ -1610,6 +1660,13 @@
        * só para a pessoa não descobrir a recusa depois de carregar em «Enviar». A autoridade
        * continua a ser o servidor: duas cópias de uma regra divergem, e a que manda é a de lá. */
       if (d.tipo === 'outra-coisa') faltas.push([d.mensagem, 'o que você precisa', 'fale-mensagem']);
+      /* E OS TRÊS DO DESTINO, PELO MESMO MOTIVO: a recusa é do servidor, e diz-se aqui antes para a
+       * pessoa não a descobrir depois de carregar em «Enviar». */
+      if (d.tipo === TIPO_SEM_ONDE) {
+        faltas.push([d.destinoNome, 'o nome de quem vai usar o aparelho', 'fale-destino-nome']);
+        faltas.push([d.destinoEmail, 'o e-mail de quem vai usar o aparelho', 'fale-destino-email']);
+        faltas.push([d.destinoTelefone, 'o WhatsApp de quem vai usar o aparelho', 'fale-destino-telefone']);
+      }
     } else {
       faltas.push([d.mensagem, 'a sua mensagem', 'fale-mensagem']);
     }
