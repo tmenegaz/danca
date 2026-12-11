@@ -187,9 +187,63 @@ function textoDaSurpresa(v) {
   return t || '[Nada registrado nesta aula.]';
 }
 
-const blocosDaCaptura = (captura) =>
-  ((captura && Array.isArray(captura.blocos)) ? captura.blocos : [])
+/* ═══ A MUSICALIDADE QUE SE REGISTA E NÃO SE IMPRIMIA (§2.2, 11/12/2026) ═════════════════════
+ *
+ * O QUE A MEDIÇÃO ENCONTROU: `dados.json`, aula 01, tem
+ * `musicalidade: {vava: {sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento:
+ * "Precisa melhorar"}}`. E os três documentos que leem o registo — o relatório, o acompanhamento e o
+ * caderno — imprimiam **zero** menções à musicalidade.
+ *
+ * A CAUSA, e é a mesma família da herança que se perdeu: **o documento percorre os BLOCOS da
+ * captura** (`solo, barra, centro, expressao, linha_de_base`), e a captura da aula 01 **não declara
+ * bloco de musicalidade**. O dado existe; o laço nunca o visita. Na aula 05 o bloco está declarado
+ * (`Bloco 4 — Musicalidade`, `chave: 'musicalidade'`) e tudo funcionava — o que explica por que o
+ * defeito não aparecia em todas as aulas e não se deu por ele.
+ *
+ * A CORRECÇÃO, e a escolha do sítio é o que a torna uma só: quando a captura **não** declara o bloco
+ * e o dado **tem** marcas, o bloco é **composto a partir do próprio dado** — as colunas são as
+ * chaves que lá estão, com o rótulo legível (`rotuloDoCampo`). Assim os três documentos o recebem
+ * pela mesma porta, e não há três laços a divergir.
+ *
+ * **E É DECLARADO.** A secção diz que o bloco não vem da captura do ciclo: as colunas desta aula não
+ * são as que o ciclo declara hoje, e quem comparar duas aulas tem de saber disso. Um bloco composto
+ * em silêncio seria uma segunda convenção escondida — exactamente o que o §2.1 acabou de desfazer.
+ */
+function blocoDaMusicalidadeDoDado(aula) {
+  const doDado = (aula && aula.musicalidade) || null;
+  if (!doDado || typeof doDado !== 'object' || Array.isArray(doDado)) return null;
+  const chaves = [];
+  Object.keys(doDado).forEach((quem) => {
+    const daPessoa = doDado[quem];
+    if (!daPessoa || typeof daPessoa !== 'object' || Array.isArray(daPessoa)) return;
+    Object.keys(daPessoa).forEach((k) => {
+      const v = daPessoa[k];
+      if (v === undefined || v === null || v === '') return;
+      if (chaves.indexOf(k) === -1) chaves.push(k);
+    });
+  });
+  if (!chaves.length) return null;
+  return {
+    chave: 'musicalidade',
+    rotulo: 'Musicalidade',
+    grao: 'aluna',
+    tipo: 'tabela',
+    colunas: chaves.map((k) => ({ chave: k, rotulo: rotuloDoCampo(k), tipo: 'rubrica' })),
+    /* A MARCA QUE DIZ DE ONDE VEM — lida por quem imprime, e não pelo `blocosDaCaptura`. */
+    compostoDoDado: true,
+  };
+}
+
+const blocosDaCaptura = (captura, aula) => {
+  const daCaptura = ((captura && Array.isArray(captura.blocos)) ? captura.blocos : [])
     .filter((b) => b && b.tipo === 'tabela' && b.chave);
+  /* SEM `aula` O QUE SAI É A DECLARAÇÃO DO CICLO — e não é uma guarda, é a consequência: não há
+   * dado de onde compor. É o que mantém os chamadores antigos (e as provas que só querem a
+   * declaração) a medir o que mediam. E onde a captura já declara o bloco, a declaração manda. */
+  if (daCaptura.some((b) => b.chave === 'musicalidade')) return daCaptura;
+  const composto = blocoDaMusicalidadeDoDado(aula);
+  return composto ? daCaptura.concat([composto]) : daCaptura;
+};
 
 /* ═══ AS DUAS CONVENÇÕES DE CHAVE, E A MARCA QUE SE PERDIA (§2.1, 11/12/2026) ═════════════════
  *
@@ -250,10 +304,22 @@ function marcaDaColuna(daPessoa, coluna) {
  * quantas ficaram de fora. É o que separa «esta aula não tem marcas» de «tem, e a vista não as
  * encontrou» — a mesma família de erro do «sem apelido» nas fichas.
  */
-function chavesSemColuna(aula, bloco) {
+function chavesSemColuna(aula, bloco, blocosDoCiclo) {
   const doBloco = (aula && aula[bloco.chave]) || null;
   if (!doBloco || bloco.grao === 'dupla' || Array.isArray(doBloco)) return [];
   const colunas = Array.isArray(bloco.colunas) ? bloco.colunas : [];
+  /* A CHAVE QUE TEM CASA NOUTRO BLOCO NÃO ESTÁ «FORA» (11/12/2026). O anamnético desta aula
+   * guarda o critério `sustentar_a_transferencia…` **duas vezes**: no bloco `solo`, ao lado dos
+   * exercícios, e em `musicalidade`. Enquanto a musicalidade não se imprimia, o aviso — «não casam
+   * com nenhuma coluna do ciclo, e por isso não se imprime aqui» — era verdade por acidente. A
+   * partir do momento em que o bloco composto a imprime, o aviso passaria a mentir dentro do mesmo
+   * documento: diria que não se imprime uma marca que está impressa três secções acima.
+   * Continua a contar-se o que não tem casa nenhuma; o que passou a ter casa sai da conta. */
+  const deOutros = new Set();
+  (Array.isArray(blocosDoCiclo) ? blocosDoCiclo : [bloco]).forEach((outro) => {
+    if (!outro || outro === bloco || outro.chave === bloco.chave) return;
+    (Array.isArray(outro.colunas) ? outro.colunas : []).forEach((c) => deOutros.add(c.chave));
+  });
   const herdadas = new Set();
   colunas.forEach((c) => {
     Object.keys(doBloco).forEach((quem) => {
@@ -269,6 +335,7 @@ function chavesSemColuna(aula, bloco) {
     if (!daPessoa || typeof daPessoa !== 'object' || Array.isArray(daPessoa)) return;
     Object.keys(daPessoa).forEach((chave) => {
       if (colunas.some((c) => c.chave === chave)) return;
+      if (deOutros.has(chave)) return;
       if (herdadas.has(quem + '\u0000' + chave)) return;
       const valor = daPessoa[chave];
       if (valor === undefined || valor === null || valor === '') return;
@@ -343,7 +410,7 @@ function mdAcompanhamento(m, dados, chave, aulas, prov, captura) {
     const a = dados.aulas[k];
     l.push(`### Aula ${k} — ${dataBr(a.data)}`, '');
     if (a.ausentes.includes(chave)) { l.push('Ausente — não há dado.', ''); continue; }
-    const linhas = blocosDaCaptura(captura).map((b) => linhaDoBloco(a, b, chave)).filter(Boolean);
+    const linhas = blocosDaCaptura(captura, a).map((b) => linhaDoBloco(a, b, chave)).filter(Boolean);
     if (linhas.length) l.push(...linhas); else l.push(SEM_CAPTURA);
     l.push(`- **Estado da aula:** ${a.relatorio.texto}`, '');
     if (String(a.relatorio.surpresas || '').trim()) {
@@ -356,7 +423,7 @@ function mdAcompanhamento(m, dados, chave, aulas, prov, captura) {
   if (ultima) {
     const a = dados.aulas[ultima];
     l.push(`*(Última observação registrada — fonte: aula ${ultima}, de ${dataBr(a.data)}.)*`, '');
-    const linhas = blocosDaCaptura(captura).map((b) => linhaDoBloco(a, b, chave)).filter(Boolean);
+    const linhas = blocosDaCaptura(captura, a).map((b) => linhaDoBloco(a, b, chave)).filter(Boolean);
     if (linhas.length) l.push(...linhas, ''); else l.push(SEM_CAPTURA, '');
   } else {
     l.push('Nenhuma aula com dado para esta aluna no filtro.', '');
@@ -389,7 +456,7 @@ function mdEntradaCaderno(m, dados, id, captura) {
   // AS COLUNAS DO CICLO, por pessoa presente: o que a aula observou (antes esta entrada não
   // registrava marca nenhuma — as do Duo ficavam nos outros documentos, e as dos outros ciclos em
   // lugar nenhum).
-  const blocos = blocosDaCaptura(captura);
+  const blocos = blocosDaCaptura(captura, a);
   if (!blocos.length) {
     l.push('', SEM_CAPTURA);
   } else {
@@ -554,12 +621,20 @@ function mdRelatorio(m, dados, aulas, prov, captura) {
   // AS COLUNAS DO CICLO — os blocos e as chaves que o ciclo declara (`captura-XX.json`). Antes,
   // esta seção imprimia a técnica e o funcional do Duo em código e declarava a musicalidade e a
   // linha de base como lacuna; agora imprime os blocos que o ciclo declara, sejam quais forem.
-  const blocos = blocosDaCaptura(captura);
+  const blocos = blocosDaCaptura(captura, a);
   if (!blocos.length) {
     l.push(SEM_CAPTURA, '');
   } else {
     blocos.forEach((b) => {
       l.push(`### ${b.rotulo}`, '');
+      /* O BLOCO QUE NÃO VEM DA CAPTURA DIZ QUE NÃO VEM (11/12/2026). As colunas dele são as chaves
+       * que o dado da aula tem, e não as que o ciclo declara hoje: quem comparar duas aulas tem de
+       * saber que a régua de uma não é a da outra. Um bloco composto em silêncio seria a segunda
+       * convenção escondida — e este dia inteiro foi a desfazer uma. */
+      if (b.compostoDoDado) {
+        l.push('*(Este ciclo não declara um bloco de musicalidade na captura; as colunas abaixo são '
+          + 'as marcas que a aula registou, lidas do dado.)*', '');
+      }
       if (b.grao === 'dupla') {
         const pares = Array.isArray(a[b.chave]) ? a[b.chave] : [];
         if (!pares.length) { l.push('*(Nenhum par lançado nesta aula.)*', ''); return; }
@@ -605,7 +680,7 @@ function mdRelatorio(m, dados, aulas, prov, captura) {
           + 'em cada coluna. O valor é o que o professor lançou, palavra por palavra; o que a '
           + 'coluna acrescenta é a notação, e ela vale para todas as colunas daquele exercício.', '');
       }
-      const fora = chavesSemColuna(a, b);
+      const fora = chavesSemColuna(a, b, blocos);
       if (fora.length) {
         l.push(`*${fora.length === 1 ? '1 marca desta aula' : fora.length + ' marcas desta aula'} `
           + (fora.length === 1 ? 'não casa' : 'não casam')
@@ -1073,6 +1148,9 @@ const Vistas = {
     /* AS CONDIÇÕES, DE TURMA OU DE CADA UMA (11/12/2026) — exportada para a prova medir a ESCOLHA
      * entre as duas formas, e não o texto que uma delas produziu. */
     respostasPorAluna, tabelaDasCondicoes,
+    /* A MUSICALIDADE COMPOSTA DO DADO (§2.2, 11/12/2026) — exportada para a prova medir a
+     * composição e a declaração, e não o texto de uma aula. */
+    blocoDaMusicalidadeDoDado,
     /* O NOME DO CAMPO, LEGÍVEL (11/12/2026) — exportado para a prova medir a REGRA e não a
      * substituição que ela fez num caso: uma chave nova tem de sair legível sem ninguém a acrescentar
      * ao dicionário. */

@@ -152,12 +152,23 @@ console.log('\nD. O que não casou é contado, e não desaparece');
   const md = relatorio('01', CAPTURA('01'));
   const solo = secao(md, 'Solo');
   const bloco = CAPTURA('01').blocos.find((b) => b.chave === 'solo');
-  const fora = Vistas.helpers.chavesSemColuna(DADOS.aulas['01'], bloco);
-  conferir('as duas marcas de critério não são de coluna nenhuma — e são contadas',
-    fora.length === 2, fora);
-  conferir('…e o relatório di-lo, com o nome de cada uma',
-    /2 marcas desta aula não casam com nenhuma coluna do ciclo/.test(solo)
+  /* 11/12/2026 — A CONTA BAIXOU DE 2 PARA 1, e não é uma regressão: é o §2.2 a fechar. O critério
+   * `sustentar_a_transferencia_com_musicalidade…` está guardado DUAS vezes no dado desta aula — no
+   * `solo`, ao lado dos exercícios, e em `musicalidade`. Enquanto a musicalidade não se imprimia, o
+   * aviso «não casam com nenhuma coluna do ciclo, e por isso não se imprime aqui» era verdade por
+   * acidente para as duas. Agora a segunda imprime-se numa secção própria, e continuar a chamar-lhe
+   * «não se imprime aqui» seria o mesmo documento a contradizer-se. A chave que tem casa noutro
+   * bloco sai da conta (`chavesSemColuna(aula, bloco, blocosDoCiclo)`); a que não tem continua
+   * contada, e nomeada. */
+  const todos = Vistas.helpers.blocosDaCaptura(CAPTURA('01'), DADOS.aulas['01']);
+  const fora = Vistas.helpers.chavesSemColuna(DADOS.aulas['01'], bloco, todos);
+  conferir('a marca de critério que não é de coluna nenhuma continua contada',
+    fora.length === 1 && fora[0].chave === 'reconhecer_o_apoio_e_alinhar_o_eixo_vertical', fora);
+  conferir('…e o relatório di-lo, com o nome dela',
+    /1 marca desta aula não casa com nenhuma coluna do ciclo/.test(solo)
       && solo.indexOf('reconhecer_o_apoio_e_alinhar_o_eixo_vertical') !== -1, null);
+  conferir('…e a que passou a ter casa na musicalidade NÃO é dada por fora',
+    fora.every((x) => x.chave.indexOf('transferencia_com_musicalidade') === -1), fora);
   /* E O QUE É COLUNA NÃO É CONTADO COMO FORA — senão o aviso aparecia sempre, e um aviso que
    * aparece sempre deixa de se ler. */
   conferir('…e nenhuma chave que é coluna entra na contagem',
