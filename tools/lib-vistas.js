@@ -578,6 +578,43 @@ const dimensoesDe = (po) => {
 //   · objeto (a linha de uma tabela) → o rótulo vem da PRIMEIRA coluna (`dimensao` quando existe,
 //     senão o primeiro campo: é assim que um `| Aluno | Traz | Precisa |` se lê) e os demais campos
 //     entram com o nome do campo.
+/* O NOME DE UM CAMPO NÃO VAI PARA O PAPEL (11/12/2026).
+ *
+ * O DEFEITO, medido no guia gerado: «**Os elementos basilares:** aspectosObservados *o tendu*». A
+ * palavra `aspectosObservados` é o NOME DO CAMPO no extrator, e saía impressa no documento que se
+ * entrega ao professor — o §2.5 do `PLANO-DOS-RELATORIOS.md`, um dos cinco defeitos que a medição
+ * encontrou e que ficaram por corrigir.
+ *
+ * AS DUAS METADES, e a segunda é a que impede a recaída:
+ *
+ *   1. um DICIONÁRIO para os campos que o PO já usa, com a palavra que se lê;
+ *   2. uma REGRA para o que não estiver no dicionário — o camelCase parte-se e o nome fica em
+ *      português corrente (`precisaDesenvolver` → «precisa desenvolver»). Sem a regra, o primeiro
+ *      campo novo que o extrator inventasse voltava a sair cru, e ninguém daria por isso: é
+ *      exactamente o modo de falhar que este ficheiro persegue em cada correção.
+ *
+ * O QUE NÃO SE TRADUZ É O QUE JÁ É PALAVRA: `traz`, `falta`, `dominam` e `dimensao` ficam como
+ * estão — traduzi-los seria inventar vocabulário que o professor não escreveu. */
+const ROTULOS_DO_CAMPO = {
+  aspectosObservados: 'aspectos observados',
+  precisaDesenvolver: 'precisa desenvolver',
+  precisaMelhorar: 'precisa melhorar',
+  jaDomina: 'já domina',
+  linhaDeBase: 'linha de base',
+  fraseDaDimensao: 'a frase da dimensão',
+};
+const rotuloDoCampo = (chave) => {
+  const k = String(chave == null ? '' : chave).trim();
+  if (!k) return '';
+  if (ROTULOS_DO_CAMPO[k]) return ROTULOS_DO_CAMPO[k];
+  /* A REGRA: parte-se o camelCase e baixa-se o que não é sigla. `alunoId` → «aluno id»;
+   * `trazem` fica «trazem»; `dimensao` fica «dimensao». Uma chave que já vem com espaço ou hífen
+   * passa tal e qual — quem a escreveu assim já a escreveu para ser lida. */
+  const comEspacos = k.replace(/([a-zà-ú0-9])([A-ZÀ-Ú])/g, '$1 $2').replace(/[_-]+/g, ' ').trim();
+  if (/ /.test(comEspacos)) return comEspacos.toLowerCase();
+  return k;
+};
+
 const linhaDaBase = (d) => {
   if (d === null || d === undefined) return '';
   if (typeof d !== 'object') return String(d);
@@ -587,7 +624,7 @@ const linhaDaBase = (d) => {
   const campos = chaves.filter((k) => k !== rotulo).map((k) =>
     // O VALOR pode trazer marcação própria (`*en dehors*`): aí ele sai como veio, sem o itálico de
     // fora — envolver itálico em itálico quebra os dois na renderização.
-    `${k} ${/\*/.test(String(d[k])) ? d[k] : `*${d[k]}*`}`);
+    `${rotuloDoCampo(k)} ${/\*/.test(String(d[k])) ? d[k] : `*${d[k]}*`}`);
   return `**${d[rotulo]}:**${campos.length ? ` ${campos.join(' · ')}` : ''}`;
 };
 // Junta os itens de um campo numa linha só, com o separador da casa (` · `) — mas NUNCA dentro de um
@@ -847,6 +884,10 @@ const Vistas = {
     marcasDaPessoa,
     linhaDoBloco,
     chaveDoItem,
+    /* O NOME DO CAMPO, LEGÍVEL (11/12/2026) — exportado para a prova medir a REGRA e não a
+     * substituição que ela fez num caso: uma chave nova tem de sair legível sem ninguém a acrescentar
+     * ao dicionário. */
+    rotuloDoCampo,
     noCorpoDoLancamento,
     mdValor,
     estruturaDaAula,
