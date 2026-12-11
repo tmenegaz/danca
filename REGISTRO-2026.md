@@ -74897,8 +74897,11 @@ revertidas, e a árvore está limpa — mas o próximo commit que tocar o ciclo 
 committá-las uma vez. Não se fez aqui porque não é uma decisão de quem conserta relatórios — é escolher
 a versão de uma ferramenta para o repositório inteiro.
 
-**Falta o passo que não é meu:** publicar. `publicacao/` é saída gerada e não versionada, e o que o
-navegador lê é o que está publicado no Worker. Até isso acontecer, o teste de mão vê o pacote antigo.
+**«Falta publicar» — e era falso (corrigido no mesmo dia, na entrada seguinte).** `publicacao/` é saída
+gerada e não versionada, e eu escrevi que o teste de mão só veria a mudança depois de a publicar. **O
+`push` já a tinha publicado:** o `publicar.yml` dispara em qualquer `professores/**/ciclos/ciclo-*/**`
+que chegue ao `main`, monta o pacote no runner e sobe-o. O passo que eu chamei «não é meu» é automático;
+o que não é meu é **decidir publicar** — e publicar já tinha sido decidido pelo commit.
 
 ## 11/12/2026 — O ruído das 16 páginas não era conteúdo nem versão a escolher: era o `pandoc` local
 
@@ -74932,3 +74935,41 @@ fixar a ferramenta, ou aceitar a saída nova — eu tinha proposto a segunda sem
 repositório já tinha escolhido a primeira há três semanas, e a nota do `preparar-pandoc` diz porquê com
 números («cinco fontes reais… byte a byte idênticas»). Ler o que o repositório já decidiu vem antes de
 propor o que ele deve decidir.
+
+## 11/12/2026 — A publicação já tinha acontecido: medido no run e no ar
+
+**Ela pediu «publicar», e a resposta honesta é que não havia nada a publicar — já estava publicado.** O
+`push` do `ad411dd1` (o pacote regerado) disparou o `publicar.yml` sozinho, porque o gatilho inclui
+`professores/**/ciclos/ciclo-*/**`. O que faltava era eu ter **lido** o fluxo antes de escrever «falta
+publicar».
+
+**O run 48808398226, passo «Montar e publicar cada escola», 11 s — e ele diz o que subiu:**
+
+```
+✨ Read 198 files from the assets directory .../publicacao
+🌀 Found 5 new or modified static assets to upload.
++ /clablun/escola.json
++ /breu/cortina-branca-bale-classico/assets/lib-vistas.js
++ /breu/escola.json
++ /breu/cortina-branca-bale-classico/lancamento.html
++ /breu/cortina-branca-bale-classico/ciclos.json
+✨ Success! Uploaded 5 files (147 already uploaded)
+Uploaded lastro-teste → https://lastro-teste.lastro-leaf.workers.dev
+Current Version ID: 1d656fc1-40f2-4e54-a562-3d77f7fca511
+```
+
+São **exactamente os três ficheiros** do commit: a vista (`lib-vistas.js`), o formulário que passa a dar
+o PO e o plano (`lancamento.html`) e o índice com as entregas (`ciclos.json`). E as 16 páginas de
+documento **não** aparecem na lista — porque não mudaram, que é a confirmação de que o ruído do pandoc
+não entrou em commit nenhum.
+
+**A conferência ao ar, uma carga só, e é byte a byte.** `assets/lib-vistas.js` do Worker contra o
+ficheiro do commit: **sha256 `87fd0dd0f48a05da…`, 74 049 bytes, `cmp` sem diferença**. Um ficheiro
+idêntico não prova que a página o usa — mas prova a metade que se podia perder em silêncio, e é a que a
+memória deste projecto regista («commit novo, Worker velho», 17/10/2026). E o `ciclos.json` do ar
+responde o que a etapa 2 prometeu: **aula 04 → `["formativa"]`, aula 08 → `["somativa"]`**.
+
+**A lição, e ela é de método, não de código:** «falta X» é uma afirmação sobre o presente, e o
+presente deste repositório tem **cinco caminhos de escrita** que não passam pelo worktree. Antes de
+dizer que falta um passo, lê-se o gatilho de quem o dá. É a mesma família do «o worktree não sabe que o
+remoto mudou» — só que desta vez o que eu não sabia era que o fluxo já estava a correr.
