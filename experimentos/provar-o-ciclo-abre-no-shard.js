@@ -36,11 +36,13 @@
  *   node experimentos/provar-o-ciclo-abre-no-shard.js
  */
 
+const fs = require('fs');
 const path = require('path');
 const { partesDoCaminhoDeDados } = require(path.join(__dirname, '..', 'motor/nucleo/lancamento.js'));
 const { criarLeitorDeDados } = require(path.join(__dirname, '..', 'motor/servidor/ler-dados.js'));
 
 const NOME = 'ciclo-01-breu-cortina-branca-bale-classico-dados.json';
+const RAIZ = path.join(__dirname, '..');
 
 let n = 0;
 let falhas = 0;
@@ -141,6 +143,73 @@ conferir('…e a pasta sai com os DOIS segmentos, que é o que o leitor usa',
     }
     return true;
   })());
+
+  /* ═══ C2. O PREFIXO DA ESCOLA NÃO SE APLICA OUTRA VEZ ══════════════════════════════════════
+   *
+   * O SEGUNDO SÍTIO DA MESMA FORMA DE ERRO, medido no ar a 11/12/2026 com a senha já aceita: o
+   * leitor recebia `breu/<turma>/…-dados.json` (o caminho do SÍTIO, composto pela página) e
+   * acrescentava-lhe o prefixo da escola — `breu/breu/<turma>/…`. Respondia «o pacote não tem …»
+   * sobre um ficheiro que responde 200 a quem o pede pelo caminho certo.
+   *
+   * Esta secção mede a REGRA, e não o `cloudflare.js` (que precisa do ASSETS do Worker): com o
+   * prefixo aplicado, o ficheiro não é encontrado; sem ele, é. Se alguém voltar a passar o prefixo
+   * ao leitor, a primeira destas duas asserções deixa de bater com a segunda. */
+
+  console.log('\nC2. O caminho que vem do sítio não se prefixa outra vez');
+
+  const comPrefixoDaEscola = (c) => 'breu/' + c;
+  const semPrefixo = (c) => c;
+
+  const leitorCom = (transformar) => criarLeitorDeDados({
+    senhaCripto: 'chave-de-teste',
+    lerAsset: async (c) => {
+      const rel = transformar(c);
+      const disco = path.join(RAIZ, 'publicacao', rel);
+      if (!fs.existsSync(disco)) return null;
+      return { corpo: fs.readFileSync(disco) };
+    },
+    senhaOk: async () => true,
+  });
+
+  const caminhoDoCliente = 'breu/cortina-branca-bale-classico/'
+    + 'ciclo-01-breu-cortina-branca-bale-classico-dados.json';
+  const rCom = await leitorCom(comPrefixoDaEscola)({ arquivo: caminhoDoCliente, senha: '2805' });
+  const rSem = await leitorCom(semPrefixo)({ arquivo: caminhoDoCliente, senha: '2805' });
+
+  conferir('o ficheiro EXISTE no sítio, no caminho que a página manda',
+    fs.existsSync(path.join(RAIZ, 'publicacao', caminhoDoCliente)));
+  conferir('com o prefixo aplicado, o leitor diz «o pacote não tem» (o defeito)',
+    rCom.ok === false && /o pacote não tem/.test(rCom.erro || ''), rCom.erro);
+  conferir('SEM o prefixo, o leitor ACHA o ficheiro e só falha na cifra (é o certo)',
+    /não consegui abrir/.test(String(rSem.erro || '')), rSem.erro);
+
+  /* E A LIGAÇÃO DE VERDADE — o `criarLeitor` do Worker, com um ASSETS que serve a árvore. Aqui
+   * mede-se o que a regra acima não vê: QUAL prefixo o Worker passa. Um prefixo errado responde
+   * «o pacote não tem …» com a senha certa, e não se vê de fora. */
+  const worker = require(path.join(RAIZ, 'motor/servidor/cloudflare.js'));
+  conferir('o Worker expõe o `criarLeitor` que esta prova liga', typeof worker.criarLeitor === 'function');
+  if (typeof worker.criarLeitor === 'function') {
+    const envDoWorker = {
+      ESCOLA_SLUG: 'breu', PACOTE_PARTILHADO: 'sim', SENHA_CRIPTO: 'chave-de-teste',
+      SENHA_PROFESSOR: '2805',
+      ASSETS: {
+        async fetch(p) {
+          const u = p instanceof URL ? p : new URL(p.url, 'https://assets.local');
+          const disco = path.join(RAIZ, 'publicacao', u.pathname.replace(/^\/+/, ''));
+          if (!fs.existsSync(disco)) return new Response('nao', { status: 404 });
+          return new Response(fs.readFileSync(disco),
+            { status: 200, headers: { 'content-type': 'application/octet-stream' } });
+        },
+      },
+    };
+    const peloWorker = await worker.criarLeitor(envDoWorker)({
+      arquivo: caminhoDoCliente, senha: '2805',
+    });
+    conferir('o Worker, ligado como está, NÃO responde «o pacote não tem»',
+      !/o pacote não tem/.test(String(peloWorker.erro || '')), peloWorker.erro);
+    conferir('…e chega à cifra: encontrou o ficheiro',
+      /não consegui abrir/.test(String(peloWorker.erro || '')), peloWorker.erro);
+  }
 
   /* ═══ D. O LEITOR NÃO INVENTA ════════════════════════════════════════════════════════════════ */
 

@@ -275,10 +275,24 @@ function criarArmazenamento(env, fetchImpl) {
   });
 }
 
-function criarLeitor(env, prefixo) {
+function criarLeitor(env) {
+  /* O `-dados.json` NÃO LEVA O PREFIXO DA ESCOLA, E O CAMINHO QUE CHEGA JÁ O TEM (11/12/2026).
+   *
+   * `prefixoDaRaizDoPacote` devolve `breu/` no shard, e era concatenado a um caminho que a PÁGINA
+   * compôs a partir do endereço dela (`caminhoNoSite` = o caminho do site sem a barra inicial).
+   * Como a página vive DENTRO da escola (`/breu/<turma>/lancamento`), esse caminho já começa por
+   * `breu/` — e a soma dava `breu/breu/<turma>/…-dados.json`. Medido no ar: o ficheiro está
+   * publicado em `/breu/<turma>/…`, responde 200 a quem o pede pelo caminho certo, e o leitor
+   * respondia «o pacote não tem …» — com a senha já aceita e o caminho já validado.
+   *
+   * A regra é a mesma do `lancamento.html`, e é o que se aprendeu daquela vez: um caminho que já
+   * vem do SÍTIO não se prefixa outra vez. O prefixo serve a quem pergunta por um caminho relativo
+   * à RAIZ do pacote — e aqui quem pergunta é a página, que sabe o seu.
+   *
+   * A assinatura perdeu o `prefixo`: um parâmetro que ninguém deve usar é um convite a usá-lo. */
   return criarLeitorDeDados({
     senhaCripto: (env && env.SENHA_CRIPTO) || null,
-    lerAsset: (caminho) => servirEstatico(env, caminho, prefixo),
+    lerAsset: (caminho) => servirEstatico(env, caminho, ''),
     senhaOk: senhaDoProfessor(env),
   });
 }
@@ -662,19 +676,27 @@ async function fetch(request, env, opcoes) {
    * 08/11/2026 ficou gravado com as fontes do ciclo por gravar. */
   const subpedidos = contarSubpedidos(buscarNaRede, (env && env.SUBPEDIDOS) || LIMITE_PADRAO);
   const { disparar, escreverPO, escreverPlano, escreverCiclo, apagarCiclo, geracao } = passosDeGeracao(env, subpedidos);
-  /* O PREFIXO DO LEITOR É O DA RAIZ DO PACOTE — e não o da porta, nem vazio (26/11/2026).
+  /* O LEITOR NÃO RECEBE PREFIXO — E ISSO FOI APRENDIDO DUAS VEZES (26/11/2026, 11/12/2026).
    *
-   * O `-dados.json` do ciclo mora na RAIZ do pacote (é lá que o formulário de lançamento o busca,
-   * ao lado do `ciclos.json`), enquanto o CONTEÚDO da porta vive sob `/plano-observacao/`. Trocar
-   * os dois faz o leitor responder «o pacote não tem …».
+   * O CAMINHO QUE CHEGA JÁ É O DO SÍTIO. Quem o compõe é a página, com `caminhoNoSite`: ela pega
+   * no nome que o índice declara, resolve-o contra o próprio endereço e tira a barra inicial. No
+   * shard a página vive em `/breu/<turma>/lancamento`, e portanto o caminho já chega como
+   * `breu/<turma>/…-dados.json`.
    *
-   * E «a raiz do pacote» NÃO é a raiz do ASSETS: no shard o ASSETS é `publicacao/` e o pacote é
-   * `publicacao/<escola>/`. Com a string vazia — que era o que aqui estava — o leitor procurava
-   * `piano/ciclo-01-…-dados.json` na raiz da árvore, onde ele não existe. O «Abrir» do formulário
-   * respondia `o pacote não tem …` para um ficheiro publicado e legível, e a página contava isso
-   * como senha recusada — o mesmo defeito de 06/11/2026, uma camada abaixo, reintroduzido pelo
-   * shard. `prefixoDaRaizDoPacote` devolve `breu/` no shard e `''` no Worker de uma escola só. */
-  const lerDados = criarLeitor(env, prefixoDaRaizDoPacote(env));
+   * ACRESCENTAR-LHE O PREFIXO DA ESCOLA DAVA `breu/breu/<turma>/…` — medido no ar a 11/12/2026,
+   * com a senha aceita e o caminho validado: o leitor respondia «o pacote não tem …» sobre um
+   * ficheiro que responde 200 a quem o pede pelo caminho certo.
+   *
+   * E É A MESMA FORMA DO ERRO DA TARDE, no outro lado do fio: o `lancamento.html` também foi
+   * «corrigido» a prefixar um caminho que já vinha prefixado, e deu `/breu/breu/api/…`. A regra,
+   * uma só: **um caminho que vem do sítio não se prefixa outra vez**. Quem precisa de prefixo é
+   * quem pergunta por um caminho relativo à RAIZ do pacote — e o leitor do `-dados.json` não é
+   * esse caso, porque quem lhe pergunta é a página, que sabe onde está.
+   *
+   * (O 26/11 tinha corrigido o CONTRÁRIO — o leitor procurava no sítio em vez do pacote. O que
+   * mudou desde então não foi a regra: foi a PÁGINA passar a mandar o caminho do sítio inteiro. Um
+   * prefixo que servia a um caminho relativo passou a dobrar um caminho absoluto.) */
+  const lerDados = criarLeitor(env);
   const lancamentoSeguro = criarLancamento(env);
   /* A CONSOLIDAÇÃO DO QUE FICOU NO KV (06/11/2026) — o acto que resgata os lançamentos gravados
    * antes de a família `lancamento/` existir. Lê o armazenamento antigo (o KV), decifra com a
@@ -780,4 +802,9 @@ async function fetch(request, env, opcoes) {
  * uma turma. Exportá-lo permite à bancada medir AS DUAS leituras da mesma lista (esta e a da
  * Produção) contra o mesmo KV, que é a única forma de provar que elas dizem o mesmo: uma prova que
  * reconstruísse o leitor mediria a prova, não a regra. */
-module.exports = { fetch, montarPorta, passosDeGeracao, carregarEstatico, servirEstatico, criarArmazenamento, lerLinhasDeBaseDoEnv, lerAlunasDoEnv };
+module.exports = { fetch, montarPorta, passosDeGeracao, carregarEstatico, servirEstatico,
+  criarArmazenamento, lerLinhasDeBaseDoEnv, lerAlunasDoEnv,
+  /* O LEITOR DO `-dados.json`, exportado para a prova poder medir a LIGAÇÃO (qual prefixo o
+   * `criarLeitor` passa ao ASSETS) e não só a regra. Um prefixo errado aqui responde «o pacote
+   * não tem …» com a senha certa — invisível de fora, e medido no ar a 11/12/2026. */
+  criarLeitor };
