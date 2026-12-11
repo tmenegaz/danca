@@ -65,6 +65,13 @@ const secao = (md, titulo) => {
   const j = md.indexOf('\n### ', i + 4);
   return md.slice(i, j === -1 ? undefined : j);
 };
+/** A secção «2. Condições de contorno» — do título até ao `## 3.`. */
+const secaoDois = (md) => {
+  const i = md.indexOf('## 2. Condições');
+  if (i === -1) return '';
+  const j = md.indexOf('## 3.', i);
+  return md.slice(i, j === -1 ? undefined : j);
+};
 /** As células de dado de uma tabela markdown (sem o cabeçalho nem a linha de alinhamento). */
 const celulas = (trecho) => trecho.split('\n')
   .filter((l) => l.startsWith('|') && !/^\|\s*:?-/.test(l))
@@ -173,6 +180,64 @@ console.log('\nE. A convenção nova não foi tocada: a aula 05 continua exata, 
     c.every((x) => x.indexOf('†') === -1), c.filter((x) => /†/.test(x)));
   conferir('…e a nota da herança não aparece nesta secção',
     !/marcas vêm do \*\*exercício\*\*/.test(centro), null);
+}
+
+console.log('\nF. As condições de contorno: de cada aluna, e não da turma (11/12/2026)');
+{
+  /* O QUE FALTAVA, e é o resto do §2.1: o ânimo, o interesse e a harmonia passaram a ser POR ALUNA
+   * a 03/12/2026, o formulário já os grava em `por_aluna`, e o relatório continuava a lê-los de
+   * `condicoes_contorno` — onde a aula 05 tem `null`. O documento imprimia `—` numa aula em que as
+   * duas alunas responderam 5 às três. */
+  const md05 = relatorio('05', CAPTURA('05'));
+  const sec05 = secaoDois(md05);
+  const dados05 = DADOS.aulas['05'];
+  conferir('a aula 05 tem as respostas por aluna no dado (a premissa da secção)',
+    dados05.por_aluna && dados05.por_aluna.mari && dados05.por_aluna.mari.animo === 5
+      && dados05.condicoes_contorno && dados05.condicoes_contorno.animo === null, {
+      porAluna: dados05.por_aluna && Object.keys(dados05.por_aluna),
+      daTurma: dados05.condicoes_contorno && dados05.condicoes_contorno.animo,
+    });
+  conferir('…e o relatório imprime uma linha por aluna, com o valor de cada uma',
+    /\| Mari \| 5\/5 \| 5\/5 \| 5\/5 \|/.test(sec05)
+      && /\| Vavá \| 5\/5 \| 5\/5 \| 5\/5 \|/.test(sec05),
+    sec05.replace(/\s+/g, ' ').slice(0, 260));
+  conferir('…e NENHUMA célula em «—» nesta secção',
+    !/\| — \|/.test(sec05) && !/\| $/.test(sec05), sec05.match(/\| — \|/g));
+  conferir('…e diz que as respostas são de cada aluna — a forma do dado de hoje',
+    /são \*\*de cada aluna\*\*/.test(sec05), null);
+  /* O QUE DEPENDE DA TURMA CONTINUA A SER DA TURMA: o que mudou em relação ao plano não é de
+   * ninguém em particular, e passá-lo para dentro da tabela por aluna seria inventar. */
+  conferir('…e o «o que mudou em relação ao plano» continua a ser UMA linha, e não uma por aluna',
+    (sec05.match(/o que mudou em relação ao plano/gi) || []).length === 1,
+    (sec05.match(/o que mudou em relação ao plano/gi) || []).length);
+
+  /* A AULA 04 É DO FORMATO ANTIGO — e aí a tabela é a de turma, como sempre foi. O documento
+   * antigo continua a ler-se: é a regra das duas formas, e não uma migração. */
+  const sec04 = secaoDois(relatorio('04', CAPTURA('04')));
+  conferir('um ciclo anterior a 03/12 continua a ler-se pela tabela de turma',
+    /\| Ânimo \| 5 \|/.test(sec04) && /\| Interesse \| 5 \|/.test(sec04), sec04.replace(/\s+/g, ' '));
+  conferir('…e NÃO ganha a frase de «cada aluna»: o dado não era de ninguém em particular',
+    !/de cada aluna/.test(sec04), null);
+
+  /* QUEM ESTEVE E NÃO RESPONDEU É NOMEADO. «Não respondeu» e «não esteve» são coisas diferentes, e
+   * a diferença é do professor — por isso uma não pode virar a outra em silêncio. */
+  const aulaSemUma = JSON.parse(JSON.stringify(dados05));
+  delete aulaSemUma.por_aluna.vava;
+  const mdFalta = Vistas.relatorio({ meta: META, dados: Object.assign({}, DADOS, {
+    aulas: Object.assign({}, DADOS.aulas, { '05': aulaSemUma }) }), aulas: ['05'], captura: CAPTURA('05') });
+  const secFalta = secaoDois(mdFalta);
+  conferir('a aluna que esteve e não respondeu é NOMEADA, e não desaparece da tabela',
+    /Est[eê]ve e não respondeu: Vavá/.test(secFalta), secFalta.replace(/\s+/g, ' ').slice(0, 300));
+  conferir('…e a que respondeu continua lá',
+    /\| Mari \| 5\/5/.test(secFalta), null);
+
+  /* O CONTROLE NEGATIVO — o leitor de ontem, reproduzido: com o dado de hoje, ler
+   * `condicoes_contorno` imprime «—». É a diferença que a correcção faz, e ela tem de ser visível. */
+  const soDaTurma = Vistas.relatorio({ meta: META, dados: Object.assign({}, DADOS, {
+    aulas: Object.assign({}, DADOS.aulas, { '05': Object.assign({}, dados05, { por_aluna: {} }) }) }),
+  aulas: ['05'], captura: CAPTURA('05') });
+  conferir('CONTROLE NEGATIVO: sem as respostas por aluna, e com a turma a `null`, sai «—»',
+    /\| Ânimo \| — \|/.test(secaoDois(soDaTurma)), secaoDois(soDaTurma).replace(/\s+/g, ' '));
 }
 
 console.log('');

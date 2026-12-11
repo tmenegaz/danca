@@ -445,6 +445,71 @@ function mdCaderno(m, dados, aulas, prov, captura) {
 // mesmas seções, na mesma ordem, até os títulos). Toda linha do arquivo de produção
 // aparece — e onde o JSON não tem o dado, a lacuna fica DECLARADA. É de propósito: a
 // lista de lacunas é o que este experimento veio mostrar sobre os campos que faltam.
+/* ═══ AS CONDIÇÕES DE CONTORNO: DE TURMA, OU DE CADA UMA? (11/12/2026 — §2.1, o resto) ═══════════
+ *
+ * O QUE A MEDIÇÃO ENCONTROU, e ela é a terceira das quatro células que sobraram em «—»: o ânimo, o
+ * interesse e a harmonia passaram a ser **por aluna** a 03/12/2026 — «isso é por aluno» —, o
+ * formulário já os grava em `por_aluna`, e este relatório continuava a lê-los de
+ * `condicoes_contorno`. Na aula 05, onde a Mari e a Vavá responderam **5 às três**, o documento que
+ * se entrega imprimia `—`.
+ *
+ * A REGRA, e não há terceira:
+ *
+ *   1. **há respostas por aluna** → uma tabela com uma linha por quem esteve. É a forma do dado de
+ *      hoje, e a que o professor preencheu;
+ *   2. **não há** (um ciclo anterior a 03/12) → a tabela de turma, como sempre foi. O documento
+ *      antigo continua a ler-se, e nada se inventa sobre o que ele não perguntava.
+ *
+ * **A FONTE É DITA quando é a antiga.** «estas respostas são da turma» é um facto do registo, e quem
+ * lê o relatório de um ciclo antigo tem de saber que o dado não é de ninguém em particular — sem
+ * isso, uma linha «Ânimo 5» tanto pode ser a média como a de uma aluna.
+ *
+ * **QUEM ESTEVE E NÃO RESPONDEU É NOMEADO.** A tabela só tem linha de quem tem resposta; e se
+ * alguém presente não tiver nenhuma, o documento di-lo em vez de o deixar de fora em silêncio —
+ * «não respondeu» e «não esteve» são coisas diferentes, e a diferença é do professor.
+ *
+ * `escalaDeCinco` é a que o resto da casa usa para a escala 1–5 do P-11: `5/5`, e vazio quando o
+ * valor não é da escala — um valor fora dela não vira «—» por acidente, vira o que ele é.
+ */
+function tabelaDasCondicoes(aula, dados, cc, plano) {
+  const respostas = respostasPorAluna(aula, dados);
+  const temResposta = respostas.some((r) => escalaDeCinco(r.animo) || escalaDeCinco(r.interesse)
+    || escalaDeCinco(r.harmonia));
+  if (!temResposta) {
+    return [
+      '| Item | Valor |',
+      '|:--|:--|',
+      `| Ânimo | ${mdCel(cc.animo)} |`,
+      `| Interesse | ${mdCel(cc.interesse)} |`,
+      `| Harmonia | ${mdCel(cc.harmonia)} |`,
+      `| O que mudou em relação ao plano | ${plano} |`,
+    ];
+  }
+  const presentes = Array.isArray(aula && aula.presentes) ? aula.presentes : [];
+  const apelidos = (dados && dados.apelidos) || {};
+  const comResposta = new Set(respostas.map((r) => r.nome));
+  const semResposta = presentes.map((k) => apelidos[k] || k).filter((n) => !comResposta.has(n));
+  const linhas = [
+    'Estas três respostas são **de cada aluna**, e não da turma — é assim que o lançamento as pede '
+      + 'desde 03/12/2026.',
+    '',
+    '| Aluna(o) | Ânimo | Interesse | Harmonia |',
+    '|:--|:--:|:--:|:--:|',
+  ];
+  respostas.forEach((r) => {
+    linhas.push(`| ${r.nome} | ${escalaDeCinco(r.animo) || mdCel(r.animo)} `
+      + `| ${escalaDeCinco(r.interesse) || mdCel(r.interesse)} `
+      + `| ${escalaDeCinco(r.harmonia) || mdCel(r.harmonia)} |`);
+  });
+  linhas.push('');
+  if (semResposta.length) {
+    linhas.push(`*${semResposta.length === 1 ? 'Esteve e não respondeu' : 'Estiveram e não responderam'}: `
+      + `${semResposta.join(', ')} — a ausência da resposta não é uma resposta em branco.*`, '');
+  }
+  linhas.push(`**O que mudou em relação ao plano:** ${plano}`);
+  return linhas;
+}
+
 function mdRelatorio(m, dados, aulas, prov, captura) {
   const id = aulas[0];                       // o filtro garante UMA aula (ver o §3.5)
   const a = dados.aulas[id], cc = a.condicoes_contorno;
@@ -482,12 +547,8 @@ function mdRelatorio(m, dados, aulas, prov, captura) {
     '- **Abandonado:** [Preencher: o JSON não guarda o que foi abandonado.]',
     `- **Plano seguido:** ${cc.plano_seguido || '—'}.`, '',
     '## 2. Condições de contorno (P-11)', '',
-    '| Item | Valor |',
-    '|:--|:--|',
-    `| Ânimo | ${mdCel(cc.animo)} |`,
-    `| Interesse | ${mdCel(cc.interesse)} |`,
-    `| Harmonia | ${mdCel(cc.harmonia)} |`,
-    `| O que mudou em relação ao plano | ${plano} |`, '',
+    ...tabelaDasCondicoes(a, dados, cc, plano),
+    '',
     '## 3. Observações por dimensão', '',
   ];
   // AS COLUNAS DO CICLO — os blocos e as chaves que o ciclo declara (`captura-XX.json`). Antes,
@@ -1009,6 +1070,9 @@ const Vistas = {
     /* AS DUAS CONVENÇÕES DE CHAVE (§2.1, 11/12/2026) — exportadas para a prova medir a REGRA e a
      * contagem, e não a substituição que ela fez num caso real. */
     marcaDaColuna, exercicioDaColuna, chavesSemColuna,
+    /* AS CONDIÇÕES, DE TURMA OU DE CADA UMA (11/12/2026) — exportada para a prova medir a ESCOLHA
+     * entre as duas formas, e não o texto que uma delas produziu. */
+    respostasPorAluna, tabelaDasCondicoes,
     /* O NOME DO CAMPO, LEGÍVEL (11/12/2026) — exportado para a prova medir a REGRA e não a
      * substituição que ela fez num caso: uma chave nova tem de sair legível sem ninguém a acrescentar
      * ao dicionário. */
