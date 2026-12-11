@@ -993,7 +993,7 @@ saber com quem está a falar antes de a escola existir.
 | # | o que se faz | termina quando |
 |:--|:--|:--|
 | **9** | **O âmbito `aluno` e o registo do token** — sem prazo, com **revogação por aluna** e `noindex` | um token resolve `(escola, ciclo, alunaId)` e nada mais; a revogação fecha-o no acto |
-| **10** | **A página do aluno**, cinco abas (§4.2), com **a listagem empilhada**, a anamnese e a folha da casa | uma família lê sem tradutor, a aula sem marca não gera linha, e a prova mostra que a aluna B não aparece |
+| **10** ◐ | **A página do aluno**, cinco abas (§4.2), com **a listagem empilhada**, a anamnese e a folha da casa | uma família lê sem tradutor, a aula sem marca não gera linha, e a prova mostra que a aluna B não aparece · **feito a 11/12/2026, com uma falta declarada**: as cinco abas, a régua no cabeçalho, a anamnese dela, a listagem que não repete, e a outra aluna ausente — `provar-a-pagina-da-aluna` 43 + `provar-as-abas-da-pagina-da-aluna` 11 num navegador. **Falta**: a página é de UM ciclo; uma aluna com duas modalidades vê o primeiro, e como empilhar dois ciclos é decisão dela |
 | **11** | **A página do professor**, cinco abas (§4.1), em **endereço próprio** e atrás da senha dele | o professor vê o ciclo inteiro e o caderno dele; sem a senha, a página não mostra dado nenhum |
 
 ### Fase D — os envios, e a prova

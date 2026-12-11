@@ -75130,3 +75130,50 @@ pesquisadora sem nada com que trabalhar. A lista é o que a Fase C substitui.
 `provar-o-botao-diz-qual-e-a-aula` novo, **10 asserções** (o link desta aula, outra aula a mudar, o
 ciclo sem id a não inventar, e os dois parâmetros que o formulário lê). Três mutações mordem.
 `correr-provas --mudou motor/nucleo/derivar-ciclo.js` → **0 regressões**.
+
+## 11/12/2026 — A página do aluno existe: o link abre um relatório, e não um `.md` (etapa 10)
+
+**A frase que abriu isto, e é dela:** «ele aparece em arquivo Markdown pra mim. Não me leva pra página.
+[…] a gente não tinha conversado sobre isso? Nós até elaboramos toda uma estrutura de acesso pra o aluno
+chegar até essa página […] cadê? Não temos página». Estava no `PLANO-DOS-RELATORIOS.md` §4.2 desde
+09/12, e o acesso por link existia desde 10/12 — o que faltava era a página. Agora tem.
+
+**O que a página é.** O `/acesso/<token>`, depois de o código conferir, deixou de dizer «o relatório
+ainda está a ser preparado» e passou a ser a página dela: cabeçalho com o nome, a modalidade, o
+professor, o ciclo e o período — e **a régua da turma**, lida do plano, a mesma que os documentos do
+professor imprimem desde a etapa 1. As cinco abas são as que ela desenhou:
+
+| aba | o que mostra |
+|:--|:--|
+| **O que trabalhei** | a listagem empilhada, da aula mais recente para a mais antiga, **sem repetir o que não mudou** — «não precisa ficar repetindo toda vez», e no fim «mais N marcas que continuam como estavam» |
+| **Como estou** | as marcas da última aula com registo, na régua da turma |
+| **O que se espera de mim** | o objetivo geral e os específicos do plano, e o que o PO declara observar, nas palavras do professor |
+| **A minha anamnese** | o que foi medido, quando e por quem — «é uma informação do aluno, é dele» |
+| **As avaliações** | a formativa e a somativa, lidas das `entregas` do índice (etapa 2 da Fase A) |
+
+**A guarda que o `.md` nunca precisou de ter:** a página da Vavá **não pode conter nada da Mari**. O
+`alunaId` vem do **registo do acesso** — o token é a única coisa que viaja no endereço —, e a prova
+mede-o nos dois sentidos, com uma marca única na anamnese de cada uma. Um `?aluna=` aqui seria a porta
+que este mecanismo inteiro existe para fechar.
+
+**Os três defeitos que só a rota mostrou, e cada um virou asserção:**
+
+1. **o pacote não está na raiz da escola, está dentro da turma** — `publicacao/<escola>/<variante>/`.
+   Procurá-lo em `<escola>/ciclos.json` dava 404, e a página saía com «esta aluna não tem nada»: a
+   mentira por omissão que este repositório já pagou caro noutros sítios. A pasta vem do `escola.json`,
+   que é a fonte que o resto do motor usa.
+2. **o `<h1>` duplicado** — a casca já escreve o título como `<h1>`, e o `<header>` escrevia outro.
+3. **o professor a sair como slug** — a matrícula guarda `demi-plie`, e a página mostrava-o. É a mesma
+   família do «nome do campo no papel»: um identificador interno a fazer de nome.
+
+**As medidas.** `provar-a-pagina-da-aluna`, **43 asserções** (as cinco abas, o que ela não afirma, a
+outra aluna a não aparecer, o `alunaId` do registo, a degradação, e o carregador contra o pacote real).
+`provar-as-abas-da-pagina-da-aluna`, **11 asserções num navegador** — porque medir o texto não mede o
+comportamento, e hoje isso custou três commits: um comentário sem o fecho comentou o script inteiro de
+uma página. **Dez mutações, todas mordem** — incluindo «o professor volta a sair como slug» e «o pacote
+volta a ser procurado na raiz», que só morderam depois de a prova passar a exercitar o carregador.
+
+**O que fica dito e não está feito:** a página é de **um** ciclo — uma aluna com mais de uma modalidade
+vê o primeiro no cabeçalho e as abas são desse. O `PLANO-DOS-RELATORIOS` §4.2 admite as duas, e a
+decisão de como empilhar dois ciclos numa página é dela, não minha. E a etapa 9 (o âmbito `aluno` no
+token, com revogação por aluna) **já existe** desde 10/12: o que faltava era a página que ele autoriza.
