@@ -448,7 +448,16 @@ const RITMO = {
       turmas: ['Rosa'], alunas: ['Ana', 'Bia'],
     }];
     const VINCULOS_CARTAO = [
-      { id: 'ana-bale', aluna: 'Ana', modalidade: 'Balé clássico', professor: 'demi-plie' },
+      { id: 'ana-bale', aluna: 'Ana', modalidade: 'Balé clássico', professor: 'demi-plie',
+        /* O MOTIVO DO AJUSTE, para o nicho «Informações» o mostrar quando existe (11/12/2026).
+         * Sem `substitui`/`derivadoDe` ele não acende o selo «ajustada em» — é só o texto. */
+        motivoDoAjuste: 'a aluna pediu para mudar de professora' },
+    ];
+    /* OS REGISTOS DAS ALUNAS — o CPF e o telefone vivem AQUI, e não no vínculo (11/12/2026). É o
+     * cadastro da pessoa, e é dele que o nicho «Informações» os lê. */
+    const REGISTOS_CARTAO = [
+      { id: 'ana', apelido: 'Ana', cpf: '46143489005', telefone: '(53) 99999-0000', pessoaId: 'ana' },
+      { id: 'caio', apelido: 'Caio', pessoaId: 'caio' },
     ];
     const ELENCOS_CARTAO = [{ id: 'ami', nome: 'Elenco do Ami', alunas: ['Ana'] }];
     /* A «Bia» está na turma Rosa pela curadoria, e por isso tem os três nichos; o «Caio» não está
@@ -456,7 +465,7 @@ const RITMO = {
     const htmlPessoas = bastidores.paginaProducao('breu', {}, PROFS_CARTAO, ['Ana', 'Caio'],
       'Demi Plié', 'demi-plie', SALA_CARTAO, [], {}, CURADORIA_CARTAO, [], [],
       { professores: new Set(), turmas: new Set(), termos: new Set(), planos: 0 },
-      null, null, ELENCOS_CARTAO, null, null, VINCULOS_CARTAO, null, null, null, null);
+      null, null, ELENCOS_CARTAO, null, null, VINCULOS_CARTAO, null, REGISTOS_CARTAO, null, null);
     const cartaoDe = (seletor) => {
       const i = htmlPessoas.indexOf(seletor);
       return i === -1 ? '' : htmlPessoas.slice(i, htmlPessoas.indexOf('</li>', i));
@@ -497,16 +506,148 @@ const RITMO = {
     /* ---- 2. O CARTÃO DA ALUNA ---- */
     const daAna = cartaoDe('data-aluna="Ana"');
     const daBia = cartaoDe('data-aluna="Caio"');
-    conferir('com turma, a aluna tem TRÊS nichos: modalidade, anamnese e turma',
-      JSON.stringify(paineis(daAna)) === JSON.stringify(['modalidade', 'anamnese', 'turma']),
+    /* ── «INFORMAÇÕES», E DEIXOU DE SER «MODALIDADE» (11/12/2026) ──────────────────────────
+     *
+     * «No modalidade você vai mostrar, vai se chamar informações, não mais modalidade.» O nicho
+     * mudou de SUJEITO: os outros dois falam de uma turma e de uma anamnese — coisas que existem
+     * ou não, e que podem ser duas —, e este fala da pessoa. */
+    conferir('com turma, a aluna tem TRÊS nichos: informações, anamnese e turma',
+      JSON.stringify(paineis(daAna)) === JSON.stringify(['informacoes', 'anamnese', 'turma']),
       paineis(daAna));
     conferir('sem turma, são DOIS — e a fila usa a `.trio-duo`, senão ficava um terço vazio',
-      JSON.stringify(paineis(daBia)) === JSON.stringify(['modalidade', 'anamnese'])
+      JSON.stringify(paineis(daBia)) === JSON.stringify(['informacoes', 'anamnese'])
         && /class="trio trio-duo"/.test(daBia),
       { paineis: paineis(daBia), trio: /class="trio[^"]*"/.exec(daBia) });
-    conferir('o nicho da modalidade diz a modalidade que ela estuda',
-      /<span class="trio-k">Modalidade<\/span>/.test(daAna) && /Balé clássico/.test(daAna),
-      daAna.slice(0, 400));
+
+    /* O VALOR DA CAIXA FECHADA É O TELEFONE — «quando tá fechado esse nicho novo […] o que vai
+     * aparecer é o telefone de contato da aluna». É o único dos quatro dados que se usa SEM abrir. */
+    conferir('fechado, o nicho «Informações» mostra o TELEFONE da aluna',
+      /data-balao="informacoes"[\s\S]{0,300}?<span class="trio-v">\(53\) 99999-0000<\/span>/.test(daAna),
+      /data-balao="informacoes"[\s\S]{0,300}?<span class="trio-v">([^<]*)</.exec(daAna));
+    conferir('…e diz que não há número, em vez de ficar vazio, quando ela ainda não tem',
+      /data-balao="informacoes"[\s\S]{0,300}?<span class="trio-v">sem telefone<\/span>/.test(daBia),
+      /data-balao="informacoes"[\s\S]{0,300}?<span class="trio-v">([^<]*)</.exec(daBia));
+
+    const painelInfo = (() => {
+      const a = daAna.indexOf('data-painel="informacoes"');
+      return a === -1 ? '' : daAna.slice(a, daAna.indexOf('data-painel="anamnese"', a));
+    })();
+    conferir('aberto, o nicho diz a aluna, o telefone, o CPF e a modalidade',
+      ['Aluna', 'Telefone', 'CPF', 'Modalidade'].every((k) => painelInfo.indexOf('>' + k + '<') !== -1),
+      painelInfo.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300));
+    /* O CPF VAI MASCARADO — três dígitos de cada ponta, o miolo tapado. A asserção é DUPLA: a
+     * máscara está lá, e o número inteiro NÃO está. Sem a segunda, uma máscara que coexistisse com
+     * o número cru passaria. */
+    conferir('…e o CPF vem MASCARADO: três dígitos de cada ponta, o miolo tapado',
+      painelInfo.indexOf('461.***.***-005') !== -1, painelInfo.replace(/<[^>]*>/g, ' ').slice(0, 300));
+    conferir('…e o número inteiro do CPF NÃO aparece em sítio nenhum do cartão',
+      daAna.indexOf('46143489005') === -1 && painelInfo.indexOf('461444') === -1,
+      null);
+    /* O MOTIVO APARECE SÓ QUANDO EXISTE — «a gente também vai dizer quando existir o motivo». */
+    conferir('…e o motivo do ajuste, quando existe',
+      /Motivo do ajuste[\s\S]{0,80}a aluna pediu para mudar de professora/.test(painelInfo),
+      painelInfo.replace(/<[^>]*>/g, ' ').slice(0, 300));
+    conferir('…e NÃO aparece na aluna que nunca foi ajustada',
+      daBia.indexOf('Motivo do ajuste') === -1, null);
+
+    /* ── A ANAMNESE FECHADA PASSA A DIZER O ESTADO (11/12/2026) ─────────────────────────────
+     *
+     * «Você não vai mais mostrar o nome do professor, porque precisa ser mais funcional esse
+     * nicho. Vai mostrar o estado. Porque aí a decisão é melhor tomada sabendo se a anamnese foi
+     * feita ou não, do que saber quem foi o professor.» */
+    conferir('fechado, o nicho «Anamnese» deixa de dizer o professor',
+      !/data-balao="anamnese"[\s\S]{0,300}?Demi Plié/.test(daAna),
+      /data-balao="anamnese"[\s\S]{0,300}?<span class="trio-v">([\s\S]*?)<\/span><span class="trio-q"/.exec(daAna));
+    conferir('…e passa a ter o lugar do ESTADO, que o cliente preenche',
+      /data-balao="anamnese"[\s\S]{0,400}?data-anamnese-estado-de="ana-bale"/.test(daAna),
+      /data-balao="anamnese"[\s\S]{0,400}?<span class="trio-v">([\s\S]*?)<\/span><span class="trio-q"/.exec(daAna));
+    conferir('…e a aluna sem vínculo diz «sem vínculo» em vez de ficar em branco',
+      daBia.indexOf('sem vínculo') !== -1, null);
+    conferir('o professor continua a ler-se DENTRO do painel, que é onde a pergunta é essa',
+      /data-painel="anamnese"[\s\S]{0,600}?Professor<\/span><span class="trio-v">Demi Plié/.test(daAna),
+      null);
+
+    /* A MODALIDADE ENTRA NA TURMA — «a modalidade balé clássico vai pra turma, o nicho turma». */
+    {
+      const a = daAna.indexOf('data-painel="turma"');
+      const painelT = a === -1 ? '' : daAna.slice(a);
+      conferir('o nicho da TURMA passa a dizer a modalidade que ela escolheu',
+        /Modalidade<\/span><span class="trio-v">Balé clássico/.test(painelT),
+        painelT.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300));
+    }
+
+    /* ── O ESTADO DA ANAMNESE NA CAIXA FECHADA, A CORRER (11/12/2026) ────────────────────────
+     *
+     * As asserções acima leem o HTML SERVIDO, e o estado não vem nele: o índice dos envelopes é
+     * rede, e o lugar nasce com «…». Medir só o HTML diria que o lugar existe — não que ele é
+     * preenchido. E é o preenchimento que ela vai ver.
+     *
+     * É a mesma lição das abas do telemóvel: uma prova que mede a marcação e não o caminho deixa
+     * passar o defeito que só aparece quando alguém usa. */
+    {
+      let JSDOM6 = null;
+      let VC6 = null;
+      try { ({ JSDOM: JSDOM6, VirtualConsole: VC6 } = require('jsdom')); } catch (e) { JSDOM6 = null; }
+      if (!JSDOM6) {
+        console.log('  (jsdom ausente — o estado da anamnese não foi medido a correr)');
+      } else {
+        const MATRICULAS_DA_LISTA = [
+          { id: 'ana-bale', aluna: 'Ana', modalidade: 'Balé clássico', professor: 'demi-plie',
+            anamnese: { estado: 'concluida', desde: '2026-11-01' } },
+        ];
+        const htmlL = bastidores.paginaProducao('breu', {},
+          [{ nome: 'Demi Plié', slug: 'demi-plie' }], ['Ana'], 'Demi', 'demi-plie',
+          [], [], {}, CURADORIA_CARTAO, [], [],
+          { professores: new Set(), turmas: new Set(), termos: new Set(), planos: 0 },
+          null, null, [], null, null, VINCULOS_CARTAO, null, REGISTOS_CARTAO, null, null);
+        const vcL = new VC6();
+        const errosL = [];
+        vcL.on('jsdomError', (e) => errosL.push(String((e && e.message) || e).split('\n')[0]));
+        vcL.on('error', () => {});
+        const domL = new JSDOM6(htmlL.replace(/<script src="[^"]*"><\/script>/g, ''), {
+          runScripts: 'dangerously', url: BASE + '/bastidores/estudio#alunas',
+          pretendToBeVisual: true, virtualConsole: vcL,
+          beforeParse(w) {
+            w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {},
+              addListener() {}, removeListener() {} });
+            w.alert = () => {};
+            w.confirm = () => true;
+            w.scrollTo = () => {};
+            Object.defineProperty(w, 'sessionStorage', { configurable: true, value: {
+              getItem: (k) => (k === 'producao:token' ? 'tok' : null),
+              setItem() {}, removeItem() {} } });
+            w.fetch = (u) => {
+              const url = String(u);
+              const corpo = url.indexOf('/api/bastidores/matriculas') !== -1
+                ? { ok: true, matriculas: MATRICULAS_DA_LISTA, lido: true }
+                : { ok: true };
+              return Promise.resolve({ ok: true, status: 200,
+                json: () => Promise.resolve(corpo), text: () => Promise.resolve('') });
+            };
+          },
+        });
+        const wL = domL.window;
+        const dL = wL.document;
+        await new Promise((r) => wL.setTimeout(r, 500));
+        try { wL.document.getElementById('sec-alunas').hidden = false; } catch (e) { /* sem secção */ }
+        const fechada = dL.querySelector('[data-anamnese-estado-de="ana-bale"]');
+        const dentro = dL.querySelector('[data-anamnese-de="ana-bale"]');
+        conferir('a caixa fechada da anamnese passa a dizer o ESTADO, e não o professor',
+          Boolean(fechada) && fechada.textContent === 'feita'
+          && !/Demi/.test((fechada.closest('.trio-item') || {}).textContent || ''),
+          fechada && fechada.textContent);
+        conferir('…com o selo do estado (o mesmo vocabulário do painel)',
+          Boolean(fechada) && /selo\s+ok/.test(fechada.className), fechada && fechada.className);
+        conferir('…e o painel, ao lado, diz a frase inteira',
+          Boolean(dentro) && dentro.textContent === 'anamnese feita',
+          dentro && dentro.textContent);
+        /* A LEITURA É UMA SÓ: as duas caixas dizem o mesmo estado porque saem do mesmo `fetch`. */
+        conferir('…e as duas nascem da MESMA leitura (um estado por cartão, não dois)',
+          Boolean(fechada) && Boolean(dentro)
+          && /feita/.test(fechada.textContent) && /feita/.test(dentro.textContent), null);
+        conferir('a página não lançou erro ao preencher o estado', errosL.length === 0, errosL.slice(0, 2));
+      }
+    }
     /* O ESTADO DA ANAMNESE MUDOU DE SÍTIO: saiu da linha de cima (o vínculo) e passou para dentro
      * do nicho — o lugar reservado tem de estar lá dentro, e não no cartão à solta. */
     const painelAnamnese = (() => {

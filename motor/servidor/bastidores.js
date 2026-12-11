@@ -253,6 +253,10 @@ const perfilNucleo = require('../nucleo/perfil-do-professor.js');
  * página. Uma lista paralela aqui divergiria do catálogo no dia em que se acrescentasse uma
  * modalidade, e ninguém daria por isso. */
 const nomeDaModalidade = perfilNucleo.nomeDaModalidade;
+/* A MÁSCARA DO CPF — a mesma do link de acesso (11/12/2026). O `liberacao.js` é puro e já é a
+ * autoridade do «três de cada ponta, o miolo tapado»; uma segunda máscara aqui divergiria da
+ * primeira no dia em que alguém decidisse mascarar de outra maneira. */
+const liberacaoDoNucleo = require('../nucleo/liberacao.js');
 // A pergunta «isto é orçamento?» tem dono próprio (`subpedidos.js`): há duas frases para o mesmo
 // facto — a nossa e a do Cloudflare —, e quem as conhece é o módulo que conta.
 const { ehOrcamento } = require('./subpedidos.js');
@@ -8841,21 +8845,76 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
           return sala && String(sala.modalidade || '') === String(modalidade || '');
         });
 
-        const painelDasModalidades = vinculos.length
+        /* ── «INFORMAÇÕES», E DEIXOU DE SER «MODALIDADE» (11/12/2026) ──────────────────────
+         *
+         * «No modalidade você vai mostrar, vai se chamar informações, não mais modalidade. […]
+         * Porque além da gente dizer qual é a modalidade que a aluna escolheu, qual é a turma a
+         * qual ela pertence, e a turma já temos um nicho que se chama turma […] A gente vai dizer
+         * aqui as informações da aluna.»
+         *
+         * O NICHO MUDOU DE SUJEITO, e é isso que a renomeação diz: os outros dois falam de uma
+         * TURMA e de uma ANAMNESE — coisas que existem ou não existem, e que podem ser duas. Este
+         * fala da PESSOA, e uma pessoa tem um telefone e um CPF. Por isso ele deixou de ser um
+         * bloco por vínculo (era «Modalidade», com modalidade + turma) e passou a ser um bloco só,
+         * com o que é dela.
+         *
+         * O CPF VAI MASCARADO, e pela MESMA função do link de acesso (`liberacao.mascararCpf`):
+         * três dígitos de cada ponta, o miolo tapado. É dado sensível, e a lista precisa dele para
+         * distinguir duas «Maria Júlia» — não para o mostrar.
+         *
+         * O MOTIVO DO AJUSTE APARECE SÓ QUANDO EXISTE — «a gente também vai dizer quando existir o
+         * motivo». Um campo com «—» a dizer que não houve ajuste é ruído numa ficha que se lê em
+         * cinco segundos. */
+        const doRegisto = registoDela || {};
+        /* A MODALIDADE QUE A LISTA JÁ CONHECE — declarada ANTES dos painéis, e não depois.
+         *
+         * A primeira versão desta mudança deixou-a onde estava (no fim do bloco, junto do que
+         * alimentava as caixas fechadas) e o painel novo, que agora a lê, caiu na zona morta do
+         * `const`: «Cannot access 'modalidadesDela' before initialization». Não é um erro de
+         * lógica, é de ordem — e só aparece ao RENDERIZAR, que é a razão de a página ser gerada
+         * nesta bancada antes de se afirmar que está pronta.
+         *
+         * A lista dos professores já não existe: ela alimentava a caixa fechada do nicho da
+         * anamnese, que passou a mostrar o ESTADO. O professor continua a ler-se onde a pergunta é
+         * essa — dentro do painel, bloco a bloco, por vínculo. */
+        const modalidadesDela = [...new Set(vinculos.map((v) => v.modalidade).filter(Boolean))];
+        const motivoDoUltimoAjuste = (() => {
+          const com = meus.filter((m) => m && m.motivoDoAjuste);
+          const ultimo = com.length ? com[com.length - 1] : null;
+          return ultimo ? String(ultimo.motivoDoAjuste) : '';
+        })();
+        const painelDasInformacoes = '<div class="trio-grade">' +
+          '<div><span class="trio-k">Aluna</span><span class="trio-v">' + esc(a) + '</span></div>' +
+          '<div><span class="trio-k">Telefone</span><span class="trio-v">'
+            + esc(String(doRegisto.telefone || '').trim() || 'sem telefone cadastrado')
+            + '</span></div>' +
+          '<div><span class="trio-k">CPF</span><span class="trio-v">'
+            + esc(liberacaoDoNucleo.mascararCpf(doRegisto.cpf) || '—') + '</span></div>' +
+          /* A MODALIDADE FICA AQUI **E** NO NICHO DA TURMA, e não é descuido: a pergunta «o que
+           * ela estuda» é da pessoa; a pergunta «em que turma, de que modalidade» é da turma. Umas
+           * palavras dela pedem-na aqui («a gente vai dizer que ela tá na modalidade de balé
+           * clássico»), outras levam-na para a turma («a modalidade vai pra dentro do nicho
+           * turma»). E há uma razão prática para ficar também aqui: uma aluna LIVRE não tem turma,
+           * e sem esta linha a modalidade dela não se leria em sítio nenhum. */
+          '<div><span class="trio-k">Modalidade</span><span class="trio-v">'
+            + esc(modalidadesDela.join(' · ') || '—') + '</span></div>' +
+          (motivoDoUltimoAjuste
+            ? '<div><span class="trio-k">Motivo do ajuste</span><span class="trio-v">'
+              + esc(motivoDoUltimoAjuste) + '</span></div>'
+            : '') +
+          '</div>';
+
+        /* A ANAMNESE, POR VÍNCULO — e cada bloco diz DE QUE MODALIDADE É, desde 11/12/2026.
+         *
+         * Uma aluna pode ter dois vínculos (clássico e jazz), cada um com o seu professor e a sua
+         * anamnese. Sem a modalidade na primeira linha, os dois blocos eram indistinguíveis: dois
+         * pares «Professor/Estado» e nada a dizer qual era qual. A modalidade saiu do nicho que
+         * mudou de nome e ficou aqui, onde é a identificação do próprio bloco. */
+        const painelDaAnamnese = vinculos.length
           ? vinculos.map((v, i) => empilharFaixa(
               '<div class="trio-grade"' + (v.id ? ' data-vinculo="' + esc(v.id) + '"' : '') + '>' +
               '<div><span class="trio-k">Modalidade</span><span class="trio-v">'
                 + esc(v.modalidade || '—') + '</span></div>' +
-              '<div><span class="trio-k">Turma</span><span class="trio-v">' +
-                (turmasDaModalidade(v.modalidade).length
-                  ? esc(turmasDaModalidade(v.modalidade).join(', '))
-                  : 'sem turma') + '</span></div>' +
-              '</div>', i)).join('')
-          : '<p class="trio-frase">Nenhuma modalidade escolhida ainda — e nenhuma turma a declara.</p>';
-
-        const painelDaAnamnese = vinculos.length
-          ? vinculos.map((v, i) => empilharFaixa(
-              '<div class="trio-grade">' +
               '<div><span class="trio-k">Professor</span><span class="trio-v">'
                 + esc(nomeDoProfessorDoVinculo(v.professor) || '—') + '</span></div>' +
               '<div><span class="trio-k">Estado</span><span class="trio-v">' +
@@ -8888,6 +8947,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
             : null;
           return {
             sala: String(nomeSala),
+            modalidade: String((sala && sala.modalidade) || modalidadeDoVinculo || ''),
             ritmo: faixa ? ritmoEmLinha(faixa) : '',
             grau: String((c && c.grau) || ''),
             nivel: String((enq && enq.nivel && enq.nivel.rotulo) || ''),
@@ -8904,6 +8964,16 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
                * balão que o teclado também alcança, e o mesmo texto vai no da caixa fechada. */
               '<div><span class="trio-k">Sala</span><span class="trio-v"' +
                 (t.ritmo ? ' title="' + esc(t.ritmo) + '"' : '') + '>' + esc(t.sala) + '</span></div>' +
+              /* A MODALIDADE ENTRA NA TURMA (11/12/2026) — «a modalidade balé clássico vai pra
+               * turma, o nicho turma. […] aí diz qual é a sala, cortina branca, o nível básico 1, o
+               * professor, o grau, o elenco e a modalidade a que ela escolheu.» E é o sítio certo:
+               * a turma é identificada pela modalidade, e é ela que o plano de ensino lê.
+               *
+               * O valor passa pelo `nomeDaModalidade` porque a sala guarda o `id` do catálogo
+               * (`bale-classico`) e a ficha diz «Balé clássico» — a mesma tradução que o cartão da
+               * sala já faz. */
+              '<div><span class="trio-k">Modalidade</span><span class="trio-v">' +
+                esc(nomeDaModalidade(t.modalidade) || '—') + '</span></div>' +
               '<div><span class="trio-k">Grau</span><span class="trio-v">' + esc(t.grau || '—') + '</span></div>' +
               '<div><span class="trio-k">Nível</span><span class="trio-v">' + esc(t.nivel || '—') + '</span></div>' +
               '<div><span class="trio-k">Elenco</span><span class="trio-v">' + esc(t.elenco || '—') + '</span></div>' +
@@ -8912,10 +8982,6 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
               '</div>', i)).join('')
           : '';
 
-        /* A MODALIDADE E O PROFESSOR QUE A LISTA JÁ CONHECE, para as caixas fechadas. */
-        const modalidadesDela = [...new Set(vinculos.map((v) => v.modalidade).filter(Boolean))];
-        const professoresDela = [...new Set(vinculos.map((v) => nomeDoProfessorDoVinculo(v.professor))
-          .filter(Boolean))];
 
         /* OS DOIS BOTÕES DA LINHA SAÍRAM (02/12/2026).
          *
@@ -8960,10 +9026,40 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
              * duas, a folha tem a `.trio-duo` — e é ela que se usa, senão as duas caixas ficariam
              * com um terço cada e um vazio ao lado, a dizer que falta uma. */
           '<div class="trio' + (asTurmas.length ? '' : ' trio-duo') + '">'
-          + metricaDoNicho('Modalidade', esc(modalidadesDela.join(' · ') || '—'), 'modalidade',
-            'ver a modalidade que esta aluna estuda')
-          + metricaDoNicho('Anamnese', esc(professoresDela.join(' · ') || '—'), 'anamnese',
-            'ver o professor que fez a anamnese e o estado dela')
+          /* O NICHO «MODALIDADE» DEU LUGAR A «INFORMAÇÕES», e o valor da caixa FECHADA é o
+           * TELEFONE (11/12/2026).
+           *
+           * «Quando tá fechado esse nicho novo, que vai renomear pra informações a respeito da
+           * aluna, o que vai aparecer é o telefone de contato da aluna. É isso que tem que fazer.»
+           *
+           * E é o valor certo para a caixa fechada: é o único dos quatro dados que se usa SEM
+           * abrir nada — quem está ao balcão procura o número, não o CPF. Quando não há número,
+           * diz-se que não há; uma caixa fechada vazia manda abrir para descobrir o mesmo nada. */
+          + metricaDoNicho('Informações', esc(String(doRegisto.telefone || '').trim() || 'sem telefone'),
+            'informacoes', 'ver as informações desta aluna: telefone, CPF e modalidade')
+          /* A ANAMNESE FECHADA PASSA A DIZER O ESTADO, E NÃO O PROFESSOR (11/12/2026).
+           *
+           * «No nicho anamnese você mostra na anamnese o nome do professor quando o nicho está
+           * fechado. Você não vai mais mostrar o nome do professor, porque precisa ser mais
+           * funcional esse nicho. Vai mostrar o estado. Porque aí a decisão é melhor tomada sabendo
+           * se a anamnese foi feita ou não, do que saber quem foi o professor.»
+           *
+           * E o argumento é o da caixa fechada: ela existe para decidir sem abrir. «Demi Plié» não
+           * decide nada; «feita» ou «pedida» decide. O professor continua no painel, que é onde se
+           * procura quando a pergunta é essa.
+           *
+           * O LUGAR RESERVADO É O MESMO MECANISMO DA LISTA: o estado exige o índice dos envelopes,
+           * que é rede, e por isso nasce com `…` e é preenchido por `pintarEstadosDasAnamneses`.
+           * Um atributo próprio (`data-anamnese-estado-de`) porque o texto é outro — aqui é uma
+           * palavra com selo, no painel é a frase inteira. */
+          + metricaDoNicho('Anamnese',
+            vinculos.length
+              ? vinculos.map((v) => (v.semVinculo
+                ? '<span class="selo discreto">nunca pedida</span>'
+                : '<span class="selo discreto" data-anamnese-estado-de="' + esc(v.id) + '">…</span>'))
+                .join(' ')
+              : '<span class="selo discreto">sem vínculo</span>',
+            'anamnese', 'ver se a anamnese foi feita, e quem a faz')
           + (asTurmas.length
             ? metricaDoNicho('Turma', '<span' + (asTurmas[0].ritmo
                 ? ' title="' + esc(asTurmas[0].ritmo) + '"' : '') + '>'
@@ -8971,7 +9067,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
                 'ver a turma desta aluna: sala, grau, nível, elenco e professor')
             : '')
           + '</div>'
-          + '<div class="trio-painel" data-painel="modalidade" hidden>' + painelDasModalidades + '</div>'
+          + '<div class="trio-painel" data-painel="informacoes" hidden>' + painelDasInformacoes + '</div>'
           + '<div class="trio-painel" data-painel="anamnese" hidden>' + painelDaAnamnese + '</div>'
           + (asTurmas.length
             ? '<div class="trio-painel" data-painel="turma" hidden>' + painelDasTurmas + '</div>'
@@ -15508,8 +15604,14 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '}' +
     'function pintarEstadosDasAnamneses(){' +
     '  var alvos = document.querySelectorAll("[data-anamnese-de]");' +
+    /* AS CAIXAS FECHADAS (11/12/2026) — o mesmo estado, uma palavra. «No nicho anamnese […] você
+     * não vai mais mostrar o nome do professor […] Vai mostrar o estado.» É o segundo sítio onde o
+     * estado vive, e por isso é o segundo `querySelectorAll` — a leitura é UMA, e é isto que faz
+     * valer a pena tê-los na mesma função: duas leituras dariam dois instantes e, num dia de rede
+     * má, dois estados diferentes no mesmo cartão. */
+    '  var fechadas = document.querySelectorAll("[data-anamnese-estado-de]");' +
     '  var precisaDoMapa = !ANAMNESE_DAS_ALUNAS;' +
-    '  if (!alvos.length && !precisaDoMapa) return;' +
+    '  if (!alvos.length && !fechadas.length && !precisaDoMapa) return;' +
     '  fetch("/api/bastidores/matriculas").then(function(r){ return r.json(); }).then(function(d){' +
     '    var porId = {};' +
     '    var porAluna = {};' +
@@ -15522,6 +15624,25 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '      porAluna[quem].push(m);' +
     '    });' +
     '    ANAMNESE_DAS_ALUNAS = porAluna;' +
+    /* A CAIXA FECHADA PRIMEIRO, e com o mesmo desfecho por estado — muda só a extensão da frase.
+     * Em nenhum caso se escreve «por pedir» quando a leitura falhou: uma anamnese feita que a
+     * leitura não viu leria como uma que ninguém pediu. */
+    '    Array.prototype.slice.call(fechadas).forEach(function(el){' +
+    '      var m = porId[el.getAttribute("data-anamnese-estado-de")];' +
+    '      if (!m) { el.textContent = "sem vínculo"; el.className = "selo discreto"; return; }' +
+    '      var af = m.anamnese || {};' +
+    '      if (!af.estado) {' +
+    '        el.textContent = "não lido";' +
+    '        el.className = "selo discreto";' +
+    '        el.title = "o índice dos envelopes não se leu agora — não quer dizer que a anamnese não exista";' +
+    '        return;' +
+    '      }' +
+    '      el.textContent = af.estado === "concluida" ? "feita" : "pedida";' +
+    '      el.className = "selo " + (af.estado === "concluida" ? "ok" : "alerta");' +
+    '      el.title = af.estado === "concluida"' +
+    '        ? "a anamnese foi feita" + (af.desde ? " em " + af.desde.split("-").reverse().join("/") : "")' +
+    '        : "pedida" + (af.desde ? " em " + af.desde.split("-").reverse().join("/") : "") + " — o professor a fará no tempo dele";' +
+    '    });' +
     '    Array.prototype.slice.call(alvos).forEach(function(el){' +
     '      var m = porId[el.getAttribute("data-anamnese-de")];' +
     '      if (!m) { el.textContent = ""; return; }' +
@@ -26472,7 +26593,6 @@ async function fetch(request, env, extras) {
     const autorizado = await autorizacaoDirecaoOk(env, { token: tokenDoPedido(request) });
     if (!autorizado) return json(401, { ok: false, erro: 'entre no Estúdio para ver os acessos desta escola' });
     const acessos = require('./acessos.js');
-    const liberacaoDoNucleo = require('../nucleo/liberacao.js');
     const [lidos, ips] = await Promise.all([acessos.lerAcessos(kv, escola), acessos.lerIps(kv, escola)]);
     if (!lidos.ok) return json(503, { ok: false, erro: lidos.erro });
     const agora = new Date().toISOString();

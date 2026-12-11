@@ -254,13 +254,26 @@ async function principal() {
   provar('o cartão da aluna traz um lugar por vínculo',
     (html.match(/data-vinculo="/g) || []).length >= 2,
     (html.match(/data-vinculo="/g) || []).length);
-  /* O VÍNCULO PASSOU A SER UM NICHO (02/12/2026). Ele era uma linha de texto — modalidade, turma e
-   * professor numa frase —, e agora é o painel «Modalidade» do cartão: um bloco por vínculo, com a
-   * modalidade e a turma, e o professor no painel «Anamnese». O `data-vinculo` continua a marcar o
-   * bloco, e é por ele que se encontra o vínculo certo. */
-  provar('o nicho do vínculo diz a modalidade, e a turma em que ela está',
+  /* O VÍNCULO PASSOU A SER UM NICHO (02/12/2026), e o bloco dele MUDOU DE CASA a 11/12/2026.
+   *
+   * Era o painel «Modalidade» — modalidade e turma —, e o professor no painel «Anamnese». Com a
+   * renomeação para «Informações» (que passou a falar da PESSOA, e não do vínculo), o bloco por
+   * vínculo ficou onde sempre pertenceu: na ANAMNESE, que é a única das três coisas que existe por
+   * vínculo. E ganhou a modalidade como primeira linha, porque sem ela dois vínculos de duas
+   * modalidades eram dois pares «Professor/Estado» indistinguíveis.
+   *
+   * O `data-vinculo` continua a marcar o bloco. A TURMA deixou de estar aqui: ela tem nicho
+   * próprio, e é lá que se lê. */
+  provar('o bloco do vínculo diz a modalidade, o professor e o estado',
     /data-vinculo="[^"]+"[\s\S]{0,400}?<span class="trio-k">Modalidade<\/span><span class="trio-v">Balé clássico<\/span>/.test(html)
-    && /<span class="trio-k">Turma<\/span><span class="trio-v">[^<]+<\/span>/.test(html));
+    && /data-vinculo="[^"]+"[\s\S]{0,400}?<span class="trio-k">Estado<\/span>/.test(html));
+  provar('…e é o painel da ANAMNESE que o leva, e não o «Informações»',
+    (() => {
+      const i = html.indexOf('data-vinculo="');
+      if (i === -1) return false;
+      const antes = html.lastIndexOf('data-painel=', i);
+      return antes !== -1 && html.slice(antes, antes + 30).indexOf('anamnese') !== -1;
+    })());
   provar('…e o professor do vínculo está no nicho da anamnese',
     /<span class="trio-k">Professor<\/span><span class="trio-v">Demi Plier/.test(html));
   provar('«Derivar» leva o vínculo, a modalidade e o professor no botão',
