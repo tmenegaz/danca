@@ -74235,3 +74235,60 @@ de preencher o estado → **1**.
 no HEAD, medidas com `git stash` — são do cartão da SALA e do PROFESSOR (o ritmo, a régua, o nicho do
 professor e a tradição), não da aluna. Ficam declaradas aqui para a próxima sessão não as atribuir a
 esta mudança.
+
+## 11/12/2026 — A turma amplia por TURMA, e a anamnese diz quando foi feita
+
+> «Quando a aluna está em mais de uma modalidade, no nicho da turma, em modalidades vai aparecer ali
+> que ela, além de fazer ballet clássico, ela faz também jazz. […] Isso vai ser ampliado dentro do
+> nicho turma, que afinal de contas pode até ser a mesma sala, mas é outra turma. É outro grau, é
+> outro elenco, é tudo diferente, né? Então vai ampliando. Isso tem que ficar claro.»
+>
+> «Uma coisa que falta aqui na informação da anamnese da aluna é a data em que essa anamnese foi
+> feita. Isso precisa existir. Porque as anamneses vão sendo empilhadas também.»
+
+**O DEFEITO QUE O PRIMEIRO PEDIDO FECHA, e que era invisível numa escola de uma turma por aluna.** A
+lista das turmas de uma aluna vinha dos **nomes das salas**, e deduplicava por sala; o painel
+procurava a curadoria com `find`, e `find` devolve a **primeira** que casa. Uma aluna em duas turmas
+da mesma sala — outro grau, outro elenco, outro professor — ficava com **um** bloco, e o segundo
+desaparecia sem aviso. Não era um erro de dados: a lista perguntava «em que salas» quando a pergunta
+é «em que turmas».
+
+**O que passou a ser.** A chave do mapa é o par **(curadoria × sala)**, e cada turma é um bloco com o
+seu grau, nível, elenco e professor. E a caixa **fechada** passou a dizer o que distingue as turmas:
+
+| caso | o valor da caixa fechada |
+|:--|:--|
+| uma turma | a sala, com o ritmo no `title` — como era |
+| duas modalidades | as **modalidades**: «Balé clássico · Jazz contemporâneo» |
+| duas turmas da mesma modalidade | as **salas** |
+| a mesma sala duas vezes | «Rosa · 2 turmas» — repetir o nome não diz nada |
+
+**A DATA, E O VERBO COM ELA.** O campo já existia no dado (`anamnese.desde` — `pedidaEm` quando
+pedida, `gerado_em` quando concluída) e só se lia num `title`. Agora é um campo do painel, por
+vínculo, e o valor diz **qual** é a data: «feita em 01/11/2026» ou «pedida em 01/11/2026». `Data ·
+01/11/2026` ao lado de `Estado · pedida` faria o leitor concluir que foi feita nesse dia — e é
+exactamente a leitura errada que o empilhamento torna fácil. Vem da **mesma leitura** do estado; dois
+`fetch` dariam dois instantes e, num dia de rede má, dois estados no mesmo cartão.
+
+**As medidas.** `provar-salas-e-elencos.js` de 301 para **311** asserções (as 7 vermelhas antigas do
+cartão da SALA e do PROFESSOR continuam as mesmas, medidas com `git checkout` sobre o HEAD). A prova
+mede os **três casos no mesmo render** — duas modalidades, a mesma sala duas vezes, e uma só (o
+controlo) — e mede o **preenchimento** da data em jsdom, e não só a marcação: o lugar nasce com `…`.
+
+**As mutações, e todas mordem:** deduplicar por sala → **2**; a caixa fechada a mostrar as salas em
+vez das modalidades → **1**; o cliente a deixar de preencher a data → **1**; a data sem o verbo
+(«01/11/2026» e não «feita em 01/11/2026») → **1**.
+
+`correr-provas --mudou motor/servidor/bastidores.js --paralelo=3` → **0 regressões**, 40 vermelhas já
+conhecidas; `check-identidade` 23 ok.
+
+**Duas correcções de casa, do mesmo dia.** A tabela dos três nichos da aluna em `IDENTIDADE-VISUAL.md`
+ainda dizia «Modalidade», que deixou de existir a 11/12. E `provar-compasso-limpo` **passou** — estava
+na lista das vermelhas, e uma vermelha que passa é uma regressão que ninguém verá; saiu da lista
+(medida sozinha, e verde).
+
+**O que ela ainda tem de testar à mão:** o cartão de uma aluna em duas turmas, e a data da anamnese no
+painel. E o que fica por fazer é dela: o preenchimento dos telefones das alunas que já existem.
+
+**E o que sobra do canal de chamados é a fase 8** — a **0a**, o portão por IP —, que é também a Fase 0
+do `PLANO-DOS-RELATORIOS.md`: os dois planos encontram-se exactamente aí. Não foi começada hoje.
