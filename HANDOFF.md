@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-11T08:43:46-0300`
-Commit atual: `c2ee95e2` — docs(estrutura): o registo da listagem coerente — e o critério que os quatro pedidos têm em comum
+Gerado em: `2026-12-11T09:52:56-0300`
+Commit atual: `4b64f3a0` — chore(tools): a checagem 8 passa a medir a página dos endereços
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,13 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+4b64f3a0 chore(tools): a checagem 8 passa a medir a página dos endereços
+dd008398 docs(estrutura): o muro, a página que o administra, e o registo do dia
+4eb0f3bf feat(estrutura): o muro — a escola abre só da rede dela, e nasce com o IP da criação
+2d570272 docs(estrutura): o registo da turma que amplia e da data da anamnese
+bf693b53 docs(estrutura): o nicho amplia por registo, e a caixa fechada diz o que os distingue
+e2c48d3a feat(estrutura): a turma amplia por TURMA e a anamnese diz quando foi feita
+690f4125 docs(estrutura): a fase 7 fica «meia» e diz porquê — o alerta existe, o WhatsApp depende de terceiros
 c2ee95e2 docs(estrutura): o registo da listagem coerente — e o critério que os quatro pedidos têm em comum
 c965e661 feat(estrutura): a listagem das alunas passa a dizer o que serve — «Informações», o estado, e o telefone
 8be87f19 docs(estrutura): o registo das abas que não abriam no telemóvel — e a prova que só testava uma porta
@@ -98,13 +105,6 @@ d36cfeff docs(estrutura): o registo da lista que escolhe a aluna — e o telefon
 2bd5f142 feat(estrutura): o telefone da aluna — o campo que a lista de acessos precisava
 5a95024e feat(tools): a aluna do pedido passa a escolher-se numa LISTA — e os três rótulos dizem «solicitante»
 9808b34b docs(estrutura): o registo da correcção — o link não abre uma porta, abre o relatório de uma aluna
-86f192ec feat(estrutura): o link abre o relatório de UMA aluna — o código em cada aparelho, e as quatro vagas
-af1b1ecb feat(tools): o «Fale conosco» passa a pedir o CPF da aluna — a âncora do link
-3cd135ad docs(estrutura): o registo do link que nasce no «Fale conosco» — e a tabela das fases, fechada
-7f06e123 feat(estrutura): o link nasce no «Fale conosco» — e o destino é quem vai usar o aparelho
-e157a531 feat(tools): o «Fale conosco» ganha o bloco escondido de quem vai usar o aparelho
-47d75a50 docs(estrutura): o registo do link que abre um aparelho — e o handoff regenerado
-c4c5526f feat(estrutura): o link que abre um aparelho — a rota, o IP de quem clica, e a vaga na lista
 ```
 
 ## Por professor
@@ -214,75 +214,121 @@ c4c5526f feat(estrutura): o link que abre um aparelho — a rota, o IP de quem c
 
 ## Última entrada do REGISTRO
 
-## 11/12/2026 — A listagem das alunas passa a dizer o que serve: «Informações», o estado, e o telefone
+## 11/12/2026 — O muro: a escola abre só da rede dela. A fase 8 e a 0a eram o mesmo ponto, e fecharam juntas
 
-**O que motivou.** Ela testou o «Fale conosco» e o telefone das alunas — «já cadastrei os telefones,
-né, das alunas e deu certo» — e foi a partir daí que olhou a listagem. A queixa é uma só, e explica
-os quatro pedidos: **precisa ser coerente e funcional**.
+> «Já que a fase 8 e a fase 0A estão no mesmo ponto, né? Vamos seguir e vamos concluir. […] Então
+> vamos seguir pra concluir esse muro, né.»
 
-> «No nicho anamnese você mostra na anamnese o nome do professor quando o nicho está fechado. Você
-> não vai mais mostrar o nome do professor […] Vai mostrar o estado. Porque aí a decisão é melhor
-> tomada sabendo se a anamnese foi feita ou não, do que saber quem foi o professor.»
->
-> «No modalidade você vai mostrar, vai se chamar informações, não mais modalidade. […] Quando tá
-> fechado esse nicho novo […] o que vai aparecer é o telefone de contato da aluna.»
+**A CONFIRMAÇÃO QUE ESTE DIA DEU.** A fase 8 do `PLANO-DO-CANAL-DE-CHAMADOS.md` e a Fase 0a do
+`PLANO-DOS-RELATORIOS.md` não eram «parecidas»: eram **a mesma verificação**, e por isso a mesma
+tarefa. Os dois planos ficam com a linha fechada no mesmo dia, e a nota que dizia «a 8 é a 0a, e vem
+depois» deixou de ser uma promessa.
 
-**O critério que os quatro pedidos têm em comum, e vale a pena escrevê-lo:** a caixa fechada de um
-nicho existe para decidir **sem abrir**. «Demi Plié» não decide nada; «feita» ou «pedida» decide. O
-nome de uma modalidade não diz com quem falar; o telefone diz. As três caixas diziam o que já se sabia
-sem elas.
+**O que passou a existir.** Quatro peças, e a divisão é a do resto da casa — o núcleo decide, o
+servidor liga, a ponte responde:
 
-**O que foi decidido.**
+| ficheiro | o que é |
+|:--|:--|
+| `motor/nucleo/portao-de-rede.js` | **a regra**, pura: `normalizarRede`, `casasDaLista`, `decidir`, `linhaDaCasa` |
+| `motor/servidor/acessos.js` | **o fio**: `portaoDeRede`, `autorizarCasa`, `removerCasa` — a mesma lista que o link do aluno já escreve |
+| `motor/servidor/producao.js` | **a resposta**: `portaoDaRedeDaEscola`, logo **depois** de `/acesso/` e **antes** do freio e do estado comercial |
+| `motor/servidor/raiz.js` + `painel-html.js` | **o painel**: `/enderecos`, e `capturarARedeDaCriacao` |
 
-- **«Modalidade» passa a «Informações»**, e mudou de sujeito: os outros dois nichos falam de uma
-  TURMA e de uma ANAMNESE — coisas que existem ou não, e que podem ser duas —, e este fala da PESSOA.
-  Deixou de ser um bloco por vínculo e passou a ser um bloco só: aluna, telefone, CPF mascarado,
-  modalidade, e o motivo do ajuste **quando existe**.
-- **O CPF vai mascarado pela MESMA função do link de acesso** (`liberacao.mascararCpf`). Uma segunda
-  máscara divergiria da primeira à primeira correcção — e é o mesmo argumento de todas as peças
-  partilhadas deste repositório.
-- **O estado da anamnese passa a viver em dois sítios**, e de propósito: uma palavra com selo na
-  caixa fechada, a frase inteira no painel. **Uma leitura só** (`/api/bastidores/matriculas`) enche os
-  dois; duas leituras dariam dois instantes e, num dia de rede má, dois estados no mesmo cartão.
-- **A modalidade entra no nicho da TURMA**, como ela pediu («a modalidade balé clássico vai pra
-  turma»), e **fica também no «Informações»**. Não é descuido: ela pediu-a nos dois sítios em duas
-  frases diferentes, e há uma razão prática que fecha a discussão — uma aluna **livre** não tem
-  turma, e sem essa linha a modalidade dela não se leria em sítio nenhum.
-- **O bloco do vínculo mudou de casa**: era o painel «Modalidade» e passou a ser o painel «Anamnese»,
-  que é a única das três coisas que existe por vínculo. E cada bloco ganhou a modalidade na primeira
-  linha — sem ela, dois vínculos de duas modalidades eram dois pares «Professor/Estado»
-  indistinguíveis, e não havia como saber qual era qual.
+**As três decisões que impedem o desastre, e cada uma custa uma escola se estiver errada.** Estão
+escritas no núcleo, e a prova mede as três:
 
-**Dois defeitos apanhados ao RENDERIZAR, e é a razão de a página ser gerada nesta bancada antes de se
-dizer que está pronta.**
+1. **lista vazia → passa.** Fechar uma lista vazia fecharia **todas** as escolas no dia do deploy, e
+   as escolas de hoje não têm lista nenhuma.
+2. **leitura falhada → passa, e fica dito.** Um soluço do KV não é um pedido de fora da rede.
+   **É fail-open declarado** — quem ler isto daqui a um ano tem de saber que foi escolha, e não
+   esquecimento. A barreira continua a ser a senha; o portão é higiene (§10.9).
+3. **sem endereço no pedido, com lista → não passa.** Aqui não há dúvida: um pedido sem
+   `CF-Connecting-IP` não se pode dizer que veio da escola.
 
-1. **`Cannot access 'modalidadesDela' before initialization`.** A variável estava declarada no fim do
-   bloco (junto do que alimentava as caixas fechadas), e o painel novo passou a lê-la — caiu na zona
-   morta do `const`. Não é erro de lógica: é de ORDEM, e nenhuma leitura do fonte o mostra.
-2. **A lista `professoresDela` ficou a calcular o que ninguém lia.** Ela alimentava a caixa fechada do
-   nicho da anamnese; com o estado lá, deixou de servir. Saiu, com a nota a dizer porquê — uma
-   variável morta é a que se copia para o sítio seguinte.
+**A ORDEM é a garantia, e mudou de forma em relação ao texto do plano.** A §8 pedia «(1) o painel,
+(2) a captura, (3) só então a verificação». O que se fez foi o mesmo na substância e diferente na
+contagem: o painel e a captura entraram **antes** de a verificação existir, e a verificação entrou
+depois — com as três decisões acima já a deixar passar a lista vazia. O modo de falha clássico («a
+escola fecha-se a si própria») não teve por onde acontecer: no instante em que o portão passou a
+fechar, a lista de todas as escolas estava vazia, e a primeira captura já escrevia a casa.
 
-**As medidas.** `provar-salas-e-elencos.js` de 285 para **301** asserções; `provar-cadastro-da-aluna`
-actualizada (o bloco do vínculo agora é o da anamnese, e diz modalidade, professor e estado);
-`provar-saida-da-aluna` 57/57. `correr-provas --mudou motor/servidor/bastidores.js --paralelo=3` →
-**0 regressões**; `check-identidade` 23 ok, sem peça nova.
+**A CORRECÇÃO DE UM DESENHO ANTERIOR, e é dela que eu tenho de dar contas.** O `acessos.js` já dizia,
+desde 10/12, que a lista `bastidores/<escola>/ips` «é ela que a 0a consulta» — e a lista tem duas
+espécies de linha. **A 0a consulta só as `casa`.** Se consultasse também as `aparelho`, abrir o link
+do relatório em casa do pai abriria o **Estúdio** a partir daquela casa, e o portão deixaria de querer
+dizer o que diz. As duas espécies continuam na mesma chave (é a mesma lista de endereços da escola, e
+o expurgo é um só); o que as separa é o `tipo`. A consequência é dita na página do painel: os
+endereços de aparelho são **contados** e o texto diz que **não abrem a escola**.
 
-**E a asserção que faltava, que é a lição de ontem a repetir-se.** As provas da lista liam o **HTML
-servido**, e o estado da anamnese **não vem nele** — o índice dos envelopes é rede, e o lugar nasce com
-«…». Medir o HTML diria que o lugar existe, não que é preenchido; e é o preenchimento que ela vai ver.
-A secção nova corre a página em jsdom, com a leitura stubbada, e mede o «feita» na caixa fechada e a
-frase no painel. **A mutação morde**: com o cliente a deixar de preencher, a caixa fica em «…» e a
-prova reprova.
+**Três excepções, e cada uma com motivo escrito no código:**
 
-**As mutações, e todas mordem:** o CPF sem máscara → **2**; o professor de volta na caixa fechada →
-**1**; a modalidade fora da turma → **1**; o telefone fora da caixa fechada → **2**; o cliente a deixar
-de preencher o estado → **1**.
+- `/acesso/<token>` — a exigência da §6 do plano: é ela que **cria** a autorização, e fechá-la seria
+  pedir a chave a quem está a bater à porta;
+- `/api/saude` — o diagnóstico. As páginas de erro mandam a pessoa a ele, e um diagnóstico que só se
+  lê de dentro da rede não serve para o caso em que a escola **não abre**, que é quando é preciso;
+- `/api/contato` — o «Fale conosco» não é conteúdo da escola (a nota dele dizia-o antes desta
+  mudança). Uma escola trancada fora é precisamente quem precisa de falar com a casa.
 
-**O que fica por resolver, e não é deste dia.** Sete asserções de `provar-salas-e-elencos` já falhavam
-no HEAD, medidas com `git stash` — são do cartão da SALA e do PROFESSOR (o ritmo, a régua, o nicho do
-professor e a tradição), não da aluna. Ficam declaradas aqui para a próxima sessão não as atribuir a
-esta mudança.
+**A página.** `/enderecos`, na coluna das acções da raiz, atrás da senha. Por escola: as redes da
+casa, a operadora (ASN/org, quando o `request.cf` a trouxe na criação), a data, o «Remover», e o
+campo para acrescentar. E a frase que a página **não pode calar**: uma escola sem nenhuma rede
+autorizada abre de qualquer lugar — **acrescentar o primeiro endereço é o gesto que FECHA a escola**.
+Documentada em `IDENTIDADE-VISUAL.md` §«A página que fecha a porta de uma escola», e a checagem 8 do
+`check-identidade.js` passou a medi-la (22 → **24 superfícies**), com duas amostras porque os dois
+estados do cartão emitem marcação diferente.
+
+**Uma mudança de casa sem mudança de regra.** O `redeDoPedido` saiu de `producao.js` para
+`motor/nucleo/rede-do-pedido.js`: o segundo chamador é a criação, no painel da raiz, e obrigar outro
+Worker a carregar a ponte inteira (Bastidores, cadeia, ASSET) para ler dois cabeçalhos seria pagar um
+módulo por uma função. Continua exportado de `producao.js`, e a regra — «o `CF-Connecting-IP` ganha
+ao `X-Forwarded-For`, e da cadeia só o primeiro» — continua a ser uma só.
+
+**As medidas.** `provar-o-portao-da-rede.js` novo, **49 asserções**: o núcleo (normalização IPv4/IPv6,
+a tabela de decisão, o aparelho que não autoriza), a ponte (o 404 e o corpo dele, as três excepções,
+o `no-store`, a ordem contra o estado comercial — uma escola suspensa dá **402 a quem está dentro** e
+**404 a quem está fora**, porque o contrário diria que ali há uma escola), o modo de falha (a captura,
+o mesmo endereço duas vezes, remover a última casa a **reabrir** a escola, o KV quebrado a passar), e
+o painel (as três frases de estado, os dois formulários, o desfecho por código e o desfecho inventado
+que não escreve nada).
+
+`provar-painel` 9 → **10 destinos** na coluna, com a asserção do novo e a razão do número.
+`correr-provas --mudou` sobre os seis ficheiros tocados: **0 regressões**.
+
+**As mutações, e todas mordem:** tirar a excepção do `/acesso/` da função do portão → **1**; a **dupla**
+(sem a excepção **e** com o portão chamado antes da rota) → **3**, e é a que mostra que cada uma cobre
+a outra; aceitar as linhas de `aparelho` como autorização → **1**; a leitura falhada a fechar → **2**;
+a captura a deixar de nomear a causa → **1**. Duas mutações **não** morderam, e ficam declaradas: tirar
+a excepção só da função (o percurso não passa por ela, porque a rota do link é servida antes) e pôr o
+portão antes da rota só (a excepção da função salva-o) — é o desenho a segurar-se nos dois sítios.
+
+**O QUE NÃO ESTÁ MEDIDO, e é honesto dizê-lo:** a **chamada** de `capturarARedeDaCriacao` dentro do
+`responderCriacao`. A função é medida; a linha que a chama vive num percurso que exige um Cloudflare a
+criar um Worker, e não cabe numa prova. Fica a **prova de mão**: a próxima escola criada devolve
+`rede: { autorizada: "<ip>" }` na resposta, e a página `/enderecos` mostra a linha. Se a resposta vier
+com `autorizada: null`, a chamada não correu.
+
+**E o que ela tem de testar à mão, na leaf:** abrir `/enderecos`, ver as escolas, e — quando quiser
+fechar uma — escrever o endereço. Antes disso, uma nota de operação que não é código: **fechar a Breu
+fecha-a para a rede que ela escrever**, e o sítio para a reabrir é este painel, que está fora da
+escola. É por isso que a página vem antes de a verificação fechar, e não depois.
+
+**Uma nota sobre os CPFs das fixtures**, porque ela perguntou e a resposta muda o que a prova prova:
+os números que ela usa vêm de um gerador público e **não pertencem a ninguém** — servem. O sistema
+valida a **forma** (11 dígitos, não repetidos) e não o dígito verificador, e isso está declarado no
+`cadastro-da-escola.js`: uma validação de verificador recusaria números de teste legítimos para o que
+eles servem, e não é ela que impede um CPF falso de entrar — é a conferência com o documento, que é
+humana.
+
+**E uma vermelha que passou, de novo.** `provar-eixos-do-po` estava na lista das provas conhecidas
+como falhas e passou — três vezes seguidas, e verde também no `correr-provas`. Uma vermelha que passa
+é uma regressão futura que ninguém verá, e por isso ela saiu da lista, como o `provar-compasso-limpo`
+saiu antes. Se voltar a falhar com o mesmo defeito, volta para lá com a data.
+
+**E uma linha sobre o `tools/`, que é congelado.** A checagem 8 do `check-identidade.js` mede as
+superfícies que emitem marcação, e a lista delas é escrita à mão — uma página que nasce e não entra
+na lista é **aprovada por omissão**, que é o modo mais silencioso de não verificar nada (foi o que a
+nota de 25/11, ao lado da mesma lista, já tinha dito). A mudança é de duas linhas e acrescenta a
+página nova; vai em **commit próprio**, com este motivo declarado, e não mexe em regra nenhuma.
 
 ## O que está pendente
 
