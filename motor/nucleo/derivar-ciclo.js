@@ -1815,6 +1815,22 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
      * fácil no formulário. Pode tirar isso, esse texto todo daqui também. Aí vai ficar aqui só esse
      * bloco quando eu expando que é o que cada bloco do formulário pede e o botão.» Fica o bloco
      * que abre e fecha, e o botão. */
+    /* O BOTÃO DIZ QUAL É A AULA (11/12/2026).
+     *
+     * O DEFEITO, medido na página dela: dentro da aula 06, «Lançar os dados desta aula» levava a
+     * `lancamento.html` e mais nada — o filtro abria em «(todas)», e a frase dela foi «não tem
+     * nenhuma aula selecionada lá em cima». O formulário SABE ler `?ciclo=&aula=` desde 06/11
+     * (`aulaPedidaNaUrl`, que sobrevive à senha), e o link era o único elo que faltava: ele não
+     * dizia qual aula. Uma pessoa que clica no botão DESTA aula quer esta aula.
+     *
+     * Os parâmetros só entram quando são número: o derivador de um ciclo sem id escreve `NN`, e um
+     * `?aula=NN` que o formulário recusaria seria pior do que nenhum parâmetro — o filtro cairia em
+     * «(todas)» com uma promessa que não se cumpriu. */
+    const parametro = (nome, valor) => (/^\d+$/.test(String(valor || '').trim())
+      ? nome + '=' + encodeURIComponent(String(valor).trim()) : '');
+    const consulta = [parametro('ciclo', ciclo), parametro('aula', nn)].filter(Boolean).join('&');
+    const hrefDoFormulario = 'lancamento.html' + (consulta ? '?' + consulta : '');
+
     const corpo = [
       '```{=html}',
       '<details class="bloco-lista" id="guia-do-formulario">',
@@ -1841,7 +1857,7 @@ function derivarAula({ nn = '01', plano, po, contexto, calibracao, linhaDeBase, 
       '</div></details>',
       '',
       '<div class="acoes-do-ato">',
-      '<a class="acao" href="lancamento.html">Lançar os dados desta aula</a>',
+      '<a class="acao" href="' + hrefDoFormulario + '">Lançar os dados desta aula</a>',
       '</div>',
       '```',
       '',
