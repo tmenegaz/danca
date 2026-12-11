@@ -1193,6 +1193,19 @@ function superficiesQueEmitem() {
       equipamento: { carro: true, habilitacao: true, notebook: true },
       criadoEm: '2026-11-25T12:00:00.000Z', historico: [],
     }] })]);
+    /* OS ENDEREÇOS AUTORIZADOS (11/12/2026) — a 0a. A página nova entra na lista no dia em que
+     * nasce: uma superfície que emite marcação e não é medida é aprovada por omissão, que é o modo
+     * mais silencioso de não verificar nada (a lição de 25/11, aqui ao lado). Duas amostras, porque
+     * a página tem dois estados que emitem coisas diferentes: a escola COM casa (a tabela e o
+     * «Remover») e a que não tem (a frase de «aberta a qualquer rede»). */
+    lista.push(['painel/enderecos', painel.paginaDosEnderecos({
+      escolas: [
+        { slug: 'breu', nome: 'Breu', leu: true, aparelhos: 1,
+          casas: [{ rede: '187.10.5.9', desde: '2026-12-11T12:00:00.000Z', asn: 18881, org: 'Vivo' }] },
+        { slug: 'batata', nome: 'Batata', leu: true, casas: [], aparelhos: 0 },
+      ],
+    })]);
+    lista.push(['painel/enderecos-sem-lista', painel.paginaDosEnderecos({ escolas: [] })]);
     /* A PÁGINA DO LINK (25/11/2026 — F3). Emite um formulário inteiro e uma lista de limites, e é
      * servida a quem não tem senha nenhuma — uma superfície a mais que a checagem 8 mede. */
     lista.push(['painel/visita', painel.paginaDaVisita({
