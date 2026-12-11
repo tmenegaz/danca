@@ -74165,3 +74165,73 @@ asserções (3 no jsdom, 3 no navegador); com o `else` de volta cai **1**. Medid
 - **A tira e a pílula convivem** entre 561 e 640px na secção dos professores (a tira não está dentro
   de `.tira-de-abas`, e por isso não é escondida pelo corte de 640). As duas funcionam, e não é
   defeito; mas é uma redundância que só se vê a medir, e fica declarada.
+
+## 11/12/2026 — A listagem das alunas passa a dizer o que serve: «Informações», o estado, e o telefone
+
+**O que motivou.** Ela testou o «Fale conosco» e o telefone das alunas — «já cadastrei os telefones,
+né, das alunas e deu certo» — e foi a partir daí que olhou a listagem. A queixa é uma só, e explica
+os quatro pedidos: **precisa ser coerente e funcional**.
+
+> «No nicho anamnese você mostra na anamnese o nome do professor quando o nicho está fechado. Você
+> não vai mais mostrar o nome do professor […] Vai mostrar o estado. Porque aí a decisão é melhor
+> tomada sabendo se a anamnese foi feita ou não, do que saber quem foi o professor.»
+>
+> «No modalidade você vai mostrar, vai se chamar informações, não mais modalidade. […] Quando tá
+> fechado esse nicho novo […] o que vai aparecer é o telefone de contato da aluna.»
+
+**O critério que os quatro pedidos têm em comum, e vale a pena escrevê-lo:** a caixa fechada de um
+nicho existe para decidir **sem abrir**. «Demi Plié» não decide nada; «feita» ou «pedida» decide. O
+nome de uma modalidade não diz com quem falar; o telefone diz. As três caixas diziam o que já se sabia
+sem elas.
+
+**O que foi decidido.**
+
+- **«Modalidade» passa a «Informações»**, e mudou de sujeito: os outros dois nichos falam de uma
+  TURMA e de uma ANAMNESE — coisas que existem ou não, e que podem ser duas —, e este fala da PESSOA.
+  Deixou de ser um bloco por vínculo e passou a ser um bloco só: aluna, telefone, CPF mascarado,
+  modalidade, e o motivo do ajuste **quando existe**.
+- **O CPF vai mascarado pela MESMA função do link de acesso** (`liberacao.mascararCpf`). Uma segunda
+  máscara divergiria da primeira à primeira correcção — e é o mesmo argumento de todas as peças
+  partilhadas deste repositório.
+- **O estado da anamnese passa a viver em dois sítios**, e de propósito: uma palavra com selo na
+  caixa fechada, a frase inteira no painel. **Uma leitura só** (`/api/bastidores/matriculas`) enche os
+  dois; duas leituras dariam dois instantes e, num dia de rede má, dois estados no mesmo cartão.
+- **A modalidade entra no nicho da TURMA**, como ela pediu («a modalidade balé clássico vai pra
+  turma»), e **fica também no «Informações»**. Não é descuido: ela pediu-a nos dois sítios em duas
+  frases diferentes, e há uma razão prática que fecha a discussão — uma aluna **livre** não tem
+  turma, e sem essa linha a modalidade dela não se leria em sítio nenhum.
+- **O bloco do vínculo mudou de casa**: era o painel «Modalidade» e passou a ser o painel «Anamnese»,
+  que é a única das três coisas que existe por vínculo. E cada bloco ganhou a modalidade na primeira
+  linha — sem ela, dois vínculos de duas modalidades eram dois pares «Professor/Estado»
+  indistinguíveis, e não havia como saber qual era qual.
+
+**Dois defeitos apanhados ao RENDERIZAR, e é a razão de a página ser gerada nesta bancada antes de se
+dizer que está pronta.**
+
+1. **`Cannot access 'modalidadesDela' before initialization`.** A variável estava declarada no fim do
+   bloco (junto do que alimentava as caixas fechadas), e o painel novo passou a lê-la — caiu na zona
+   morta do `const`. Não é erro de lógica: é de ORDEM, e nenhuma leitura do fonte o mostra.
+2. **A lista `professoresDela` ficou a calcular o que ninguém lia.** Ela alimentava a caixa fechada do
+   nicho da anamnese; com o estado lá, deixou de servir. Saiu, com a nota a dizer porquê — uma
+   variável morta é a que se copia para o sítio seguinte.
+
+**As medidas.** `provar-salas-e-elencos.js` de 285 para **301** asserções; `provar-cadastro-da-aluna`
+actualizada (o bloco do vínculo agora é o da anamnese, e diz modalidade, professor e estado);
+`provar-saida-da-aluna` 57/57. `correr-provas --mudou motor/servidor/bastidores.js --paralelo=3` →
+**0 regressões**; `check-identidade` 23 ok, sem peça nova.
+
+**E a asserção que faltava, que é a lição de ontem a repetir-se.** As provas da lista liam o **HTML
+servido**, e o estado da anamnese **não vem nele** — o índice dos envelopes é rede, e o lugar nasce com
+«…». Medir o HTML diria que o lugar existe, não que é preenchido; e é o preenchimento que ela vai ver.
+A secção nova corre a página em jsdom, com a leitura stubbada, e mede o «feita» na caixa fechada e a
+frase no painel. **A mutação morde**: com o cliente a deixar de preencher, a caixa fica em «…» e a
+prova reprova.
+
+**As mutações, e todas mordem:** o CPF sem máscara → **2**; o professor de volta na caixa fechada →
+**1**; a modalidade fora da turma → **1**; o telefone fora da caixa fechada → **2**; o cliente a deixar
+de preencher o estado → **1**.
+
+**O que fica por resolver, e não é deste dia.** Sete asserções de `provar-salas-e-elencos` já falhavam
+no HEAD, medidas com `git stash` — são do cartão da SALA e do PROFESSOR (o ritmo, a régua, o nicho do
+professor e a tradição), não da aluna. Ficam declaradas aqui para a próxima sessão não as atribuir a
+esta mudança.

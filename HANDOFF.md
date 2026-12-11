@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-11T08:18:14-0300`
-Commit atual: `4d21671a` — fix(estrutura): «Habilitações» e «Desligamento» não abriam no telemóvel — a folha não dizia o grupo
+Gerado em: `2026-12-11T08:41:55-0300`
+Commit atual: `c965e661` — feat(estrutura): a listagem das alunas passa a dizer o que serve — «Informações», o estado, e o telefone
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,7 +85,10 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
-4d21671a fix(estrutura): «Habilitações» e «Desligamento» não abriam no telemóvel — a folha não dizia o grupo
+c965e661 feat(estrutura): a listagem das alunas passa a dizer o que serve — «Informações», o estado, e o telefone
+8be87f19 docs(estrutura): o registo das abas que não abriam no telemóvel — e a prova que só testava uma porta
+32c712be fix(estrutura): «Habilitações» e «Desligamento» não abriam no telemóvel — a folha não dizia o grupo
+f367da08 feat(estrutura): habilitar cupe-bom em bale-classico
 e4bc9a48 docs(estrutura): o handoff regerado sobre a correcção do ciclo
 9ccae667 docs(estrutura): o registo do ciclo que encheu a máquina — e das duas frases que mediam a bancada
 8df974a6 fix(experimentos): a prova das telas chamava o validador que corre a prova das telas
@@ -102,9 +105,6 @@ e157a531 feat(tools): o «Fale conosco» ganha o bloco escondido de quem vai usa
 47d75a50 docs(estrutura): o registo do link que abre um aparelho — e o handoff regenerado
 c4c5526f feat(estrutura): o link que abre um aparelho — a rota, o IP de quem clica, e a vaga na lista
 953a54ba docs(estrutura): o canal de chamados testado à mão por ela — e a tabela de fases, corrigida
-72c66cdb chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
-580cac9a chore(estrutura): fechar os derivados — âncoras e índices
-e6e5893a feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
 ```
 
 ## Por professor
@@ -214,64 +214,75 @@ e6e5893a feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca
 
 ## Última entrada do REGISTRO
 
-## 11/12/2026 — «Habilitações» e «Desligamento» não abriam no telemóvel: a folha não dizia o grupo
+## 11/12/2026 — A listagem das alunas passa a dizer o que serve: «Informações», o estado, e o telefone
 
-**O que motivou.** Ela estava a testar a Breu pelo telemóvel, para fazer uma demonstração fora da
-escola, e topou com isto:
+**O que motivou.** Ela testou o «Fale conosco» e o telefone das alunas — «já cadastrei os telefones,
+né, das alunas e deu certo» — e foi a partir daí que olhou a listagem. A queixa é uma só, e explica
+os quatro pedidos: **precisa ser coerente e funcional**.
 
-> «Eu tô no celular em Breu, Bastidores Estúdio Professores. […] Quando eu tento chegar em
-> habilitações, não funciona. Não me leva até habilitações. E desligamento também não. Esse
-> comportamento só tá errado no celular. Na tela do PC funciona sem problema nenhum.»
+> «No nicho anamnese você mostra na anamnese o nome do professor quando o nicho está fechado. Você
+> não vai mais mostrar o nome do professor […] Vai mostrar o estado. Porque aí a decisão é melhor
+> tomada sabendo se a anamnese foi feita ou não, do que saber quem foi o professor.»
+>
+> «No modalidade você vai mostrar, vai se chamar informações, não mais modalidade. […] Quando tá
+> fechado esse nicho novo […] o que vai aparecer é o telefone de contato da aluna.»
 
-**A causa, e o sintoma que a denuncia.** «Só no celular» não é uma pista de CSS: é uma pista de
-CAMINHO. As três abas do professor têm duas portas — a tira, no computador, e a pílula «Seções», que
-sobe uma folha, no telemóvel —, e as duas não são a mesma árvore.
-
-- a tira é `<nav class="abas" data-abas="professor">`, e os botões estão **dentro** dele: o ouvinte
-  do clique faz `closest('[data-abas]')` e lê «professor»;
-- a folha é **irmã** do `<nav>`, não filha. Os itens dela não tinham `data-abas`, o `closest` dava
-  `null`, e o ramo caía no `else` — que era a função da **Audição**. O clique não fazia nada.
-
-Medido no navegador a 390px: **a tira está escondida** (`tiraVisivel: false`) e a pílula está à
-vista. Ou seja: no telemóvel a única porta é a folha, e era exactamente a que estava muda.
+**O critério que os quatro pedidos têm em comum, e vale a pena escrevê-lo:** a caixa fechada de um
+nicho existe para decidir **sem abrir**. «Demi Plié» não decide nada; «feita» ou «pedida» decide. O
+nome de uma modalidade não diz com quem falar; o telefone diz. As três caixas diziam o que já se sabia
+sem elas.
 
 **O que foi decidido.**
 
-- **as duas folhas declaram o grupo** (`data-abas="professor"`, `data-abas="audicao"`), e a **tira da
-  Audição também** — que nunca a teve e funcionava por sorte, por ser o `else`;
-- **o `else` sai**: cada grupo tem o seu `if`, e o que não for nenhum não abre nada. Um `else` aqui
-  é a promessa de que só existem dois grupos e de que o segundo é o resto — e essa promessa é uma
-  adivinha;
-- **`data-abas="sim"` do `.turmas-corpo` passou a `data-tem-abas`**: era um marcador de ESTADO com o
-  mesmo nome do atributo que diz o GRUPO. A mutação mostrou o preço — sem o grupo na folha, os três
-  itens respondiam «sim», um grupo que não existe. Dois nomes para duas coisas.
+- **«Modalidade» passa a «Informações»**, e mudou de sujeito: os outros dois nichos falam de uma
+  TURMA e de uma ANAMNESE — coisas que existem ou não, e que podem ser duas —, e este fala da PESSOA.
+  Deixou de ser um bloco por vínculo e passou a ser um bloco só: aluna, telefone, CPF mascarado,
+  modalidade, e o motivo do ajuste **quando existe**.
+- **O CPF vai mascarado pela MESMA função do link de acesso** (`liberacao.mascararCpf`). Uma segunda
+  máscara divergiria da primeira à primeira correcção — e é o mesmo argumento de todas as peças
+  partilhadas deste repositório.
+- **O estado da anamnese passa a viver em dois sítios**, e de propósito: uma palavra com selo na
+  caixa fechada, a frase inteira no painel. **Uma leitura só** (`/api/bastidores/matriculas`) enche os
+  dois; duas leituras dariam dois instantes e, num dia de rede má, dois estados no mesmo cartão.
+- **A modalidade entra no nicho da TURMA**, como ela pediu («a modalidade balé clássico vai pra
+  turma»), e **fica também no «Informações»**. Não é descuido: ela pediu-a nos dois sítios em duas
+  frases diferentes, e há uma razão prática que fecha a discussão — uma aluna **livre** não tem
+  turma, e sem essa linha a modalidade dela não se leria em sítio nenhum.
+- **O bloco do vínculo mudou de casa**: era o painel «Modalidade» e passou a ser o painel «Anamnese»,
+  que é a única das três coisas que existe por vínculo. E cada bloco ganhou a modalidade na primeira
+  linha — sem ela, dois vínculos de duas modalidades eram dois pares «Professor/Estado»
+  indistinguíveis, e não havia como saber qual era qual.
 
-**Onde entrou.** `motor/servidor/bastidores.js` — o `data-abas` na folha do professor e no `<nav>` e
-na folha da Audição, o ramo do ouvinte, e o marcador de estado renomeado (a regra de CSS e as duas
-marcações).
+**Dois defeitos apanhados ao RENDERIZAR, e é a razão de a página ser gerada nesta bancada antes de se
+dizer que está pronta.**
 
-**Porque é que a prova existente não o apanhou, e é a lição.** `provar-cadastro-do-professor.js`
-clicava `#pf-aba-habilitacoes` — o botão da TIRA. A porta do telemóvel nunca foi exercitada. **Uma
-prova que exercita uma das duas portas mede metade do produto, e a metade que ela testava era a que
-estava boa.** Passou a exercitar as duas, e a invariante que acrescenta vale para o futuro: todo o
-botão `[data-aba]` tem de ter um contentor com um grupo **conhecido** acima — não basta existir um
-`data-abas`, tem de ser um grupo que o ouvinte saiba abrir.
+1. **`Cannot access 'modalidadesDela' before initialization`.** A variável estava declarada no fim do
+   bloco (junto do que alimentava as caixas fechadas), e o painel novo passou a lê-la — caiu na zona
+   morta do `const`. Não é erro de lógica: é de ORDEM, e nenhuma leitura do fonte o mostra.
+2. **A lista `professoresDela` ficou a calcular o que ninguém lia.** Ela alimentava a caixa fechada do
+   nicho da anamnese; com o estado lá, deixou de servir. Saiu, com a nota a dizer porquê — uma
+   variável morta é a que se copia para o sítio seguinte.
 
-**As medidas.** `provar-as-abas-do-professor-no-telemovel.js` — **10 asserções, novo, no Chrome**, a
-390 e a 1280px; `provar-cadastro-do-professor.js` de **92 para 99**; `provar-abas-da-audicao` 36,
-`provar-abas` 36. `correr-provas --mudou motor/servidor/bastidores.js --paralelo=3` → **0
-regressões**; `check-identidade` 23 ok.
+**As medidas.** `provar-salas-e-elencos.js` de 285 para **301** asserções; `provar-cadastro-da-aluna`
+actualizada (o bloco do vínculo agora é o da anamnese, e diz modalidade, professor e estado);
+`provar-saida-da-aluna` 57/57. `correr-provas --mudou motor/servidor/bastidores.js --paralelo=3` →
+**0 regressões**; `check-identidade` 23 ok, sem peça nova.
 
-**E as mutações, que é o que decide se a prova serve.** Sem o `data-abas` na folha caem **6**
-asserções (3 no jsdom, 3 no navegador); com o `else` de volta cai **1**. Medido nas duas bancadas.
+**E a asserção que faltava, que é a lição de ontem a repetir-se.** As provas da lista liam o **HTML
+servido**, e o estado da anamnese **não vem nele** — o índice dos envelopes é rede, e o lugar nasce com
+«…». Medir o HTML diria que o lugar existe, não que é preenchido; e é o preenchimento que ela vai ver.
+A secção nova corre a página em jsdom, com a leitura stubbada, e mede o «feita» na caixa fechada e a
+frase no painel. **A mutação morde**: com o cliente a deixar de preencher, a caixa fica em «…» e a
+prova reprova.
 
-**O que ainda não está feito.**
+**As mutações, e todas mordem:** o CPF sem máscara → **2**; o professor de volta na caixa fechada →
+**1**; a modalidade fora da turma → **1**; o telefone fora da caixa fechada → **2**; o cliente a deixar
+de preencher o estado → **1**.
 
-- **Ela ainda não testou este ajuste no telemóvel.** O caminho está medido em Chrome a 390px, e a
-  regra da casa é o teste de mão dela — este não aconteceu.
-- **A tira e a pílula convivem** entre 561 e 640px na secção dos professores (a tira não está dentro
-  de `.tira-de-abas`, e por isso não é escondida pelo corte de 640). As duas funcionam, e não é
-  defeito; mas é uma redundância que só se vê a medir, e fica declarada.
+**O que fica por resolver, e não é deste dia.** Sete asserções de `provar-salas-e-elencos` já falhavam
+no HEAD, medidas com `git stash` — são do cartão da SALA e do PROFESSOR (o ritmo, a régua, o nicho do
+professor e a tradição), não da aluna. Ficam declaradas aqui para a próxima sessão não as atribuir a
+esta mudança.
 
 ## O que está pendente
 
