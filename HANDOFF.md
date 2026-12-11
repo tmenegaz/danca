@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-11T07:58:41-0300`
-Commit atual: `2bd5f142` — feat(estrutura): o telefone da aluna — o campo que a lista de acessos precisava
+Gerado em: `2026-12-11T08:05:15-0300`
+Commit atual: `9ccae667` — docs(estrutura): o registo do ciclo que encheu a máquina — e das duas frases que mediam a bancada
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,10 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+9ccae667 docs(estrutura): o registo do ciclo que encheu a máquina — e das duas frases que mediam a bancada
+8df974a6 fix(experimentos): a prova das telas chamava o validador que corre a prova das telas
+bbbb3784 fix(tools): a frase da lista é da janela — o servidor não é quem a diz
+d36cfeff docs(estrutura): o registo da lista que escolhe a aluna — e o telefone que faltava no cadastro
 2bd5f142 feat(estrutura): o telefone da aluna — o campo que a lista de acessos precisava
 5a95024e feat(tools): a aluna do pedido passa a escolher-se numa LISTA — e os três rótulos dizem «solicitante»
 9808b34b docs(estrutura): o registo da correcção — o link não abre uma porta, abre o relatório de uma aluna
@@ -101,10 +105,6 @@ c4c5526f feat(estrutura): o link que abre um aparelho — a rota, o IP de quem c
 e6e5893a feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
 ced80f38 feat(acervo): envelope/po-20261210-1802.json
 500953e8 feat(acervo): envelope/.indice.json
-b8959376 feat(plano): o elo da cadeia automática
-eaf8d573 feat(acervo): envelope/plano-20261210-1802.json
-abc48cbb feat(acervo): envelope/.indice.json
-8ada3861 feat(estrutura): habilitar demi-plie em bale-classico, contemporaneo
 ```
 
 ## Por professor
@@ -214,81 +214,49 @@ abc48cbb feat(acervo): envelope/.indice.json
 
 ## Última entrada do REGISTRO
 
-## 10/12/2026 — A aluna escolhe-se numa lista, e a aluna ganha telefone
+## 10/12/2026 — O ciclo que encheu a máquina: a prova das telas chamava o validador que corre a prova das telas
 
-**O que motivou.** Ela testou o link, funcionou, e fez três pedidos de uma vez — dois de semântica e
-um de fundo:
+**O que aconteceu.** Três commits seguidos foram recusados pelo `pre-commit` com «falha por tecto» em
+provas diferentes de cada vez — `provar-o-registo-abre`, `provar-as-telas`, `provar-identidade-da-
+turma`, `provar-paginacao`, `provar-o-gravar-que-so-acende`. Cada uma delas **passava sozinha**. A
+leitura fácil era «contenção, o `pre-commit` corre seis em paralelo», e foi a que eu escrevi no corpo
+do commit anterior.
 
-> «A secretaria […] vai informar o nome, né? […] na verdade não é quem vai usar o aparelho, é quem
-> **solicita** o acesso. […] E ali o CPF da aluna você vai fazer uma **lista** […] o campo vai
-> funcionar como se fosse um filtro que, na medida em que se escreve o nome ou o CPF, ele vai
-> aparecendo em uma lista: o nome, um espaço, um tracinho, um espaço e o CPF [e o telefone].»
+**Estava incompleta, e o número que faltava era o que a desmentia.** `uptime` dizia **load average
+24** numa máquina de um utilizador. Uma contenção de seis provas não faz load 24. Havia **três
+cascatas órfãs** reparentadas ao systemd, a mais antiga com **21 horas** de vida, cada uma a gerar
+descendentes sem parar.
 
-E a pergunta que veio com eles: *«A gente não tem no cadastro da aluna o telefone, né? Seria legal a
-gente pedir? […] Acho que é nome, CPF, modalidade e professor. Eu acho que a gente não pede o
-telefone.»*
+**A causa, e é de desenho.** `experimentos/provar-as-telas.js` chama
+`validar.js --mudou motor/servidor/painel-html.js` para medir a publicação. O validador seleciona as
+provas que citam esse ficheiro — e `provar-as-telas` é uma delas, porque exercita o painel. O ciclo é
+`validador → prova → validador → prova`, sem fundo. Qualquer commit que toque
+`motor/servidor/painel-html.js` o dispara, e é por isso que ele apareceu **hoje**: os últimos commits
+tocaram todos esse ficheiro.
 
-**A resposta, medida.** Não havia telefone em sítio nenhum: o registo normalizava sete campos e não
-esse; o formulário tinha apelido e CPF; o CSV tinha quatro colunas — nome, cpf, modalidade, professor.
-**Não era um campo escondido: não existia.** A leitura dela estava certa.
+**O que se aprendeu, e é a lição do método.** «Falha por tecto» é o **sintoma**; a explicação é a
+causa. Eu aceitei o sintoma três vezes porque havia uma justificação plausível à mão — e uma
+justificação plausível é o que impede de ir ver. O que me obrigou a olhar foi o número: um load de 24
+não se explica por seis processos.
 
-**O que foi decidido.**
+**A correcção.** `provar-as-telas` passa a dizer ao filho que está dentro de um validador
+(`LASTRO_DENTRO_DO_VALIDADOR=1`), e o filho salta a publicação recursiva, declarando **seis
+asserções como NÃO MEDIDAS**. A profundidade passou de infinita a **dois**. Uma prova que reprovasse
+por uma decisão que ela própria tomou para não partir a máquina seria uma prova a mentir; por isso é
+«não medida» e não «falha». Medida nos dois modos: **42/42** sozinha e **38/38 com 11 não medidas**
+sob a trava.
 
-- **Os rótulos passam a dizer «solicitante»** — nome, e-mail, WhatsApp. É semântica: quem preenche é
-  a secretaria, e o link vai para o contacto que ela indicar. «Quem vai usar o aparelho» descrevia a
-  pessoa errada dentro do pedido.
-- **O CPF deixa de ser um campo e passa a ser um filtro**, e o que a lista mostra é
-  `Vavá — 461.***.***-005 — (53) 99999-0000`. O CPF vem **mascarado** — três dígitos de cada ponta —,
-  e o telefone é o segundo discriminador, pela razão dela: *«principalmente criança, sabe mais o
-  próprio telefone do que o CPF»*.
-- **O telefone entra no cadastro da aluna** — no registo, no formulário (obrigatório no cadastro,
-  opcional na correcção) e no CSV (coluna aceita, **não exigida**: os ficheiros que as escolas já têm
-  não a trazem, e uma carga que recusasse tudo por um campo que não existia ontem seria uma parede).
-  O modelo do CSV passa a pedi-la, porque um modelo que omite um campo que a ficha pede ensina a
-  escola a não o preencher.
-- **O pedido leva o `id` da aluna, e não o CPF.** A tela só conhece o mascarado; o servidor resolve o
-  `id` contra a lista daquela escola. A entrada de contacto guarda um `id` — que não é dado sensível —
-  e deixa de guardar o CPF. O caminho pelo CPF escrito fica como recurso.
+**E um segundo erro, do mesmo dia e da mesma família.** A frase que explica por que a lista de alunas
+não abriu vivia no **servidor**, e a prova media-a lá. Medido no ar: quem recusa primeiro é o portão
+das leituras (`0b`), e a rota da lista nem chega a responder — a mensagem era **inalcançável em
+produção**, e a asserção media a bancada. A explicação passou para a janela (`NOTA_SEM_LISTA`), que é
+o único sítio onde ela chega a quem a precisa, e a prova passou a medir com um erro de servidor
+**diferente** — para que uma nota que apenas ecoasse `d.erro` reprovasse.
 
-**Onde entrou.** `motor/nucleo/liberacao.js` (`mascararCpf`), `motor/servidor/acessos.js`
-(`alunasParaOSeletor`, `alunaPorId`), `motor/servidor/bastidores.js` (a rota da lista, o telefone nas
-duas portas do cadastro e na carga, o campo do formulário), `motor/nucleo/contato.js` (a aluna por `id`), `motor/nucleo/importacao-de-alunas.js` (a coluna),
-`motor/servidor/raiz.js` e `painel-html.js`, e `tools/templates/nav.js` (o filtro).
-
-**Motivo declarado — os congelados.** Toca `tools/templates/nav.js`. O motivo: **sem a lista não há
-como dizer de que aluna é o pedido** — o CPF é um número que ninguém ao balcão sabe, e o campo que o
-pedia era uma pergunta sem resposta. O que **não muda**: a fórmula do `hash-ciclo.sh`, a cobertura dos
-validadores, as regras de `REGRAS.md` e as pétreas de `PROTOCOLO.md`. Em commit próprio (`5a95024e`).
-
-**Um defeito de marcação meu, apanhado a escrever a prova.** A lista nasceu `<ul>`, e cada sugestão é
-um `<p>` com o botão da folha dentro — `<p>` dentro de `<ul>` é marcação inválida, e o navegador
-**tira-o** da lista e põe-no a seguir. O `jsdom` tolera-o; o navegador não. Passou a `<div>`.
-
-**E a lista das provas vermelhas estava a mentir por omissão.** A nota do `provas-vermelhas.json` dizia
-que `provar-compasso-limpo` e `provar-eixos-do-po` ficavam declaradas por falharem só sob saturação —
-e **não estavam na lista** que o `correr-provas` lê. A nota estava certa e não valia nada: o mecanismo
-é a lista. Entraram as duas, com a razão escrita.
-
-**As medidas.** `provar-o-fale-conosco-das-escolas.js` **101** (secção C2 nova: o filtro por nome, por
-CPF e por telefone, o rótulo de cada linha, o `id` que fica guardado, a escolha que se desfaz ao mexer
-no texto; e a C2b: sem bilhete, a janela diz que o pedido é da secretaria);
-`provar-o-link-que-abre-um-aparelho.js` **124** (secção J: a lista só com ativas, o CPF nunca inteiro,
-a máscara, a rota com e sem bilhete); `provar-a-importacao-de-alunas.js` **81** (o modelo de cinco
-colunas e a coluna «Celular»); `provar-cadastro-da-aluna.js`, `provar-saida-da-aluna.js` (57),
-`provar-derivacao-da-turma.js` (155), `provar-anamnese-da-aluna-certa.js` (20) — as que criam alunas
-passaram a dizer o telefone, porque a regra é essa. `correr-provas --mudou --paralelo=1` → **0
-regressões**; `check-identidade` 23 ok, **sem peça nova** (a lista usa o `.acao` da folha).
-
-**O que ainda não está feito.**
-
-- **A secretaria preenche os telefones que faltam**, um a um — é ela que o disse: *«para os que já
-  existem eu mesmo vou lá, edito e acrescento»*. Enquanto não houver telefone, duas «Maria Júlia» com
-  o mesmo CPF mascarado na ponta ficam indistinguíveis na lista.
-- **A lista só abre dentro do Estúdio** (a rota pede o bilhete da direção, porque nomeia as alunas da
-  escola). Fora dele — a página da aluna, a Área do Professor — a janela diz que o pedido é da
-  secretaria. É coerente com «a escola não libera nada, quem libera sou eu», e é uma consequência a
-  confirmar com ela: se a família precisar de pedir sozinha, o caminho não existe.
-- **O relatório da aluna continua a não existir** (Fase C do `PLANO-DOS-RELATORIOS.md`).
+**O que fica por resolver, e não é deste dia.** A máquina chegou a ter **dezoito instâncias de Chrome
+headless** órfãs de sessões anteriores, algumas com dias. Uma prova que morre não fecha o navegador
+que abriu, e nada as recolhe. Enquanto isso não tiver uma resposta, `uptime` antes de concluir «é
+contenção» é obrigatório.
 
 ## O que está pendente
 
