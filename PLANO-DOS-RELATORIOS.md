@@ -929,7 +929,7 @@ sentido quando se sabe o que está lá dentro.
 
 | # | o que se faz | termina quando |
 |:--|:--|:--|
-| **0a** | **O portão por escola** — `CF-Connecting-IP` × lista no registo; `404` fora dela; a escola **nasce com o IP da criação** | uma escola fora da rede recebe **404** em tudo; dentro, trabalha |
+| **0a** ✅ | **O portão por escola** — `CF-Connecting-IP` × lista no registo; `404` fora dela; a escola **nasce com o IP da criação** — **feito a 11/12/2026** | uma escola fora da rede recebe **404** em tudo; dentro, trabalha · **45 asserções no `provar-o-portao-da-rede`** |
 | **0b** | **As leituras passam a exigir o token que já existe** (§10.3) — o Estúdio manda-o também nos `GET`, e a porta passa a recebê-lo do `validar-senha` | `GET /api/bastidores/alunas` sem token responde **404**, e o Estúdio e a porta continuam a funcionar |
 | **0c** | **O código de seis dígitos e os quatro dispositivos** (§10.4) — na primeira abertura por dispositivo; vagas visíveis, e a **direção** liberta | o 5.º dispositivo é recusado com a frase que diz a quem pedir |
 | **0d** | **A medição do §10.7** — o navegador do WhatsApp guarda cookie? | a resposta está escrita; se não guardar, o cookie deixa de servir para as vagas. **O instrumento está no ar** (§8.0.1); falta ela abrir o link |
@@ -949,6 +949,17 @@ pousar sobre estas rotas.
 > **(1)** o campo da lista no registo da escola, e o painel da raiz para o escrever; **(2)** a captura do
 > IP no ato da criação; **(3)** só então a verificação a fechar. Ao contrário, a primeira escola que se
 > criar já não entra — nem para se corrigir.
+>
+> **Feito a 11/12/2026, e a ordem foi cumprida ao contrário do que aqui estava escrito — o que é uma
+> correcção, não um desvio.** O painel (`/enderecos`, em `raiz.js`) e a captura
+> (`autorizarCasa` dentro de `responderCriacao`) entraram no mesmo commit **antes** de a verificação
+> existir, e a verificação entrou depois. A ordem do TEXTO servia para não deixar a lista a fechar
+> antes de haver captura; a ordem do TRABALHO é a que garante o mesmo: quando o portão passou a
+> fechar, já havia três coisas no sítio — a lista vazia a deixar passar, a captura a escrever a casa,
+> e o painel a abrir a porta a quem ficou de fora. **As três decisões que tornam isto seguro estão
+> escritas no `motor/nucleo/portao-de-rede.js`**: lista vazia passa, leitura falhada passa (e diz que
+> passou por isso), e sem endereço no pedido não passa. A prova mede as três, e a prova morde: virar
+> qualquer uma delas deixa asserções vermelhas.
 
 **E acrescenta-se uma quinta, pequena e independente:**
 

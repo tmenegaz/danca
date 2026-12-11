@@ -1285,6 +1285,43 @@ empilhada à esquerda** — o `.rail rail-esq` com `position: sticky` e `flex-di
 grade de três colunas (13rem de acções, a prosa, 15rem de índice). Não se troca uma pela outra: o que
 mudou de sítio não foi uma regra, foi a vontade dela.
 
+### A página que fecha a porta de uma escola — e a frase que ela não pode calar *(11/12/2026)*
+
+> «A lista de IPs é gerida no painel da raiz, com CRUD completo — a página que só ela administra. […]
+> nessa página, cada escola passa a ter uma linha com os IPs autorizados dela, e um lugar para
+> escrever mais um ou apagar um.»
+
+**É uma página nova do painel, e por isso entra no catálogo:** `/enderecos`, na coluna das acções da
+raiz («Endereços autorizados»), com `data-dono` como o cofre e o financeiro. A forma é a das outras
+páginas do painel — `pagina()` com a barra gerada, o `cabecalho` e o `main.conteudo` —, porque uma
+página nova que inventasse o seu casco seria a sétima a divergir.
+
+| o que é | a peça |
+|:--|:--|
+| a escola, e o estado dela | `.caixa` com `h3` e o `.selo` — «N redes autorizadas» / «aberta a qualquer rede» / «não lido» |
+| as redes autorizadas | `table` — a peça que o painel já declara para conteúdo com mais de um campo por linha |
+| o gesto de acrescentar | `campo-rotulo` + `input` + `.acao grande` dentro de `.par-botoes` |
+| o gesto de remover | `.acao perigo pequena`, num `<form>` próprio por linha |
+| o desfecho | `?feito=<código>` → um `.aviso` no topo (`.alerta` quando não deu) |
+
+**A frase que a página não pode calar:** *uma escola sem nenhuma rede autorizada abre de qualquer
+lugar.* Não é um pormenor técnico — é a consequência que ninguém adivinha, e o contrário do que o
+nome da página sugere: **acrescentar o primeiro endereço é o gesto que FECHA a escola** a todo o
+resto da internet. A página di-lo na abertura e outra vez, por escola, no estado vazio.
+
+**E o estado vazio não é uma avaria.** Uma lista sem redes tem três leituras — nunca teve, foram
+todas removidas, ou a leitura falhou — e a terceira diz `não lido`, com a frase que separa as duas
+coisas: «não quer dizer que ela não tenha nenhuma». Um zero ou um traço ali seriam uma afirmação
+sobre uma leitura que não aconteceu.
+
+**O desfecho vem de um código, nunca do texto da URL.** `?feito=autorizada` → uma frase da lista da
+página; `?feito=<script>…` → nada. Uma página que escrevesse o que o pedido mandasse seria a
+primeira do painel a fazer isso — e a prova mede as duas metades.
+
+**Como se mede.** `experimentos/provar-o-portao-da-rede.js`, secção D (as três frases de estado, os
+dois formulários, o desfecho e o lixo), e a checagem 8 do `check-identidade.js`, que passou a medir
+esta página nos dois estados que emitem marcação diferente.
+
 ### «Como falar» com uma pessoa ou uma escola — duas formas, e são as mesmas em todo o lado *(23/11/2026)*
 
 **A REGRA.** Quando uma célula ou um bloco mostra um contacto que serve para **falar com alguém**, são

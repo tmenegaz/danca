@@ -74292,3 +74292,119 @@ painel. E o que fica por fazer é dela: o preenchimento dos telefones das alunas
 
 **E o que sobra do canal de chamados é a fase 8** — a **0a**, o portão por IP —, que é também a Fase 0
 do `PLANO-DOS-RELATORIOS.md`: os dois planos encontram-se exactamente aí. Não foi começada hoje.
+
+## 11/12/2026 — O muro: a escola abre só da rede dela. A fase 8 e a 0a eram o mesmo ponto, e fecharam juntas
+
+> «Já que a fase 8 e a fase 0A estão no mesmo ponto, né? Vamos seguir e vamos concluir. […] Então
+> vamos seguir pra concluir esse muro, né.»
+
+**A CONFIRMAÇÃO QUE ESTE DIA DEU.** A fase 8 do `PLANO-DO-CANAL-DE-CHAMADOS.md` e a Fase 0a do
+`PLANO-DOS-RELATORIOS.md` não eram «parecidas»: eram **a mesma verificação**, e por isso a mesma
+tarefa. Os dois planos ficam com a linha fechada no mesmo dia, e a nota que dizia «a 8 é a 0a, e vem
+depois» deixou de ser uma promessa.
+
+**O que passou a existir.** Quatro peças, e a divisão é a do resto da casa — o núcleo decide, o
+servidor liga, a ponte responde:
+
+| ficheiro | o que é |
+|:--|:--|
+| `motor/nucleo/portao-de-rede.js` | **a regra**, pura: `normalizarRede`, `casasDaLista`, `decidir`, `linhaDaCasa` |
+| `motor/servidor/acessos.js` | **o fio**: `portaoDeRede`, `autorizarCasa`, `removerCasa` — a mesma lista que o link do aluno já escreve |
+| `motor/servidor/producao.js` | **a resposta**: `portaoDaRedeDaEscola`, logo **depois** de `/acesso/` e **antes** do freio e do estado comercial |
+| `motor/servidor/raiz.js` + `painel-html.js` | **o painel**: `/enderecos`, e `capturarARedeDaCriacao` |
+
+**As três decisões que impedem o desastre, e cada uma custa uma escola se estiver errada.** Estão
+escritas no núcleo, e a prova mede as três:
+
+1. **lista vazia → passa.** Fechar uma lista vazia fecharia **todas** as escolas no dia do deploy, e
+   as escolas de hoje não têm lista nenhuma.
+2. **leitura falhada → passa, e fica dito.** Um soluço do KV não é um pedido de fora da rede.
+   **É fail-open declarado** — quem ler isto daqui a um ano tem de saber que foi escolha, e não
+   esquecimento. A barreira continua a ser a senha; o portão é higiene (§10.9).
+3. **sem endereço no pedido, com lista → não passa.** Aqui não há dúvida: um pedido sem
+   `CF-Connecting-IP` não se pode dizer que veio da escola.
+
+**A ORDEM é a garantia, e mudou de forma em relação ao texto do plano.** A §8 pedia «(1) o painel,
+(2) a captura, (3) só então a verificação». O que se fez foi o mesmo na substância e diferente na
+contagem: o painel e a captura entraram **antes** de a verificação existir, e a verificação entrou
+depois — com as três decisões acima já a deixar passar a lista vazia. O modo de falha clássico («a
+escola fecha-se a si própria») não teve por onde acontecer: no instante em que o portão passou a
+fechar, a lista de todas as escolas estava vazia, e a primeira captura já escrevia a casa.
+
+**A CORRECÇÃO DE UM DESENHO ANTERIOR, e é dela que eu tenho de dar contas.** O `acessos.js` já dizia,
+desde 10/12, que a lista `bastidores/<escola>/ips` «é ela que a 0a consulta» — e a lista tem duas
+espécies de linha. **A 0a consulta só as `casa`.** Se consultasse também as `aparelho`, abrir o link
+do relatório em casa do pai abriria o **Estúdio** a partir daquela casa, e o portão deixaria de querer
+dizer o que diz. As duas espécies continuam na mesma chave (é a mesma lista de endereços da escola, e
+o expurgo é um só); o que as separa é o `tipo`. A consequência é dita na página do painel: os
+endereços de aparelho são **contados** e o texto diz que **não abrem a escola**.
+
+**Três excepções, e cada uma com motivo escrito no código:**
+
+- `/acesso/<token>` — a exigência da §6 do plano: é ela que **cria** a autorização, e fechá-la seria
+  pedir a chave a quem está a bater à porta;
+- `/api/saude` — o diagnóstico. As páginas de erro mandam a pessoa a ele, e um diagnóstico que só se
+  lê de dentro da rede não serve para o caso em que a escola **não abre**, que é quando é preciso;
+- `/api/contato` — o «Fale conosco» não é conteúdo da escola (a nota dele dizia-o antes desta
+  mudança). Uma escola trancada fora é precisamente quem precisa de falar com a casa.
+
+**A página.** `/enderecos`, na coluna das acções da raiz, atrás da senha. Por escola: as redes da
+casa, a operadora (ASN/org, quando o `request.cf` a trouxe na criação), a data, o «Remover», e o
+campo para acrescentar. E a frase que a página **não pode calar**: uma escola sem nenhuma rede
+autorizada abre de qualquer lugar — **acrescentar o primeiro endereço é o gesto que FECHA a escola**.
+Documentada em `IDENTIDADE-VISUAL.md` §«A página que fecha a porta de uma escola», e a checagem 8 do
+`check-identidade.js` passou a medi-la (22 → **24 superfícies**), com duas amostras porque os dois
+estados do cartão emitem marcação diferente.
+
+**Uma mudança de casa sem mudança de regra.** O `redeDoPedido` saiu de `producao.js` para
+`motor/nucleo/rede-do-pedido.js`: o segundo chamador é a criação, no painel da raiz, e obrigar outro
+Worker a carregar a ponte inteira (Bastidores, cadeia, ASSET) para ler dois cabeçalhos seria pagar um
+módulo por uma função. Continua exportado de `producao.js`, e a regra — «o `CF-Connecting-IP` ganha
+ao `X-Forwarded-For`, e da cadeia só o primeiro» — continua a ser uma só.
+
+**As medidas.** `provar-o-portao-da-rede.js` novo, **49 asserções**: o núcleo (normalização IPv4/IPv6,
+a tabela de decisão, o aparelho que não autoriza), a ponte (o 404 e o corpo dele, as três excepções,
+o `no-store`, a ordem contra o estado comercial — uma escola suspensa dá **402 a quem está dentro** e
+**404 a quem está fora**, porque o contrário diria que ali há uma escola), o modo de falha (a captura,
+o mesmo endereço duas vezes, remover a última casa a **reabrir** a escola, o KV quebrado a passar), e
+o painel (as três frases de estado, os dois formulários, o desfecho por código e o desfecho inventado
+que não escreve nada).
+
+`provar-painel` 9 → **10 destinos** na coluna, com a asserção do novo e a razão do número.
+`correr-provas --mudou` sobre os seis ficheiros tocados: **0 regressões**.
+
+**As mutações, e todas mordem:** tirar a excepção do `/acesso/` da função do portão → **1**; a **dupla**
+(sem a excepção **e** com o portão chamado antes da rota) → **3**, e é a que mostra que cada uma cobre
+a outra; aceitar as linhas de `aparelho` como autorização → **1**; a leitura falhada a fechar → **2**;
+a captura a deixar de nomear a causa → **1**. Duas mutações **não** morderam, e ficam declaradas: tirar
+a excepção só da função (o percurso não passa por ela, porque a rota do link é servida antes) e pôr o
+portão antes da rota só (a excepção da função salva-o) — é o desenho a segurar-se nos dois sítios.
+
+**O QUE NÃO ESTÁ MEDIDO, e é honesto dizê-lo:** a **chamada** de `capturarARedeDaCriacao` dentro do
+`responderCriacao`. A função é medida; a linha que a chama vive num percurso que exige um Cloudflare a
+criar um Worker, e não cabe numa prova. Fica a **prova de mão**: a próxima escola criada devolve
+`rede: { autorizada: "<ip>" }` na resposta, e a página `/enderecos` mostra a linha. Se a resposta vier
+com `autorizada: null`, a chamada não correu.
+
+**E o que ela tem de testar à mão, na leaf:** abrir `/enderecos`, ver as escolas, e — quando quiser
+fechar uma — escrever o endereço. Antes disso, uma nota de operação que não é código: **fechar a Breu
+fecha-a para a rede que ela escrever**, e o sítio para a reabrir é este painel, que está fora da
+escola. É por isso que a página vem antes de a verificação fechar, e não depois.
+
+**Uma nota sobre os CPFs das fixtures**, porque ela perguntou e a resposta muda o que a prova prova:
+os números que ela usa vêm de um gerador público e **não pertencem a ninguém** — servem. O sistema
+valida a **forma** (11 dígitos, não repetidos) e não o dígito verificador, e isso está declarado no
+`cadastro-da-escola.js`: uma validação de verificador recusaria números de teste legítimos para o que
+eles servem, e não é ela que impede um CPF falso de entrar — é a conferência com o documento, que é
+humana.
+
+**E uma vermelha que passou, de novo.** `provar-eixos-do-po` estava na lista das provas conhecidas
+como falhas e passou — três vezes seguidas, e verde também no `correr-provas`. Uma vermelha que passa
+é uma regressão futura que ninguém verá, e por isso ela saiu da lista, como o `provar-compasso-limpo`
+saiu antes. Se voltar a falhar com o mesmo defeito, volta para lá com a data.
+
+**E uma linha sobre o `tools/`, que é congelado.** A checagem 8 do `check-identidade.js` mede as
+superfícies que emitem marcação, e a lista delas é escrita à mão — uma página que nasce e não entra
+na lista é **aprovada por omissão**, que é o modo mais silencioso de não verificar nada (foi o que a
+nota de 25/11, ao lado da mesma lista, já tinha dito). A mudança é de duas linhas e acrescenta a
+página nova; vai em **commit próprio**, com este motivo declarado, e não mexe em regra nenhuma.
