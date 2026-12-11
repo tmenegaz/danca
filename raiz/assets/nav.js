@@ -1516,6 +1516,13 @@
       + '<label class="campo-rotulo" for="fale-destino-telefone">WhatsApp de quem vai usar</label>'
       + '<input id="fale-destino-telefone" autocomplete="off" inputmode="tel" placeholder="(51) 99999-0000">'
       + '</p>'
+      /* A ALUNA (10/12/2026) — «tem que ancorar em Aluna». O CPF é o campo, e não o apelido, porque
+       * é ele que distingue duas «Vavá» e é ele que o cadastro exige e mantém único entre as ativas.
+       * Sem este campo o link autorizava um aparelho e não dizia de que relatório era. */
+      + '<p class="etapa-campo largo">'
+      + '<label class="campo-rotulo" for="fale-destino-cpf">CPF da aluna</label>'
+      + '<input id="fale-destino-cpf" autocomplete="off" inputmode="numeric" placeholder="000.000.000-00">'
+      + '</p>'
       + '</div>';
   }
   campos += '<p class="etapa-campo largo">'
@@ -1600,7 +1607,7 @@
     if (destino) {
       destino.hidden = !semOnde;
       if (!semOnde) {
-        ['fale-destino-nome', 'fale-destino-email', 'fale-destino-telefone'].forEach(function (id) {
+        ['fale-destino-nome', 'fale-destino-email', 'fale-destino-telefone', 'fale-destino-cpf'].forEach(function (id) {
           var c = document.getElementById(id);
           if (c) c.value = '';
         });
@@ -1641,6 +1648,7 @@
         d.destinoNome = valor('fale-destino-nome');
         d.destinoEmail = valor('fale-destino-email');
         d.destinoTelefone = valor('fale-destino-telefone');
+        d.destinoCpf = valor('fale-destino-cpf');
       }
     }
 
@@ -1666,6 +1674,7 @@
         faltas.push([d.destinoNome, 'o nome de quem vai usar o aparelho', 'fale-destino-nome']);
         faltas.push([d.destinoEmail, 'o e-mail de quem vai usar o aparelho', 'fale-destino-email']);
         faltas.push([d.destinoTelefone, 'o WhatsApp de quem vai usar o aparelho', 'fale-destino-telefone']);
+        faltas.push([d.destinoCpf, 'o CPF da aluna', 'fale-destino-cpf']);
       }
     } else {
       faltas.push([d.mensagem, 'a sua mensagem', 'fale-mensagem']);
