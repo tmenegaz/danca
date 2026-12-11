@@ -75092,3 +75092,41 @@ o caminho do ficheiro. Os três têm a mesma raiz: eu corrigi antes de medir o c
 pedido, e cada correcção foi verificada no sítio onde a imaginei, não no sítio onde ela corre. As
 provas que apanharam o segundo (três do formulário) e o terceiro (a ligação do Worker) são a razão
 de eles não terem chegado a ela.
+
+## 11/12/2026 — O botão da aula passa a dizer qual é a aula (e o que fica travado por regra)
+
+**O que ela viveu, e a ordem em que viveu.** Na aula 06, «Lançar os dados desta aula» levava ao
+formulário com o filtro em «(todas)» — «não tem nenhuma aula selecionada lá em cima, então não vai
+abrir nada». Digitou a senha, o ciclo abriu (a correcção de `8b65d17b`), e o filtro passou a ter as
+seis aulas e as duas alunas: medido numa bancada local com as respostas reais do ar. A frase dela
+estava certa e a causa não era o formulário.
+
+**A CAUSA ERA O LINK.** O derivador escrevia `href="lancamento.html"` — sem dizer de que aula falava.
+E o formulário **já sabia** ler `?ciclo=&aula=` desde 06/11: `aulaPedidaNaUrl`, com o ramo que aplica
+a aula pedida depois da senha, porque é isso que faz o gesto sobreviver ao «Abrir». O elo que faltava
+era um só, e estava do lado do link.
+
+**Agora:** `lancamento.html?ciclo=01&aula=06`. Os parâmetros só entram quando são número — o derivador
+de um ciclo sem id escreve `NN`, e um `?aula=NN` que o formulário recusaria seria uma promessa a mais
+do que nenhuma.
+
+**E FICA TRAVADO, por uma regra que é do projecto e não minha.** As **seis** aulas deste ciclo já
+foram lançadas, e `regerar-derivados.js` não reescreve a fonte de uma aula dada — «o plano de uma aula
+dada é facto» (21/11/2026). O botão dessas seis páginas continua `href="lancamento.html"`; o link novo
+vale para as aulas que ainda não foram dadas. **Não se contorna mexendo no `gerar-ciclo.sh`**: seria a
+saída a divergir da fonte, que é o defeito que este repositório já pagou caro.
+
+**As outras duas coisas que ela pediu não são defeito, são a fase que falta — e ela mesma já as
+decidiu a 09/12/2026**, no `PLANO-DOS-RELATORIOS.md`:
+
+| o que ela viu | o que o plano diz |
+|:--|:--|
+| «aparece pra mim habilitado o caderno do ciclo e musicalidade do ciclo… e do jeito que aparece não tá certo» | «**guia e musicalidade como entregáveis saem**»; e «não há entregáveis, não há botão “Gerar relatório”» — há **dois ambientes**, professor e aluno, com abas, que existem sempre (§4, §4.1) |
+| «ele aparece em arquivo Markdown pra mim; não me leva pra página… nós até elaboramos toda uma estrutura de acesso» | é a **Fase C** do plano: etapa 9 (o âmbito `aluno` e o token), 10 (a página do aluno, cinco abas) e 11 (a página do professor). O acesso por link já existe; a **página** é o que não está construída |
+
+Por isso hoje **não se mexe na lista de entregáveis**: tirá-la sem as páginas prontas deixaria a
+pesquisadora sem nada com que trabalhar. A lista é o que a Fase C substitui.
+
+`provar-o-botao-diz-qual-e-a-aula` novo, **10 asserções** (o link desta aula, outra aula a mudar, o
+ciclo sem id a não inventar, e os dois parâmetros que o formulário lê). Três mutações mordem.
+`correr-provas --mudou motor/nucleo/derivar-ciclo.js` → **0 regressões**.

@@ -1011,6 +1011,11 @@ saber com quem está a falar antes de a escola existir.
 | **15** | **Beta** — promoção e teste com as escolas de ensaio | verde na beta, medido ao vivo |
 | **16** | **Produção** — promoção com tag e verificação ao vivo | verde na produção |
 
+> **11/12/2026 — o botão da aula já diz qual é a aula.** «Lançar os dados desta aula» passou a
+> levar `lancamento.html?ciclo=NN&aula=MM`, e o formulário já sabia ler os dois desde 06/11. As seis
+> aulas já lançadas deste ciclo **não** foram reescritas: a fonte de uma aula dada é facto
+> (21/11/2026), e o link novo vale para as aulas que ainda não foram dadas.
+
 **A Fase A vem primeiro e não é adiável.** Construir as duas páginas sobre um leitor que perde as marcas
 seria construir sobre areia: a página do aluno mostraria «—» no lugar do resultado, e a página do
 professor mostraria uma turma sem observações. A etapa 3 é a mais importante e a que ninguém vê.
