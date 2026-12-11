@@ -70,6 +70,18 @@ document.documentElement.setAttribute('data-barra-compacta', 'sim');</script>
      visível e marcado, em vez de se disfarçar de nível desta régua. */
   .nivel-fora{color:var(--falha)}
   dl{margin:0} dt{font-weight:600; margin-top:8px} dd{margin:0 0 4px}
+  /* O BOTÃO DO AJUSTE NÃO ENCOSTA NO FILTRO (11/12/2026).
+   *
+   * «Tem que ter um espaçamento ali, ó, entre a borda superior do ajustar lançamento e a borda
+   * inferior do bloco do filtro […] coladas as bordas estão misturadas.» Medido na página: o vão era
+   * **0px** — a `.caixa.filtrar` tem `margin: 0` (é a peça da folha) e esta `.acoes` só declara
+   * `margin-bottom`, de maneira que as duas arestas caíam na mesma linha.
+   *
+   * O VÃO É O DE DENTRO DA CAIXA (`--esp-4`, o `padding` do `.caixa.filtrar`): o ar de fora da
+   * moldura fica igual ao ar de dentro dela, e o botão lê-se como o que vem a seguir ao filtro, e
+   * não como parte dele. A regra é da ADJACÊNCIA — só a barra que vem logo depois do filtro —, para
+   * não dar margem de topo a todas as `.acoes` da página, que já têm o seu ritmo. */
+  .caixa.filtrar + .acoes { margin-top: var(--esp-4); }
   .acoes { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:0 0 18px; }
   /* A BARRA DE CONTROLE gruda no pé da tela: o tamanho da página e a navegação nunca
      saem de vista — e ficam fora do que se lê, como o controle que são.
@@ -1014,30 +1026,52 @@ function blocoAula(meta, dados, id, captura) {
    * lia o sítio errado e anunciava «não há» sobre um dado que existe, três centímetros abaixo.
    *
    * A REGRA, e é a mesma do relatório do professor (`tabelaDasCondicoes`): **se há respostas por
-   * aluna, são elas que se mostram**; se não há, vale a da turma — e aí sim, um ciclo antigo lê-se
-   * como sempre se leu.
+   * aluna, é delas que sai o valor**; se não há, vale a da turma — e aí sim, um ciclo antigo lê-se
+   * como sempre se leu. (O valor é da TURMA, e não um rol de nomes: ver `valorDaTurma`.)
    *
    * E OS NÚMEROS DA TURMA TROCAM DE NOME: «Ausentes: nenhum» falava do que falta. Quem abriu a aula
-   * quer saber **quantos estiveram** — «Frequentes: 2» —, e a ausência, quando existe, vem dita com
-   * os nomes de quem faltou (é o que já se fazia; o que muda é o caso em que não falta ninguém). */
+   * quer saber **quantos estiveram** — «Alunos que participaram: 2» —, e a ausência, quando existe,
+   * vem dita com os nomes de quem faltou (é o que já se fazia; o que muda é o caso em que não falta
+   * ninguém). «Frequentes» foi a palavra que ela recusou a 11/12, e a recusa está em `participaram`. */
   const porAluna = (a && a.por_aluna) || {};
   const temPorAluna = Object.keys(porAluna).some((k) => porAluna[k] && typeof porAluna[k] === 'object');
   const nota = (v) => (v === null || v === undefined || v === '' ? null : String(v));
+  /* O VALOR DA TURMA, E NÃO UM POR ALUNA (11/12/2026).
+   *
+   * «O nome das alunas não é pra aparecer. Imagina se eu tiver 50 alunas. Vai ficar Mariana, Maria,
+   * Leopoldina, Fernanda, e assim por diante.» A linha existia para dizer **o que se mediu na aula**
+   * em três traços, e com um nome por aluna ela deixava de ser uma linha e passava a ser um rol —
+   * que já está na página, bloco por bloco e aluna por aluna, para quem quiser o detalhe.
+   *
+   * O VALOR É UM SÓ, e há duas maneiras honestas de o ter a partir de 50 respostas: dizer o valor
+   * quando todas concordam, e dizer o intervalo quando não concordam. Inventar uma média seria
+   * inventar um número que ninguém deu — e a média de uma escala de 1 a 5 é exactamente o tipo de
+   * estatística que este projecto não faz (P-06: não classifica, não conclui). «4–5» diz o que se
+   * mediu sem dizer o que se conclui.
+   *
+   * QUEM NÃO RESPONDEU NÃO ENTRA na conta: em branco é «não respondi», e transformá-lo em zero
+   * baixaria a turma por omissão de quem nunca foi perguntado. */
+  const valorDaTurma = (vals) => {
+    const ns = vals.map(nota).filter((x) => x !== null);
+    if (!ns.length) return null;
+    const unicos = [...new Set(ns)];
+    if (unicos.length === 1) return unicos[0];
+    const numeros = unicos.map(Number);
+    const ordem = numeros.every((x) => Number.isFinite(x))
+      ? unicos.slice().sort((x, y) => Number(x) - Number(y))
+      : unicos.slice().sort();
+    return `${ordem[0]}–${ordem[ordem.length - 1]}`;
+  };
   const linhaDasNotas = (() => {
-    if (!temPorAluna) {
-      const tres = [nota(cc.animo), nota(cc.interesse), nota(cc.harmonia)];
-      if (tres.every((x) => x === null)) return '';
-      return ` · Ânimo ${tres[0] || '—'} · Interesse ${tres[1] || '—'} · Harmonia ${tres[2] || '—'}`;
-    }
-    /* UMA LEITURA POR ALUNA, e só de quem respondeu alguma das três — quem não respondeu não vira
-     * «—» numa linha de turma: fica fora, e a contagem de frequentes já diz quantos foram. */
-    const partes = Object.keys(porAluna).sort().map((k) => {
-      const d = porAluna[k] || {};
-      const v = [d.animo, d.interesse, d.harmonia].map(nota);
-      if (v.every((x) => x === null)) return null;
-      return (dados.apelidos[k] || k) + ' ' + v.map((x) => x === null ? '—' : x).join('/');
-    }).filter(Boolean);
-    return partes.length ? ' · Ânimo/Interesse/Harmonia: ' + partes.join(' · ') : '';
+    const partes = [];
+    [['Ânimo', 'animo'], ['Interesse', 'interesse'], ['Harmonia', 'harmonia']].forEach(([rotulo, campo]) => {
+      const vals = temPorAluna
+        ? Object.keys(porAluna).sort().map((k) => (porAluna[k] || {})[campo])
+        : [cc[campo]];
+      const v = valorDaTurma(vals);
+      if (v !== null) partes.push(`${rotulo} ${v}`);
+    });
+    return partes.length ? ' · ' + partes.join(' · ') : '';
   })();
 
   /* AS LINHAS QUE NÃO TÊM O QUE DIZER NÃO SE ESCREVEM. «O que surpreendeu: » e «O que foi
@@ -1064,11 +1098,18 @@ function blocoAula(meta, dados, id, captura) {
   const ajustes = String((a.relatorio && a.relatorio.ajustes) || '').trim();
   if (ajustes) linhas.push(`<li><strong>O que foi ajustado:</strong> ${esc(ajustes)}</li>`);
 
-  const frequentes = a.presentes.length;
+  /* «FREQUENTES» NÃO É UMA BOA PALAVRA (11/12/2026), e é ela que o diz: «Frequentes, não. Não é uma
+   * boa palavra.» O que a linha tem de responder é «quantas alunas participaram desta aula», e a
+   * palavra que ela própria escolheu é essa. «Frequentes» mede assiduidade; aqui conta-se presença
+   * numa aula.
+   *
+   * A AUSÊNCIA CONTINUA A SER DITA, e com os nomes: quem faltou é informação do professor, e o
+   * silêncio sobre ela faria uma turma de dez parecer uma turma de oito. */
+  const participaram = a.presentes.length;
   return `<h3>Aula ${esc(id)} — ${esc(Vistas.helpers.dataBr(a.data))}</h3>
     <p class="fraco">Duração executada: <strong>${a.duracao_min} min</strong> ·
     Plano seguido: ${esc(cc.plano_seguido)}${linhaDasNotas} ·
-    Frequentes: <strong>${frequentes}</strong>${a.ausentes.length
+    Alunos que participaram: <strong>${participaram}</strong>${a.ausentes.length
       ? ' · Ausentes: ' + esc(ausentes) : ''}</p>
     ${tabelasDaAula(dados, a, captura, null, planoDaAulaDe(meta && meta.id, id))}
     ${cc.mudou

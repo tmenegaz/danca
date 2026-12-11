@@ -75285,3 +75285,43 @@ que relaxa a âncora faz o `ajustes` da raiz deixar de ser o de hoje.
 `check-pacote` 0 erro · `check-identidade` as seis checagens · `correr-provas --mudou
 tools/templates/lancamento.html` → 19 provas, **0 regressões** (7 vermelhas já declaradas). O pacote
 foi regerado com o pandoc 3.1.3 e a página que o site serve passou a ter a função nova.
+
+## 11/12/2026 — A linha da aula diz o valor da turma, e não um rol de nomes
+
+**As duas frases dela, e são dois pedidos separados:**
+
+> «Você vai colocar o valor, interesse, você vai colocar o valor e harmonia você vai colocar o valor.
+> O nome das alunas não é pra aparecer. Imagina se eu tiver 50 alunas. Vai ficar Mariana, Maria,
+> Leopoldina, Fernanda, e assim por diante.»
+
+> «Tem que ter um espaçamento ali, ó, entre a borda superior do ajustar lançamento e a borda inferior
+> do bloco do filtro que tem dentro desse bloco […] coladas as bordas estão misturadas.»
+
+**O nome sai, o valor fica — e o valor é da turma.** A linha da aula existia para dizer *o que se
+mediu* em três traços; com um nome por aluna deixava de ser uma linha e passava a ser um rol, que já
+está na página bloco por bloco. O valor passou a ser **um só por dimensão**, com duas maneiras
+honestas de o ter a partir de 50 respostas: **o valor, quando todas concordam**, e **o intervalo**
+(«4–5») quando não concordam. Uma média seria um número que ninguém deu — e a média de uma escala de
+1 a 5 é exactamente a estatística que o P-06 não autoriza. Quem **não respondeu não conta**: em branco
+é «não respondi», e transformá-lo em zero baixaria a turma por omissão de quem nunca foi perguntado.
+
+**«Frequentes» saiu, e a palavra é dela:** «Frequentes, não. Não é uma boa palavra.» A linha passou a
+dizer **«Alunos que participaram: N»**. «Frequentes» mede assiduidade; aqui conta-se presença numa
+aula. A ausência continua a ser dita, com os nomes de quem faltou — o silêncio sobre ela faria uma
+turma de dez parecer uma de oito.
+
+**O vão era zero, e foi medido:** a `.caixa.filtrar` tem `margin: 0` (é a peça da folha) e a `.acoes`
+só declara `margin-bottom` — as duas arestas caíam na mesma linha (`vão: 0`, `filtroMargin: 0px`,
+`barraMarginTop: 0px`). A regra nova é da **adjacência** — `.caixa.filtrar + .acoes` —, para não dar
+margem de topo a todas as `.acoes` da página, que já têm o seu ritmo; e o valor é o de dentro da caixa
+(`--esp-4`, 16px), de maneira que o ar de fora da moldura fica igual ao de dentro dela. Medido depois:
+**vão 16px, degrau 16px, margem `16px`**.
+
+`provar-a-linha-da-aula-sem-nomes`, **22 asserções**, em cinco secções — e a geometria só no fim, num
+navegador, porque o jsdom não faz layout e um `getBoundingClientRect` lá devolveria zeros que passariam
+por vacuidade. Quatro mutações mordem: o nome por aluna de volta, a palavra «Frequentes» de volta, a
+média em vez do intervalo, e o vão a zero.
+
+**Um defeito meu no caminho, e é o mesmo de hoje de manhã:** a primeira edição deste bloco deixou o
+comentário sem o fecho `*/`, e o script da página morreu com `temPorAluna is not defined`. A bancada
+disse-o na primeira execução — foi por isso que ela não chegou a ver a página partida.
