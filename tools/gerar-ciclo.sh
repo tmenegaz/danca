@@ -429,6 +429,7 @@ TZ=UTC
 export TZ
 CICLO="$CICLO" ESCOLA="$ESCOLA" INICIO="$DATA_PRIMEIRA_AULA" FIM="$DATA_ULTIMA_AULA" \
 TOTAL_AULAS="$TOTAL_AULAS" DURACAO_MIN="$DUR_CURTA" \
+AULA_FORMATIVA="$AULA_FORMATIVA" \
 PROFESSOR_SLUG="$PROFESSOR_SLUG" \
 ARQUIVO="ciclo-$CICLO${VARIANTE:+-$VARIANTE}-dados.json" \
 AULAS_TSV="$TMP/aulas.tsv" PLANO_JSON="$PACOTE/plano-$CICLO.json" \
@@ -583,11 +584,37 @@ def ler_lancadas(caminho):
 # O QUE FICA: o FATO (`lancada`, booleano — está ou não está no JSON de dados) e a JANELA
 # (`prazo`, do calendário). O juízo, que precisa de um «agora», faz-se onde há um agora.
 
+# AS DUAS ENTREGAS — a formativa e a somativa (etapa 2 da Fase A, 11/12/2026).
+#
+# O DEFEITO, e não é falta de cálculo: a etapa pede que as duas sejam DECLARADAS no índice, e o
+# `ciclos.json` não tinha o campo. Quem quisesse saber qual aula é a formativa tinha de saber a
+# regra e aplicá-la — e uma regra que se aplica em cada sítio dá resultados diferentes no dia em
+# que um sítio a aplica de outra maneira. É a mesma lição do `estado` (15/11/2026): o que se pode
+# DERIVAR uma vez, declara-se uma vez.
+#
+# E A REGRA NÃO SE REPETE AQUI. Ela já vive num sítio só — `tools/calendario.py`, que a usa no
+# bloco do calendário e a publica em `AULA_FORMATIVA` (formativa = aula do meio, arredondando para
+# cima; somativa = última). Este bloco LÊ o que o calendário declarou; se o cálculo fosse repetido
+# em Python aqui, o índice e o documento do ciclo podiam discordar sem ninguém notar.
+#
+# Sem a formativa declarada pelo calendário, o gerador PÁRA: um índice a que falta a entrega é
+# exactamente o defeito que esta etapa fecha, e escrevê-lo em silêncio seria pior do que não o ter.
+def ler_formativa(valor, total):
+    try:
+        n = int(str(valor).strip())
+    except (TypeError, ValueError):
+        n = 0
+    if n < 1 or n > total:
+        raise SystemExit('erro: AULA_FORMATIVA="%s" nao e uma aula do ciclo (1..%d).' % (valor, total))
+    return n
+
 marcos = ler_marcos(os.environ.get('PLANO_JSON', ''))
 lancadas = ler_lancadas(os.environ.get('DADOS_FONTE', ''))
 fechamento = ler_fechamento(os.environ.get('FECHAMENTO', ''))
 aulas = ler_aulas(os.environ.get('AULAS_TSV', ''))
 prazos = calcular_prazos(aulas, fechamento)
+total_declarado = int(os.environ['TOTAL_AULAS'])
+formativa = ler_formativa(os.environ.get('AULA_FORMATIVA', ''), total_declarado)
 # §4.2: `config` só entra na aula que TEM folha na fonte. A lista vem do shell (CAP_FOLHAS), com a
 # mesma resolução da folha que o produtor do pacote usa — a variante vence a compartilhada.
 cap_folhas = set(os.environ.get('CAP_FOLHAS', '').split())
@@ -610,6 +637,15 @@ for a in aulas:
     # não há folha na fonte (§4.2): prometer o arquivo sem fonte faz o formulário apontar para 404.
     if nn in cap_folhas:
         entrada['config'] = 'captura-aula-%s.json' % nn
+    # AS ENTREGAS DA AULA, e o campo só existe onde há entrega — como o `config`. Um ciclo de uma
+    # aula só tem uma aula que e as duas coisas, e o indice diz as duas: e o que ela e.
+    entregas = []
+    if int(nn) == formativa:
+        entregas.append('formativa')
+    if int(nn) == total_declarado:
+        entregas.append('somativa')
+    if entregas:
+        entrada['entregas'] = entregas
     indice_aulas.append(entrada)
 
 indice = {
@@ -636,7 +672,10 @@ indice = {
              'instante-limite de lancamento da aula, calculado do calendario. `lancada` e o '
              'FATO (a aula esta ou nao no JSON de dados). `estado` NAO esta aqui: ele e o '
              'juizo de um instante, e quem o calcula e quem tem um agora — o formulario, em '
-             '`estadoDaAula`. Este arquivo nao leva carimbo de tempo: gerar duas vezes sem '
+             '`estadoDaAula`. `entregas` e a avaliacao FORMATIVA e a SOMATIVA, declaradas na '
+             'aula em que caem: formativa = aula do meio (arredondando para cima), somativa = '
+             'ultima — as duas lidas do calendario, que e quem as calcula. O campo so existe na '
+             'aula que tem entrega. Este arquivo nao leva carimbo de tempo: gerar duas vezes sem '
              'mudar nada tem de dar o mesmo texto.',
     'ciclos': [{
         'id': os.environ['CICLO'],
