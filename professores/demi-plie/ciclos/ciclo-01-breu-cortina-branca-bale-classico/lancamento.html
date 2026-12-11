@@ -419,7 +419,6 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
     <select id="entregavel"></select></span>
   <span data-so-leitura><label class="campo-rotulo em-linha" for="autor">Gerado por:</label>
     <input id="autor" type="text" size="16" placeholder="quem gerou (obrigatório)"></span>
-  <span class="fraco" id="ajuda-md" data-so-leitura>gera o <strong>filtro inteiro</strong> em arquivo, não só a página aberta</span>
   <span id="aviso-gerado" data-so-leitura></span>
 </div>
 
@@ -1056,19 +1055,77 @@ function blocoAula(meta, dados, id, captura) {
    * tudo o mais. Era o pedaço «fora do padrão» da leitura. `ul`/`li` são peça da folha
    * (`p, ul, ol { margin: 8px 0 }`, `li { margin: 4px 0 }`), e o rótulo em `<strong>` é o mesmo
    * recurso dos outros documentos. */
+  /* A LINHA DA AULA DIZ O QUE SE MEDIU, E NÃO O QUE ESTÁ EM `null` (11/12/2026).
+   *
+   * O QUE ELA VIU: «Ânimo nulo · Interesse nulo · Harmonia nula». Verdade literal e mentira útil: as
+   * três notas são **de cada aluna** desde 03/12 e vivem em `por_aluna`; o `condicoes_contorno` da
+   * aula ficou com `null` de propósito, para o registo de um ciclo antigo não se reescrever. A linha
+   * lia o sítio errado e anunciava «não há» sobre um dado que existe, três centímetros abaixo.
+   *
+   * A REGRA, e é a mesma do relatório do professor (`tabelaDasCondicoes`): **se há respostas por
+   * aluna, são elas que se mostram**; se não há, vale a da turma — e aí sim, um ciclo antigo lê-se
+   * como sempre se leu.
+   *
+   * E OS NÚMEROS DA TURMA TROCAM DE NOME: «Ausentes: nenhum» falava do que falta. Quem abriu a aula
+   * quer saber **quantos estiveram** — «Frequentes: 2» —, e a ausência, quando existe, vem dita com
+   * os nomes de quem faltou (é o que já se fazia; o que muda é o caso em que não falta ninguém). */
+  const porAluna = (a && a.por_aluna) || {};
+  const temPorAluna = Object.keys(porAluna).some((k) => porAluna[k] && typeof porAluna[k] === 'object');
+  const nota = (v) => (v === null || v === undefined || v === '' ? null : String(v));
+  const linhaDasNotas = (() => {
+    if (!temPorAluna) {
+      const tres = [nota(cc.animo), nota(cc.interesse), nota(cc.harmonia)];
+      if (tres.every((x) => x === null)) return '';
+      return ` · Ânimo ${tres[0] || '—'} · Interesse ${tres[1] || '—'} · Harmonia ${tres[2] || '—'}`;
+    }
+    /* UMA LEITURA POR ALUNA, e só de quem respondeu alguma das três — quem não respondeu não vira
+     * «—» numa linha de turma: fica fora, e a contagem de frequentes já diz quantos foram. */
+    const partes = Object.keys(porAluna).sort().map((k) => {
+      const d = porAluna[k] || {};
+      const v = [d.animo, d.interesse, d.harmonia].map(nota);
+      if (v.every((x) => x === null)) return null;
+      return (dados.apelidos[k] || k) + ' ' + v.map((x) => x === null ? '—' : x).join('/');
+    }).filter(Boolean);
+    return partes.length ? ' · Ânimo/Interesse/Harmonia: ' + partes.join(' · ') : '';
+  })();
+
+  /* AS LINHAS QUE NÃO TÊM O QUE DIZER NÃO SE ESCREVEM. «O que surpreendeu: » e «O que foi
+   * ajustado: » vazios são o mesmo defeito do «Ânimo nulo»: um rótulo a anunciar um conteúdo que
+   * não existe. O que fica é o que tem texto. */
+  const linhas = [];
+  const textoDoRelatorio = String((a.relatorio && a.relatorio.texto) || '').trim();
+  if (textoDoRelatorio) linhas.push(`<li><strong>Relatório:</strong> ${esc(textoDoRelatorio)}</li>`);
+  /* A SURPRESA É DA ALUNA (03/12/2026) e mora em `por_aluna`. A prosa antiga (`relatorio.surpresas`)
+   * continua a ler-se quando é o que existe — é registo, e o passado não se apaga. */
+  const surpresas = Object.keys(porAluna).sort().map((k) => {
+    const d = porAluna[k] || {};
+    const texto = String(d.surpreendeu_texto || '').trim();
+    if (d.surpreendeu === 'sim') {
+      return `<li><strong>O que surpreendeu</strong> (${esc(dados.apelidos[k] || k)}): `
+        + `${esc(texto || '[o professor marcou «sim» e não escreveu o quê]')}</li>`;
+    }
+    return null;
+  }).filter(Boolean);
+  const surpresaAntiga = String((a.relatorio && a.relatorio.surpresas) || '').trim();
+  if (!surpresas.length && surpresaAntiga && surpresaAntiga !== 'sim' && surpresaAntiga !== 'nao') {
+    surpresas.push(`<li><strong>O que surpreendeu:</strong> ${esc(surpresaAntiga)}</li>`);
+  }
+  const ajustes = String((a.relatorio && a.relatorio.ajustes) || '').trim();
+  if (ajustes) linhas.push(`<li><strong>O que foi ajustado:</strong> ${esc(ajustes)}</li>`);
+
+  const frequentes = a.presentes.length;
   return `<h3>Aula ${esc(id)} — ${esc(Vistas.helpers.dataBr(a.data))}</h3>
     <p class="fraco">Duração executada: <strong>${a.duracao_min} min</strong> ·
-    Plano seguido: ${esc(cc.plano_seguido)} · Ânimo ${cc.animo} · Interesse ${cc.interesse} ·
-    Harmonia ${cc.harmonia} · Ausentes: ${esc(ausentes)}</p>
+    Plano seguido: ${esc(cc.plano_seguido)}${linhaDasNotas} ·
+    Frequentes: <strong>${frequentes}</strong>${a.ausentes.length
+      ? ' · Ausentes: ' + esc(ausentes) : ''}</p>
     ${tabelasDaAula(dados, a, captura, null, planoDaAulaDe(meta && meta.id, id))}
     ${cc.mudou
       ? `<p><strong>O que mudou em relação ao plano:</strong> ${esc(cc.mudou)}</p>`
       : (cc.plano_seguido === 'sim'
         ? '<p class="fraco">O que mudou em relação ao plano: nada — o plano foi seguido.</p>'
         : '')}
-    <ul><li><strong>Relatório:</strong> ${esc(a.relatorio.texto)}</li>
-    <li><strong>O que surpreendeu:</strong> ${esc(a.relatorio.surpresas)}</li>
-    <li><strong>O que foi ajustado:</strong> ${esc(a.relatorio.ajustes)}</li></ul>`;
+    ${(linhas.length || surpresas.length) ? `<ul>${linhas.join('')}${surpresas.join('')}</ul>` : ''}`;
 }
 
 function blocoAluna(meta, dados, chave, soAula, captura) {
@@ -1346,14 +1403,14 @@ function atualizarEntregavel() {
   // caderno é do ciclo. A escolha do professor vence — mas só enquanto for possível.
   const natural = ORDEM_ENTREGAVEIS.find(entregavelPossivel) || 'caderno';
   if (!entregavelEscolhido || !entregavelPossivel(entregavelAtual())) entrega.value = natural;
-  // A ajuda diz QUAL arquivo vai sair: o nome é a única coisa que o professor vê antes
-  // de clicar.
-  const ajuda = el('ajuda-md');
-  if (ajuda) {
-    const nome = nomeDoArquivo(entregavelAtual());
-    ajuda.innerHTML = 'gera o <strong>filtro inteiro</strong> em arquivo ' +
-      `(<code>${esc(nome)}</code>), não só a página aberta`;
-  }
+  /* A AJUDA «gera o filtro inteiro em arquivo (relatorio-aula-06-breu.md), não só a página
+   * aberta» SAIU (11/12/2026). Ela era uma frase de bastidor: nomeava o arquivo que vai sair e
+   * explicava a mecânica da geração a quem só quer o documento. A `IDENTIDADE-VISUAL.md` proíbe
+   * este tipo de texto no produto — «relatorio-aula-06-breu.md» é um nome de ficheiro a fazer de
+   * conteúdo, e o `check-identidade` já reprovava a família.
+   *
+   * O que a pessoa precisa de saber continua dito onde importa: o botão diz «Gerar .md», e o aviso
+   * depois de gerar diz o nome do arquivo que saiu. Antes de clicar, o nome não lhe serve de nada. */
 }
 
 // O nome do arquivo diz o que ele é. O acompanhamento pode atravessar ciclos (o filtro
@@ -3652,16 +3709,42 @@ function coletarCaptura(dados) {
     });
     blocosGravados[b.chave] = porPessoa;
   });
+  /* O AJUSTE DA ALUNA ERA ENGOLIDO PELO QUE JÁ ESTAVA LANÇADO (11/12/2026).
+   *
+   * O DEFEITO, medido na bancada com o dado real: ela mudou «surpreendeu» de «não» para «sim», com o
+   * texto, salvou — e ao reabrir continuava «não». O `por_aluna` que o formulário montava estava
+   * certo (a sonda leu `sim` no campo); o que o apagava era o `fundirComOJaLancado`, três linhas
+   * abaixo.
+   *
+   * A CAUSA, e é de uma linha. A fusão existe para o bloco da aula não perder o que já estava
+   * gravado quando a folha muda — mas ela trata como «bloco da captura» qualquer objecto de
+   * objectos, e `por_aluna` (`{vava: {animo: 5, …}}`) tem essa forma. Como `por_aluna: porAluna`
+   * vinha ANTES do espalhamento e a fusão só escreve a chave que **não** está em `novos`, o objecto
+   * antigo entrava por cima do novo. O ajuste do professor era descartado em silêncio, e a tela
+   * dizia «gravado».
+   *
+   * A CORRECÇÃO, e são duas porque uma só deixaria a armadilha de pé:
+   *
+   *   1. o que o formulário acabou de ler entra em `novos` — assim a fusão não tem o que restaurar
+   *      (ela só preenche o que falta) e a regra passa a ser a certa: **o novo manda**;
+   *   2. e `por_aluna` volta a ser escrito DEPOIS do espalhamento, para o dia em que alguém mexer na
+   *      ordem. Um campo que se escreve duas vezes no mesmo literal é feio de propósito: a segunda
+   *      escrita é a que vale, e é a do formulário. */
+  const doFormulario = Object.assign({}, blocosGravados, {
+    condicoes_contorno: cc,
+    por_aluna: porAluna,
+    relatorio,
+  });
   return {
     id, faltando, motivo, autor,
     aula: {
       data, presentes, ausentes, duracao_min: Number(dur),
       condicoes_contorno: cc,
-      por_aluna: porAluna,
       /* O QUE JÁ ESTAVA LANÇADO VAI OUTRA VEZ (03/12/2026) — ver `fundirComOJaLancado`. O bloco
        * da aula é reescrito por inteiro no `-dados.json`, de modo que o que não fosse reenviado
        * aqui desaparecia do registo no primeiro «Guardar» depois de a folha mudar. */
-      ...fundirComOJaLancado(aulaAnterior, blocosGravados, blocosDoCiclo),
+      ...fundirComOJaLancado(aulaAnterior, doFormulario, blocosDoCiclo),
+      por_aluna: porAluna,
       relatorio,
     },
   };

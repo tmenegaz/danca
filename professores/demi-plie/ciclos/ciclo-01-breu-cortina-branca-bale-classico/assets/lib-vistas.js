@@ -558,8 +558,15 @@ function mdEntradaCaderno(m, dados, id, captura) {
   } else {
     l.push(`- ${textoDaSurpresa(a.relatorio.surpresas)}`);
   }
-  l.push('', '### Pergunta emergente', '');
-  l.push('- [Preencher: a pergunta que ficou sem resposta — o JSON não tem esse campo.]');
+  /* «PERGUNTA EMERGENTE» SAIU (11/12/2026). Ela era um título com uma lacuna por baixo, em todas
+   * as entradas: «[Preencher: a pergunta que ficou sem resposta — o JSON não tem esse campo]». A
+   * lacuna não mandava preencher nada — não há onde a escrever no formulário —, e um documento
+   * entregue ao professor cheio de convites a preencher campos que ninguém pode preencher é ruído
+   * que se lê como «o sistema está incompleto».
+   *
+   * O que ela pretendia guardar continua a ter lugar: o que surpreendeu, a aluna a aluna, e o que
+   * aconteceu de novo. Uma pergunta que o professor formulou, quando existir, precisa do seu campo
+   * no formulário — e essa é uma decisão de desenho, não uma lacuna a mais num documento. */
   l.push('');
   return l;
 }

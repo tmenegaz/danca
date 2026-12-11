@@ -75177,3 +75177,63 @@ volta a ser procurado na raiz», que só morderam depois de a prova passar a exe
 vê o primeiro no cabeçalho e as abas são desse. O `PLANO-DOS-RELATORIOS` §4.2 admite as duas, e a
 decisão de como empilhar dois ciclos numa página é dela, não minha. E a etapa 9 (o âmbito `aluno` no
 token, com revogação por aluna) **já existe** desde 10/12: o que faltava era a página que ele autoriza.
+
+## 11/12/2026 — O ajuste da aluna era engolido pelo que já estava lançado (e a listagem dizia «nulo»)
+
+**O relato, e ele é o pedido inteiro:** «a aula já tinha sido lançada. Como eu tenho prazo, eu vim pra
+fazer um ajuste […] eu mudei pra sim e escrevi que fez melhor e por isso a surpresa. E salvei. E aí
+voltei de novo pra ver o resultado e não apareceu para a aluna Vavá. Continua como não.» E, na
+listagem: «que surpreendeu, dois pontos e do lado vazio; o que foi ajustado, dois pontos e do lado
+vazio»; «ânimo não é nulo — eu marquei ânimo sim, interesse cinco e harmonia cinco»; «muda pra
+quantidade de alunos frequentes».
+
+### O defeito que ela carregou sozinha: o ajuste descartado em silêncio
+
+**A causa é de uma linha, e é minha.** A fusão que impede o bloco da aula de perder o que já estava
+gravado (`fundirComOJaLancado`, 03/12) existe porque a folha muda e o bloco é reescrito por inteiro.
+Mas ela trata como «bloco da captura» **qualquer objecto de objectos** — e `por_aluna` (`{vava: {animo:
+5, …}}`) tem exactamente essa forma. Como `por_aluna: porAluna` vinha **antes** do espalhamento, e a
+fusão só escreve a chave que **não** está em `novos`, o objecto antigo entrava por cima do novo: o
+ajuste do professor era descartado, e o ecrã dizia «gravado».
+
+**A correcção tem duas metades, e a segunda é de propósito redundante:** o que o formulário leu entra em
+`novos` (a fusão passa a só preencher o que falta — **o novo manda**), e `por_aluna` volta a ser escrito
+**depois** do espalhamento, para o dia em que alguém mexer na ordem. Medido: com as duas escritas
+removidas, a prova lê `{"surpreendeu":"nao"}` — o valor que ela viu no ecrã; com elas, `sim` e o texto
+palavra por palavra.
+
+**`provar-o-ajuste-da-aluna-nao-se-perde`, 22 asserções, e não é uma prova de unidade:** ela abre a
+página, digita a senha **2805**, escolhe a aula 06, entra no ajuste, muda para «sim», escreve, carrega
+em «Enviar», e lê o ficheiro que saiu no pedido. Quatro secções: a **precondição** (o dado como ela o
+deixou, com `nao`), o **gesto**, a **fusão a continuar o que existe para fazer** (o bloco que saiu da
+folha, a coluna que saiu do bloco), e o **que a fusão não é** (o predicado recusa um mapa de escalares e
+uma lista; ela preenche o que falta em vez de restaurar o que veio). Três mutações mordem — a do
+predicado, a do «restaura em vez de preencher», e a do par de escritas.
+
+**A primeira versão da §4 não mordia nada, e foi a própria prova a dizê-lo.** Ela afirmava «um valor
+escalar antigo não é restaurado» com `data` e `condicoes_contorno` — dois valores que **nunca entram na
+fusão**, porque o predicado os recusa à cabeça. Passava por vacuidade, que é a família de erro que o
+`ESTADO-ATUAL.md` já nomeia («`.every` sobre uma leitura vazia passa»). A secção foi reescrita para
+medir o predicado e a guarda, e as duas mutações correspondentes mordem.
+
+### A listagem: o que não tem o que dizer não se escreve
+
+| o que ela viu | o que passou a ser |
+|:--|:--|
+| «Ânimo nulo · Interesse nulo · Harmonia nula» | as notas por aluna, com o nome: «Mari 5/5/5 · Vavá 5/5/5». A linha lia `condicoes_contorno`, que é `null` **de propósito** desde 03/12 — as respostas vivem em `por_aluna` |
+| «Ausentes: nenhum» | «**Frequentes: 2**» — o que ela pediu. Os ausentes só se nomeiam quando existem |
+| «O que surpreendeu: » e «O que foi ajustado: » vazios | as duas linhas não se escrevem quando não têm texto. Um rótulo a anunciar um conteúdo que não existe é o mesmo defeito do «Ânimo nulo» |
+| «Pergunta emergente» | saiu do `tools/lib-vistas.js`: não é campo do contrato, e não faz sentido no caderno |
+| «gera o filtro inteiro em arquivo (relatorio-aula-06-breu.md), não só a página» | saiu a ajuda inteira. É o mecanismo a aparecer ao professor |
+
+**E a mesma família no recado de sucesso:** «lançamento enviado como
+`ciclo-01-breu-…-dados-2026-12-11T1403.json` — ajuste de `…-dados.json`» mostrava dois nomes de
+ficheiro carimbados a quem acabou de lançar uma aula. Passou a «lançamento enviado — ajuste registado,
+motivo: …», que é o que ela precisa de ler. Regra, escrita na página: **nome de ficheiro é de quem
+versiona, não de quem lança.**
+
+`correr-provas --mudou tools/templates/lancamento.html` → 18 provas, **0 regressões** (7 vermelhas já
+declaradas); `--mudou tools/lib-vistas.js` → 16 provas, **0 regressões** (5 já declaradas). `check-pacote`
+0 erro, 1 aviso (o PDF que já não se gera). `check-identidade` continua a passar as seis checagens, com
+as 24 superfícies e os 16 ganchos, depois de a ajuda ter saído. O pacote foi regerado com o **pandoc
+3.1.3**, e as 16 páginas de documento não voltaram a sujar-se.
