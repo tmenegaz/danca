@@ -632,6 +632,7 @@ const RITMO = {
         try { wL.document.getElementById('sec-alunas').hidden = false; } catch (e) { /* sem secção */ }
         const fechada = dL.querySelector('[data-anamnese-estado-de="ana-bale"]');
         const dentro = dL.querySelector('[data-anamnese-de="ana-bale"]');
+        const aData = dL.querySelector('[data-anamnese-data-de="ana-bale"]');
         conferir('a caixa fechada da anamnese passa a dizer o ESTADO, e não o professor',
           Boolean(fechada) && fechada.textContent === 'feita'
           && !/Demi/.test((fechada.closest('.trio-item') || {}).textContent || ''),
@@ -641,6 +642,12 @@ const RITMO = {
         conferir('…e o painel, ao lado, diz a frase inteira',
           Boolean(dentro) && dentro.textContent === 'anamnese feita',
           dentro && dentro.textContent);
+        /* A DATA, A CORRER — o lugar existe no HTML servido, mas é a leitura que o preenche. E o
+         * verbo vai com ela: «feita em …», e não só o dia, que ao lado de «pedida» se leria como
+         * a data em que foi feita. */
+        conferir('…e a data da anamnese é PREENCHIDA pela mesma leitura, com o verbo do estado',
+          Boolean(aData) && aData.textContent === 'feita em 01/11/2026',
+          aData && aData.textContent);
         /* A LEITURA É UMA SÓ: as duas caixas dizem o mesmo estado porque saem do mesmo `fetch`. */
         conferir('…e as duas nascem da MESMA leitura (um estado por cartão, não dois)',
           Boolean(fechada) && Boolean(dentro)
@@ -659,6 +666,14 @@ const RITMO = {
       painelAnamnese.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300));
     conferir('…e o estado não ficou na linha do nome nem na do vínculo',
       daAna.indexOf('data-anamnese-de') > daAna.indexOf('data-painel="anamnese"'), null);
+    /* A DATA DA ANAMNESE (11/12/2026) — «as anamneses vão sendo empilhadas também. Então eu
+     * preciso saber isso». A marcação garante o LUGAR; quem o preenche é a mesma leitura do
+     * estado, e é por isso que o valor nasce com `…` (a secção seguinte mede o preenchimento). */
+    conferir('a anamnese tem o lugar da DATA, dentro do nicho e por vínculo',
+      /data-painel="anamnese"[\s\S]{0,900}?Data<\/span><span class="trio-v">[\s\S]{0,120}?data-anamnese-data-de="ana-bale"/
+        .test(daAna),
+      (/data-painel="anamnese"[\s\S]{0,900}?Data<\/span><span class="trio-v">([\s\S]{0,120}?)<\/span>/
+        .exec(daAna) || [])[1]);
     const painelTurma = (() => {
       const a = daAna.indexOf('data-painel="turma"');
       return a === -1 ? '' : daAna.slice(a);
@@ -678,6 +693,95 @@ const RITMO = {
       !/45 min/.test(titsDaSala), titsDaSala);
     conferir('a caixa fechada da turma também leva o ritmo, para o rato o achar sem abrir',
       /data-balao="turma"[^>]*>[\s\S]{0,400}?title="Frequência: 2x por semana/.test(daAna), null);
+
+    /* ── MAIS DE UMA TURMA, E A MESMA SALA DUAS VEZES (11/12/2026) ──────────────────────────
+     *
+     * «Quando a aluna está em mais de uma modalidade, no nicho da turma […] vai aparecer ali que
+     * ela, além de fazer ballet clássico, ela faz também jazz. […] Isso vai ser ampliado dentro do
+     * nicho turma, que afinal de contas pode até ser a mesma sala, mas é outra turma. É outro grau,
+     * é outro elenco, é tudo diferente.»
+     *
+     * O DEFEITO QUE ISTO MEDE, e que nenhuma asserção anterior podia ver: a lista vinha dos NOMES
+     * das salas e deduplicava por sala, e o painel procurava a curadoria com `find` — a primeira que
+     * casasse. Numa escola de uma turma por aluna o resultado é o mesmo; com duas, a segunda
+     * desaparecia sem aviso. Por isso três casos no MESMO render: duas modalidades, a mesma sala
+     * duas vezes, e uma só (o caso que já funcionava, que aqui é o controle). */
+    {
+      const PROFS_DUAS = [{ nome: 'Demi Plié', slug: 'demi-plie' },
+        { nome: 'Bia Rosto', slug: 'bia' }];
+      /* A SALA GUARDA O NOME DA MODALIDADE, e não o id do catálogo — é o que o `<option>` do
+       * formulário manda. A prova usa a forma real para não medir uma ficção mais conveniente. */
+      const SALAS_DUAS = [
+        { id: 'sala-rosa', nome: 'Rosa', modalidade: 'Balé clássico', dias: ['seg'],
+          horarios: { seg: '18:00' }, duracaoMin: 60,
+          periodoInicio: '2026-01-01', periodoFim: '2026-06-01' },
+        { id: 'sala-azul', nome: 'Azul', modalidade: 'Jazz contemporâneo', dias: ['ter'],
+          horarios: { ter: '19:00' }, duracaoMin: 45,
+          periodoInicio: '2026-01-01', periodoFim: '2026-06-01' },
+      ];
+      const CURADORIAS_DUAS = [
+        { id: 'c-rosa', professor: 'demi-plie', modalidade: 'bale-classico', grau: 'Básico',
+          nivel: '1', turmas: ['Rosa'], alunas: ['Ana', 'Caio', 'Dora'] },
+        { id: 'c-azul', professor: 'bia', modalidade: 'jazz-contemporaneo', grau: 'Intermediário',
+          nivel: '2', turmas: ['Azul'], alunas: ['Ana'] },
+        /* A MESMA SALA, OUTRA TURMA: outro professor, outro grau, outro nível. */
+        { id: 'c-rosa-tarde', professor: 'bia', modalidade: 'bale-classico', grau: 'Avançado',
+          nivel: '3', turmas: ['Rosa'], alunas: ['Caio'] },
+      ];
+      const htmlD = bastidores.paginaProducao('breu', {}, PROFS_DUAS, ['Ana', 'Caio', 'Dora'],
+        'Demi Plié', 'demi-plie', SALAS_DUAS, [], {}, CURADORIAS_DUAS, [], [],
+        { professores: new Set(), turmas: new Set(), termos: new Set(), planos: 0 },
+        null, null, [], null, null, [], null, [], null, null);
+      const cartaoD = (rot) => {
+        const i = htmlD.indexOf('data-aluna="' + rot + '"');
+        return i === -1 ? '' : htmlD.slice(i, htmlD.indexOf('</li>', i));
+      };
+      const painelTurmaD = (cartao) => {
+        const a = cartao.indexOf('data-painel="turma"');
+        return a === -1 ? '' : cartao.slice(a);
+      };
+      const blocosDeTurma = (cartao) => (painelTurmaD(cartao).match(/>Sala<\/span>/g) || []).length;
+      const fechadaDeTurma = (cartao) =>
+        (/data-balao="turma"[\s\S]{0,600}?<span class="trio-v">([\s\S]*?)<\/span><span class="trio-q"/
+          .exec(cartao) || [])[1] || '';
+
+      const daAnaD = cartaoD('Ana');
+      const doCaioD = cartaoD('Caio');
+      const daDoraD = cartaoD('Dora');
+
+      conferir('uma aluna em DUAS modalidades tem DOIS blocos no nicho da turma',
+        blocosDeTurma(daAnaD) === 2, blocosDeTurma(daAnaD));
+      conferir('…e cada bloco diz a SUA modalidade, e não a da primeira turma',
+        /Modalidade<\/span><span class="trio-v">Balé clássico/.test(painelTurmaD(daAnaD))
+          && /Modalidade<\/span><span class="trio-v">Jazz contemporâneo/.test(painelTurmaD(daAnaD)),
+        painelTurmaD(daAnaD).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300));
+      conferir('…e cada bloco leva o SEU grau, que é o que distingue duas turmas da mesma sala',
+        /Grau<\/span><span class="trio-v">Básico/.test(painelTurmaD(daAnaD))
+          && /Grau<\/span><span class="trio-v">Intermediário/.test(painelTurmaD(daAnaD)),
+        painelTurmaD(daAnaD).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 400));
+      conferir('…e a caixa FECHADA diz as duas modalidades — «além de balé, ela faz também jazz»',
+        /Balé clássico · Jazz contemporâneo/.test(fechadaDeTurma(daAnaD)),
+        fechadaDeTurma(daAnaD));
+
+      conferir('a MESMA sala em duas turmas dá DOIS blocos — outro grau, outro elenco',
+        blocosDeTurma(doCaioD) === 2
+          && /Grau<\/span><span class="trio-v">Básico/.test(painelTurmaD(doCaioD))
+          && /Grau<\/span><span class="trio-v">Avançado/.test(painelTurmaD(doCaioD)),
+        painelTurmaD(doCaioD).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 400));
+      conferir('…e a caixa fechada não repete o nome da sala: diz que são duas',
+        /Rosa · 2 turmas/.test(fechadaDeTurma(doCaioD)), fechadaDeTurma(doCaioD));
+
+      /* OS TRÊS BLOCOS DESTE RENDER NÃO TÊM VÍNCULO (passa-se `[]` em `matriculas`), e é o caso
+       * de uma aluna posta na turma pela curadoria e ainda sem anamnese pedida: o estado diz
+       * «nunca pedida» e a data diz que não há — em vez de um traço, que não informa nada. */
+      conferir('sem vínculo, o lugar da data diz «sem data», e não um traço',
+        /data-painel="anamnese"[\s\S]{0,900}?Data<\/span><span class="trio-v">sem data/.test(daAnaD),
+        /data-painel="anamnese"[\s\S]{0,900}?Data<\/span><span class="trio-v">([\s\S]{0,40}?)<\/span>/.exec(daAnaD));
+
+      conferir('com UMA turma, tudo fica como estava: um bloco, e a caixa fechada diz a sala',
+        blocosDeTurma(daDoraD) === 1 && /^<span[^>]*>Rosa<\/span>$/.test(fechadaDeTurma(daDoraD)),
+        { blocos: blocosDeTurma(daDoraD), fechada: fechadaDeTurma(daDoraD) });
+    }
   }
 
   // -------------------------------------------------------------------------------------------

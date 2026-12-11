@@ -8249,18 +8249,31 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
   // de ninguém hoje.
   const cursVigentes = curadoriasVigentes(curs);
   const turmaPorNome = new Map(listaTurmas.map((t) => [String(t.nome), t]));
-  const acrescentarTurma = (mapa, chave, nomeDaTurma) => {
+  /* CADA TURMA É UM PAR (SALA × CURADORIA), desde 11/12/2026.
+   *
+   * «[…] pode até ser a mesma sala, mas é outra turma. É outro grau, é outro elenco, é tudo
+   * diferente. Então vai ampliando.»
+   *
+   * O QUE ESTAVA ERRADO: a lista juntava os NOMES das salas e deduplicava por sala. Uma aluna em
+   * duas turmas da mesma sala — outro grau, outro elenco, outro professor — ficava com uma entrada
+   * só, e a segunda desaparecia sem aviso. A aluna não estava mal cadastrada: a lista é que
+   * perguntava «em que salas» quando a pergunta é «em que turmas».
+   *
+   * A chave continua a ser a aluna (o mapa é de todos os cartões, construído uma vez). O que
+   * mudou é o que se guarda debaixo dela: o par, e não a sala. */
+  const acrescentarTurma = (mapa, chave, nomeDaTurma, curadoria) => {
     const k = String(chave == null ? '' : chave).trim();
     const t = turmaPorNome.get(String(nomeDaTurma == null ? '' : nomeDaTurma).trim());
     if (!k || !t) return;
     if (!mapa.has(k)) mapa.set(k, []);
     const lista = mapa.get(k);
-    if (!lista.some((x) => x.id === t.id)) lista.push(t);
+    const jaEsta = lista.some((x) => x && x.sala && x.sala.id === t.id && x.curadoria === curadoria);
+    if (!jaEsta) lista.push({ sala: t, curadoria });
   };
   const turmasDaAluna = new Map();
   for (const c of cursVigentes) {
     for (const nome of turmasDaCuradoria(c)) {
-      for (const a of (Array.isArray(c.alunas) ? c.alunas : [])) acrescentarTurma(turmasDaAluna, a, nome);
+      for (const a of (Array.isArray(c.alunas) ? c.alunas : [])) acrescentarTurma(turmasDaAluna, a, nome, c);
     }
   }
   /* `colunaDeTurmas` SAIU A 02/12/2026 — a pílula «turmas · Rosa» deixou de existir nas duas
@@ -8831,19 +8844,11 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
             ? [{ id: '', modalidade: modalidadeDoVinculo, professor: professorDoVinculo, semVinculo: true }]
             : []);
 
-        /* OS NOMES DAS TURMAS DELA (02/12/2026). `turmasDela` são os REGISTOS das salas (é o que a
-         * coluna de filtro precisa, para levar os `id`s); o cartão trabalha com os nomes, que é o
-         * que a lista mostra e o que a curadoria grava. Duas formas do mesmo dado, e cada uma no
-         * seu sítio — misturá-las escrevia `[object Object]` no lugar do nome da sala. */
-        const nomesDasTurmasDela = turmasDela
-          .map((t) => String((t && t.nome) || '')).filter(Boolean);
-
-        /* AS TURMAS DAQUELA MODALIDADE — a mesma conta que a linha do vínculo fazia: a turma é a
-         * que tem a modalidade do vínculo, e não a primeira da lista. */
-        const turmasDaModalidade = (modalidade) => nomesDasTurmasDela.filter((nome) => {
-          const sala = salasPorNome.get(String(nome));
-          return sala && String(sala.modalidade || '') === String(modalidade || '');
-        });
+        /* AS TURMAS DELA — uma por TURMA, e não uma por sala (11/12/2026). `turmasDela` são os
+         * PARES que o mapa já guarda (`{sala, curadoria}`): a sala é o registo, a curadoria é a
+         * turma. Antes daqui saíam nomes de salas — e um nome não distingue duas turmas. */
+        const asTurmasDela = (Array.isArray(turmasDela) ? turmasDela : [])
+          .filter((p) => p && p.sala && String(p.sala.nome || '').trim());
 
         /* ── «INFORMAÇÕES», E DEIXOU DE SER «MODALIDADE» (11/12/2026) ──────────────────────
          *
@@ -8921,18 +8926,37 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
                 (v.semVinculo
                   ? 'nunca pedida'
                   : '<span data-anamnese-de="' + esc(v.id) + '"></span>') + '</span></div>' +
+              /* A DATA DA ANAMNESE (11/12/2026) — «uma coisa que falta aqui na informação da
+               * anamnese da aluna é a data em que essa anamnese foi feita. Isso precisa existir.
+               * Porque as anamneses vão sendo empilhadas também.»
+               *
+               * E o empilhamento é a razão de ela existir: com duas anamneses da mesma modalidade,
+               * o que as separa é a data — sem ela, dois blocos iguais e nenhum critério para saber
+               * qual é o retrato de hoje.
+               *
+               * O VALOR DIZ O VERBO, e não só a data: uma anamnese PEDIDA tem data, e não é a
+               * data em que foi feita. «Data · 01/11/2026» ao lado de «Estado · pedida» faria o
+               * leitor concluir que foi feita nesse dia. É por isso que o texto é «feita em …» ou
+               * «pedida em …», e sai da MESMA leitura do estado (`pintarEstadosDasAnamneses`). */
+              '<div><span class="trio-k">Data</span><span class="trio-v">' +
+                (v.semVinculo
+                  ? 'sem data'
+                  : '<span data-anamnese-data-de="' + esc(v.id) + '">…</span>') + '</span></div>' +
               '</div>', i)).join('')
           : '<p class="trio-frase">Nenhuma anamnese pedida ainda.</p>';
 
         /* AS TURMAS DELA, com o que a curadoria declara — e só quando existem: «vai aparecer
-         * somente se a aluna tiver vinculada a alguma turma». */
-        const infoDaTurma = (nomeSala) => {
-          const sala = salasPorNome.get(String(nomeSala)) || null;
-          const c = cursVigentes.find((x) => x && Array.isArray(x.alunas)
-            && x.alunas.map((y) => String(y).trim()).indexOf(String(a).trim()) !== -1
-            && turmasDaCuradoria(x).map((n) => String(n).trim()).indexOf(String(nomeSala).trim()) !== -1) || null;
+         * somente se a aluna tiver vinculada a alguma turma».
+         *
+         * RECEBE O PAR, e não o nome da sala (11/12/2026). A curadoria deixa de ser procurada com
+         * `find` — era esse `find` que escolhia a PRIMEIRA que casasse com o nome e fazia a segunda
+         * turma da mesma sala desaparecer. Quem sabe qual é a turma é quem construiu o par. */
+        const infoDaTurma = (par) => {
+          const nomeSala = String((par && par.sala && par.sala.nome) || '');
+          const sala = salasPorNome.get(nomeSala) || (par && par.sala) || null;
+          const c = (par && par.curadoria) || null;
           const enq = enquadramento.resumoDoEnquadramento(
-            sala || { nome: String(nomeSala) }, todasAsCuradorias);
+            sala || { nome: nomeSala }, todasAsCuradorias);
           const elenco = c && c.linhaDeBase
             ? ((Array.isArray(linhas) ? linhas : []).find((l) => l && String(l.id) === String(c.linhaDeBase)) || null)
             : null;
@@ -8955,7 +8979,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
             professor: String((c && c.professor) || ''),
           };
         };
-        const asTurmas = nomesDasTurmasDela.map(infoDaTurma);
+        const asTurmas = asTurmasDela.map(infoDaTurma);
         const painelDasTurmas = asTurmas.length
           ? asTurmas.map((t, i) => empilharFaixa(
               '<div class="trio-grade">' +
@@ -9061,10 +9085,32 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
               : '<span class="selo discreto">sem vínculo</span>',
             'anamnese', 'ver se a anamnese foi feita, e quem a faz')
           + (asTurmas.length
-            ? metricaDoNicho('Turma', '<span' + (asTurmas[0].ritmo
-                ? ' title="' + esc(asTurmas[0].ritmo) + '"' : '') + '>'
-                + esc(asTurmas.map((t) => t.sala).join(' · ')) + '</span>', 'turma',
-                'ver a turma desta aluna: sala, grau, nível, elenco e professor')
+            ? metricaDoNicho('Turma', (() => {
+                /* UMA TURMA: o nome da sala, com o ritmo no `title` — como sempre foi.
+                 *
+                 * MAIS DE UMA: o valor que se lê é o que DISTINGUE as turmas. Quando as
+                 * modalidades diferem, são elas — é o pedido com todas as letras: «vai aparecer
+                 * ali que ela, além de fazer ballet clássico, ela faz também jazz». Quando são a
+                 * mesma modalidade, o que as distingue é a sala; e se for a mesma sala duas vezes,
+                 * o que sobra é o número, porque repetir o nome dois vezes não diz nada.
+                 *
+                 * O ritmo de cada turma continua a ler-se no `title`, que é o balão do nome — seis
+                 * campos num valor de caixa fechada não caberiam em nenhum ecrã. */
+                const modalidades = [...new Set(asTurmas.map((t) => nomeDaModalidade(t.modalidade))
+                  .filter(Boolean))];
+                const salas = [...new Set(asTurmas.map((t) => t.sala))];
+                if (asTurmas.length === 1) {
+                  return '<span' + (asTurmas[0].ritmo ? ' title="' + esc(asTurmas[0].ritmo) + '"' : '')
+                    + '>' + esc(salas[0]) + '</span>';
+                }
+                const valor = modalidades.length > 1 ? modalidades.join(' · ')
+                  : (salas.length > 1 ? salas.join(' · ')
+                    : salas[0] + ' · ' + asTurmas.length + ' turmas');
+                const dica = asTurmas
+                  .map((t) => t.sala + (t.ritmo ? ': ' + t.ritmo : '')).join(' | ');
+                return '<span title="' + esc(dica) + '">' + esc(valor) + '</span>';
+              })(), 'turma',
+              'ver as turmas desta aluna: sala, modalidade, grau, nível, elenco e professor')
             : '')
           + '</div>'
           + '<div class="trio-painel" data-painel="informacoes" hidden>' + painelDasInformacoes + '</div>'
@@ -15610,8 +15656,12 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * valer a pena tê-los na mesma função: duas leituras dariam dois instantes e, num dia de rede
      * má, dois estados diferentes no mesmo cartão. */
     '  var fechadas = document.querySelectorAll("[data-anamnese-estado-de]");' +
+    /* A DATA (11/12/2026) — o terceiro lugar reservado, e a MESMA leitura: o painel da anamnese
+     * passa a dizer quando foi feita. Três `querySelectorAll` e um `fetch` só, porque duas
+     * leituras dariam dois instantes — e, num dia de rede má, dois estados no mesmo cartão. */
+    '  var datas = document.querySelectorAll("[data-anamnese-data-de]");' +
     '  var precisaDoMapa = !ANAMNESE_DAS_ALUNAS;' +
-    '  if (!alvos.length && !fechadas.length && !precisaDoMapa) return;' +
+    '  if (!alvos.length && !fechadas.length && !datas.length && !precisaDoMapa) return;' +
     '  fetch("/api/bastidores/matriculas").then(function(r){ return r.json(); }).then(function(d){' +
     '    var porId = {};' +
     '    var porAluna = {};' +
@@ -15658,6 +15708,25 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '      el.title = a.estado === "concluida"' +
     '        ? "feita" + (a.desde ? " em " + a.desde.split("-").reverse().join("/") : "")' +
     '        : "pedida" + (a.desde ? " em " + a.desde.split("-").reverse().join("/") : "") + " — o professor a fará no tempo dele";' +
+    '    });' +
+    /* A DATA, e o verbo com ela. Uma anamnese PEDIDA tem data — e não é a data em que foi feita;
+     * escrever só «01/11/2026» ao lado de «pedida» faria o leitor concluir o contrário. Quando a
+     * data não existe, diz-se que não está registada: é uma lacuna da fonte, e não um erro. */
+    '    Array.prototype.slice.call(datas).forEach(function(el){' +
+    '      var m = porId[el.getAttribute("data-anamnese-data-de")];' +
+    '      if (!m) { el.textContent = "sem data"; return; }' +
+    '      var a = m.anamnese || {};' +
+    '      if (!a.estado) { el.textContent = "não lido"; return; }' +
+    '      var cru = String(a.desde || "").slice(0, 10);' +
+    '      var dia = (cru.length === 10 && cru.charAt(4) === "-" && cru.charAt(7) === "-")' +
+    '        ? cru.slice(8, 10) + "/" + cru.slice(5, 7) + "/" + cru.slice(0, 4) : "";' +
+    '      var feito = a.estado === "concluida";' +
+    '      el.textContent = dia' +
+    '        ? (feito ? "feita em " : "pedida em ") + dia' +
+    '        : (feito ? "feita, sem data" : "pedida, sem data");' +
+    '      el.title = feito' +
+    '        ? "a data em que a anamnese foi feita" + (dia ? "" : " não está registada na fonte")' +
+    '        : "a data em que a anamnese foi pedida" + (dia ? "" : " não está registada na fonte");' +
     '    });' +
     '    pintarAnamnesesDosElencos();' +
     '  }).catch(function(){ /* falhou a leitura: os lugares ficam vazios, e nada se inventa */ });' +
