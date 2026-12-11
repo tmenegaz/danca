@@ -72,32 +72,42 @@ const RE_NOME_DE_DADOS = /^ciclo-\d{2}(?:-[a-z0-9][a-z0-9-]*)?-dados(?:-\d{4}-\d
 const nomeDeDadosValido = (nome) => RE_NOME_DE_DADOS.test(String(nome || ''));
 
 /**
- * O CAMINHO DO ARQUIVO DENTRO DO SITE — `<pacote>/<nome>`, ou só o nome (06/11/2026).
+ * O CAMINHO DO ARQUIVO DENTRO DO SITE — `[/<pasta>…]/<nome>` (06/11/2026, corrigido a 11/12/2026).
  *
- * O NOME NÃO BASTA. O ficheiro de dados vive DENTRO do pacote da turma
- * (`bale-nivel-1-teste-1/ciclo-01-calango-bale-nivel-1-teste-1-dados.json`), e o Worker
- * procurava-o na raiz do site — desde 20/10/2026, quando o `assets.directory` passou a ser a
- * `publicacao/<escola>/`, montada com um subdirectório por pacote. Ele respondia «o pacote não
- * tem …» para um ficheiro que estava publicado, e a página dizia que era a senha.
+ * O NOME NÃO BASTA. O ficheiro de dados vive DENTRO do pacote da turma, e o Worker procurava-o
+ * na raiz do site. Respondia «o pacote não tem …» para um ficheiro publicado, e a página dizia
+ * que era a senha.
  *
- * A PASTA É CONFERIDA COMO O NOME: um segmento, alfabeto de slug, sem `.` nem `/`. É a pasta
- * que a publicação dá à turma (`publicacao/<escola>/<variante sem a escola>/`), e nada além
- * dela é alcançável — `../x/<nome>` e `a/b/<nome>` são recusados aqui.
+ * **E A PASTA NÃO É UMA SÓ — a correcção de 11/12/2026, e o defeito que ela fecha.** A versão de
+ * 06/11 dizia «um segmento» e recusava dois, com a razão escrita: «`../x/<nome>` e `a/b/<nome>`
+ * são recusados aqui». Só que a publicação de um SHARD tem **duas** pastas — a árvore é
+ * `publicacao/<escola>/<turma>/` servida na raiz (ver `wrangler.lastro-teste.jsonc`), e a página
+ * manda o caminho que ela própria usa para ler o ficheiro. Medido no ar a 11/12/2026: o
+ * `POST /api/dados` com `breu/cortina-branca-bale-classico/ciclo-01-…-dados.json` respondia
+ * **`arquivo de dados inválido`** — a mensagem que a pesquisadora viu, e que não tem nada a ver
+ * com a senha. O botão «Abrir» nunca abria, e a geração dos entregáveis recusava pela mesma
+ * razão: sem os dados não há documento.
  *
- * Duas formas, e a segunda existe para o pacote servido na RAIZ (o modelo antigo de um Worker
- * por pacote, e as provas que montam a página em `/`): aí o nome sozinho é o caminho.
+ * **A TRAVA CERTA NÃO É CONTAR AS PASTAS — é o ALFABETO de cada uma.** O que torna `../x` e
+ * `a/b` perigosos é poderem SAIR da árvore; um segmento que só admite `[a-z0-9-]` não tem `.`,
+ * não tem `/`, e não pode ser vazio. Com essa regra em cada segmento, um caminho de duas ou de
+ * dez pastas chega ao mesmo lugar: a um subdirectório legítimo da publicação. O TECTO existe
+ * para não haver caminho sem fim (e para o erro ser claro), não para decidir segurança — e é
+ * declarado: **quatro** segmentos, folgado sobre as duas pastas que a árvore usa hoje.
  */
 const RE_PASTA = /^[a-z0-9][a-z0-9-]*$/;
+const MAX_PASTAS = 4;
 function partesDoCaminhoDeDados(caminho) {
   const cru = String(caminho || '').trim().replace(/^\/+/, '');
+  if (!cru) return null;
   const partes = cru.split('/');
-  if (partes.length === 1) {
-    return nomeDeDadosValido(partes[0]) ? { pasta: '', nome: partes[0] } : null;
-  }
-  if (partes.length !== 2) return null;
-  const [pasta, nome] = partes;
-  if (!RE_PASTA.test(pasta) || !nomeDeDadosValido(nome)) return null;
-  return { pasta, nome };
+  const nome = partes.pop();
+  if (!nomeDeDadosValido(nome)) return null;
+  /* UM SEGMENTO VAZIO NÃO PASSA: `a//b` daria `''`, que o `RE_PASTA` já recusa — a guarda fica
+   * explícita para a intenção não se perder se o alfabeto mudar. */
+  if (partes.length > MAX_PASTAS) return null;
+  if (!partes.every((p) => RE_PASTA.test(p))) return null;
+  return { pasta: partes.join('/'), nome };
 }
 
 const slugDe = (indice, dados) => {
