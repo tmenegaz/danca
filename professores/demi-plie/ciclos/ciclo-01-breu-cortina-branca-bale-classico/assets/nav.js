@@ -1504,25 +1504,57 @@
      * sítio que já bloqueia o «onde» para este tipo. Um segundo lugar a decidir o mesmo seria o
      * segundo a divergir. */
     campos += '<div id="fale-destino" hidden>'
+      /* OS TRÊS SÃO DE QUEM **SOLICITA** (10/12/2026) — a correcção é dela, e é semântica:
+       * «na verdade não é quem vai usar o aparelho, é quem solicita o acesso». Quem preenche é a
+       * secretaria, e o nome que ela escreve é o dela — o link vai para o e-mail e o WhatsApp que
+       * ela indicar, que podem ser os do solicitante ou os de quem vai abrir. O rótulo diz o que a
+       * pessoa É no pedido, e não o que ela fará com o aparelho. */
       + '<p class="etapa-campo largo">'
-      + '<label class="campo-rotulo" for="fale-destino-nome">Quem vai usar o aparelho</label>'
-      + '<input id="fale-destino-nome" autocomplete="off" placeholder="o nome completo de quem vai receber o link">'
+      + '<label class="campo-rotulo" for="fale-destino-nome">Nome do solicitante</label>'
+      + '<input id="fale-destino-nome" autocomplete="off" placeholder="o nome completo de quem pede o acesso">'
       + '</p>'
       + '<p class="etapa-campo">'
-      + '<label class="campo-rotulo" for="fale-destino-email">E-mail de quem vai usar</label>'
+      + '<label class="campo-rotulo" for="fale-destino-email">E-mail do solicitante</label>'
       + '<input id="fale-destino-email" autocomplete="off" inputmode="email" placeholder="nome@exemplo.com">'
       + '</p>'
       + '<p class="etapa-campo">'
-      + '<label class="campo-rotulo" for="fale-destino-telefone">WhatsApp de quem vai usar</label>'
+      + '<label class="campo-rotulo" for="fale-destino-telefone">WhatsApp do solicitante</label>'
       + '<input id="fale-destino-telefone" autocomplete="off" inputmode="tel" placeholder="(51) 99999-0000">'
       + '</p>'
-      /* A ALUNA (10/12/2026) — «tem que ancorar em Aluna». O CPF é o campo, e não o apelido, porque
-       * é ele que distingue duas «Vavá» e é ele que o cadastro exige e mantém único entre as ativas.
-       * Sem este campo o link autorizava um aparelho e não dizia de que relatório era. */
+      /* ── A ALUNA (10/12/2026) ────────────────────────────────────────────────────────────────
+       *
+       * «Tem que ancorar em Aluna. […] E ali o CPF da aluna você vai fazer uma lista. […] o campo
+       * CPF vai funcionar como se fosse um filtro que, na medida em que se escreve o nome ou o CPF,
+       * ele vai aparecendo em uma lista […] o nome, um espaço, um tracinho, um espaço e o CPF [e o
+       * telefone].»
+       *
+       * O CAMPO É UM FILTRO, E NÃO UMA DIGITAÇÃO. Quem está na secretaria sabe o NOME da aluna — o
+       * apelido com que ela é chamada — e não o CPF, que é um número interno: obrigá-la a digitá-lo
+       * seria pedir-lhe a chave em vez do nome. A lista chega de
+       * `GET /api/bastidores/alunas-para-o-link` quando a janela abre, com o CPF **mascarado**
+       * (três dígitos de cada ponta) e o telefone, e é filtrada no navegador a cada tecla: um
+       * pedido por letra seria uma leitura do KV por tecla, e a lista de uma escola cabe numa.
+       *
+       * UM `<datalist>` NÃO SERVIRIA. Ele mostra uma cadeia por opção e casa só pelo `value`; o que
+       * se quer mostrar é «Vavá — 461.***.***-005 — (53) 99999-0000», e o que se quer guardar é o
+       * `id`. Por isso é uma lista desenhada — um `<div>` com uma `<p>` por sugestão, e o botão
+       * `.acao` dentro dela —, com o `<input>` a continuar a ser um campo da folha.
+       *
+       * SEM A LISTA NÃO SE PEDE O CPF ÀS CEGAS: quando a leitura não abre (fora do Estúdio não há
+       * bilhete), a janela diz porquê e aponta a secretaria. O que NÃO se faz é mostrar um campo que
+       * finge filtrar e não filtra nada. */
       + '<p class="etapa-campo largo">'
-      + '<label class="campo-rotulo" for="fale-destino-cpf">CPF da aluna</label>'
-      + '<input id="fale-destino-cpf" autocomplete="off" inputmode="numeric" placeholder="000.000.000-00">'
+      + '<label class="campo-rotulo" for="fale-destino-aluna">Aluna</label>'
+      + '<input id="fale-destino-aluna" autocomplete="off" '
+      + 'placeholder="escreva o nome ou parte do CPF">'
       + '</p>'
+      + '<p class="etapa-campo largo" id="fale-destino-aluna-nota" hidden></p>'
+      /* UM `<div>`, E NÃO UM `<ul>`. Cada sugestão é um `<p>` com o botão da folha dentro, e um
+       * `<p>` dentro de um `<ul>` é marcação inválida: o navegador TIRA-O da lista e põe-no a
+       * seguir — a lista ficaria vazia e as sugestões apareceriam soltas. O `jsdom` tolera-o, o
+       * navegador não, e é por isso que este `<div>` não é um detalhe de estilo. */
+      + '<div id="fale-lista" hidden></div>'
+      + '<input type="hidden" id="fale-destino-aluna-id">'
       + '</div>';
   }
   campos += '<p class="etapa-campo largo">'
@@ -1582,6 +1614,133 @@
    * e-mail e o telefone e mensagem para poder enviar». A ordem das perguntas é a
    * ordem das mensagens, e a validação de verdade é a do servidor (a mesma regra,
    * uma vez só): aqui evita-se a viagem de ida e volta e diz-se o que falta. */
+  /* ── A LISTA DE ALUNAS DO PEDIDO DE APARELHO (10/12/2026) ──────────────────────────────────
+   *
+   * «o campo CPF vai funcionar como se fosse um filtro que, na medida em que se escreve o nome ou o
+   * CPF, ele vai aparecendo em uma lista […] o nome, um espaço, um tracinho, um espaço e o CPF [e o
+   * telefone].»
+   *
+   * A LISTA CHEGA UMA VEZ, quando o bloco abre, e é filtrada no navegador. Um pedido por tecla seria
+   * uma leitura do KV por letra digitada — e a lista de uma escola cabe numa resposta só.
+   *
+   * O QUE VIAJA: o `id` (é ele que o pedido leva, e não o CPF), o apelido, o CPF **mascarado** e o
+   * telefone. O CPF inteiro não sai do servidor, e não é o pedido que o leva.
+   *
+   * SEM BILHETE NÃO HÁ LISTA, e diz-se porquê. A rota pede o da direção — a resposta nomeia as
+   * alunas da escola, e uma leitura que nomeia alguém não é aberta (a regra do `0b`, 10/12). Fora do
+   * Estúdio a janela diz que o pedido é da secretaria, em vez de mostrar um campo que finge filtrar
+   * e não filtra nada. */
+  var ALUNAS_DO_LINK = null;   /* null = ainda não se tentou; [] = tentou e não há */
+  var A_PEDIR_ALUNAS = false;
+
+  /* A FORMA DE COMPARAR — sem acentos, sem maiúsculas, e sem pontuação no CPF e no telefone. É a
+   * mesma ideia do `normalizar` do importador de CSV, e serve para «vava» encontrar «Vavá». */
+  function achatar(t) {
+    return String(t == null ? '' : t)
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function rotuloDaAluna(a) {
+    /* «nome, espaço, tracinho, espaço, CPF — e o telefone quando há». O traço entre o nome e o CPF é
+     * dela; o segundo traço separa o que distingue, e desaparece quando não há o que distinguir:
+     * uma linha com dois traços seguidos («Vavá — 461.***.***-005 — ») parece um dado em falta por
+     * erro do sistema, e é só uma aluna que ainda não tem número. */
+    var partes = [String(a.apelido || '').trim(), String(a.cpfMascarado || '').trim()];
+    var telefone = String(a.telefone || '').trim();
+    if (telefone) partes.push(telefone);
+    return partes.filter(Boolean).join(' — ');
+  }
+
+  function mostrarNotaDaLista(texto) {
+    var nota = document.getElementById('fale-destino-aluna-nota');
+    if (!nota) return;
+    nota.textContent = texto || '';
+    nota.hidden = !texto;
+  }
+
+  function pedirAsAlunas() {
+    if (ALUNAS_DO_LINK !== null || A_PEDIR_ALUNAS) return;
+    A_PEDIR_ALUNAS = true;
+    /* O BILHETE VIVE NA SESSÃO DO ESTÚDIO (`producao:token`, escrito pelo `abrirSessao`). Lido no
+     * `try` porque o modo privado de alguns navegadores lança ao tocar no `sessionStorage` — e uma
+     * janela que não abre por causa disso seria pior do que uma janela sem lista. */
+    var bilhete = '';
+    try { bilhete = String(sessionStorage.getItem('producao:token') || ''); } catch (e) { bilhete = ''; }
+    var cabecalhos = {};
+    if (bilhete) cabecalhos['x-lastro-token'] = bilhete;
+    fetch(RAIZ_DO_PEDIDO + '/api/bastidores/alunas-para-o-link', { headers: cabecalhos })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        A_PEDIR_ALUNAS = false;
+        if (!d || !d.ok) {
+          ALUNAS_DO_LINK = [];
+          mostrarNotaDaLista((d && d.erro) || 'a lista de alunas não abriu agora — peça à secretaria para fazer este pedido.');
+          return;
+        }
+        ALUNAS_DO_LINK = Array.isArray(d.alunas) ? d.alunas : [];
+        filtrarAsAlunas();
+      })
+      .catch(function () {
+        A_PEDIR_ALUNAS = false;
+        ALUNAS_DO_LINK = [];
+        mostrarNotaDaLista('a lista de alunas não abriu agora — peça à secretaria para fazer este pedido.');
+      });
+  }
+
+  /* O FILTRO. Casa pelo NOME, pelo CPF (os dígitos que se veem, e o que se escrever a mais é
+   * ignorado) e pelo telefone — porque quem atende ao telefone tem o número à frente, e não o CPF. */
+  function filtrarAsAlunas() {
+    var campo = document.getElementById('fale-destino-aluna');
+    var lista = document.getElementById('fale-lista');
+    if (!campo || !lista) return;
+    var consulta = achatar(campo.value);
+    var digitos = String(campo.value == null ? '' : campo.value).replace(/\D/g, '');
+    lista.innerHTML = '';
+    if (!consulta) { lista.hidden = true; return; }
+    var achadas = (ALUNAS_DO_LINK || []).filter(function (a) {
+      if (achatar(a.apelido).indexOf(consulta) !== -1) return true;
+      if (!digitos) return false;
+      var doCpf = String(a.cpfMascarado || '').replace(/\D/g, '');
+      var doFone = String(a.telefone || '').replace(/\D/g, '');
+      return doCpf.indexOf(digitos) !== -1 || doFone.indexOf(digitos) !== -1;
+    });
+    var TECTO = 8;
+    if (!achadas.length) {
+      mostrarNotaDaLista(consulta && ALUNAS_DO_LINK && ALUNAS_DO_LINK.length
+        ? 'nenhuma aluna desta escola com esse nome ou número.' : '');
+      lista.hidden = true;
+      return;
+    }
+    mostrarNotaDaLista(achadas.length > TECTO
+      ? 'a mostrar ' + TECTO + ' de ' + achadas.length + ' — escreva mais para afinar.' : '');
+    achadas.slice(0, TECTO).forEach(function (a) {
+      /* UMA `<p>` POR SUGESTÃO, e o botão é o da folha. Não se inventou peça nenhuma para esta
+       * lista: um botão `.acao` dentro de um bloco por linha É a lista de opções desta casa, e um
+       * `<ul>` traria as marcas e o recuo do navegador que ninguém desenhou. */
+      var linha = document.createElement('p');
+      linha.className = 'etapa-campo largo';
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'acao secundario pequena';
+      b.textContent = rotuloDaAluna(a);
+      b.addEventListener('click', function () { escolherAluna(a); });
+      linha.appendChild(b);
+      lista.appendChild(linha);
+    });
+    lista.hidden = false;
+  }
+
+  function escolherAluna(a) {
+    var campo = document.getElementById('fale-destino-aluna');
+    var id = document.getElementById('fale-destino-aluna-id');
+    var lista = document.getElementById('fale-lista');
+    if (campo) campo.value = rotuloDaAluna(a);
+    if (id) id.value = String(a.id || '');
+    if (lista) { lista.innerHTML = ''; lista.hidden = true; }
+    mostrarNotaDaLista('');
+  }
+
   /**
    * O ESTADO QUE O TIPO IMPÕE — chamado quando o tipo muda e quando a janela abre.
    *
@@ -1606,11 +1765,16 @@
      * e, pior, a pessoa a pensar que o pedido de «erro no cadastro» levava aquele contacto. */
     if (destino) {
       destino.hidden = !semOnde;
+      if (semOnde) pedirAsAlunas();
       if (!semOnde) {
-        ['fale-destino-nome', 'fale-destino-email', 'fale-destino-telefone', 'fale-destino-cpf'].forEach(function (id) {
+        ['fale-destino-nome', 'fale-destino-email', 'fale-destino-telefone',
+          'fale-destino-aluna', 'fale-destino-aluna-id'].forEach(function (id) {
           var c = document.getElementById(id);
           if (c) c.value = '';
         });
+        var sobra = document.getElementById('fale-lista');
+        if (sobra) { sobra.innerHTML = ''; sobra.hidden = true; }
+        mostrarNotaDaLista('');
       }
     }
     if (onde) {
@@ -1648,7 +1812,11 @@
         d.destinoNome = valor('fale-destino-nome');
         d.destinoEmail = valor('fale-destino-email');
         d.destinoTelefone = valor('fale-destino-telefone');
-        d.destinoCpf = valor('fale-destino-cpf');
+        /* A ALUNA VAI PELO `id`, e não pelo CPF (10/12/2026). O CPF inteiro não existe no navegador
+         * — a lista só traz o mascarado —, e mandá-lo de volta obrigaria a tela a tê-lo, que é
+         * exactamente o que não se quer. O `id` é o que o seletor conhece, e o servidor confirma que
+         * ele é de uma aluna activa desta escola. */
+        d.destinoAlunaId = valor('fale-destino-aluna-id');
       }
     }
 
@@ -1674,7 +1842,7 @@
         faltas.push([d.destinoNome, 'o nome de quem vai usar o aparelho', 'fale-destino-nome']);
         faltas.push([d.destinoEmail, 'o e-mail de quem vai usar o aparelho', 'fale-destino-email']);
         faltas.push([d.destinoTelefone, 'o WhatsApp de quem vai usar o aparelho', 'fale-destino-telefone']);
-        faltas.push([d.destinoCpf, 'o CPF da aluna', 'fale-destino-cpf']);
+        faltas.push([d.destinoAlunaId, 'a aluna — escolha-a na lista', 'fale-destino-aluna']);
       }
     } else {
       faltas.push([d.mensagem, 'a sua mensagem', 'fale-mensagem']);
@@ -1748,5 +1916,22 @@
   if (seletorDoTipo) {
     seletorDoTipo.addEventListener('change', sincronizarComOTipo);
     sincronizarComOTipo();
+  }
+  /* O CAMPO DA ALUNA É UM FILTRO, e o que se escreve nele MANDA NO QUE ESTÁ ESCOLHIDO: ao mexer no
+   * texto, a escolha anterior deixa de valer — o `id` esvazia-se, e é o `id` que o pedido leva. Sem
+   * isto, escrever por cima de «Vavá» e não escolher ninguém mandaria o pedido da Vavá com o nome de
+   * outra aluna à vista, que é a pior espécie de engano: o visível e o gravado a não dizerem o
+   * mesmo. */
+  var campoDaAluna = document.getElementById('fale-destino-aluna');
+  if (campoDaAluna) {
+    campoDaAluna.addEventListener('input', function () {
+      var id = document.getElementById('fale-destino-aluna-id');
+      if (id) id.value = '';
+      filtrarAsAlunas();
+    });
+    /* O `focus` volta a pedir, se a primeira tentativa falhou: a janela pode ter aberto quando a
+     * sessão do Estúdio ainda estava a retomar-se, e um segundo toque no campo não deve ficar sem
+     * lista para sempre. */
+    campoDaAluna.addEventListener('focus', pedirAsAlunas);
   }
 })();
