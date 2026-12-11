@@ -380,7 +380,42 @@ function linhaDoBloco(aula, bloco, quem) {
 
 const SEM_CAPTURA = '[Preencher: o captura-XX.json do ciclo não chegou à vista — sem ele não se sabe'
   + ' o que este ciclo observa (blocos, colunas e chaves).]';
-function mdAcompanhamento(m, dados, chave, aulas, prov, captura) {
+/**
+ * A LINHA DE BASE DO ACOMPANHAMENTO (§2.4, 11/12/2026).
+ *
+ * O DEFEITO, medido no documento entregue: o acompanhamento de uma aluna imprimia
+ *
+ *     ## Linha de base
+ *     [Preencher: linha de base — vem do PO, que não está no JSON (ver §7.1 da arquitetura).]
+ *
+ * e o PO do ciclo **tem** a linha de base — quatro grupos, cada um com o que se observa. O texto era
+ * verdadeiro quanto ao sítio (`dados.po` guarda o **id** do envelope, `po-20261204-0800`, e não o
+ * PO), e por isso envelheceu mal: o defeito não era a frase, era ninguém ter dado o PO à vista. A
+ * frase pedia em lacuna o que estava a um argumento de distância.
+ *
+ * Sem PO — chamador antigo, ciclo sem entrada — a lacuna continua, e continua DITA. O que muda é que
+ * ela deixa de ser a única resposta possível.
+ */
+function secaoDaLinhaDeBaseDoAcompanhamento(po) {
+  const base = dimensoesDe(po);
+  if (!base.length) {
+    return ['## Linha de base', '',
+      '[Preencher: linha de base — o PO deste ciclo não chegou à vista, e ela não se inventa.]', ''];
+  }
+  const l = ['## Linha de base', ''];
+  base.forEach((d) => {
+    if (typeof d === 'string' && /^#{1,6}\s/.test(d)) {
+      l.push('', d.replace(/\s*#+\s*$/, '').replace(/^#{1,6}\s+/, '#### '), '');
+    } else {
+      l.push(`- ${linhaDaBase(d)}`);
+    }
+  });
+  l.push('', '> A linha de base é do **PO**, e não do registro: ela é o que já se sabia antes da aula, '
+    + 'e o registro diz o que mudou em relação a ela.', '');
+  return l;
+}
+
+function mdAcompanhamento(m, dados, chave, aulas, prov, captura, po) {
   const nome = dados.apelidos[chave] || chave;
   const l = [
     '---',
@@ -402,8 +437,7 @@ function mdAcompanhamento(m, dados, chave, aulas, prov, captura) {
      * foi lançado, e não uma avaliação. */
     '> **Material do professor.** Vista descritiva do que foi lançado no ciclo — lê os dados,',
     '> não classifica e não conclui (P-06).', '',
-    '## Linha de base', '',
-    '[Preencher: linha de base — vem do PO, que não está no JSON (ver §7.1 da arquitetura).]', '',
+    ...secaoDaLinhaDeBaseDoAcompanhamento(po),
     '## Linha do tempo', '',
   ];
   for (const k of aulas) {
@@ -873,6 +907,77 @@ const rotuloDoCampo = (chave) => {
   return k;
 };
 
+/* A DIMENSÃO DO PO, LIDA DE ONDE ELA ESTÁ (§2.3, 11/12/2026).
+ *
+ * O DEFEITO, medido com o PO real do ciclo: o entregável «musicalidade» — o único que existe para a
+ * musicalidade — imprimia `[Preencher: a dimensão musical do PO]`. A CAUSA: `mdMusicalidade` a
+ * procurava em `dimensoesDe(po)`, que lê `po.linhaDeBase`, com o campo `dimensao`, e esperava
+ * `trazem · falta · dominam`. O PO real declara a musicalidade **duas vezes** e em nenhum desses
+ * sítios:
+ *
+ *   · `dimensoesObservadas: [Solo, Barra, Centro, Musicalidade, Expressão]` — a lista das dimensões;
+ *   · `itensPorDimensao: [{eixo: 'Poiesis', dimensao: 'Musicalidade', noCorpo: 'a música', itens: …}]`
+ *   · e `linhaDeBase` é outra coisa: são os quatro grupos do CORPO, com `{grupo, aspectosObservados}`.
+ *
+ * O `{trazem, falta, dominam}` que o leitor esperava existe — nos fixtures de `experimentos/`, e não
+ * nos PO publicados. Quem lia o PO lia uma forma que o ficheiro não tem, e o vazio saía como lacuna
+ * em vez de como erro: a família de defeito que este plano persegue em cada etapa.
+ *
+ * A ORDEM É DECLARADA, e a razão é a riqueza de cada sítio — não a ordem em que aparecem no ficheiro:
+ *
+ *   1. **`itensPorDimensao`** — tem o eixo, o que a dimensão é no corpo, e os itens. É o único que
+ *      sustenta a secção inteira.
+ *   2. **`linhaDeBase`** — as duas formas históricas (`{trazem, falta, dominam}` e
+ *      `{grupo, aspectosObservados}`): a dimensão existe e sabe-se o que se observa, sem eixo.
+ *   3. **`dimensoesObservadas`** — o NOME e nada mais. Ainda vale a pena: saber que o PO declara a
+ *      dimensão é diferente de não saber nada, e a diferença fica dita.
+ *
+ * O que não está em sítio nenhum é lacuna, como sempre foi. */
+const itensDoPo = (v) => (Array.isArray(v) ? v : String(v === null || v === undefined ? '' : v)
+  .split(/[;\n]+/))
+  .map((x) => String(x === null || x === undefined ? '' : x).trim())
+  .filter(Boolean);
+
+function dimensaoDoPo(po, padrao) {
+  if (!po || typeof po !== 'object') return null;
+  const casa = (x) => padrao.test(String(x === null || x === undefined ? '' : x));
+
+  const porItem = objetosDe(po.itensPorDimensao).filter((r) => casa(r.dimensao || r.sujeito));
+  if (porItem.length) {
+    return {
+      nome: String(porItem[0].dimensao || porItem[0].sujeito).trim(),
+      eixo: porItem[0].eixo ? String(porItem[0].eixo).trim() : '',
+      noCorpo: porItem[0].noCorpo ? String(porItem[0].noCorpo).trim() : '',
+      itens: porItem.reduce((todos, r) => todos.concat(itensDoPo(r.itens)), []),
+      de: 'itensPorDimensao',
+    };
+  }
+
+  const daBase = objetosDe(dimensoesDe(po)).filter((d) => casa(d.dimensao || d.grupo));
+  if (daBase.length) {
+    const d = daBase[0];
+    return {
+      nome: String(d.dimensao || d.grupo).trim(),
+      eixo: d.eixo ? String(d.eixo).trim() : '',
+      noCorpo: '',
+      itens: itensDoPo(d.aspectosObservados),
+      /* A FORMA ANTIGA, guardada: quem a tem não perde o que ela diz. */
+      trazem: d.trazem === undefined ? null : d.trazem,
+      falta: d.falta === undefined ? null : d.falta,
+      dominam: d.dominam === undefined ? null : d.dominam,
+      de: 'linhaDeBase',
+    };
+  }
+
+  const nomes = (Array.isArray(po.dimensoesObservadas) ? po.dimensoesObservadas : [])
+    .map((x) => String(x === null || x === undefined ? '' : x).trim()).filter(Boolean)
+    .filter(casa);
+  if (nomes.length) {
+    return { nome: nomes[0], eixo: '', noCorpo: '', itens: [], de: 'dimensoesObservadas' };
+  }
+  return null;
+}
+
 const linhaDaBase = (d) => {
   if (d === null || d === undefined) return '';
   if (typeof d !== 'object') return String(d);
@@ -1066,7 +1171,7 @@ function mdGuia(m, po, plano, aula, data, prov) {
  * documento": é uma dimensão com vista própria.
  */
 function mdMusicalidade(m, po, plano, prov) {
-  const dim = dimensoesDe(po).find((d) => /music/i.test(d.dimensao)) || null;
+  const dim = dimensaoDoPo(po, /music/i);
   const citam = plano ? objetosDe(plano.marcosPorAula).filter((x) => /music/i.test(x.marco)) : [];
   const b = balanco();
   const l = [`## Musicalidade — ciclo ${m.id} · ${m.escola}`, ''];
@@ -1076,8 +1181,29 @@ function mdMusicalidade(m, po, plano, prov) {
     : []));
   l.push('### O que o PO declara da musicalidade', '');
   if (dim) {
-    l.push(`- **trazem:** ${dim.trazem}`, `- **falta:** ${dim.falta}`, `- **já dominam:** ${dim.dominam}`);
-    b.de('PO', 'dimensão musical do PO', `trazem *${dim.trazem}* · falta *${dim.falta}* · já dominam *${dim.dominam}*`);
+    /* O QUE O PO DIZ, E NÃO O CAMPO ONDE ELE O DIZ. Cada sítio dá o que tem, e o que não tem fica
+     * em silêncio — dizer «o eixo» com um eixo vazio seria inventar vocabulário. */
+    const visto = [`a dimensão **${dim.nome}**`];
+    l.push(`- **a dimensão:** ${dim.nome}${dim.eixo ? ` — eixo **${dim.eixo}**` : ''}`);
+    if (dim.noCorpo) { l.push(`- **no corpo:** ${dim.noCorpo}`); visto.push(`no corpo *${dim.noCorpo}*`); }
+    if (dim.trazem !== null && dim.trazem !== undefined) {
+      l.push(`- **trazem:** ${dim.trazem}`, `- **falta:** ${dim.falta}`, `- **já dominam:** ${dim.dominam}`);
+      visto.push(`trazem *${dim.trazem}* · falta *${dim.falta}* · já dominam *${dim.dominam}*`);
+    }
+    if (dim.itens.length) {
+      l.push('- **o que se observa:**');
+      dim.itens.forEach((x) => l.push(`  - ${x}`));
+      visto.push(`${dim.itens.length} item(ns)`);
+    }
+    /* O SÍTIO É DITO. «A dimensão existe na lista mas os itens não estão declarados» e «a dimensão
+     * está inteira» são coisas diferentes, e quem lê o documento tem de as poder distinguir — sem
+     * isto, um PO que só nomeia a dimensão passaria por um PO que a descreve. */
+    if (dim.de === 'dimensoesObservadas') {
+      l.push('', '- *(O PO nomeia a dimensão em `dimensoesObservadas` e não declara os itens dela: '
+        + 'o que se observa na musicalidade não está escrito.)*');
+    }
+    b.de('PO', 'dimensão musical do PO', visto.join(' · ')
+      + (dim.de === 'dimensoesObservadas' ? ' — sem os itens declarados' : ''));
   } else {
     l.push(`- ${b.falta('dimensão musical do PO', 'a dimensão musical do PO')}`);
   }
@@ -1117,8 +1243,8 @@ const Vistas = {
     mdCaderno(meta, dados, aulas, prov, captura),
   relatorio: ({ meta, dados, aulas, prov, captura } = {}) =>
     mdRelatorio(meta, dados, aulas, prov, captura),
-  acompanhamento: ({ meta, dados, aluna, aulas, prov, captura } = {}) =>
-    mdAcompanhamento(meta, dados, aluna, aulas, prov, captura),
+  acompanhamento: ({ meta, dados, aluna, aulas, prov, captura, po } = {}) =>
+    mdAcompanhamento(meta, dados, aluna, aulas, prov, captura, po),
   guia: ({ meta, po, plano, aula, data, prov } = {}) => mdGuia(meta, po, plano, aula, data, prov),
   musicalidade: ({ meta, po, plano, prov } = {}) => mdMusicalidade(meta, po, plano, prov),
   // as peças puras que o formulário já usava fora dos builders — uma definição, sem cópia

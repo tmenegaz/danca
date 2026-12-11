@@ -1230,7 +1230,13 @@ async function mdDoFiltro() {
     const provParte = { ...prov, ajuste: await ajusteDoCiclo(cache[m.id]) };
     if (tipo === 'acompanhamento') {
       if (!(aluna in dados.apelidos)) continue;
-      partes.push(Vistas.acompanhamento({ meta: m, dados, aluna, aulas, prov: provParte, captura }));
+      // O PO VAI JUNTO (11/12/2026, §2.4). Sem ele a vista imprimia «[Preencher: linha de base —
+      // vem do PO, que não está no JSON]» sobre um ciclo cujo PO tem a linha de base inteira: era
+      // verdade sobre o `dados.json` (que guarda o ID do envelope, não o PO) e mentira sobre a
+      // entrega. `carregarEntradas` é cacheado, e o par PO+plano já é lido nesta mesma função para
+      // o guia e a musicalidade — o argumento estava a um `await` de distância.
+      const { po } = await carregarEntradas(m.id);
+      partes.push(Vistas.acompanhamento({ meta: m, dados, aluna, aulas, prov: provParte, captura, po }));
     } else if (tipo === 'relatorio') {
       partes.push(Vistas.relatorio({ meta: m, dados, aulas, prov: provParte, captura }));
     } else {

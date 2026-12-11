@@ -265,6 +265,7 @@ experimentos/propostas/*
 !experimentos/provar-o-rotulo-do-campo.js
 !experimentos/provar-as-marcas-que-se-perdiam.js
 !experimentos/provar-a-musicalidade-que-se-registava.js
+!experimentos/provar-o-po-que-se-le-inteiro.js
 
 # A PROVA DAS ESCOLAS DE TESTE (19/10/2026): o fixture que nasce do sufixo do slug e a
 # regra «só preenche, não envia» — a prova que separa o atalho de teste de uma escrita no
