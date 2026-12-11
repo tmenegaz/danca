@@ -73902,3 +73902,87 @@ e precisa de saber que já foi medida.
 - **O código de seis dígitos não entra neste link** — fica para o acesso da aluna (§10.4 do
   `PLANO-DOS-RELATORIOS.md`), e a razão está em §10 D8 do plano dos chamados.
 - **O portão de IPs da 0a continua a não existir.** A lista `ips` é escrita e nada a consulta ainda.
+
+## 10/12/2026 — A correcção que ela fez: o link não abre uma porta, abre o relatório de uma aluna
+
+**O que motivou.** Ela testou o link com o e-mail da Laís — que não é aluna da Breu — e fez as três
+perguntas certas: *«não era pra ter pedido pra ela um código?»*, *«esse link leva exatamente pra
+onde?»* e *«seria prudente pedir o nome da aluna e a turma pra poder fornecer esse link de acesso?»*.
+
+**A resposta à segunda é a que dói, e foi medida.** O link abria, dizia «Este aparelho já pode abrir o
+Sistema Lastro» e mandava abrir a escola. Medido na leaf: `curl /breu/` devolve **200 sem link, sem
+cookie e sem credencial**, e nada em `motor/` consulta a lista `ips` para permitir ou negar — o
+`lerIps` só escreve a vaga e a remove na revogação. **O link não autorizava nada**, porque o portão que
+ele existe para abrir é a Fase 0a, que não está construída. E não levava a relatório nenhum, porque a
+página da aluna é a Fase C do `PLANO-DOS-RELATORIOS.md`.
+
+**E aqui está a correcção de leitura, que é dela e não minha:** eu li o plano ao pé da letra — a §5.2
+dá à aluna um link permanente sem portão de IP, e a §4/§5 dão ao aparelho um link de uso único, de sete
+dias, que é a excepção ao portão — e **construí o segundo**. Ela, de fora, viu o que faltava: *«o link
+é o caminho de acesso… Pedir mais um computador e o relatório da aluna, ela ter acesso, é pelo mesmo
+mecanismo».* Não são dois links; é um. Eu tinha construído a porta antes do quarto.
+
+**«Não tem errado, nem certo. Tem o adequado.»** A frase é dela, e é a regra: o instrumento não estava
+errado em si — estava fora do sítio.
+
+**O que foi decidido.**
+
+- **A âncora é a ALUNA** — «tem que ancorar em Aluna, porque a aluna ela pode estar em mais de uma
+  turma, mais de um professor, mais de uma modalidade». E a chave é o **CPF**, como ela suspeitou: é
+  obrigatório no cadastro desde 18/11/2026, é único entre as ativas, e é o que liga as passagens da
+  mesma pessoa. O `id` não serve — é derivado do apelido e nasce um por passagem.
+- **O CPF entra na chave e não no registo.** O token carrega o `alunaId`; o endereço não carrega nada.
+  É a mesma razão que a §5.2 dá para o `?aluna=vava`: um dado no endereço é um dado que se forja.
+- **O link serve a FAMÍLIA: permanente, até quatro aparelhos por aluna.** D3 (uso único) e D4 (sete
+  dias) morreram — e o argumento que os matou foi o teste dela: o mesmo link, aberto uma segunda vez,
+  dizia «já foi usado». Está certo para um aparelho e é errado para uma mãe e um pai com dois
+  telemóveis.
+- **O código de seis dígitos entra agora, e vai junto com o link** (§10.4, forma (a)) — a decisão dela
+  que eu tinha contrariado por recomendação própria. O hash é **salgado com o hash do token**: sem
+  isso, seis dígitos seriam um dicionário de um milhão de linhas para quem lesse o KV.
+- **Dez tentativas e uma parede.** Um link reencaminhado não se abre por tentativa.
+- **A página diz a verdade sobre o relatório**: ele ainda está por vir, e está escrito. Uma frase a
+  prometer uma página que não existe seria pior do que a ausência dela.
+- **`D6` passa a decidido** e o **`D8` foi invertido** — eu tinha recomendado «sem código»; ela
+  lembrou que a §10.4 já decidira «com código». A recomendação cede à decisão.
+
+**Onde entrou.** `motor/nucleo/liberacao.js` (as regras), `motor/servidor/acessos.js` (o fio, e o
+`alunaPorCpf`), `motor/nucleo/contato.js` (o CPF no bloco do destino, e a mensagem com o código),
+`motor/servidor/producao.js` (a página com o formulário, o cookie e o `Set-Cookie`), `motor/servidor/
+bastidores.js` e `raiz.js` (as rotas que resolvem o CPF), `motor/servidor/painel-html.js` (o código no
+bloco de copiar, e a aluna na linha), `motor/servidor/estado-html.js` (o campo e o botão),
+`tools/templates/nav.js` (o quarto campo, commit próprio) e as cinco cópias.
+
+**Motivo declarado — os congelados.** Toca `tools/templates/nav.js`, que `CONGELAMENTO.md` congela. O
+motivo: **sem o CPF no formulário, o link não tem a quem pertencer** — o pedido chega ao painel sem
+dizer de que aluna é, e o link nasce sem âncora. O que **não muda** fica dito: a fórmula do
+`hash-ciclo.sh`, a cobertura dos validadores, as regras de `REGRAS.md` e as pétreas de `PROTOCOLO.md`.
+Commit próprio (`af1b1ecb`), separado do `estrutura` (`86f192ec`).
+
+**Dois defeitos encontrados a escrever a prova, e os dois eram reais.**
+
+1. **Dois links criados no mesmo milissegundo recebiam o mesmo id** (`acesso-<instante>`), e o
+   `revogarLink` acha o acesso *pelo id*: revogar um revogaria o outro. Apareceu quando a prova criou
+   três links no mesmo instante. O id ganhou quatro hex de sufixo.
+2. **Um CPF formatado contra um normalizado** respondia «não há aluna com este CPF» sobre uma aluna
+   que estava ali à frente. A comparação passou a ser pelos dígitos.
+
+**As medidas.** `provar-a-liberacao-de-acesso.js` **102** (reescrita: o código, os aparelhos, o tecto
+das tentativas, e a asserção negativa de que não há prazo); `provar-o-link-que-abre-um-aparelho.js`
+**105** (a página, o formulário, o cookie, o `Path` com prefixo, as quatro vagas e a quinta);
+`provar-o-pedido-que-vira-link.js` **37** (do formulário ao telemóvel, com o CPF);
+`provar-o-fale-conosco-das-escolas.js` **81**; `provar-o-chamado-que-responde.js` **112**.
+`correr-provas --mudou --paralelo=3` → **0 regressões**. `check-identidade` 23 ok.
+
+**O que ainda não está feito.**
+
+- **O relatório da aluna não existe.** É a Fase C (etapas 9 e 10), depois da Fase A. O link ancora,
+  autoriza e diz a verdade — e a página do relatório é o que falta.
+- **A entrega no WhatsApp é manual** (`wa.me` com o texto pronto, agora com o código). A API da Meta
+  não existe.
+- **O iOS da sonda do cookie continua por medir.** O registo de 09/12 fechou o Android; o desenho não
+  depende da resposta — o código é o portão e o cookie é a porta giratória — mas a medição falta.
+  *(Ela disse ter feito o teste do iPhone; as linhas vivem no KV `sonda-do-navegador/registos`, e
+  nesta máquina não há `CLOUDFLARE_API_TOKEN` para as ler. Não é uma leitura que se possa inventar.)*
+- **O portão de IPs da 0a continua a não existir** — e é ele que dá sentido ao «autorizado». Enquanto
+  não existir, o link guarda a prova de quem entrou e não fecha nada.

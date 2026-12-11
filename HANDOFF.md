@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-10T18:45:49-0300`
-Commit atual: `7f06e123` — feat(estrutura): o link nasce no «Fale conosco» — e o destino é quem vai usar o aparelho
+Gerado em: `2026-12-10T23:13:48-0300`
+Commit atual: `86f192ec` — feat(estrutura): o link abre o relatório de UMA aluna — o código em cada aparelho, e as quatro vagas
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,9 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+86f192ec feat(estrutura): o link abre o relatório de UMA aluna — o código em cada aparelho, e as quatro vagas
+af1b1ecb feat(tools): o «Fale conosco» passa a pedir o CPF da aluna — a âncora do link
+3cd135ad docs(estrutura): o registo do link que nasce no «Fale conosco» — e a tabela das fases, fechada
 7f06e123 feat(estrutura): o link nasce no «Fale conosco» — e o destino é quem vai usar o aparelho
 e157a531 feat(tools): o «Fale conosco» ganha o bloco escondido de quem vai usar o aparelho
 47d75a50 docs(estrutura): o registo do link que abre um aparelho — e o handoff regenerado
@@ -102,9 +105,6 @@ abc48cbb feat(acervo): envelope/.indice.json
 72c2d443 feat(estrutura): as três etiquetas do nicho dos chamados — e o chamado que não pode desaparecer
 38c4b6fb feat(tools): a etiqueta que filtra — a pílula da casa, e o nowrap que punha a página a rolar
 77a2593a fix(tools): o sino sai da gaveta no telefone, e o quarto nicho passa a duas colunas
-75d381e1 fix(estrutura): o contador do sino zera ao abrir o nicho — contava a coisa errada
-5ea49b54 fix(tools): o link do sino levava o número certo para um endereço que não existe
-c3c32163 fix(tools): o «Fale conosco» compõe o caminho do pedido com o prefixo da escola
 ```
 
 ## Por professor
@@ -214,104 +214,91 @@ c3c32163 fix(tools): o «Fale conosco» compõe o caminho do pedido com o prefix
 
 ## Última entrada do REGISTRO
 
-## 10/12/2026 — O link nasce no «Fale conosco»: quem libera é ela, e o destino é quem vai usar o aparelho
+## 10/12/2026 — A correcção que ela fez: o link não abre uma porta, abre o relatório de uma aluna
 
-**O que motivou.** As fases 5 e 6 fecharam com as três rotas provadas e a página a abrir, e ficaram
-com uma pergunta por decidir: **onde vive o gesto**. A 10/12 apresentei três hipóteses — o quinto
-nicho «Acessos» no cartão da escola, a ação na linha do chamado, ou as duas. A resposta veio como
-correção, e é uma frase que vale mais do que as três hipóteses juntas:
+**O que motivou.** Ela testou o link com o e-mail da Laís — que não é aluna da Breu — e fez as três
+perguntas certas: *«não era pra ter pedido pra ela um código?»*, *«esse link leva exatamente pra
+onde?»* e *«seria prudente pedir o nome da aluna e a turma pra poder fornecer esse link de acesso?»*.
 
-> «A escola não libera nada, quem libera sou eu.»
+**A resposta à segunda é a que dói, e foi medida.** O link abria, dizia «Este aparelho já pode abrir o
+Sistema Lastro» e mandava abrir a escola. Medido na leaf: `curl /breu/` devolve **200 sem link, sem
+cookie e sem credencial**, e nada em `motor/` consulta a lista `ips` para permitir ou negar — o
+`lerIps` só escreve a vaga e a remove na revogação. **O link não autorizava nada**, porque o portão que
+ele existe para abrir é a Fase 0a, que não está construída. E não levava a relatório nenhum, porque a
+página da aluna é a Fase C do `PLANO-DOS-RELATORIOS.md`.
 
-O quinto nicho no cartão da escola não era só desajeitado: era **conceptual errado**. Quem libera um
-aparelho é a proprietária da infraestrutura, não a escola que pediu. E um sítio novo também não — o
-espaço de comunicação com ela já existe, é o «Fale conosco» com as suas listas fechadas, e criar
-outro seria a segunda superfície para a mesma coisa que a §0.2 deste plano já tinha morto.
+**E aqui está a correcção de leitura, que é dela e não minha:** eu li o plano ao pé da letra — a §5.2
+dá à aluna um link permanente sem portão de IP, e a §4/§5 dão ao aparelho um link de uso único, de sete
+dias, que é a excepção ao portão — e **construí o segundo**. Ela, de fora, viu o que faltava: *«o link
+é o caminho de acesso… Pedir mais um computador e o relatório da aluna, ela ter acesso, é pelo mesmo
+mecanismo».* Não são dois links; é um. Eu tinha construído a porta antes do quarto.
+
+**«Não tem errado, nem certo. Tem o adequado.»** A frase é dela, e é a regra: o instrumento não estava
+errado em si — estava fora do sítio.
 
 **O que foi decidido.**
 
-- **O gesto vive no «Fale conosco»**, e não num nicho novo. Escolhido o tipo «Liberar mais um
-  aparelho», **um bloco escondido se abre** — e o que ele pede é o contacto de **quem vai usar o
-  aparelho**, não o da escola. É a dona Maria que vai abrir a página no telemóvel dela, e é para lá
-  que o link tem de ir. Os campos da escola já estão no topo, somente leitura.
-- **Os três campos do destino são exigidos só nesse tipo.** `pedeDestino()` responde; a validação do
-  `contato.js` exige nome, e-mail e telefone **quando e apenas quando** o tipo é esse. Os outros seis
-  tipos continuam sem bloco e sem exigência, e escolher outro tipo depois **limpa** o bloco.
-- **O link nasce na raiz.** `POST /api/contatos/acesso` procura a entrada, recusa tipo que não é
-  deste, recusa destino incompleto, recusa entrada sem escola, cria o link no cofre **daquela**
-  escola, compõe o endereço com `painel.baseDasEscolas` — o `/breu` que já custou caro a esquecer — e
-  manda o e-mail.
-- **Na entrada fica o id do acesso, nunca o link.** Um link guardado é um link a mais em cada leitura
-  do KV, e neste sistema o token não se guarda em sítio nenhum: só o hash. A entrada leva
-  `acesso: {id, em, email}`.
-- **O painel não recarrega ao gerar.** `gerarLinkDeAcesso()` insere o bloco de copiar e colar na
-  própria linha. O link existe **uma vez** — recarregar a página seria mostrá-lo a ninguém.
-- **O WhatsApp continua manual**, e está dito: o botão abre `wa.me` com a mensagem pronta. A API da
-  Meta (fase D do `PLANO-DOS-RELATORIOS.md`) não existe.
+- **A âncora é a ALUNA** — «tem que ancorar em Aluna, porque a aluna ela pode estar em mais de uma
+  turma, mais de um professor, mais de uma modalidade». E a chave é o **CPF**, como ela suspeitou: é
+  obrigatório no cadastro desde 18/11/2026, é único entre as ativas, e é o que liga as passagens da
+  mesma pessoa. O `id` não serve — é derivado do apelido e nasce um por passagem.
+- **O CPF entra na chave e não no registo.** O token carrega o `alunaId`; o endereço não carrega nada.
+  É a mesma razão que a §5.2 dá para o `?aluna=vava`: um dado no endereço é um dado que se forja.
+- **O link serve a FAMÍLIA: permanente, até quatro aparelhos por aluna.** D3 (uso único) e D4 (sete
+  dias) morreram — e o argumento que os matou foi o teste dela: o mesmo link, aberto uma segunda vez,
+  dizia «já foi usado». Está certo para um aparelho e é errado para uma mãe e um pai com dois
+  telemóveis.
+- **O código de seis dígitos entra agora, e vai junto com o link** (§10.4, forma (a)) — a decisão dela
+  que eu tinha contrariado por recomendação própria. O hash é **salgado com o hash do token**: sem
+  isso, seis dígitos seriam um dicionário de um milhão de linhas para quem lesse o KV.
+- **Dez tentativas e uma parede.** Um link reencaminhado não se abre por tentativa.
+- **A página diz a verdade sobre o relatório**: ele ainda está por vir, e está escrito. Uma frase a
+  prometer uma página que não existe seria pior do que a ausência dela.
+- **`D6` passa a decidido** e o **`D8` foi invertido** — eu tinha recomendado «sem código»; ela
+  lembrou que a §10.4 já decidira «com código». A recomendação cede à decisão.
 
-**Onde entrou.**
+**Onde entrou.** `motor/nucleo/liberacao.js` (as regras), `motor/servidor/acessos.js` (o fio, e o
+`alunaPorCpf`), `motor/nucleo/contato.js` (o CPF no bloco do destino, e a mensagem com o código),
+`motor/servidor/producao.js` (a página com o formulário, o cookie e o `Set-Cookie`), `motor/servidor/
+bastidores.js` e `raiz.js` (as rotas que resolvem o CPF), `motor/servidor/painel-html.js` (o código no
+bloco de copiar, e a aluna na linha), `motor/servidor/estado-html.js` (o campo e o botão),
+`tools/templates/nav.js` (o quarto campo, commit próprio) e as cinco cópias.
 
-- `motor/nucleo/contato.js` — `TIPO_COM_DESTINO`, `pedeDestino()`, o bloco `destino` validado com os
-  normalizadores da casa, e `comporLinkDeAcesso()`.
-- `motor/servidor/raiz.js` — `POST /api/contatos/acesso`: o link, o e-mail, e a marca na entrada.
-- `motor/servidor/painel-html.js` — o destino debaixo do Assunto, a ação `data-acesso`, e
-  `numeroDoWhatsapp` exportado.
-- `tools/templates/nav.js` — o bloco `#fale-destino`, `sincronizarComOTipo()` a levantá-lo e a
-  limpá-lo, e a validação do lado do cliente.
-- `experimentos/provar-o-pedido-que-vira-link.js` — **novo**, 33 asserções, do formulário ao
-  telemóvel da dona Maria num caminho só.
+**Motivo declarado — os congelados.** Toca `tools/templates/nav.js`, que `CONGELAMENTO.md` congela. O
+motivo: **sem o CPF no formulário, o link não tem a quem pertencer** — o pedido chega ao painel sem
+dizer de que aluna é, e o link nasce sem âncora. O que **não muda** fica dito: a fórmula do
+`hash-ciclo.sh`, a cobertura dos validadores, as regras de `REGRAS.md` e as pétreas de `PROTOCOLO.md`.
+Commit próprio (`af1b1ecb`), separado do `estrutura` (`86f192ec`).
 
-**Motivo declarado — os congelados.** Este trabalho toca `tools/templates/nav.js`, que
-`CONGELAMENTO.md` congela. O motivo: **sem o bloco escondido não há pedido de aparelho** — o
-formulário não tem onde recolher o contacto de quem vai usar o telemóvel, e o link não tem para onde
-ir. A alteração é **acrescento de comportamento numa peça que já existe**, e o que **não muda** fica
-dito: a fórmula do `hash-ciclo.sh`, a cobertura dos validadores, as regras de `REGRAS.md`, as pétreas
-de `PROTOCOLO.md` e a geometria das peças da folha. Foi em **commit próprio** (`e157a531`), separado
-do `estrutura` (`7f06e123`), como o congelamento exige.
+**Dois defeitos encontrados a escrever a prova, e os dois eram reais.**
 
-**Com o quê.** `motor/nucleo/contato.js`, `motor/servidor/raiz.js`, `motor/servidor/painel-html.js`,
-`tools/templates/nav.js`, `.gitignore` (a declaração `!experimentos/provar-o-pedido-que-vira-link.js`,
-sem a qual a prova existiria só no meu disco), `experimentos/provar-o-chamado-que-responde.js` (112),
-`experimentos/provar-o-fale-conosco-das-escolas.js` (79), `PLANO-DO-CANAL-DE-CHAMADOS.md` §8 e §10.
+1. **Dois links criados no mesmo milissegundo recebiam o mesmo id** (`acesso-<instante>`), e o
+   `revogarLink` acha o acesso *pelo id*: revogar um revogaria o outro. Apareceu quando a prova criou
+   três links no mesmo instante. O id ganhou quatro hex de sufixo.
+2. **Um CPF formatado contra um normalizado** respondia «não há aluna com este CPF» sobre uma aluna
+   que estava ali à frente. A comparação passou a ser pelos dígitos.
 
-**Referências.** `PLANO-DO-CANAL-DE-CHAMADOS.md` §4 (o link pessoal), §5 (a conta dos aparelhos) e
-§10 D6; `CONGELAMENTO.md`; `motor/nucleo/liberacao.js` (as 72 asserções que já estavam certas).
-
-**As medidas.** `provar-o-pedido-que-vira-link.js` — **33 asserções**, e **duas mutações mordem**:
-guardar o link na entrada do chamado → **1**; tirar o botão do painel → **3**.
-`provar-o-chamado-que-responde` em 112, `provar-o-fale-conosco-das-escolas` em 79, e
-`correr-provas --mudou` sem regressões.
-
-**Uma falha que se explica não se repete às cegas.** O `pre-commit` do commit de `tools/` reprovou a
-`provar-compasso-limpo`, que **passa sozinha** e passou em **três reproduções seguidas** sob as
-mesmas condições. É contenção — o `pre-commit` corre as provas dos módulos tocados com um tecto
-apertado. O commit foi repetido e passou. Fica escrito porque a próxima sessão vai ver a mesma coisa
-e precisa de saber que já foi medida.
+**As medidas.** `provar-a-liberacao-de-acesso.js` **102** (reescrita: o código, os aparelhos, o tecto
+das tentativas, e a asserção negativa de que não há prazo); `provar-o-link-que-abre-um-aparelho.js`
+**105** (a página, o formulário, o cookie, o `Path` com prefixo, as quatro vagas e a quinta);
+`provar-o-pedido-que-vira-link.js` **37** (do formulário ao telemóvel, com o CPF);
+`provar-o-fale-conosco-das-escolas.js` **81**; `provar-o-chamado-que-responde.js` **112**.
+`correr-provas --mudou --paralelo=3` → **0 regressões**. `check-identidade` 23 ok.
 
 **O que ainda não está feito.**
 
-- **Ela ainda não testou à mão.** O caminho está provado em 33 asserções, mas a regra do §8 é o teste
-  dela na leaf, e esse não aconteceu.
-- **A entrega no WhatsApp é manual** (`wa.me`). A API da Meta não existe.
-- **O código de seis dígitos não entra neste link** — fica para o acesso da aluna (§10.4 do
-  `PLANO-DOS-RELATORIOS.md`), e a razão está em §10 D8 do plano dos chamados.
-- **O portão de IPs da 0a continua a não existir.** A lista `ips` é escrita e nada a consulta ainda.
+- **O relatório da aluna não existe.** É a Fase C (etapas 9 e 10), depois da Fase A. O link ancora,
+  autoriza e diz a verdade — e a página do relatório é o que falta.
+- **A entrega no WhatsApp é manual** (`wa.me` com o texto pronto, agora com o código). A API da Meta
+  não existe.
+- **O iOS da sonda do cookie continua por medir.** O registo de 09/12 fechou o Android; o desenho não
+  depende da resposta — o código é o portão e o cookie é a porta giratória — mas a medição falta.
+  *(Ela disse ter feito o teste do iPhone; as linhas vivem no KV `sonda-do-navegador/registos`, e
+  nesta máquina não há `CLOUDFLARE_API_TOKEN` para as ler. Não é uma leitura que se possa inventar.)*
+- **O portão de IPs da 0a continua a não existir** — e é ele que dá sentido ao «autorizado». Enquanto
+  não existir, o link guarda a prova de quem entrou e não fecha nada.
 
 ## O que está pendente
-
-## 08/12/2026 — O monitoramento da produção não tinha cópia nenhuma, e o resumo dizia outro número
-
-
-- **O `281` é o mesmo nos três painéis, e está certo** — a fatura do GitHub é do dono e cobre os três
-  repositórios. Quem distingue a parte de cada casa é a tabela `porRepositorio` do bloco (danca 219 ·
-  danca-prod 35 · danca-beta 27).
-- **Uma vermelha pré-existente, declarada:** `provar-o-objetivo-que-ficava-por-decidir` falha por
-  **data drift** — a asserção assume um ciclo de cinco («o 06 não ganha blocos») e
-  `escola/breu/envelopes`, de 04/12, declara objetivos até 6. Não é desta mudança e não está na
-  linha de base de 27/11 porque a prova é posterior.
-- **Oito provas da linha de base passam agora**, e o `correr-provas` pede que saiam de
-  `provas-vermelhas.json`. É arrumação da linha de base, não desta mudança, e fica para quando
-  alguém a puder medir inteira sem carga.
 
 ## 08/12/2026 — O «Voltar ao painel» sobe para a barra, e as abas passam a ficar presas
 
@@ -358,6 +345,20 @@ sem um Worker.
 - **O código de seis dígitos não entra neste link** — fica para o acesso da aluna (§10.4 do
   `PLANO-DOS-RELATORIOS.md`), e a razão está em §10 D8 do plano dos chamados.
 - **O portão de IPs da 0a continua a não existir.** A lista `ips` é escrita e nada a consulta ainda.
+
+## 10/12/2026 — A correcção que ela fez: o link não abre uma porta, abre o relatório de uma aluna
+
+
+- **O relatório da aluna não existe.** É a Fase C (etapas 9 e 10), depois da Fase A. O link ancora,
+  autoriza e diz a verdade — e a página do relatório é o que falta.
+- **A entrega no WhatsApp é manual** (`wa.me` com o texto pronto, agora com o código). A API da Meta
+  não existe.
+- **O iOS da sonda do cookie continua por medir.** O registo de 09/12 fechou o Android; o desenho não
+  depende da resposta — o código é o portão e o cookie é a porta giratória — mas a medição falta.
+  *(Ela disse ter feito o teste do iPhone; as linhas vivem no KV `sonda-do-navegador/registos`, e
+  nesta máquina não há `CLOUDFLARE_API_TOKEN` para as ler. Não é uma leitura que se possa inventar.)*
+- **O portão de IPs da 0a continua a não existir** — e é ele que dá sentido ao «autorizado». Enquanto
+  não existir, o link guarda a prova de quem entrou e não fecha nada.
 
 ## Pendências anteriores (índice)
 
@@ -918,6 +919,7 @@ sem um Worker.
 - **08/12/2026** — O pagamento que ela marcou ficou, e as três cópias existem → `REGISTRO-2026.md` L70896
 - **08/12/2026** — O resíduo da `clablun` sai da produção inteira → `REGISTRO-2026.md` L70932
 - **08/12/2026** — A produção nasce vazia: um repositório, um KV, dois… → `REGISTRO-2026.md` L71012
+- **08/12/2026** — O monitoramento da produção não tinha cópia nenhuma, e… → `REGISTRO-2026.md` L71106
 - **demi-plie · ciclo 01:** aulas escritas em detalhe: 6 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 

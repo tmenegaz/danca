@@ -109,7 +109,7 @@ poder filtrar-se.
 | `nao-consigo-entrar` | Não consigo entrar | a tela pede a senha e não aceita, ou o link não abre |
 | `alguma-coisa-quebrou` | Alguma coisa não está funcionando | um botão não responde, uma página não abre, apareceu um aviso |
 | `informacao-errada` | Uma informação está errada | aparece na tela um dado diferente do que foi lançado |
-| `mais-um-aparelho` | Liberar mais um aparelho | um professor ou uma família precisa de entrar de outro telemóvel |
+| `mais-um-aparelho` | Liberar mais um aparelho | um professor, ou alguém de uma família, precisa de abrir **o relatório de uma aluna** noutro telemóvel — o pedido traz o CPF dela |
 | `nao-entendi` | Não entendi como se faz | quer fazer alguma coisa e não acha onde |
 | `outra-coisa` | Outra coisa | o que não cabe nas outras — **e aqui o texto é obrigatório** |
 
@@ -337,38 +337,55 @@ não confere num registo de liberação, porque o texto hasheado é diferente.
 
 ```json
 {
-  "id": "acesso-2026-12-09T21-40-00",
+  "id": "acesso-2026-12-10T21-40-00-b3f1",
+  "aluna": { "id": "vava", "apelido": "Vavá" },
   "pessoa": { "nome": "…", "email": "…", "telefone": "…" },
   "tokenHash": "…",
-  "criadoEm": "2026-12-09T21:40:00.000Z",
-  "expiraEm":  "2026-12-16T21:40:00.000Z",
-  "abertoEm":  null,
-  "redeDoAcesso": null,
+  "codigoHash": "…",
+  "criadoEm": "2026-12-10T21:40:00.000Z",
+  "aparelhos": [],
+  "tentativas": 0,
   "revogadoEm": null,
   "historico": [{ "em": "…", "o": "criado" }]
 }
 ```
 
-**O prazo: sete dias.** Não trinta, que é o da visita. A diferença não é arbitrária: uma visita tem
-de durar o tempo de a escola decidir; um link de acesso dura o tempo de uma pessoa clicar no
-WhatsApp que acabou de receber. **Sete dias é folga larga para isso e curto para um link esquecido
-num telefone emprestado.**
+**O registo mudou a 10/12/2026, e o motivo está no `REGISTRO-2026.md`.** Saíram o `expiraEm`, o
+`abertoEm` e o `redeDoAcesso` — não há prazo, e o aparelho passou a ser uma **lista**, porque um link
+serve a família e não um telemóvel só. Entraram a **`aluna`** (a âncora: sem ela o link abre uma porta
+e não diz de que relatório), o **`codigoHash`** (salgado com o hash do token), os **`aparelhos`** e o
+**`tentativas`**.
+
+**Não há prazo.** A primeira redacção dizia sete dias, e ela corrigiu-o pelo caminho que importa — a
+experiência: *«Serve a família, permanente até quatro aparelhos por aluno.»* O relatório não é um
+documento que se emite, é um lugar que se atualiza; um link que expira obrigaria a reenviar tudo no
+ciclo seguinte. Sem prazo, a **revogação** deixa de ser rede de segurança e passa a ser a única porta
+de fecho.
 
 **O que acontece quando o link é aberto:**
 
 1. o token é procurado pelo **hash** na lista daquela escola;
 2. não achado → **404**, sem dizer se o token existe noutro sítio;
-3. achado mas **expirado** → uma página que diz *«este link expirou — peça outro à escola»*, e o
-   registo ganha o elo;
-4. achado e **já aberto** → a página diz **quando** e **de que rede** foi aberto, e oferece o pedido
-   de um novo — **um link, um aparelho**, e abrir duas vezes não acrescenta uma vaga;
-5. achado, válido e não aberto → **autoriza o IP do pedido** e grava `abertoEm` + `redeDoAcesso`.
+3. achado mas **revogado**, ou com as **quatro vagas gastas** → a página diz qual dos dois, e manda
+   pedir à escola;
+4. o aparelho **já está na lista** (o cookie) → entra sem código. É a porta giratória: o código pede-se
+   uma vez por aparelho, e não em cada abertura;
+5. aparelho **novo** → a página pede o **código de seis dígitos** que veio junto com o link. Código
+   errado não gasta vaga, **conta uma tentativa**, e às dez o link fecha até ela emitir outro;
+6. aparelho novo com o código certo → **autoriza o IP do pedido**, grava o aparelho e põe o cookie.
 
-**E o que a pessoa vê nesse instante** — três linhas, e nenhuma delas é técnica:
+**E o que a pessoa vê nesse instante** — e o que ela **não** vê:
 
-> **Acesso liberado.**
-> Este aparelho já pode abrir o Sistema Lastro.
-> Se um dia precisar de entrar de outro aparelho, peça um link novo à escola.
+> **Aparelho autorizado.**
+> Este aparelho está autorizado a abrir o relatório de *Vavá*.
+> O relatório ainda está a ser preparado: as páginas de cada aluna são a fase seguinte do sistema, e
+> este acesso já está guardado para quando elas existirem.
+> Este acesso está em 1 de 4 aparelhos — ainda pode entrar em 3 aparelhos, com o mesmo link e o mesmo
+> código.
+
+**A frase do parágrafo do meio é uma dívida declarada, e não uma promessa.** O relatório é a Fase C do
+`PLANO-DOS-RELATORIOS.md`; enquanto não existir, a página di-lo. Uma página a dizer «pronto» sem
+destino seria a mentira que este mecanismo existe para não contar.
 
 ---
 
@@ -446,7 +463,8 @@ sem um Worker, sem KV e sem rede — que é a disciplina que o `consultores.js` 
 | **4** ✅ | `motor/nucleo/liberacao.js` — o token, o prazo, o uso único, a reemissão | o mesmo token não vale duas vezes; expirado não vale; reemitido invalida o anterior · **feito, 72 asserções** |
 | **5** ✅ | O âmbito `liberacao` no `segredo.js`, e a rota `/acesso/<token>` | um token de visita **não** abre uma liberação — e a prova mede a negativa · **feito, 10/12, commit `c4c5526f`**: a rota existe em `motor/servidor/producao.js` e é servida **antes** de todos os portões |
 | **6** ✅ | A captura do IP **no aparelho que clica**, e a escrita na lista de IPs da escola | o IP gravado é o de quem clicou, e não o do Worker · **feito, 10/12, commit `c4c5526f`**: `redeDoPedido` é o único lugar do sistema que **lê** um endereço, e sem endereço a abertura é **recusada** |
-| **6.1** ✅ | O lugar do gesto: o bloco escondido de **quem vai usar o aparelho** no «Fale conosco», e o botão que gera o link no painel da raiz | o bloco só existe para «Liberar mais um aparelho», e os três campos são exigidos **só** nesse tipo; o link nasce na raiz, vai para o e-mail e para o WhatsApp **do destino**, e a entrada do chamado guarda o **id**, nunca o link · **feito, 10/12, commits `e157a531` (`tools/`, congelado) e `7f06e123`, 33 asserções** |
+| **6.1** ✅ | O lugar do gesto: o bloco escondido de **quem vai usar o aparelho** no «Fale conosco», e o botão que gera o link no painel da raiz | o bloco só existe para «Liberar mais um aparelho», e os campos são exigidos **só** nesse tipo; o link nasce na raiz, vai para o e-mail e para o WhatsApp **do destino**, e a entrada do chamado guarda o **id**, nunca o link · **feito, 10/12, commits `e157a531` (`tools/`, congelado) e `7f06e123`, 33 asserções** |
+| **6.2** ✅ | **A âncora e o código** — o link passa a ser de uma aluna (CPF → `alunaId`), com código de seis dígitos em cada aparelho novo, quatro vagas, e **sem prazo** | o pedido de aparelho sem o CPF de uma aluna ativa é recusado; a página pede o código no aparelho novo e não o pede no mesmo; o quinto aparelho é recusado com a frase que diz a quem pedir; o código errado não gasta vaga e conta tentativa · **feito, 10/12, commits `af1b1ecb` (`tools/`, congelado) e `86f192ec`; 102 asserções na liberação, 105 no link, 37 no pedido** |
 | **7** | O alerta no painel da raiz com os links, e a entrega no WhatsApp | o alerta chega; o link do WhatsApp leva à mensagem |
 | **8** | A 0a, com a excepção da rota `/acesso/<token>` declarada | a escola abre da rede autorizada e dá 404 fora; **o link do acesso abre de qualquer rede** |
 
@@ -500,5 +518,6 @@ do §8.0 do `PLANO-DOS-RELATORIOS.md`.
 | **D4** | o prazo do link de liberação — sete dias? | **sete**, contra os trinta da visita | um link de visita espera uma decisão; um link de acesso espera um clique |
 | **D5** | quem pode **revogar** uma vaga — ela, na raiz, ou também a direção da escola? | **as duas**, com registo de quem revogou | a escola é dona do próprio elenco; ela é dona da infraestrutura |
 | **D6** ✅ | o chamado «mais um aparelho» **gera o link sozinho**, ou é ela que o cria ao atender? | **ela**, ao atender | um link que nasce de um pedido ainda não lido seria uma porta aberta por quem pediu · **decidido por ela a 10/12/2026, e o sítio também**: *«a escola não libera nada, quem libera sou eu»* — o gesto vive no painel da raiz, na linha do chamado, e não num nicho novo da escola |
-| **D8** | o link do aparelho leva também um **código de seis dígitos**, como o acesso da aluna (§10.4 do `PLANO-DOS-RELATORIOS.md`)? | **não**, e o código fica para a aluna | o link já é pessoal, de uso único e com sete dias: um código a mais sobre um link que só se abre uma vez não acrescenta segurança, acrescenta um passo a quem já está com o telemóvel na mão. Para a aluna é outro caso — lá o link viaja por WhatsApp para uma família, e o código é o que impede que quem vê a mensagem entre |
+| **D8** ✅ | o link do aparelho leva também um **código de seis dígitos**, como o acesso da aluna (§10.4 do `PLANO-DOS-RELATORIOS.md`)? | **sim** — e a recomendação anterior («não») foi **corrigida** | a 10/12 eu recomendei «não», com o argumento de que um link de uso único e sete dias não ganha com um código. **O argumento caiu com o desenho**: o link deixou de ser de uso único e passou a servir quatro aparelhos e a não expirar (D3', D4'). Com essa forma, o código é o que impede que um link reencaminhado abra o relatório de uma criança em quatro telemóveis. Palavras dela: *«na minha cabeça a gente coloca código.»* |
+| **D8.1** | quantas tentativas de código antes de fechar o link? | **dez**, e depois um bloqueio até ela emitir outro | seis dígitos são um milhão de hipóteses; a um pedido por segundo é uma tarde. Dez e uma parede são uma parede. E o contador **reseta** quando o código confere, para que um erro de dedo não persiga a família |
 | **D7** | quantos chamados abertos ao mesmo tempo por escola? | **sem tecto**, e a fila ordena | um tecto transformaria um problema em recusa |
