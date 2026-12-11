@@ -1230,6 +1230,55 @@ function superficiesQueEmitem() {
   } catch (e) {
     erros.push('Peça: não foi possível gerar as páginas do painel (' + (e && e.message) + ')');
   }
+  /* AS DUAS PÁGINAS DOS RELATÓRIOS (11/12/2026) — a etapa 11. Elas existiam desde o dia anterior e
+   * NÃO estavam aqui: emitiram catorze classes que não são peça (`.olho`, `.vazio`, `.nota`,
+   * `.tabela`, `.aula`, `.regua`…) e esta checagem aprovou-as 23/23 vezes, porque uma superfície
+   * que não está na lista é aprovada por omissão. Foi ela quem viu o resultado: «tá completamente
+   * fora do padrão antigo. Não tem as listagens, não tem os nichos.»
+   *
+   * A AMOSTRA É PEQUENA E DE PROPÓSITO — o que se mede é a MARCAÇÃO, não os dados da escola: uma
+   * aula lançada, uma captura com um bloco e uma coluna, e uma aluna. O que ela exercita é o que a
+   * página pode emitir: a `.trio-lista` com as caixinhas e o painel, as tabelas dentro da
+   * `.rolagem-caixa`, a `.caixa` do caderno, o `.aviso`, a `.ficha` e as `.abas`. */
+  try {
+    const cicloDaAmostra = {
+      meta: { id: '01', inicio: '2026-12-09', fim: '2026-12-25', escola: 'Breu' },
+      dados: {
+        apelidos: { mari: 'Mari' },
+        elenco: ['mari'],
+        aulas: {
+          '01': {
+            data: '2026-12-10', duracao_min: 60, presentes: ['mari'], ausentes: [],
+            condicoes_contorno: { plano_seguido: 'sim', mudou: 'nada' },
+            por_aluna: { mari: { animo: 'sim', interesse: 5, harmonia: 5, surpreendeu: 'sim',
+              surpreendeu_texto: 'fez melhor' } },
+            relatorio: { texto: 'aconteceu isto' },
+            barra: { mari: { alinhamento: 'Bom', apoio: 'nao_vi' } },
+          },
+        },
+      },
+      po: { horizonte: 'sustentar o en dehors ao fim do ano' },
+      plano: {
+        objetivoGeral: 'consolidar o alinhamento', marcosPorAula: [{ n: '01', marco: 'reconhecer o apoio' }],
+        distribuicaoDeVolume: [{ bloco: 'Barra', proporcaoAlvo: '40%', justificativa: 'a base' }],
+        reguaDaRubrica: ['Bom', 'Precisa melhorar', 'Recomeçar'],
+      },
+      capturas: { '01': { blocos: [{ chave: 'barra', rotulo: 'Barra',
+        colunas: [{ chave: 'alinhamento', rotulo: 'Alinhamento' },
+          { chave: 'apoio', rotulo: 'Apoio' }] }] } },
+    };
+    const professor = require(path.join(raiz, 'motor/servidor/pagina-do-professor.js'));
+    const montada = professor.paginaDoProfessor({ escola: 'breu', escolaNome: 'Breu',
+      professorNome: 'Demi Plié', ciclos: [cicloDaAmostra] });
+    lista.push(['relatorios-do-professor', montada.ficha + montada.corpo]);
+    const daAluna = require(path.join(raiz, 'motor/servidor/pagina-da-aluna.js'));
+    const daAlunaMontada = daAluna.paginaDaAluna({ alunaId: 'mari', apelido: 'Mari', escola: 'breu',
+      escolaNome: 'Breu', modalidade: 'Balé clássico', professorNome: 'Demi Plié',
+      regua: ['Bom', 'Precisa melhorar', 'Recomeçar'], ciclos: [cicloDaAmostra], anamneses: [] });
+    lista.push(['pagina-da-aluna', daAlunaMontada.ficha + daAlunaMontada.corpo]);
+  } catch (e) {
+    erros.push('Peça: não foi possível gerar as páginas dos relatórios (' + (e && e.message) + ')');
+  }
   return lista;
 }
 
