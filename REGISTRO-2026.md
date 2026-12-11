@@ -73986,3 +73986,79 @@ das tentativas, e a asserção negativa de que não há prazo); `provar-o-link-q
   nesta máquina não há `CLOUDFLARE_API_TOKEN` para as ler. Não é uma leitura que se possa inventar.)*
 - **O portão de IPs da 0a continua a não existir** — e é ele que dá sentido ao «autorizado». Enquanto
   não existir, o link guarda a prova de quem entrou e não fecha nada.
+
+## 10/12/2026 — A aluna escolhe-se numa lista, e a aluna ganha telefone
+
+**O que motivou.** Ela testou o link, funcionou, e fez três pedidos de uma vez — dois de semântica e
+um de fundo:
+
+> «A secretaria […] vai informar o nome, né? […] na verdade não é quem vai usar o aparelho, é quem
+> **solicita** o acesso. […] E ali o CPF da aluna você vai fazer uma **lista** […] o campo vai
+> funcionar como se fosse um filtro que, na medida em que se escreve o nome ou o CPF, ele vai
+> aparecendo em uma lista: o nome, um espaço, um tracinho, um espaço e o CPF [e o telefone].»
+
+E a pergunta que veio com eles: *«A gente não tem no cadastro da aluna o telefone, né? Seria legal a
+gente pedir? […] Acho que é nome, CPF, modalidade e professor. Eu acho que a gente não pede o
+telefone.»*
+
+**A resposta, medida.** Não havia telefone em sítio nenhum: o registo normalizava sete campos e não
+esse; o formulário tinha apelido e CPF; o CSV tinha quatro colunas — nome, cpf, modalidade, professor.
+**Não era um campo escondido: não existia.** A leitura dela estava certa.
+
+**O que foi decidido.**
+
+- **Os rótulos passam a dizer «solicitante»** — nome, e-mail, WhatsApp. É semântica: quem preenche é
+  a secretaria, e o link vai para o contacto que ela indicar. «Quem vai usar o aparelho» descrevia a
+  pessoa errada dentro do pedido.
+- **O CPF deixa de ser um campo e passa a ser um filtro**, e o que a lista mostra é
+  `Vavá — 461.***.***-005 — (53) 99999-0000`. O CPF vem **mascarado** — três dígitos de cada ponta —,
+  e o telefone é o segundo discriminador, pela razão dela: *«principalmente criança, sabe mais o
+  próprio telefone do que o CPF»*.
+- **O telefone entra no cadastro da aluna** — no registo, no formulário (obrigatório no cadastro,
+  opcional na correcção) e no CSV (coluna aceita, **não exigida**: os ficheiros que as escolas já têm
+  não a trazem, e uma carga que recusasse tudo por um campo que não existia ontem seria uma parede).
+  O modelo do CSV passa a pedi-la, porque um modelo que omite um campo que a ficha pede ensina a
+  escola a não o preencher.
+- **O pedido leva o `id` da aluna, e não o CPF.** A tela só conhece o mascarado; o servidor resolve o
+  `id` contra a lista daquela escola. A entrada de contacto guarda um `id` — que não é dado sensível —
+  e deixa de guardar o CPF. O caminho pelo CPF escrito fica como recurso.
+
+**Onde entrou.** `motor/nucleo/liberacao.js` (`mascararCpf`), `motor/servidor/acessos.js`
+(`alunasParaOSeletor`, `alunaPorId`), `motor/servidor/bastidores.js` (a rota da lista, o telefone nas
+duas portas do cadastro e na carga, o campo do formulário), `motor/nucleo/contato.js` (a aluna por `id`), `motor/nucleo/importacao-de-alunas.js` (a coluna),
+`motor/servidor/raiz.js` e `painel-html.js`, e `tools/templates/nav.js` (o filtro).
+
+**Motivo declarado — os congelados.** Toca `tools/templates/nav.js`. O motivo: **sem a lista não há
+como dizer de que aluna é o pedido** — o CPF é um número que ninguém ao balcão sabe, e o campo que o
+pedia era uma pergunta sem resposta. O que **não muda**: a fórmula do `hash-ciclo.sh`, a cobertura dos
+validadores, as regras de `REGRAS.md` e as pétreas de `PROTOCOLO.md`. Em commit próprio (`5a95024e`).
+
+**Um defeito de marcação meu, apanhado a escrever a prova.** A lista nasceu `<ul>`, e cada sugestão é
+um `<p>` com o botão da folha dentro — `<p>` dentro de `<ul>` é marcação inválida, e o navegador
+**tira-o** da lista e põe-no a seguir. O `jsdom` tolera-o; o navegador não. Passou a `<div>`.
+
+**E a lista das provas vermelhas estava a mentir por omissão.** A nota do `provas-vermelhas.json` dizia
+que `provar-compasso-limpo` e `provar-eixos-do-po` ficavam declaradas por falharem só sob saturação —
+e **não estavam na lista** que o `correr-provas` lê. A nota estava certa e não valia nada: o mecanismo
+é a lista. Entraram as duas, com a razão escrita.
+
+**As medidas.** `provar-o-fale-conosco-das-escolas.js` **101** (secção C2 nova: o filtro por nome, por
+CPF e por telefone, o rótulo de cada linha, o `id` que fica guardado, a escolha que se desfaz ao mexer
+no texto; e a C2b: sem bilhete, a janela diz que o pedido é da secretaria);
+`provar-o-link-que-abre-um-aparelho.js` **124** (secção J: a lista só com ativas, o CPF nunca inteiro,
+a máscara, a rota com e sem bilhete); `provar-a-importacao-de-alunas.js` **81** (o modelo de cinco
+colunas e a coluna «Celular»); `provar-cadastro-da-aluna.js`, `provar-saida-da-aluna.js` (57),
+`provar-derivacao-da-turma.js` (155), `provar-anamnese-da-aluna-certa.js` (20) — as que criam alunas
+passaram a dizer o telefone, porque a regra é essa. `correr-provas --mudou --paralelo=1` → **0
+regressões**; `check-identidade` 23 ok, **sem peça nova** (a lista usa o `.acao` da folha).
+
+**O que ainda não está feito.**
+
+- **A secretaria preenche os telefones que faltam**, um a um — é ela que o disse: *«para os que já
+  existem eu mesmo vou lá, edito e acrescento»*. Enquanto não houver telefone, duas «Maria Júlia» com
+  o mesmo CPF mascarado na ponta ficam indistinguíveis na lista.
+- **A lista só abre dentro do Estúdio** (a rota pede o bilhete da direção, porque nomeia as alunas da
+  escola). Fora dele — a página da aluna, a Área do Professor — a janela diz que o pedido é da
+  secretaria. É coerente com «a escola não libera nada, quem libera sou eu», e é uma consequência a
+  confirmar com ela: se a família precisar de pedir sozinha, o caminho não existe.
+- **O relatório da aluna continua a não existir** (Fase C do `PLANO-DOS-RELATORIOS.md`).

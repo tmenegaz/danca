@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-10T23:13:48-0300`
-Commit atual: `86f192ec` — feat(estrutura): o link abre o relatório de UMA aluna — o código em cada aparelho, e as quatro vagas
+Gerado em: `2026-12-11T07:58:41-0300`
+Commit atual: `2bd5f142` — feat(estrutura): o telefone da aluna — o campo que a lista de acessos precisava
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,9 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+2bd5f142 feat(estrutura): o telefone da aluna — o campo que a lista de acessos precisava
+5a95024e feat(tools): a aluna do pedido passa a escolher-se numa LISTA — e os três rótulos dizem «solicitante»
+9808b34b docs(estrutura): o registo da correcção — o link não abre uma porta, abre o relatório de uma aluna
 86f192ec feat(estrutura): o link abre o relatório de UMA aluna — o código em cada aparelho, e as quatro vagas
 af1b1ecb feat(tools): o «Fale conosco» passa a pedir o CPF da aluna — a âncora do link
 3cd135ad docs(estrutura): o registo do link que nasce no «Fale conosco» — e a tabela das fases, fechada
@@ -102,9 +105,6 @@ b8959376 feat(plano): o elo da cadeia automática
 eaf8d573 feat(acervo): envelope/plano-20261210-1802.json
 abc48cbb feat(acervo): envelope/.indice.json
 8ada3861 feat(estrutura): habilitar demi-plie em bale-classico, contemporaneo
-72c2d443 feat(estrutura): as três etiquetas do nicho dos chamados — e o chamado que não pode desaparecer
-38c4b6fb feat(tools): a etiqueta que filtra — a pílula da casa, e o nowrap que punha a página a rolar
-77a2593a fix(tools): o sino sai da gaveta no telefone, e o quarto nicho passa a duas colunas
 ```
 
 ## Por professor
@@ -214,105 +214,83 @@ abc48cbb feat(acervo): envelope/.indice.json
 
 ## Última entrada do REGISTRO
 
-## 10/12/2026 — A correcção que ela fez: o link não abre uma porta, abre o relatório de uma aluna
+## 10/12/2026 — A aluna escolhe-se numa lista, e a aluna ganha telefone
 
-**O que motivou.** Ela testou o link com o e-mail da Laís — que não é aluna da Breu — e fez as três
-perguntas certas: *«não era pra ter pedido pra ela um código?»*, *«esse link leva exatamente pra
-onde?»* e *«seria prudente pedir o nome da aluna e a turma pra poder fornecer esse link de acesso?»*.
+**O que motivou.** Ela testou o link, funcionou, e fez três pedidos de uma vez — dois de semântica e
+um de fundo:
 
-**A resposta à segunda é a que dói, e foi medida.** O link abria, dizia «Este aparelho já pode abrir o
-Sistema Lastro» e mandava abrir a escola. Medido na leaf: `curl /breu/` devolve **200 sem link, sem
-cookie e sem credencial**, e nada em `motor/` consulta a lista `ips` para permitir ou negar — o
-`lerIps` só escreve a vaga e a remove na revogação. **O link não autorizava nada**, porque o portão que
-ele existe para abrir é a Fase 0a, que não está construída. E não levava a relatório nenhum, porque a
-página da aluna é a Fase C do `PLANO-DOS-RELATORIOS.md`.
+> «A secretaria […] vai informar o nome, né? […] na verdade não é quem vai usar o aparelho, é quem
+> **solicita** o acesso. […] E ali o CPF da aluna você vai fazer uma **lista** […] o campo vai
+> funcionar como se fosse um filtro que, na medida em que se escreve o nome ou o CPF, ele vai
+> aparecendo em uma lista: o nome, um espaço, um tracinho, um espaço e o CPF [e o telefone].»
 
-**E aqui está a correcção de leitura, que é dela e não minha:** eu li o plano ao pé da letra — a §5.2
-dá à aluna um link permanente sem portão de IP, e a §4/§5 dão ao aparelho um link de uso único, de sete
-dias, que é a excepção ao portão — e **construí o segundo**. Ela, de fora, viu o que faltava: *«o link
-é o caminho de acesso… Pedir mais um computador e o relatório da aluna, ela ter acesso, é pelo mesmo
-mecanismo».* Não são dois links; é um. Eu tinha construído a porta antes do quarto.
+E a pergunta que veio com eles: *«A gente não tem no cadastro da aluna o telefone, né? Seria legal a
+gente pedir? […] Acho que é nome, CPF, modalidade e professor. Eu acho que a gente não pede o
+telefone.»*
 
-**«Não tem errado, nem certo. Tem o adequado.»** A frase é dela, e é a regra: o instrumento não estava
-errado em si — estava fora do sítio.
+**A resposta, medida.** Não havia telefone em sítio nenhum: o registo normalizava sete campos e não
+esse; o formulário tinha apelido e CPF; o CSV tinha quatro colunas — nome, cpf, modalidade, professor.
+**Não era um campo escondido: não existia.** A leitura dela estava certa.
 
 **O que foi decidido.**
 
-- **A âncora é a ALUNA** — «tem que ancorar em Aluna, porque a aluna ela pode estar em mais de uma
-  turma, mais de um professor, mais de uma modalidade». E a chave é o **CPF**, como ela suspeitou: é
-  obrigatório no cadastro desde 18/11/2026, é único entre as ativas, e é o que liga as passagens da
-  mesma pessoa. O `id` não serve — é derivado do apelido e nasce um por passagem.
-- **O CPF entra na chave e não no registo.** O token carrega o `alunaId`; o endereço não carrega nada.
-  É a mesma razão que a §5.2 dá para o `?aluna=vava`: um dado no endereço é um dado que se forja.
-- **O link serve a FAMÍLIA: permanente, até quatro aparelhos por aluna.** D3 (uso único) e D4 (sete
-  dias) morreram — e o argumento que os matou foi o teste dela: o mesmo link, aberto uma segunda vez,
-  dizia «já foi usado». Está certo para um aparelho e é errado para uma mãe e um pai com dois
-  telemóveis.
-- **O código de seis dígitos entra agora, e vai junto com o link** (§10.4, forma (a)) — a decisão dela
-  que eu tinha contrariado por recomendação própria. O hash é **salgado com o hash do token**: sem
-  isso, seis dígitos seriam um dicionário de um milhão de linhas para quem lesse o KV.
-- **Dez tentativas e uma parede.** Um link reencaminhado não se abre por tentativa.
-- **A página diz a verdade sobre o relatório**: ele ainda está por vir, e está escrito. Uma frase a
-  prometer uma página que não existe seria pior do que a ausência dela.
-- **`D6` passa a decidido** e o **`D8` foi invertido** — eu tinha recomendado «sem código»; ela
-  lembrou que a §10.4 já decidira «com código». A recomendação cede à decisão.
+- **Os rótulos passam a dizer «solicitante»** — nome, e-mail, WhatsApp. É semântica: quem preenche é
+  a secretaria, e o link vai para o contacto que ela indicar. «Quem vai usar o aparelho» descrevia a
+  pessoa errada dentro do pedido.
+- **O CPF deixa de ser um campo e passa a ser um filtro**, e o que a lista mostra é
+  `Vavá — 461.***.***-005 — (53) 99999-0000`. O CPF vem **mascarado** — três dígitos de cada ponta —,
+  e o telefone é o segundo discriminador, pela razão dela: *«principalmente criança, sabe mais o
+  próprio telefone do que o CPF»*.
+- **O telefone entra no cadastro da aluna** — no registo, no formulário (obrigatório no cadastro,
+  opcional na correcção) e no CSV (coluna aceita, **não exigida**: os ficheiros que as escolas já têm
+  não a trazem, e uma carga que recusasse tudo por um campo que não existia ontem seria uma parede).
+  O modelo do CSV passa a pedi-la, porque um modelo que omite um campo que a ficha pede ensina a
+  escola a não o preencher.
+- **O pedido leva o `id` da aluna, e não o CPF.** A tela só conhece o mascarado; o servidor resolve o
+  `id` contra a lista daquela escola. A entrada de contacto guarda um `id` — que não é dado sensível —
+  e deixa de guardar o CPF. O caminho pelo CPF escrito fica como recurso.
 
-**Onde entrou.** `motor/nucleo/liberacao.js` (as regras), `motor/servidor/acessos.js` (o fio, e o
-`alunaPorCpf`), `motor/nucleo/contato.js` (o CPF no bloco do destino, e a mensagem com o código),
-`motor/servidor/producao.js` (a página com o formulário, o cookie e o `Set-Cookie`), `motor/servidor/
-bastidores.js` e `raiz.js` (as rotas que resolvem o CPF), `motor/servidor/painel-html.js` (o código no
-bloco de copiar, e a aluna na linha), `motor/servidor/estado-html.js` (o campo e o botão),
-`tools/templates/nav.js` (o quarto campo, commit próprio) e as cinco cópias.
+**Onde entrou.** `motor/nucleo/liberacao.js` (`mascararCpf`), `motor/servidor/acessos.js`
+(`alunasParaOSeletor`, `alunaPorId`), `motor/servidor/bastidores.js` (a rota da lista, o telefone nas
+duas portas do cadastro e na carga, o campo do formulário), `motor/nucleo/contato.js` (a aluna por `id`), `motor/nucleo/importacao-de-alunas.js` (a coluna),
+`motor/servidor/raiz.js` e `painel-html.js`, e `tools/templates/nav.js` (o filtro).
 
-**Motivo declarado — os congelados.** Toca `tools/templates/nav.js`, que `CONGELAMENTO.md` congela. O
-motivo: **sem o CPF no formulário, o link não tem a quem pertencer** — o pedido chega ao painel sem
-dizer de que aluna é, e o link nasce sem âncora. O que **não muda** fica dito: a fórmula do
-`hash-ciclo.sh`, a cobertura dos validadores, as regras de `REGRAS.md` e as pétreas de `PROTOCOLO.md`.
-Commit próprio (`af1b1ecb`), separado do `estrutura` (`86f192ec`).
+**Motivo declarado — os congelados.** Toca `tools/templates/nav.js`. O motivo: **sem a lista não há
+como dizer de que aluna é o pedido** — o CPF é um número que ninguém ao balcão sabe, e o campo que o
+pedia era uma pergunta sem resposta. O que **não muda**: a fórmula do `hash-ciclo.sh`, a cobertura dos
+validadores, as regras de `REGRAS.md` e as pétreas de `PROTOCOLO.md`. Em commit próprio (`5a95024e`).
 
-**Dois defeitos encontrados a escrever a prova, e os dois eram reais.**
+**Um defeito de marcação meu, apanhado a escrever a prova.** A lista nasceu `<ul>`, e cada sugestão é
+um `<p>` com o botão da folha dentro — `<p>` dentro de `<ul>` é marcação inválida, e o navegador
+**tira-o** da lista e põe-no a seguir. O `jsdom` tolera-o; o navegador não. Passou a `<div>`.
 
-1. **Dois links criados no mesmo milissegundo recebiam o mesmo id** (`acesso-<instante>`), e o
-   `revogarLink` acha o acesso *pelo id*: revogar um revogaria o outro. Apareceu quando a prova criou
-   três links no mesmo instante. O id ganhou quatro hex de sufixo.
-2. **Um CPF formatado contra um normalizado** respondia «não há aluna com este CPF» sobre uma aluna
-   que estava ali à frente. A comparação passou a ser pelos dígitos.
+**E a lista das provas vermelhas estava a mentir por omissão.** A nota do `provas-vermelhas.json` dizia
+que `provar-compasso-limpo` e `provar-eixos-do-po` ficavam declaradas por falharem só sob saturação —
+e **não estavam na lista** que o `correr-provas` lê. A nota estava certa e não valia nada: o mecanismo
+é a lista. Entraram as duas, com a razão escrita.
 
-**As medidas.** `provar-a-liberacao-de-acesso.js` **102** (reescrita: o código, os aparelhos, o tecto
-das tentativas, e a asserção negativa de que não há prazo); `provar-o-link-que-abre-um-aparelho.js`
-**105** (a página, o formulário, o cookie, o `Path` com prefixo, as quatro vagas e a quinta);
-`provar-o-pedido-que-vira-link.js` **37** (do formulário ao telemóvel, com o CPF);
-`provar-o-fale-conosco-das-escolas.js` **81**; `provar-o-chamado-que-responde.js` **112**.
-`correr-provas --mudou --paralelo=3` → **0 regressões**. `check-identidade` 23 ok.
+**As medidas.** `provar-o-fale-conosco-das-escolas.js` **101** (secção C2 nova: o filtro por nome, por
+CPF e por telefone, o rótulo de cada linha, o `id` que fica guardado, a escolha que se desfaz ao mexer
+no texto; e a C2b: sem bilhete, a janela diz que o pedido é da secretaria);
+`provar-o-link-que-abre-um-aparelho.js` **124** (secção J: a lista só com ativas, o CPF nunca inteiro,
+a máscara, a rota com e sem bilhete); `provar-a-importacao-de-alunas.js` **81** (o modelo de cinco
+colunas e a coluna «Celular»); `provar-cadastro-da-aluna.js`, `provar-saida-da-aluna.js` (57),
+`provar-derivacao-da-turma.js` (155), `provar-anamnese-da-aluna-certa.js` (20) — as que criam alunas
+passaram a dizer o telefone, porque a regra é essa. `correr-provas --mudou --paralelo=1` → **0
+regressões**; `check-identidade` 23 ok, **sem peça nova** (a lista usa o `.acao` da folha).
 
 **O que ainda não está feito.**
 
-- **O relatório da aluna não existe.** É a Fase C (etapas 9 e 10), depois da Fase A. O link ancora,
-  autoriza e diz a verdade — e a página do relatório é o que falta.
-- **A entrega no WhatsApp é manual** (`wa.me` com o texto pronto, agora com o código). A API da Meta
-  não existe.
-- **O iOS da sonda do cookie continua por medir.** O registo de 09/12 fechou o Android; o desenho não
-  depende da resposta — o código é o portão e o cookie é a porta giratória — mas a medição falta.
-  *(Ela disse ter feito o teste do iPhone; as linhas vivem no KV `sonda-do-navegador/registos`, e
-  nesta máquina não há `CLOUDFLARE_API_TOKEN` para as ler. Não é uma leitura que se possa inventar.)*
-- **O portão de IPs da 0a continua a não existir** — e é ele que dá sentido ao «autorizado». Enquanto
-  não existir, o link guarda a prova de quem entrou e não fecha nada.
+- **A secretaria preenche os telefones que faltam**, um a um — é ela que o disse: *«para os que já
+  existem eu mesmo vou lá, edito e acrescento»*. Enquanto não houver telefone, duas «Maria Júlia» com
+  o mesmo CPF mascarado na ponta ficam indistinguíveis na lista.
+- **A lista só abre dentro do Estúdio** (a rota pede o bilhete da direção, porque nomeia as alunas da
+  escola). Fora dele — a página da aluna, a Área do Professor — a janela diz que o pedido é da
+  secretaria. É coerente com «a escola não libera nada, quem libera sou eu», e é uma consequência a
+  confirmar com ela: se a família precisar de pedir sozinha, o caminho não existe.
+- **O relatório da aluna continua a não existir** (Fase C do `PLANO-DOS-RELATORIOS.md`).
 
 ## O que está pendente
-
-## 08/12/2026 — O «Voltar ao painel» sobe para a barra, e as abas passam a ficar presas
-
-
-- **As quatro páginas da bancada** continuam em `experimentos/propostas/proposta-nav-*.html`, fora do
-  Git de propósito: são a decisão registada, não o produto.
-- **`provar-o-objetivo-que-ficava-por-decidir` entrou na linha de base de vermelhas**, com motivo
-  medido: falha 17 ok / 1 falha por **data drift** (a asserção presume cinco aulas; o
-  `escola/breu/envelopes` de 04/12 declara objetivos até 6). Sem isso, cada commit que passe por
-  `motor/nucleo/` anuncia uma regressão que não é dele — e é esse ruído que esconde a verdadeira.
-- **`provar-as-tabelas-do-bloco` é instável sob carga.** Corre sozinha verde (12/12) e reprovou duas
-  asserções na bateria a seis em paralelo, e outra a duas. É a mesma família do
-  `provar-as-telas.js` (tecto de 150 s): mede geometria num navegador, e a máquina carregada muda o
-  que ela mede. Não foi tocada.
 
 ## 08/12/2026 — A ligação de uma escola levava ao endereço da produção, e ela só existe lá
 
@@ -359,6 +337,18 @@ sem um Worker.
   nesta máquina não há `CLOUDFLARE_API_TOKEN` para as ler. Não é uma leitura que se possa inventar.)*
 - **O portão de IPs da 0a continua a não existir** — e é ele que dá sentido ao «autorizado». Enquanto
   não existir, o link guarda a prova de quem entrou e não fecha nada.
+
+## 10/12/2026 — A aluna escolhe-se numa lista, e a aluna ganha telefone
+
+
+- **A secretaria preenche os telefones que faltam**, um a um — é ela que o disse: *«para os que já
+  existem eu mesmo vou lá, edito e acrescento»*. Enquanto não houver telefone, duas «Maria Júlia» com
+  o mesmo CPF mascarado na ponta ficam indistinguíveis na lista.
+- **A lista só abre dentro do Estúdio** (a rota pede o bilhete da direção, porque nomeia as alunas da
+  escola). Fora dele — a página da aluna, a Área do Professor — a janela diz que o pedido é da
+  secretaria. É coerente com «a escola não libera nada, quem libera sou eu», e é uma consequência a
+  confirmar com ela: se a família precisar de pedir sozinha, o caminho não existe.
+- **O relatório da aluna continua a não existir** (Fase C do `PLANO-DOS-RELATORIOS.md`).
 
 ## Pendências anteriores (índice)
 
@@ -920,6 +910,7 @@ sem um Worker.
 - **08/12/2026** — O resíduo da `clablun` sai da produção inteira → `REGISTRO-2026.md` L70932
 - **08/12/2026** — A produção nasce vazia: um repositório, um KV, dois… → `REGISTRO-2026.md` L71012
 - **08/12/2026** — O monitoramento da produção não tinha cópia nenhuma, e… → `REGISTRO-2026.md` L71106
+- **08/12/2026** — O «Voltar ao painel» sobe para a barra, e as abas passam… → `REGISTRO-2026.md` L71188
 - **demi-plie · ciclo 01:** aulas escritas em detalhe: 6 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 
