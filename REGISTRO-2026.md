@@ -75672,3 +75672,62 @@ não substitui o §4.5, e não julga a qualidade de nenhuma resposta — se a te
 com a régua certa é matéria de auditoria, e não desta contagem. E leva ao lado a ressalva que o dia
 de hoje produziu: «respondida» é o que a tela mostra, **não** garantia de que mostra tudo — a aba
 «Instrumento» dizia «todas as colunas receberam marca» sobre 74 de 113 marcas.
+
+## 11/12/2026 — As duas páginas quebradas: a folha, o título preso, e a senha que saiu da porta
+
+**O que ela viu, e as palavras contam:** «não deu certo a aplicação das duas páginas […] tá toda
+quebrada, não tem CSS, tá tudo estragado» — a dos relatórios; «ainda não tá ideal, mas já pegou o
+CSS pelo menos. Mas quando eu rolo a página fica toda estragada […] fico só Mari um pouco abaixo do
+topo e eu consigo ver o que tá rolando por trás dela» — a da aluna. E o pedido que veio com o
+diagnóstico: «quando eu vou em relatórios, ele tá pedindo uma senha. Não tem isso. Tira isso de
+pedir senha.»
+
+**1. A PÁGINA DOS RELATÓRIOS NÃO TINHA FOLHA, e a causa era a porta.** O conteúdo era injetado por
+`innerHTML` dentro da casca de ESTADO (`paginaEstado` — um cartão branco de 34rem), e desde a opção
+A o corpo **não traz `<style>` nenhum**: a folha vem por `<link>`, e um `<link>` injetado por
+`innerHTML` não é aplicado ao que já está no documento. Ou seja: as duas correcções de hoje
+contradiziam-se, e a segunda desfez a primeira no ecrã. **MEDIDO:** `.conteudo` de 544px, `h1` de
+24px sem filete, abas sem moldura.
+
+**2. A PÁGINA DA ALUNA: a faixa de 120px.** O `nav.js` publica `--header-height` com a altura real
+da barra, mas **sai antes** quando a página não tem barra (`if (!navbar) return`) — e o valor ficava
+no padrão da folha, 120px. Uma página sem barra pagava-o duas vezes: 120px de `padding-top` no
+`body` (espaço morto no alto) e, pior, o título preso a `top: 120px`, com o conteúdo a passar
+**visível** por baixo dessa faixa vazia. É exactamente o que ela descreveu. A casca passa a
+publicar `--header-height:0px` quando não emite barra — é a única informação que o `nav.js` não tem
+como publicar, e é um número, não uma regra de desenho.
+
+**3. A SENHA SAIU, e a porta passou a ser a lista.** As palavras dela: «os relatórios vão ser
+acessados a partir das aulas dadas […] o aulas dadas vai ter o nome de relatórios do professor. E aí
+a listagem […] é que dá acesso ao relatório de cada uma das aulas.»
+
+| antes | agora |
+|:--|:--|
+| `/area-do-professor/relatorios` pedia a senha, e a página era injetada | `/area-do-professor/relatorios` **é a lista**, servida de facto |
+| — | `/area-do-professor/relatorios/aula-06` — o relatório **daquela** aula, cinco abas |
+| — | `/area-do-professor/relatorios/ciclo` — o ciclo inteiro (o antigo conteúdo) |
+| menu: «Aulas dadas» + «Relatórios» | menu: **«Relatórios»**, um item só |
+| `/api/area-do-professor` (a senha por POST) | **removida** |
+
+O recorte da aula é feito **num só sítio** (`recortarAula`): as abas recebem um ciclo cujo
+`dados.aulas` só tem a aula pedida e cuja `capturas` só tem a folha dela. O plano e o PO ficam
+inteiros — um relatório de aula sem o plano é uma fotografia sem moldura. E a aba «Alunas» deixa de
+dizer «1 de 1» (um número que se repete tanto que não informa): diz «Quem esteve nesta aula», e o
+percurso e os agrupamentos dizem que precisam de duas aulas.
+
+**O RISCO, dito sem verniz.** Sem a senha, quem tiver o endereço lê o relatório. O que continua a
+valer: o pacote publicado não tem nome completo, contacto, CPF nem dado de saúde; a página não se
+indexa (`noindex` + `X-Robots-Tag`); e o portão da rede da escola corre antes dela. E — o ponto que
+importa — **isto não abre uma classe de dado nova**: a Fase 0 mediu a 09/12 que
+`/breu/api/bastidores/{alunas,turmas,professores,curadorias}` já responde **200 sem credencial**,
+com o rol de apelidos. A senha nunca foi a fronteira do dado; era a fronteira de uma tela. **O que
+se perde é a assinatura**: a leitura deixa de identificar quem a abriu. **O lançamento continua a
+pedir a senha do professor** — é lá que a autoria se exerce.
+
+**AS PROVAS, e uma delas apanhou um defeito meu na hora:** `provar-a-pagina-do-professor` **70**
+(reescrita a §3–5: sem senha, com o recorte da aula, com a lista e o nome novo),
+`provar-a-area-do-professor-no-navegador` **17** (reescrita: a lista → a aula → as abas → a
+caixinha; e as duas metades do título preso, com barra e sem barra),
+`provar-as-abas-da-pagina-da-aluna` **13** (mais a geometria depois de rolar). O defeito que a prova
+apanhou: `''.padStart(2,'0')` dá `'00'`, que é verdadeiro — e a página do ciclo abria na aba
+«Execução» à procura de uma aula zero.

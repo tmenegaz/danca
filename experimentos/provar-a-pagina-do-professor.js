@@ -290,84 +290,99 @@ const envCom = (mapa) => ({
   conferir('sem régua declarada, a página não agrupa — e diz porquê',
     /não declara a régua/.test(semRegua) && !/Onde a dificuldade se repete/.test(semRegua));
 
-  /* ── 3. A FRONTEIRA: A CASCA NÃO TEM DADO ─────────────────────────────────────────────── */
-  const casca = await producao.respostaDaAreaDoProfessor(
+  /* ── 3. A PORTA — a página é servida, e não há senha (11/12/2026) ───────────────────────
+   *
+   * «Não tem isso. Tira isso de pedir senha.» O que se mede aqui é o que substituiu a casca: uma
+   * resposta que já traz a página inteira, na casca de documento da casa, sem um campo de senha e
+   * sem um `<style>` próprio. */
+  const inteira = await producao.respostaDaAreaDoProfessor(
     new Request('https://breu.local/area-do-professor/relatorios'), env, '');
-  const cascaTexto = semTags(await casca.text());
-  conferir('a casca responde 200 sem senha', casca.status === 200, casca.status);
-  conferir('…e pede a senha do professor', /Senha do professor/.test(cascaTexto));
-  conferir('…e NÃO tem nenhum dado do ciclo',
-    !/Aula 06|Mari|Vavá|consolidar o alinhamento|Precisa melhorar/.test(cascaTexto), cascaTexto);
-  conferir('…nem uma aba — a página do professor só nasce depois da senha',
-    !/role="tab"/.test(await (await producao.respostaDaAreaDoProfessor(
-      new Request('https://breu.local/area-do-professor/relatorios'), env, '')).text()));
-  conferir('…e não se indexa', casca.headers.get('x-robots-tag') === 'noindex, nofollow',
-    casca.headers.get('x-robots-tag'));
-
-  /* A SENHA ERRADA NÃO ABRE — pelo caminho do JSON e pelo caminho do formulário. */
-  const pedido = (corpo, tipo) => new Request('https://breu.local/api/area-do-professor', {
-    method: 'POST', headers: { 'Content-Type': tipo }, body: corpo,
-  });
-  const errada = await producao.respostaDoConteudoDoProfessor(
-    pedido(JSON.stringify({ senha: '0000' }), 'application/json'), env, '');
-  const erradaJson = await errada.json();
-  conferir('senha errada: a rota recusa', errada.status === 401 && erradaJson.ok === false,
-    { status: errada.status, corpo: erradaJson });
-  conferir('…e a recusa não diz nada da escola',
-    !/Aula|Mari|Vavá|régua/i.test(JSON.stringify(erradaJson)), erradaJson);
-
-  const erradaForm = await producao.respostaDoConteudoDoProfessor(
-    pedido('senha=0000', 'application/x-www-form-urlencoded'), env, '');
-  conferir('…e pelo formulário (sem JavaScript) também não: volta a casca, com a frase da recusa',
-    erradaForm.status === 401
-      && (await erradaForm.text()).indexOf('A senha foi recusada') !== -1, erradaForm.status);
-
-  /* A SENHA CERTA ABRE — e é a MESMA do lançamento (o registo da escola, com hash + sal). */
-  const certa = await producao.respostaDoConteudoDoProfessor(
-    pedido(JSON.stringify({ senha: '2805' }), 'application/json'), env, '');
-  const certaJson = await certa.json();
-  conferir('a senha do professor abre a área', certa.status === 200 && certaJson.ok === true,
-    { status: certa.status, ok: certaJson.ok });
-  const corpoDoProfessor = String(certaJson.html || '');
-  conferir('…e o que volta são as cinco abas, com o conteúdo',
-    (corpoDoProfessor.match(/class="aba"/g) || []).length === 5
-      && /Planejamento/.test(corpoDoProfessor) && /Aula 06/.test(corpoDoProfessor));
-  /* O PREFIXO É DA CASCA, e é ela que tem o `fetch` — o corpo que a rota devolve não fala com o
-   * servidor. É aqui que se mede, e não no conteúdo: uma asserção no sítio errado passaria a medir
-   * uma string que nunca esteve lá. */
-  const cascaComPrefixo = await (await producao.respostaDaAreaDoProfessor(
-    new Request('https://breu.local/area-do-professor/relatorios'), env, '/breu')).text();
-  conferir('…e a casca pede o conteúdo com a escola à frente',
-    cascaComPrefixo.indexOf('/breu/api/area-do-professor') !== -1,
-    (cascaComPrefixo.match(/fetch\([^)]*/) || [])[0]);
-  conferir('…e o «Abrir a escola» também leva o prefixo',
-    cascaComPrefixo.indexOf('href="/breu/"') !== -1);
-
-  /* O CAMINHO SEM JAVASCRIPT DEVOLVE A PÁGINA INTEIRA. */
-  const semJs = await producao.respostaDoConteudoDoProfessor(
-    pedido('senha=2805', 'application/x-www-form-urlencoded'), env, '');
-  const semJsHtml = await semJs.text();
-  conferir('sem JavaScript, a resposta é a página inteira', /^<!doctype html>/i.test(semJsHtml.trim()),
-    semJsHtml.slice(0, 40));
-  conferir('…e traz as cinco abas', (semJsHtml.match(/class="aba"/g) || []).length === 5);
-  /* A CASCA É A DE DOCUMENTO (11/12/2026) — a queixa era esta, e era visual: «um relatório
-   * completamente fora do padrão […] não tem as listagens, não tem os nichos». A página saía pela
-   * `paginaEstado` — um cartão branco de 34rem, corpo em serifa, sem a folha da casa. O que se mede
-   * aqui é a casca: `header.doc`, a folha em `/assets/style.css`, e NENHUM `<style>` próprio. */
+  const htmlInteiro = await inteira.text();
+  conferir('a página responde 200 sem senha', inteira.status === 200, inteira.status);
+  conferir('…e NÃO tem campo de senha nem formulário de porta',
+    !/type="password"/.test(htmlInteiro) && !/id="porta"/.test(htmlInteiro));
+  conferir('…e traz o conteúdo do ciclo (as cinco abas e as aulas)',
+    (html.match(/class="aba"/g) || []).length === 5 && /Aula 06/.test(htmlInteiro));
+  conferir('…e não se indexa', inteira.headers.get('x-robots-tag') === 'noindex, nofollow',
+    inteira.headers.get('x-robots-tag'));
   conferir('…na casca de documento da casa (`header.doc`, a folha, sem `<style>` próprio)',
-    /<header class="doc">/.test(semJsHtml)
-      && /<link rel="stylesheet" href="\/assets\/style\.css">/.test(semJsHtml)
-      && !/<style>/.test(semJsHtml.replace(/<script>[\s\S]*?<\/script>/g, '')),
-    (/<style>/.test(semJsHtml) ? 'tem <style> próprio' : 'ok'));
+    /<header class="doc">/.test(htmlInteiro)
+      && /<link rel="stylesheet" href="\/assets\/style\.css">/.test(htmlInteiro)
+      && !/<style>/.test(html.replace(/<script>[\s\S]*?<\/script>/g, '')),
+    (/<style>/.test(htmlInteiro) ? 'tem <style> próprio' : 'ok'));
   conferir('…e o título e o contexto vão no cabeçalho, não num «olho» inventado',
-    /<h1>/.test(semJsHtml) && /class="ficha"/.test(semJsHtml) && !/class="olho"/.test(semJsHtml));
+    /<h1>/.test(htmlInteiro) && /class="ficha"/.test(htmlInteiro) && !/class="olho"/.test(htmlInteiro));
   conferir('…e as abas trazem o script da casa, com as setas do teclado',
-    /ArrowRight/.test(semJsHtml));
+    /ArrowRight/.test(htmlInteiro) && /function fechar\(outro\)/.test(htmlInteiro));
+  /* O PREFIXO DA ESCOLA — o defeito que já custou quatro correcções. */
+  const comPrefixo = await (await producao.respostaDaAreaDoProfessor(
+    new Request('https://breu.local/area-do-professor/relatorios'), env, '/breu')).text();
+  conferir('…e a folha e os scripts levam a escola à frente',
+    comPrefixo.indexOf('href="/breu/assets/style.css"') !== -1
+      && comPrefixo.indexOf('src="/breu/assets/nav.js"') !== -1,
+    (comPrefixo.match(/href="[^"]*style.css"/) || [])[0]);
 
-  /* E O MÉTODO: nada de senha por GET. */
-  const porGet = await producao.respostaDoConteudoDoProfessor(
-    new Request('https://breu.local/api/area-do-professor'), env, '');
-  conferir('a rota do conteúdo não responde a GET', porGet.status === 405, porGet.status);
+  /* ── 4. O RELATÓRIO DE UMA AULA — o recorte ──────────────────────────────────────────── */
+  const daAula = await producao.respostaDaAreaDoProfessor(
+    new Request('https://breu.local/area-do-professor/relatorios/aula-06'), env, '', null,
+    '/area-do-professor/relatorios/aula-06', '06');
+  const htmlDaAula = await daAula.text();
+  const textoDaAula = semTags(htmlDaAula);
+  conferir('o relatório da aula responde 200', daAula.status === 200, daAula.status);
+  conferir('…e o título é o da aula', /<h1>Relatório da aula 06<\/h1>/.test(htmlDaAula));
+  conferir('…e abre na aba «Execução», que é onde a aula está',
+    /id="aba-execucao"[^>]*aria-selected="true"/.test(htmlDaAula)
+      && !/id="painel-execucao"[^>]*hidden/.test(htmlDaAula));
+  conferir('…e só a aula pedida está na lista',
+    (htmlDaAula.match(/<li class="trio-plano">/g) || []).length === 1
+      && /Aula 06/.test(textoDaAula) && !/Aula 05 —/.test(textoDaAula));
+  conferir('…e o caderno é o da aula',
+    /O que aconteceu/.test(textoDaAula)
+      && (textoDaAula.match(/O que aconteceu/g) || []).length === 1,
+    (textoDaAula.match(/O que aconteceu/g) || []).length);
+  conferir('…e a aba «Alunas» diz quem esteve, e não «1 de 1»',
+    /Quem esteve nesta aula/.test(textoDaAula) && !/1 de 1/.test(textoDaAula));
+  conferir('…e o percurso diz que precisa de duas aulas, em vez de aparecer vazio',
+    /percurso precisa de duas aulas/i.test(textoDaAula));
+  conferir('…e a cobertura dos objetivos continua a ser a do CICLO',
+    /6 com observação · 0 sem observação · 0 sem aula lançada/.test(textoDaAula),
+    textoDaAula.slice(0, 200));
+  conferir('…e há um caminho de volta à lista', /Todos os relatórios/.test(textoDaAula));
+
+  /* Uma aula que não existe: a página diz isso, e não mostra outra com o mesmo número. */
+  const inexistente = await producao.respostaDaAreaDoProfessor(
+    new Request('https://breu.local/area-do-professor/relatorios/aula-99'), env, '', null,
+    '/area-do-professor/relatorios/aula-99', '99');
+  const textoInexistente = semTags(await inexistente.text());
+  conferir('uma aula sem registo diz isso, em vez de inventar uma',
+    inexistente.status === 200 && /não tem registo/.test(textoInexistente),
+    textoInexistente.slice(0, 160));
+
+  /* E O MÉTODO: a página não responde a POST — não há segredo para publicar. */
+  const porPost = await producao.respostaDaAreaDoProfessor(new Request(
+    'https://breu.local/area-do-professor/relatorios', { method: 'POST', body: 'senha=2805' }),
+    env, '');
+  conferir('a página não aceita POST', porPost.status === 405, porPost.status);
+
+  /* ── 5. A LISTA É A PORTA ────────────────────────────────────────────────────────────── */
+  const aulasDadas = require(path.join(RAIZ, 'motor/servidor/aulas-dadas.js'));
+  const lista = await aulasDadas.pagina({
+    escola: 'breu', menu: null, pedido: '/area-do-professor/relatorios/',
+    indice: { async porEscola() {
+      return [{ ciclo: '01', variante: 'cortina-branca-bale-classico', professor: 'demi-plie',
+        escola: 'Breu', numero: '06', data: '2026-12-16', duracao: 45, marco: 'dobra e estica',
+        prazo: '2026-12-17T10:00', presentes: 2, ausentes: 0,
+        lancada_em: '2026-12-16T11:00', ajustada_em: '' }];
+    } },
+  });
+  conferir('a lista chama-se «Relatórios do professor»', lista.titulo === 'Relatórios do professor',
+    lista.titulo);
+  conferir('…e cada aula abre o relatório DELA, antes do lançamento',
+    lista.html.indexOf('/area-do-professor/relatorios/aula-06') !== -1
+      && lista.html.indexOf('Abrir o relatório') < lista.html.indexOf('Abrir o lançamento'),
+    (lista.html.match(/class="acao[^"]*"[^>]*>[^<]*/g) || []).slice(0, 3));
+  conferir('…e o aviso diz o que cada linha faz',
+    /Abrir o relatório mostra o que se registou nela/.test(semTags(lista.html)));
 
   console.log('\n' + n + ' verificações, ' + falhas + ' falha(s)');
   process.exit(falhas ? 1 : 0);

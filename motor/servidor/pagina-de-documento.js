@@ -97,8 +97,21 @@ const SCRIPT_DAS_ABAS = `(function () {
 function paginaDeDocumento({ titulo, subtitulo = '', ficha = '', corpo = '', nav = '',
   scripts = [], noindex = false }) {
   const t = esc(titulo || '');
+  /* SEM BARRA, A ALTURA DA BARRA É ZERO — e isto foi MEDIDO, não suposto (11/12/2026).
+   *
+   * O `nav.js` publica `--header-height` a partir da altura real da barra, mas **sai antes** quando
+   * a página não tem barra (`if (!navbar) return`). O valor ficava no padrão da folha, **120px**, e
+   * a página que não tem barra pagava-o duas vezes: 120px de `padding-top` no `body` (espaço morto
+   * no alto) e — pior — o título preso a `top: 120px`, com o conteúdo a passar VISÍVEL por baixo
+   * dessa faixa vazia. Foi exactamente o que ela viu na página da aluna: «rolo, fica só Mari um
+   * pouco abaixo do topo e eu consigo ver o que tá rolando por trás dela».
+   *
+   * Quem sabe que não há barra é esta casca — ela é que a emite. Dizer o zero aqui é a única
+   * informação que o `nav.js` não tem como publicar, e é um número, não uma regra de desenho: a
+   * folha continua a mandar em tudo o que se pinta. */
+  const semBarra = nav ? '' : ' style="--header-height:0px"';
   return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR"${semBarra}>
 <head>
 <meta charset="utf-8">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">

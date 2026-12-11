@@ -293,6 +293,12 @@ function itemDaAulaDada(a, agora) {
         : dentroDoPrazo ? 'ajustável' : 'encerrado', painel },
     ],
     acoes: [
+      /* O RELATÓRIO DA AULA, E ELE VEM PRIMEIRO (11/12/2026). É o gesto que a lista existe para
+       * servir: «a listagem […] é que dá acesso ao relatório de cada uma das aulas». O lançamento
+       * fica ao lado, porque continua a ser por lá que se AJUSTA o que já foi lançado — e um link
+       * que só edita não serve a quem só quer ler. */
+      ['Abrir o relatório', '/area-do-professor/relatorios/aula-' + a.numero, '',
+        'as cinco abas desta aula: o plano, a execução, quem esteve, o instrumento e o caderno'],
       ['Abrir o lançamento', alvo, 'secundario',
         'lê o que foi preenchido e gera os entregáveis — o conteúdo pede a senha do professor'],
     ],
@@ -303,12 +309,19 @@ function itemDaAulaDada(a, agora) {
 async function pagina({ escola, menu, pedido, indice, agora }) {
   const aulas = await indice.porEscola(escola);
   const itens = aulas.map((a) => itemDaAulaDada(a, agora));
-  const titulo = 'Aulas dadas';
+  /* «AULAS DADAS» PASSOU A SER «RELATÓRIOS DO PROFESSOR» (11/12/2026), e a razão é dela: «o aulas
+   * dadas vai ter o nome de relatórios do professor. E aí a listagem que a gente tem no atual aulas
+   * dadas é que dá acesso ao relatório de cada uma das aulas.» O que a lista É não mudou — as aulas
+   * que já aconteceram —, mas o que ela SERVE mudou: é por aqui que se abre o relatório de cada
+   * aula, e um nome que promete uma lista não diz isso. */
+  const titulo = 'Relatórios do professor';
   /* O AVISO EXPLICA AS LINHAS — e por isso só aparece quando há linhas. Numa lista vazia ele
    * seria uma explicação de uma coisa que não está lá, ao lado da frase que diz que não está. */
   const aviso = aulas.length
-    ? 'Cada linha é uma aula que já aconteceu. O que foi preenchido abre no lançamento, com a '
-      + 'senha do professor; gerar um entregável pede, além da senha, o nome de quem o manda gerar.'
+    ? 'Cada linha é uma aula que já aconteceu. Abrir o relatório mostra o que se registou nela; '
+      + 'abrir o lançamento mostra o formulário, que pede a senha do professor para ler e para gravar. '
+      + '<a href="/area-do-professor/relatorios/ciclo">Ver o ciclo inteiro</a> — o plano, a execução, '
+      + 'as alunas, o instrumento e o caderno numa página só.'
     : '';
   return {
     titulo,

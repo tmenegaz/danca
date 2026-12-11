@@ -625,40 +625,44 @@ prova (meter `<p class="olho">` na página do professor) reprova com o nome da c
    de ser a pergunta: hoje a pergunta é **que perguntas são entregues como relatório** e **que
    perguntas são a operação** — e é essa a separação que esta secção começa a fazer.
 
-### 5.1 O professor — endereço próprio, nenhum envio, e a senha dele
+### 5.1 O professor — a porta é a LISTA, e não há senha *(revisto a 11/12/2026)*
 
-**Decidido: a página do professor tem endereço próprio.** E as três coisas convivem sem conflito, o que
-só se vê depois de medir como a escola é servida hoje:
+**A versão anterior desta secção desenhava uma porta com senha, e ela recusou-a.** As palavras são
+dela, e são três frases que dizem tudo: «não tem isso. Tira isso de pedir senha»; «os relatórios vão
+ser acessados a partir das aulas dadas»; «o aulas dadas vai ter o nome de relatórios do professor. E
+aí a listagem que a gente tem no atual aulas dadas é que dá acesso ao relatório de cada uma das
+aulas.»
 
-| o que foi medido | resultado |
-|:--|:--|
-| `lastro-teste.lastro-leaf.workers.dev/breu/aulas/` | **200 sem credencial** — a página é uma **casca pública** |
-| `lastro-teste.lastro-leaf.workers.dev/breu/bastidores/estudio` | **200 sem credencial** — mesma coisa |
-| `danca.lastro-leaf.workers.dev/breu/aulas/` | **401** — mas este é o Worker do **painel**, não o da escola |
-
-> **Correção de uma afirmação minha da v3.** Eu tinha escrito que «as páginas do pacote vivem atrás da
-> senha da raiz, e `/breu` responde 401 sem ela». Isso é verdade **só no Worker do painel**
-> (`danca.lastro-leaf.workers.dev`). No host da escola, a página é servida a quem a pedir — e o que a
-> senha tranca é **o dado**: as rotas de API e o `lançamento`. É o padrão que a casa já usa em todo o
-> lado, e é o que faz a página do professor poder ter endereço próprio sem abrir porta nenhuma.
-
-Então o desenho do lado do professor é este:
+O desenho passa a ser este, e é mais simples do que o anterior:
 
 ```
-/breu/area-do-professor/relatorios/     ← endereço próprio, casca pública
-        ↓ pede a senha do professor
-        ↓ a rota responde com OS DADOS do professor
+/breu/area-do-professor/relatorios/          ← A LISTA: as aulas que já aconteceram, com o filtro
+        ↓ «Abrir o relatório» em cada linha
+/breu/area-do-professor/relatorios/aula-06/  ← O RELATÓRIO DAQUELA AULA, cinco abas
+        ↓ «Ver o ciclo inteiro»
+/breu/area-do-professor/relatorios/ciclo/    ← o ciclo todo (o antigo conteúdo da página)
 ```
 
-| o que **não** existe | porquê |
+| o que **existe** | o que **não** existe (e porquê) |
 |:--|:--|
-| envio por e-mail ou WhatsApp ao professor | «professor não é disparado e-mail nem mensagem, nada disso» |
-| token para o professor | não há link a circular — o endereço é fixo e conhecido |
-| uma segunda senha inventada | é a senha do professor que ele já usa, e é a mesma que lança |
+| a lista como porta, com o filtro de turma | **uma senha nesta página** — «não tem isso» |
+| o relatório de cada aula, nas cinco abas | um item de menu para a página do ciclo (a lista linka-a) |
+| o caminho de volta à lista, em cada aula | envio por e-mail ou WhatsApp ao professor |
+| `noindex` + `no-store` + o portão da rede da escola | um token para o professor |
 
-**E o «quem é» fica mais forte, não mais fraco.** A página pede a senha do professor; é essa senha que
-a §6 transforma em autor: quem abriu a página, e quem lançou a aula, são a mesma pessoa identificada
-pelo mesmo segredo. Uma página que se abrisse sozinha não poderia assinar nada.
+**A CONSEQUÊNCIA DE SEGURANÇA, dita sem verniz.** Sem a senha, quem tiver o endereço lê o relatório
+— apelidos, marcas por aluna, ajustes. O que continua a valer: **o pacote publicado não tem nome
+completo, contacto, CPF nem dado de saúde** (a política de dados sensíveis não mudou), a página não
+se indexa, e o portão da rede da escola corre antes dela. E sobretudo: **isto não abre uma classe de
+dado nova**. A Fase 0 mediu, a 09/12/2026, que `/breu/api/bastidores/{alunas,turmas,professores,
+curadorias}` já responde **200 sem credencial**, com o rol de apelidos e as salas. A senha desta
+página nunca foi a fronteira do dado — era a fronteira de uma tela. Tirá-la deixa a tela a dizer a
+verdade sobre o que o sistema já serve.
+
+**E o «quem é» perde a assinatura, e isso fica declarado.** A versão com senha fazia do professor o
+autor identificado («quem abriu a página e quem lançou a aula são a mesma pessoa»). Sem ela, a página
+de leitura deixa de identificar quem a abriu. **O lançamento continua a pedir a senha do professor** —
+é lá que a autoria é exercida, e é lá que ela tem de ficar.
 
 ### 5.2 O aluno — o único lado que recebe
 
@@ -1074,7 +1078,7 @@ saber com quem está a falar antes de a escola existir.
 |:--|:--|:--|
 | **9** | **O âmbito `aluno` e o registo do token** — sem prazo, com **revogação por aluna** e `noindex` | um token resolve `(escola, ciclo, alunaId)` e nada mais; a revogação fecha-o no acto |
 | **10** ◐ | **A página do aluno**, cinco abas (§4.2), com **a listagem empilhada**, a anamnese e a folha da casa | uma família lê sem tradutor, a aula sem marca não gera linha, e a prova mostra que a aluna B não aparece · **feito a 11/12/2026, e fechado o furo de 11/12**: as cinco abas, a régua, a anamnese, a listagem que não repete, a outra aluna ausente, e **«Como estou» contra a linha de base** (AL05) — `provar-a-pagina-da-aluna` **55** + `provar-as-abas-da-pagina-da-aluna` 11 num navegador. **E a FORMA fechada a 11/12** (a opção A): a casca de documento, as abas da folha, e nenhuma classe inventada — a página passou a ser **medida** pelo `check-identidade`, que antes a aprovava por omissão. **Falta**: a página é de UM ciclo; uma aluna com duas modalidades vê o primeiro, e como empilhar dois ciclos é decisão dela |
-| **11** ◐ | **A página do professor**, cinco abas (§4.1), em **endereço próprio** e atrás da senha dele | o professor vê o ciclo inteiro e o caderno dele; sem a senha, a página não mostra dado nenhum · **feito a 11/12/2026, com os furos fechados a 11/12**: a casca sem dado, as cinco abas, e as quatro correcções — **EN05** (objetivos com/sem observação, três estados), **OB01/OB02** (`nao_vi` contado por coluna), **o percurso de cada uma** (AL01/AL09, parcial) e o **rótulo da folha** no lugar da chave interna — `provar-a-pagina-do-professor` **64** + `provar-a-area-do-professor-no-navegador` **19**. **E a FORMA fechada a 11/12** (a opção A, §4.5): a casca de documento com a barra, a linha da aula na forma da listagem, a caixinha das marcas a abrir o painel (medido num navegador), e a página **medida** pelo `check-identidade`. **Falta**: a página abre UM ciclo; e as perguntas da tabela do §4.5 que estão fora |
+| **11** ◐ | **Os relatórios do professor**, cinco abas (§4.1), em **endereço próprio** — a porta é a LISTA, sem senha (§5.1, revisto a 11/12) | o professor abre a lista, cada aula abre o relatório dela, e o ciclo inteiro tem página · **feito a 11/12/2026, com os furos fechados a 11/12**: a casca sem dado, as cinco abas, e as quatro correcções — **EN05** (objetivos com/sem observação, três estados), **OB01/OB02** (`nao_vi` contado por coluna), **o percurso de cada uma** (AL01/AL09, parcial) e o **rótulo da folha** no lugar da chave interna — `provar-a-pagina-do-professor` **64** + `provar-a-area-do-professor-no-navegador` **19**. **E a FORMA fechada a 11/12** (a opção A, §4.5): a casca de documento com a barra, a linha da aula na forma da listagem, a caixinha das marcas a abrir o painel (medido num navegador), e a página **medida** pelo `check-identidade`. **E a PORTA refeita no mesmo dia**: a senha saiu («não tem isso»), a lista das aulas dadas passou a chamar-se «Relatórios do professor» e é ela que abre o relatório de cada aula (`…/relatorios/aula-NN`), com o ciclo inteiro em `…/relatorios/ciclo`. A página passou a ser **servida** e não injetada — e era a injeção que a deixava sem folha. **Falta**: a página abre UM ciclo; e as perguntas da tabela do §4.5 que estão fora |
 
 ### Fase D — os envios, e a prova
 

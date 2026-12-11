@@ -175,6 +175,32 @@ const srv = http.createServer((req, res) => {
     const estoura = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     conferir('a 360 px a página não estoura na horizontal', estoura === false);
 
+    /* O TÍTULO PRESO SEM BARRA — a página da aluna não tem barra, e o conteúdo passava VISÍVEL por
+     * baixo do título (11/12/2026). «Rolo, fica só Mari um pouco abaixo do topo e eu consigo ver o que
+     * tá rolando por trás dela.» A causa era a altura da barra: 120px no padrão da folha, porque o
+     * `nav.js` sai antes de a publicar quando não há barra. A casca publica zero, e o título encosta
+     * ao topo. O que se mede é a geometria depois de rolar — não o atributo. */
+    await pg.setViewport({ width: 1280, height: 800 });
+    await pg.evaluate(() => window.scrollTo(0, 600));
+    await new Promise((r2) => setTimeout(r2, 350));
+    const preso = await pg.evaluate(() => {
+      const h = document.querySelector('header.doc');
+      const r = h.getBoundingClientRect();
+      return {
+        alturaDaBarra: getComputedStyle(document.documentElement)
+          .getPropertyValue('--header-height').trim(),
+        topo: Math.round(r.top),
+        altura: Math.round(r.height),
+        fundo: getComputedStyle(h).backgroundColor,
+        posicao: getComputedStyle(h).position,
+      };
+    });
+    conferir('sem barra, a altura da barra é ZERO (não os 120px do padrão)',
+      parseFloat(preso.alturaDaBarra) === 0, preso.alturaDaBarra);
+    conferir('…e o título preso encosta ao topo, com fundo opaco (nada passa por baixo)',
+      preso.posicao === 'sticky' && preso.topo === 0 && preso.altura > 10
+        && !/rgba\(0, 0, 0, 0\)/.test(preso.fundo), preso);
+
     conferir('nenhum erro de JavaScript', erros.length === 0, erros.slice(0, 4));
   } finally {
     await nav.close();

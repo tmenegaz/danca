@@ -91,7 +91,7 @@ const envCom = (mapa) => ({
 });
 
 (async () => {
-  console.log('A ÁREA DO PROFESSOR, NUM NAVEGADOR — a porta, a senha, e as abas que trocam\n');
+  console.log('A ÁREA DO PROFESSOR, NUM NAVEGADOR — a lista, o relatório da aula, e as abas\n');
 
   const { hashSenha, salAleatorio } = require(path.join(RAIZ, 'motor/nucleo/senha.js'));
   const sal = salAleatorio();
@@ -101,60 +101,79 @@ const envCom = (mapa) => ({
     ['bastidores/breu/professores', JSON.stringify([{ slug: 'demi-plie', nome: 'Demi Plié' }])],
   ]));
 
-  /* AS DUAS RESPOSTAS REAIS — a casca e o conteúdo saem das MESMAS funções que o Worker usa; o
-   * servidor desta bancada só as entrega. Nada aqui reconstruói a regra. */
-  const casca = await (await producao.respostaDaAreaDoProfessor(
-    new Request('https://breu.local/area-do-professor/relatorios'), env, '')).text();
-
-  /* A PÁGINA INTEIRA — o caminho de quem está SEM JavaScript (`porFormulario`). É a única resposta
-   * que traz a casca de DOCUMENTO (`header.doc` + `.conteudo` + a folha), e é ela que se mede em
-   * geometria mais abaixo. Pedida aqui, uma vez, com a senha certa. */
-  const inteiraHtml = await (await producao.respostaDoConteudoDoProfessor(new Request(
-    'https://breu.local/api/area-do-professor',
-    { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: 'senha=2805' }), env, '')).text();
-  const responderConteudo = async (req) => {
-    const bruto = await new Promise((ok) => { let b = ''; req.on('data', (d) => { b += d; });
-      req.on('end', () => ok(b)); });
-    const pedido = new Request('https://breu.local/api/area-do-professor', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: bruto,
-    });
-    const r = await producao.respostaDoConteudoDoProfessor(pedido, env, '');
-    return { status: r.status, corpo: await r.text() };
-  };
+  /* AS RESPOSTAS SÃO AS REAIS — saem das MESMAS funções que o Worker usa; o servidor desta bancada
+   * só as entrega. Nada aqui reconstruói a regra.
+   *
+   * E NÃO HÁ MAIS CASCA NEM SENHA (11/12/2026). «Não tem isso. Tira isso de pedir senha.» A página
+   * é servida em `GET`, inteira, e o que se mede é o que o browser recebe. */
+  const PEDIDO_DA_AULA = new Request('https://breu.local/area-do-professor/relatorios/aula-06');
+  const htmlDaAula = await (await producao.respostaDaAreaDoProfessor(
+    PEDIDO_DA_AULA, env, '', null, '/area-do-professor/relatorios/aula-06', '06')).text();
+  /* A MESMA PÁGINA COM BARRA — é a outra metade da lição do título preso: com barra, a altura é
+   * medida e publicada; sem barra, é zero. As duas têm de valer, senão o «sem barra» seria uma
+   * correcção que estraga o caso onde a barra existe. */
+  const MENU = { coluna: [], barra: [{ tipo: 'link', rotulo: 'Bastidores', href: '/bastidores' }] };
+  const htmlDoCiclo = await (await producao.respostaDaAreaDoProfessor(
+    new Request('https://breu.local/area-do-professor/relatorios'), env, '', MENU,
+    '/area-do-professor/relatorios', '')).text();
+  /* A LISTA — a porta de entrada. É montada com um índice falso de uma aula: o que se mede é a
+   * marcação e as acções, não o índice desta escola. */
+  const aulasDadas = require(path.join(RAIZ, 'motor/servidor/aulas-dadas.js'));
+  const lista = await aulasDadas.pagina({
+    escola: 'breu', menu: null, pedido: '/area-do-professor/relatorios/',
+    indice: { async porEscola() {
+      return [{ ciclo: '01', variante: 'cortina-branca-bale-classico', professor: 'demi-plie',
+        escola: 'Breu', numero: '06', data: '2026-12-16', duracao: 45, marco: 'dobra e estica',
+        prazo: '2026-12-17T10:00', presentes: 2, ausentes: 0,
+        lancada_em: '2026-12-16T11:00', ajustada_em: '' }];
+    } },
+  });
+  const htmlDaLista = lista.html;
 
   let PORTA = 0;
   const FOLHA = fs.readFileSync(path.join(RAIZ, 'tools/templates/ciclo.css'), 'utf8');
-  /* O `nav.js` TAMBÉM (11/12/2026). Sem ele, o pedido caía no `else` e recebia a casca como se
+  /* O `nav.js` TAMBÉM (11/12/2026). Sem ele, o pedido caía no `else` e recebia a página como se
    * fosse JavaScript — «Unexpected token '<'», um erro de consola que parece da página e é da
    * bancada. Um asset que não existe responde 404, e não HTML. */
   const NAVJS = fs.readFileSync(path.join(RAIZ, 'tools/templates/nav.js'), 'utf8');
+  const paginas = {
+    '/area-do-professor/relatorios': htmlDaLista,
+    '/area-do-professor/relatorios/aula-06': htmlDaAula,
+    '/ciclo': htmlDoCiclo,
+  };
   const servidor = http.createServer(async (req, res) => {
+    const caminho = req.url.split('?')[0];
     /* A FOLHA DA CASA, servida a sério: sem ela a geometria mediria uma página sem desenho, e a
      * prova diria «está tudo bem» sobre uma tela em Times New Roman do navegador. */
-    if (req.url.split('?')[0] === '/assets/style.css') {
+    if (caminho === '/assets/style.css') {
       res.writeHead(200, { 'Content-Type': 'text/css;charset=utf-8' });
       return res.end(FOLHA);
     }
-    if (req.url.split('?')[0] === '/assets/nav.js') {
+    if (caminho === '/assets/nav.js') {
       res.writeHead(200, { 'Content-Type': 'application/javascript;charset=utf-8' });
       return res.end(NAVJS);
     }
-    if (req.url.split('?')[0].startsWith('/assets/')) {
+    if (caminho.startsWith('/assets/fontes/')) {
+      const arq = path.join(RAIZ, 'tools/templates/fontes', path.basename(caminho));
+      if (fs.existsSync(arq)) {
+        res.writeHead(200, { 'Content-Type': 'font/woff2' });
+        return res.end(fs.readFileSync(arq));
+      }
+    }
+    if (caminho === '/assets/favicon.svg') {
+      res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
+      return res.end(fs.readFileSync(path.join(RAIZ, 'tools/templates/marca/favicon.svg')));
+    }
+    if (caminho.startsWith('/assets/')) {
       res.writeHead(404, { 'Content-Type': 'text/plain;charset=utf-8' });
       return res.end('');
     }
-    if (req.url.split('?')[0] === '/sem-js') {
+    if (paginas[caminho]) {
       res.writeHead(200, { 'Content-Type': 'text/html;charset=utf-8' });
-      return res.end(inteiraHtml);
+      return res.end(paginas[caminho]);
     }
-    if (req.url === '/api/area-do-professor') {
-      const r = await responderConteudo(req);
-      res.writeHead(r.status, { 'Content-Type': 'application/json;charset=utf-8' });
-      return res.end(r.corpo);
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html;charset=utf-8' });
-    return res.end(casca);
+    res.writeHead(404, { 'Content-Type': 'text/plain;charset=utf-8' });
+    return res.end('');
   });
   await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
   PORTA = servidor.address().port;
@@ -166,91 +185,82 @@ const envCom = (mapa) => ({
     await pg.setViewport({ width: 1280, height: 900 });
     const erros = [];
     pg.on('pageerror', (e) => erros.push(e.message));
-    await pg.goto(`http://127.0.0.1:${PORTA}/area-do-professor/relatorios`, { waitUntil: 'networkidle0' });
 
-    /* ── 1. A PORTA ─────────────────────────────────────────────────────────────────────── */
-    const porta = await pg.evaluate(() => ({
-      temCampo: Boolean(document.getElementById('senha')),
-      temBotao: Boolean(document.querySelector('#porta button[type="submit"]')),
-      temConteudo: !document.getElementById('conteudo').hidden,
+    /* ── 1. A LISTA É A PORTA, e não há senha em lado nenhum ────────────────────────────── */
+    await pg.goto(`http://127.0.0.1:${PORTA}/area-do-professor/relatorios`, { waitUntil: 'networkidle0' });
+    const daLista = await pg.evaluate(() => ({
+      titulo: (document.querySelector('header.doc h1') || {}).textContent || '',
+      temSenha: Boolean(document.querySelector('input[type="password"]')),
+      temFormularioDePorta: Boolean(document.getElementById('porta')),
+      relatorios: [...document.querySelectorAll('.trio-acoes a')].map((a) => a.textContent.trim()),
+      destinos: [...document.querySelectorAll('.trio-acoes a')].map((a) => a.getAttribute('href')),
       texto: document.body.textContent.replace(/\s+/g, ' '),
     }));
-    conferir('a página abre com o campo da senha e o botão',
-      porta.temCampo && porta.temBotao, porta);
-    conferir('…e NENHUM dado antes da senha', porta.temConteudo === false
-      && !/Planejamento|Aula 06|Mari/.test(porta.texto), porta.texto.slice(0, 140));
+    conferir('a lista abre sem senha nenhuma', daLista.temSenha === false
+      && daLista.temFormularioDePorta === false, daLista.texto.slice(0, 120));
+    conferir('…e chama-se «Relatórios do professor»', daLista.titulo === 'Relatórios do professor',
+      daLista.titulo);
+    conferir('…e cada aula abre o relatório dela', daLista.destinos.indexOf(
+      '/area-do-professor/relatorios/aula-06') !== -1 && daLista.relatorios.indexOf(
+      'Abrir o relatório') !== -1, daLista.destinos);
 
-    /* ── 2. A SENHA ERRADA ──────────────────────────────────────────────────────────────── */
-    await pg.type('#senha', '0000');
-    await pg.evaluate(() => document.querySelector('#porta button').click());
-    await new Promise((r) => setTimeout(r, 700));
-    const depoisErrada = await pg.evaluate(() => ({
-      aviso: (document.getElementById('aviso-do-professor') || {}).textContent || '',
-      temConteudo: !document.getElementById('conteudo').hidden,
-      textoDoConteudo: (document.getElementById('conteudo') || {}).textContent || '',
-    }));
-    conferir('a senha errada é recusada, e a frase aparece',
-      /recusada/i.test(depoisErrada.aviso), depoisErrada.aviso);
-    conferir('…e o conteúdo não entra', depoisErrada.temConteudo === false
-      && !/Planejamento/.test(depoisErrada.textoDoConteudo), depoisErrada.textoDoConteudo.slice(0, 80));
-
-    /* ── 3. A SENHA CERTA ───────────────────────────────────────────────────────────────── */
-    await pg.evaluate(() => { document.getElementById('senha').value = ''; });
-    await pg.type('#senha', '2805');
-    await pg.evaluate(() => document.querySelector('#porta button').click());
-    await new Promise((r) => setTimeout(r, 1200));
-    const depoisCerta = await pg.evaluate(() => {
-      const alvo = document.getElementById('conteudo');
+    /* ── 2. O RELATÓRIO DE UMA AULA, servido inteiro ────────────────────────────────────── */
+    await pg.goto(`http://127.0.0.1:${PORTA}/area-do-professor/relatorios/aula-06`,
+      { waitUntil: 'networkidle0' });
+    const daAula = await pg.evaluate(() => {
+      const c = document.querySelector('main > .conteudo');
+      const h = document.querySelector('header.doc h1');
+      const cs = h ? getComputedStyle(h) : null;
       return {
-        temConteudo: !alvo.hidden,
-        portaEscondida: Boolean(document.getElementById('porta-caixa').hidden),
-        abas: [...alvo.querySelectorAll('.aba')].map((b) => b.textContent),
-        selecionada: (alvo.querySelector('.aba[aria-selected="true"]') || {}).textContent || '',
-        painelAberto: Boolean(alvo.querySelector('[role="tabpanel"]:not([hidden])')),
+        titulo: h ? h.textContent.trim() : '',
+        largura: c ? Math.round(c.getBoundingClientRect().width) : 0,
+        tamanhoDoTitulo: cs ? parseFloat(cs.fontSize) : 0,
+        filete: cs ? parseFloat(cs.borderBottomWidth) : 0,
+        temEstiloProprio: Boolean(document.querySelector('style')),
+        abas: [...document.querySelectorAll('.aba')].map((b) => b.textContent.trim()),
+        selecionada: (document.querySelector('.aba[aria-selected="true"]') || {}).textContent || '',
+        painelAberto: [...document.querySelectorAll('[role="tabpanel"]')]
+          .filter((p) => !p.hasAttribute('hidden')).map((p) => p.id),
+        aulas: [...document.querySelectorAll('#painel-execucao .trio-plano b')]
+          .map((b) => b.textContent.trim()),
+        voltar: Boolean(document.querySelector('main a[href*="relatorios"]')),
+        temSenha: Boolean(document.querySelector('input[type="password"]')),
       };
     });
-    conferir('a senha certa abre o conteúdo', depoisCerta.temConteudo === true, depoisCerta);
-    conferir('…e a porta sai da frente', depoisCerta.portaEscondida === true, depoisCerta.portaEscondida);
-    conferir('…e as cinco abas estão lá, com os nomes do plano',
-      depoisCerta.abas.join(' · ') === 'Planejamento · Execução · Alunas · Instrumento · Caderno',
-      depoisCerta.abas);
-    conferir('…e a primeira está aberta', depoisCerta.selecionada === 'Planejamento'
-      && depoisCerta.painelAberto === true, depoisCerta);
+    conferir('o relatório da aula abre com o título da aula', daAula.titulo === 'Relatório da aula 06',
+      daAula.titulo);
+    conferir('…com a folha da casa (e nenhum `<style>` próprio)',
+      daAula.largura > 700 && daAula.tamanhoDoTitulo === 31 && daAula.filete === 2
+        && daAula.temEstiloProprio === false, daAula);
+    conferir('…as cinco abas, e não uma senha', daAula.abas.length === 5 && daAula.temSenha === false,
+      daAula.abas);
+    conferir('…a abrir na aba da aula, que é «Execução»',
+      daAula.selecionada === 'Execução' && daAula.painelAberto.join(',') === 'painel-execucao',
+      daAula);
+    conferir('…e só a aula pedida na lista', daAula.aulas.join(',') === 'Aula 06', daAula.aulas);
+    conferir('…com o caminho de volta à lista', daAula.voltar === true, daAula.voltar);
 
-    /* ── 4. AS ABAS TROCAM (é aqui que o script injetado se prova) ──────────────────────── */
+    /* ── 3. AS ABAS TROCAM ──────────────────────────────────────────────────────────────── */
     await pg.evaluate(() => {
-      const b = [...document.querySelectorAll('#conteudo .aba')].find((x) => x.textContent === 'Alunas');
-      if (b) b.click();
-    });
-    await new Promise((r) => setTimeout(r, 400));
-    const trocada = await pg.evaluate(() => {
-      const alvo = document.getElementById('conteudo');
-      const abas = [...alvo.querySelectorAll('.aba')];
-      const abertos = [...alvo.querySelectorAll('[role="tabpanel"]')]
-        .filter((p) => !p.hasAttribute('hidden')).map((p) => p.id);
-      return {
-        selecionada: (alvo.querySelector('.aba[aria-selected="true"]') || {}).textContent || '',
-        quantasSelecionadas: abas.filter((b) => b.getAttribute('aria-selected') === 'true').length,
-        abertos,
-        textoDoAberto: (document.getElementById('painel-alunas') || {}).textContent || '',
-      };
-    });
-    conferir('o clique na aba «Alunas» a seleciona', trocada.selecionada === 'Alunas', trocada.selecionada);
-    conferir('…uma só selecionada de cada vez', trocada.quantasSelecionadas === 1, trocada.quantasSelecionadas);
-    conferir('…e um só painel aberto, o dela', trocada.abertos.join(',') === 'painel-alunas', trocada.abertos);
-    conferir('…com o conteúdo dela lá dentro', /Mari|Vavá/.test(trocada.textoDoAberto),
-      trocada.textoDoAberto.slice(0, 100));
-
-    /* ── 5. A CAIXINHA DA AULA ABRE O PAINEL ────────────────────────────────────────────────
-     *
-     * A linha da aula passou a ser a da listagem, com as caixinhas da casa (11/12/2026). Uma
-     * caixinha que muda o `aria-expanded` e não abre nada é um botão morto — e o script que as abre
-     * é o da casa (`SCRIPT_DAS_CAIXAS`), que viaja com o corpo e é religado pela casca. */
-    await pg.evaluate(() => {
-      const b = [...document.querySelectorAll('#conteudo .aba')].find((x) => x.textContent === 'Execução');
+      const b = [...document.querySelectorAll('.aba')].find((x) => x.textContent === 'Alunas');
       if (b) b.click();
     });
     await new Promise((r) => setTimeout(r, 300));
+    const trocada = await pg.evaluate(() => ({
+      selecionada: (document.querySelector('.aba[aria-selected="true"]') || {}).textContent || '',
+      abertos: [...document.querySelectorAll('[role="tabpanel"]')]
+        .filter((p) => !p.hasAttribute('hidden')).map((p) => p.id),
+      texto: (document.getElementById('painel-alunas') || {}).textContent || '',
+    }));
+    conferir('o clique na aba «Alunas» a seleciona', trocada.selecionada === 'Alunas', trocada);
+    conferir('…e um só painel aberto, o dela', trocada.abertos.join(',') === 'painel-alunas', trocada.abertos);
+    conferir('…e diz quem esteve nesta aula, e não «1 de 1»',
+      /Quem esteve nesta aula/.test(trocada.texto) && !/1 de 1/.test(trocada.texto),
+      trocada.texto.replace(/\s+/g, ' ').slice(0, 140));
+
+    /* ── 4. A CAIXINHA DAS MARCAS ABRE O PAINEL ─────────────────────────────────────────── */
+    await pg.goto(`http://127.0.0.1:${PORTA}/area-do-professor/relatorios/aula-06`,
+      { waitUntil: 'networkidle0' });
     const antesDaCaixa = await pg.evaluate(() => {
       const b = document.querySelector('#painel-execucao .trio-item[data-balao="marcas"]');
       return { existe: Boolean(b), aberto: b ? b.getAttribute('aria-expanded') : null };
@@ -273,42 +283,20 @@ const envCom = (mapa) => ({
     conferir('a caixinha das marcas existe na linha da aula', antesDaCaixa.existe === true, antesDaCaixa);
     conferir('…e o toque abre o painel dela, com altura medida',
       depoisDaCaixa.expandido === 'true' && depoisDaCaixa.visivel === true
-        && depoisDaCaixa.altura > 10,
-      depoisDaCaixa);
+        && depoisDaCaixa.altura > 10, depoisDaCaixa);
     conferir('…e o painel diz o bloco e as marcas', /marca/i.test(depoisDaCaixa.texto),
       depoisDaCaixa.texto);
 
-    /* ── 6. A CASCA É A DA CASA, e isso MEDE-SE ─────────────────────────────────────────────
-     *
-     * O defeito que ela viu era visual — «completamente fora do padrão» —, e um texto certo numa
-     * casca errada continua a ser o defeito. O que se mede é a GEOMETRIA: a coluna do documento
-     * (900px menos o `padding` da folha) e o título na serifa do sistema. O cartão de estado dava
-     * 544px (`34rem`) e um corpo em serifa de 17px sem `h1` de documento. */
-    await pg.goto(`http://127.0.0.1:${PORTA}/sem-js`, { waitUntil: 'networkidle0' });
-    const geometria = await pg.evaluate(() => {
-      const c = document.querySelector('main > .conteudo');
-      const h = document.querySelector('header.doc h1');
-      const cs = h ? getComputedStyle(h) : null;
-      const folhas = [...document.styleSheets].map((f) => f.href || '').join(' ');
-      return {
-        largura: c ? Math.round(c.getBoundingClientRect().width) : 0,
-        temFolha: /\/assets\/style\.css/.test(folhas),
-        titulo: h ? h.textContent.trim() : '',
-        tamanhoDoTitulo: cs ? parseFloat(cs.fontSize) : 0,
-        fileteDoTitulo: cs ? parseFloat(cs.borderBottomWidth) : 0,
-        temEstiloProprio: Boolean(document.querySelector('style')),
-      };
-    });
-    conferir('a página veste a folha da casa (e não um cartão de estado)',
-      geometria.temFolha === true && geometria.largura > 700, geometria);
-    /* As duas medidas são as da folha e não as do cartão de estado: o `header.doc h1` é 31px com
-     * filete de 2px em baixo; o `h1` do estado é `1.5rem` (24px) e não tem filete. É o número que
-     * distingue «documento da casa» de «cartão de estado». */
-    conferir('…e o título é o de documento, com o filete de 31px da folha',
-      geometria.titulo === 'Relatórios do ciclo' && geometria.tamanhoDoTitulo === 31
-        && geometria.fileteDoTitulo === 2, geometria);
-    conferir('…e não há `<style>` próprio na página — o desenho vem todo da folha',
-      geometria.temEstiloProprio === false, geometria.temEstiloProprio);
+    /* ── 5. A BARRA E O TÍTULO PRESO — a página que TEM barra ───────────────────────────── */
+    await pg.goto(`http://127.0.0.1:${PORTA}/ciclo`, { waitUntil: 'networkidle0' });
+    const comBarra = await pg.evaluate(() => ({
+      alturaDaBarra: getComputedStyle(document.documentElement).getPropertyValue('--header-height').trim(),
+      tituloPreso: document.querySelector('header.doc').classList.contains('titulo-fixo'),
+      posicao: getComputedStyle(document.querySelector('header.doc')).position,
+    }));
+    conferir('com barra, a altura da barra é medida e o título prende-se',
+      comBarra.tituloPreso === true && comBarra.posicao === 'sticky'
+        && parseFloat(comBarra.alturaDaBarra) > 0, comBarra);
 
     conferir('nenhum erro de JavaScript subiu sem resposta', erros.length === 0, erros.slice(0, 3));
   } finally {

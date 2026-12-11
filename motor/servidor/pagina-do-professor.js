@@ -168,6 +168,36 @@ function reguaDoPlano(plano) {
   return lista.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim());
 }
 
+/* O RECORTE DE UMA AULA — `{ ciclo, aula }`, e é a única forma de uma aba ver menos do que o ciclo.
+ *
+ * O QUE ELE TIRA: as outras aulas do `dados.aulas`, e as folhas de captura que não são desta. O QUE
+ * ELE NÃO TOCA: o plano e o PO — um relatório de aula sem o plano que a enquadra é uma fotografia
+ * sem moldura, e é o plano que diz qual era o marco daquela aula.
+ *
+ * E O ELENCO: passa a ser quem ESTEVE naquela aula. É a diferença que faz a aba «Alunas» dizer
+ * «quem esteve nesta aula» em vez de «a turma do ciclo» — e é o que o professor quer quando abre o
+ * relatório de uma aula.
+ *
+ * AS MARCAS NÃO SE PERDEM: as dos blocos que a folha não declara continuam a ser contadas e
+ * declaradas (a secção «As marcas que não entram nas tabelas acima»), porque o recorte é de aulas,
+ * não de marcas. */
+function recortarAula(ciclo, numero) {
+  const aula = ciclo.dados.aulas[numero];
+  const presentes = (Array.isArray(aula.presentes) ? aula.presentes : []).map(String);
+  const elenco = Array.isArray(ciclo.dados.elenco) ? ciclo.dados.elenco.map(String) : [];
+  const daAula = elenco.filter((k) => presentes.indexOf(k) !== -1);
+  return {
+    aula: { n: numero, ...aula },
+    ciclo: {
+      ...ciclo,
+      dados: { ...ciclo.dados, aulas: { [numero]: aula },
+        elenco: daAula.length ? daAula : (presentes.length ? presentes : elenco) },
+      capturas: ciclo.capturas && ciclo.capturas[numero]
+        ? { [numero]: ciclo.capturas[numero] } : {},
+    },
+  };
+}
+
 /* ═══ A ABA «PLANEJAMENTO» ══════════════════════════════════════════════════════════════════════ */
 
 function abaPlanejamento(ciclo) {
@@ -289,9 +319,14 @@ function coberturaDosObjetivos(ciclo) {
   });
 }
 
-function abaExecucao(ciclo) {
+function abaExecucao(ciclo, cicloDaCobertura) {
   const lista = aulasDoCiclo(ciclo.dados);
-  const cobertura = coberturaDosObjetivos(ciclo);
+  /* A COBERTURA É DO CICLO, e continua a ser (11/12/2026). No relatório de uma aula, o `ciclo` que
+   * aqui chega tem UMA aula — e a cobertura dos marcos passaria a dizer «sem aula lançada» nos
+   * outros cinco, o que é falso: eles têm registo, só não são desta página. Quem sabe o ciclo
+   * inteiro é quem chama; por isso ele vem por parâmetro, e a tabela continua a dizer a verdade do
+   * ciclo enquanto a lista de baixo mostra só a aula pedida. */
+  const cobertura = coberturaDosObjetivos(cicloDaCobertura || ciclo);
   const partes = [];
 
   if (cobertura.length) {
@@ -447,14 +482,22 @@ function abaAlunas(ciclo, regua) {
     });
   });
 
+  /* NUMA SÓ AULA, «1 de 1» NÃO É UMA COLUNA (11/12/2026). O relatório de uma aula mostra esta aba
+   * recortada a ela, e «aulas em que esteve» daria «1 de 1» em todas as linhas — um número que se
+   * repete tanto que não informa. A tabela passa a dizer o que a aula tem para dizer: quem esteve e
+   * quantas marcas levou. E o percurso e os dois agrupamentos, que precisam de DUAS aulas para
+   * comparar, dizem que não são desta página — em vez de aparecerem vazios a parecer falha. */
+  const umaAulaSo = lista.length === 1;
   const linhas = turma.map((k) => {
     const d = porAluna.get(k);
-    return '<tr><td>' + esc(quem(ciclo.dados, k)) + '</td><td>' + d.aulas + ' de ' + lista.length
-      + '</td><td>' + d.marcas + '</td></tr>';
+    return '<tr><td>' + esc(quem(ciclo.dados, k)) + '</td>'
+      + (umaAulaSo ? '' : '<td>' + d.aulas + ' de ' + lista.length + '</td>')
+      + '<td>' + d.marcas + '</td></tr>';
   }).join('');
 
-  const partes = ['<h2>Quem está na turma</h2>'
-    + '<div class="rolagem-caixa"><table><thead><tr><th>Aluna</th><th>Aulas em que esteve</th>'
+  const partes = ['<h2>' + (umaAulaSo ? 'Quem esteve nesta aula' : 'Quem está na turma') + '</h2>'
+    + '<div class="rolagem-caixa"><table><thead><tr><th>Aluna</th>'
+    + (umaAulaSo ? '' : '<th>Aulas em que esteve</th>')
     + '<th>Marcas registadas</th></tr></thead><tbody>' + linhas + '</tbody></table></div>'];
 
   /* O PERCURSO, aluna por aluna: os aspectos cuja marca MUDOU, com a primeira e a última. */
@@ -484,6 +527,9 @@ function abaAlunas(ciclo, regua) {
           ? '<p class="aviso">Mais ' + (p.mudaram.length - mostrar.length)
             + ' aspecto(s) mudaram e não caberiam aqui.</p>' : ''));
     });
+  } else if (umaAulaSo) {
+    partes.push(vazio('O percurso precisa de duas aulas com registo — esta página é de uma só. '
+      + 'Abra o relatório do ciclo para o ver.'));
   } else {
     partes.push(vazio('Ninguém tem a mesma marca de um aspecto em duas aulas com valores '
       + 'diferentes — não há mudança registada para mostrar.'));
@@ -491,8 +537,14 @@ function abaAlunas(ciclo, regua) {
 
   /* OS DOIS AGRUPAMENTOS. A régua vem ordenada do melhor para o pior, e é ela que decide o que é
    * êxito (o primeiro nível) e o que é dificuldade (o último). Sem régua declarada, a secção não
-   * existe — não se adivinha qual das palavras é a boa. */
-  if (regua.length >= 2) {
+   * existe — não se adivinha qual das palavras é a boa.
+   *
+   * E NUMA SÓ AULA NÃO EXISTEM: «repete» quer dizer a mesma marca em duas aulas, e com uma aula não
+   * há segunda. Diz-se isso, em vez de imprimir dois «Nenhuma aluna repete» que parecem um achado. */
+  if (umaAulaSo) {
+    partes.push(vazio('Os dois agrupamentos — onde a dificuldade se repete e onde o êxito se repete '
+      + '— precisam de duas aulas com registo. Numa só não há repetição a medir.'));
+  } else if (regua.length >= 2) {
     const bom = regua[0];
     const dificil = regua[regua.length - 1];
     const repete = (valor) => {
@@ -766,8 +818,23 @@ function abaCaderno(ciclo) {
  *
  * SEM `<h1>`: a casca (`paginaEstado`) já escreve o título — o mesmo motivo da página da aluna.
  */
-function paginaDoProfessor({ escola, escolaNome, professorNome, ciclos }) {
+function paginaDoProfessor({ escola, escolaNome, professorNome, ciclos, aula, voltarPara }) {
   const lista = (Array.isArray(ciclos) ? ciclos : []).filter((c) => c && c.dados);
+  /* UMA AULA DENTRO DO CICLO — O RELATÓRIO DELA (11/12/2026).
+   *
+   * «A listagem […] é que dá acesso ao relatório de cada uma das aulas […] e daquele formato que
+   * você apresentou.» O formato é este, com as cinco abas; o que muda é o RECORTE: em vez do ciclo
+   * inteiro, a página abre a aula `NN` — a execução dela, quem esteve, o instrumento daquela folha e
+   * o caderno daquela aula. E o plano do ciclo fica como contexto, porque um relatório de aula sem
+   * o plano é uma fotografia sem moldura.
+   *
+   * O RECORTE É FEITO AQUI, num só sítio: as abas recebem um `ciclo` cujo `dados.aulas` só tem a
+   * aula pedida e cuja `capturas` só tem a folha dela. Cada aba continua a ler do mesmo sítio — não
+   * há um segundo caminho de leitura que possa divergir do primeiro. */
+  /* O `padStart` SÓ QUANDO HÁ ALGAR NÚMERO — `''.padStart(2,'0')` dá `'00'`, que é verdadeiro, e a
+   * página do ciclo abria na aba «Execução» à procura de uma aula zero. Apanhado pela prova. */
+  const digitosDaAula = String(aula == null ? '' : aula).replace(/\D/g, '');
+  const numeroDaAula = digitosDaAula ? digitosDaAula.padStart(2, '0') : '';
   const ficha = [];
   if (escola) ficha.push(esc(escolaNome || escola));
   if (professorNome) ficha.push('professor ' + esc(professorNome));
@@ -776,9 +843,6 @@ function paginaDoProfessor({ escola, escolaNome, professorNome, ciclos }) {
       .filter(Boolean).map(dataBr).filter(Boolean).join(' a ');
     ficha.push('ciclo ' + esc((c.meta && c.meta.id) || '—') + (periodo ? ' · ' + esc(periodo) : ''));
   });
-
-  const titulo = 'Relatórios do ciclo';
-  const subtitulo = 'O que foi registado, na régua do plano';
 
   if (!lista.length) {
     return {
@@ -795,24 +859,51 @@ function paginaDoProfessor({ escola, escolaNome, professorNome, ciclos }) {
    * ciclos; a página mostra o primeiro com dado e DIZ quantos ficaram de fora. Empilhar dois ciclos
    * numa página é decisão dela (é a mesma falta declarada da página da aluna, §4.2). */
   const comAula = lista.filter((c) => aulasDoCiclo(c.dados).length > 0);
-  const ciclo = (comAula.length ? comAula : lista)[0];
-  const outros = lista.filter((c) => c !== ciclo);
+  /* O CICLO DA AULA PEDIDA: procura-se nos ciclos com aula; se nenhum a tiver, fica o primeiro, e
+   * a página diz que aquela aula não tem registo — em vez de mostrar outra aula com o mesmo número
+   * como se fosse esta. */
+  const donoDaAula = numeroDaAula
+    ? lista.find((c) => c.dados && c.dados.aulas && c.dados.aulas[numeroDaAula])
+    : null;
+  const cicloInteiro = (comAula.length ? comAula : lista)[0];
+  const ciclo = donoDaAula || cicloInteiro;
+  const outros = lista.filter((c) => c !== cicloInteiro);
   const regua = reguaDoPlano(ciclo.plano);
+  const aAula = donoDaAula ? recortarAula(ciclo, numeroDaAula) : null;
+  const cicloDasAbas = aAula ? aAula.ciclo : ciclo;
+  const aulaExiste = Boolean(donoDaAula);
 
+  const titulo = numeroDaAula
+    ? (aulaExiste ? 'Relatório da aula ' + numeroDaAula : 'Aula ' + numeroDaAula)
+    : 'Relatórios do ciclo';
+  const subtitulo = numeroDaAula
+    ? (aulaExiste
+      ? 'O que foi registado nesta aula, na régua do plano'
+      : 'Esta aula não tem registo no pacote publicado')
+    : 'O que foi registado, na régua do plano';
+
+  /* A ABA QUE ABRE: «Execução» quando se abriu UMA aula (é lá que a aula está), «Planejamento»
+   * quando se abriu o ciclo. Abrir na mesma aba das duas maneiras obrigaria a procurar a aula. */
+  const primeira = numeroDaAula ? 'execucao' : 'planejamento';
   const corpo = [
+    numeroDaAula && voltarPara
+      ? '<p class="aviso"><a href="' + esc(voltarPara) + '">&larr; Todos os relatórios</a>'
+        + (aulaExiste ? '' : ' — esta aula não tem registo; veja as que têm, na lista.') + '</p>'
+      : '',
     '<div class="abas" role="tablist" data-abas="ciclo" aria-label="As abas do ciclo">',
-    ABA('planejamento', 'Planejamento', true),
-    ABA('execucao', 'Execução', false),
+    ABA('planejamento', 'Planejamento', primeira === 'planejamento'),
+    ABA('execucao', 'Execução', primeira === 'execucao'),
     ABA('alunas', 'Alunas', false),
     ABA('instrumento', 'Instrumento', false),
     ABA('caderno', 'Caderno', false),
     '</div>',
-    PAINEL('planejamento', true, abaPlanejamento(ciclo)),
-    PAINEL('execucao', false, abaExecucao(ciclo)),
-    PAINEL('alunas', false, abaAlunas(ciclo, regua)),
-    PAINEL('instrumento', false, abaInstrumento(ciclo)),
-    PAINEL('caderno', false, abaCaderno(ciclo)),
-    outros.length
+    PAINEL('planejamento', primeira === 'planejamento', abaPlanejamento(cicloDasAbas)),
+    PAINEL('execucao', primeira === 'execucao',
+      abaExecucao(cicloDasAbas, aAula ? cicloInteiro : null)),
+    PAINEL('alunas', false, abaAlunas(cicloDasAbas, regua)),
+    PAINEL('instrumento', false, abaInstrumento(cicloDasAbas)),
+    PAINEL('caderno', false, abaCaderno(cicloDasAbas)),
+    (outros.length && !numeroDaAula)
       ? '<p class="aviso">Esta escola tem ' + (outros.length + 1) + ' ciclos, e esta página abre o '
         + 'ciclo ' + esc((ciclo.meta && ciclo.meta.id) || '—') + '. Os outros ('
         + esc(outros.map((c) => (c.meta && c.meta.id) || '—').join(', '))

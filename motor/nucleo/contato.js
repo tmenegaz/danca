@@ -85,7 +85,7 @@ const ONDE = [
     { id: 'plano-de-ensino', rotulo: 'O plano de ensino de um aluno' },
     { id: 'plano-de-observacao', rotulo: 'O Plano de Observação' },
     { id: 'aulas', rotulo: 'A lista de aulas' },
-    { id: 'aulas-dadas', rotulo: 'As aulas dadas' },
+    { id: 'aulas-dadas', rotulo: 'Os relatórios do professor' },
     { id: 'conducao', rotulo: 'A condução da aula' },
   ] },
   { grupo: 'No Estúdio', itens: [
