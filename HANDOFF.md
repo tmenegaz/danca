@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-11T08:41:55-0300`
-Commit atual: `c965e661` — feat(estrutura): a listagem das alunas passa a dizer o que serve — «Informações», o estado, e o telefone
+Gerado em: `2026-12-11T08:43:46-0300`
+Commit atual: `c2ee95e2` — docs(estrutura): o registo da listagem coerente — e o critério que os quatro pedidos têm em comum
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,7 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+c2ee95e2 docs(estrutura): o registo da listagem coerente — e o critério que os quatro pedidos têm em comum
 c965e661 feat(estrutura): a listagem das alunas passa a dizer o que serve — «Informações», o estado, e o telefone
 8be87f19 docs(estrutura): o registo das abas que não abriam no telemóvel — e a prova que só testava uma porta
 32c712be fix(estrutura): «Habilitações» e «Desligamento» não abriam no telemóvel — a folha não dizia o grupo
@@ -104,7 +105,6 @@ af1b1ecb feat(tools): o «Fale conosco» passa a pedir o CPF da aluna — a ânc
 e157a531 feat(tools): o «Fale conosco» ganha o bloco escondido de quem vai usar o aparelho
 47d75a50 docs(estrutura): o registo do link que abre um aparelho — e o handoff regenerado
 c4c5526f feat(estrutura): o link que abre um aparelho — a rota, o IP de quem clica, e a vaga na lista
-953a54ba docs(estrutura): o canal de chamados testado à mão por ela — e a tabela de fases, corrigida
 ```
 
 ## Por professor
