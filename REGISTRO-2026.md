@@ -74805,3 +74805,34 @@ deixar de se imprimir → **2**. `correr-provas --mudou tools/lib-vistas.js` →
 e o `lancamento.html` chegam ao pacote pela geração (`gerar-ciclo.sh`) e chegam ao ar pela publicação.
 A correcção está na fonte; **o teste de mão só a vê depois de o pacote ser gerado outra vez** — e isso
 não se fez aqui, porque gerar o pacote reescreve páginas e PDF que ninguém pediu para reescrever.
+
+## 11/12/2026 — O documento diz com que régua mede (etapa 1 da Fase A)
+
+**O defeito, e não é de texto.** Os três documentos que o professor entrega imprimem as marcas —
+`Bom`, `Precisa melhorar` — **sem dizer com que régua se mede**. Quem lê o papel não sabe se `Bom` é o
+primeiro de três níveis ou de quatro, nem qual é o pior de todos. A informação existe e é declarada: o
+plano do ciclo tem `reguaDaRubrica` (`['Bom', 'Precisa melhorar', 'Recomeçar']` neste ciclo), e o
+formulário já a lê para desenhar os campos. **O documento não a recebia** — e uma escala sem escala
+lê-se como opinião.
+
+**A correcção é uma secção, e a mesma nas três vistas** (`secaoDaRegua`): «A régua com que se mede», com
+os níveis na ordem em que a turma os declarou. Os três passaram a receber o `plano` — que estava a um
+`await` de distância no formulário, que já o lê para o guia e para a musicalidade (`carregarEntradas` é
+cacheado).
+
+**E há a segunda armadilha, que é a que a etapa nomeia.** O formulário tem uma lista de **recurso**
+(`Satisfatório · Razoável · Em desenvolvimento · Não se aplica`) para o ciclo que não declara régua
+nenhuma — ele não pode ficar sem campo. No papel, essa lista seria uma **afirmação sobre a turma**:
+diria que ela mede por níveis que ninguém declarou. **Sem régua declarada, o documento declara a
+lacuna** — `[Preencher: a régua da turma]`, como em tudo o resto. É a diferença entre «ninguém
+declarou» e «esta turma mede assim», e é ela que a prova mede em cinco casos.
+
+**As medidas.** `provar-a-regua-da-turma-no-documento` novo, **19 asserções**: o caso real nas três
+vistas; uma **outra** turma com outros quatro níveis (é o que impede uma lista fixa de passar); cinco
+formas de não haver régua, todas com a lacuna e **nenhuma** com a lista do código; e a lista suja
+(vazios, espaços) a sair limpa. **Quatro mutações, todas mordem:** a régua não chegar ao relatório →
+**9**; a lista do código virar recurso do papel → **8**; os vazios deixarem de ser filtrados → **4**; o
+caderno perder a régua → **8**. `correr-provas --mudou tools/lib-vistas.js` → **0 regressões**.
+
+**Fica dito o caminho até ao ecrã** — o mesmo do §2.3/§2.4: `publicacao/` é saída gerada e não
+versionada, e estas três vistas só mudam no pacote quando ele for gerado outra vez.
