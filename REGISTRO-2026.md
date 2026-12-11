@@ -75007,3 +75007,50 @@ asserções — que foi **apagada a 20/11** por medir «um mundo expurgado» (`b
 `perna-boa`). As asserções que ela levava eram sobre o ciclo daquelas escolas; a REGRA do caminho
 ficou de fora, sem nada a medi-la. Um defeito que dormiu três semanas num sítio de onde a prova tinha
 sido removida: não é azar, é o que acontece quando se apaga a prova e não se reinscreve a regra.
+
+## 11/12/2026 — O duplo prefixo que eu introduzi, e o que sobra: a senha
+
+**Três defeitos, e o terceiro é meu.** Vale escrever os três na ordem em que apareceram, porque a
+ordem é a lição.
+
+**1. O `arquivo de dados inválido` — real, corrigido, medido no ar** (`ceab8d7e`).
+`partesDoCaminhoDeDados` aceitava **uma** pasta e o shard publica em **duas**
+(`breu/cortina-branca-bale-classico/<nome>`). A regra protegia-se do caminho que ela própria produzia.
+A trava certa não é contar pastas — é o alfabeto de cada segmento.
+
+**2. O «a API não encontra a escola» — eu inventei o defeito, e depois inventei a cura** (`4ca9c49b`,
+desfeito em `22fedab1`). Medi `/api/dados` na raiz e vi **404**; concluí que as páginas chamavam a API
+sem a escola, e «corrigi» o `lancamento.html` a prefixar as chamadas com `data-raiz`. **Errado, e o
+erro mede-se nos dois sentidos:** ANTES do meu commit, a página servida já trazia
+`fetch("/breu/api/dados")` — o **servidor** reescreve `/api/…` dentro do HTML
+(`comPrefixoDosCaminhos`), e sempre o fez. Com a minha mudança o browser compunha `/breu` +
+`/breu/api/dados`, isto é **`/breu/breu/api/dados`**. Eu quebrei uma página que estava certa.
+
+**3. E o comentário aberto.** Ao desfazer, substituí o bloco do prefixo por um comentário **sem o
+`*/` de fecho**: o script inteiro da página passou a ser comentário, e o botão de lançar nunca
+aparecia. Três provas do formulário reprovaram — `provar-corpo-de-cada-aluna` estourava num
+`waitForFunction` de 15 s — e foram elas que o apanharam, porque eu não o vi. É a resposta à
+pergunta «para que servem as provas» que este repositório já deu várias vezes.
+
+**O que sobra, e não é código: a senha.** Com o caminho corrigido e a página de volta ao que era, o
+`POST /breu/api/dados` com o caminho verdadeiro responde
+`{"ok":false,"erro":"senha não reconhecida"}`. E o **mesmo** acontece no login do Estúdio:
+`POST /breu/api/bastidores/validar-senha` com `{senha, professor:"demi-plie"}` →
+`senha do professor não reconhecida`. Os dois sítios conferem contra o MESMO par do registo da escola
+(`bastidores/breu/dono` → `professor_hash`/`professor_sal`), e ambos recusam `A2805`.
+
+**A conclusão, e ela é estreita:** ou o registo tem um hash que não é o de `A2805` (a escola foi
+recriada a 27/11 por `criar-escola.sh`, e a senha de então é a que ficou), ou o registo não declara
+par nenhum e a conferência cai no segredo `SENHA_PROFESSOR` do Worker, que também não é `A2805`.
+**Não consigo distinguir os dois casos daqui**, e não vou adivinhar: não há credencial de Cloudflare
+nesta máquina (`CLOUDFLARE_API_TOKEN` ausente, `wrangler` sem sessão), e sem ela não se lê o KV.
+
+**O gesto que resolve, e é dela:** Estúdio → Professores → Editar «Demi Plié» → campo **senha** (a
+rota é `editarProfessorDaEscola`, e o dono grava `professor_hash`/`professor_sal` em
+`bastidores/<escola>/dono`). O acesso ao Estúdio usa a senha da DIREÇÃO, que é outra
+(`senhaDaDirecaoOk`: `SENHA_ADMIN`/`SENHA_PROFESSOR` do Worker). Trocar a senha do professor **não
+invalida** nada: quem decifra o `-dados.json` é o Worker, com a `SENHA_CRIPTO`, que não muda.
+
+**O que fica por medir, e digo-o:** se `A2805` for afinal a senha certa, então o defeito está no par
+`professor_sal`/`professor_hash` do registo — e isso só se vê lendo a chave. Fica pendente de quem
+tiver a credencial.
