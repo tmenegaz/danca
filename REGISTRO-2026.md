@@ -75381,6 +75381,24 @@ esqueleto (medido: falhou com a cópia feita, à espera do `po-01.json`). Quando
 ficheiros, a prova diz **«NÃO EXECUTADO»** e sai com 2 — uma resposta, não uma falha inventada. A
 suíte dá **0 regressões**.
 
+### 11/12/2026 — O menu ganha a porta dos relatórios (motivo declarado: `tools/` é congelado)
+
+**A mudança:** `tools/montar-publicacao.js` ganhou um item na coluna da Área do Professor —
+**Relatórios** → `/area-do-professor/relatorios/` —, e `motor/nucleo/nav.js` pôs o caminho em
+`LISTAS` (a página é um destino, e não um documento, e por isso não leva degrau a apontar para si
+mesma na trilha).
+
+**O motivo, e é o que o `CONGELAMENTO.md` exige:** `tools/` está congelado, e «alterar a estrutura de
+menu ou navegação» pede motivo declarado, entrada no registo e commit próprio. Uma página que existe
+e não está no menu só se alcança escrevendo o endereço à mão — e a etapa 11 do
+`PLANO-DOS-RELATORIOS.md` não é «a rota existe», é **«o professor vê o ciclo inteiro»**. Sem porta,
+não vê.
+
+**O que a mudança NÃO faz:** não acrescenta grupo nenhum, não reordena os existentes e não toca na
+coluna da escola. É um item a mais dentro do grupo que já existe, depois de «Aulas dadas», e vive
+DENTRO do `if (turmas.length)` pela mesma razão que «Aulas» — sem ciclo gerado não há o que relatar.
+Uma página que se oferece e diz «não há nada» é pior do que um item que ainda não nasceu.
+
 ### 11/12/2026 — As provas que montam a árvore passam a esperar umas pelas outras (o cadeado)
 
 `publicacao/` é partilhada, e a suíte corre **seis provas em paralelo**. Medido no `pre-commit` de

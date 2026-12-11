@@ -374,6 +374,10 @@ const LISTAS = [
   '/ciclos/planos', '/aulas',
   '/area-do-professor/anamnese', '/area-do-professor/plano-de-ensino',
   '/area-do-professor/plano-de-observacao',
+  /* A PÁGINA DO PROFESSOR É UM DESTINO, E NÃO UM DOCUMENTO (11/12/2026). Ela vive no menu, como as
+   * três listas do acervo e a das aulas dadas, e por isso não leva degrau a apontar para si mesma
+   * na trilha. Está aqui pelo mesmo motivo que elas: é a primeira coisa que `LISTAS` decide. */
+  '/area-do-professor/relatorios',
 ];
 
 /**
