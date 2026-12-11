@@ -74504,3 +74504,62 @@ autorizadas, ou aceitar que só abre num dos caminhos. O gesto: abrir `/endereco
 «De onde você está agora» em cada aparelho/rede — ou, se a escola só tiver IPv6, escrever o IPv4 à
 mão no campo da escola. Se ficar fechada fora, é aqui que se volta: **esta página não passa pelo
 portão**, porque vive na raiz e não na escola.
+
+## 11/12/2026 — A `.sub` sobe de gancho a peça, e a correcção de um número que eu disse mal
+
+> «Agora quanto a esse ajuste que você falou, né, do ponto sub que ele é medido 130 vezes neste painel
+> e não é desenhado em folha nenhuma. Vamos corrigir isso, tá? Eu acho que isso tem custo pra mim.
+> Então vamos corrigir.»
+
+**Antes da correcção, a correcção do que eu disse.** Ontem escrevi «o `.sub` é emitido 133 vezes no
+painel e não é desenhado em folha nenhuma». As duas metades eram imprecisas, e a segunda induzia ao
+erro:
+
+| o que eu disse | o que a medição diz |
+|:--|:--|
+| «133 vezes no painel» | **95** no painel do dono (89 no `painel-html.js`, 6 na franquia), **37** nos Bastidores e **59** na porta — 191 no total |
+| «não é desenhado em folha nenhuma» | é verdade sobre as **folhas**, e falso sobre o produto: os Bastidores e a porta desenham-no no `<style>` que cada uma leva |
+
+O defeito real, esse sim: **o painel do dono não tem `<style>` nenhum** e emitia o `.sub` 95 vezes. Cada
+linha secundária das páginas de gestão — o «para quem é» de um pedido, o «desde quando» de uma
+cobrança — saía no corpo do texto, do mesmo tamanho e da mesma cor do valor que devia acompanhar.
+
+**A correcção.** O desenho subiu para `tools/templates/ciclo.css`, uma vez (tom suave, `.88rem`,
+entrelinha 1.45, vão de `.1rem 0 .6rem` — os valores que os Bastidores já usavam, para não haver
+mudança nenhuma onde já estava certo). As duas páginas que o desenhavam passaram a ajustar **só o
+vão**, que é o que é delas. E o `.rotulo`, que o comentário antigo emparelhava com ele, **ficou onde
+estava**: não é usado no painel, e uma peça que ninguém partilha não ganha nada em subir.
+
+O que muda à vista: **zero** nos Bastidores; **0,3px** de corpo na porta (`.9rem` → `.88rem`, e a cor
+era a mesma — o `--suave` da porta é alias do `--texto-suave`); e, no painel, 95 linhas que passam a
+ser o que diziam ser.
+
+**A lição, e é a do dia outra vez.** Um gancho que três superfícies usam e uma não desenha **não é um
+gancho** — é uma peça à espera de ser vista. A checagem 8 mede a marcação de todas e teria apanhado
+isto mais cedo se o painel estivesse na lista; a página dos endereços entrou na lista ontem, e foi
+ela que o trouxe. Esteve 95 vezes à frente dos olhos.
+
+**Uma asserção que reprovou sobre uma página CORRECTA, e é preciso contar.** O
+`provar-o-painel-das-salas` media «o nome da escola e o responsável não se colam» com um guarda de
+`|top_a − top_b| < 2` para saber se estavam na mesma linha. Esse guarda só vale enquanto os dois lados
+têm o **mesmo corpo** — e deixou de valer no instante em que o `.sub` passou a ser menor: com
+`align-items: baseline`, dois corpos diferentes alinham-se pela base e ficam com topos diferentes. A
+asserção passou a reprovar uma página certa. O guarda passou a perguntar o que a frase quer dizer —
+**as duas caixas sobrepõem-se na vertical?** —, e a asserção voltou a medir o vão (9px), não o alinhamento
+dos topos.
+
+**As medidas.** `provar-a-linha-secundaria.js` novo, **8 asserções** em navegador: a mesma frase com e
+sem `.sub` (tamanho, cor contra o `--texto-suave` resolvido, entrelinha), o **controle negativo** (com
+a regra apagada em tempo de execução, as duas ficam iguais — é o defeito de antes), as linhas que a
+página já emite, e a cópia byte a byte. `provar-o-painel-das-salas` 33 ok. `check-identidade` 23 ok,
+com a 7a a morder (ver abaixo). `correr-provas --mudou` sobre a folha, a porta, os Bastidores e a
+cópia da raiz: **0 regressões**.
+
+**As mutações, e todas mordem:** tirar a peça da folha → **5** asserções da prova nova, e a `Circuito`
+a acusar as três cópias; a porta a voltar a redeclarar o corpo → a **7a** acusa («porta/index.html
+redeclara o componente «sub»»).
+
+**E uma vermelha que passou, outra vez:** `provar-bateria-do-shard` saiu da lista — passa três vezes
+seguidas (exit 0). O `provar-celular` continua vermelho, e **já estava**: medido com as alterações
+guardadas (`git stash`), falha exactamente a mesma asserção («quando os botões descem, o nome ocupa a
+linha», 14 de 15) — não é desta mudança.

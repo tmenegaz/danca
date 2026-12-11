@@ -562,6 +562,7 @@ desenho.
 | **As acções de uma LINHA de tabela, empilhadas** | `.acoes-da-linha` | a coluna «Acesso» da lista das escolas: «Habilitar» e «Desabilitar», um abaixo do outro | `<td><div class="acoes-da-linha"><button class="acao pequena">…</button><button class="acao pequena secundario">…</button></div></td>`. O `gap` é dela (8px, o mesmo da `.acoes-da-aluna`), os botões **esticam** para a mesma largura, e a coluna tem 8rem de mínimo — sem isto os dois encostavam (vão medido: 0px) e o rótulo mais largo ficava sem folga. Medido em `provar-acoes-da-linha.js` |
 | **Um ESTADO ou atributo do dado** | `.selo` | «livre», «em turma», «vigente» | `<span class="selo livre">`. **Um selo responde a UMA pergunta** (12/11/2026): quando há dois factos sobre a mesma linha, o que se compara é selo e o que só se sabe é **nota** (`.nota-falta`, a nota do cartão). A sala em turma **e** citada por planos diz `em turma` no selo e `citada por N planos de ensino` na nota — não dois selos |
 | **Um bloco de leitura** | `.caixa` | texto que se lê, com título | `<div class="caixa">` (+ `nota`, `falta`) |
+| **A segunda linha de um dado** | `.sub` | o «para que serve», o «desde quando», o «de que família é» — o que acompanha um valor e nunca está sozinho: 95 usos no painel do dono, 37 nos Bastidores, 59 na porta | `<span class="sub">` (ou `<p class="sub">` quando é uma frase). **Menor e em tom suave, e não um selo**: o selo diz um ESTADO do dado, e esta linha diz uma EXPLICAÇÃO dele — a distinção é a mesma do `em turma` × `citada por N planos`. **Nasceu como gancho de página e subiu a peça a 11/12/2026**, quando se mediu que o painel do dono o emitia 95 vezes e não tinha `<style>` que o desenhasse: cada linha secundária das páginas do dono saía no corpo do texto. Quem a usa ajusta o VÃO (a porta, os Bastidores), e não a redeclara |
 | **O resultado de uma ação** | `.res` | «ok», «erro», «gravando…» | barra acima da lista |
 | **Um alerta no meio do conteúdo** | `.aviso` | o que o leitor **não pode deixar passar** — o que impede o avanço | `<p class="aviso">` |
 | **Uma explicação que se procura** | `.ajuda` + `.explica` | o que o leitor procura **quando quer** — o que é o campo, o que preencher, a nota do conteúdo | `<button class="ajuda" aria-expanded>` + painel `hidden`; no telefone o painel sobe como folha |
@@ -724,6 +725,7 @@ numa página: quem carrega a folha já as recebe desenhadas.
 | `.selo` | `ciclo.css` | base + um estado por significado (`ok`, `vigente`, `livre`…) |
 | `.caixa` / `.caixa.nota` / `.caixa.falta` | `ciclo.css` | — |
 | `.modal` (`.modal-fundo`, `.modal-caixa`, `.modal-cab`, `.modal-x`, `.modal-acoes`) | `ciclo.css` | `hidden` (fechado — é o mecanismo nativo, e a proibição 4 vale aqui), aberto, `.modal-largo` (880px, para o formulário com `.etapas`). O `×`, o fundo e o `Escape` fecham a janela; o `.acao.secundario` da fileira desiste do gesto inteiro. O foco entra no principal, e o ouvinte do `Escape` sai do documento ao fechar |
+| `.sub` | `ciclo.css` | um desenho só (cor `--texto-suave`, `.88rem`, entrelinha 1.45, vão de `.1rem 0 .6rem`). Não tem estados: o que varia é o VÃO, e esse é da página que o ajusta (`.mes-a-mes .sub`, `.par-associar .sub`, `.campo > .sub`) |
 | `.aviso` / `.res` | `ciclo.css` | `.res.ok`, `.res.erro` |
 | `.avisos` / `.aviso-do-gesto` | `ciclo.css` | `:empty` (a pilha vazia não ocupa lugar), `data-tipo="ok"/"erro"/"atencao"` (os três pares semânticos), a entrada animada e o `prefers-reduced-motion` que a desliga, e a folha do telemóvel (a pilha atravessa o ecrã, em baixo) |
 | `.acoes-da-aluna` | `ciclo.css` | base, e a quebra da fileira no telemóvel (`flex-wrap`) |
@@ -1335,6 +1337,40 @@ conta as famílias e diz qual falta. A linha da família vai num `.selo discreto
 **Como se mede.** `experimentos/provar-o-portao-da-rede.js`, secções A, C, D e E (o `/64`, o aviso
 da família, as três frases de estado, os dois formulários, o desfecho e o lixo), e a checagem 8 do
 `check-identidade.js`, que passou a medir esta página nos dois estados que emitem marcação diferente.
+
+### A linha secundária saiu do gancho e virou peça *(11/12/2026)*
+
+> «Agora quanto a esse ajuste que você falou, né, do ponto sub que ele é medido 130 vezes neste painel
+> e não é desenhado em folha nenhuma. Vamos corrigir isso.»
+
+**O que estava errado, medido.** O `.sub` era um gancho: cada página que o usava desenhava-o no seu
+próprio `<style>` — os Bastidores (37 usos) e a porta (59). O **painel do dono não tem `<style>`
+nenhum**, e emitia-o **95 vezes** (89 no `painel-html.js`, 6 na franquia): todas as linhas
+secundárias das páginas de gestão — o «para quem é» de um pedido, o «desde quando» de um endereço, o
+«de que família é» — saíam **no corpo do texto**, do mesmo tamanho e da mesma cor do valor que
+deviam estar a acompanhar. A checagem 8 só o viu quando a página dos endereços entrou na lista das
+superfícies medidas; antes disso, aprovava por omissão.
+
+**A correcção, e porque não é um remendo.** O desenho subiu para a folha, uma vez; as duas páginas
+que já o desenhavam passaram a ajustar **só o vão** (o que é delas); e o `.rotulo` — que o mesmo
+comentário antigo emparelhava com ele — **ficou onde estava**, porque não é usado no painel e uma
+peça que ninguém partilha não ganha nada em subir.
+
+Duas consequências que valem a pena escrever:
+
+| o que | antes | depois |
+|:--|:--|:--|
+| as páginas do dono | texto corrido | a linha certa, em todas |
+| a porta | `.9rem` e `var(--suave)` (alias do `--texto-suave`) | a cor é a mesma, o corpo desce **0,3px** — e a peça deixa de existir em duas versões |
+
+**E é a lição do dia, outra vez:** um gancho que três superfícies usam e uma não desenha **não é um
+gancho** — é uma peça à espera de ser vista. A checagem 8 mede a marcação de todas; o que ela não pode
+medir é se alguém *notou*. Esteve 95 vezes à frente dos olhos.
+
+**Como se mede.** `experimentos/provar-a-linha-secundaria.js` — a geometria num navegador de verdade:
+a mesma frase com e sem `.sub`, na folha do painel, e o que se compara é o **tamanho**, a **cor** e a
+**entrelinha** computados. A prova também mede a cópia (`raiz/assets/style.css` = `ciclo.css`) e o
+que as duas páginas que ajustam **não** voltaram a redeclar.
 
 ### «Como falar» com uma pessoa ou uma escola — duas formas, e são as mesmas em todo o lado *(23/11/2026)*
 
