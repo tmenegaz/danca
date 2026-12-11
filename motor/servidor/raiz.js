@@ -5073,8 +5073,25 @@ async function fetch(request, env) {
     }
 
     const acessos = require('./acessos.js');
+
+    /* A ÂNCORA — a aluna, achada pelo CPF que o pedido trouxe (10/12/2026).
+     *
+     * «Não faz sentido a gente liberar pra quem chega lá e pede, né? Tem que ter a aluna.» É a
+     * diferença entre um link que abre uma porta e um link que abre o relatório de alguém. O CPF
+     * chega no bloco do destino e é resolvido **contra a lista daquela escola** — não contra o que
+     * o pedido diz que ela é. */
+    const cpfDaAluna = String(destino.cpfDaAluna || destino.cpf || '').trim();
+    if (!cpfDaAluna) {
+      return json({ ok: false, erro: 'o pedido não trouxe o CPF da aluna — sem ele não se sabe de quem é o relatório' }, 409);
+    }
+    const achada = await acessos.alunaPorCpf({ kv, escola: escolaDoPedido, cpf: cpfDaAluna });
+    if (!achada.ok) {
+      return json({ ok: false, erro: achada.erro, falta: achada.campo ? [achada.campo] : [] }, 409);
+    }
+
     const feito = await acessos.criarLink({
       kv, escola: escolaDoPedido,
+      aluna: achada.aluna,
       corpo: {
         nome: destino.nome, email: destino.email, telefone: destino.telefone,
         motivo: 'pedido de ' + (entrada.escola || escolaDoPedido) + ' em ' + (entrada.quando || ''),
@@ -5094,7 +5111,7 @@ async function fetch(request, env) {
 
     /* A MENSAGEM, e ela vai para QUEM VAI USAR — não para quem escreveu. */
     const mensagem = contato.comporLinkDeAcesso(entrada, {
-      link, quando: feito.registo.criadoEm, expiraEm: feito.registo.expiraEm,
+      link, codigo: feito.codigo, aluna: achada.aluna, quando: feito.registo.criadoEm,
     });
 
     let email = { enviado: false, motivo: 'não tentado' };
@@ -5114,14 +5131,22 @@ async function fetch(request, env) {
     await kv.put(contato.CHAVE, JSON.stringify(marcada));
 
     /* A MENSAGEM DO WHATSAPP, curta — o `wa.me` tem um limite prático, e o texto é para ser lido
-     * antes de enviar, não arquivado. */
+     * antes de enviar, não arquivado. **E ela leva o CÓDIGO desde 10/12**: o link sozinho chega à
+     * pessoa e a página pede um número que ninguém tem. */
     const texto = 'Olá' + (destino.nome ? ', ' + destino.nome : '') + '. A escola '
-      + (entrada.escola || escolaDoPedido) + ' liberou o acesso ao Sistema Lastro. Abra este link '
-      + 'no aparelho que você vai usar — ele só serve uma vez: ' + link;
+      + (entrada.escola || escolaDoPedido) + ' liberou o acesso'
+      + (achada.aluna.apelido ? ' ao relatório de ' + achada.aluna.apelido : '')
+      + ' no Sistema Lastro. Abra este link no aparelho que você vai usar: ' + link
+      + '. O código de acesso é ' + feito.codigo + ' — digite-o na primeira vez, neste aparelho. '
+      + 'O mesmo link e o mesmo código servem até quatro aparelhos.';
     return json({
       ok: true,
       id: feito.registo.id,
-      expiraEm: feito.registo.expiraEm,
+      /* O CÓDIGO SAI UMA VEZ, e não fica guardado em claro — o KV guarda só o hash, salgado com o do
+       * token. É a mesma regra do link, e é ela que faz a prova procurar o número no que foi
+       * gravado e não o encontrar. */
+      codigo: feito.codigo,
+      aluna: achada.aluna,
       link,
       whatsapp: 'https://wa.me/' + painel.numeroDoWhatsapp(destino.telefone)
         + '?text=' + encodeURIComponent(texto),

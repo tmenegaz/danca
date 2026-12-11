@@ -41,7 +41,7 @@
  * quer — «o formulário é para enviar direto, não vai abrir nada, ele vai enviar».
  */
 
-const { normalizarEmail, normalizarTelefone, normalizarNome } = require('./cadastro-da-escola.js');
+const { normalizarEmail, normalizarTelefone, normalizarNome, normalizarCpf } = require('./cadastro-da-escola.js');
 
 /* ── AS TRÊS LISTAS DO CHAMADO (09/12/2026) ────────────────────────────────────────────────────
  *
@@ -335,6 +335,12 @@ function lerEntrada(dados) {
       if (!String(dados.destinoTelefone == null ? '' : dados.destinoTelefone).trim()) {
         return { ok: false, campo: 'destinoTelefone', erro: 'escreva o WhatsApp de quem vai usar o aparelho' };
       }
+      /* A ALUNA (10/12/2026) — «tem que ancorar em Aluna». Sem ela, o link autoriza um aparelho e
+       * não diz de que relatório é: foi o defeito que o teste dela mostrou, com o link a abrir e
+       * nada do outro lado. */
+      if (!String(dados.destinoCpf == null ? '' : dados.destinoCpf).trim()) {
+        return { ok: false, campo: 'destinoCpf', erro: 'escreva o CPF da aluna — é por ele que se sabe de quem é o relatório' };
+      }
     }
     /* O TEXTO É OPCIONAL — COM UMA EXCEPÇÃO, E ELA É A RAZÃO DE A REGRA EXISTIR.
      *
@@ -366,7 +372,11 @@ function lerEntrada(dados) {
     if (!dm.ok) return { ok: false, campo: 'destinoEmail', erro: dm.erro };
     const df = normalizarTelefone(dados.destinoTelefone, { de: 'WhatsApp de quem vai usar o aparelho' });
     if (!df.ok) return { ok: false, campo: 'destinoTelefone', erro: df.erro };
-    destino = { nome: dn.valor, email: dm.valor, telefone: df.valor };
+    /* O CPF, normalizado pela função do cadastro — a mesma que as duas portas da aluna usam. O que
+     * fica no registo é o número normalizado: é com ele que o painel da raiz acha a aluna. */
+    const dc = normalizarCpf(dados.destinoCpf, { de: 'CPF da aluna' });
+    if (!dc.ok) return { ok: false, campo: 'destinoCpf', erro: dc.erro };
+    destino = { nome: dn.valor, email: dm.valor, telefone: df.valor, cpfDaAluna: dc.valor };
   }
 
   const n = normalizarNome(nome, { de: 'nome' });
@@ -861,51 +871,62 @@ function comporResposta(entrada, { estado, quando } = {}) {
 }
 
 /**
- * O E-MAIL QUE LEVA O LINK DE ACESSO (10/12/2026).
+ * O E-MAIL QUE LEVA O LINK **E O CÓDIGO** (10/12/2026).
  *
- * «E aí eu gero o link no raiz com esses dados que já vieram e aí vai, dispara pra esse WhatsApp e
+ * «Aí eu gero o link no raiz com esses dados que já vieram e aí vai, dispara pra esse WhatsApp e
  * pra esse e-mail o link com o token de acesso.»
  *
  * ESCREVE-SE PARA QUEM VAI USAR O APARELHO, e não para quem abriu o chamado — o destinatário é o
  * `destino` da entrada, e é por isso que ele é obrigatório neste tipo. O nome no cumprimento também
  * é o dele: quem recebe é a dona Maria, não a secretária que escreveu.
  *
- * O PRAZO VAI DITO, em dias, e não em «uma semana»: sete é o número que o registo guarda, e a
- * pessoa tem de poder contá-lo. E vai dito que **serve uma vez** — é a regra do link (D3), e
- * descobri-la ao segundo clique seria uma surpresa má.
+ * **MUDOU A 10/12, e as três mudanças são dela:**
  *
- * NENHUMA PALAVRA TÉCNICA: não há token, hash, IP nem «vaga». Há um link, um prazo e uma instrução.
+ *   · **o código vai junto** (§10.4, forma (a)) — e vai dito não como castigo, mas como o que ele é:
+ *     é ele que impede que o link, reencaminhado, abra o relatório de uma criança;
+ *   · **saiu o prazo.** O link não expira: o relatório não é um documento que se emite, é um lugar
+ *     que se atualiza. Escrever «vale sete dias» seria mentir a partir do dia 11;
+ *   · **saiu o «serve uma vez».** O link serve a família — até quatro aparelhos, e o mesmo código
+ *     em cada um.
+ *
+ * O NOME DA ALUNA ENTRA, porque é a âncora: quem recebe precisa de saber que este link é do
+ * relatório de alguém, e não da escola inteira.
+ *
+ * NENHUMA PALAVRA TÉCNICA: não há token, hash, IP nem «vaga». Há um link, um código e uma instrução.
  */
-function comporLinkDeAcesso(entrada, { link, quando, expiraEm } = {}) {
+function comporLinkDeAcesso(entrada, { link, codigo, aluna, quando } = {}) {
   const e = entrada || {};
   const destino = (e && e.destino) || {};
   const nome = String(destino.nome || '').trim() || String(e.nome || '').trim() || '';
   const escola = String(e.escola || '').trim() || '(sem escola)';
   const endereco = String(link || '').trim();
+  const senha = String(codigo || '').trim();
+  const deQuem = String((aluna && aluna.apelido) || '').trim();
   const em = String(quando || new Date().toISOString());
-  const prazo = String(expiraEm || '').trim();
-  const dias = prazo && Number.isFinite(new Date(prazo).getTime())
-    ? Math.max(0, Math.round((new Date(prazo).getTime() - new Date(em).getTime()) / 86400000))
-    : null;
 
   const linhas = [];
   linhas.push(nome ? 'Olá, ' + nome + '.' : 'Olá.');
   linhas.push('');
-  linhas.push('A escola ' + escola + ' pediu a liberação de um aparelho para você abrir o Sistema '
-    + 'Lastro, e a liberação foi autorizada.');
+  linhas.push('A escola ' + escola + ' liberou o acesso'
+    + (deQuem ? ' ao relatório de ' + deQuem : '') + ' no Sistema Lastro.');
   linhas.push('');
   linhas.push('ABRA ESTE LINK NO APARELHO QUE VOCÊ VAI USAR:');
   linhas.push('');
   linhas.push(endereco);
   linhas.push('');
-  linhas.push('Abra pelo telemóvel ou pelo computador em que você vai trabalhar. É esse aparelho que '
-    + 'fica autorizado — e o link só serve uma vez.');
-  if (dias !== null) {
+  if (senha) {
+    linhas.push('O CÓDIGO DE ACESSO É:');
     linhas.push('');
-    linhas.push('O link vale por ' + dias + (dias === 1 ? ' dia' : ' dias') + '.');
+    linhas.push(senha);
+    linhas.push('');
+    linhas.push('Digite o código na primeira vez, neste aparelho. Nas vezes seguintes ele não volta '
+      + 'a ser pedido.');
   }
   linhas.push('');
-  linhas.push('Se precisar de entrar de outro aparelho, peça um link novo à escola.');
+  linhas.push('Este mesmo link e este mesmo código servem até quatro aparelhos. Para entrar no '
+    + 'segundo, abra o link nele e digite o código outra vez.');
+  linhas.push('');
+  linhas.push('Se precisar de mais de quatro aparelhos, peça à escola.');
   linhas.push('');
   linhas.push('Este aviso é automático. Se precisar de falar com o sistema, escreva para '
     + DESTINO_DO_PEDIDO + '.');
@@ -915,27 +936,30 @@ function comporLinkDeAcesso(entrada, { link, quando, expiraEm } = {}) {
   const html = [
     '<div style="font-family:Georgia,serif;color:#2b2b2b;line-height:1.55;max-width:34rem">',
     '<p style="margin:0 0 12px">' + (nome ? 'Olá, ' + escapar(nome) + '.' : 'Olá.') + '</p>',
-    '<p style="margin:0 0 16px">A escola <strong>' + escapar(escola) + '</strong> pediu a liberação '
-      + 'de um aparelho para você abrir o <strong>Sistema Lastro</strong>, e a liberação foi '
-      + 'autorizada.</p>',
+    '<p style="margin:0 0 16px">A escola <strong>' + escapar(escola) + '</strong> liberou o acesso'
+      + (deQuem ? ' ao relatório de <strong>' + escapar(deQuem) + '</strong>' : '')
+      + ' no <strong>Sistema Lastro</strong>.</p>',
     '<p style="margin:0 0 8px">Abra este link <strong>no aparelho que você vai usar</strong>:</p>',
     '<p style="margin:0 0 16px"><a href="' + escapar(endereco) + '" '
       + 'style="display:inline-block;padding:10px 16px;border:1px solid #6b1f2e;border-radius:12px;'
       + 'background:#6b1f2e;color:#fbf8f3;text-decoration:none;font-family:system-ui,sans-serif">'
       + 'Abrir o Sistema Lastro</a></p>',
     '<p style="margin:0 0 8px;word-break:break-all;color:#5a5a5a">' + escapar(endereco) + '</p>',
-    '<p style="margin:0 0 16px">É esse aparelho que fica autorizado — e o link '
-      + '<strong>só serve uma vez</strong>.'
-      + (dias !== null ? ' Ele vale por ' + dias + (dias === 1 ? ' dia' : ' dias') + '.' : '')
-      + '</p>',
-    '<p style="margin:0;color:#5a5a5a">Se precisar de entrar de outro aparelho, peça um link novo '
-      + 'à escola.</p>',
+    senha
+      ? '<p style="margin:0 0 8px">O código de acesso é:</p>'
+        + '<p style="margin:0 0 16px;font-family:system-ui,sans-serif;font-size:1.6rem;'
+        + 'letter-spacing:.35em;font-weight:700;color:#6b1f2e">' + escapar(senha) + '</p>'
+        + '<p style="margin:0 0 16px">Digite o código na primeira vez, neste aparelho. Nas vezes '
+        + 'seguintes ele não volta a ser pedido.</p>'
+      : '',
+    '<p style="margin:0;color:#5a5a5a">Este mesmo link e este mesmo código servem até quatro '
+      + 'aparelhos. Se precisar de mais, peça à escola.</p>',
     '</div>',
   ].join('');
 
   return {
     para: [String(destino.email || '').trim()].filter(Boolean),
-    assunto: 'O seu acesso ao Sistema Lastro — link de liberação',
+    assunto: 'O seu acesso ao Sistema Lastro — link e código',
     texto: linhas.join('\n'),
     html,
   };

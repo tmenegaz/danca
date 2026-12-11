@@ -496,6 +496,7 @@ const ENTRADA = {
          * o link, e sem ele o pedido não serve para nada. Sem os três campos o pedido é recusado —
          * e a prova mediria «o pedido sobreviveu» sobre um pedido que nunca nasceu. */
         destinoNome: 'Ana Souza', destinoEmail: 'ana@exemplo.com', destinoTelefone: '53988887777',
+        destinoCpf: '111.444.777-35',
       }),
     }), { PADD_KV: kv, ESCOLA_SLUG: 'breu' }, { enviar: async () => ({ enviado: true }) });
 
@@ -527,6 +528,7 @@ const ENTRADA = {
         nome: 'Ana', escola: 'Outra', email: 'a@b.test', telefone: '53999990000',
         tipo: 'mais-um-aparelho', escolaSlug: 'viva',
         destinoNome: 'Ana Souza', destinoEmail: 'ana@exemplo.com', destinoTelefone: '53988887777',
+        destinoCpf: '111.444.777-35',
       }),
     }), envDaEscola, { enviar: async () => ({ enviado: true }) });
     const salvo = JSON.parse(gravado || '[]')[0] || {};

@@ -1984,6 +1984,11 @@ function paginaDosContatos({ contatos } = {}) {
               ? '<br><span class="sub">para <strong>' + esc(e.destino.nome) + '</strong>'
                 + '<br>' + esc(e.destino.email)
                 + (e.destino.telefone ? '<br>' + esc(e.destino.telefone) : '')
+                /* A ALUNA (10/12/2026) — o CPF é a âncora do link, e é ele que ela confere antes
+                 * de gerar. Sem esta linha, o painel diria para quem vai o link e não diria de
+                 * quem é o relatório — que foi exactamente o que o teste dela mostrou. */
+                + (e.destino.cpfDaAluna
+                  ? '<br>aluna, CPF ' + esc(e.destino.cpfDaAluna) : '')
                 + '</span>'
               : '')
             + '</td>' +
@@ -2034,10 +2039,17 @@ function paginaDosContatos({ contatos } = {}) {
       '      var linha = botao.closest("td") || botao.parentNode;' +
       '      var bloco = document.createElement("div");' +
       '      bloco.className = "caixa nota";' +
-      '      bloco.innerHTML = "<p><strong>Link de acesso</strong> — copie agora: ele não se volta a mostrar.</p>";' +
+      '      bloco.innerHTML = "<p><strong>Link e código</strong> — copie agora: não se voltam a mostrar.</p>";' +
       '      var campo = document.createElement("input");' +
       '      campo.readOnly = true; campo.value = d.link; campo.style.width = "100%";' +
       '      bloco.appendChild(campo);' +
+      /* O CÓDIGO VAI AO LADO, e é a segunda metade do que ela manda (10/12/2026). Sem ele, o link
+       * chega à pessoa e a página pede um número que ninguém tem. */
+      '      var codigo = document.createElement("p");' +
+      '      codigo.className = "sub";' +
+      '      codigo.innerHTML = "<strong>Código de seis dígitos:</strong> " + (d.codigo || "—") +' +
+      '        (d.aluna && d.aluna.apelido ? " · aluna " + d.aluna.apelido : "");' +
+      '      bloco.appendChild(codigo);' +
       '      var copiar = document.createElement("button");' +
       '      copiar.type = "button"; copiar.className = "acao secundario pequena"; copiar.textContent = "Copiar";' +
       '      copiar.onclick = function () {' +
@@ -2052,8 +2064,8 @@ function paginaDosContatos({ contatos } = {}) {
       '      var estado = document.createElement("p");' +
       '      estado.className = "sub";' +
       '      estado.textContent = d.email && d.email.enviado' +
-      '        ? "O e-mail com o link saiu para quem vai usar o aparelho."' +
-      '        : "O e-mail NÃO saiu (" + ((d.email && d.email.motivo) || "motivo não declarado") + ") — mande pelo WhatsApp, que é o link aqui em cima.";' +
+      '        ? "O e-mail com o link e o código saiu para quem vai usar o aparelho."' +
+      '        : "O e-mail NÃO saiu (" + ((d.email && d.email.motivo) || "motivo não declarado") + ") — mande pelo WhatsApp, com o link e o código aqui em cima.";' +
       '      bloco.appendChild(estado);' +
       '      linha.appendChild(bloco);' +
       '      botao.style.display = "none";' +

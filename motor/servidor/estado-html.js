@@ -48,6 +48,28 @@ const CSS = [
   '.acoes a{display:inline-block;padding:10px 16px;border:1px solid var(--burgundy);' +
     'border-radius:var(--raio-2);background:var(--branco);color:var(--burgundy);' +
     'font:500 15px/1.5 var(--ui);text-decoration:none}',
+  /* O FORMULÁRIO DO CÓDIGO (10/12/2026). A página do link passou a pedir seis dígitos, e por isso
+   * passou a ter um campo e um botão — as duas peças que ela ainda não desenhava.
+   *
+   * AS MEDIDAS SÃO AS DA FOLHA, copiadas e não inventadas: `input` é 15px/1.5 na `--ui`, padding
+   * `9px 12px`, filete de 1px na `--borda-campo` e raio 2; o `button` é o mesmo do `.acoes a`, com
+   * `--burgundy` no filete e no texto. Esta página DECLARA a folha porque é servida sozinha, e o
+   * `check-identidade` confere que os valores batem com `tools/templates/ciclo.css`.
+   *
+   * O CAMPO É CENTRADO E ESPAÇADO porque o que se digita são seis algarismos: `letter-spacing` de
+   * .35em e `text-align:center` deixam o número legível de relance, e é a diferença entre copiar da
+   * mensagem com confiança e copiar com dúvida. */
+  ':root{--esp-3:12px;--borda-campo:var(--gold-borda);--campo-fundo:var(--branco);}',
+  'form{margin-top:1.1rem}',
+  'label{display:block;font:500 13px/1.4 var(--ui);color:var(--gold-texto);margin-bottom:.35rem}',
+  'input{width:100%;box-sizing:border-box;font:15px/1.5 var(--ui);padding:9px 12px;color:var(--tinta);' +
+    'background:var(--campo-fundo);border:1px solid var(--borda-campo);border-radius:var(--raio-2)}',
+  '#codigo{letter-spacing:.35em;text-align:center;font-size:1.25rem}',
+  'button{margin-top:12px;padding:10px 16px;border:1px solid var(--burgundy);' +
+    'border-radius:var(--raio-2);background:var(--branco);color:var(--burgundy);' +
+    'font:500 15px/1.5 var(--ui);cursor:pointer}',
+  '.erro{color:var(--burgundy)}',
+  '.discreto{color:var(--gold-texto);font-size:15px}',
 ].join('');
 
 function esc(valor) {

@@ -92,20 +92,87 @@ async function lerIps(kv, escola) {
 }
 
 /**
+ * A ALUNA, ACHADA PELO CPF — a ÂNCORA do link (10/12/2026).
+ *
+ * «Tem que ancorar em Aluna, porque a aluna ela pode estar em mais de uma turma, mais de um
+ * professor, mais de uma modalidade. […] Eu acho que é o CPF. Eu acho que é assim que a gente
+ * consegue saber como é que vai liberar, pelo CPF que tá cadastrado da aluna.»
+ *
+ * E é: o CPF é **obrigatório** no cadastro desde 18/11/2026 (`bastidores.js`, as duas portas), é
+ * **único entre as alunas ativas** (a rota recusa o repetido com o nome da dona), e é a chave que
+ * liga as passagens da mesma pessoa. O `id`, esse, é derivado do apelido e nasce um por passagem —
+ * serve para o registo, não para encontrar a pessoa.
+ *
+ * **O QUE AQUI SE DEVOLVE É O PAR `{ id, apelido }`, E NUNCA O CPF.** O CPF é a chave com que ela
+ * encontra a aluna; o link não o carrega, pela mesma razão que a §5.2 dá para o `alunaId`: um dado
+ * no endereço é um dado que se forja. Quem chama pode mostrá-lo na tela; o registo do acesso não o
+ * guarda.
+ *
+ * **SÓ AS ATIVAS.** Quem saiu da escola (`desligadaEm`) não recebe link: o relatório dela deixou de
+ * estar a ser escrito, e um link novo para quem já saiu abriria uma página que não muda.
+ */
+async function alunaPorCpf({ kv, escola, cpf }) {
+  const e = String(escola || '').trim();
+  if (!e) return { ok: false, erro: 'não se sabe de que escola é esta aluna' };
+
+  const escrito = String(cpf == null ? '' : cpf).trim();
+  if (!escrito) return { ok: false, campo: 'alunaCpf', erro: 'informe o CPF da aluna — é por ele que se sabe de quem é o relatório' };
+
+  const cadastro = require('../nucleo/cadastro-da-escola.js');
+  const normalizado = cadastro.normalizarCpf(escrito, { de: 'CPF da aluna' });
+  if (!normalizado.ok) return { ok: false, campo: 'alunaCpf', erro: normalizado.erro };
+
+  const lido = await lerBruto(kv, RAIZ + '/' + e + '/alunas');
+  if (!lido.ok) return { ok: false, erro: lido.erro };
+
+  const registos = lerLista(lido.valor);
+  /* A COMPARAÇÃO É PELOS DÍGITOS. O cadastro grava o CPF normalizado, mas há registos antigos com a
+   * pontuação que a pessoa escreveu — e um CPF formatado contra um normalizado é uma diferença de
+   * três caracteres que faria a direção ler «não há aluna com este CPF» sobre uma aluna que está
+   * ali à frente. */
+  const digitos = (v) => String(v == null ? '' : v).replace(/\D/g, '');
+  const achada = registos.find((r) => r && !r.desligadaEm && r.cpf
+    && digitos(r.cpf) === normalizado.valor);
+  if (!achada) {
+    return {
+      ok: false, campo: 'alunaCpf',
+      erro: 'não há aluna nesta escola com o CPF ' + normalizado.valor + ' — confira o número, ou cadastre a aluna primeiro',
+    };
+  }
+
+  /* UM REGISTO SEM `id` É ANTERIOR AO CPF OBRIGATÓRIO (18/11/2026), portanto não devia ter chegado
+   * aqui. Se chegar, é uma inconsistência e diz-se — inventar um id derivado do apelido seria
+   * duplicar aqui a regra que o `bastidores.js` aplica lá. */
+  const id = String(achada.id || '').trim();
+  if (!id) {
+    return { ok: false, erro: 'o registo desta aluna é antigo e não tem identificador — abra a ficha dela no Estúdio e grave-a outra vez' };
+  }
+
+  return { ok: true, aluna: { id, apelido: String(achada.apelido || '').trim() }, cpf: normalizado.valor };
+}
+
+/**
  * CRIA UM LINK. O token nasce AQUI, aparece uma vez, e o KV guarda só o hash.
  *
- * A ORDEM NÃO É NEGOCIÁVEL: o token nasce, o hash calcula-se, o registo valida-se com o hash na
- * mão, e só depois se acrescenta à lista. Um registo criado sem hash seria uma linha que nunca abre
- * nada — e o plano é explícito: sem hash, não se guarda.
+ * **E O CÓDIGO NASCE AQUI TAMBÉM, pela mesma razão** (10/12/2026): aparece uma vez, ao lado do link,
+ * para ela poder mandar os dois; o KV guarda só o hash, salgado com o hash do token
+ * (`liberacao.hashDoCodigo`). Um código guardado em claro seria um código que qualquer leitura do
+ * KV entrega.
+ *
+ * A ORDEM NÃO É NEGOCIÁVEL: o token nasce, os dois hashes calculam-se, o registo valida-se com eles
+ * na mão, e só depois se acrescenta à lista. Um registo criado sem hash seria uma linha que nunca
+ * abre nada — e o plano é explícito: sem hash, não se guarda.
  */
-async function criarLink({ kv, escola, corpo, quando }) {
+async function criarLink({ kv, escola, corpo, aluna, quando }) {
   const e = String(escola || '').trim();
   if (!e) return { ok: false, erros: [{ campo: 'escola', erro: 'não se sabe de que escola é este acesso' }] };
   const agora = String(quando || new Date().toISOString());
   const token = segredo.novoToken();
   const hash = await segredo.hashDoToken(liberacao.AMBITO, token);
+  const codigo = liberacao.novoCodigo();
+  const codigoHash = await liberacao.hashDoCodigo(hash, codigo);
 
-  const criado = liberacao.criar(corpo || {}, { escola: e, hash, quando: agora });
+  const criado = liberacao.criar(corpo || {}, { escola: e, hash, codigoHash, aluna, quando: agora });
   if (!criado.ok) return criado;
 
   const lido = await lerAcessos(kv, e);
@@ -117,7 +184,7 @@ async function criarLink({ kv, escola, corpo, quando }) {
   const gravado = await gravar(kv, chaveDosAcessos(e), lista);
   if (!gravado.ok) return { ok: false, erros: [{ campo: 'armazenamento', erro: gravado.erro }] };
 
-  return { ok: true, token, registo: criado.registo };
+  return { ok: true, token, codigo, registo: criado.registo };
 }
 
 /**
@@ -128,8 +195,12 @@ async function criarLink({ kv, escola, corpo, quando }) {
  *
  * `rede` vem de quem mediu o pedido (`{ ip, asn, colo, pais }`), e vem de FORA deste ficheiro: o
  * motor não sabe de onde veio um pedido, e é a fronteira de rede que sabe.
+ *
+ * `codigo` é o que a pessoa digitou, e `aparelho` é o id que veio no cookie. Os dois são opcionais
+ * aqui e é o núcleo que decide: com o aparelho na lista, entra sem código; sem aparelho, o código é
+ * obrigatório — e o hash dele é calculado **aqui**, porque o núcleo não calcula, compara.
  */
-async function abrirLink({ kv, escola, token, rede, quando }) {
+async function abrirLink({ kv, escola, token, rede, codigo, aparelho, quando }) {
   const e = String(escola || '').trim();
   const t = String(token || '').trim();
   if (!e || !t) return { ok: false, estado: 'inexistente' };
@@ -143,12 +214,33 @@ async function abrirLink({ kv, escola, token, rede, quando }) {
 
   const atual = lido.lista[i];
   const agora = String(quando || new Date().toISOString());
-  const aberto = liberacao.abrir(atual, rede, agora);
+  const calculado = codigo ? await liberacao.hashDoCodigo(hash, codigo) : '';
+  const aberto = liberacao.abrir(atual, {
+    rede, aparelho, codigoHash: calculado,
+  }, agora);
+
   if (!aberto.ok) {
-    /* O QUE JÁ NÃO ABRE NÃO SE REESCREVE. Um link usado, expirado ou revogado devolve o seu estado e
-     * a lista fica como está — escrevê-la outra vez abriria a janela de consistência do KV (uma
-     * escrita a reescrever o que outra acabou de gravar) sem mudar nada. */
-    return { ok: false, estado: aberto.estado, registo: atual };
+    /* O QUE JÁ NÃO ABRE NÃO SE REESCREVE — COM UMA EXCEPÇÃO, e ela é o contador.
+     *
+     * Um link revogado ou cheio devolve o seu estado e a lista fica como está: escrevê-la outra vez
+     * abriria a janela de consistência do KV (uma escrita a reescrever o que outra acabou de gravar)
+     * sem mudar nada. **Mas o código errado tem de ser contado**, senão o tecto de dez tentativas
+     * seria decoração — e é ele que impede um link reencaminhado de ser aberto por tentativa. */
+    if (aberto.estado === 'codigo-errado' && aberto.registo) {
+      const contada = lido.lista.slice();
+      contada[i] = aberto.registo;
+      await gravar(kv, chaveDosAcessos(e), contada);
+    }
+    return {
+      ok: false, estado: aberto.estado, registo: aberto.registo || atual, quantos: aberto.quantos,
+    };
+  }
+
+  /* UM APARELHO CONHECIDO NÃO GASTA VAGA NEM ESCREVE NADA. O `aberto.registo` é o mesmo objecto que
+   * veio da lista; gravar aqui seria uma escrita por cada abertura, e o KV é eventualmente
+   * consistente — duas escritas seguidas podem apagar-se uma à outra. */
+  if (!aberto.novo) {
+    return { ok: true, novo: false, aparelho: aberto.aparelho, registo: atual };
   }
 
   const lista = lido.lista.slice();
@@ -156,15 +248,19 @@ async function abrirLink({ kv, escola, token, rede, quando }) {
   const gravado = await gravar(kv, chaveDosAcessos(e), lista);
   if (!gravado.ok) return { ok: false, estado: 'leitura-falhou', erro: gravado.erro };
 
-  /* A VAGA ENTRA NA LISTA DE ENDEREÇOS DA ESCOLA. Se esta escrita falhar, o link fica aberto e o
+  const novos = liberacao.aparelhosDe(aberto.registo);
+  const este = novos.find((a) => a.id === aberto.aparelho) || {};
+
+  /* A VAGA ENTRA NA LISTA DE ENDEREÇOS DA ESCOLA. Se esta escrita falhar, o link fica autorizado e o
    * registo guarda a rede — mas a 0a não veria o aparelho, e a pessoa continuaria sem entrar. É por
-   * isso que a falha é DITA (`ok: false`), e não engolida: uma página a dizer «acesso liberado»
-   * sobre um endereço que ninguém autorizou seria a mentira que este mecanismo existe para não
-   * contar. */
-  const posto = await anotarOAparelho({ kv, escola: e, registo: aberto.registo, quando: agora });
+   * isso que a falha é DITA (`ok: false`), e não engolida: uma página a dizer «acesso liberado» sobre
+   * um endereço que ninguém autorizou seria a mentira que este mecanismo existe para não contar. */
+  const posto = await anotarOAparelho({
+    kv, escola: e, registo: aberto.registo, ip: este.ip, quando: agora,
+  });
   if (!posto.ok) return { ok: false, estado: 'lista-nao-gravada', erro: posto.erro, registo: aberto.registo };
 
-  return { ok: true, registo: aberto.registo };
+  return { ok: true, novo: true, aparelho: aberto.aparelho, registo: aberto.registo };
 }
 
 /**
@@ -179,24 +275,26 @@ async function abrirLink({ kv, escola, token, rede, quando }) {
  * caso contrário duas pessoas no mesmo escritório gastariam duas das quatro vagas do mesmo
  * endereço.
  */
-async function anotarOAparelho({ kv, escola, registo, quando }) {
+async function anotarOAparelho({ kv, escola, registo, ip, quando }) {
   const lido = await lerIps(kv, escola);
   if (!lido.ok) return { ok: false, erro: lido.erro };
-  const rede = (registo && registo.redeDoAcesso) || {};
-  const ip = String(rede.ip || '').trim();
-  if (!ip) return { ok: false, erro: 'o registo ficou sem endereço' };
+  const ende = String((ip || (registo && registo.redeDoAcesso && registo.redeDoAcesso.ip) || '')).trim();
+  if (!ende) return { ok: false, erro: 'o registo ficou sem endereço' };
 
   const em = String(quando || new Date().toISOString());
   const pessoa = (registo && registo.pessoa) || {};
   const lista = lido.lista.slice();
-  const i = lista.findIndex((l) => l && String(l.rede || '') === ip);
+  const i = lista.findIndex((l) => l && String(l.rede || '') === ende);
 
   if (i === -1) {
     lista.push({
-      rede: ip,
+      rede: ende,
       tipo: 'aparelho',
       desde: em,
-      expiraEm: (registo && registo.expiraEm) || null,
+      /* SEM PRAZO DESDE 10/12 (D4'): a linha deixou de expirar porque o link deixou de expirar. O
+       * campo fica com `null` e não desaparece — quem lê a lista precisa de saber que a ausência de
+       * prazo é uma decisão, e não um dado que se perdeu. */
+      expiraEm: null,
       acesso: (registo && registo.id) || null,
       pessoas: [{ nome: String(pessoa.nome || ''), em }],
     });
@@ -210,7 +308,7 @@ async function anotarOAparelho({ kv, escola, registo, quando }) {
       /* A ESPÉCIE NÃO SE PROMOVE A `casa`: uma rede que já era da escola continua a ser da escola,
        * e uma que foi autorizada por link continua a ser um aparelho — mesmo que o mesmo IP apareça
        * outra vez por outra via. */
-      expiraEm: (registo && registo.expiraEm) || linha.expiraEm || null,
+      expiraEm: linha.expiraEm || null,
       acesso: (registo && registo.id) || linha.acesso || null,
       pessoas,
     });
@@ -251,32 +349,67 @@ async function revogarLink({ kv, escola, id, motivo, quando }) {
 
   /* A VAGA SAI. E sai só a vaga: o mesmo endereço pode ter outra pessoa autorizada por outro link,
    * e a rede da escola nunca depende disto (a linha de espécie `casa` não é tocada). */
-  const ip = String((feito.registo.redeDoAcesso || {}).ip || '').trim();
-  if (ip) {
-    const ips = await lerIps(kv, e);
-    if (ips.ok) {
-      const outra = ips.lista.filter((l) => !(l && l.tipo === 'aparelho'
-        && String(l.acesso || '') === alvo));
-      if (outra.length !== ips.lista.length) await gravar(kv, chaveDosIps(e), outra);
-    }
+  const ips = await lerIps(kv, e);
+  if (ips.ok) {
+    const outra = ips.lista.filter((l) => !(l && l.tipo === 'aparelho'
+      && String(l.acesso || '') === alvo));
+    if (outra.length !== ips.lista.length) await gravar(kv, chaveDosIps(e), outra);
   }
 
   return { ok: true, mudou: true, registo: feito.registo };
 }
 
-/** A lista pronta para a tela: sem o hash, sem o token, e com o estado já resolvido. */
-function paraATela(lista, agora) {
+/**
+ * TIRA UM APARELHO — a operação «remover» da §10.4, e não «atualizar», que não existe.
+ *
+ * `aparelho` é o id que vai no cookie. Remover apaga a vaga e **acrescenta um elo** ao histórico, com
+ * data: o passado acrescenta-se, não se reescreve.
+ *
+ * O endereço **não sai da lista de IPs** por esta via, e é deliberado: essa lista guarda *de onde* se
+ * entra, e o mesmo telemóvel pode ter dois acessos de duas pessoas. Só a revogação do acesso inteiro
+ * tira a linha.
+ */
+async function removerAparelhoDoLink({ kv, escola, id, aparelho, quando }) {
+  const e = String(escola || '').trim();
+  const alvo = String(id || '').trim();
+  if (!e || !alvo) return { ok: false, erro: 'não há acesso com este id' };
+
+  const lido = await lerAcessos(kv, e);
+  if (!lido.ok) return { ok: false, erro: lido.erro };
+  const i = lido.lista.findIndex((a) => a && a.id === alvo);
+  if (i === -1) return { ok: false, erro: 'esse acesso já não está na lista' };
+
+  const feito = liberacao.removerAparelho(lido.lista[i], aparelho, quando);
+  if (!feito.ok) return feito;
+  if (!feito.mudou) return { ok: true, mudou: false, registo: feito.registo };
+
+  const lista = lido.lista.slice();
+  lista[i] = feito.registo;
+  const gravado = await gravar(kv, chaveDosAcessos(e), lista);
+  if (!gravado.ok) return { ok: false, erro: gravado.erro };
+  return { ok: true, mudou: true, registo: feito.registo };
+}
+
+/** A lista pronta para a tela: sem o hash, sem o token, sem o código — e com o estado já resolvido. */
+function paraATela(lista) {
   const arr = Array.isArray(lista) ? lista : [];
   return arr.map((a) => {
-    const visto = liberacao.estadoDoRegisto(a, agora);
+    const aparelhos = liberacao.aparelhosDe(a).map((x) => ({
+      id: x.id,
+      em: x.em || null,
+      ip: x.ip || null,
+      pais: x.pais || null,
+    }));
+    const visto = liberacao.estadoDoRegisto(a);
     return {
       id: a.id,
+      aluna: a.aluna || null,
       pessoa: a.pessoa || {},
       motivo: a.motivo || null,
       criadoEm: a.criadoEm || null,
-      expiraEm: a.expiraEm || null,
-      abertoEm: a.abertoEm || null,
-      redeDoAcesso: a.redeDoAcesso || null,
+      aparelhos,
+      quantosAparelhos: aparelhos.length,
+      vagasLivres: liberacao.vagasLivres(a),
       revogadoEm: a.revogadoEm || null,
       estado: visto.estado,
       frase: liberacao.fraseDoEstado(visto.estado),
@@ -291,9 +424,11 @@ module.exports = {
   lerLista,
   lerAcessos,
   lerIps,
+  alunaPorCpf,
   criarLink,
   abrirLink,
   revogarLink,
+  removerAparelhoDoLink,
   anotarOAparelho,
   paraATela,
 };

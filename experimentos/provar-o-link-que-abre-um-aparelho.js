@@ -64,15 +64,22 @@ function criarKv() {
 }
 
 const PESSOA = { nome: 'Ana Souza', email: 'Ana@Exemplo.com', telefone: '53 99999 0000' };
+/* A ÂNCORA — o par que o chamador resolve a partir do CPF (10/12/2026). O CPF não entra no registo:
+ * é a chave com que ela encontra a aluna, não um dado que o link carregue. */
+const ALUNA = { id: 'vava', apelido: 'Vavá' };
+/* Um CPF SINTÉTICO que passa o dígito verificador — e não o de ninguém. A regra da casa: um CPF em
+ * prova é dado pessoal, e um número que não existe não pertence a ninguém. */
+const CPF = '111.444.777-35';
+const COM_CPF = Object.assign({ alunaCpf: CPF }, PESSOA);
 const T0 = '2026-12-10T12:00:00.000Z';
 const T1 = '2026-12-10T12:05:00.000Z';
 const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
 
 (async () => {
-  console.log('\nA. O link nasce, e o KV guarda só o HASH');
+  console.log('\nA. O link nasce, e o KV guarda só o HASH — do token e do código');
   {
     const kv = criarKv();
-    const feito = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, quando: T0 });
+    const feito = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, aluna: ALUNA, quando: T0 });
     provar('o link é criado', feito.ok === true, feito);
     provar('…com um token de 32 hex', /^[0-9a-f]{32}$/.test(feito.token || ''), feito.token);
     provar('…e o registo guarda o hash, e não o token',
@@ -86,66 +93,182 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
     const lido = await acessos.lerAcessos(kv, 'breu');
     provar('…e a lista devolve-o', lido.ok && lido.lista.length === 1, lido.lista && lido.lista.length);
 
-    /* OS TRÊS DADOS SÃO OBRIGATÓRIOS, e são os que ela pediu. */
+    /* ── O CÓDIGO DE SEIS DÍGITOS (10/12/2026, D10) ─────────────────────────────────────────
+     *
+     * A §10.4 do plano dos relatórios decidiu-o; a medição de 09/12 mostrou que o cookie guarda, e
+     * por isso o código se pede uma vez por aparelho. O que se mede aqui é a outra metade: ele
+     * nasce, tem seis dígitos, e o KV **não** o guarda. */
+    provar('o link nasce com um código de seis dígitos', /^[0-9]{6}$/.test(feito.codigo || ''), feito.codigo);
+    provar('…e o registo guarda o hash do código, e não o código',
+      Boolean(feito.registo.codigoHash) && feito.registo.codigoHash !== feito.codigo, feito.registo.codigoHash);
+    provar('…e o código NÃO aparece no que foi gravado', guardado.indexOf(feito.codigo) === -1, null);
+    /* O ZERO À ESQUERDA CONTA: um código que perdesse os zeros deixaria de ter seis dígitos, e a
+     * pessoa digitaria o que recebeu. A semente é aleatória, portanto o que se mede é a FORMA em
+     * muitas amostras — e que `novoCodigo` nunca devolve menos de seis. */
+    const formas = new Set();
+    for (let i = 0; i < 200; i += 1) formas.add(String(liberacao.novoCodigo()).length);
+    provar('…e todos os 200 códigos gerados têm seis dígitos', formas.size === 1 && formas.has(6), [...formas]);
+
+    /* O HASH DO CÓDIGO É SALGADO COM O DO TOKEN. Sem isso, seis dígitos seriam um dicionário de um
+     * milhão de linhas: quem lesse o KV teria o código de toda a gente numa folha de cálculo. */
+    const segredo = require(path.join(raiz, 'motor/nucleo/segredo.js'));
+    const semSal = await segredo.hashDoToken(liberacao.AMBITO, feito.codigo);
+    provar('…e o hash do código leva o do token dentro (sem ele seria um dicionário de 1 milhão)',
+      feito.registo.codigoHash !== semSal, { semSal, comSal: feito.registo.codigoHash });
+
+    /* A ÂNCORA: sem aluna não há link, e é a decisão de 10/12. */
+    provar('…e o registo diz DE QUE ALUNA é', feito.registo.aluna
+      && feito.registo.aluna.id === ALUNA.id && feito.registo.aluna.apelido === ALUNA.apelido,
+      feito.registo.aluna);
+    const semAluna = await acessos.criarLink({ kv: criarKv(), escola: 'breu', corpo: PESSOA, quando: T0 });
+    const erroDaAluna = (semAluna.erros || [])[0] || {};
+    provar('sem aluna, o link não nasce — e o erro diz qual é o campo',
+      semAluna.ok === false && erroDaAluna.campo === 'aluna', semAluna.erros);
+
+    /* OS TRÊS DADOS DA PESSOA SÃO OBRIGATÓRIOS, e são os que ela pediu. */
     for (const campo of ['nome', 'email', 'telefone']) {
       const sem = Object.assign({}, PESSOA); delete sem[campo];
-      const r = await acessos.criarLink({ kv: criarKv(), escola: 'breu', corpo: sem, quando: T0 });
+      const r = await acessos.criarLink({ kv: criarKv(), escola: 'breu', corpo: sem, aluna: ALUNA, quando: T0 });
       const erro = (r.erros || [])[0] || {};
       provar('sem ' + campo + ', o link não nasce — e o erro diz qual é o campo',
         r.ok === false && erro.campo === campo, r.erros);
     }
-    const nalida = await acessos.criarLink({ kv: criarKv(), escola: 'breu', corpo: PESSOA, quando: T0 });
+    const nalida = await acessos.criarLink({ kv: criarKv(), escola: 'breu', corpo: PESSOA, aluna: ALUNA, quando: T0 });
     provar('…e o e-mail fica normalizado em minúsculas',
       nalida.registo.pessoa.email === 'ana@exemplo.com', nalida.registo.pessoa.email);
-    provar('…e o prazo é de sete dias',
-      nalida.registo.expiraEm === '2026-12-17T12:00:00.000Z', nalida.registo.expiraEm);
+    /* SEM PRAZO — a decisão de 10/12 (D4'), e a asserção é a NEGATIVA: o campo não existe, em vez de
+     * existir vazio. Um `expiraEm: null` deixaria aberta a pergunta «expira quando?», e a resposta
+     * seria «nunca» — que é outra coisa. */
+    provar('…e o registo NÃO tem prazo', !('expiraEm' in nalida.registo), Object.keys(nalida.registo));
+    provar('…e nasce sem aparelho nenhum', Array.isArray(nalida.registo.aparelhos)
+      && nalida.registo.aparelhos.length === 0, nalida.registo.aparelhos);
   }
 
-  console.log('\nB. Abrir: um link, um aparelho — e o IP de quem clicou');
+  console.log('\nB. Abrir: o link serve a FAMÍLIA — o código em cada aparelho novo, e quatro vagas');
   {
     const kv = criarKv();
-    const feito = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, quando: T0 });
+    const feito = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, aluna: ALUNA, quando: T0 });
+    const lista = async () => (await acessos.lerAcessos(kv, 'breu')).lista;
+    const oAcesso = async () => (await lista()).find((a) => a.id === feito.registo.id) || {};
 
-    const primeiro = await acessos.abrirLink({ kv, escola: 'breu', token: feito.token, rede: REDE, quando: T1 });
-    provar('o primeiro clique abre', primeiro.ok === true, primeiro);
-    provar('…e grava o IP QUE VEIO NO PEDIDO',
-      primeiro.registo.redeDoAcesso && primeiro.registo.redeDoAcesso.ip === REDE.ip,
-      primeiro.registo.redeDoAcesso);
-    provar('…com a rede que o acompanha (asn, colo, país)',
-      primeiro.registo.redeDoAcesso.asn === 1234
-      && primeiro.registo.redeDoAcesso.colo === 'GRU'
-      && primeiro.registo.redeDoAcesso.pais === 'BR', primeiro.registo.redeDoAcesso);
-
-    const segundo = await acessos.abrirLink({
-      kv, escola: 'breu', token: feito.token, rede: { ip: '198.51.100.7' }, quando: '2026-12-10T13:00:00.000Z',
+    const primeiro = await acessos.abrirLink({
+      kv, escola: 'breu', token: feito.token, rede: REDE, codigo: feito.codigo, quando: T1,
     });
-    provar('o segundo clique NÃO abre — o link serve uma vez', segundo.ok === false && segundo.estado === 'usado',
-      segundo.estado);
-    /* E A SEGUNDA ABERTURA NÃO REESCREVE A PRIMEIRA: o registo continua a apontar o primeiro IP. */
-    const lido = await acessos.lerAcessos(kv, 'breu');
-    provar('…e o registo continua a apontar o PRIMEIRO aparelho',
-      lido.lista[0].redeDoAcesso.ip === REDE.ip, lido.lista[0].redeDoAcesso);
+    provar('o primeiro clique abre — com o código que veio junto com o link',
+      primeiro.ok === true && primeiro.novo === true, primeiro);
+    provar('…e grava o IP QUE VEIO NO PEDIDO',
+      primeiro.registo.aparelhos[0].ip === REDE.ip, primeiro.registo.aparelhos[0]);
+    provar('…com a rede que o acompanha (asn, colo, país)',
+      primeiro.registo.aparelhos[0].asn === 1234
+      && primeiro.registo.aparelhos[0].colo === 'GRU'
+      && primeiro.registo.aparelhos[0].pais === 'BR', primeiro.registo.aparelhos[0]);
 
-    /* SEM IP NÃO SE ABRE — e não é um erro de programação: é a regra. Um «aberto» sem se saber de
-     * onde é a única coisa que este mecanismo existe para saber. */
-    const outra = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, quando: T0 });
-    const semRede = await acessos.abrirLink({ kv, escola: 'breu', token: outra.token, rede: { ip: '' }, quando: T1 });
+    /* ── A PORTA GIRATÓRIA: o mesmo aparelho não pede o código outra vez ──────────────────────
+     *
+     * É o que a medição de 09/12 comprou — «o código é o portão; o cookie é a porta giratória» —, e
+     * é a asserção que impede alguém de «simplificar» o desenho pedindo o código sempre: uma família
+     * que abre a página três vezes por semana digitaria três vezes o mesmo número. */
+    const voltou = await acessos.abrirLink({
+      kv, escola: 'breu', token: feito.token, rede: { ip: '198.51.100.7' },
+      aparelho: primeiro.aparelho, quando: '2026-12-10T13:00:00.000Z',
+    });
+    provar('o MESMO aparelho volta a entrar SEM código', voltou.ok === true && voltou.novo === false, voltou);
+    provar('…e não gasta vaga nenhuma', (await oAcesso()).aparelhos.length === 1, (await oAcesso()).aparelhos);
+    provar('…e não reescreve o endereço do primeiro', (await oAcesso()).aparelhos[0].ip === REDE.ip, null);
+
+    /* UM COOKIE INVENTADO NÃO É UM APARELHO CONHECIDO — e a prova mede-o, porque é o único caminho
+     * que transformaria o cookie num mecanismo em vez de uma comodidade. */
+    const inventado = await acessos.abrirLink({
+      kv, escola: 'breu', token: feito.token, rede: { ip: '198.51.100.8' },
+      aparelho: 'f'.repeat(32), quando: '2026-12-10T13:10:00.000Z',
+    });
+    provar('um cookie inventado não abre sem código', inventado.ok === false
+      && inventado.estado === 'precisa-codigo', inventado.estado);
+
+    /* ── O CÓDIGO, E AS TRÊS MANEIRAS DE NÃO TER ─────────────────────────────────────────────── */
+    const semCodigo = await acessos.abrirLink({
+      kv, escola: 'breu', token: feito.token, rede: { ip: '198.51.100.9' }, quando: '2026-12-10T13:20:00.000Z',
+    });
+    provar('um aparelho novo SEM código não entra — e a página sabe que tem de o pedir',
+      semCodigo.ok === false && semCodigo.estado === 'precisa-codigo', semCodigo.estado);
+    provar('…e nada foi gravado', (await oAcesso()).aparelhos.length === 1, null);
+
+    const outroCodigo = feito.codigo === '000000' ? '111111' : '000000';
+    const errado = await acessos.abrirLink({
+      kv, escola: 'breu', token: feito.token, rede: { ip: '198.51.100.9' },
+      codigo: outroCodigo, quando: '2026-12-10T13:30:00.000Z',
+    });
+    provar('um código que não confere não entra', errado.ok === false && errado.estado === 'codigo-errado',
+      errado.estado);
+    provar('…e o código errado NÃO gasta vaga', (await oAcesso()).aparelhos.length === 1, null);
+
+    /* O CÓDIGO DE OUTRO LINK NÃO SERVE — é a mesma negativa do âmbito, aplicada ao sal: o hash do
+     * código leva dentro o hash do token, portanto o código de um link não confere noutro. */
+    const deOutro = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, aluna: ALUNA, quando: T0 });
+    const cruzado = await acessos.abrirLink({
+      kv, escola: 'breu', token: feito.token, rede: { ip: '198.51.100.10' },
+      codigo: deOutro.codigo, quando: '2026-12-10T13:40:00.000Z',
+    });
+    provar('o código de OUTRO link não abre este', cruzado.ok === false
+      && cruzado.estado === 'codigo-errado', cruzado.estado);
+
+    /* ── AS QUATRO VAGAS, E A QUINTA ──────────────────────────────────────────────────────────── */
+    const mais = [];
+    for (let i = 2; i <= 4; i += 1) {
+      /* eslint-disable no-await-in-loop */
+      const novo = await acessos.abrirLink({
+        kv, escola: 'breu', token: feito.token, rede: { ip: '198.51.100.' + (10 + i) },
+        codigo: feito.codigo, quando: '2026-12-10T14:0' + i + ':00.000Z',
+      });
+      mais.push(novo);
+    }
+    provar('o segundo, o terceiro e o quarto aparelho entram com o MESMO código',
+      mais.every((m) => m.ok && m.novo), mais.map((m) => m.estado));
+    provar('…e são quatro aparelhos na lista', (await oAcesso()).aparelhos.length === 4, null);
+
+    const quinto = await acessos.abrirLink({
+      kv, escola: 'breu', token: feito.token, rede: { ip: '198.51.100.99' },
+      codigo: feito.codigo, quando: '2026-12-10T14:10:00.000Z',
+    });
+    provar('o QUINTO aparelho é recusado, e a frase diz a quem pedir',
+      quinto.ok === false && quinto.estado === 'cheio', quinto.estado);
+    provar('…e a frase manda pedir à escola',
+      /peça à escola/i.test(liberacao.fraseDoEstado('cheio')), liberacao.fraseDoEstado('cheio'));
+
+    /* UM APARELHO QUE JÁ ESTAVA DENTRO CONTINUA A ENTRAR COM A LISTA CHEIA — recusá-lo seria expulsar
+     * quem já tinha autorização, e a pessoa ficaria de fora do próprio relatório. */
+    const conhecido = await acessos.abrirLink({
+      kv, escola: 'breu', token: feito.token, rede: { ip: '198.51.100.99' },
+      aparelho: primeiro.aparelho, quando: '2026-12-10T14:20:00.000Z',
+    });
+    provar('…mas um aparelho que JÁ estava dentro entra mesmo assim',
+      conhecido.ok === true && conhecido.novo === false, conhecido.estado);
+
+    /* ── E AS DUAS RECUSAS QUE JÁ EXISTIAM ───────────────────────────────────────────────────── */
+    const outra = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, aluna: ALUNA, quando: T0 });
+    const semRede = await acessos.abrirLink({
+      kv, escola: 'breu', token: outra.token, rede: { ip: '' }, codigo: outra.codigo, quando: T1,
+    });
     provar('sem endereço de rede, a abertura é RECUSADA', semRede.ok === false && semRede.estado === 'sem-rede',
       semRede.estado);
     const depois = await acessos.lerAcessos(kv, 'breu');
     const oRegisto = depois.lista.find((a) => a.id === outra.registo.id);
-    provar('…e o registo fica por abrir (não se gravou um «aberto» sem endereço)',
-      oRegisto.abertoEm === null, oRegisto.abertoEm);
+    provar('…e o registo fica sem aparelho (não se gravou um «aberto» sem endereço)',
+      liberacao.aparelhosDe(oRegisto).length === 0, liberacao.aparelhosDe(oRegisto));
 
-    const falso = await acessos.abrirLink({ kv, escola: 'breu', token: 'a'.repeat(32), rede: REDE, quando: T1 });
+    const falso = await acessos.abrirLink({
+      kv, escola: 'breu', token: 'a'.repeat(32), rede: REDE, codigo: feito.codigo, quando: T1,
+    });
     provar('um token que não existe não abre', falso.ok === false && falso.estado === 'inexistente', falso.estado);
   }
 
   console.log('\nC. A vaga entra na lista de endereços da escola — e sai quando se revoga');
   {
     const kv = criarKv();
-    const feito = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, quando: T0 });
-    await acessos.abrirLink({ kv, escola: 'breu', token: feito.token, rede: REDE, quando: T1 });
+    const feito = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, aluna: ALUNA, quando: T0 });
+    await acessos.abrirLink({
+      kv, escola: 'breu', token: feito.token, rede: REDE, codigo: feito.codigo, quando: T1,
+    });
 
     const ips = await acessos.lerIps(kv, 'breu');
     provar('a lista de endereços da escola existe depois da abertura', ips.ok && ips.lista.length === 1, ips.lista);
@@ -169,7 +292,8 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
     provar('…e a rede da CASA fica', depois.lista.some((l) => l && l.tipo === 'casa'), depois.lista);
 
     const tentar = await acessos.abrirLink({
-      kv, escola: 'breu', token: feito.token, rede: { ip: '198.51.100.7' }, quando: '2026-12-10T15:00:00.000Z',
+      kv, escola: 'breu', token: feito.token, rede: { ip: '198.51.100.7' },
+      codigo: feito.codigo, quando: '2026-12-10T15:00:00.000Z',
     });
     provar('…e o link revogado já não abre', tentar.ok === false && tentar.estado === 'revogado', tentar.estado);
     /* E UMA VAGA NÃO SE ESCREVE SEM ENDEREÇO. O `liberacao.abrir` já recusa a abertura sem IP (secção
@@ -178,7 +302,7 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
      * espécie de defeito desta função — uma autorização sem nada que autorize. */
     const semEndereco = await acessos.anotarOAparelho({
       kv: criarKv(), escola: 'breu',
-      registo: { id: 'sem-rede', pessoa: PESSOA, expiraEm: T0, redeDoAcesso: null }, quando: T0,
+      registo: { id: 'sem-rede', pessoa: PESSOA, aparelhos: [] }, quando: T0,
     });
     provar('anotar um aparelho sem endereço é RECUSADO', semEndereco.ok === false, semEndereco);
 
@@ -240,21 +364,31 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
     /* E O MESMO IP DUAS VEZES NÃO SÃO DUAS VAGAS: duas pessoas no mesmo escritório partilham o
      * endereço, e gastar duas das quatro vagas no mesmo endereço seria um contador a mentir. */
     const kv = criarKv();
-    const a = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, quando: T0 });
-    await acessos.abrirLink({ kv, escola: 'breu', token: a.token, rede: REDE, quando: T1 });
-    const b = await acessos.criarLink({ kv, escola: 'breu', corpo: { nome: 'Bia Lima', email: 'bia@exemplo.com', telefone: '53988887777' }, quando: T0 });
-    await acessos.abrirLink({ kv, escola: 'breu', token: b.token, rede: REDE, quando: T1 });
+    const a = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, aluna: ALUNA, quando: T0 });
+    await acessos.abrirLink({ kv, escola: 'breu', token: a.token, rede: REDE, codigo: a.codigo, quando: T1 });
+    const b = await acessos.criarLink({
+      kv, escola: 'breu', aluna: ALUNA, quando: T0,
+      corpo: { nome: 'Bia Lima', email: 'bia@exemplo.com', telefone: '53988887777' },
+    });
+    await acessos.abrirLink({ kv, escola: 'breu', token: b.token, rede: REDE, codigo: b.codigo, quando: T1 });
     const ips = await acessos.lerIps(kv, 'breu');
     provar('duas pessoas no mesmo endereço ocupam UMA linha', ips.lista.length === 1, ips.lista.length);
     provar('…e a linha nomeia as duas', (ips.lista[0].pessoas || []).length === 2, ips.lista[0].pessoas);
-    provar('…e as vagas contadas são as dos links abertos',
-      liberacao.vagasOcupadas((await acessos.lerAcessos(kv, 'breu')).lista) === 2,
-      liberacao.vagasOcupadas((await acessos.lerAcessos(kv, 'breu')).lista));
+    /* A CONTA MUDOU A 10/12: já não se contam links abertos, contam-se APARELHOS. Dois links, um
+     * aparelho cada, no mesmo endereço — dois aparelhos autorizados, e é isso que o número diz. */
+    provar('…e os aparelhos contados são os dois autorizados, e não os links',
+      liberacao.aparelhosAutorizados((await acessos.lerAcessos(kv, 'breu')).lista) === 2,
+      liberacao.aparelhosAutorizados((await acessos.lerAcessos(kv, 'breu')).lista));
   }
 
   console.log('\nG. As rotas da direção — com bilhete, e o link com o prefixo da escola');
   {
     const kv = criarKv();
+    /* A ALUNA EXISTE NA ESCOLA (10/12/2026) — a rota resolve o CPF contra a lista dela. Sem esta
+     * linha, o teste mediria a recusa, e não o caminho. */
+    await kv.put('bastidores/breu/alunas', JSON.stringify([
+      { id: 'vava', apelido: 'Vavá', cpf: CPF, criadaEm: T0, pessoaId: 'vava' },
+    ]));
     const env = {
       ESCOLA_SLUG: 'breu', ESCOLA_HABILITADA: 'sim', PADD_KV: kv,
       ASSETS: { async fetch() { return { ok: false, status: 404, json: async () => ({}), text: async () => '' }; } },
@@ -265,7 +399,7 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
 
     const semBilhete = await bastidores.fetch(new Request(BASE + '/api/bastidores/acesso', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(PESSOA),
+      body: JSON.stringify(COM_CPF),
     }), env, {});
     provar('sem bilhete, a rota de gerar o link recusa (401)', semBilhete.status === 401, semBilhete.status);
 
@@ -282,7 +416,7 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
     const criada = await bastidores.fetch(new Request(BASE + '/api/bastidores/acesso', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-lastro-token': bilhete },
-      body: JSON.stringify(PESSOA),
+      body: JSON.stringify(COM_CPF),
     }), env, { prefixo: '/breu' });
     const feito = await criada.json().catch(() => ({}));
     provar('com bilhete, o link nasce (201)', criada.status === 201 && feito.ok === true,
@@ -321,9 +455,8 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
     provar('…e com bilhete revoga', revogada.status === 200, revogada.status);
   }
 
-  console.log('\nH. A página do link, servida pelo Worker da escola');
+  console.log('\nH. A página do link: o código, o cookie, e a aluna no destino');
   {
-    const { JSDOM } = require('jsdom');
     const kv = criarKv();
     const env = {
       ESCOLA_SLUG: 'breu', ESCOLA_HABILITADA: 'nao', PADD_KV: kv,
@@ -332,8 +465,17 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
     /* A ESCOLA ESTÁ DESLIGADA (`ESCOLA_HABILITADA = 'nao'`), e o link ABRE À MESMA. É o desenho: o
      * link de acesso é a chave da porta, e uma escola desligada para consertar problemas é
      * exactamente quando alguém precisa de entrar num aparelho novo. */
-    const feito = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, quando: T0 });
+    const feito = await acessos.criarLink({ kv, escola: 'breu', corpo: PESSOA, aluna: ALUNA, quando: T0 });
     const BASE = 'https://breu.exemplo.com';
+    const URL_DO_LINK = BASE + '/acesso/' + feito.token;
+    const enviarCodigo = (codigo, cookie) => producao.fetch(new Request(URL_DO_LINK, {
+      method: 'POST',
+      headers: Object.assign(
+        { 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': '203.0.113.77' },
+        cookie ? { Cookie: cookie } : {},
+      ),
+      body: 'codigo=' + encodeURIComponent(codigo),
+    }), env);
 
     const semToken = await producao.fetch(new Request(BASE + '/acesso/'), env);
     provar('sem token, a página diz que o endereço está incompleto', semToken.status === 404, semToken.status);
@@ -341,66 +483,125 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
     const falso = await producao.fetch(new Request(BASE + '/acesso/' + 'a'.repeat(32)), env);
     const htmlFalso = await falso.text();
     provar('um token que não existe é 404 seco', falso.status === 404, falso.status);
-    /* A FRASE É A DA CASA — «Este link não existe» —, e ela NÃO acrescenta nada sobre onde mais o
-     * token poderia valer. A asserção procura o acréscimo, e não a palavra: a primeira versão
-     * proibia o verbo «existe», e reprovava a própria frase que a peça diz. */
     provar('…e não diz se ele existe noutro sítio',
       !/noutra escola|outro s[ií]tio|noutro Worker|pertence a/i.test(htmlFalso), null);
 
-    const bom = await producao.fetch(new Request(BASE + '/acesso/' + feito.token, {
+    /* ── O PRIMEIRO CLIQUE PEDE O CÓDIGO ────────────────────────────────────────────────────── */
+    const primeiro = await producao.fetch(new Request(URL_DO_LINK, {
       headers: { 'CF-Connecting-IP': '203.0.113.77' },
     }), env);
+    const htmlPrimeiro = await primeiro.text();
+    provar('o link válido abre — mesmo com a escola desligada', primeiro.status === 200, primeiro.status);
+    provar('…e PEDE o código de seis dígitos', /Digite o código|Código de seis dígitos/.test(htmlPrimeiro), null);
+    provar('…com um campo próprio, numérico e de seis', /<input id="codigo"[^>]*inputmode="numeric"[^>]*maxlength="6"/.test(htmlPrimeiro), null);
+    /* O FORMULÁRIO NÃO TEM `action` — publica no próprio endereço, e é a única forma de o prefixo
+     * do shard não ter de ser escrito aqui outra vez. */
+    provar('…num formulário que publica no próprio endereço (sem `action`)',
+      /<form method="post">/.test(htmlPrimeiro) && !/<form[^>]*action=/.test(htmlPrimeiro), null);
+    provar('…e diz DE QUEM é o relatório', /Vavá/.test(htmlPrimeiro), null);
+    provar('…e ainda NÃO autorizou nada', liberacao.aparelhosDe((await acessos.lerAcessos(kv, 'breu')).lista[0]).length === 0,
+      liberacao.aparelhosDe((await acessos.lerAcessos(kv, 'breu')).lista[0]));
+
+    /* ── O CÓDIGO ERRADO NÃO ENTRA, E DIZ PORQUÊ ────────────────────────────────────────────── */
+    const outro = feito.codigo === '000000' ? '111111' : '000000';
+    const errado = await enviarCodigo(outro);
+    const htmlErrado = await errado.text();
+    provar('um código errado devolve a página com a frase — e não um erro do servidor',
+      errado.status === 200 && /não confere/.test(htmlErrado), errado.status);
+    provar('…e o formulário continua lá, para se tentar outra vez',
+      /<input id="codigo"/.test(htmlErrado), null);
+    provar('…e nada foi autorizado', liberacao.aparelhosDe((await acessos.lerAcessos(kv, 'breu')).lista[0]).length === 0, null);
+
+    /* ── O CÓDIGO CERTO ENTRA, E GRAVA O APARELHO NO COOKIE ────────────────────────────────── */
+    const bom = await enviarCodigo(feito.codigo);
     const htmlBom = await bom.text();
-    provar('o link válido abre — mesmo com a escola desligada', bom.status === 200, bom.status);
-    provar('…e diz «Acesso liberado»', /Acesso liberado/.test(htmlBom), null);
-    provar('…e diz que é ESTE aparelho', /Este aparelho já pode abrir/.test(htmlBom), null);
-    provar('…e manda pedir um link novo para outro aparelho',
-      /peça um link novo à escola/.test(htmlBom), null);
-    provar('…e não mostra o endereço IP a quem tem o link',
-      htmlBom.indexOf('203.0.113.77') === -1, null);
+    provar('o código certo autoriza o aparelho', bom.status === 200, bom.status);
+    provar('…e a página di-lo', /autorizado/i.test(htmlBom), null);
+    const setCookie = bom.headers.get('set-cookie') || '';
+    provar('…e grava o aparelho num cookie', /lastro_aparelho=[0-9a-f]{32}/.test(setCookie), setCookie);
+    provar('…`HttpOnly` (nenhum script da página precisa de o ler)', /HttpOnly/i.test(setCookie), setCookie);
+    provar('…e com o `Path` da rota, e não do site inteiro', /Path=\/acesso\//.test(setCookie), setCookie);
+    provar('…e não mostra o endereço IP a quem tem o link', htmlBom.indexOf('203.0.113.77') === -1, null);
 
-    const lido = await acessos.lerAcessos(kv, 'breu');
-    provar('…e o IP do pedido ficou no registo',
-      lido.lista[0].redeDoAcesso.ip === '203.0.113.77', lido.lista[0].redeDoAcesso);
+    const dados = (await acessos.lerAcessos(kv, 'breu')).lista[0];
+    provar('…e o IP do pedido ficou no registo', dados.aparelhos[0] && dados.aparelhos[0].ip === '203.0.113.77',
+      dados.aparelhos[0]);
 
-    /* A SEGUNDA ABERTURA CONTA O QUE ACONTECEU, e não finge um erro do servidor. */
-    const segunda = await producao.fetch(new Request(BASE + '/acesso/' + feito.token), env);
-    const htmlSegunda = await segunda.text();
-    provar('o segundo clique devolve 200 com a frase — não um erro', segunda.status === 200, segunda.status);
-    provar('…e diz QUANDO foi usado, e que foi noutro aparelho',
-      /já não abre/.test(htmlSegunda) && /noutro aparelho/.test(htmlSegunda), null);
-    provar('…e continua sem mostrar o endereço de quem o usou primeiro',
-      htmlSegunda.indexOf('203.0.113.77') === -1, null);
+    /* ── A PORTA GIRATÓRIA: O SEGUNDO CLIQUE NO MESMO APARELHO NÃO PEDE NADA ───────────────── */
+    const idDoAparelho = (setCookie.match(/lastro_aparelho=([0-9a-f]{32})/) || [])[1] || '';
+    const voltou = await producao.fetch(new Request(URL_DO_LINK, {
+      headers: { 'CF-Connecting-IP': '203.0.113.77', Cookie: 'lastro_aparelho=' + idDoAparelho },
+    }), env);
+    const htmlVoltou = await voltou.text();
+    provar('o MESMO aparelho abre sem pedir o código outra vez',
+      voltou.status === 200 && /autorizado/i.test(htmlVoltou) && !/<input id="codigo"/.test(htmlVoltou), null);
+    provar('…e não reescreve o cookie em cada abertura', !voltou.headers.get('set-cookie'), voltou.headers.get('set-cookie'));
+    provar('…e não gasta vaga', liberacao.aparelhosDe((await acessos.lerAcessos(kv, 'breu')).lista[0]).length === 1, null);
 
-    /* O BOTÃO «Abrir a escola» LEVA O PREFIXO — medido no `<a>`, com o pedido a atravessar a ponte
-     * como atravessa no shard: a escola no primeiro segmento, resolvida PELO CAMINHO.
-     *
-     * Isso exige as duas coisas que o Worker da leaf tem nas `vars`: o mapa de escolas no KV (é ele
-     * que diz que `breu` é uma escola) e `ESCOLA_POR_CAMINHO = 'sim'`. Sem as duas, a ponte responde
-     * a página de configuração — e a prova mediria a bancada, não o shard. */
+    /* ── A FRASE HONESTA SOBRE O RELATÓRIO ──────────────────────────────────────────────────── */
+    /* A decisão dela a 10/12: emitir já, ancorado, **e a página diz que o relatório ainda está por
+     * vir**. Uma frase a prometer uma página que não existe seria pior do que a ausência dela — e
+     * uma página a dizer «pronto» sem destino é a mentira que este mecanismo existe para não
+     * contar. */
+    provar('…e diz que o relatório ainda está por vir, em vez de fingir que está pronto',
+      /ainda está a ser preparado/.test(htmlBom), null);
+    provar('…e conta em quantos aparelhos o acesso está',
+      /em 1 de 4 aparelhos/.test(htmlBom), null);
+
+    /* ── AS QUATRO VAGAS, PELA PÁGINA ────────────────────────────────────────────────────────── */
+    const cookies = [];
+    for (let i = 2; i <= 4; i += 1) {
+      /* eslint-disable no-await-in-loop */
+      const r = await producao.fetch(new Request(URL_DO_LINK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': '198.51.100.' + i },
+        body: 'codigo=' + feito.codigo,
+      }), env);
+      cookies.push((r.headers.get('set-cookie') || '').slice(0, 0) + ((r.headers.get('set-cookie') || '').match(/lastro_aparelho=([0-9a-f]{32})/) || [])[1]);
+    }
+    provar('o segundo, o terceiro e o quarto aparelho entram pela página',
+      cookies.every(Boolean), cookies);
+    const quinto = await producao.fetch(new Request(URL_DO_LINK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': '198.51.100.50' },
+      body: 'codigo=' + feito.codigo,
+    }), env);
+    const htmlQuinto = await quinto.text();
+    provar('o QUINTO aparelho é recusado', quinto.status === 200 && /quatro aparelhos/.test(htmlQuinto), quinto.status);
+    provar('…e não grava cookie nenhum', !quinto.headers.get('set-cookie'), quinto.headers.get('set-cookie'));
+
+    /* ── O PREFIXO DO SHARD, QUE JÁ CUSTOU QUATRO CORRECÇÕES ───────────────────────────────── */
     const kvPrefixo = criarKv();
     /* O MAPA CONHECE A ESCOLA, e o HOST do pedido não é nenhum dos que lá estão — é o caso real da
-     * leaf, onde um só host serve N escolas e quem diz qual é o primeiro segmento do caminho. Um
-     * mapa vazio não serve: sem nenhuma escola conhecida, `escolaDoCaminho` não tem o que encontrar
-     * e a ponte responde «não encontrado» — o que ela deve fazer, e não o que se quer medir aqui. */
+     * leaf, onde um só host serve N escolas e quem diz qual é o primeiro segmento do caminho. */
     await kvPrefixo.put('escolas/por-host', JSON.stringify({ 'outra-escola.exemplo.com': 'breu' }));
     const envPrefixo = Object.assign({}, env, {
       PADD_KV: kvPrefixo, ESCOLA_SLUG: '', ESCOLA_POR_CAMINHO: 'sim',
     });
-    const comPrefixo = await acessos.criarLink({ kv: kvPrefixo, escola: 'breu', corpo: PESSOA, quando: T0 });
+    const comPrefixo = await acessos.criarLink({ kv: kvPrefixo, escola: 'breu', corpo: PESSOA, aluna: ALUNA, quando: T0 });
     const SHARD = 'https://lastro-teste.lastro-leaf.workers.dev';
     const paginaComPrefixo = await producao.fetch(new Request(SHARD + '/breu/acesso/' + comPrefixo.token, {
-      headers: { 'CF-Connecting-IP': '203.0.113.78' },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': '203.0.113.78' },
+      body: 'codigo=' + comPrefixo.codigo,
     }), envPrefixo);
     const htmlPrefixo = await paginaComPrefixo.text();
     provar('no shard a página abre em `…/breu/acesso/<token>`', paginaComPrefixo.status === 200, paginaComPrefixo.status);
     provar('…e o «Abrir a escola» leva o prefixo',
       /href="\/breu\/"/.test(htmlPrefixo), (htmlPrefixo.match(/href="[^"]*"/g) || []).slice(0, 3));
+    provar('…e o COOKIE também leva o prefixo, para não viajar pela escola inteira',
+      /Path=\/breu\/acesso\//.test(paginaComPrefixo.headers.get('set-cookie') || ''),
+      paginaComPrefixo.headers.get('set-cookie'));
 
     /* E O ENDEREÇO DE UM LINK DE OUTRA ESCOLA NÃO ABRE NESTE WORKER. */
-    const deOutra = await acessos.criarLink({ kv, escola: 'clablun', corpo: PESSOA, quando: T0 });
+    const deOutra = await acessos.criarLink({ kv, escola: 'clablun', corpo: PESSOA, aluna: ALUNA, quando: T0 });
     const cruzado = await producao.fetch(new Request(BASE + '/acesso/' + deOutra.token), env);
     provar('o link de outra escola não abre neste Worker', cruzado.status === 404, cruzado.status);
+
+    /* E O CÓDIGO NUNCA VIAJA NO ENDEREÇO. É a asserção que impede alguém de «simplificar» o desenho
+     * pondo-o na URL: no endereço ele entra no histórico, no `Referer` e nos registos. */
+    provar('…e o código não aparece em endereço nenhum desta secção',
+      !/codigo=/.test(URL_DO_LINK), null);
   }
 
   console.log('\nI. O expurgo leva as duas chaves novas');

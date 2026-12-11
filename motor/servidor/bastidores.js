@@ -26348,8 +26348,21 @@ async function fetch(request, env, extras) {
     let corpo = null;
     try { corpo = await request.json(); } catch { corpo = {}; }
     const acessos = require('./acessos.js');
+
+    /* A ÂNCORA — a aluna, achada pelo CPF (10/12/2026). A rota não aceita um `alunaId` vindo do
+     * corpo: quem manda o corpo é uma tela, e um id à mão seria a mesma forja que a §5.2 proíbe no
+     * endereço. O CPF é o que a direção tem na mão, e é ele que se resolve aqui. */
+    const achada = await acessos.alunaPorCpf({
+      kv, escola, cpf: (corpo && (corpo.alunaCpf || corpo.cpfDaAluna)) || '',
+    });
+    if (!achada.ok) {
+      return json(400, {
+        ok: false, erro: achada.erro, falta: achada.campo ? [achada.campo] : [],
+      });
+    }
+
     const feito = await acessos.criarLink({
-      kv, escola, corpo: corpo || {}, quando: new Date().toISOString(),
+      kv, escola, corpo: corpo || {}, aluna: achada.aluna, quando: new Date().toISOString(),
     });
     if (!feito.ok) return json(400, { ok: false, erros: feito.erros || [], erro: (feito.erros || [])[0] && (feito.erros || [])[0].erro });
 
@@ -26363,7 +26376,11 @@ async function fetch(request, env, extras) {
     return json(201, {
       ok: true,
       id: feito.registo.id,
-      expiraEm: feito.registo.expiraEm,
+      /* O CÓDIGO SAI AQUI, UMA VEZ, AO LADO DO LINK (10/12/2026). É a mesma regra do token: o KV
+       * guarda só o hash, portanto esta resposta é a única ocasião em que ele existe em claro — e é
+       * ela que permite à direção mandar os dois na mesma mensagem, como a §10.4 decidiu. */
+      codigo: feito.codigo,
+      aluna: achada.aluna,
       link: origem + prefixo + '/acesso/' + feito.token,
       /* O TOKEN VAI NO CORPO PORQUE O LINK JÁ O LEVA. Não é um segundo sítio do mesmo segredo: é o
        * mesmo valor, e a tela pode querer copiá-lo para mandar por WhatsApp sem a moldura do
@@ -26384,7 +26401,7 @@ async function fetch(request, env, extras) {
     return json(200, {
       ok: true,
       agora,
-      acessos: acessos.paraATela(lidos.lista, agora),
+      acessos: acessos.paraATela(lidos.lista),
       /* AS DUAS ESPÉCIES DE LINHA, separadas na resposta porque são coisas diferentes: a casa não
        * expira e o aparelho é uma vaga. Juntá-las na tela faria revogar uma vaga parecer que se
        * está a tirar a escola da rede. */

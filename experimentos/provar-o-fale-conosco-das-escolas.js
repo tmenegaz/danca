@@ -169,8 +169,12 @@ async function abrir(attrs) {
      * QUEM ESCREVE — a direção —, e sem o destino o pedido não serve para nada: é ela quem gera o
      * link e o manda, e sem e-mail e WhatsApp não há para onde mandar. As duas asserções seguintes
      * passaram a levar o destino, e a de baixo mede a recusa quando ele falta. */
+    /* E O CPF DA ALUNA (10/12/2026) — «tem que ancorar em Aluna». Sem ele o link autorizava um
+     * aparelho e não dizia de que relatório: foi o que o teste dela mostrou. CPF sintético, e passa
+     * o dígito verificador — um número que não pertence a ninguém. */
     const DESTINO = {
       destinoNome: 'Ana Souza', destinoEmail: 'ana@exemplo.com', destinoTelefone: '53988887777',
+      destinoCpf: '111.444.777-35',
     };
     const doAparelho = contato.lerEntrada(Object.assign({}, base, DESTINO, {
       tipo: 'mais-um-aparelho', onde: 'painel-inicial', oQue: 'pagina-nao-abre',
@@ -190,6 +194,15 @@ async function abrir(attrs) {
       && doAparelho.entrada.destino.email === 'ana@exemplo.com'
       && doAparelho.entrada.destino.telefone === '53988887777',
       doAparelho.entrada.destino);
+    /* O CPF FICA NORMALIZADO no registo — é com ele que o painel da raiz acha a aluna, e um número
+     * com pontos contra um sem eles seria uma diferença de três caracteres a dar «não há aluna». */
+    provar('…e o CPF da aluna, normalizado', doAparelho.entrada.destino.cpfDaAluna === '11144477735',
+      doAparelho.entrada.destino.cpfDaAluna);
+    const semCpf = contato.lerEntrada(Object.assign({}, base, DESTINO, {
+      tipo: 'mais-um-aparelho', destinoCpf: '',
+    }));
+    provar('…e sem o CPF o pedido é RECUSADO, dizendo qual campo falta',
+      semCpf.ok === false && semCpf.campo === 'destinoCpf', semCpf);
     const semDestino = contato.lerEntrada(Object.assign({}, base, { tipo: 'mais-um-aparelho' }));
     provar('…e sem o destino o pedido é RECUSADO, dizendo qual campo falta',
       semDestino.ok === false && semDestino.campo === 'destinoNome', semDestino);

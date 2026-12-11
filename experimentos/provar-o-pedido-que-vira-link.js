@@ -65,12 +65,17 @@ const SENHA_RAIZ = 'senha-da-prova';
 const CABECALHO = { Authorization: 'Basic ' + Buffer.from('tmenegaz:' + SENHA_RAIZ).toString('base64') };
 const BASE_ESCOLA = 'https://breu.exemplo.com';
 const DESTINO = { nome: 'Ana Souza', email: 'ana@exemplo.com', telefone: '(53) 98888-7777' };
+/* O CPF DA ALUNA — sintético, e passa o dígito verificador. A âncora do link (10/12/2026): sem ela o
+ * aparelho abria e não se sabia de que relatório. */
+const CPF = '111.444.777-35';
+const T0 = '2026-12-10T12:00:00.000Z';
 
 /** O pedido, como a janela do «Fale conosco» o manda hoje. */
 const PEDIDO = {
   nome: 'Direção do Breu', escola: 'Breu', email: 'direcao@breu.test', telefone: '53999990000',
   tipo: 'mais-um-aparelho', onde: '', oQue: '', mensagem: '',
   destinoNome: DESTINO.nome, destinoEmail: DESTINO.email, destinoTelefone: DESTINO.telefone,
+  destinoCpf: CPF,
 };
 
 (async () => {
@@ -146,6 +151,10 @@ const PEDIDO = {
   console.log('\nD. O link gerado na RAIZ — e o token não fica guardado');
   {
     const kv = criarKv();
+    /* A ALUNA EXISTE NA ESCOLA (10/12/2026): o CPF do pedido é resolvido contra a lista dela. */
+    await kv.put('bastidores/breu/alunas', JSON.stringify([
+      { id: 'vava', apelido: 'Vavá', cpf: '11144477735', criadaEm: T0, pessoaId: 'vava' },
+    ]));
     await contatoDoSite.responderContato(new Request(BASE_ESCOLA + '/api/contato', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(PEDIDO),
@@ -176,6 +185,13 @@ const PEDIDO = {
       decodeURIComponent(String(d.whatsapp || '')).indexOf(d.link) !== -1, null);
     provar('…e diz que o e-mail NÃO saiu, em vez de fingir que sim',
       d.email && d.email.enviado === false, d.email);
+    /* O CÓDIGO (10/12/2026) — sai UMA vez, ao lado do link, e não fica guardado. É a segunda metade
+     * do que ela manda: sem ele a página pede um número que ninguém tem. */
+    provar('…e o código de seis dígitos vem na resposta, uma vez',
+      /^[0-9]{6}$/.test(String(d.codigo || '')), d.codigo);
+    provar('…e não fica guardado em claro no KV',
+      String(d.codigo || '') && ![...kv.mapa.values()].join('\n').includes('"' + d.codigo + '"'), null);
+    provar('…e a resposta diz de que ALUNA é o link', d.aluna && d.aluna.apelido === 'Vavá', d.aluna);
 
     /* O TOKEN NÃO FICA NO KV — nem no registo do acesso (que guarda o hash), nem no pedido. */
     const token = String(d.link || '').split('/acesso/')[1];
@@ -201,18 +217,33 @@ const PEDIDO = {
     }), { ESCOLA_SLUG: 'breu', PADD_KV: kv, ESCOLA_HABILITADA: 'nao' });
     const h = await clique.text();
     provar('o link abre, e a escola pode estar desligada', clique.status === 200, clique.status);
-    provar('…e diz «Acesso liberado»', /Acesso liberado/.test(h), null);
+    /* O PRIMEIRO CLIQUE PEDE O CÓDIGO — a página mudou a 10/12, e a asserção mudou com ela. */
+    provar('…e pede o código, e diz de quem é o relatório',
+      /<input id="codigo"/.test(h) && /Vavá/.test(h), null);
+    const comCodigo = await producao.fetch(new Request(BASE_ESCOLA + '/acesso/' + token, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': '203.0.113.99' },
+      body: 'codigo=' + d.codigo,
+    }), { ESCOLA_SLUG: 'breu', PADD_KV: kv, ESCOLA_HABILITADA: 'nao' });
+    const h2 = await comCodigo.text();
+    provar('…e com o código certo o aparelho fica autorizado',
+      comCodigo.status === 200 && /autorizado/i.test(h2), comCodigo.status);
     const ips = await acessos.lerIps(kv, 'breu');
     provar('…e a vaga entrou na lista da escola, com o IP de quem clicou',
       ips.lista.length === 1 && ips.lista[0].rede === '203.0.113.99', ips.lista);
     provar('…e a vaga nomeia a dona Maria — quem recebeu o link, não quem escreveu',
       ips.lista[0].pessoas[0].nome === DESTINO.nome, ips.lista[0].pessoas);
 
+    /* O SEGUNDO CLIQUE NUM APARELHO NOVO PEDE O CÓDIGO OUTRA VEZ — e NÃO diz «já foi usado». É a
+     * mudança de 10/12: o link deixou de ser de uso único, e o que o fecha é o código, não o
+     * primeiro clique. A asserção antiga media o desenho antigo. */
     const segunda = await producao.fetch(new Request(BASE_ESCOLA + '/acesso/' + token), {
       ESCOLA_SLUG: 'breu', PADD_KV: kv,
     });
-    provar('o segundo clique não abre outra vez', segunda.status === 200
-      && /já não abre/.test(await segunda.text()), null);
+    const hSegunda = await segunda.text();
+    provar('o segundo clique, noutro aparelho, pede o código outra vez — e não diz «já foi usado»',
+      segunda.status === 200 && /<input id="codigo"/.test(hSegunda) && !/já foi usado/i.test(hSegunda),
+      segunda.status);
   }
 
   console.log('\nE. As recusas — cada uma por uma razão diferente');
@@ -259,6 +290,10 @@ const PEDIDO = {
      * o endereço da escola é `…/<escola>/`. Um link sem esse segmento daria 404 a quem o recebesse —
      * e é a família de defeito que esta casa já pagou quatro vezes. */
     const kv = criarKv();
+    /* A ALUNA EXISTE NA ESCOLA (10/12/2026): o CPF do pedido é resolvido contra a lista dela. */
+    await kv.put('bastidores/breu/alunas', JSON.stringify([
+      { id: 'vava', apelido: 'Vavá', cpf: '11144477735', criadaEm: T0, pessoaId: 'vava' },
+    ]));
     await contatoDoSite.responderContato(new Request(BASE_ESCOLA + '/api/contato', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(PEDIDO),
@@ -291,8 +326,11 @@ const PEDIDO = {
         headers: { 'CF-Connecting-IP': '198.51.100.5' },
       }),
       { ESCOLA_SLUG: '', ESCOLA_POR_CAMINHO: 'sim', PADD_KV: kvShard });
-    provar('…e o endereço que ela manda é o que abre (200 no shard)',
-      aberto.status === 200 && /Acesso liberado/.test(await aberto.text()), aberto.status);
+    /* O PRIMEIRO CLIQUE NO SHARD PEDE O CÓDIGO (10/12) — e é isso que se mede: o endereço está
+     * certo (200 e não 404), e a página é a do link, não a de configuração. */
+    const hAberto = await aberto.text();
+    provar('…e o endereço que ela manda é o que abre (200 no shard, e é a página do link)',
+      aberto.status === 200 && /<input id="codigo"/.test(hAberto), aberto.status);
   }
 
   if (ko.length) {

@@ -1254,28 +1254,91 @@ function redeDoPedido(request) {
  * vaga não entrou na lista de endereços da escola, dizer «acesso liberado» seria a mentira que este
  * mecanismo existe para não contar.
  */
+/** O nome do cookie que lembra o aparelho. Um só, e é este em todo o sistema. */
+const COOKIE_DO_APARELHO = 'lastro_aparelho';
+
+/** O valor de um cookie do pedido. Um leitor pequeno, e é de propósito: não se carrega uma livraria
+ * para ler um cabeçalho. */
+function valorDoCookie(cabecalho, nome) {
+  const texto = String(cabecalho || '');
+  for (const parte of texto.split(';')) {
+    const corte = parte.indexOf('=');
+    if (corte === -1) continue;
+    if (parte.slice(0, corte).trim() !== nome) continue;
+    try { return decodeURIComponent(parte.slice(corte + 1).trim()); } catch (erro) { return ''; }
+  }
+  return '';
+}
+
+/**
+ * A PÁGINA DO LINK — e agora ela tem DUAS (10/12/2026).
+ *
+ * A primeira versão dizia «acesso liberado» e mandava abrir a escola. Ela testou e a resposta foi a
+ * pergunta certa: **«esse link leva exatamente pra onde?»**. Levava a uma porta que ainda não está
+ * fechada (o portão da 0a não existe) e a nenhum relatório — porque o relatório é a Fase C do
+ * `PLANO-DOS-RELATORIOS.md`.
+ *
+ * O que este ficheiro passou a fazer, com as três decisões dela:
+ *
+ *   1. **o link ancora numa aluna** — a página diz de quem é o relatório que este aparelho abre;
+ *   2. **pede o código de seis dígitos** em cada aparelho novo, e não volta a pedi-lo no mesmo
+ *      aparelho: o cookie é a porta giratória, o código é o portão (a medição de 09/12);
+ *   3. **e diz a verdade sobre o relatório**: ele ainda está por vir. Uma frase a prometer uma
+ *      página que não existe seria pior do que a ausência dela.
+ *
+ * O CÓDIGO CHEGA POR `POST` — nunca pelo endereço. Um código no URL entra no histórico do navegador,
+ * no `Referer` e nos registos do servidor; no corpo, não entra em nenhum dos três.
+ *
+ * AS RECUSAS CONTINUAM A SER A PÁGINA, e não um erro: quem abre isto recebeu um link num WhatsApp e
+ * não sabe o que é o Sistema Lastro. O **404** fica para o token que não existe, e é seco.
+ *
+ * O `prefixo` entra na página (sem ele, o botão e o ícone apontariam para fora do shard). O
+ * **formulário não tem `action`**: um `<form>` sem `action` publica no próprio endereço, e é a
+ * única forma de o prefixo não ter de ser escrito outra vez aqui — a família de defeito do `/breu`
+ * já custou quatro correcções.
+ */
 async function respostaDoAcesso(request, env, path, prefixo) {
   const acessos = require('./acessos.js');
+  const liberacao = require('../nucleo/liberacao.js');
   const fuso = require('../nucleo/fuso.js');
   const escola = String((env && env.ESCOLA_SLUG) || '').trim();
   const token = String(path.slice('/acesso/'.length) || '').replace(/\/+$/, '').trim();
   const voltar = String(prefixo || '') + '/';
 
-  const responder = (titulo, corpoHtml, status) => {
+  const responder = (titulo, corpoHtml, status, extra) => {
     const html = comPrefixoDosCaminhos(paginaEstado(titulo, corpoHtml), prefixo);
-    return new Response(html, {
-      status: status || 200,
-      headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store, max-age=0' },
-    });
+    const headers = {
+      'Content-Type': 'text/html;charset=utf-8',
+      'Cache-Control': 'no-store, max-age=0',
+      /* A PÁGINA DO LINK NÃO SE INDEXA. 32 hex já não se adivinham; isto impede o outro caminho —
+       * que alguém a cole num sítio público e um motor a arquive. */
+      'X-Robots-Tag': 'noindex, nofollow',
+    };
+    if (extra && extra.cookie) headers['Set-Cookie'] = extra.cookie;
+    return new Response(html, { status: status || 200, headers });
   };
 
   if (!token) {
     return responder('Acesso', '<p>Este endereço está incompleto. Confira se copiou o link inteiro.</p>', 404);
   }
 
+  /* O COOKIE E O CÓDIGO. O código vem do corpo de um `POST`; o cookie, do cabeçalho. Os dois são
+   * opcionais aqui, e é o núcleo que decide o que falta. */
+  const aparelho = valorDoCookie(request.headers.get('cookie'), COOKIE_DO_APARELHO);
+  let codigo = '';
+  if (request.method === 'POST') {
+    const corpo = await request.text().catch(() => '');
+    try {
+      codigo = String(new URLSearchParams(corpo).get('codigo') || '').replace(/\D/g, '').slice(0, 6);
+    } catch (erro) { codigo = ''; }
+  } else if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return responder('Acesso', '<p>Este endereço não aceita esse pedido.</p>', 405);
+  }
+
   const rede = redeDoPedido(request);
   const desfecho = await acessos.abrirLink({
-    kv: env && env.PADD_KV, escola, token, rede, quando: new Date().toISOString(),
+    kv: env && env.PADD_KV, escola, token, rede, codigo, aparelho,
+    quando: new Date().toISOString(),
   });
 
   if (desfecho.estado === 'leitura-falhou' || desfecho.estado === 'lista-nao-gravada') {
@@ -1289,21 +1352,68 @@ async function respostaDoAcesso(request, env, path, prefixo) {
       '<p>Confira se copiou o endereço inteiro, ou peça um link novo à escola.</p>', 404);
   }
 
-  if (!desfecho.ok) {
-    const quando = desfecho.registo && desfecho.registo.abertoEm
-      ? fuso.quandoLocal(desfecho.registo.abertoEm) : '';
-    const usado = desfecho.estado === 'usado'
-      ? '<p>Este link foi usado' + (quando ? ' em <strong>' + esc(quando) + '</strong>' : '')
-        + ', noutro aparelho.</p>'
-      : '<p>' + esc(require('../nucleo/liberacao.js').fraseDoEstado(desfecho.estado)) + '</p>';
-    return responder('Este link já não abre',
-      usado + '<p>Se precisar de entrar de outro aparelho, peça um link novo à escola.</p>');
+  /* ── O FORMULÁRIO DO CÓDIGO ────────────────────────────────────────────────────────────────
+   *
+   * Aparece quando o aparelho é novo (`precisa-codigo`) e quando o código não conferiu
+   * (`codigo-errado`). Nos dois casos a página é a mesma, com a frase do estado por cima — quem se
+   * enganou a digitar não deve perder o formulário. */
+  if (desfecho.estado === 'precisa-codigo' || desfecho.estado === 'codigo-errado') {
+    const deQuem = (desfecho.registo && desfecho.registo.aluna && desfecho.registo.aluna.apelido) || '';
+    return responder('Digite o código',
+      (desfecho.estado === 'codigo-errado'
+        ? '<p class="erro">' + esc(liberacao.fraseDoEstado('codigo-errado')) + '</p>'
+        : '<p>Este é um aparelho novo. Digite o código de seis dígitos que veio junto com o link.</p>')
+      + (deQuem ? '<p>O acesso é ao relatório de <strong>' + esc(deQuem) + '</strong>.</p>' : '')
+      + '<form method="post">'
+      + '<label for="codigo">Código de seis dígitos</label>'
+      + '<input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" '
+      + 'maxlength="6" pattern="[0-9]{6}" required autofocus>'
+      + '<button type="submit">Entrar</button>'
+      + '</form>');
   }
 
-  return responder('Acesso liberado',
-    '<p>Este aparelho já pode abrir o Sistema Lastro.</p>'
-    + '<p>Se um dia precisar de entrar de outro aparelho, peça um link novo à escola.</p>'
-    + '<p class="acoes"><a href="' + esc(voltar) + '">Abrir a escola</a></p>');
+  if (!desfecho.ok) {
+    /* DAQUI PARA BAIXO NÃO HÁ O QUE FAZER: cheio, revogado, bloqueado, sem rede. A frase é a do
+     * núcleo, e nenhuma delas fala em token, hash ou IP. */
+    const titulo = desfecho.estado === 'cheio' ? 'Este acesso já está em quatro aparelhos'
+      : desfecho.estado === 'revogado' ? 'Este acesso foi desativado'
+        : 'Não foi possível completar';
+    return responder(titulo, '<p>' + esc(liberacao.fraseDoEstado(desfecho.estado)) + '</p>');
+  }
+
+  /* ── ENTROU ────────────────────────────────────────────────────────────────────────────────
+   *
+   * O `Set-Cookie` só se põe quando o aparelho é NOVO: um aparelho que já estava na lista traz o
+   * mesmo id, e reescrever o cookie em cada abertura seria uma escrita por clique para dizer o que
+   * já está dito.
+   *
+   * O `Path` LEVA O PREFIXO, e tem de levar: no shard a página vive em `/breu/acesso/…`, e um cookie
+   * com `Path=/` viajaria para dentro da escola inteira — para rotas que não têm nada a ver com
+   * isto. `HttpOnly` porque nenhum script desta página precisa de o ler; `SameSite=Lax` porque o
+   * link chega de fora (WhatsApp, e-mail) e um `Strict` faria o primeiro clique chegar sem ele. */
+  const quando = desfecho.registo && desfecho.registo.criadoEm
+    ? fuso.quandoLocal(desfecho.registo.criadoEm) : '';
+  const deQuem = (desfecho.registo && desfecho.registo.aluna && desfecho.registo.aluna.apelido) || '';
+  const quantos = liberacao.aparelhosDe(desfecho.registo).length;
+  const restam = liberacao.vagasLivres(desfecho.registo);
+
+  const cookie = desfecho.novo && desfecho.aparelho
+    ? COOKIE_DO_APARELHO + '=' + encodeURIComponent(desfecho.aparelho)
+      + '; Path=' + String(prefixo || '') + '/acesso/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax'
+    : '';
+
+  return responder('Aparelho autorizado',
+    '<p>Este aparelho está autorizado'
+    + (deQuem ? ' a abrir o relatório de <strong>' + esc(deQuem) + '</strong>' : '') + '.</p>'
+    + '<p>O relatório ainda está a ser preparado: as páginas de cada aluna são a fase seguinte do '
+    + 'sistema, e este acesso já está guardado para quando elas existirem.</p>'
+    + (quando ? '<p class="discreto">Liberado em ' + esc(quando) + '.</p>' : '')
+    + '<p>Este acesso está em ' + quantos + ' de ' + liberacao.APARELHOS_POR_ALUNA + ' aparelhos'
+    + (restam > 0 ? ' — ainda pode entrar em ' + restam + ' aparelho' + (restam === 1 ? '' : 's')
+      + ', com o mesmo link e o mesmo código.' : '.')
+    + '</p>'
+    + '<p class="acoes"><a href="' + esc(voltar) + '">Abrir a escola</a></p>', 200,
+    { cookie });
 }
 
 async function fetch(request, env) {
