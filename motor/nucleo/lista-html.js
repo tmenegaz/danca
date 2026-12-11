@@ -460,6 +460,39 @@ ${script || ''}
  * a delegação é a mesma disciplina das bancadas — e evita o defeito que lá apareceu, de ouvinte a
  * empilhar-se sobre ouvinte e a caixa a abrir e fechar no mesmo toque.
  */
+/* AS CAIXAS QUE ABREM E FECHAM — O MESMO CORPO EM DUAS PÁGINAS (11/12/2026).
+ *
+ * O comportamento do `.trio-item` existia SÓ dentro do `SCRIPT_DA_LISTA`, e preso a ele: a primeira
+ * linha do script devolve cedo quando não há `#f-conta` (o contador do filtro), de modo que uma
+ * página com caixinhas e sem filtro ficava com botões que não abriam nada. A página dos relatórios
+ * é exactamente isso — caixinhas da listagem, nenhum filtro —, e uma segunda cópia do ouvinte daria
+ * dois ouvintes no mesmo clique: o painel abria e fechava no mesmo toque.
+ *
+ * Por isso o corpo é UM, aqui, e as duas páginas o compõem: a das listas dentro do seu IIFE (com o
+ * filtro), a dos relatórios num IIFE próprio. O `document` é o mesmo, e o ouvinte é ligado uma vez
+ * por página — que é a disciplina que a bancada das propostas já tinha aprendido à força. */
+const CORPO_DAS_CAIXAS = `  /* UMA CAIXA ABERTA POR CARTÃO; fecha com o mesmo toque, com Escape ou tocando fora. */
+  function fechar(outro) {
+    [].slice.call(document.querySelectorAll('.trio-item[aria-expanded="true"]')).forEach(function (b) {
+      if (b === outro) return;
+      b.setAttribute('aria-expanded', 'false');
+      var painel = b.closest('li.trio-plano').querySelector('.trio-painel:not([hidden])');
+      if (painel) painel.hidden = true;
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.trio-item');
+    if (!b) { if (!e.target.closest('.trio-painel') && !e.target.closest('.filtro') && !e.target.closest('.paginacao')) fechar(null); return; }
+    var abrir = b.getAttribute('aria-expanded') !== 'true';
+    fechar(b);
+    var painel = b.closest('li.trio-plano').querySelector('[data-painel="' + b.getAttribute('data-balao') + '"]');
+    if (painel) painel.hidden = !abrir;
+    b.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(null); });`;
+
+const SCRIPT_DAS_CAIXAS = '(function () {\n' + CORPO_DAS_CAIXAS + '\n})();';
+
 const SCRIPT_DA_LISTA = `(function () {
   /* O FILTRO NASCE FECHADO NO TELEMÓVEL (26/10/2026), e aberto no computador — o atributo 'open'
      vem no HTML porque é o estado da esmagadora maioria das visitas. Aqui só se FECHA, uma vez,
@@ -515,27 +548,12 @@ const SCRIPT_DA_LISTA = `(function () {
   });
   aplicar();
 
-  /* UMA CAIXA ABERTA POR CARTÃO; fecha com o mesmo toque, com Escape ou tocando fora. */
-  function fechar(outro) {
-    [].slice.call(document.querySelectorAll('.trio-item[aria-expanded="true"]')).forEach(function (b) {
-      if (b === outro) return;
-      b.setAttribute('aria-expanded', 'false');
-      var painel = b.closest('li.trio-plano').querySelector('.trio-painel:not([hidden])');
-      if (painel) painel.hidden = true;
-    });
-  }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('.trio-item');
-    if (!b) { if (!e.target.closest('.trio-painel') && !e.target.closest('.filtro') && !e.target.closest('.paginacao')) fechar(null); return; }
-    var abrir = b.getAttribute('aria-expanded') !== 'true';
-    fechar(b);
-    var painel = b.closest('li.trio-plano').querySelector('[data-painel="' + b.getAttribute('data-balao') + '"]');
-    if (painel) painel.hidden = !abrir;
-    b.setAttribute('aria-expanded', abrir ? 'true' : 'false');
-  });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(null); });
+${CORPO_DAS_CAIXAS}
 })();`;
 
 module.exports = {
   paginaDeLista, cartaoDaLista, caixasDoCartao, painelDoCartao, filtro, SCRIPT_DA_LISTA,
+  /* O COMPORTAMENTO DAS CAIXAS, exportado (11/12/2026) — ver a nota do `CORPO_DAS_CAIXAS`. Uma
+   * página que mostre as caixinhas da listagem e não tenha filtro usa este, e não uma cópia. */
+  SCRIPT_DAS_CAIXAS,
 };

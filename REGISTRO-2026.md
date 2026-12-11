@@ -75553,3 +75553,84 @@ caminho, a casca de documento trocada, e o cartão do índice apontado ao vazio.
 **Um detalhe que a prova corrigiu em mim:** a primeira versão contava «Os marcos por aula» no **texto do
 ficheiro**, e dava quatro — porque o ficheiro traz as três opções. A conta que interessa é a da **página
 montada**, e é sobre os títulos: uma vez por página. Medir o ficheiro é medir o construtor, não a tela.
+
+## 11/12/2026 — A opção A nas duas páginas: a folha da casa, a listagem, e a checagem que as não media
+
+**A escolha, e ela foi dela.** «Eu escolho a opção A, tanto para alunos quanto para o professor.»
+Depois da bancada com as três opções (propostas 8 e 9), a forma fica decidida — e esta entrada
+regista o que isso mudou no produto e o furo que ela destapou.
+
+**O que estava errado, e era meu.** As duas páginas nasceram na casca de **estado** — o cartão
+branco de 34rem, corpo em serifa, que existe para quando «o resto não está disponível» — e com
+**catorze classes que não são peça**: `.olho`, `.vazio`, `.nota`, `.tabela`, `.aula`, `.regua`. As
+três primeiras nem existem na folha; `.ficha` e `.marca` existem e significam outra coisa. Ela viu
+o resultado: «tá completamente fora do padrão antigo. Não tem as listagens, não tem os nichos.»
+
+**O que a opção A aplica, e não é gosto:**
+
+| | agora |
+|:--|:--|
+| casca | a de **documento** — `motor/servidor/pagina-de-documento.js`: `header.doc` + `main > .conteudo`, a folha em `/assets/style.css`, `noindex`; a barra **só** na do professor |
+| abas | a `.abas`/`.aba` da folha, com o `SCRIPT_DAS_ABAS` da casa — setas, Home/End, e só a selecionada no `tabindex` |
+| a aula | `li.trio-plano` com o número e a data em cima e as **três caixinhas** por baixo; a das marcas abre um `.trio-painel` (a mesma peça das oito listas) |
+| tabelas | a `table` da folha dentro da `.rolagem-caixa` |
+| blocos | a `.caixa` (o caderno) e o `.aviso` (notas e vazios) |
+
+**O FURO QUE CUSTA, e é o motivo desta entrada existir: o `check-identidade` não media estas duas
+páginas.** «Forma» corre em quatro ficheiros (`COM_FOLHA`); «Peça» gerava o estado com
+`<p>x</p>` e mais nada. Resultado medido: **23 verificações a passar 23/23 enquanto catorze classes
+inventadas estavam no ecrã**. Uma superfície que emite marcação e não está na lista é **aprovada por
+omissão** — a família de erro de 25/11, que voltou a acontecer por eu ter criado páginas novas sem
+as inscrever. As duas entraram em `superficiesQueEmitem` (agora **26 superfícies**), e a **mutação
+morde**: um `<p class="olho">` na página do professor reprova com «a classe «olho» é usada em
+relatorios-do-professor e não é desenhada em lugar nenhum».
+
+**O botão morto que a mudança podia criar, e não criou.** O comportamento das caixinhas vivia
+**dentro** do `SCRIPT_DA_LISTA`, e as primeiras linhas desse script devolvem cedo quando não há
+`#f-conta` — a página dos relatórios não tem filtro, e as caixinhas ficariam a mudar
+`aria-expanded` sem abrir nada. Extraiu-se o corpo para `CORPO_DAS_CAIXAS` e exportou-se
+`SCRIPT_DAS_CAIXAS` (uma cópia a mais seriam dois ouvintes no mesmo clique: o painel a abrir e a
+fechar no mesmo toque). **`SCRIPT_DA_LISTA` sai byte a byte igual** — verificado contra o `HEAD`,
+porque as oito listas não podiam mudar por causa disto.
+
+**As provas cresceram com o produto, e as que mediam a casca antiga foram corrigidas:**
+`provar-a-pagina-do-professor` **57 → 64** (a linha de listagem, a caixinha com painel, o script da
+casa), `provar-a-area-do-professor-no-navegador` **13 → 19** (a caixinha a abrir em navegador, e a
+**geometria**: `.conteudo` acima de 700px e o `header.doc h1` a 31px com filete de 2px — o cartão de
+estado dava 544px e um `h1` de 24px sem filete), `provar-a-pagina-da-aluna` **53 → 55**,
+`provar-as-abas-da-pagina-da-aluna` 11 (a montar a casca de documento, senão media uma página que
+já ninguém serve), `provar-o-link-que-abre-um-aparelho` 123 (o cabeçalho é `<h1>` + `.ficha`, e não
+o `.olho` que saiu). **Duas provas minhas ficaram a medir o dado em vez do comportamento** e foram
+consertadas: `provar-o-campo-da-raiz-que-ocupa-varias-linhas` lia a raiz `ajustes` do ficheiro vivo,
+que a regeração das 15:13 deixou vazia — passa a **semear** os três itens que fazem a lista ocupar
+várias linhas, que é a condição que interessa; e `provar-produtos` passou a verde e **saiu** da
+linha de base (`experimentos/provas-vermelhas.json`), senão a próxima regressão dela passaria em
+silêncio.
+
+**A CONTA QUE NÃO FECHAVA, e ela não sabia — medido ao aplicar a opção A.** A aba «Instrumento»
+conta as marcas **por coluna declarada** na folha de captura. Uma marca que não caia em coluna
+nenhuma simplesmente não aparecia — e o ciclo da Breu tem **39 das 113 marcas (34%) fora das
+tabelas**, com a aba a dizer «todas as colunas declaradas receberam pelo menos uma marca» por cima
+de um registo muito maior do que a conta. A razão é uma só, e é de vocabulário: a folha declara as
+colunas **por exercício e condição** (`battement_tendu_perna_ed_1`), e o lançamento grava-as às vezes
+por outra chave — o item da linha de base (`mobilidade_de_quadril…`), o objetivo da aula, ou o
+exercício sem a condição. O casamento apanha o caso simples e não apanha os outros.
+
+A correcção de hoje **não inventa um mapeamento**: declara. A aba ganha «As marcas que não entram
+nas tabelas acima», com as duas razões separadas e o número por bloco, e a prova passa a medir a
+**invariante** — *tabelas + fora = todas as marcas do ciclo* (74 + 39 = 113, medido). Uma tabela que
+fecha com uma soma menor do que o registo mente por omissão, e este repositório já pagou caro por
+tabelas que fechavam contra o vazio.
+
+**O que fica à espera de decisão dela:** qual é a fonte de verdade do vocabulário das colunas — a
+folha, que declara por exercício e condição, ou o lançamento, que grava por item e por objetivo. Não
+é trabalho de tela: é uma decisão de modelo, e é ela que decide se a folha muda ou se o lançamento
+muda.
+
+**E uma gralha que a opção A pôs à vista:** o nome de um bloco que a folha daquela aula não declara
+saía em minúscula — «musicalidade» ao lado de «Barra» e «Solo». O recurso final do `nomeDoBloco`
+passa a capitalizar (o rótulo **declarado** não se toca: é do professor).
+
+**Falta, e é decisão dela:** empilhar dois ciclos numa página (as duas abrem o primeiro); e o
+`plano.html` continua a imprimir «Objetivos específicos» e «Marcos parciais por aula», que são a
+mesma lista com dois títulos.

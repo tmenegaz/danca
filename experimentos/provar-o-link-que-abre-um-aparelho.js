@@ -553,8 +553,12 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
       !/ainda está a ser preparado/.test(htmlBom), null);
     /* A RÉGUA VEM DO PLANO, e o pacote desta bancada não tem plano nenhum — a página degrada, que é
      * o que ela tem de fazer. O que se mede aqui é o CABEÇALHO, e o nome é o da aluna do registo. */
+    /* O CABEÇALHO PASSOU A SER O DE DOCUMENTO (11/12/2026): o `<h1>` é o nome dela e o contexto vai
+     * na `.ficha`. O `class="olho">Sistema Lastro` era de uma casca que já não se serve — a de
+     * estado, com um «olho» que não é peça de folha nenhuma. */
     provar('…e o cabeçalho diz de quem é o relatório',
-      /class="olho">Sistema Lastro/.test(htmlBom) && /Vavá/.test(htmlBom), null);
+      /<h1>Vavá<\/h1>/.test(htmlBom) && /class="ficha"/.test(htmlBom)
+        && /<header class="doc">/.test(htmlBom), null);
 
     /* ── AS QUATRO VAGAS, PELA PÁGINA ────────────────────────────────────────────────────────── */
     const cookies = [];

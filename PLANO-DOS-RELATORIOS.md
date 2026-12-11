@@ -558,13 +558,34 @@ alcançar», que não existe em documento nenhum).
 | **Planejamento** (professor) | **CT10** (de quem é o ciclo), **TR01** (como a turma foi organizada), **OB05** (a régua foi usada?) |
 | **Execução** (professor) | **EN01** (seguiu o plano), **EN02** (o que ajustou), **EN03** (o que surpreendeu), **EN05** (que objetivos têm e não têm observação) |
 | **Alunas** (professor) | **AL01** (o que já foi trabalhado), **AL02** (em que aulas esteve), **AL03**/**AL04** (onde a marca se repete — parcial), **AL07** (que ajustes declarou), **AL09** (o percurso dela × a turma — parcial) |
-| **Instrumento** (professor) | **OB01** (colunas observáveis, e as que concentraram `nao_vi`), **OB02** (distribuição por coluna), **OB03** (as que nunca foram usadas), **OB04** (PO × folha — fora) |
+| **Instrumento** (professor) | **OB01** (colunas observáveis, e as que concentraram `nao_vi`), **OB02** (distribuição por coluna), **OB03** (as que nunca foram usadas) — e a **conta que não fechava**: 39 das 113 marcas do ciclo da Breu não caem em coluna declarada (a folha declara por exercício e condição, o lançamento grava por item/objetivo); a aba passa a **declará-las** em vez de as omitir. **OB04** (PO × folha — fora) |
 | **Caderno** (professor) | **EN02**/**EN03** na voz dele, **AL07** |
 | **O que trabalhei** (aluno) | **AL01**, **AL02** |
 | **Como estou** (aluno) | **AL05** (a linha de base declarada, e onde o registo a toca) |
 | **O que se espera de mim** (aluno) | **CT10** (contexto) + o horizonte do PO |
 | **A minha anamnese** (aluno) | **AL05** (a origem: o que se mediu, quando, quem) |
 | **As avaliações** (aluno) | **CT02** (o que foi dado e lançado, no recorte das duas entregas) |
+
+**A FORMA DAS DUAS PÁGINAS — a opção A, escolhida a 11/12/2026.** As duas páginas nasceram na
+casca de **estado** (`paginaEstado`: um cartão branco de 34rem, corpo em serifa) e com **catorze
+classes que não eram peça** (`.olho`, `.vazio`, `.nota`, `.tabela`, `.aula`, `.regua`…). Ela viu o
+resultado e disse-o: «tá completamente fora do padrão antigo. Não tem as listagens, não tem os
+nichos.» As propostas foram à bancada (`experimentos/propostas/`, propostas 8 e 9, três opções cada),
+e a escolha foi a **A** nas duas:
+
+| | o que a opção A é |
+|:--|:--|
+| **casca** | a de **documento** — `header.doc` + `main > .conteudo`, a folha em `/assets/style.css`, `noindex` (e a barra só na do professor: a da aluna é um link que a família recebe) |
+| **abas** | a `.abas`/`.aba` da folha, com o `SCRIPT_DAS_ABAS` da casa (setas, Home/End) |
+| **a aula** | uma **linha de listagem** — `li.trio-plano` com o número e a data em cima, e as **três caixinhas** da `.trio` por baixo (duração · alunos que participaram · marcas, esta com painel) |
+| **as tabelas** | a `table` da folha dentro da `.rolagem-caixa` — a peça da casa para a tabela que não cabe |
+| **os blocos** | a `.caixa` (o caderno, uma por aula) e o `.aviso` (as notas e os vazios) |
+
+**E o furo que isso fechou, que é o mais grave do dia:** o `check-identidade` **não media estas duas
+páginas**. A checagem «Forma» corre em quatro ficheiros e a «Peça» gerava o estado com `<p>x</p>` —
+por isso as 23 verificações passavam 23/23 enquanto as catorze classes inventadas estavam à vista no
+ecrã. As duas entraram na lista das superfícies medidas (`superficiesQueEmitem`), e a mutação de
+prova (meter `<p class="olho">` na página do professor) reprova com o nome da classe e da página.
 
 > **O vocabulário, e a decisão que ele já tinha.** `marco` e `objetivo específico` são **o mesmo
 > objeto**: o `REGRAS.md` pré-requisito 2 diz «objetivo específico da aula — o marco parcial daquela
@@ -1046,8 +1067,8 @@ saber com quem está a falar antes de a escola existir.
 | # | o que se faz | termina quando |
 |:--|:--|:--|
 | **9** | **O âmbito `aluno` e o registo do token** — sem prazo, com **revogação por aluna** e `noindex` | um token resolve `(escola, ciclo, alunaId)` e nada mais; a revogação fecha-o no acto |
-| **10** ◐ | **A página do aluno**, cinco abas (§4.2), com **a listagem empilhada**, a anamnese e a folha da casa | uma família lê sem tradutor, a aula sem marca não gera linha, e a prova mostra que a aluna B não aparece · **feito a 11/12/2026, e fechado o furo de 11/12**: as cinco abas, a régua, a anamnese, a listagem que não repete, a outra aluna ausente, e **«Como estou» contra a linha de base** (AL05) — `provar-a-pagina-da-aluna` **53** + `provar-as-abas-da-pagina-da-aluna` 11 num navegador. **Falta**: a página é de UM ciclo; uma aluna com duas modalidades vê o primeiro, e como empilhar dois ciclos é decisão dela |
-| **11** ◐ | **A página do professor**, cinco abas (§4.1), em **endereço próprio** e atrás da senha dele | o professor vê o ciclo inteiro e o caderno dele; sem a senha, a página não mostra dado nenhum · **feito a 11/12/2026, com os furos fechados a 11/12**: a casca sem dado, as cinco abas, e as quatro correcções — **EN05** (objetivos com/sem observação, três estados), **OB01/OB02** (`nao_vi` contado por coluna), **o percurso de cada uma** (AL01/AL09, parcial) e o **rótulo da folha** no lugar da chave interna — `provar-a-pagina-do-professor` **57** + `provar-a-area-do-professor-no-navegador` **13**. **Falta**: a página abre UM ciclo; a **identidade visual** (as duas páginas usam a casca de ESTADO, não a do documento — §4.5 e o registo de hoje); e as perguntas da tabela do §4.5 que estão fora |
+| **10** ◐ | **A página do aluno**, cinco abas (§4.2), com **a listagem empilhada**, a anamnese e a folha da casa | uma família lê sem tradutor, a aula sem marca não gera linha, e a prova mostra que a aluna B não aparece · **feito a 11/12/2026, e fechado o furo de 11/12**: as cinco abas, a régua, a anamnese, a listagem que não repete, a outra aluna ausente, e **«Como estou» contra a linha de base** (AL05) — `provar-a-pagina-da-aluna` **55** + `provar-as-abas-da-pagina-da-aluna` 11 num navegador. **E a FORMA fechada a 11/12** (a opção A): a casca de documento, as abas da folha, e nenhuma classe inventada — a página passou a ser **medida** pelo `check-identidade`, que antes a aprovava por omissão. **Falta**: a página é de UM ciclo; uma aluna com duas modalidades vê o primeiro, e como empilhar dois ciclos é decisão dela |
+| **11** ◐ | **A página do professor**, cinco abas (§4.1), em **endereço próprio** e atrás da senha dele | o professor vê o ciclo inteiro e o caderno dele; sem a senha, a página não mostra dado nenhum · **feito a 11/12/2026, com os furos fechados a 11/12**: a casca sem dado, as cinco abas, e as quatro correcções — **EN05** (objetivos com/sem observação, três estados), **OB01/OB02** (`nao_vi` contado por coluna), **o percurso de cada uma** (AL01/AL09, parcial) e o **rótulo da folha** no lugar da chave interna — `provar-a-pagina-do-professor` **64** + `provar-a-area-do-professor-no-navegador` **19**. **E a FORMA fechada a 11/12** (a opção A, §4.5): a casca de documento com a barra, a linha da aula na forma da listagem, a caixinha das marcas a abrir o painel (medido num navegador), e a página **medida** pelo `check-identidade`. **Falta**: a página abre UM ciclo; e as perguntas da tabela do §4.5 que estão fora |
 
 ### Fase D — os envios, e a prova
 

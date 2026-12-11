@@ -1396,7 +1396,7 @@ function cascaDaAreaDoProfessor(prefixo, aviso) {
     + script;
 }
 
-async function respostaDaAreaDoProfessor(request, env, prefixo) {
+async function respostaDaAreaDoProfessor(request, env, prefixo, menu, pedido) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Este endereço não aceita esse pedido.', { status: 405,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
@@ -1414,7 +1414,7 @@ async function respostaDaAreaDoProfessor(request, env, prefixo) {
   });
 }
 
-async function respostaDoConteudoDoProfessor(request, env, prefixo) {
+async function respostaDoConteudoDoProfessor(request, env, prefixo, menu, pedido) {
   const json = (corpo, status) => new Response(JSON.stringify(corpo), {
     status: status || 200,
     headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' },
@@ -1454,6 +1454,7 @@ async function respostaDoConteudoDoProfessor(request, env, prefixo) {
   }
 
   const pagina = require('./pagina-do-professor.js');
+  const documento = require('./pagina-de-documento.js');
   let carregado = { ciclos: [], naoAbriram: 0, professorNome: '' };
   try {
     carregado = await pagina.carregarDoProfessor({ env });
@@ -1467,11 +1468,29 @@ async function respostaDoConteudoDoProfessor(request, env, prefixo) {
     ciclos: carregado.ciclos,
   });
 
+  /* O QUE VOLTA PARA O FORMULÁRIO É O CORPO E OS SCRIPTS, e não a página (11/12/2026). O `<script>`
+   * que vem por `innerHTML` não corre — o `ligarOsScripts` da casca troca-o por um elemento novo,
+   * e é por isso que as abas continuam a funcionar depois de a senha abrir. */
+  const pedacos = montada.corpo + (montada.scripts || [])
+    .map((x) => '<script>' + x + '</script>').join('');
+
   if (!porFormulario) {
-    return json({ ok: true, html: comPrefixoDosCaminhos(montada.corpo, prefixo) });
+    return json({ ok: true, html: comPrefixoDosCaminhos(pedacos, prefixo) });
   }
 
-  const html = comPrefixoDosCaminhos(paginaEstado('Relatórios do ciclo', montada.corpo), prefixo);
+  /* A PÁGINA INTEIRA É A DE DOCUMENTO (11/12/2026) — `header.doc` + `.conteudo`, com a folha da casa
+   * em `/assets/style.css`. Era a `paginaEstado`: um cartão branco de 34rem, corpo em serifa, sem
+   * barra e sem listagem — e é exactamente o que ela viu e recusou. A barra entra aqui (o professor
+   * está dentro da Área do Professor); a página da aluna não a leva, porque quem a abre é a família. */
+  const html = comPrefixoDosCaminhos(documento.paginaDeDocumento({
+    titulo: montada.titulo,
+    subtitulo: montada.subtitulo,
+    ficha: montada.ficha,
+    corpo: montada.corpo,
+    nav: navModulo.desenhar(menu, pedido, { titulo: montada.titulo }) || '',
+    scripts: montada.scripts || [],
+    noindex: true,
+  }), prefixo);
   return new Response(html, {
     status: 200,
     headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store, max-age=0',
@@ -1487,8 +1506,12 @@ async function respostaDoAcesso(request, env, path, prefixo) {
   const token = String(path.slice('/acesso/'.length) || '').replace(/\/+$/, '').trim();
   const voltar = String(prefixo || '') + '/';
 
+  /* `extra.paginaInteira` É O DOCUMENTO (11/12/2026). A página da aluna deixou de ser um cartão de
+   * estado: ela é um documento da casa, com a folha em `/assets/style.css` e as abas. O `responder`
+   * continua a ser o dono dos cabeçalhos e do cookie — o que muda é quem escreve o HTML. */
   const responder = (titulo, corpoHtml, status, extra) => {
-    const html = comPrefixoDosCaminhos(paginaEstado(titulo, corpoHtml), prefixo);
+    const html = comPrefixoDosCaminhos(
+      (extra && extra.paginaInteira) ? corpoHtml : paginaEstado(titulo, corpoHtml), prefixo);
     const headers = {
       'Content-Type': 'text/html;charset=utf-8',
       'Cache-Control': 'no-store, max-age=0',
@@ -1622,7 +1645,21 @@ async function respostaDoAcesso(request, env, path, prefixo) {
       ciclos: carregado.ciclos,
       anamneses,
     });
-    return responder(apelido, montada.corpo, 200, { cookie });
+    /* A PÁGINA DELA É A DE DOCUMENTO — `header.doc` + `.conteudo`, com a folha da casa, e SEM BARRA
+     * (11/12/2026). Quem abre isto é a família, a partir de um link no telemóvel: mostrar-lhe
+     * «Bastidores» e «Área do Professor» seria abrir-lhe a planta da casa. O `nav` vazio é a
+     * resposta certa, e o `nav.js` não desenha nada quando não há barra. */
+    const documento = require('./pagina-de-documento.js');
+    const html = documento.paginaDeDocumento({
+      titulo: apelido,
+      subtitulo: montada.subtitulo,
+      ficha: montada.ficha,
+      corpo: montada.corpo,
+      nav: '',
+      scripts: montada.scripts || [],
+      noindex: true,
+    });
+    return responder(apelido, html, 200, { cookie, paginaInteira: true });
   }
 
   return responder('Aparelho autorizado',
@@ -2135,10 +2172,17 @@ async function fetch(request, env) {
    * O QUE A PÁGINA NÃO FAZ: nem uma leitura ao KV para desenhar a casca, e nenhuma promessa sobre o
    * que ela mostra antes de a senha servir. */
   if (path === '/area-do-professor/relatorios' || path.startsWith('/area-do-professor/relatorios/')) {
-    return respostaDaAreaDoProfessor(request, env, prefixoDaEscola);
+    /* A APARÊNCIA PASSA POR AQUI COMO EM TODAS AS OUTRAS (11/12/2026). Enquanto a página era um
+     * cartão de estado, o `data-modo`/`data-paleta` não fazia falta — não havia desenho da escola
+     * para colorir. Agora há: a folha é a mesma, e uma página que não declara a família apareceria
+     * no bordo padrão dentro de uma escola verde. */
+    const resposta = await respostaDaAreaDoProfessor(request, env, prefixoDaEscola, menu, path);
+    return comAparencia(resposta, await aparenciaDoEnv(env),
+      { teste: numeroDoTeste(env.ESCOLA_SLUG), menu, pedido: path, prefixo: prefixoDaEscola,
+        envDoPedido: env });
   }
   if (path === '/api/area-do-professor') {
-    return respostaDoConteudoDoProfessor(request, env, prefixoDaEscola);
+    return respostaDoConteudoDoProfessor(request, env, prefixoDaEscola, menu, request);
   }
 
   /* 0.16 O QUE JÁ FOI LANÇADO — `POST /api/lancadas` (06/11/2026).

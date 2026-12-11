@@ -105,6 +105,14 @@ const envCom = (mapa) => ({
    * servidor desta bancada só as entrega. Nada aqui reconstruói a regra. */
   const casca = await (await producao.respostaDaAreaDoProfessor(
     new Request('https://breu.local/area-do-professor/relatorios'), env, '')).text();
+
+  /* A PÁGINA INTEIRA — o caminho de quem está SEM JavaScript (`porFormulario`). É a única resposta
+   * que traz a casca de DOCUMENTO (`header.doc` + `.conteudo` + a folha), e é ela que se mede em
+   * geometria mais abaixo. Pedida aqui, uma vez, com a senha certa. */
+  const inteiraHtml = await (await producao.respostaDoConteudoDoProfessor(new Request(
+    'https://breu.local/api/area-do-professor',
+    { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'senha=2805' }), env, '')).text();
   const responderConteudo = async (req) => {
     const bruto = await new Promise((ok) => { let b = ''; req.on('data', (d) => { b += d; });
       req.on('end', () => ok(b)); });
@@ -116,7 +124,30 @@ const envCom = (mapa) => ({
   };
 
   let PORTA = 0;
+  const FOLHA = fs.readFileSync(path.join(RAIZ, 'tools/templates/ciclo.css'), 'utf8');
+  /* O `nav.js` TAMBÉM (11/12/2026). Sem ele, o pedido caía no `else` e recebia a casca como se
+   * fosse JavaScript — «Unexpected token '<'», um erro de consola que parece da página e é da
+   * bancada. Um asset que não existe responde 404, e não HTML. */
+  const NAVJS = fs.readFileSync(path.join(RAIZ, 'tools/templates/nav.js'), 'utf8');
   const servidor = http.createServer(async (req, res) => {
+    /* A FOLHA DA CASA, servida a sério: sem ela a geometria mediria uma página sem desenho, e a
+     * prova diria «está tudo bem» sobre uma tela em Times New Roman do navegador. */
+    if (req.url.split('?')[0] === '/assets/style.css') {
+      res.writeHead(200, { 'Content-Type': 'text/css;charset=utf-8' });
+      return res.end(FOLHA);
+    }
+    if (req.url.split('?')[0] === '/assets/nav.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript;charset=utf-8' });
+      return res.end(NAVJS);
+    }
+    if (req.url.split('?')[0].startsWith('/assets/')) {
+      res.writeHead(404, { 'Content-Type': 'text/plain;charset=utf-8' });
+      return res.end('');
+    }
+    if (req.url.split('?')[0] === '/sem-js') {
+      res.writeHead(200, { 'Content-Type': 'text/html;charset=utf-8' });
+      return res.end(inteiraHtml);
+    }
     if (req.url === '/api/area-do-professor') {
       const r = await responderConteudo(req);
       res.writeHead(r.status, { 'Content-Type': 'application/json;charset=utf-8' });
@@ -209,6 +240,75 @@ const envCom = (mapa) => ({
     conferir('…e um só painel aberto, o dela', trocada.abertos.join(',') === 'painel-alunas', trocada.abertos);
     conferir('…com o conteúdo dela lá dentro', /Mari|Vavá/.test(trocada.textoDoAberto),
       trocada.textoDoAberto.slice(0, 100));
+
+    /* ── 5. A CAIXINHA DA AULA ABRE O PAINEL ────────────────────────────────────────────────
+     *
+     * A linha da aula passou a ser a da listagem, com as caixinhas da casa (11/12/2026). Uma
+     * caixinha que muda o `aria-expanded` e não abre nada é um botão morto — e o script que as abre
+     * é o da casa (`SCRIPT_DAS_CAIXAS`), que viaja com o corpo e é religado pela casca. */
+    await pg.evaluate(() => {
+      const b = [...document.querySelectorAll('#conteudo .aba')].find((x) => x.textContent === 'Execução');
+      if (b) b.click();
+    });
+    await new Promise((r) => setTimeout(r, 300));
+    const antesDaCaixa = await pg.evaluate(() => {
+      const b = document.querySelector('#painel-execucao .trio-item[data-balao="marcas"]');
+      return { existe: Boolean(b), aberto: b ? b.getAttribute('aria-expanded') : null };
+    });
+    await pg.evaluate(() => {
+      const b = document.querySelector('#painel-execucao .trio-item[data-balao="marcas"]');
+      if (b) b.click();
+    });
+    await new Promise((r) => setTimeout(r, 300));
+    const depoisDaCaixa = await pg.evaluate(() => {
+      const b = document.querySelector('#painel-execucao .trio-item[data-balao="marcas"]');
+      const p = document.querySelector('#painel-execucao .trio-painel[data-painel="marcas"]');
+      return {
+        expandido: b ? b.getAttribute('aria-expanded') : null,
+        visivel: p ? !p.hidden : false,
+        altura: p ? Math.round(p.getBoundingClientRect().height) : 0,
+        texto: p ? p.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) : '',
+      };
+    });
+    conferir('a caixinha das marcas existe na linha da aula', antesDaCaixa.existe === true, antesDaCaixa);
+    conferir('…e o toque abre o painel dela, com altura medida',
+      depoisDaCaixa.expandido === 'true' && depoisDaCaixa.visivel === true
+        && depoisDaCaixa.altura > 10,
+      depoisDaCaixa);
+    conferir('…e o painel diz o bloco e as marcas', /marca/i.test(depoisDaCaixa.texto),
+      depoisDaCaixa.texto);
+
+    /* ── 6. A CASCA É A DA CASA, e isso MEDE-SE ─────────────────────────────────────────────
+     *
+     * O defeito que ela viu era visual — «completamente fora do padrão» —, e um texto certo numa
+     * casca errada continua a ser o defeito. O que se mede é a GEOMETRIA: a coluna do documento
+     * (900px menos o `padding` da folha) e o título na serifa do sistema. O cartão de estado dava
+     * 544px (`34rem`) e um corpo em serifa de 17px sem `h1` de documento. */
+    await pg.goto(`http://127.0.0.1:${PORTA}/sem-js`, { waitUntil: 'networkidle0' });
+    const geometria = await pg.evaluate(() => {
+      const c = document.querySelector('main > .conteudo');
+      const h = document.querySelector('header.doc h1');
+      const cs = h ? getComputedStyle(h) : null;
+      const folhas = [...document.styleSheets].map((f) => f.href || '').join(' ');
+      return {
+        largura: c ? Math.round(c.getBoundingClientRect().width) : 0,
+        temFolha: /\/assets\/style\.css/.test(folhas),
+        titulo: h ? h.textContent.trim() : '',
+        tamanhoDoTitulo: cs ? parseFloat(cs.fontSize) : 0,
+        fileteDoTitulo: cs ? parseFloat(cs.borderBottomWidth) : 0,
+        temEstiloProprio: Boolean(document.querySelector('style')),
+      };
+    });
+    conferir('a página veste a folha da casa (e não um cartão de estado)',
+      geometria.temFolha === true && geometria.largura > 700, geometria);
+    /* As duas medidas são as da folha e não as do cartão de estado: o `header.doc h1` é 31px com
+     * filete de 2px em baixo; o `h1` do estado é `1.5rem` (24px) e não tem filete. É o número que
+     * distingue «documento da casa» de «cartão de estado». */
+    conferir('…e o título é o de documento, com o filete de 31px da folha',
+      geometria.titulo === 'Relatórios do ciclo' && geometria.tamanhoDoTitulo === 31
+        && geometria.fileteDoTitulo === 2, geometria);
+    conferir('…e não há `<style>` próprio na página — o desenho vem todo da folha',
+      geometria.temEstiloProprio === false, geometria.temEstiloProprio);
 
     conferir('nenhum erro de JavaScript subiu sem resposta', erros.length === 0, erros.slice(0, 3));
   } finally {

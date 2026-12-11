@@ -36,6 +36,7 @@
  */
 
 const { esc } = require('./estado-html.js');
+const documento = require('./pagina-de-documento.js');
 /* `dataBr` vem dos helpers da lib das vistas — a MESMA formatação de data da casa (dd/mm/aaaa).
  * Uma segunda função de data aqui seria uma segunda forma de escrever a mesma coisa. */
 const { dataBr } = require('../../tools/lib-vistas.js').helpers;
@@ -50,37 +51,6 @@ const { dataBr } = require('../../tools/lib-vistas.js').helpers;
  *      página é servida sozinha (o CSS pode ser exactamente o que falhou), e por isso DECLARA o que
  *      usa em vez de referenciar. É o mesmo regime da `estado-html.js`, e o `check-identidade`
  *      confere os valores. */
-const CSS_DA_PAGINA = [
-  'main{max-width:44rem}',
-  'h1{margin:0 0 .2rem}',
-  '.olho{margin:0;font:500 12px/1.4 var(--ui);letter-spacing:.09em;text-transform:uppercase;' +
-    'color:var(--gold-texto)}',
-  '.ficha{margin:.15rem 0;font:500 13px/1.5 var(--ui);color:var(--gold-texto)}',
-  '.regua{margin:.6rem 0 0;font:500 13px/1.5 var(--ui);color:var(--soft)}',
-  '.regua b{color:var(--burgundy);font-weight:600}',
-  // As abas: a mesma marca do `ciclo.css` (`.abas`/`.aba`), declarada porque esta página viaja só.
-  '.abas{display:flex;flex-wrap:wrap;gap:.3rem;margin:1.2rem 0 0;padding:0 0 .5rem;' +
-    'border-bottom:1px solid var(--gold-borda)}',
-  '.aba{font:500 13px/1.4 var(--ui);padding:7px 11px;border:1px solid transparent;' +
-    'border-radius:var(--raio-2);background:none;color:var(--soft);cursor:pointer;margin:0}',
-  '.aba[aria-selected="true"]{color:var(--burgundy);border-color:var(--gold-borda);' +
-    'background:var(--creme-5);font-weight:600}',
-  '.aba:focus-visible{outline:2px solid var(--burgundy);outline-offset:2px}',
-  '[role="tabpanel"]{padding-top:1rem}',
-  '[role="tabpanel"][hidden]{display:none}',
-  // A entrada de uma aula na listagem empilhada — uma caixa por aula, com a data à frente.
-  '.aula{margin:0 0 1rem;padding:.7rem .9rem;border:1px solid var(--gold-borda);' +
-    'border-radius:var(--raio-2);background:var(--branco)}',
-  '.aula h3{margin:0 0 .35rem;font:600 15px/1.3 var(--ui);color:var(--burgundy)}',
-  '.aula p{margin:.25rem 0;font-size:15px}',
-  '.marca{font:500 14px/1.5 var(--ui)}',
-  'ul{margin:.3rem 0;padding-left:1.1rem}',
-  'li{margin:.2rem 0;font-size:15px}',
-  '.vazio{margin:.4rem 0;font:500 14px/1.5 var(--ui);color:var(--gold-texto)}',
-  '.nota{margin:.8rem 0 0;font:500 12px/1.5 var(--ui);color:var(--gold-texto)}',
-  'dialog{max-width:22rem;border:1px solid var(--gold-borda);border-radius:var(--raio-3);' +
-    'padding:1.2rem}',
-].join('');
 
 const ABA = (id, rotulo, selecionada) => '<button class="aba" role="tab" type="button"'
   + ' id="aba-' + id + '" aria-controls="painel-' + id + '"'
@@ -154,10 +124,21 @@ function rotuloDaColuna(bloco, chave, captura) {
   return rotuloHumano(chave);
 }
 
-/** O nome do BLOCO da aula — «Barra», «Centro» — como a folha o declara. */
+/** O nome do BLOCO da aula — «Barra», «Centro» — como a folha o declara.
+ *
+ * O RECURSO FINAL É O NOME DO BLOCO, E ELE COMEÇA POR MAIÚSCULA (11/12/2026). Quando a folha
+ * daquela aula não declara o bloco, o rótulo cai para a chave humanizada — e saía
+ * «musicalidade», em minúscula, ao lado de «Barra» e de «Solo», a ler-se como gralha. Um bloco é
+ * um nome; um nome começa por maiúscula. O rótulo DECLARADO sai como está, sempre: ele é do
+ * professor, e não se mexe no que ele escreveu.
+ *
+ * E a chave continua a não sair crua — é a mesma regra do `battement tendu perna ed 1`: o
+ * formatador humaniza, e o que se humaniza não pode parecer um identificador. */
 function nomeDoBloco(chave, captura) {
   const bloco = (((captura && captura.blocos) || [])).find((b) => b && b.chave === chave);
-  return (bloco && bloco.rotulo) || rotuloHumano(chave);
+  if (bloco && bloco.rotulo) return bloco.rotulo;
+  const humano = rotuloHumano(chave);
+  return humano ? humano.charAt(0).toUpperCase() + humano.slice(1) : '';
 }
 
 /** A chave de um campo escrita para ser lida — `sustentar_a_transferencia` não é português. */
@@ -199,7 +180,7 @@ function aulasDaAluna(dados, alunaId) {
 function abaOQueTrabalhei(dados, alunaId, capturas) {
   const lista = aulasDaAluna(dados, alunaId);
   if (!lista.length) {
-    return '<p class="vazio">Ainda não há aula registada com a sua presença.</p>';
+    return '<p class="aviso">Ainda não há aula registada com a sua presença.</p>';
   }
   const partes = [];
   lista.forEach(({ n, aula }, i) => {
@@ -232,19 +213,19 @@ function abaOQueTrabalhei(dados, alunaId, capturas) {
     });
     const linhas = [];
     porBloco.forEach((itens, chave) => {
-      linhas.push('<li><span class="marca">' + esc(nomeDoBloco(chave, (capturas || {})[n]))
-        + '</span><ul>'
-        + itens.map(([rotulo, valor]) => '<li><span class="marca">' + esc(rotulo) + ':</span> '
+      linhas.push('<li><b>' + esc(nomeDoBloco(chave, (capturas || {})[n]))
+        + '</b><ul>'
+        + itens.map(([rotulo, valor]) => '<li><b>' + esc(rotulo) + ':</b> '
           + esc(valor) + '</li>').join('') + '</ul></li>');
     });
-    partes.push('<div class="aula">'
+    partes.push('<div class="caixa">'
       + '<h3>Aula ' + esc(n) + ' — ' + esc(dataBr(aula.data) || 'sem data') + '</h3>'
       + (duracao ? '<p class="ficha">Duração executada: ' + esc(duracao) + '</p>' : '')
       + (linhas.length
         ? '<ul>' + linhas.join('') + '</ul>'
-        : '<p class="vazio">Esta aula não tem marca nova: tudo o que se observou continua como na '
+        : '<p class="aviso">Esta aula não tem marca nova: tudo o que se observou continua como na '
           + 'aula anterior.</p>')
-      + (iguais ? '<p class="nota">Mais ' + iguais + ' marca' + (iguais === 1 ? '' : 's')
+      + (iguais ? '<p class="aviso">Mais ' + iguais + ' marca' + (iguais === 1 ? '' : 's')
         + ' que continua' + (iguais === 1 ? '' : 'm') + ' como estava' + (iguais === 1 ? '' : 'm')
         + ' na aula anterior.</p>' : '')
       + '</div>');
@@ -290,13 +271,13 @@ function linhaDeBaseDaAluna(dados, alunaId) {
 function abaComoEstou(dados, alunaId, regua, po, capturas) {
   const lista = aulasDaAluna(dados, alunaId);
   if (!lista.length) {
-    return '<p class="vazio">Ainda não há aula registada com a sua presença.</p>';
+    return '<p class="aviso">Ainda não há aula registada com a sua presença.</p>';
   }
   const ultima = lista[0];
   const blocos = blocosDaAula(dados, ultima.aula, alunaId, (capturas || {})[ultima.n]);
   const total = blocos.reduce((s, b) => s + b.marcas.length, 0);
   if (!total) {
-    return '<p class="vazio">A última aula com registo (aula ' + esc(ultima.n)
+    return '<p class="aviso">A última aula com registo (aula ' + esc(ultima.n)
       + ') não tem marca nenhuma para você — o professor não observou.</p>';
   }
 
@@ -323,30 +304,30 @@ function abaComoEstou(dados, alunaId, regua, po, capturas) {
 
   if (comBase.length) {
     const corpo = comBase.map((x) => '<tr><td>' + esc(x.item) + '</td>'
-      + '<td>' + esc(x.primeira.marca) + ' <span class="discreto">(aula ' + esc(x.primeira.n)
-      + ')</span></td><td>' + esc(x.ultima.marca) + ' <span class="discreto">(aula '
+      + '<td>' + esc(x.primeira.marca) + ' <span class="sub">(aula ' + esc(x.primeira.n)
+      + ')</span></td><td>' + esc(x.ultima.marca) + ' <span class="sub">(aula '
       + esc(x.ultima.n) + ')</span></td></tr>').join('');
     partes.push('<h3>Onde eu estava, e onde estou</h3>'
-      + '<table class="tabela"><thead><tr><th>O que se observa</th><th>Primeiro registo</th>'
+      + '<div class="rolagem-caixa"><table><thead><tr><th>O que se observa</th><th>Primeiro registo</th>'
       + '<th>Agora</th></tr></thead><tbody>' + corpo + '</tbody></table>'
-      + '<p class="nota">O «primeiro registo» é a primeira vez que o professor marcou esse aspecto '
+      + '<p class="aviso">O «primeiro registo» é a primeira vez que o professor marcou esse aspecto '
       + 'em você — é a base do registo, e não um ponto de partida ideal. «Agora» é a última aula '
       + 'com marca.</p>');
     const mudaram = comBase.filter((x) => x.mudou);
     partes.push(mudaram.length
-      ? '<p class="nota">' + mudaram.length + ' aspecto(s) mudaram de marca desde o primeiro '
+      ? '<p class="aviso">' + mudaram.length + ' aspecto(s) mudaram de marca desde o primeiro '
         + 'registo; ' + (comBase.length - mudaram.length) + ' continua' 
         + (comBase.length - mudaram.length === 1 ? '' : 'm') + ' como estava' + (comBase.length - mudaram.length === 1 ? '' : 'm') + '.</p>'
-      : '<p class="nota">Nenhum aspecto mudou de marca desde o primeiro registo.</p>');
+      : '<p class="aviso">Nenhum aspecto mudou de marca desde o primeiro registo.</p>');
   }
 
   /* O RESTO DO QUE A ÚLTIMA AULA OBSERVOU — os blocos que não são a linha de base. */
   const outros = blocos.filter((b) => b.chave !== 'linha_de_base');
   const linhas = [];
   outros.forEach(({ chave, marcas }) => {
-    linhas.push('<li><span class="marca">' + esc(nomeDoBloco(chave, (capturas || {})[ultima.n]))
-      + '</span><ul>' + marcas.map(([rotulo, valor]) => '<li><span class="marca">'
-        + esc(rotulo) + ':</span> ' + esc(valor) + '</li>').join('') + '</ul></li>');
+    linhas.push('<li><b>' + esc(nomeDoBloco(chave, (capturas || {})[ultima.n]))
+      + '</b><ul>' + marcas.map(([rotulo, valor]) => '<li><b>'
+        + esc(rotulo) + ':</b> ' + esc(valor) + '</li>').join('') + '</ul></li>');
   });
   if (linhas.length) {
     partes.push('<h3>O que a aula ' + esc(ultima.n) + ' observou</h3><ul>' + linhas.join('') + '</ul>');
@@ -370,17 +351,17 @@ function abaComoEstou(dados, alunaId, regua, po, capturas) {
   if (semMarca.length) {
     partes.push('<h3>Declarados na linha de base, e ainda sem marca nela</h3><ul>'
       + semMarca.map((a) => '<li>' + esc(a) + '</li>').join('') + '</ul>'
-      + '<p class="nota">O professor declarou estes aspectos para a linha de base, e a linha de '
+      + '<p class="aviso">O professor declarou estes aspectos para a linha de base, e a linha de '
       + 'base ainda não os marcou. Não é uma falta sua, e não quer dizer que não foram observados '
       + 'noutro bloco da aula.</p>');
   }
 
   if (regua.length) {
-    partes.push('<p class="nota">As palavras são as da régua desta turma: <b>'
+    partes.push('<p class="aviso">As palavras são as da régua desta turma: <b>'
       + esc(regua.join(' · ')) + '</b>. A régua diz a escala; o que está marcado é o que o '
       + 'professor observou.</p>');
   }
-  partes.push('<p class="nota">«Não observado» e «não aconteceu» são coisas diferentes. O que não '
+  partes.push('<p class="aviso">«Não observado» e «não aconteceu» são coisas diferentes. O que não '
     + 'está aqui não foi registado — não quer dizer que não tenha acontecido.</p>');
   return partes.join('');
 }
@@ -407,7 +388,7 @@ function abaOQueSeEspera(po, plano) {
   const horizonte = String((po && po.horizonte) || '').trim();
   if (horizonte) {
     partes.push('<h3>O horizonte</h3><p>' + esc(horizonte) + '</p>'
-      + '<p class="nota">É o objetivo de conjunto, ao longo de vários ciclos: onde a turma deve '
+      + '<p class="aviso">É o objetivo de conjunto, ao longo de vários ciclos: onde a turma deve '
       + 'estar no fim do ano.</p>');
   }
 
@@ -415,9 +396,9 @@ function abaOQueSeEspera(po, plano) {
     .filter((m) => m && (m.marco || m.n));
   if (marcos.length) {
     partes.push('<h3>Os marcos por aula</h3><ul>'
-      + marcos.map((m) => '<li><span class="marca">Aula ' + esc(m.n) + ':</span> '
+      + marcos.map((m) => '<li><b>Aula ' + esc(m.n) + ':</b> '
         + esc(m.marco) + '</li>').join('') + '</ul>'
-      + '<p class="nota">É onde cada aula quer chegar — o objetivo específico daquela aula.</p>');
+      + '<p class="aviso">É onde cada aula quer chegar — o objetivo específico daquela aula.</p>');
   }
 
   const itens = Array.isArray(po && po.itensPorDimensao) ? po.itensPorDimensao : [];
@@ -445,10 +426,10 @@ function abaOQueSeEspera(po, plano) {
     partes.push('<h3>O que o professor observa em você</h3>' + blocos.join(''));
   }
   if (!partes.length) {
-    return '<p class="vazio">O plano e o instrumento deste ciclo ainda não estão publicados.</p>';
+    return '<p class="aviso">O plano e o instrumento deste ciclo ainda não estão publicados.</p>';
   }
   return partes.join('')
-    + '<p class="nota">Estas são as palavras do professor, no plano e no instrumento do ciclo. '
+    + '<p class="aviso">Estas são as palavras do professor, no plano e no instrumento do ciclo. '
     + 'Não são uma nota nem uma promessa: são o que ele se propôs observar.</p>';
 }
 
@@ -458,7 +439,7 @@ function abaAnamnese(anamneses, alunaId, professorNome) {
   const minhas = (Array.isArray(anamneses) ? anamneses : [])
     .filter((x) => x && String(x.alunaId || '') === String(alunaId));
   if (!minhas.length) {
-    return '<p class="vazio">Ainda não há anamnese registada para você.</p>';
+    return '<p class="aviso">Ainda não há anamnese registada para você.</p>';
   }
   const partes = [];
   minhas.sort((a, b) => String(a.quando || '').localeCompare(String(b.quando || '')));
@@ -477,14 +458,14 @@ function abaAnamnese(anamneses, alunaId, professorNome) {
       }
       linhas.push('<li><b>' + esc(rotuloHumano(k)) + ':</b> ' + esc(v) + '</li>');
     });
-    partes.push('<div class="aula"><h3>' + esc(dataBr(x.quando) || 'sem data') + '</h3>'
+    partes.push('<div class="caixa"><h3>' + esc(dataBr(x.quando) || 'sem data') + '</h3>'
       + (linhas.length ? '<ul>' + linhas.join('') + '</ul>'
-        : '<p class="vazio">O registo existe e não traz respostas legíveis.</p>')
-      + '<p class="nota">Quem mediu: ' + esc(x.professor || professorNome || 'o professor')
+        : '<p class="aviso">O registo existe e não traz respostas legíveis.</p>')
+      + '<p class="aviso">Quem mediu: ' + esc(x.professor || professorNome || 'o professor')
       + '.</p></div>');
   });
   return partes.join('')
-    + '<p class="nota">A anamnese é sua: é o que foi medido no seu corpo, quando foi medido e por '
+    + '<p class="aviso">A anamnese é sua: é o que foi medido no seu corpo, quando foi medido e por '
     + 'quem. Ela não muda — um registo novo acrescenta-se ao lado, e os dois ficam.</p>';
 }
 
@@ -494,7 +475,7 @@ function abaAvaliacoes(meta, dados, alunaId) {
   const aulas = Array.isArray(meta && meta.aulas) ? meta.aulas : [];
   const comEntrega = aulas.filter((a) => a && Array.isArray(a.entregas) && a.entregas.length);
   if (!comEntrega.length) {
-    return '<p class="vazio">Este ciclo ainda não declara as duas avaliações.</p>';
+    return '<p class="aviso">Este ciclo ainda não declara as duas avaliações.</p>';
   }
   const partes = [];
   comEntrega.forEach((a) => {
@@ -504,20 +485,20 @@ function abaAvaliacoes(meta, dados, alunaId) {
     const blocos = aula ? blocosDaAula(dados, aula, alunaId) : [];
     const linhas = [];
     blocos.forEach(({ marcas }) => marcas.forEach(([r, v]) =>
-      linhas.push('<li><span class="marca">' + esc(r) + ':</span> ' + esc(v) + '</li>')));
-    partes.push('<div class="aula"><h3>' + esc(nome) + ' — aula ' + esc(a.n)
+      linhas.push('<li><b>' + esc(r) + ':</b> ' + esc(v) + '</li>')));
+    partes.push('<div class="caixa"><h3>' + esc(nome) + ' — aula ' + esc(a.n)
       + (a.data ? ' · ' + esc(dataBr(a.data)) : '') + '</h3>'
       + (!aula
-        ? '<p class="vazio">Esta aula ainda não tem registo.</p>'
-        : (esteve ? '' : '<p class="vazio">Você não esteve nesta aula.</p>')
+        ? '<p class="aviso">Esta aula ainda não tem registo.</p>'
+        : (esteve ? '' : '<p class="aviso">Você não esteve nesta aula.</p>')
           + (linhas.length ? '<ul>' + linhas.join('') + '</ul>'
-            : '<p class="vazio">' + (esteve
+            : '<p class="aviso">' + (esteve
               ? 'Não há marca registada nesta aula para você.'
               : '') + '</p>'))
       + '</div>');
   });
   return partes.join('')
-    + '<p class="nota">A formativa é a aula do meio do ciclo; a somativa é a última. O que está '
+    + '<p class="aviso">A formativa é a aula do meio do ciclo; a somativa é a última. O que está '
     + 'aqui é o que foi observado nelas — a página não converte isso numa nota.</p>';
 }
 
@@ -559,7 +540,12 @@ function paginaDaAluna(dados) {
   const comAula = porCiclo.filter((c) => c.temAula);
   const referencia = comAula.length ? comAula : porCiclo;
 
+  /* A ESCOLA É O PRIMEIRO DADO DA FICHA (11/12/2026). Ela estava no «olho» do cabeçalho antigo
+   * — «Sistema Lastro · Breu» —, que saiu com a casca de estado. Sem isto, a página degradada (sem
+   * ciclo nenhum) não diria de que escola é, e é a primeira coisa que quem abre o link precisa de
+   * saber para confiar no que está a ler. */
   const ficha = [];
+  if (d.escolaNome || d.escola) ficha.push(esc(d.escolaNome || d.escola));
   if (d.modalidade) ficha.push(esc(d.modalidade));
   if (d.turma) ficha.push(esc(d.turma));
   if (d.elenco) ficha.push('elenco ' + esc(d.elenco));
@@ -571,16 +557,11 @@ function paginaDaAluna(dados) {
 
   const primeiro = referencia[0] || { dados: { aulas: {} }, po: null, plano: null, meta: {}, capturas: {} };
   const corpo = [
-    /* SEM `<h1>` AQUI. A casca (`paginaEstado`) já escreve o título da página como `<h1>`, e um
-     * segundo daria dois títulos de nível 1 no mesmo documento — que é o defeito de acessibilidade
-     * mais fácil de não ver num browser e o mais óbvio num leitor de ecrã. O nome dela vai no
-     * `<h1>` da casca, e o `<header>` daqui diz o resto. */
-    '<header>',
-    '<p class="olho">Sistema Lastro · ' + esc(d.escolaNome || d.escola || 'escola') + '</p>',
-    ficha.length ? '<p class="ficha">' + ficha.join(' · ') + '</p>' : '',
-    regua.length ? '<p class="regua">A régua desta turma: <b>' + esc(regua.join(' · ')) + '</b></p>' : '',
-    '</header>',
-    '<div class="abas" role="tablist">',
+    /* SEM `<h1>` AQUI, e agora é a casca de DOCUMENTO que o escreve (11/12/2026): o nome dela no
+     * `<h1>`, o resto na `.ficha` do cabeçalho. Um segundo `<h1>` daria dois títulos de nível 1 no
+     * mesmo documento — o defeito de acessibilidade mais fácil de não ver num browser e o mais
+     * óbvio num leitor de ecrã. */
+    '<div class="abas" role="tablist" data-abas="ciclo" aria-label="As abas do meu ciclo">',
     ABA('trabalhei', 'O que trabalhei', true),
     ABA('como-estou', 'Como estou', false),
     ABA('espera', 'O que se espera de mim', false),
@@ -593,31 +574,27 @@ function paginaDaAluna(dados) {
     PAINEL('espera', false, abaOQueSeEspera(primeiro.po, primeiro.plano)),
     PAINEL('anamnese', false, abaAnamnese(d.anamneses, alunaId, d.professorNome)),
     PAINEL('avaliacoes', false, abaAvaliacoes(primeiro.meta, primeiro.dados, alunaId)),
-    '<p class="nota">Esta página é só sua. Ela não compara você com ninguém, não dá nota e não '
+    '<p class="aviso">Esta página é só sua. Ela não compara você com ninguém, não dá nota e não '
     + 'conclui nada sobre o que você aprendeu — mostra o que foi registado e com que régua se mediu.'
     + '</p>',
   ].join('');
 
-  /* O SCRIPT DAS ABAS É O MÍNIMO, e sem ele a página continua a funcionar: todos os painéis estão
-   * no HTML, e o `hidden` do primeiro é o único que esconde. Um navegador sem JavaScript vê o
-   * primeiro e não troca — que é pior do que ter abas, e melhor do que uma página em branco. */
-  const script = '<script>(function(){'
-    + 'var abas=[].slice.call(document.querySelectorAll(\'.aba\'));'
-    + 'function abrir(id){abas.forEach(function(b){'
-    + 'var dentro=b.getAttribute(\'aria-controls\')===\'painel-\'+id;'
-    + 'b.setAttribute(\'aria-selected\',dentro?\'true\':\'false\');'
-    + 'var p=document.getElementById(\'painel-\'+b.id.replace(/^aba-/,\'\'));'
-    + 'if(p){if(dentro){p.removeAttribute(\'hidden\');}else{p.setAttribute(\'hidden\',\'\');}}'
-    + '});}'
-    + 'abas.forEach(function(b){b.addEventListener(\'click\',function(){'
-    + 'abrir(b.id.replace(/^aba-/,\'\'));});});'
-    + '})();</script>';
-
-  /* O `<style>` VAI NO CORPO, e não no `<head>`: a página é montada por quem já embrulhou o corpo
-   * numa casca (`paginaEstado`), e um segundo `<head>` seria inválido. Um `<style>` no corpo é
-   * válido em HTML5, e é aplicado — é a forma de esta página declarar o que usa sem tocar na casca
-   * de todas as páginas de estado. */
-  return { corpo: '<style>' + CSS_DA_PAGINA + '</style>' + corpo + script };
+  /* AS ABAS SÃO AS DA CASA, e o script também (11/12/2026): o `SCRIPT_DAS_ABAS` do
+   * `pagina-de-documento.js` — o mesmo contrato `role="tab"` + `aria-selected` + painel `hidden`,
+   * com as setas do teclado, que a cópia daqui não tinha. Sem ele, o primeiro painel está à vista
+   * e os outros existem no HTML: quem abre isto num telemóvel sem script vê o primeiro e não troca,
+   * que é pior do que ter abas e melhor do que uma página em branco. */
+  return {
+    titulo: apelido,
+    subtitulo: 'O que foi registado no meu ciclo',
+    ficha: (ficha.length || regua.length) ? '<p class="ficha">'
+      + ficha.map((x) => '<span>' + x + '</span>').join('')
+      + (regua.length ? '<span>A régua desta turma: <b>' + esc(regua.join(' · '))
+        + '</b></span>' : '')
+      + '</p>' : '',
+    corpo,
+    scripts: [documento.SCRIPT_DAS_ABAS],
+  };
 }
 
 /* ═══ A CARGA — o pacote publicado, decifrado com a chave do Worker ═════════════════════════════
@@ -763,4 +740,8 @@ async function carregarDaAluna({ env, alunaId, anamneses }) {
   return { ciclos, regua, naoAbriram, escola, modalidade, professorNome };
 }
 
-module.exports = { paginaDaAluna, carregarDaAluna, rotuloHumano, blocosDaAula, aulasDaAluna };
+/* O `nomeDoBloco` SAIU PARA FORA (11/12/2026): a linha da aula, na página do professor, mostra o
+ * nome do bloco no painel das marcas, e o nome do bloco tem UM dono. Uma segunda cópia da mesma
+ * leitura divergiria no dia em que a folha de captura mudasse o rótulo. */
+module.exports = { paginaDaAluna, carregarDaAluna, rotuloHumano, blocosDaAula, aulasDaAluna,
+  nomeDoBloco };

@@ -23,7 +23,7 @@ const { execSync } = require('child_process');
 
 const RAIZ = path.join(__dirname, '..');
 const pagina = require(path.join(RAIZ, 'motor/servidor/pagina-da-aluna.js'));
-const { paginaEstado } = require(path.join(RAIZ, 'motor/servidor/estado-html.js'));
+const documento = require(path.join(RAIZ, 'motor/servidor/pagina-de-documento.js'));
 
 const MARP = path.join(execSync('npm root -g').toString().trim(), '@marp-team/marp-cli');
 const puppeteer = require(path.join(MARP, 'node_modules', 'puppeteer-core'));
@@ -58,11 +58,54 @@ const montada = pagina.paginaDaAluna({
     professor: 'demi-plie', respostas: { 'o tendu': 'Bom' } }],
 });
 
-const html = paginaEstado('Vavá', montada.corpo);
+/* A CASCA É A QUE A ROTA SERVE (11/12/2026) — a de documento, com o script das abas. Enquanto isto
+ * era `paginaEstado(corpo)`, os scripts ficavam de fora (eles viajam em `montada.scripts`) e a
+ * prova media uma página que já ninguém serve: as abas existiam e não trocavam. */
+const html = documento.paginaDeDocumento({
+  titulo: montada.titulo,
+  subtitulo: montada.subtitulo,
+  ficha: montada.ficha,
+  corpo: montada.corpo,
+  nav: '',
+  scripts: montada.scripts || [],
+  noindex: true,
+});
 
+/* OS ASSETS SÃO SERVIDOS A SÉRIO (11/12/2026). A página passou a ser a de documento, e por isso
+ * pede `/assets/style.css` e `/assets/nav.js`; um servidor que devolvesse a página a tudo isso daria
+ * «Unexpected token '<'» — um erro de consola que parece da página e é da bancada. */
+const FOLHA = require('fs').readFileSync(path.join(RAIZ, 'tools/templates/ciclo.css'), 'utf8');
+const NAVJS = require('fs').readFileSync(path.join(RAIZ, 'tools/templates/nav.js'), 'utf8');
 const srv = http.createServer((req, res) => {
+  const caminho = String(req.url || '/').split('?')[0];
+  if (caminho === '/assets/style.css') {
+    res.setHeader('content-type', 'text/css; charset=utf-8');
+    return res.end(FOLHA);
+  }
+  if (caminho === '/assets/nav.js') {
+    res.setHeader('content-type', 'application/javascript; charset=utf-8');
+    return res.end(NAVJS);
+  }
+  /* AS FONTES E O ÍCONE também (11/12/2026): a folha pede `fontes/…` ao lado dela, e a página pede
+   * o favicon. Os três 404 apareciam como «erro de consola» e a prova não distingue um asset que
+   * falta de um script que rebenta. */
+  if (caminho.startsWith('/assets/fontes/')) {
+    const arq = path.join(RAIZ, 'tools/templates/fontes', path.basename(caminho));
+    if (require('fs').existsSync(arq)) {
+      res.setHeader('content-type', 'font/woff2');
+      return res.end(require('fs').readFileSync(arq));
+    }
+  }
+  if (caminho === '/assets/favicon.svg') {
+    res.setHeader('content-type', 'image/svg+xml');
+    return res.end(require('fs').readFileSync(path.join(RAIZ, 'tools/templates/marca/favicon.svg')));
+  }
+  if (caminho.startsWith('/assets/')) {
+    res.statusCode = 404;
+    return res.end('');
+  }
   res.setHeader('content-type', 'text/html; charset=utf-8');
-  res.end(html);
+  return res.end(html);
 });
 
 (async () => {

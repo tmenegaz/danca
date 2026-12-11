@@ -30,12 +30,9 @@ const path = require('path');
 
 const RAIZ = path.join(__dirname, '..');
 const pagina = require(path.join(RAIZ, 'motor/servidor/pagina-da-aluna.js'));
-const { paginaEstado } = require(path.join(RAIZ, 'motor/servidor/estado-html.js'));
-
 /* O CORPO NÃO TEM O NOME DELA — a casca põe-no no `<h1>`. Por isso a prova compõe a página como a
- * rota compõe: `paginaEstado(titulo, corpo)`. Medir só o corpo e exigir-lhe o nome seria exigir o
- * defeito que se acabou de corrigir. */
-const inteira = (corpo, titulo) => paginaEstado(titulo || 'Vavá', corpo);
+ * rota compõe. A casca mudou a 11/12/2026 (era a de estado, é a de documento), e a prova mudou com
+ * ela: medir a casca antiga seria aprovar uma página que já não se serve. */
 
 /* A FONTE, e não a cópia histórica: o `-dados.json` do ciclo é o que está publicado, e tem as seis
  * aulas. A cópia em `historico/` tem cinco — medir a página contra ela seria medir uma página que
@@ -99,15 +96,32 @@ for (const n of Object.keys(DADOS.aulas || {}).sort()) {
   if (fs.existsSync(arq)) CAPTURAS[n] = JSON.parse(fs.readFileSync(arq, 'utf8'));
 }
 
-const montar = (extra) => pagina.paginaDaAluna(Object.assign({
+const montarMontada = (extra) => pagina.paginaDaAluna(Object.assign({
   alunaId: 'vava', apelido: 'Vavá', escola: 'breu', escolaNome: 'Breu',
   modalidade: 'Balé clássico', professorNome: 'Demi Plié',
   regua: PLANO.reguaDaRubrica,
   ciclos: [{ meta: META, dados: DADOS, po: PO, plano: PLANO, capturas: CAPTURAS }],
   anamneses: [anamneseVava, anamneseMari],
-}, extra || {})).corpo;
+}, extra || {}));
 
-const paginaDaVava = montar();
+/* A PÁGINA INTEIRA, MONTADA COMO A ROTA A MONTA (11/12/2026): a casca de `paginaEstado` saiu, e o
+ * que a rota serve é o `paginaDeDocumento`. A prova monta-o pelo mesmo caminho, senão media uma
+ * casca que já não existe. */
+const documento = require(path.join(RAIZ, 'motor/servidor/pagina-de-documento.js'));
+const inteira = (montada, extra) => documento.paginaDeDocumento({
+  titulo: (extra && extra.titulo) || montada.titulo,
+  subtitulo: montada.subtitulo,
+  ficha: montada.ficha,
+  corpo: montada.corpo,
+  nav: '',
+  scripts: montada.scripts || [],
+  noindex: true,
+});
+
+const montar = (extra) => montarMontada(extra).corpo;
+
+const montadaDaVava = montarMontada();
+const paginaDaVava = montadaDaVava.corpo;
 
 /* ═══ A. AS CINCO ABAS ═════════════════════════════════════════════════════════════════════════ */
 
@@ -126,10 +140,18 @@ conferir('só a primeira aba nasce aberta (as outras levam `hidden`)',
   (paginaDaVava.match(/role="tabpanel" id=[^>]*>/g) || []));
 
 {
-  const t = inteira(paginaDaVava);
+  const t = inteira(montadaDaVava);
   conferir('o cabeçalho diz de quem é, e com que régua se mede',
     t.indexOf('<h1>Vavá</h1>') !== -1
-    && paginaDaVava.indexOf('A régua desta turma: <b>Bom · Precisa melhorar · Recomeçar</b>') !== -1);
+    && montadaDaVava.ficha.indexOf('A régua desta turma: <b>Bom · Precisa melhorar · Recomeçar</b>') !== -1,
+    montadaDaVava.ficha.slice(0, 200));
+  /* A CASCA É A DE DOCUMENTO (11/12/2026): `header.doc` com a folha da casa, e — porque quem abre
+   * isto é a família, num telemóvel — SEM barra. Mostrar «Bastidores» a uma aluna seria abrir-lhe a
+   * planta da casa. */
+  conferir('…numa casca de documento, com a folha da casa e sem barra',
+    /<header class="doc">/.test(t) && /\/assets\/style\.css/.test(t)
+      && !/class="topnav"/.test(t) && !/<style>/.test(t));
+  conferir('…e não se indexa', /name="robots" content="noindex/.test(t));
 }
 
 /* A PÁGINA NÃO PODE VOLTAR A DIZER QUE O RELATÓRIO ESTÁ POR VIR — era a frase de 10/12, e a
@@ -148,7 +170,7 @@ conferir('…e a página já não diz que o relatório está por vir',
 conferir('a página não escreve um segundo `<h1>` (a casca já o faz)',
   paginaDaVava.indexOf('<h1>') === -1, null);
 conferir('o nome do professor não sai como slug quando a lista o conhece',
-  paginaDaVava.indexOf('professor Demi Plié') !== -1, null);
+  montadaDaVava.ficha.indexOf('professor Demi Plié') !== -1, montadaDaVava.ficha.slice(0, 200));
 
 conferir('«O que trabalhei» lista as aulas em que ela ESTEVE, da mais recente para a mais antiga',
   paginaDaVava.indexOf('Aula 06') !== -1
@@ -196,6 +218,15 @@ conferir('nenhuma marca sai com a chave interna como nome',
   !/perna ed \d|quadril ed \d/i.test(paginaDaVava));
 conferir('…e a listagem diz de que bloco é cada marca (Barra, Centro, Musicalidade)',
   /Barra/.test(painelTrabalhei(paginaDaVava)) && /Centro/.test(painelTrabalhei(paginaDaVava)));
+/* O BLOCO COMEÇA POR MAIÚSCULA (11/12/2026). Quando a folha daquela aula não declara o bloco, o
+ * rótulo cai para a chave humanizada — e saía «musicalidade», em minúscula, ao lado de «Barra» e
+ * «Solo». Um bloco é um nome. O rótulo DECLARADO nunca é tocado: é do professor. */
+conferir('o nome de um bloco começa por maiúscula, mesmo quando a folha não o declara',
+  pagina.nomeDoBloco('musicalidade') === 'Musicalidade'
+    && pagina.nomeDoBloco('linha_de_base') === 'Linha de base'
+    && pagina.nomeDoBloco('barra', CAPTURAS['01']) === 'Barra',
+  [pagina.nomeDoBloco('musicalidade'), pagina.nomeDoBloco('linha_de_base'),
+    pagina.nomeDoBloco('barra', CAPTURAS['01'])]);
 
 /* «Como estou» CONTRA A LINHA DE BASE — o §4.2 pede-o, e a versão anterior não o fazia. */
 conferir('«Como estou» compara com a linha de base, e não só mostra a última aula',
@@ -283,7 +314,7 @@ console.log('\nE. Sem dados, a página diz o que falta');
 
 const semNada = pagina.paginaDaAluna({ alunaId: 'vava', apelido: 'Vavá', ciclos: [], anamneses: [] });
 conferir('sem ciclo nenhum, a página ainda sai com o nome dela na casca',
-  inteira(semNada.corpo).indexOf('<h1>Vavá</h1>') !== -1);
+  inteira(semNada).indexOf('<h1>Vavá</h1>') !== -1);
 conferir('…e diz que não há aula registada, em vez de ficar em branco',
   semNada.corpo.indexOf('Ainda não há aula registada') !== -1);
 conferir('…e diz que não há anamnese, sem inventar um bloco vazio',
@@ -356,7 +387,7 @@ const envCom = (mapa, extra) => Object.assign({
     alunaId: 'vava', apelido: 'Vavá', escolaNome: 'Breu',
     regua: semChave.regua, ciclos: semChave.ciclos, anamneses: [],
     modalidade: semChave.modalidade, professorNome: semChave.professorNome,
-  }).corpo);
+  }));
   conferir('e a página sai na mesma, com o nome dela e sem erro',
     t.indexOf('<h1>Vavá</h1>') !== -1 && t.indexOf('Ainda não há aula registada') !== -1);
 

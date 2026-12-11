@@ -185,8 +185,34 @@ const envCom = (mapa) => ({
       /sem aula lançada/.test(t) && /1 sem aula lançada/.test(t), t.slice(0, 200));
   }
   conferir('Execução traz as aulas, com a data', /Aula 06/.test(execucao));
-  conferir('…e o «Alunos que participaram», e não «Frequentes»',
-    /Alunos que participaram: 2/.test(execucao) && !/Frequentes/.test(execucao));
+  /* A LINHA DA AULA É A DA LISTAGEM (11/12/2026) — a opção A da bancada, que ela escolheu. O valor
+   * passou a estar numa CAIXINHA (`.trio-k` + `.trio-v`), e não numa frase corrida: o texto sem
+   * tags diz «Alunos que participaram 2», sem os dois pontos. A verificação passou a ler a peça. */
+  {
+    const crua = pagina.abaExecucao(ciclo);
+    conferir('…e o «Alunos que participaram», e não «Frequentes»',
+      crua.indexOf('<span class="trio-k">Alunos que participaram</span>'
+        + '<span class="trio-v">2</span>') !== -1
+        && !/Frequentes/.test(crua), execucao.slice(0, 200));
+    conferir('…numa linha de listagem, com as caixinhas da casa (e não num «div class=aula» sem folha)',
+      /<li class="trio-plano">/.test(crua) && /class="trio"/.test(crua)
+        && !/class="aula"/.test(crua) && !/class="tabela"/.test(crua),
+      (crua.match(/class="(aula|tabela|trio)"/g) || []).join(' '));
+    conferir('…e a caixinha das marcas abre um painel — não é um botão que não faz nada',
+      /data-balao="marcas"[^>]*aria-expanded="false"/.test(crua)
+        && /<div class="trio-painel" data-painel="marcas"/.test(crua),
+      crua.slice(0, 200));
+    /* O SCRIPT VEM COM A PÁGINA, e é o da CASA — não uma cópia. Sem ele o botão da caixinha é um
+     * botão morto: o `aria-expanded` muda e o painel não abre. A verificação olha o corpo devolvido
+     * pela montagem (o `scripts`), e não o HTML, porque é lá que ele viaja. */
+    const montada = pagina.paginaDoProfessor({ escola: 'breu', escolaNome: 'Breu',
+      professorNome: 'Demi Plié', ciclos: [ciclo] });
+    const js = (montada.scripts || []).join('\n');
+    conferir('…e o script que abre as caixinhas vem com a página',
+      /function fechar\(outro\)/.test(js) && /trio-painel/.test(js), js.slice(0, 80));
+    conferir('…e o script das abas responde ao teclado',
+      /ArrowRight/.test(js) && /ArrowLeft/.test(js));
+  }
   conferir('…e NÃO nomeia aluna na linha da aula (a decisão de hoje)',
     !/Mari 5|Vavá 5/.test(execucao), execucao.slice(0, 200));
 
@@ -204,6 +230,30 @@ const envCom = (mapa) => ({
   conferir('…e o bloco é dito, para duas marcas iguais não se lerem como contradição',
     /\(barra\)|\(centro\)/.test(alunas), alunas.slice(0, 240));
 
+  /* A CONTA FECHA (11/12/2026). A aba conta as marcas POR COLUNA declarada, e uma marca que não
+   * caia em coluna nenhuma simplesmente não aparecia — medido no ciclo real da Breu: **39 das 113
+   * marcas** (34%!) fora das tabelas, e a aba a dizer «todas as colunas declaradas receberam pelo
+   * menos uma marca» por cima de um registo maior do que as tabelas. A secção nova declara-as, com
+   * as duas razões separadas. O que se mede aqui é a INVARIANTE: o que as tabelas contam mais o que
+   * a secção declara tem de dar o número de marcas do ciclo — sem isso, a aba volta a mentir por
+   * omissão no dia em que a folha e o registo divergirem noutro sítio. */
+  {
+    const cru = pagina.abaInstrumento(ciclo);
+    const declaradasFora = Number(
+      (cru.match(/<b>(\d+) marca\(s\)<\/b> do registo/) || [])[1] || 0);
+    const nasTabelas = [...semTags(cru).matchAll(
+      /(?:Bom|Precisa melhorar|Recomeçar|não vi|não observei) (\d+)/g)]
+      .reduce((a, m) => a + Number(m[1]), 0);
+    const total = Object.keys(ciclo.dados.aulas || {}).sort()
+      .reduce((a, n) => a + pagina.marcasDaAula(ciclo.dados.aulas[n]).length, 0);
+    conferir('Instrumento: o que conta nas tabelas + o que declara fora = todas as marcas do ciclo',
+      total > 0 && nasTabelas + declaradasFora === total,
+      { nasTabelas, declaradasFora, total });
+    conferir('…e a secção das marcas fora das tabelas diz as duas razões, por extenso',
+      /não entram nas tabelas acima/.test(semTags(cru))
+        && /em blocos declarados, com um item que a folha não lista como coluna/.test(semTags(cru)),
+      semTags(cru).slice(0, 200));
+  }
   const instrumento = semTags(pagina.abaInstrumento(ciclo));
   conferir('Instrumento conta as colunas declaradas', /coluna\(s\) declaradas/.test(instrumento),
     instrumento.slice(0, 160));
@@ -300,6 +350,19 @@ const envCom = (mapa) => ({
   conferir('sem JavaScript, a resposta é a página inteira', /^<!doctype html>/i.test(semJsHtml.trim()),
     semJsHtml.slice(0, 40));
   conferir('…e traz as cinco abas', (semJsHtml.match(/class="aba"/g) || []).length === 5);
+  /* A CASCA É A DE DOCUMENTO (11/12/2026) — a queixa era esta, e era visual: «um relatório
+   * completamente fora do padrão […] não tem as listagens, não tem os nichos». A página saía pela
+   * `paginaEstado` — um cartão branco de 34rem, corpo em serifa, sem a folha da casa. O que se mede
+   * aqui é a casca: `header.doc`, a folha em `/assets/style.css`, e NENHUM `<style>` próprio. */
+  conferir('…na casca de documento da casa (`header.doc`, a folha, sem `<style>` próprio)',
+    /<header class="doc">/.test(semJsHtml)
+      && /<link rel="stylesheet" href="\/assets\/style\.css">/.test(semJsHtml)
+      && !/<style>/.test(semJsHtml.replace(/<script>[\s\S]*?<\/script>/g, '')),
+    (/<style>/.test(semJsHtml) ? 'tem <style> próprio' : 'ok'));
+  conferir('…e o título e o contexto vão no cabeçalho, não num «olho» inventado',
+    /<h1>/.test(semJsHtml) && /class="ficha"/.test(semJsHtml) && !/class="olho"/.test(semJsHtml));
+  conferir('…e as abas trazem o script da casa, com as setas do teclado',
+    /ArrowRight/.test(semJsHtml));
 
   /* E O MÉTODO: nada de senha por GET. */
   const porGet = await producao.respostaDoConteudoDoProfessor(

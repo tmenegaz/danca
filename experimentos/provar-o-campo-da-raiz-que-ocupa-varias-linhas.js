@@ -45,6 +45,21 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 const RAIZ = path.join(__dirname, '..');
 const PACOTE = path.join(RAIZ, 'professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico');
 const DADOS = path.join(RAIZ, 'professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-dados.json');
+/* A LISTA DA RAIZ É SEMEADA, e não lida do disco (11/12/2026). A prova media o dado VIVO, e o
+ * dado vivo mudou: a fonte do ciclo foi regerada às 15:13 com a raiz `ajustes` vazia, e a
+ * precondição («com mais de um item») passou a falhar sem que houvesse defeito nenhum — a prova
+ * ficou a medir o estado do ficheiro em vez de medir o comportamento.
+ *
+ * Uma prova não pode depender de o dado estar numa forma que só acontece depois de alguém lançar
+ * dois ajustes. A condição que interessa — a lista escrita em VÁRIAS LINHAS na raiz — é criada
+ * aqui, com o mesmo `JSON.stringify(…, 2)` que a página usa, e o resto do ficheiro é o real. */
+const CEMITERIO = ['um item de ontem, que já não é de hoje', 'um item de anteontem',
+  'e um terceiro, para a lista passar a ocupar várias linhas'];
+const DADOS_DA_PROVA = (() => {
+  const d = JSON.parse(fs.readFileSync(DADOS, 'utf8'));
+  d.ajustes = CEMITERIO.slice();
+  return JSON.stringify(d, null, 2) + '\n';
+})();
 const TEMPLATE = path.join(RAIZ, 'tools/templates/lancamento.html');
 const SENHA = '2805';
 
@@ -72,7 +87,7 @@ const servidor = http.createServer((req, res) => {
   const alvo = caminho.replace(/^\/+/, '');
 
   if (caminho === '/api/lancadas') {
-    const d = JSON.parse(fs.readFileSync(DADOS, 'utf8'));
+    const d = JSON.parse(DADOS_DA_PROVA);
     const aulas = {};
     Object.keys(d.aulas || {}).forEach((k) => { aulas[k] = 'lançada'; });
     res.writeHead(200, { 'Content-Type': MIME['.json'] });
@@ -91,7 +106,7 @@ const servidor = http.createServer((req, res) => {
       if (pedido.senha !== SENHA) {
         return res.end(JSON.stringify({ ok: false, erro: 'senha não reconhecida' }));
       }
-      return res.end(JSON.stringify({ ok: true, texto: fs.readFileSync(DADOS, 'utf8') }));
+      return res.end(JSON.stringify({ ok: true, texto: DADOS_DA_PROVA }));
     });
     return undefined;
   }
@@ -141,7 +156,7 @@ async function abrir() {
   console.log('O CAMPO DA RAIZ QUE OCUPA VÁRIAS LINHAS — o ajuste grava um JSON válido\n');
 
   /* ── 0. A PRECONDIÇÃO: a raiz JÁ tem a lista em várias linhas ──────────────────────────── */
-  const bruto = fs.readFileSync(DADOS, 'utf8');
+  const bruto = DADOS_DA_PROVA;
   const noDisco = JSON.parse(bruto);
   conferir('o ficheiro de dados tem a lista `ajustes` na raiz',
     Array.isArray(noDisco.ajustes), noDisco.ajustes);
@@ -224,8 +239,12 @@ async function abrir() {
     Array.isArray(ajustes) && ajustes.length >= 1, ajustes);
   conferir('…e todas são da Mari', Array.isArray(ajustes) && ajustes.every((x) => /mari/.test(String(x))),
     ajustes);
+  /* OS ITENS DE ONTEM SAEM. A lista da raiz é REESCRITA com as mudanças de hoje — o que se
+   * afirma é que nenhum dos que lá estavam atravessa: um item colado de ontem seria um ajuste
+   * inventado, atribuído a quem não o fez. */
   conferir('…e nenhum item de ontem ficou colado na lista',
-    Array.isArray(ajustes) && !ajustes.some((x) => /vava/.test(String(x))), ajustes);
+    Array.isArray(ajustes) && !ajustes.some((x) => CEMITERIO.some((c) => String(x).indexOf(c) !== -1)),
+    ajustes);
 
   /* A COLISÃO QUE O ARQUITETURA-CAPTURA §5 AVISA QUE NÃO SE PODE DAR: a chave de mesmo nome
    * dentro da aula CONTINUA a ser texto. */
