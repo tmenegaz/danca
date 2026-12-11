@@ -4041,8 +4041,12 @@ async function gerarJson() {
    * ao montar o pacote público. Avisar de uma falta de cifra que já não existe assustaria sem
    * informar. */
   const gerando = resposta && resposta.depois && resposta.depois.disparo && resposta.depois.disparo.ok;
-  dizer(`<span class="fraco">lançamento enviado como <code>${esc(novoNome)}</code>` +
-    `${ajuste ? ` — ajuste de <code>${esc(deOnde)}</code>, motivo: ${esc(motivo)}` : ''}` +
+  /* OS NOMES DOS FICHEIROS SAÍRAM DA TELA (11/12/2026). «lançamento enviado como
+   * ciclo-01-breu-…-dados-2026-12-11T1403.json» é o mecanismo a aparecer ao professor: o nome
+   * carimbado é de quem versiona, não de quem lança. A frase passou a dizer o que interessa — que
+   * foi gravado, de que aula, com quantos presentes, e por que motivo quando é ajuste. */
+  dizer(`<span class="fraco">lançamento enviado` +
+    `${ajuste ? ` — ajuste registado, motivo: ${esc(motivo)}` : ''}` +
     ` · aula ${esc(id)} ${jaTinha ? 'atualizada' : 'acrescentada'} · ` +
     `${aula.presentes.length} presente(s), ${aula.ausentes.length} ausente(s)</span>` +
     (gerando
