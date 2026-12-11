@@ -10264,7 +10264,13 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     /* NO TELEMÓVEL A TIRA SAI E FICA A PÍLULA (09/11/2026). Três rótulos lado a lado a 360px não
        caberiam sem reticências em todos — e uma aba com o nome cortado não se escolhe. É o mesmo
        corte do «Ações» da anamnese (560px), e a mesma folha. */
-    '.turmas-corpo[data-abas="sim"]{row-gap:.7rem;}' +
+    /* `data-tem-abas`, E NÃO `data-abas` (11/12/2026). Este atributo é um MARCADOR DE ESTADO —
+     * «este corpo tem abas», e por isso a grade precisa de `row-gap` —, e não o nome de um grupo.
+     * Com o mesmo nome do atributo que diz a que grupo um botão de aba pertence, o ouvinte do
+     * clique achava-o com `closest('[data-abas]')` e lia «sim»: um grupo que não existe. Hoje isso
+     * não acontece só porque o contentor verdadeiro está mais perto; no dia em que não estivesse,
+     * o clique não abria nada e não dizia nada. Dois nomes para duas coisas. */
+    '.turmas-corpo[data-tem-abas="sim"]{row-gap:.7rem;}' +
     /* O FORMULÁRIO DE UMA ABA NÃO ENCOSTA NA TIRA (17/11/2026).
      *
      * O QUE ELA VIU. «Quando eu estou na aba escolha de elenco, o bloco do formulário que está
@@ -11134,7 +11140,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * o e-mail do professor, e esta tela não os mostrava nem deixava corrigir. Um dado que existe
      * num sítio e não aparece no outro é um dado que se duplica à mão.
      */
-    '<div class="turmas-corpo" data-abas="sim">' +
+    '<div class="turmas-corpo" data-tem-abas="sim">' +
     /* A TIRA E A PÍLULA ENTRAM NO `.col-form` (17/11/2026) — E É ISSO QUE PÕE A LISTAGEM À
      * DIREITA.
      *
@@ -11143,7 +11149,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * grade punha a tira na coluna 1, empurrava o `.col-form` para a coluna 2 e a listagem caía
      * para a linha de baixo, na coluna 1. Medido a 1440 px: tira a x=288 e formulário a x=748 —
      * a coluna da DIREITA —, com a lista por baixo da tira. Tudo ao contrário do que se quer, e
-     * o `data-abas="sim"` não tinha nada a ver com isso.
+     * o marcador de estado não tinha nada a ver com isso.
      *
      * A regra que fecha o caso é a de sempre: a grade tem de ter DOIS filhos, e a tira pertence
      * ao do formulário. Com ela lá dentro, a coluna 1 é a tira e o formulário, a coluna 2 é a
@@ -11189,7 +11195,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '<button type="button" class="acoes-do-menu pilula-do-menu" id="pf-abas-botao" data-folha="pf-abas" ' +
     'aria-expanded="false" aria-controls="pf-abas-menu">Seções<span class="seta-do-ato" aria-hidden="true">\u25be</span></button>' +
     '<div class="veu-do-menu" id="pf-abas-veu" hidden></div>' +
-    '<div class="menu-de-acoes folha-do-menu" id="pf-abas-menu" hidden>' +
+    '<div class="menu-de-acoes folha-do-menu" id="pf-abas-menu" data-abas="professor" hidden>' +
     '<span class="folha-puxador" aria-hidden="true"></span>' +
     '<ul class="menu-de-acoes-lista">' +
     ABAS_DO_PROFESSOR_HTML.map(([n, t]) => '<li><button type="button" class="menu-de-acoes-item" data-aba="' + n + '">' +
@@ -12838,7 +12844,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * SECÇÃO (que tem o `.col-form`); sem ele cai no recolhedor DAS TURMAS, que não está aqui — e
      * o clique não fazia nada. A regra é a das outras quatro secções: sem id, a seta é da secção. */
     tituloComAcordeao('sec-corpo', 'Audição', 'corpo-miolo') +
-    '<div class="turmas-corpo" data-abas="sim">' +
+    '<div class="turmas-corpo" data-tem-abas="sim">' +
     '<div class="turmas-faixa" id="lb-faixa">' +
     /* ---------------------------------------------- O CORPO — A LINHA DE BASE (05/11/2026)
      *
@@ -12924,7 +12930,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * outras duas abas não há passo nenhum, e uma tira a dizer «1» sobre uma tabela de cobertura
      * seria navegação para um sítio que não existe.
      */
-    '<nav class="abas" role="tablist" aria-label="Audição — seções" id="lb-abas">' +
+    '<nav class="abas" role="tablist" aria-label="Audição — seções" id="lb-abas" data-abas="audicao">' +
     TITULOS_DAS_ABAS_DA_AUDICAO
       .map(([n, t], i) => '<button type="button" class="aba" role="tab" id="lb-aba-' + n + '" ' +
         'data-aba="' + n + '" aria-controls="lb-painel-' + n + '" ' +
@@ -12947,7 +12953,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '<button type="button" class="acoes-do-menu pilula-do-menu" id="lb-abas-botao" data-folha="lb-abas" ' +
     'aria-expanded="false" aria-controls="lb-abas-menu">Abas<span class="seta-do-ato" aria-hidden="true">\u25be</span></button>' +
     '<div class="veu-do-menu" id="lb-abas-veu" hidden></div>' +
-    '<div class="menu-de-acoes folha-do-menu" id="lb-abas-menu" hidden>' +
+    '<div class="menu-de-acoes folha-do-menu" id="lb-abas-menu" data-abas="audicao" hidden>' +
     '<span class="folha-puxador" aria-hidden="true"></span>' +
     '<ul class="menu-de-acoes-lista">' +
     TITULOS_DAS_ABAS_DA_AUDICAO
@@ -16091,8 +16097,17 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  return { abrir: abrir, pintar: pintar, fecharFolha: fecharFolha, nomes: nomes };' +
     '}' +
     /* AS DUAS PORTAS DO CLIQUE — a tira e a folha. Um só ouvinte, no documento, e cada grupo
-     * responde pelo `data-abas` do seu `<nav>`: o botão diz A QUE GRUPO pertence pelo sítio onde
-     * está, e não por um prefixo no atributo. */
+     * responde pelo `data-abas` do contentor onde o botão está.
+     *
+     * A FOLHA DO TELEMÓVEL NÃO ESTÁ DENTRO DO `<nav>` (11/12/2026), e é isso que este comentário
+     * dava por certo e não era verdade. A tira e a folha são IRMÃS: o `<nav>` desenha as abas no
+     * computador, a pílula «Seções» sobe a folha no telemóvel, e as duas vivem lado a lado. Com o
+     * grupo a ser lido só do `<nav>`, o clique na folha dava `null` — e caía no `else`, que é a
+     * função da AUDIÇÃO. O sintoma que ela viu, e é o pior género: «Habilitações» e «Desligamento»
+     * não faziam nada no telemóvel, e funcionavam no computador, sem um erro na consola.
+     *
+     * A CORREÇÃO É O GRUPO SER DECLARADO EM TODOS OS CONTENTORES — as duas tiras e as duas folhas —
+     * e o ramo deixar de ter um `else` que adivinha. */
     'var ABAS_DA_AUDICAO = ["1", "2", "3"];' +
     'var ABAS_DO_PROFESSOR = ["cadastro", "habilitacoes", "desligamento"];' +
     /* «A ESCOLA» DEIXOU DE SER TRÊS ABAS (17/11/2026). As abas deram lugar a três CAIXAS que se
@@ -16316,8 +16331,13 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '    var grupo = alvo.closest("[data-abas]");' +
     '    var nome = alvo.getAttribute("data-aba");' +
     '    var qual = grupo && grupo.getAttribute("data-abas");' +
+    /* SEM `else` A ADIVINHAR. Antes era `if (professor) … else audição`, e o `else` era uma
+     * promessa de que só havia dois grupos e de que o segundo era o resto. Um botão sem grupo
+     * acabava na Audição — em silêncio. Agora cada nome tem o seu ramo, e o que não for nenhum
+     * não abre nada: um clique que não faz nada e não diz nada continua a ser um defeito, mas ao
+     * menos não é um clique que faz a coisa ERRADA. */
     '    if (qual === "professor") abrirAbaDoProfessor(nome);' +
-    '    else abrirAbaDaAudicao(nome);' +
+    '    else if (qual === "audicao") abrirAbaDaAudicao(nome);' +
     '    return;' +
     '  }' +
     /* AS PÍLULAS DO TELEMÓVEL — uma por grupo, e cada uma abre a sua folha. O `data-folha` diz

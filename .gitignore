@@ -2373,6 +2373,22 @@ validacoes/**/*.pdf
 # a prova de ninguém — é rascunho. `experimentos/*` ignora tudo, e cada prova se declara aqui.
 !experimentos/provar-o-sino-no-telemovel.js
 
+# AS ABAS DO PROFESSOR NO TELEMÓVEL (11/12/2026) — «Habilitações» e «Desligamento» não abriam.
+#
+# «Não funciona. Não me leva até habilitações. E desligamento também não. Esse comportamento só tá
+# errado no celular.» São 10 asserções num navegador, a 390 e a 1280px: a 390 a TIRA está escondida
+# e a pílula está à vista, e é pela FOLHA que se chega às habilitações e ao desligamento; a 1280 é o
+# contrário, e o clique na tira continua a abrir as duas.
+#
+# A prova é de navegador porque o defeito era o percurso de um EVENTO — `closest('[data-abas]')` a
+# devolver `null` na folha e o ramo a cair na função da Audição. Um `grep` no HTML diria que as duas
+# marcações existem, e existiam: o que faltava era o atributo que dizia a que grupo o botão
+# pertence, e o clique a não fazer nada sem erro na consola.
+#
+# SEM ESTA LINHA A PROVA FICA FORA DO REPOSITÓRIO — é a lição do 77a2593a, e ela repete-se porque
+# `experimentos/*` ignora tudo e cada prova se declara aqui.
+!experimentos/provar-as-abas-do-professor-no-telemovel.js
+
 # O LINK QUE ABRE UM APARELHO (10/12/2026) — as fases 5 e 6 da L17.
 #
 # «Nesse link, quando ela clicar […] a gente consegue pegar o dado e liberar o acesso, mas tem que

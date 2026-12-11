@@ -164,6 +164,52 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
     const html = pagina(PROFS);
     conferir('a tira das abas existe e diz a que grupo pertence',
       /<nav class="abas"[^>]*id="pf-abas"[^>]*data-abas="professor"/.test(html), null);
+
+    /* ── «SÓ NO TELEMÓVEL NÃO FUNCIONA», MEDIDO NO DADO (11/12/2026) ─────────────────────────
+     *
+     * A tira de cima e a folha «Seções» são IRMÃS, não mãe e filha: no computador abre-se pela
+     * tira, no telemóvel pela folha. O ouvinte do clique descobria o grupo com
+     * `closest('[data-abas]')`, e a folha não estava dentro do `<nav>` — dava `null`, caía no
+     * `else` e chamava a função da AUDIÇÃO. «Habilitações» e «Desligamento» não faziam nada no
+     * telemóvel, sem um erro na consola.
+     *
+     * A ASSERÇÃO É A INVARIANTE, e não o caso: TODO o botão que carrega `data-aba` tem de ter um
+     * contentor `[data-abas]` acima dele. É a regra que o ouvinte assume, e ela vale para as duas
+     * abas do professor e para as três da Audição, hoje e quando houver uma quarta. */
+    const { JSDOM } = require('jsdom');
+    const dom = new JSDOM(html);
+    const doc = dom.window.document;
+    /* O GRUPO TEM DE SER UM NOME CONHECIDO, e não apenas um `data-abas` qualquer. A primeira
+     * versão desta asserção só perguntava «há contentor?» — e passava com o marcador de estado
+     * `data-abas="sim"` do `.turmas-corpo`, que é outra coisa com o mesmo nome. A mutação
+     * mostrou-o: sem o grupo na folha, os três itens respondiam «sim». Um grupo desconhecido não
+     * abre aba nenhuma, e o clique volta a fazer silêncio. */
+    const GRUPOS = ['professor', 'audicao'];
+    const donos = [...doc.querySelectorAll('[data-aba]')]
+      .map((b) => ({ aba: b.getAttribute('data-aba'), grupo: (b.closest('[data-abas]') || {}).getAttribute
+        ? b.closest('[data-abas]').getAttribute('data-abas') : null }));
+    const orfaos = donos.filter((x) => GRUPOS.indexOf(x.grupo) === -1)
+      .map((x) => x.aba + ' → ' + String(x.grupo));
+    conferir('todo o botão de aba tem um contentor que diz a que GRUPO pertence',
+      orfaos.length === 0, orfaos);
+
+    /* E O GRUPO DA FOLHA DO TELEMÓVEL É O DO PROFESSOR — não o da Audição, que era onde o clique
+     * acabava por cair. */
+    const folha = doc.getElementById('pf-abas-menu');
+    conferir('a folha do telemóvel declara o grupo do professor',
+      Boolean(folha) && folha.getAttribute('data-abas') === 'professor',
+      folha && folha.getAttribute('data-abas'));
+    const daFolha = [...(folha ? folha.querySelectorAll('[data-aba]') : [])]
+      .map((b) => (b.closest('[data-abas]') || {}).getAttribute && b.closest('[data-abas]').getAttribute('data-abas'));
+    conferir('…e os três itens dela respondem «professor»',
+      daFolha.length === 3 && daFolha.every((g) => g === 'professor'), daFolha);
+
+    /* A NEGATIVA, no script: o ramo deixou de ter um `else` que adivinha o grupo. Um `else` aqui
+     * é a promessa de que só há dois grupos e de que o segundo é o resto — e foi ele que fez um
+     * clique do professor chamar a Audição em silêncio. */
+    conferir('o ouvinte das abas não tem um `else` a adivinhar o grupo',
+      html.indexOf('else if (qual === "audicao") abrirAbaDaAudicao(nome);') !== -1
+      && html.indexOf('else abrirAbaDaAudicao(nome);') === -1, null);
     const rotulos = [...html.matchAll(/<button[^>]*id="pf-aba-([a-z]+)"[^>]*>([^<]+)<\/button>/g)]
       .map((m) => [m[1], m[2].trim()]);
     /* O RÓTULO DA PRIMEIRA É «Cadastro», e não «Cadastro de professor» (19/11/2026): o «de
@@ -266,6 +312,49 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
     nav.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
     conferir('o teclado anda para a esquerda e volta ao cadastro',
       aberto()[0] === 'cadastro', aberto());
+
+    /* ── A FOLHA DO TELEMÓVEL: O CAMINHO QUE NUNCA TINHA SIDO CLICADO (11/12/2026) ────────────
+     *
+     * «Eu tô no celular em Breu, Bastidores Estúdio Professores […] quando eu tento chegar em
+     * habilitações, não funciona. Não me leva até habilitações. E desligamento também não. Esse
+     * comportamento só tá errado no celular.»
+     *
+     * A CAUSA, e é a razão de esta secção existir: as asserções acima clicam `#pf-aba-*` — os
+     * botões da TIRA, que é a porta do computador. No telemóvel a tira está escondida e a porta é
+     * outra: a pílula «Seções» sobe uma folha, e os itens dela são outros botões, filhos de um
+     * contentor IRMÃO do `<nav>`. O ouvinte do clique procurava `[data-abas]` acima do botão, não
+     * o encontrava, e caía no `else` — a função da Audição. Silêncio, sem erro na consola.
+     *
+     * Uma prova que só exercita uma das duas portas mede metade do produto, e a metade que ela
+     * testa é a que estava boa. */
+    const itemDaFolha = (aba) => d.querySelector('#pf-abas-menu [data-aba="' + aba + '"]');
+    const pílula = d.getElementById('pf-abas-botao');
+    pílula.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    conferir('a pílula «Seções» abre a folha do telemóvel',
+      d.getElementById('pf-abas-menu').hidden === false, d.getElementById('pf-abas-menu').hidden);
+    conferir('…e ela traz os três itens, iguais aos da tira',
+      ['cadastro', 'habilitacoes', 'desligamento'].every((k) => Boolean(itemDaFolha(k))), null);
+
+    itemDaFolha('habilitacoes').dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    conferir('pela FOLHA, «Habilitações» abre o painel das habilitações',
+      JSON.stringify(aberto()) === JSON.stringify(['habilitacoes']), aberto());
+    conferir('…e a folha fecha-se depois de escolher',
+      d.getElementById('pf-abas-menu').hidden === true, d.getElementById('pf-abas-menu').hidden);
+
+    pílula.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    itemDaFolha('desligamento').dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    conferir('pela FOLHA, «Desligamento» abre o painel do desligamento',
+      JSON.stringify(aberto()) === JSON.stringify(['desligamento']), aberto());
+
+    /* E A TIRA CONTINUA A FUNCIONAR — a correcção não pode ter trocado uma porta pela outra. */
+    pílula.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    itemDaFolha('cadastro').dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    conferir('pela FOLHA, «Cadastro» volta ao cadastro',
+      JSON.stringify(aberto()) === JSON.stringify(['cadastro']), aberto());
+    d.getElementById('pf-aba-desligamento').dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    conferir('…e a tira do computador continua a trocar de aba',
+      JSON.stringify(aberto()) === JSON.stringify(['desligamento']), aberto());
+
 
     /* O «EDITAR» DE UMA LINHA LEVA À ABA DO CADASTRO — quem clica a partir das habilitações não
      * pode aterrar a olhar para caixas de seleção. */
