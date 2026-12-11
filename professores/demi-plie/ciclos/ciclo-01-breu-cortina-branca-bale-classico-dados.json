@@ -407,22 +407,6 @@
         "harmonia": null,
         "mudou": ""
       },
-      "por_aluna": {
-        "mari": {
-          "animo": 5,
-          "interesse": 5,
-          "harmonia": 5,
-          "surpreendeu": "nao",
-          "surpreendeu_texto": ""
-        },
-        "vava": {
-          "animo": 5,
-          "interesse": 5,
-          "harmonia": 5,
-          "surpreendeu": "nao",
-          "surpreendeu_texto": ""
-        }
-      },
       "barra": {
         "mari": {
           "battement_tendu_perna_ed_1": "Bom",
@@ -493,22 +477,34 @@
           }
         ]
       },
+      "por_aluna": {
+        "mari": {
+          "animo": 5,
+          "interesse": 5,
+          "harmonia": 5,
+          "surpreendeu": "nao",
+          "surpreendeu_texto": ""
+        },
+        "vava": {
+          "animo": 5,
+          "interesse": 5,
+          "harmonia": 5,
+          "surpreendeu": "nao",
+          "surpreendeu_texto": ""
+        }
+      },
       "relatorio": {
         "texto": "Nada",
         "surpresas": "",
         "ajustes": ""
       },
-      "ultimo_lancamento": "2026-12-11T13:55"
+      "ultimo_lancamento": "2026-12-11T14:45"
     }
   },
   "_nota": "JSON de dados do ciclo: `aulas` traz as 6 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO.",
-  "ajustes": [
-    "aula 06.barra.vava.plie_quadril_ed_1_ed: Precisa melhorar → Bom",
-    "aula 06.centro.vava.plie_quadril_ed_1_ed: Precisa melhorar → Bom",
-    "aula 06.musicalidade.vava.plie: Precisa melhorar → Bom"
-  ],
+  "ajustes": [],
   "motivo": "teste",
   "ajustado_por": "eu",
-  "ajustado_em": "2026-12-11T13:55",
+  "ajustado_em": "2026-12-11T14:45",
   "ajuste_de": "ciclo-01-breu-cortina-branca-bale-classico-dados.json"
 }
