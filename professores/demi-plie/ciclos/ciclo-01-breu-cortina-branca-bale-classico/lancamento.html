@@ -1245,28 +1245,10 @@ async function mdDoFiltro() {
     em: legivel(),
   };
 
-  /**
-   * OS DOIS ENTREGÁVEIS DA TERCEIRA ENTRADA ✗✓ — o **guia** e a **musicalidade** NÃO saem da captura:
-   * eles derivam do **PO** (o que observar) e do **PLANO** (o que a aula trabalha, a estrutura, o volume).
-   * Por isso saem AQUI, **antes** do laço que percorre os JSONs de dados — o que eles precisam é dos dois
-   * JSONs de entrada (`po-<id>.json`, `plano-<id>.json`), buscados ao lado dos dados do ciclo.
-   */
-  if (tipo === 'guia' || tipo === 'musicalidade') {
-    const metas = id ? indice.ciclos.filter((c) => c.id === id) : indice.ciclos;
-    const partes = [];
-    for (const meta of metas) {
-      const { po, plano } = await carregarEntradas(meta.id);
-      if (!po && !plano) {
-        partes.push(`> **Sem entrada para o ciclo ${meta.id}.** Faltam \`po-${meta.id}.json\` e ` +
-          `\`plano-${meta.id}.json\` ao lado dos dados — sem eles não há o que observar nem o que a aula trabalha.`);
-        continue;
-      }
-      partes.push(tipo === 'guia'
-        ? Vistas.guia({ meta, po, plano, aula: aula || '', data: await dataDaAula(meta, aula), prov })
-        : Vistas.musicalidade({ meta, po, plano, prov }));
-    }
-    return { texto: partes.join('\n\n---\n\n') || '(Nada no filtro atual.)\n', prov };
-  }
+  /* O GUIA E A MUSICALIDADE SAÍRAM DAQUI (11/12/2026) — ver a nota de `ENTREGAVEIS`. Eles deixaram
+   * de ser entregáveis a descarregar; o guia continua onde sempre esteve a servir (a secção dentro
+   * da página da aula, por `tools/gerar-vista.js`), e a musicalidade é o que a aula imprime quando o
+   * ciclo a registou. Não se apagou o gerador deles — apagou-se o lugar onde eram um FICHEIRO. */
   // O filtro pode não sustentar o entregável escolhido (o seletor desabilita a opção,
   // mas o código não depende disso): melhor recusar dizendo o que falta do que gerar
   // um arquivo que não corresponde a nada.
@@ -1315,18 +1297,26 @@ async function mdDoFiltro() {
 // aluna, o relatório é de UMA aula, o caderno é do ciclo (com ou sem aula) —, e o que
 // o filtro não sustenta fica DESABILITADO, em vez de sair um arquivo que não
 // corresponde a nada. O padrão é o primeiro que o filtro comporta, na ordem abaixo.
+/* A LISTA PERDEU O GUIA E A MUSICALIDADE (11/12/2026) — «guia e musicalidade como entregáveis
+ * **saem**», decidido a 09/12/2026 e repetido hoje por ela: «eu acho que a gente tinha conversado
+ * sobre essa musicalidade do ciclo […] e sobre essa lista aqui de entregáveis […] do jeito que
+ * aparece não tá certo».
+ *
+ * O guia e a musicalidade **não desaparecem**: continuam a ser o que sempre foram — a vista que se
+ * leva para a sala e a dimensão do PO —, e o que sai é o lugar onde estavam: uma LISTA de ficheiros
+ * para descarregar. A §4 do `PLANO-DOS-RELATORIOS.md` diz o destino: dois ambientes com abas, que
+ * existem sempre, e «não há entregáveis, não há botão “Gerar relatório”».
+ *
+ * ESTA É A METADE QUE SE PODE FAZER AGORA, e é de propósito que ela venha antes das páginas: a lista
+ * a oferecer cinco ficheiros promete um produto que o plano já não quer. O que resta — os três que
+ * ainda não têm página — fica, porque tirá-los também deixaria a professora **sem nada** com que
+ * trabalhar até a Fase C estar de pé. */
 const ENTREGAVEIS = {
   acompanhamento: { rotulo: 'acompanhamento por aluna', exige: 'aluna' },
   relatorio:      { rotulo: 'relatório pós-aula',       exige: 'aula' },
   caderno:        { rotulo: 'caderno do ciclo',         exige: null },
-  // Os DOIS DA TERCEIRA ENTRADA (PO + plano) ✗✓ — o guia é de UMA aula (o marco dela + o que observar);
-  // a musicalidade é do ciclo (a dimensão do PO + o bloco do plano). Eles entram DEPOIS dos três porque a
-  // ordem é a da declaração no menu — e o padrão que o filtro deriva continua sendo o primeiro que ele
-  // sustenta (com ciclo + aula, é o relatório; o guia é escolha).
-  guia:           { rotulo: 'guia de observação (PO + plano)', exige: 'aula' },
-  musicalidade:   { rotulo: 'musicalidade do ciclo (PO + plano)', exige: null },
 };
-const ORDEM_ENTREGAVEIS = ['acompanhamento', 'relatorio', 'caderno', 'guia', 'musicalidade'];
+const ORDEM_ENTREGAVEIS = ['acompanhamento', 'relatorio', 'caderno'];
 // O professor pode escolher outro entregável; a escolha vale enquanto o FILTRO não
 // mudar. Mudar o filtro re-deriva o padrão — o entregável segue o filtro (§3.5).
 let entregavelEscolhido = false;
@@ -1386,8 +1376,6 @@ function nomeDoArquivo(tipo) {
   if (tipo === 'relatorio') {
     return `relatorio-aula-${aula || 'todas'}-${escola || id || 'todos'}.md`;
   }
-  if (tipo === 'guia') return `guia-de-observacao-${aula || 'todas'}-${escola || id || 'todos'}.md`;
-  if (tipo === 'musicalidade') return `musicalidade-${id ? `${id}${escola ? '-' + escola : ''}` : 'todos'}.md`;
   return `caderno-${id ? `${id}${escola ? '-' + escola : ''}` : 'todos'}.md`;
 }
 
