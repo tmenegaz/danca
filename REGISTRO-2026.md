@@ -74062,3 +74062,47 @@ regressões**; `check-identidade` 23 ok, **sem peça nova** (a lista usa o `.aca
   secretaria. É coerente com «a escola não libera nada, quem libera sou eu», e é uma consequência a
   confirmar com ela: se a família precisar de pedir sozinha, o caminho não existe.
 - **O relatório da aluna continua a não existir** (Fase C do `PLANO-DOS-RELATORIOS.md`).
+
+## 10/12/2026 — O ciclo que encheu a máquina: a prova das telas chamava o validador que corre a prova das telas
+
+**O que aconteceu.** Três commits seguidos foram recusados pelo `pre-commit` com «falha por tecto» em
+provas diferentes de cada vez — `provar-o-registo-abre`, `provar-as-telas`, `provar-identidade-da-
+turma`, `provar-paginacao`, `provar-o-gravar-que-so-acende`. Cada uma delas **passava sozinha**. A
+leitura fácil era «contenção, o `pre-commit` corre seis em paralelo», e foi a que eu escrevi no corpo
+do commit anterior.
+
+**Estava incompleta, e o número que faltava era o que a desmentia.** `uptime` dizia **load average
+24** numa máquina de um utilizador. Uma contenção de seis provas não faz load 24. Havia **três
+cascatas órfãs** reparentadas ao systemd, a mais antiga com **21 horas** de vida, cada uma a gerar
+descendentes sem parar.
+
+**A causa, e é de desenho.** `experimentos/provar-as-telas.js` chama
+`validar.js --mudou motor/servidor/painel-html.js` para medir a publicação. O validador seleciona as
+provas que citam esse ficheiro — e `provar-as-telas` é uma delas, porque exercita o painel. O ciclo é
+`validador → prova → validador → prova`, sem fundo. Qualquer commit que toque
+`motor/servidor/painel-html.js` o dispara, e é por isso que ele apareceu **hoje**: os últimos commits
+tocaram todos esse ficheiro.
+
+**O que se aprendeu, e é a lição do método.** «Falha por tecto» é o **sintoma**; a explicação é a
+causa. Eu aceitei o sintoma três vezes porque havia uma justificação plausível à mão — e uma
+justificação plausível é o que impede de ir ver. O que me obrigou a olhar foi o número: um load de 24
+não se explica por seis processos.
+
+**A correcção.** `provar-as-telas` passa a dizer ao filho que está dentro de um validador
+(`LASTRO_DENTRO_DO_VALIDADOR=1`), e o filho salta a publicação recursiva, declarando **seis
+asserções como NÃO MEDIDAS**. A profundidade passou de infinita a **dois**. Uma prova que reprovasse
+por uma decisão que ela própria tomou para não partir a máquina seria uma prova a mentir; por isso é
+«não medida» e não «falha». Medida nos dois modos: **42/42** sozinha e **38/38 com 11 não medidas**
+sob a trava.
+
+**E um segundo erro, do mesmo dia e da mesma família.** A frase que explica por que a lista de alunas
+não abriu vivia no **servidor**, e a prova media-a lá. Medido no ar: quem recusa primeiro é o portão
+das leituras (`0b`), e a rota da lista nem chega a responder — a mensagem era **inalcançável em
+produção**, e a asserção media a bancada. A explicação passou para a janela (`NOTA_SEM_LISTA`), que é
+o único sítio onde ela chega a quem a precisa, e a prova passou a medir com um erro de servidor
+**diferente** — para que uma nota que apenas ecoasse `d.erro` reprovasse.
+
+**O que fica por resolver, e não é deste dia.** A máquina chegou a ter **dezoito instâncias de Chrome
+headless** órfãs de sessões anteriores, algumas com dias. Uma prova que morre não fecha o navegador
+que abriu, e nada as recolhe. Enquanto isso não tiver uma resposta, `uptime` antes de concluir «é
+contenção» é obrigatório.
