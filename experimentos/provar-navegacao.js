@@ -53,7 +53,9 @@ function provar(titulo, condicao, detalhe) {
 
 /** Monta a publicação da escola e devolve a pasta montada. */
 function montar() {
-  execSync(`node tools/montar-publicacao.js ${ESCOLA}`, { cwd: raiz, stdio: 'pipe' });
+  /* O CADEADO DA MONTAGEM (ver `lib-publicacao.js`) — a árvore é partilhada entre provas. */
+  require('./lib-publicacao.js').comOCadeado(() =>
+    execSync(`node tools/montar-publicacao.js ${ESCOLA}`, { cwd: raiz, stdio: 'pipe' }));
   return path.join(raiz, 'publicacao', ESCOLA);
 }
 

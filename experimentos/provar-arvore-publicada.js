@@ -86,9 +86,11 @@ function escolasDoIndice() {
   const tentadas = [];
   for (const candidata of escolasDoIndice()) {
     try {
-      saida = execFileSync(process.execPath,
+      /* O CADEADO DA MONTAGEM (ver `lib-publicacao.js`): a árvore é PARTILHADA, e a suíte corre
+       * seis provas em paralelo — duas a montar ao mesmo tempo deixam o `/assets/` divergente. */
+      saida = require('./lib-publicacao.js').comOCadeado(() => execFileSync(process.execPath,
         [path.join(RAIZ, 'tools/montar-publicacao.js'), candidata],
-        { cwd: RAIZ, encoding: 'utf8', stdio: 'pipe' });
+        { cwd: RAIZ, encoding: 'utf8', stdio: 'pipe' }));
       escola = candidata;
       break;
     } catch (e) {

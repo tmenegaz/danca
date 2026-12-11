@@ -478,8 +478,9 @@ function linhasVisiveis(painel) {
     if (!fs.existsSync(PACOTE)) {
       console.log('  (sem o pacote da breu-rosa nesta máquina — esta secção não corre, e não se declara passada)');
     } else {
-      execFileSync('node', [path.join(RAIZ, 'tools/montar-publicacao.js'), 'breu'],
-        { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+      require('./lib-publicacao.js').comOCadeado(() => execFileSync('node',
+        [path.join(RAIZ, 'tools/montar-publicacao.js'), 'breu'],
+        { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }));
       const ler = (rel) => {
         const alvo = path.join(RAIZ, 'publicacao/breu', rel);
         return fs.existsSync(alvo) ? fs.readFileSync(alvo, 'utf8') : '';

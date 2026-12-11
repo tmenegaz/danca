@@ -82,8 +82,12 @@ function painelDoCartao(html, chave) {
 function main() {
   // ------------------------------------------------------------------ o cartão
   console.log('\n1. A montagem da escola viva');
-  execFileSync(process.execPath, [path.join(RAIZ, 'tools/montar-publicacao.js'), ESCOLA],
-    { cwd: RAIZ, stdio: 'pipe' });
+  /* O CADEADO — a montagem escreve a árvore PARTILHADA, e a suíte corre seis provas em paralelo
+   * (ver `lib-publicacao.js`). Sem ele, dois geradores ao mesmo tempo deixam a árvore a meio e o
+   * segundo sai com o `/assets/` «divergente». */
+  require('./lib-publicacao.js').comOCadeado(() => execFileSync(process.execPath,
+    [path.join(RAIZ, 'tools/montar-publicacao.js'), ESCOLA],
+    { cwd: RAIZ, stdio: 'pipe' }));
   const pagina = path.join(RAIZ, 'publicacao', ESCOLA, 'aulas', 'index.html');
   checar('a listagem de aulas foi montada', fs.existsSync(pagina), pagina);
   const html = fs.readFileSync(pagina, 'utf8');

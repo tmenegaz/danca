@@ -75380,3 +75380,23 @@ prova declara precisar — `experimentos/lib-publicacao.js`, porque copiar sozin
 esqueleto (medido: falhou com a cópia feita, à espera do `po-01.json`). Quando a espera acaba sem os
 ficheiros, a prova diz **«NÃO EXECUTADO»** e sai com 2 — uma resposta, não uma falha inventada. A
 suíte dá **0 regressões**.
+
+### 11/12/2026 — As provas que montam a árvore passam a esperar umas pelas outras (o cadeado)
+
+`publicacao/` é partilhada, e a suíte corre **seis provas em paralelo**. Medido no `pre-commit` de
+hoje, duas vezes: enquanto uma prova montava a árvore, outra lia-a ou montava-a também — e o
+resultado foi «módulo ausente: …/po-01.json» numa leitura e `/assets/ partilhado … (diverge)` na
+segunda montagem. O relatório chamava **regressão** a um commit que não lhes tocava, e a prova
+passava quando corrida sozinha: ou seja, media a ordem em que as provas calhavam de correr.
+
+Duas peças, em `experimentos/lib-publicacao.js`:
+
+| peça | para quem | o que faz |
+|:--|:--|:--|
+| `copiarPublicacao` | quem **lê** | copia a árvore para um temporário e **repete a cópia** até estarem lá os ficheiros que a prova declara precisar (o gerador apaga antes de reescrever). Faltando no fim da espera, a prova diz **«NÃO EXECUTADO»** e sai com 2 — uma resposta, não uma falha inventada |
+| `comOCadeado` | quem **monta** | um cadeado de diretório (`mkdir`, que é atómico) em volta do `montar-publicacao.js`: dois geradores ao mesmo tempo passam a ser um de cada vez. Um cadeado com mais de cinco minutos é lixo de prova morta e é removido |
+
+Aplicado a `provar-arvore-publicada`, `provar-cartao-da-aula`, `provar-navegacao` e
+`provar-paginacao` (as quatro que montam a árvore partilhada), e a `provar-ficha-na-listagem` e
+`provar-a-pagina-da-aluna` (as duas que a leem inteira). As quatro montadoras continuam a dar o que
+davam; o que muda é que deixam de depender da vez.

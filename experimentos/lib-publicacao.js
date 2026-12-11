@@ -67,7 +67,41 @@ function copiarPublicacao({ exigidos = [], limite = 20 } = {}) {
   return { raiz, faltando: faltam() };
 }
 
-module.exports = { copiarPublicacao, ORIGEM };
+/**
+ * O CADEADO DA MONTAGEM — porque os ESCRITORES também colidem entre si.
+ *
+ * Um `montar-publicacao.js` apaga e reescreve `publicacao/assets` e o índice da escola. Dois a
+ * correr ao mesmo tempo (a suíte corre seis provas em paralelo, e quatro delas montam a árvore
+ * partilhada) deixam a árvore num estado intermédio — e o segundo termina com o `/assets/`
+ * «divergente», que é o que a `provar-arvore-publicada` imprimiu no `pre-commit` de 11/12/2026.
+ *
+ * O CADEADO É UM DIRETÓRIO, e não um ficheiro: `mkdir` é atómico em qualquer sistema de ficheiros
+ * que este projeto usa, e um `open(O_EXCL)` não o é em todos. Um cadeado com mais de cinco minutos
+ * é lixo de uma prova morta e é removido — a alternativa (esperar para sempre) trava a suíte.
+ *
+ * SÓ OS ESCRITORES O USAM. Quem lê tem a cópia com espera (`copiarPublicacao`), e não precisa de
+ * esperar por ninguém: a árvore pode estar a mudar, e a cópia é dele.
+ */
+function comOCadeado(fn, { limite = 120 } = {}) {
+  const cadeado = path.join(ORIGEM, '.montagem-em-curso');
+  const espera = (ms) => { try { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); } catch (e) { /* segue */ } };
+  const fim = Date.now() + limite * 1000;
+  let tenho = false;
+  for (;;) {
+    try { fs.mkdirSync(cadeado); tenho = true; break; } catch (e) {
+      if (e && e.code !== 'EEXIST') break;
+      try {
+        const idade = (Date.now() - fs.statSync(cadeado).mtimeMs) / 1000;
+        if (idade > 300) { fs.rmdirSync(cadeado); continue; }
+      } catch (e2) { continue; }
+      if (Date.now() >= fim) break;
+      espera(200);
+    }
+  }
+  try { return fn(); } finally { if (tenho) { try { fs.rmdirSync(cadeado); } catch (e) { /* já foi */ } } }
+}
+
+module.exports = { copiarPublicacao, comOCadeado, ORIGEM };
 
 if (require.main === module) {
   const r = copiarPublicacao({ exigidos: process.argv.slice(2) });
