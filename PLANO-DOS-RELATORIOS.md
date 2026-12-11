@@ -978,7 +978,7 @@ saber com quem está a falar antes de a escola existir.
 | **2** | **As duas entregas passam a ser declaradas** — formativa e somativa calculadas uma vez, no índice | `ciclos.json` diz «aula 04 — formativa; aula 08 — somativa» |
 | **3** | **As marcas deixam de se perder** (§2.1) — o leitor casa as duas convenções e **diz quantas não casaram** | zero células «—» onde há marca; e um aviso quando não casar |
 | **4** | **A musicalidade entra** (§2.2) | as marcas musicais aparecem nos documentos |
-| **5** | **O PO é lido inteiro** (§2.3–2.5) — dimensões, itens, linha de base, rótulos | a musicalidade do PO aparece; o acompanhamento deixa de dizer «[Preencher: linha de base]» |
+| **5** ◐ | **O PO é lido inteiro** (§2.3–2.5) — dimensões, itens, linha de base, rótulos | a musicalidade do PO aparece; o acompanhamento deixa de dizer «[Preencher: linha de base]» · **o §2.5 está feito a 11/12/2026**: o nome do campo (`aspectosObservados`) deixou de sair no papel, por dicionário **e** por regra — `provar-o-rotulo-do-campo`, 13 asserções. Faltam o §2.3 (a dimensão musical do PO) e o §2.4 (a linha de base que o acompanhamento diz faltar) |
 
 ### Fase B — a identidade, a autoria, e os botões
 
