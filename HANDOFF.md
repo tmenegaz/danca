@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-11T08:05:15-0300`
-Commit atual: `9ccae667` — docs(estrutura): o registo do ciclo que encheu a máquina — e das duas frases que mediam a bancada
+Gerado em: `2026-12-11T08:18:14-0300`
+Commit atual: `4d21671a` — fix(estrutura): «Habilitações» e «Desligamento» não abriam no telemóvel — a folha não dizia o grupo
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,8 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+4d21671a fix(estrutura): «Habilitações» e «Desligamento» não abriam no telemóvel — a folha não dizia o grupo
+e4bc9a48 docs(estrutura): o handoff regerado sobre a correcção do ciclo
 9ccae667 docs(estrutura): o registo do ciclo que encheu a máquina — e das duas frases que mediam a bancada
 8df974a6 fix(experimentos): a prova das telas chamava o validador que corre a prova das telas
 bbbb3784 fix(tools): a frase da lista é da janela — o servidor não é quem a diz
@@ -103,8 +105,6 @@ c4c5526f feat(estrutura): o link que abre um aparelho — a rota, o IP de quem c
 72c66cdb chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 580cac9a chore(estrutura): fechar os derivados — âncoras e índices
 e6e5893a feat(ciclo): o «Guardar» do PO grava as fontes de breu-cortina-branca-bale-classico num commit só
-ced80f38 feat(acervo): envelope/po-20261210-1802.json
-500953e8 feat(acervo): envelope/.indice.json
 ```
 
 ## Por professor
@@ -214,66 +214,66 @@ ced80f38 feat(acervo): envelope/po-20261210-1802.json
 
 ## Última entrada do REGISTRO
 
-## 10/12/2026 — O ciclo que encheu a máquina: a prova das telas chamava o validador que corre a prova das telas
+## 11/12/2026 — «Habilitações» e «Desligamento» não abriam no telemóvel: a folha não dizia o grupo
 
-**O que aconteceu.** Três commits seguidos foram recusados pelo `pre-commit` com «falha por tecto» em
-provas diferentes de cada vez — `provar-o-registo-abre`, `provar-as-telas`, `provar-identidade-da-
-turma`, `provar-paginacao`, `provar-o-gravar-que-so-acende`. Cada uma delas **passava sozinha**. A
-leitura fácil era «contenção, o `pre-commit` corre seis em paralelo», e foi a que eu escrevi no corpo
-do commit anterior.
+**O que motivou.** Ela estava a testar a Breu pelo telemóvel, para fazer uma demonstração fora da
+escola, e topou com isto:
 
-**Estava incompleta, e o número que faltava era o que a desmentia.** `uptime` dizia **load average
-24** numa máquina de um utilizador. Uma contenção de seis provas não faz load 24. Havia **três
-cascatas órfãs** reparentadas ao systemd, a mais antiga com **21 horas** de vida, cada uma a gerar
-descendentes sem parar.
+> «Eu tô no celular em Breu, Bastidores Estúdio Professores. […] Quando eu tento chegar em
+> habilitações, não funciona. Não me leva até habilitações. E desligamento também não. Esse
+> comportamento só tá errado no celular. Na tela do PC funciona sem problema nenhum.»
 
-**A causa, e é de desenho.** `experimentos/provar-as-telas.js` chama
-`validar.js --mudou motor/servidor/painel-html.js` para medir a publicação. O validador seleciona as
-provas que citam esse ficheiro — e `provar-as-telas` é uma delas, porque exercita o painel. O ciclo é
-`validador → prova → validador → prova`, sem fundo. Qualquer commit que toque
-`motor/servidor/painel-html.js` o dispara, e é por isso que ele apareceu **hoje**: os últimos commits
-tocaram todos esse ficheiro.
+**A causa, e o sintoma que a denuncia.** «Só no celular» não é uma pista de CSS: é uma pista de
+CAMINHO. As três abas do professor têm duas portas — a tira, no computador, e a pílula «Seções», que
+sobe uma folha, no telemóvel —, e as duas não são a mesma árvore.
 
-**O que se aprendeu, e é a lição do método.** «Falha por tecto» é o **sintoma**; a explicação é a
-causa. Eu aceitei o sintoma três vezes porque havia uma justificação plausível à mão — e uma
-justificação plausível é o que impede de ir ver. O que me obrigou a olhar foi o número: um load de 24
-não se explica por seis processos.
+- a tira é `<nav class="abas" data-abas="professor">`, e os botões estão **dentro** dele: o ouvinte
+  do clique faz `closest('[data-abas]')` e lê «professor»;
+- a folha é **irmã** do `<nav>`, não filha. Os itens dela não tinham `data-abas`, o `closest` dava
+  `null`, e o ramo caía no `else` — que era a função da **Audição**. O clique não fazia nada.
 
-**A correcção.** `provar-as-telas` passa a dizer ao filho que está dentro de um validador
-(`LASTRO_DENTRO_DO_VALIDADOR=1`), e o filho salta a publicação recursiva, declarando **seis
-asserções como NÃO MEDIDAS**. A profundidade passou de infinita a **dois**. Uma prova que reprovasse
-por uma decisão que ela própria tomou para não partir a máquina seria uma prova a mentir; por isso é
-«não medida» e não «falha». Medida nos dois modos: **42/42** sozinha e **38/38 com 11 não medidas**
-sob a trava.
+Medido no navegador a 390px: **a tira está escondida** (`tiraVisivel: false`) e a pílula está à
+vista. Ou seja: no telemóvel a única porta é a folha, e era exactamente a que estava muda.
 
-**E um segundo erro, do mesmo dia e da mesma família.** A frase que explica por que a lista de alunas
-não abriu vivia no **servidor**, e a prova media-a lá. Medido no ar: quem recusa primeiro é o portão
-das leituras (`0b`), e a rota da lista nem chega a responder — a mensagem era **inalcançável em
-produção**, e a asserção media a bancada. A explicação passou para a janela (`NOTA_SEM_LISTA`), que é
-o único sítio onde ela chega a quem a precisa, e a prova passou a medir com um erro de servidor
-**diferente** — para que uma nota que apenas ecoasse `d.erro` reprovasse.
+**O que foi decidido.**
 
-**O que fica por resolver, e não é deste dia.** A máquina chegou a ter **dezoito instâncias de Chrome
-headless** órfãs de sessões anteriores, algumas com dias. Uma prova que morre não fecha o navegador
-que abriu, e nada as recolhe. Enquanto isso não tiver uma resposta, `uptime` antes de concluir «é
-contenção» é obrigatório.
+- **as duas folhas declaram o grupo** (`data-abas="professor"`, `data-abas="audicao"`), e a **tira da
+  Audição também** — que nunca a teve e funcionava por sorte, por ser o `else`;
+- **o `else` sai**: cada grupo tem o seu `if`, e o que não for nenhum não abre nada. Um `else` aqui
+  é a promessa de que só existem dois grupos e de que o segundo é o resto — e essa promessa é uma
+  adivinha;
+- **`data-abas="sim"` do `.turmas-corpo` passou a `data-tem-abas`**: era um marcador de ESTADO com o
+  mesmo nome do atributo que diz o GRUPO. A mutação mostrou o preço — sem o grupo na folha, os três
+  itens respondiam «sim», um grupo que não existe. Dois nomes para duas coisas.
+
+**Onde entrou.** `motor/servidor/bastidores.js` — o `data-abas` na folha do professor e no `<nav>` e
+na folha da Audição, o ramo do ouvinte, e o marcador de estado renomeado (a regra de CSS e as duas
+marcações).
+
+**Porque é que a prova existente não o apanhou, e é a lição.** `provar-cadastro-do-professor.js`
+clicava `#pf-aba-habilitacoes` — o botão da TIRA. A porta do telemóvel nunca foi exercitada. **Uma
+prova que exercita uma das duas portas mede metade do produto, e a metade que ela testava era a que
+estava boa.** Passou a exercitar as duas, e a invariante que acrescenta vale para o futuro: todo o
+botão `[data-aba]` tem de ter um contentor com um grupo **conhecido** acima — não basta existir um
+`data-abas`, tem de ser um grupo que o ouvinte saiba abrir.
+
+**As medidas.** `provar-as-abas-do-professor-no-telemovel.js` — **10 asserções, novo, no Chrome**, a
+390 e a 1280px; `provar-cadastro-do-professor.js` de **92 para 99**; `provar-abas-da-audicao` 36,
+`provar-abas` 36. `correr-provas --mudou motor/servidor/bastidores.js --paralelo=3` → **0
+regressões**; `check-identidade` 23 ok.
+
+**E as mutações, que é o que decide se a prova serve.** Sem o `data-abas` na folha caem **6**
+asserções (3 no jsdom, 3 no navegador); com o `else` de volta cai **1**. Medido nas duas bancadas.
+
+**O que ainda não está feito.**
+
+- **Ela ainda não testou este ajuste no telemóvel.** O caminho está medido em Chrome a 390px, e a
+  regra da casa é o teste de mão dela — este não aconteceu.
+- **A tira e a pílula convivem** entre 561 e 640px na secção dos professores (a tira não está dentro
+  de `.tira-de-abas`, e por isso não é escondida pelo corte de 640). As duas funcionam, e não é
+  defeito; mas é uma redundância que só se vê a medir, e fica declarada.
 
 ## O que está pendente
-
-## 08/12/2026 — A ligação de uma escola levava ao endereço da produção, e ela só existe lá
-
-
-- **`provisionar-escola.js` continua a devolver o endereço por host** em `criarEscola` e
-  `atualizarEscola`. Na produção está certo (é lá que a escola é servida por host); na leaf e no
-  beta o `url` que a resposta de criar-escola devolve — e que vai no **e-mail de boas-vindas** — é o
-  endereço de um sítio onde a escola não está. Não foi tocado porque é o módulo que regista DNS e
-  rota, e ali o host é a **entrada** da operação, não uma ligação para clicar. Fica declarado.
-- **`<escola>.padd.com.br` não responde em ambiente nenhum** — 404 na leaf (não há zona) e 404 na
-  produção (as rotas foram removidas). Na produção o efeito é nulo hoje, porque não há escola
-  nenhuma; no dia em que houver a primeira, a rota tem de existir antes de o painel anunciar o
-  endereço. É a mesma pendência do `Workers Routes: Edit` já registada.
-
-### A produção não recebeu esta correção, e o motivo não é dela
 
 ## 09/12/2026 — L17, fases 1, 4 e 5: as duas peças puras, e as sete decisões
 
@@ -317,6 +317,15 @@ sem um Worker.
   secretaria. É coerente com «a escola não libera nada, quem libera sou eu», e é uma consequência a
   confirmar com ela: se a família precisar de pedir sozinha, o caminho não existe.
 - **O relatório da aluna continua a não existir** (Fase C do `PLANO-DOS-RELATORIOS.md`).
+
+## 11/12/2026 — «Habilitações» e «Desligamento» não abriam no telemóvel: a folha não dizia o grupo
+
+
+- **Ela ainda não testou este ajuste no telemóvel.** O caminho está medido em Chrome a 390px, e a
+  regra da casa é o teste de mão dela — este não aconteceu.
+- **A tira e a pílula convivem** entre 561 e 640px na secção dos professores (a tira não está dentro
+  de `.tira-de-abas`, e por isso não é escondida pelo corte de 640). As duas funcionam, e não é
+  defeito; mas é uma redundância que só se vê a medir, e fica declarada.
 
 ## Pendências anteriores (índice)
 
@@ -879,6 +888,7 @@ sem um Worker.
 - **08/12/2026** — A produção nasce vazia: um repositório, um KV, dois… → `REGISTRO-2026.md` L71012
 - **08/12/2026** — O monitoramento da produção não tinha cópia nenhuma, e… → `REGISTRO-2026.md` L71106
 - **08/12/2026** — O «Voltar ao painel» sobe para a barra, e as abas passam… → `REGISTRO-2026.md` L71188
+- **08/12/2026** — A ligação de uma escola levava ao endereço da… → `REGISTRO-2026.md` L71268
 - **demi-plie · ciclo 01:** aulas escritas em detalhe: 6 de 5 (as demais entram depois da aula anterior).
 - **ramona-pires · ciclo 01:** aulas escritas em detalhe: 0 de 5 (as demais entram depois da aula anterior).
 

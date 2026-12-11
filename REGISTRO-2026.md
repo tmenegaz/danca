@@ -74106,3 +74106,62 @@ o único sítio onde ela chega a quem a precisa, e a prova passou a medir com um
 headless** órfãs de sessões anteriores, algumas com dias. Uma prova que morre não fecha o navegador
 que abriu, e nada as recolhe. Enquanto isso não tiver uma resposta, `uptime` antes de concluir «é
 contenção» é obrigatório.
+
+## 11/12/2026 — «Habilitações» e «Desligamento» não abriam no telemóvel: a folha não dizia o grupo
+
+**O que motivou.** Ela estava a testar a Breu pelo telemóvel, para fazer uma demonstração fora da
+escola, e topou com isto:
+
+> «Eu tô no celular em Breu, Bastidores Estúdio Professores. […] Quando eu tento chegar em
+> habilitações, não funciona. Não me leva até habilitações. E desligamento também não. Esse
+> comportamento só tá errado no celular. Na tela do PC funciona sem problema nenhum.»
+
+**A causa, e o sintoma que a denuncia.** «Só no celular» não é uma pista de CSS: é uma pista de
+CAMINHO. As três abas do professor têm duas portas — a tira, no computador, e a pílula «Seções», que
+sobe uma folha, no telemóvel —, e as duas não são a mesma árvore.
+
+- a tira é `<nav class="abas" data-abas="professor">`, e os botões estão **dentro** dele: o ouvinte
+  do clique faz `closest('[data-abas]')` e lê «professor»;
+- a folha é **irmã** do `<nav>`, não filha. Os itens dela não tinham `data-abas`, o `closest` dava
+  `null`, e o ramo caía no `else` — que era a função da **Audição**. O clique não fazia nada.
+
+Medido no navegador a 390px: **a tira está escondida** (`tiraVisivel: false`) e a pílula está à
+vista. Ou seja: no telemóvel a única porta é a folha, e era exactamente a que estava muda.
+
+**O que foi decidido.**
+
+- **as duas folhas declaram o grupo** (`data-abas="professor"`, `data-abas="audicao"`), e a **tira da
+  Audição também** — que nunca a teve e funcionava por sorte, por ser o `else`;
+- **o `else` sai**: cada grupo tem o seu `if`, e o que não for nenhum não abre nada. Um `else` aqui
+  é a promessa de que só existem dois grupos e de que o segundo é o resto — e essa promessa é uma
+  adivinha;
+- **`data-abas="sim"` do `.turmas-corpo` passou a `data-tem-abas`**: era um marcador de ESTADO com o
+  mesmo nome do atributo que diz o GRUPO. A mutação mostrou o preço — sem o grupo na folha, os três
+  itens respondiam «sim», um grupo que não existe. Dois nomes para duas coisas.
+
+**Onde entrou.** `motor/servidor/bastidores.js` — o `data-abas` na folha do professor e no `<nav>` e
+na folha da Audição, o ramo do ouvinte, e o marcador de estado renomeado (a regra de CSS e as duas
+marcações).
+
+**Porque é que a prova existente não o apanhou, e é a lição.** `provar-cadastro-do-professor.js`
+clicava `#pf-aba-habilitacoes` — o botão da TIRA. A porta do telemóvel nunca foi exercitada. **Uma
+prova que exercita uma das duas portas mede metade do produto, e a metade que ela testava era a que
+estava boa.** Passou a exercitar as duas, e a invariante que acrescenta vale para o futuro: todo o
+botão `[data-aba]` tem de ter um contentor com um grupo **conhecido** acima — não basta existir um
+`data-abas`, tem de ser um grupo que o ouvinte saiba abrir.
+
+**As medidas.** `provar-as-abas-do-professor-no-telemovel.js` — **10 asserções, novo, no Chrome**, a
+390 e a 1280px; `provar-cadastro-do-professor.js` de **92 para 99**; `provar-abas-da-audicao` 36,
+`provar-abas` 36. `correr-provas --mudou motor/servidor/bastidores.js --paralelo=3` → **0
+regressões**; `check-identidade` 23 ok.
+
+**E as mutações, que é o que decide se a prova serve.** Sem o `data-abas` na folha caem **6**
+asserções (3 no jsdom, 3 no navegador); com o `else` de volta cai **1**. Medido nas duas bancadas.
+
+**O que ainda não está feito.**
+
+- **Ela ainda não testou este ajuste no telemóvel.** O caminho está medido em Chrome a 390px, e a
+  regra da casa é o teste de mão dela — este não aconteceu.
+- **A tira e a pílula convivem** entre 561 e 640px na secção dos professores (a tira não está dentro
+  de `.tira-de-abas`, e por isso não é escondida pelo corte de 640). As duas funcionam, e não é
+  defeito; mas é uma redundância que só se vê a medir, e fica declarada.
