@@ -74644,13 +74644,12 @@ encontrou». Na aula 01 são duas — as do recorte de critérios, que o registo
 **E as 4 que sobram são honestas — cada uma por uma razão diferente, e nenhuma é a de hoje:**
 
 - a da **aula 03** é um bloco sem marca nenhuma (o próprio plano diz que a 03 não tem marcas);
-- as três da **aula 05** são o **ânimo, o interesse e a harmonia** — e aqui está um **segundo defeito,
-  encontrado por esta medição e NÃO corrigido**: esses três campos passaram a ser **por aluna** a
-  03/12/2026 (ela: «isso é por aluno»), o formulário já os grava em `por_aluna`, e o relatório continua
-  a lê-los de `condicoes_contorno`, onde a aula 05 tem `null`. Ou seja: **o documento imprime `—` numa
-  aula em que as duas alunas responderam 5**. Fica declarado aqui, com a medida, e não se corrige de
-  passagem: a correcção mexe na forma da secção «2. Condições de contorno» (uma linha por turma ou uma
-  por aluna), e isso é decisão de desenho, não efeito desta mudança. **É a próxima.**
+- as três da **aula 05** são o **ânimo, o interesse e a harmonia** — e aqui estava um **segundo
+  defeito**, encontrado por esta medição: esses três campos passaram a ser **por aluna** a
+  03/12/2026 (ela: «isso é por aluno»), o formulário já os grava em `por_aluna`, e o relatório
+  continuava a lê-los de `condicoes_contorno`, onde a aula 05 tem `null`. Ou seja: **o documento
+  imprimia `—` numa aula em que as duas alunas responderam 5**. Ficou declarado e **corrigido no
+  mesmo dia** — ver a entrada seguinte.
 
 **As medidas.** `provar-as-marcas-que-se-perdiam.js` novo, **23 asserções**, com os ficheiros REAIS do
 ciclo (a captura publicada e os dados do histórico, lidos do disco) e com o controle negativo (`pela
@@ -74660,3 +74659,55 @@ regressões**.
 **As mutações, e todas mordem:** tirar a herança → **9**; tirar o sinal `†` → **1**; o prefixo sem o
 separador (`plie` passaria a comer `plie_quadril…` e `pli` também) → **1**; o prefixo mais **curto** a
 ganhar → **2**; não contar o que não casou → **1**.
+
+## 11/12/2026 — As condições de contorno passam a ser de cada aluna, e o último «—» por mentira cai
+
+**A segunda metade do §2.1, e o defeito que a própria medição da etapa 3 encontrou.** O relatório
+fecha com **35 → 4** células em «—»; três dessas quatro eram o **ânimo, o interesse e a harmonia**.
+
+> «Na aula 05, onde a Mari e a Vavá responderam **5 às três**, o documento que se entrega imprimia
+> `—`.»
+
+**A causa:** esses três campos passaram a ser **por aluna** a 03/12/2026 — a frase dela foi «isso é
+por aluno» —, o formulário já os grava em `aula.por_aluna`, e o relatório continuava a lê-los de
+`condicoes_contorno`, onde a aula 05 tem `null`. A ponte (`respostasPorAluna`) já existia desde 03/12,
+para o «o que me surpreendeu»; o que faltava era **esta secção usá-la**.
+
+**A regra, e não há terceira:**
+
+| o dado da aula | o que se imprime |
+|:--|:--|
+| **há respostas por aluna** | uma tabela com **uma linha por aluna** — ânimo, interesse e harmonia de cada uma |
+| **não há** (ciclo anterior a 03/12) | a tabela de **turma**, como sempre foi |
+
+**E três coisas ficam ditas, porque cada uma é uma diferença que se podia perder:**
+
+1. **a forma é declarada** — «estas três respostas são **de cada aluna**, e não da turma». Sem esta
+   linha, um ciclo antigo com «Ânimo 5» e um novo com «Mari 5/5» ler-se-iam como o mesmo dado, e não
+   são: um é de ninguém em particular, o outro é de alguém.
+2. **o que é da turma continua da turma** — «o que mudou em relação ao plano» é **uma** linha. Passá-lo
+   para dentro da tabela por aluna seria inventar uma resposta por pessoa que ninguém deu.
+3. **quem esteve e não respondeu é NOMEADO** — «Esteve e não respondeu: Vavá». A tabela só tem linha de
+   quem tem resposta, e a ausência não pode virar desaparecimento: «não respondeu» e «não esteve» são
+   coisas diferentes, e a diferença é do professor.
+
+A escala vai como o resto da casa a escreve (`escalaDeCinco`, a mesma do P-11): `5/5`, e o valor cru
+quando não é da escala — um número fora dela não vira «—» por acidente.
+
+**As medidas, no ciclo real:** `provar-as-marcas-que-se-perdiam` de 23 para **33** asserções (a
+secção F: as duas formas, o «era da turma» de um ciclo antigo, a aluna que não respondeu, e o controle
+negativo com o leitor de ontem a produzir `—`). E a contagem nas cinco aulas: **1 de 149** células em
+«—» — e a que sobra é a da aula 03, um bloco sem marca nenhuma.
+
+| | antes | depois |
+|:--|--:|--:|
+| células em «—», cinco aulas | **35** de 147 | **1** de 149 |
+
+**As mutações, e todas mordem:** voltar a ler só a turma → **5**; quem não respondeu desaparecer → **1**;
+a frase que declara de quem é o dado sair → **1**.
+
+`correr-provas --mudou tools/lib-vistas.js` → **0 regressões**.
+
+**E uma nota de honestidade:** as células passaram de 147 a 149 porque a tabela por aluna tem uma
+coluna a mais do que a de turma. Comparar 35 com 1 é comparar o que interessa (quantas células dizem
+«não há nada» onde há); comparar 147 com 149 é a forma nova a fazer o seu trabalho.
