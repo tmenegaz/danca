@@ -1632,6 +1632,13 @@
    * e não filtra nada. */
   var ALUNAS_DO_LINK = null;   /* null = ainda não se tentou; [] = tentou e não há */
   var A_PEDIR_ALUNAS = false;
+  /* A FRASE É DA JANELA, E NÃO DO SERVIDOR, e a razão foi medida no ar: quem recusa primeiro é o
+   * portão das leituras (`0b`), com a frase genérica «entre no Estúdio». Ela está certa e não diz o
+   * que a pessoa precisa de fazer. O servidor pode dizer outra coisa qualquer — um 401, um 503, um
+   * erro de rede — e em todos os casos o que se lê aqui é o que resolve o problema de quem está ao
+   * balcão: o pedido é da secretaria. */
+  var NOTA_SEM_LISTA = 'a lista de alunas só abre dentro do Estúdio — este pedido é feito pela '
+    + 'secretaria da escola.';
 
   /* A FORMA DE COMPARAR — sem acentos, sem maiúsculas, e sem pontuação no CPF e no telefone. É a
    * mesma ideia do `normalizar` do importador de CSV, e serve para «vava» encontrar «Vavá». */
@@ -1673,19 +1680,11 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         A_PEDIR_ALUNAS = false;
-        if (!d || !d.ok) {
-          ALUNAS_DO_LINK = [];
-          mostrarNotaDaLista((d && d.erro) || 'a lista de alunas não abriu agora — peça à secretaria para fazer este pedido.');
-          return;
-        }
+        if (!d || !d.ok) { ALUNAS_DO_LINK = []; mostrarNotaDaLista(NOTA_SEM_LISTA); return; }
         ALUNAS_DO_LINK = Array.isArray(d.alunas) ? d.alunas : [];
         filtrarAsAlunas();
       })
-      .catch(function () {
-        A_PEDIR_ALUNAS = false;
-        ALUNAS_DO_LINK = [];
-        mostrarNotaDaLista('a lista de alunas não abriu agora — peça à secretaria para fazer este pedido.');
-      });
+      .catch(function () { A_PEDIR_ALUNAS = false; ALUNAS_DO_LINK = []; mostrarNotaDaLista(NOTA_SEM_LISTA); });
   }
 
   /* O FILTRO. Casa pelo NOME, pelo CPF (os dígitos que se veem, e o que se escrever a mais é
