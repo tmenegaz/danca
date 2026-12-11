@@ -74899,3 +74899,36 @@ a versão de uma ferramenta para o repositório inteiro.
 
 **Falta o passo que não é meu:** publicar. `publicacao/` é saída gerada e não versionada, e o que o
 navegador lê é o que está publicado no Worker. Até isso acontecer, o teste de mão vê o pacote antigo.
+
+## 11/12/2026 — O ruído das 16 páginas não era conteúdo nem versão a escolher: era o `pandoc` local
+
+**A frase que eu tinha escrito de manhã estava meio certa, e a metade errada custava um commit.** Escrevi
+que a saída definitiva era «regerar as 16 páginas com a versão do pandoc que as gerou, e committá-las uma
+vez». Medido agora: **não há nada a regerar nem a committar.** A versão que as gerou já está fixada no
+repositório — `3.1.3`, em `.github/actions/preparar-pandoc/action.yml`, com URL, `key` de cache e
+`sha256` —, e o que estava a mais era o **binário local**: o `pandoc` do `apt` desta máquina é o
+**3.7.0.2** desde que a imagem foi actualizada.
+
+**A medição, com os dois binários e o mesmo gerador:**
+
+| binário | `gerar-ciclo.sh` (Breu) | `gerar-raiz.sh` |
+|:--|:--|:--|
+| `3.7.0.2` (o do `apt`) | **16 páginas, 483 linhas alteradas** (de 5 a 60 por página) | — |
+| `3.1.3` (o do CI) | **zero diferença** | **zero diferença** |
+
+As 483 linhas não são conteúdo: são `class="header"`, `class="odd"`, `class="even"` e as marcas de
+`<col>` — o escritor de tabelas do pandoc mudou entre as duas séries. O `3.1.3` reproduz o que está
+commitado **byte a byte**, e é por isso que o `check-pacote` e a âncora não tinham dado nenhum sinal:
+eles comparam o que existe, e o que existia estava certo.
+
+**O que fica, e é o que impede a repetição.** O `AGENTS.md` passou a dizer qual é a versão, por que ela
+importa, e os três comandos para a instalar (com o `sha256` conferido — os comandos foram corridos
+literalmente, e o `sha256sum -c` respondeu `OK`). A regra escrita é a que faltava: **se as páginas
+aparecerem com essas classes a mudar, o problema é o binário, não o conteúdo** — reverte-se o pacote e
+gera-se com o `3.1.3`.
+
+**E uma correcção de método, porque a primeira leitura foi apressada.** Das duas saídas possíveis —
+fixar a ferramenta, ou aceitar a saída nova — eu tinha proposto a segunda sem medir a primeira. O
+repositório já tinha escolhido a primeira há três semanas, e a nota do `preparar-pandoc` diz porquê com
+números («cinco fontes reais… byte a byte idênticas»). Ler o que o repositório já decidiu vem antes de
+propor o que ele deve decidir.

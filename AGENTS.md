@@ -170,6 +170,13 @@ repositories*. **É a proprietária quem o faz. Nunca um agente, nunca um workfl
 - A infraestrutura listada em [CONGELAMENTO.md](CONGELAMENTO.md) só muda com motivo declarado, entrada no registo (`REGISTRO-<ANO>.md`) e commit próprio.
 - Instale os hooks locais com `tools/instalar-hooks.sh`. Mensagens de commit seguem `tipo(escopo): descrição` e exigem os rodapés `Refs:`, `Regras:` e `Auditoria:`.
 - Prefira alterações pequenas e valide o fluxo afetado antes de concluir. O ambiente documentado usa `pdflatex`; não troque o engine sem verificar as dependências locais.
+- **O `pandoc` local tem de ser o 3.1.3**, o mesmo que o CI fixa em [.github/actions/preparar-pandoc/action.yml](.github/actions/preparar-pandoc/action.yml). Outra versão não quebra a geração: **suja a árvore**. Medido em 11/12/2026 com o 3.7.0.2 do `apt` — as 16 páginas de documento do Breu mudaram **483 linhas no total** (de 5 a 60 por página: `class="header"`, `class="odd"`, `class="even"` e as marcas de `<col>`), **nenhuma de conteúdo**, e voltaram a sujar-se no commit seguinte, porque o `pre-commit` corre o gerador. Com o 3.1.3, `gerar-ciclo.sh` e `gerar-raiz.sh` reproduzem o que está commitado **byte a byte** — zero diferença, nada a commitar. Instalação, em três comandos:
+  ```bash
+  curl -fsSL -o /tmp/pandoc.tar.gz https://github.com/jgm/pandoc/releases/download/3.1.3/pandoc-3.1.3-linux-amd64.tar.gz
+  echo "74bc434908e4d858b3edbfd6271d2e9e499477837e5df1d630df4e62f113803d  /tmp/pandoc.tar.gz" | sha256sum -c
+  mkdir -p ~/.local/danca-pandoc && tar xzf /tmp/pandoc.tar.gz -C ~/.local/danca-pandoc --strip-components=1
+  ```
+  Depois, `export PATH="$HOME/.local/danca-pandoc/bin:$PATH"` **antes** de gerar. **E não commite o ruído de outra versão**: se as páginas aparecerem com essas classes a mudar, o problema é o binário, não o conteúdo — reverta-as com `git checkout -- <pacote>` e gere com o 3.1.3.
 
 ### Medir sem gastar a cota do ar
 
