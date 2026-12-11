@@ -339,13 +339,34 @@ const buscar = (async () => {
     } else {
       const destino = fs.mkdtempSync(path.join(os.tmpdir(), 'pub-'));
       let codigo = 0;
-      try {
-        execFileSync(process.execPath, [path.join(RAIZ, REL_VALIDAR),
-          '--mudou', 'motor/servidor/painel-html.js',
-          '--ui', '--publicar', '--destino=' + destino, '--json', '--tecto=20'], {
-          cwd: RAIZ, stdio: 'ignore', timeout: 300000,
-        });
-      } catch (erro) { codigo = (erro && erro.status) || 1; }
+
+      /* ── A TRAVA CONTRA O CICLO (10/12/2026) ────────────────────────────────────────────────
+       *
+       * ESTA PROVA CHAMA O VALIDADOR, E O VALIDADOR CHAMA ESTA PROVA. O `validar.js --mudou
+       * motor/servidor/painel-html.js` seleciona as provas que citam esse ficheiro — e esta é uma
+       * delas, porque exercita o painel. Medido a 10/12: a máquina chegou a **load 24** com três
+       * cascatas órfãs, a mais antiga de 21 horas, cada uma a gerar descendentes sem fim. O sintoma
+       * não é um erro — é um `pre-commit` que nunca acaba e um ventilador que não pára.
+       *
+       * A TRAVA É UMA VARIÁVEL DE AMBIENTE, e não uma condição de caminho: o filho é que sabe que
+       * está a correr DENTRO de um validador, porque o pai lho diz. `--ui` continua a ser medido
+       * (a bancada e o cenário correm); o que se salta é a PUBLICAÇÃO recursiva. Fica declarado
+       * como limite da prova: a publicação é medida uma vez, não duas. */
+      if (process.env.LASTRO_DENTRO_DO_VALIDADOR === '1') {
+        naoMedidas += 6;
+        console.log('  NAO MEDIDO a publicação — esta prova está a correr DENTRO do validador, e '
+          + 'chamar o validador daqui é o ciclo que a 10/12 encheu a máquina');
+        codigo = 0;
+      } else {
+        try {
+          execFileSync(process.execPath, [path.join(RAIZ, REL_VALIDAR),
+            '--mudou', 'motor/servidor/painel-html.js',
+            '--ui', '--publicar', '--destino=' + destino, '--json', '--tecto=20'], {
+            cwd: RAIZ, stdio: 'ignore', timeout: 300000,
+            env: Object.assign({}, process.env, { LASTRO_DENTRO_DO_VALIDADOR: '1' }),
+          });
+        } catch (erro) { codigo = (erro && erro.status) || 1; }
+      }
       /* EXIT 2 É «INCONCLUSIVO», e não falha: o escopo traz duas provas da linha de base que não
        * terminam (leem ficheiros que não existem). O que a asserção mede é o que importa — a
        * publicação não é REGRESSÃO (exit 1), e a pasta é escrita. */
@@ -354,6 +375,15 @@ const buscar = (async () => {
 
       const pastas = fs.existsSync(destino) ? fs.readdirSync(destino) : [];
       const carimbo = pastas[0] || null;
+      /* COM A TRAVA LIGADA NÃO HÁ PASTA — e as cinco asserções seguintes medem o que a pasta
+       * contém. Contam-se como NÃO MEDIDAS, e não como falhas: uma prova que reprovasse por uma
+       * decisão que ela própria tomou para não partir a máquina seria uma prova a mentir. */
+      if (process.env.LASTRO_DENTRO_DO_VALIDADOR === '1') {
+        naoMedidas += 5;
+        console.log('  NAO MEDIDO o conteúdo da pasta publicada — a publicação recursiva foi '
+          + 'saltada pelo motivo acima');
+        fs.rmSync(destino, { recursive: true, force: true });
+      } else {
       provar('…e cria uma pasta com o carimbo do commit', Boolean(carimbo), pastas);
       const raizCarimbo = carimbo ? path.join(destino, carimbo) : null;
       const ficheiros = raizCarimbo ? (function andar(dir, base) {
@@ -378,6 +408,7 @@ const buscar = (async () => {
       provar('…e o relatório publicado tem a nota que aponta para as imagens locais',
         /Nota da publicação/.test(tudo) && /\.validacao\//.test(tudo));
       fs.rmSync(destino, { recursive: true, force: true });
+      }
     }
   }
 

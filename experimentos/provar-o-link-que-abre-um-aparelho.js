@@ -664,9 +664,11 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
     const semBilhete = await bastidores.fetch(
       new Request(BASE + '/api/bastidores/alunas-para-o-link'), env, {});
     provar('a lista recusa sem bilhete (401)', semBilhete.status === 401, semBilhete.status);
-    const corpoSem = await semBilhete.json().catch(() => ({}));
-    provar('…e a recusa diz a quem pedir, em vez de dizer «não autorizado»',
-      /secretaria/i.test(String(corpoSem.erro || '')), corpoSem.erro);
+    /* E O 401 NÃO É A FRASE QUE A PESSOA LÊ. Medido no ar a 10/12: quem recusa primeiro é o PORTÃO
+     * das leituras (`0b`), com «entre no Estúdio para ler estes dados» — a rota desta lista nem chega
+     * a responder. Por isso a explicação vive na JANELA (`NAV`, `NOTA_SEM_LISTA`), e é lá que a prova
+     * a mede (secção C2b). Asserir aqui o texto do servidor seria medir a bancada: em produção ele
+     * nunca é o que se lê. */
 
     const sessao = await bastidores.fetch(new Request(BASE + '/api/bastidores/validar-producao', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

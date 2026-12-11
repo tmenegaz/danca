@@ -679,6 +679,11 @@ async function abrir(attrs) {
     provar('sem bilhete, a janela DIZ que a lista é da secretaria',
       Boolean(nota) && nota.hidden === false && /secretaria/i.test(String(nota.textContent || '')),
       nota && { escondida: nota.hidden, texto: nota.textContent });
+    /* A FRASE É DA JANELA E NÃO DO SERVIDOR — e mede-se com um erro de servidor DIFERENTE, para que
+     * uma nota que apenas ecoasse `d.erro` reprovasse. Foi o que o ar mostrou a 10/12: quem recusa
+     * primeiro é o portão genérico, e a frase dele não diz o que a pessoa precisa de fazer. */
+    provar('…e a frase é a da janela, não a que o servidor mandou',
+      !/entre no Estúdio para ler estes dados/i.test(String(nota.textContent || '')), nota.textContent);
     const campo = doc.getElementById('fale-destino-aluna');
     campo.value = 'vav';
     campo.dispatchEvent(new win.Event('input', { bubbles: true }));
