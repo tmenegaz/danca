@@ -1,0 +1,288 @@
+#!/usr/bin/env node
+'use strict';
+
+/*
+ * provar-a-pagina-da-aluna.js — o link abre uma PÁGINA, e só a dela (11/12/2026).
+ *
+ * O DEFEITO, na frase dela: «ele aparece em arquivo Markdown pra mim. Não me leva pra página. […]
+ * a gente não tinha conversado sobre isso? Nós até elaboramos toda uma estrutura de acesso pra o
+ * aluno chegar até essa página». O acesso existia desde 10/12; o que não existia era a página — o
+ * link abria e dizia «o relatório ainda está a ser preparado».
+ *
+ * O QUE ESTA PROVA MEDE, e a secção C é a razão de existir do mecanismo inteiro:
+ *
+ *   A. AS CINCO ABAS (§4.2) — «O que trabalhei», «Como estou», «O que se espera de mim», «A minha
+ *      anamnese», «As avaliações», com o conteúdo de cada uma a sair do DADO e não de texto fixo.
+ *   B. O QUE ELA NÃO AFIRMA — não compara com colegas, não dá nota, e distingue «não esteve» de
+ *      «não foi observado».
+ *   C. A OUTRA ALUNA NÃO APARECE — o nome e o apelido da Mari não podem estar na página da Vavá.
+ *      É a asserção que o `.md` do professor nunca precisou de ter, e que esta página precisa.
+ *   D. O LINK NÃO ESCOLHE A ALUNA — o `alunaId` vem do registo do acesso. O pedido não tem por onde
+ *      o mudar, e a prova confirma que a rota não lê nenhum parâmetro de aluna.
+ *   E. DEGRADA, NÃO REBENTA — sem dados do ciclo, a página sai com o nome dela e o que falta; nunca
+ *      um erro nem uma página em branco.
+ *
+ *   node experimentos/provar-a-pagina-da-aluna.js
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+const RAIZ = path.join(__dirname, '..');
+const pagina = require(path.join(RAIZ, 'motor/servidor/pagina-da-aluna.js'));
+const { paginaEstado } = require(path.join(RAIZ, 'motor/servidor/estado-html.js'));
+
+/* O CORPO NÃO TEM O NOME DELA — a casca põe-no no `<h1>`. Por isso a prova compõe a página como a
+ * rota compõe: `paginaEstado(titulo, corpo)`. Medir só o corpo e exigir-lhe o nome seria exigir o
+ * defeito que se acabou de corrigir. */
+const inteira = (corpo, titulo) => paginaEstado(titulo || 'Vavá', corpo);
+
+/* A FONTE, e não a cópia histórica: o `-dados.json` do ciclo é o que está publicado, e tem as seis
+ * aulas. A cópia em `historico/` tem cinco — medir a página contra ela seria medir uma página que
+ * ninguém vai abrir. */
+const DADOS = require(path.join(RAIZ, 'professores/demi-plie/ciclos',
+  'ciclo-01-breu-cortina-branca-bale-classico-dados.json'));
+const PO = require(path.join(RAIZ, 'publicacao/breu/cortina-branca-bale-classico/po-01.json'));
+const PLANO = require(path.join(RAIZ, 'publicacao/breu/cortina-branca-bale-classico/plano-01.json'));
+const META = require(path.join(RAIZ, 'publicacao/breu/cortina-branca-bale-classico/ciclos.json')).ciclos[0];
+
+let n = 0;
+let falhas = 0;
+function conferir(rotulo, ok, detalhe) {
+  n += 1;
+  if (ok === true) { console.log('  ok    ' + rotulo); return; }
+  falhas += 1;
+  if (ok !== false) {
+    console.log('  FALHA ' + rotulo + '  → a condição não é um booleano: ' + JSON.stringify(ok));
+    return;
+  }
+  console.log('  FALHA ' + rotulo + (detalhe === undefined ? '' : '  → ' + JSON.stringify(detalhe)));
+}
+
+const anamneseVava = {
+  id: 'anamnese-20261204-0757', alunaId: 'vava',
+  quando: '2026-12-04T07:57:00Z', professor: 'demi-plie',
+  respostas: { 'flexibilidade-dos-isquiotibiais': 'Precisa melhorar', 'o-tendu': 'Bom' },
+};
+const anamneseMari = {
+  id: 'anamnese-20261204-1900', alunaId: 'mari',
+  quando: '2026-12-04T19:00:00Z', professor: 'demi-plie',
+  respostas: { 'o-tendu': 'MARCA-SO-DA-MARI' },
+};
+
+const montar = (extra) => pagina.paginaDaAluna(Object.assign({
+  alunaId: 'vava', apelido: 'Vavá', escola: 'breu', escolaNome: 'Breu',
+  modalidade: 'Balé clássico', professorNome: 'Demi Plié',
+  regua: PLANO.reguaDaRubrica,
+  ciclos: [{ meta: META, dados: DADOS, po: PO, plano: PLANO }],
+  anamneses: [anamneseVava, anamneseMari],
+}, extra || {})).corpo;
+
+const paginaDaVava = montar();
+
+/* ═══ A. AS CINCO ABAS ═════════════════════════════════════════════════════════════════════════ */
+
+console.log('\nA. As cinco abas — e o conteúdo vem do dado');
+
+[['trabalhei', 'O que trabalhei'], ['como-estou', 'Como estou'], ['espera', 'O que se espera de mim'],
+  ['anamnese', 'A minha anamnese'], ['avaliacoes', 'As avaliações']].forEach(([id, rotulo]) => {
+  conferir('a aba «' + rotulo + '» existe e tem painel',
+    paginaDaVava.indexOf('id="aba-' + id + '"') !== -1
+    && paginaDaVava.indexOf('id="painel-' + id + '"') !== -1);
+});
+
+conferir('só a primeira aba nasce aberta (as outras levam `hidden`)',
+  (paginaDaVava.match(/role="tabpanel" id=/g) || []).length === 5
+  && (paginaDaVava.match(/role="tabpanel" id="[^"]*"[^>]*hidden/g) || []).length === 4,
+  (paginaDaVava.match(/role="tabpanel" id=[^>]*>/g) || []));
+
+{
+  const t = inteira(paginaDaVava);
+  conferir('o cabeçalho diz de quem é, e com que régua se mede',
+    t.indexOf('<h1>Vavá</h1>') !== -1
+    && paginaDaVava.indexOf('A régua desta turma: <b>Bom · Precisa melhorar · Recomeçar</b>') !== -1);
+}
+
+/* A PÁGINA NÃO PODE VOLTAR A DIZER QUE O RELATÓRIO ESTÁ POR VIR — era a frase de 10/12, e a
+ * correcção de hoje é exactamente substituí-la. Uma asserção positiva («tem as abas») não apanha
+ * uma frase a mais; esta apanha. */
+conferir('…e a página já não diz que o relatório está por vir',
+  paginaDaVava.indexOf('ainda está a ser preparado') === -1, null);
+
+/* DOIS DEFEITOS QUE SÓ APARECERAM NA ROTA (11/12/2026), e as duas asserções que os fixam.
+ *
+ *   1. **o `<h1>` duplicado** — a casca (`paginaEstado`) já escreve o título como `<h1>`, e o
+ *      `<header>` desta página escrevia outro. Dois títulos de nível 1 no mesmo documento é o
+ *      defeito de acessibilidade mais fácil de não ver num browser.
+ *   2. **o professor a sair como SLUG** — a matrícula guarda `demi-plie`, e a página mostrava-o.
+ *      É a mesma família do «nome do campo no papel»: um identificador interno a fazer de nome. */
+conferir('a página não escreve um segundo `<h1>` (a casca já o faz)',
+  paginaDaVava.indexOf('<h1>') === -1, null);
+conferir('o nome do professor não sai como slug quando a lista o conhece',
+  paginaDaVava.indexOf('professor Demi Plié') !== -1, null);
+
+conferir('«O que trabalhei» lista as aulas em que ela ESTEVE, da mais recente para a mais antiga',
+  paginaDaVava.indexOf('Aula 06') !== -1
+  && paginaDaVava.indexOf('Aula 06') < paginaDaVava.indexOf('Aula 01'),
+  { seis: paginaDaVava.indexOf('Aula 06'), um: paginaDaVava.indexOf('Aula 01') });
+
+/* A AULA 06 TEM A MARI E A VAVÁ; a prova precisa de uma aula em que ela NÃO esteve para medir o
+ * filtro. Fabrica-se uma, com o dado real como base — é o único jeito de a asserção morder sem
+ * depender de o ciclo ter uma falta. */
+const comFalta = JSON.parse(JSON.stringify(DADOS));
+comFalta.aulas['06'] = { data: '2026-12-20', duracao_min: 45, presentes: ['mari'], ausentes: ['vava'],
+  relatorio: { texto: 'ok', plano_seguido: 'sim' } };
+const semEla = montar({ ciclos: [{ meta: META, dados: comFalta, po: PO, plano: PLANO }] });
+conferir('a aula em que ela NÃO esteve não entra na lista dela',
+  semEla.indexOf('Aula 06') === -1, null);
+
+conferir('…e uma marca que ela lançou aparece com o nome legível',
+  paginaDaVava.indexOf('battement jete') !== -1 && paginaDaVava.indexOf('sustentar a transferencia') !== -1);
+
+conferir('«O que se espera de mim» traz o objetivo do plano, nas palavras dele',
+  paginaDaVava.indexOf(String(PLANO.objetivoGeral).slice(0, 40)) !== -1, PLANO.objetivoGeral);
+
+conferir('…e a dimensão do PO que o professor observa',
+  paginaDaVava.indexOf('Musicalidade') !== -1 || paginaDaVava.indexOf('Poiesis') !== -1);
+
+conferir('«A minha anamnese» mostra a anamnese DESTA aluna, com a data e quem mediu',
+  paginaDaVava.indexOf('flexibilidade dos isquiotibiais') !== -1
+  && paginaDaVava.indexOf('04/12/2026') !== -1);
+conferir('…e diz que a anamnese é dela',
+  paginaDaVava.indexOf('A anamnese é sua') !== -1);
+
+conferir('«As avaliações» declara a formativa e a somativa a partir das `entregas` do índice',
+  paginaDaVava.indexOf('Avaliação formativa') !== -1
+  && paginaDaVava.indexOf('Avaliação somativa') !== -1);
+
+/* ═══ B. O QUE ELA NÃO AFIRMA ═════════════════════════════════════════════════════════════════ */
+
+console.log('\nB. O que a página não afirma');
+
+conferir('não dá nota', !/\bnota:\s*\d/.test(paginaDaVava) && paginaDaVava.indexOf('converte isso numa nota') !== -1);
+conferir('diz que não compara com ninguém', paginaDaVava.indexOf('não compara você com ninguém') !== -1);
+conferir('distingue «não observado» de «não aconteceu»',
+  paginaDaVava.indexOf('«Não observado» e «não aconteceu» são coisas diferentes') !== -1);
+conferir('uma aula sem marca nova di-lo, em vez de ficar em branco',
+  paginaDaVava.indexOf('não tem marca nova') !== -1 || paginaDaVava.indexOf('continua como estava') !== -1);
+
+/* ═══ C. A OUTRA ALUNA NÃO APARECE ═════════════════════════════════════════════════════════════ */
+
+console.log('\nC. A outra aluna não aparece — a asserção que o `.md` nunca precisou de ter');
+
+conferir('o nome da Mari não está na página da Vavá', paginaDaVava.indexOf('Mari') === -1);
+conferir('nem o apelido dela', paginaDaVava.indexOf('mari') === -1);
+conferir('nem a RESPOSTA da anamnese dela (a marca única que só existe na dela)',
+  paginaDaVava.indexOf('MARCA-SO-DA-MARI') === -1, null);
+conferir('…e a anamnese da Vavá continua lá (o controle: a página não está vazia de anamnese)',
+  paginaDaVava.indexOf('anamnese-20261204-0757') === -1
+  && paginaDaVava.indexOf('flexibilidade dos isquiotibiais') !== -1);
+
+const daMari = montar({ alunaId: 'mari', apelido: 'Mari' });
+conferir('e o contrário também: na página da Mari não está a Vavá',
+  daMari.indexOf('Vavá') === -1 && daMari.indexOf('vava') === -1, null);
+conferir('…e ela mostra a anamnese dela', daMari.indexOf('Recomeçar') !== -1);
+
+/* ═══ D. O LINK NÃO ESCOLHE A ALUNA ═══════════════════════════════════════════════════════════ */
+
+console.log('\nD. O `alunaId` vem do registo do acesso — o pedido não tem por onde o mudar');
+
+const fonte = fs.readFileSync(path.join(RAIZ, 'motor/servidor/producao.js'), 'utf8');
+conferir('a rota lê a aluna do DESFECHO do acesso, e não de um parâmetro',
+  /desfecho\.registo\.aluna/.test(fonte));
+conferir('…e não há `searchParams.get(\'aluna\')` nem `alunaId` vindo do pedido nesta rota',
+  !/searchParams\.get\('aluna'\)/.test(fonte.slice(fonte.indexOf('respostaDoAcesso'),
+    fonte.indexOf('async function fetch('))));
+conferir('a página é montada depois de o acesso abrir, e não antes',
+  fonte.indexOf('paginaDaAluna({') > fonte.indexOf('abrirLink({'));
+
+/* ═══ E. DEGRADA, NÃO REBENTA ═════════════════════════════════════════════════════════════════ */
+
+console.log('\nE. Sem dados, a página diz o que falta');
+
+const semNada = pagina.paginaDaAluna({ alunaId: 'vava', apelido: 'Vavá', ciclos: [], anamneses: [] });
+conferir('sem ciclo nenhum, a página ainda sai com o nome dela na casca',
+  inteira(semNada.corpo).indexOf('<h1>Vavá</h1>') !== -1);
+conferir('…e diz que não há aula registada, em vez de ficar em branco',
+  semNada.corpo.indexOf('Ainda não há aula registada') !== -1);
+conferir('…e diz que não há anamnese, sem inventar um bloco vazio',
+  semNada.corpo.indexOf('Ainda não há anamnese registada') !== -1);
+conferir('sem po nem plano, «O que se espera de mim» declara a falta',
+  semNada.corpo.indexOf('ainda não estão publicados') !== -1);
+
+/* ═══ F. O CARREGADOR — o pacote, o KV e a chave ══════════════════════════════════════════════ */
+
+console.log('\nF. O carregador lê o pacote e o vínculo, e degrada quando não pode');
+
+/* A ÁRVORE É A DO PACOTE PUBLICADO, e o `ASSETS` lê do disco: é a mesma forma que o Worker vê, sem
+ * inventar um fixture. O `KV` é um `Map` — o que interessa é a leitura das três chaves do vínculo. */
+const { carregarDaAluna } = pagina;
+const PAC = path.join(RAIZ, 'publicacao');
+const kvFalso = (mapa) => ({
+  async get(k) { return mapa.has(String(k)) ? mapa.get(String(k)) : null; },
+  async put() {}, async delete() {},
+  async list() { return { keys: [], list_complete: true }; },
+});
+const envCom = (mapa, extra) => Object.assign({
+  ESCOLA_SLUG: 'breu', PACOTE_PARTILHADO: 'sim', SENHA_CRIPTO: 'x', GITHUB_TOKEN: null,
+  ASSETS: {
+    async fetch(p) {
+      const u = p instanceof URL ? p : new URL(p.url, 'https://assets.local');
+      const disco = path.join(PAC, u.pathname.replace(/^\/+/, ''));
+      if (!fs.existsSync(disco) || !fs.statSync(disco).isFile()) return new Response('n', { status: 404 });
+      return new Response(fs.readFileSync(disco),
+        { status: 200, headers: { 'content-type': 'application/octet-stream' } });
+    },
+  },
+  PADD_KV: kvFalso(mapa),
+}, extra || {});
+
+(async () => {
+  const mapa = new Map([
+    ['bastidores/breu/matriculas', JSON.stringify([
+      { aluna: 'Vavá', alunaId: 'vava', modalidade: 'Balé clássico', professor: 'demi-plie' },
+    ])],
+    ['bastidores/breu/professores', JSON.stringify([{ slug: 'demi-plie', nome: 'Demi Plié' }])],
+  ]);
+
+  /* O PACOTE PUBLICADO ESTÁ CIFRADO com a chave da escola, que esta prova não tem. O que se mede é a
+   * DEGRADAÇÃO — e ela é o que importa: uma aluna com link não pode receber um erro por a chave não
+   * abrir. A chave certa é medida ao vivo, na prova da rota. */
+  const semChave = await carregarDaAluna({ env: envCom(mapa), alunaId: 'vava' });
+  conferir('com a chave errada, o carregador NÃO lança — devolve o que conseguiu',
+    Boolean(semChave) && Array.isArray(semChave.ciclos));
+  /* E DIZ QUE NÃO ABRIRAM. Um `ciclos: []` sozinho leria como «esta aluna não tem nada»; o contador
+   * é o que separa «não há» de «não consegui abrir». */
+  conferir('…e diz que os ciclos não abriram, em vez de fingir que não existem',
+    semChave.naoAbriram > 0, semChave.naoAbriram);
+  conferir('…e ACHA o pacote: o `ciclos.json` está dentro da turma, e foi lido',
+    (semChave.naoAbriram || 0) > 0 || (semChave.ciclos || []).length > 0);
+
+  conferir('o professor vem da LISTA, com o nome, e não o slug da matrícula',
+    semChave.professorNome === 'Demi Plié', semChave.professorNome);
+  conferir('a modalidade vem da matrícula', semChave.modalidade === 'Balé clássico');
+
+  const semVinculo = await carregarDaAluna({ env: envCom(new Map()), alunaId: 'vava' });
+  conferir('sem vínculo, os dois campos saem vazios — e não inventados',
+    semVinculo.modalidade === '' && semVinculo.professorNome === '');
+
+  const semNada = await carregarDaAluna({ env: { ESCOLA_SLUG: 'breu' }, alunaId: 'vava' });
+  conferir('sem ASSETS nem KV, o carregador devolve uma lista vazia e não rebenta',
+    Array.isArray(semNada.ciclos) && semNada.ciclos.length === 0);
+
+  /* E A TELA QUE ELA VÊ NESSE ESTADO: sai na mesma, com o nome e o que falta. */
+  const t = inteira(pagina.paginaDaAluna({
+    alunaId: 'vava', apelido: 'Vavá', escolaNome: 'Breu',
+    regua: semChave.regua, ciclos: semChave.ciclos, anamneses: [],
+    modalidade: semChave.modalidade, professorNome: semChave.professorNome,
+  }).corpo);
+  conferir('e a página sai na mesma, com o nome dela e sem erro',
+    t.indexOf('<h1>Vavá</h1>') !== -1 && t.indexOf('Ainda não há aula registada') !== -1);
+
+  console.log('');
+  if (falhas) {
+    console.log(`FALHOU — ${falhas} de ${n} asserções.`);
+    process.exit(1);
+  }
+  console.log(`OK — ${n} asserções.`);
+})();

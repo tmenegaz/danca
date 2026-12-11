@@ -1423,11 +1423,52 @@ async function respostaDoAcesso(request, env, path, prefixo) {
       + '; Path=' + String(prefixo || '') + '/acesso/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax'
     : '';
 
+  /* ── E AGORA A PÁGINA DELA (11/12/2026) ─────────────────────────────────────────────────────
+   *
+   * Aqui estava «o relatório ainda está a ser preparado». Era verdade a 10/12, e deixou de o ser:
+   * a página do aluno é a Fase C do `PLANO-DOS-RELATORIOS.md` §4.2, e a frase dela foi a pergunta
+   * certa — «esse link leva exatamente pra onde? […] não temos página». Agora tem.
+   *
+   * **O `alunaId` VEM DO REGISTO DO ACESSO, e não do pedido.** O token é a única coisa que viajou
+   * no endereço; de quem é o relatório é o que o registo diz. Um `?aluna=` aqui seria a porta que
+   * este mecanismo inteiro existe para fechar.
+   *
+   * A PÁGINA DEGRADA EM VEZ DE REBENTAR: sem os dados do ciclo (a chave que não abre, o pacote que
+   * não está), ela mostra o que sabe — o nome dela, o ciclo, e o que falta —, e não uma página em
+   * branco nem um erro. Uma aluna a quem a escola deu um link não pode receber um stack trace. */
+  const alunaDoAcesso = (desfecho.registo && desfecho.registo.aluna) || null;
+  if (alunaDoAcesso && String(alunaDoAcesso.id || '').trim()) {
+    const alunaId = String(alunaDoAcesso.id).trim();
+    const apelido = String(alunaDoAcesso.apelido || alunaId);
+    const pagina = require('./pagina-da-aluna.js');
+    let carregado = { ciclos: [], regua: [], naoAbriram: 0, modalidade: '', professorNome: '' };
+    let anamneses = [];
+    try {
+      carregado = await pagina.carregarDaAluna({ env, alunaId });
+    } catch (e) { /* sem dados: a página diz o que falta, abaixo */ }
+    try {
+      anamneses = await bastidores.anamnesesDaAluna(env, escola, alunaId);
+    } catch (e) { anamneses = []; }
+    const montada = pagina.paginaDaAluna({
+      alunaId,
+      apelido,
+      escola: escola,
+      escolaNome: (carregado.ciclos[0] && carregado.ciclos[0].meta
+        && carregado.ciclos[0].meta.escola) || escola,
+      modalidade: carregado.modalidade,
+      professorNome: carregado.professorNome,
+      regua: carregado.regua,
+      ciclos: carregado.ciclos,
+      anamneses,
+    });
+    return responder(apelido, montada.corpo, 200, { cookie });
+  }
+
   return responder('Aparelho autorizado',
     '<p>Este aparelho está autorizado'
     + (deQuem ? ' a abrir o relatório de <strong>' + esc(deQuem) + '</strong>' : '') + '.</p>'
-    + '<p>O relatório ainda está a ser preparado: as páginas de cada aluna são a fase seguinte do '
-    + 'sistema, e este acesso já está guardado para quando elas existirem.</p>'
+    + '<p>O acesso está guardado, mas este registo não diz de que aluna é — peça um link novo à '
+    + 'escola.</p>'
     + (quando ? '<p class="discreto">Liberado em ' + esc(quando) + '.</p>' : '')
     + '<p>Este acesso está em ' + quantos + ' de ' + liberacao.APARELHOS_POR_ALUNA + ' aparelhos'
     + (restam > 0 ? ' — ainda pode entrar em ' + restam + ' aparelho' + (restam === 1 ? '' : 's')

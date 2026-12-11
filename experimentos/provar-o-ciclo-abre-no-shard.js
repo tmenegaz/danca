@@ -44,6 +44,13 @@ const { criarLeitorDeDados } = require(path.join(__dirname, '..', 'motor/servido
 const NOME = 'ciclo-01-breu-cortina-branca-bale-classico-dados.json';
 const RAIZ = path.join(__dirname, '..');
 
+/* A ÁRVORE É COPIADA — a mesma razão da `provar-a-api-do-shard`: outras provas correm o
+ * `montar-publicacao.js` e reescrevem `publicacao/`. Lida a meio de uma reescrita, um ficheiro
+ * responde 404 e a prova falha por ordem de execução, não por defeito. */
+const ARVORE_PRIVADA = fs.mkdtempSync(path.join(require('os').tmpdir(), 'prova-ciclo-'));
+fs.cpSync(path.join(RAIZ, 'publicacao', 'breu'), path.join(ARVORE_PRIVADA, 'breu'), { recursive: true });
+process.on('exit', () => { try { fs.rmSync(ARVORE_PRIVADA, { recursive: true, force: true }); } catch (e) { /* já foi */ } });
+
 let n = 0;
 let falhas = 0;
 function conferir(rotulo, ok, detalhe) {
@@ -164,7 +171,7 @@ conferir('…e a pasta sai com os DOIS segmentos, que é o que o leitor usa',
     senhaCripto: 'chave-de-teste',
     lerAsset: async (c) => {
       const rel = transformar(c);
-      const disco = path.join(RAIZ, 'publicacao', rel);
+      const disco = path.join(ARVORE_PRIVADA, rel);
       if (!fs.existsSync(disco)) return null;
       return { corpo: fs.readFileSync(disco) };
     },
@@ -177,7 +184,7 @@ conferir('…e a pasta sai com os DOIS segmentos, que é o que o leitor usa',
   const rSem = await leitorCom(semPrefixo)({ arquivo: caminhoDoCliente, senha: '2805' });
 
   conferir('o ficheiro EXISTE no sítio, no caminho que a página manda',
-    fs.existsSync(path.join(RAIZ, 'publicacao', caminhoDoCliente)));
+    fs.existsSync(path.join(ARVORE_PRIVADA, caminhoDoCliente)));
   conferir('com o prefixo aplicado, o leitor diz «o pacote não tem» (o defeito)',
     rCom.ok === false && /o pacote não tem/.test(rCom.erro || ''), rCom.erro);
   conferir('SEM o prefixo, o leitor ACHA o ficheiro e só falha na cifra (é o certo)',

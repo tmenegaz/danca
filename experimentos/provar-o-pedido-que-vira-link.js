@@ -226,8 +226,11 @@ const PEDIDO = {
       body: 'codigo=' + d.codigo,
     }), { ESCOLA_SLUG: 'breu', PADD_KV: kv, ESCOLA_HABILITADA: 'nao' });
     const h2 = await comCodigo.text();
-    provar('…e com o código certo o aparelho fica autorizado',
-      comCodigo.status === 200 && /autorizado/i.test(h2), comCodigo.status);
+    /* A PÁGINA QUE ABRE É A DO ALUNO (11/12/2026) — até hoje dizia «autorizado» e mais nada. A
+     * asserção mudou com o produto: o que se mede é que a porta abriu, e que o que está lá dentro é
+     * o relatório dela, e não uma promessa. */
+    provar('…e com o código certo o aparelho entra, e o que abre é a página dela',
+      comCodigo.status === 200 && /id="aba-trabalhei"/.test(h2), comCodigo.status);
     const ips = await acessos.lerIps(kv, 'breu');
     provar('…e a vaga entrou na lista da escola, com o IP de quem clicou',
       ips.lista.length === 1 && ips.lista[0].rede === '203.0.113.99', ips.lista);

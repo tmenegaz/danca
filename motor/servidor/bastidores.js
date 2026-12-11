@@ -33913,4 +33913,49 @@ module.exports = {
   },
   rascunhosDeLinhasDeBase,
   esquecerAparencia,
+  /* AS ANAMNESES DE UMA ALUNA, ABERTAS (11/12/2026) — para a página dela.
+   *
+   * A anamnese vive no acervo do repositório, CIFRADA, e o metadado (de quem é, quando, quem mediu)
+   * fica em claro de propósito. A página do aluno precisa das DUAS metades: a lista pelo metadado,
+   * o conteúdo pela chave — e é por isso que ela não pode ler isto sozinha, de fora do motor.
+   *
+   * O `alunaId` é o do REGISTO do acesso, e não um parâmetro de pedido: quem chama já o resolveu.
+   * Uma anamnese que não abrir é OMITIDA, e não inventada — a página diz que não há registo em vez
+   * de mostrar um bloco vazio, que se leria como «nada foi medido». */
+  anamnesesDaAluna: async (env, escola, alunaId) => {
+    const id = String(alunaId || '').trim();
+    if (!id) return [];
+    const legado = criarCloudflare(env);
+    const armazenamento = acervo.combinar(acervo.doAmbiente(env, { legado, escola }), legado);
+    const saida = [];
+    try {
+      const todas = await porta.resumosDeEnvelopes(armazenamento, /^anamnese-.*\.json$/);
+      for (const { nome, resumo } of todas) {
+        const quem = String((resumo && resumo.alunaId) || '').trim();
+        if (quem !== id) continue;
+        const carimbo = String((resumo && resumo.id) || String(nome).replace(/\.json$/, '')).trim();
+        const envelope = await porta.lerEnvelope(armazenamento, carimbo);
+        if (!envelope) continue;
+        let respostas = envelope.respostas || {};
+        if (respostas && respostas._cifrado) {
+          try {
+            const aberto = await acervo.abrirArquivoCifrado(envelope, (env && env.SENHA_CRIPTO) || null);
+            respostas = aberto.respostas || {};
+          } catch (erro) { continue; }
+        }
+        const ctx = envelope.contexto || {};
+        saida.push({
+          id: carimbo,
+          /* O `alunaId` VAI JUNTO (11/12/2026), e não é redundância: a página filtra por ele, e um
+           * objecto sem ele seria uma anamnese que ela mostraria a quem não é — ou esconderia de
+           * quem é. Quem já filtrou aqui é a lista; o campo é a garantia que viaja com o dado. */
+          alunaId: id,
+          quando: String(envelope.gerado_em || ctx.quando || '').trim(),
+          professor: String(ctx.professor || '').trim(),
+          respostas,
+        });
+      }
+    } catch (erro) { return saida; }
+    return saida;
+  },
 };

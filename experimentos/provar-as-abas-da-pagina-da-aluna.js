@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+'use strict';
+
+/*
+ * provar-as-abas-da-pagina-da-aluna.js — as cinco abas TROCAM, num navegador (11/12/2026).
+ *
+ * PORQUE É UM FICHEIRO SEPARADO, e a razão é a lição desta tarde: três vezes hoje o HTML saiu certo
+ * e a página não funcionou — um comentário sem o fecho comentou o script inteiro, e o botão de lançar
+ * nunca aparecia. O que a `provar-a-pagina-da-aluna` mede é o TEXTO; o que esta mede é o
+ * COMPORTAMENTO, e um não substitui o outro.
+ *
+ * Um navegador sem JavaScript veria a primeira aba e não trocava. É degradação aceitável — mas
+ * então a página tem de ser honesta sobre isso, e é isso que aqui se mede antes de tudo: **a
+ * primeira aba tem de estar visível sem script nenhum.**
+ *
+ *   node experimentos/provar-as-abas-da-pagina-da-aluna.js
+ */
+
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const { execSync } = require('child_process');
+
+const RAIZ = path.join(__dirname, '..');
+const pagina = require(path.join(RAIZ, 'motor/servidor/pagina-da-aluna.js'));
+const { paginaEstado } = require(path.join(RAIZ, 'motor/servidor/estado-html.js'));
+
+const MARP = path.join(execSync('npm root -g').toString().trim(), '@marp-team/marp-cli');
+const puppeteer = require(path.join(MARP, 'node_modules', 'puppeteer-core'));
+const chrome = execSync('which google-chrome || which chromium || which chromium-browser || true')
+  .toString().trim();
+
+const DADOS = require(path.join(RAIZ, 'professores/demi-plie/ciclos',
+  'ciclo-01-breu-cortina-branca-bale-classico-dados.json'));
+const PO = require(path.join(RAIZ, 'publicacao/breu/cortina-branca-bale-classico/po-01.json'));
+const PLANO = require(path.join(RAIZ, 'publicacao/breu/cortina-branca-bale-classico/plano-01.json'));
+const META = require(path.join(RAIZ, 'publicacao/breu/cortina-branca-bale-classico/ciclos.json')).ciclos[0];
+
+let n = 0;
+let falhas = 0;
+function conferir(rotulo, ok, detalhe) {
+  n += 1;
+  if (ok === true) { console.log('  ok    ' + rotulo); return; }
+  falhas += 1;
+  if (ok !== false) {
+    console.log('  FALHA ' + rotulo + '  → a condição não é um booleano: ' + JSON.stringify(ok));
+    return;
+  }
+  console.log('  FALHA ' + rotulo + (detalhe === undefined ? '' : '  → ' + JSON.stringify(detalhe)));
+}
+
+const montada = pagina.paginaDaAluna({
+  alunaId: 'vava', apelido: 'Vavá', escola: 'breu', escolaNome: 'Breu',
+  modalidade: 'Balé clássico', professorNome: 'Demi Plié',
+  regua: PLANO.reguaDaRubrica,
+  ciclos: [{ meta: META, dados: DADOS, po: PO, plano: PLANO }],
+  anamneses: [{ id: 'a', alunaId: 'vava', quando: '2026-12-04T07:57:00Z',
+    professor: 'demi-plie', respostas: { 'o tendu': 'Bom' } }],
+});
+
+const html = paginaEstado('Vavá', montada.corpo);
+
+const srv = http.createServer((req, res) => {
+  res.setHeader('content-type', 'text/html; charset=utf-8');
+  res.end(html);
+});
+
+(async () => {
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  console.log('\nA página da aluna, num navegador — ' + base);
+
+  const nav = await puppeteer.launch({ executablePath: chrome || undefined, headless: 'new',
+    args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  try {
+    const pg = await nav.newPage();
+    await pg.setViewport({ width: 420, height: 900 });
+    const erros = [];
+    pg.on('pageerror', (e) => erros.push(e.message));
+    pg.on('console', (m) => { if (m.type() === 'error') erros.push('console: ' + m.text()); });
+    await pg.goto(base, { waitUntil: 'networkidle0' });
+
+    const visivel = (id) => pg.evaluate((i) => {
+      const p = document.getElementById('painel-' + i);
+      if (!p) return null;
+      const r = p.getBoundingClientRect();
+      return r.height > 0 && r.width > 0;
+    }, id);
+
+    conferir('a página abre na primeira aba, e ela está visível',
+      (await visivel('trabalhei')) === true);
+    conferir('…e as outras quatro estão escondidas',
+      (await visivel('como-estou')) === false
+      && (await visivel('espera')) === false
+      && (await visivel('anamnese')) === false
+      && (await visivel('avaliacoes')) === false);
+
+    /* O CLIQUE TROCA DE ABA — e é isto que o HTML sozinho não garante. */
+    const abrir = async (id) => {
+      await pg.click('#aba-' + id);
+      await new Promise((r) => setTimeout(r, 150));
+      return { alvo: await visivel(id), primeira: await visivel('trabalhei') };
+    };
+
+    let r = await abrir('como-estou');
+    conferir('clicar «Como estou» mostra o painel dela', r.alvo === true, r);
+    conferir('…e esconde o da primeira', r.primeira === false, r);
+
+    r = await abrir('anamnese');
+    conferir('clicar «A minha anamnese» mostra o painel dela', r.alvo === true, r);
+
+    r = await abrir('avaliacoes');
+    conferir('clicar «As avaliações» mostra o painel dela', r.alvo === true, r);
+
+    r = await abrir('espera');
+    conferir('clicar «O que se espera de mim» mostra o painel dela', r.alvo === true, r);
+
+    /* A MARCA DE ACESSIBILIDADE ACOMPANHA — não é só o `hidden` que muda. */
+    const marcada = await pg.evaluate(() => {
+      const b = document.getElementById('aba-espera');
+      return b && b.getAttribute('aria-selected');
+    });
+    conferir('a aba aberta leva `aria-selected="true"`', marcada === 'true', marcada);
+
+    const soUma = await pg.evaluate(() => document.querySelectorAll('.aba[aria-selected="true"]').length);
+    conferir('…e só UMA aba está marcada de cada vez', soUma === 1, soUma);
+
+    /* NO TELEMÓVEL, AS ABAS NÃO ESTOURAM A LARGURA. É o mesmo cuidado do «a partir do quarto nicho,
+     * duas colunas» — a página tem de caber num ecrã de 360 px. */
+    await pg.setViewport({ width: 360, height: 800 });
+    await new Promise((r2) => setTimeout(r2, 200));
+    const estoura = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    conferir('a 360 px a página não estoura na horizontal', estoura === false);
+
+    conferir('nenhum erro de JavaScript', erros.length === 0, erros.slice(0, 4));
+  } finally {
+    await nav.close();
+    srv.close();
+  }
+
+  console.log('');
+  if (falhas) {
+    console.log(`FALHOU — ${falhas} de ${n} asserções.`);
+    process.exit(1);
+  }
+  console.log(`OK — ${n} asserções.`);
+})();

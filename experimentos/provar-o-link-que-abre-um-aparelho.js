@@ -516,7 +516,11 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
     const bom = await enviarCodigo(feito.codigo);
     const htmlBom = await bom.text();
     provar('o código certo autoriza o aparelho', bom.status === 200, bom.status);
-    provar('…e a página di-lo', /autorizado/i.test(htmlBom), null);
+    /* A PÁGINA PASSOU A SER A DELA (11/12/2026). Até hoje dizia «este aparelho está autorizado» e
+     * mais nada; agora abre o relatório da aluna — as cinco abas do §4.2. A asserção mudou com o
+     * produto, e não apesar dele. */
+    provar('…e a página que abre é a RELATÓRIO DELA, com as cinco abas',
+      /id="aba-trabalhei"/.test(htmlBom) && /id="aba-avaliacoes"/.test(htmlBom), null);
     const setCookie = bom.headers.get('set-cookie') || '';
     provar('…e grava o aparelho num cookie', /lastro_aparelho=[0-9a-f]{32}/.test(setCookie), setCookie);
     provar('…`HttpOnly` (nenhum script da página precisa de o ler)', /HttpOnly/i.test(setCookie), setCookie);
@@ -534,19 +538,23 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
     }), env);
     const htmlVoltou = await voltou.text();
     provar('o MESMO aparelho abre sem pedir o código outra vez',
-      voltou.status === 200 && /autorizado/i.test(htmlVoltou) && !/<input id="codigo"/.test(htmlVoltou), null);
+      voltou.status === 200 && !/<input id="codigo"/.test(htmlVoltou)
+      && /id="aba-trabalhei"/.test(htmlVoltou), null);
     provar('…e não reescreve o cookie em cada abertura', !voltou.headers.get('set-cookie'), voltou.headers.get('set-cookie'));
     provar('…e não gasta vaga', liberacao.aparelhosDe((await acessos.lerAcessos(kv, 'breu')).lista[0]).length === 1, null);
 
-    /* ── A FRASE HONESTA SOBRE O RELATÓRIO ──────────────────────────────────────────────────── */
-    /* A decisão dela a 10/12: emitir já, ancorado, **e a página diz que o relatório ainda está por
-     * vir**. Uma frase a prometer uma página que não existe seria pior do que a ausência dela — e
-     * uma página a dizer «pronto» sem destino é a mentira que este mecanismo existe para não
-     * contar. */
-    provar('…e diz que o relatório ainda está por vir, em vez de fingir que está pronto',
-      /ainda está a ser preparado/.test(htmlBom), null);
-    provar('…e conta em quantos aparelhos o acesso está',
-      /em 1 de 4 aparelhos/.test(htmlBom), null);
+    /* ── A PÁGINA É O RELATÓRIO, E NÃO A PROMESSA DELE (11/12/2026) ───────────────────────────
+     *
+     * A 10/12 a decisão foi emitir já, ancorado, **e a página dizer que o relatório ainda estava por
+     * vir** — porque a página não existia. A frase dela a 11/12 foi a pergunta certa: «esse link
+     * leva exatamente pra onde? […] cadê? Não temos página». Agora tem: a promessa saiu, e o que
+     * está no sítio dela é a página (§4.2). A asserção inverte-se junto com o produto. */
+    provar('…e a página já NÃO promete o relatório: ela é o relatório',
+      !/ainda está a ser preparado/.test(htmlBom), null);
+    /* A RÉGUA VEM DO PLANO, e o pacote desta bancada não tem plano nenhum — a página degrada, que é
+     * o que ela tem de fazer. O que se mede aqui é o CABEÇALHO, e o nome é o da aluna do registo. */
+    provar('…e o cabeçalho diz de quem é o relatório',
+      /class="olho">Sistema Lastro/.test(htmlBom) && /Vavá/.test(htmlBom), null);
 
     /* ── AS QUATRO VAGAS, PELA PÁGINA ────────────────────────────────────────────────────────── */
     const cookies = [];
@@ -587,8 +595,13 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
     }), envPrefixo);
     const htmlPrefixo = await paginaComPrefixo.text();
     provar('no shard a página abre em `…/breu/acesso/<token>`', paginaComPrefixo.status === 200, paginaComPrefixo.status);
-    provar('…e o «Abrir a escola» leva o prefixo',
-      /href="\/breu\/"/.test(htmlPrefixo), (htmlPrefixo.match(/href="[^"]*"/g) || []).slice(0, 3));
+    /* O «ABRIR A ESCOLA» SAIU DO CAMINHO PRINCIPAL (11/12/2026) — quem abre o link quer o
+     * relatório, e não voltar à escola. O prefixo continua a ser preciso, e mede-se no ícone e no
+     * cookie: uma página que abre dentro do shard não pode pedir `/assets/…` na raiz. */
+    provar('…e os endereços da página levam o prefixo da escola',
+      /href="\/breu\/assets\/favicon\.svg"/.test(htmlPrefixo)
+      && !/href="\/assets\/favicon\.svg"/.test(htmlPrefixo),
+      (htmlPrefixo.match(/href="[^"]*"/g) || []).slice(0, 3));
     provar('…e o COOKIE também leva o prefixo, para não viajar pela escola inteira',
       /Path=\/breu\/acesso\//.test(paginaComPrefixo.headers.get('set-cookie') || ''),
       paginaComPrefixo.headers.get('set-cookie'));

@@ -46,7 +46,19 @@ const mapaDeEscolas = require(path.join(RAIZ, 'motor/servidor/mapa-de-escolas.js
 const producao = require(path.join(RAIZ, 'motor/servidor/producao.js'));
 
 const BASE = 'https://lastro-teste.lastro-leaf.workers.dev';
-const ARVORE = path.join(RAIZ, 'publicacao');
+
+/* A ÁRVORE É COPIADA PARA UM TEMPORÁRIO, E NÃO LIDA DO SÍTIO (11/12/2026).
+ *
+ * Medido: esta prova falhava 1 de 20 quando corrida pela bateria, e passava sempre sozinha. A causa
+ * não era dela — duas outras provas (`provar-arvore-publicada`, `provar-publicacao-da-escola`) correm
+ * o `montar-publicacao.js`, que REESCREVE `publicacao/`. Lida a meio de uma reescrita, um ficheiro
+ * responde 404, e o defeito aparece como «não acha» num sítio onde ele existe.
+ *
+ * Uma prova que lê o sítio partilhado enquanto outras o escrevem não mede o produto: mede a ordem em
+ * que as provas calharam de correr. A cópia custa milésimos e tira-lhe essa dependência. */
+const ARVORE = fs.mkdtempSync(path.join(require('os').tmpdir(), 'prova-api-'));
+fs.cpSync(path.join(RAIZ, 'publicacao', 'breu'), path.join(ARVORE, 'breu'), { recursive: true });
+process.on('exit', () => { try { fs.rmSync(ARVORE, { recursive: true, force: true }); } catch (e) { /* já foi */ } });
 const DADOS_NO_SITE = 'breu/cortina-branca-bale-classico/'
   + 'ciclo-01-breu-cortina-branca-bale-classico-dados.json';
 
