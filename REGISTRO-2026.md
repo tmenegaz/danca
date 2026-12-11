@@ -74766,3 +74766,42 @@ ciclo (`Battement jeté Bom`) lê-se; com um critério por extenso (`sustentar a
 musicalidade e controle do movimento Precisa melhorar`) corre tudo numa frase. **Não se mexeu** porque
 o formato é o mesmo de todos os blocos e de todas as linhas de base: mudá-lo reescreve todos os
 documentos já gerados, e isso não se faz sem ela pedir.
+
+## 11/12/2026 — O PO é lido inteiro: a dimensão musical e a linha de base saem da lacuna
+
+**Dois defeitos, uma causa: quem lê o PO não o lê todo.** O §2.3 e o §2.4 do plano, medidos com o PO
+real deste ciclo.
+
+**O §2.3 — o entregável que existe para a musicalidade não via a musicalidade.** Ele imprimia
+`[Preencher: a dimensão musical do PO]`, e o PO declara-a **duas vezes**: em `dimensoesObservadas`
+(a lista) e em `itensPorDimensao` — `{eixo: 'Poiesis', dimensao: 'Musicalidade', noCorpo: 'a música',
+itens: …}`. A causa: `mdMusicalidade` procurava em `dimensoesDe(po)`, que lê `linhaDeBase`, com o
+campo `dimensao`, à espera de `trazem · falta · dominam`. **Essa forma existe nos fixtures de
+`experimentos/` e não nos PO publicados** — que usam `{grupo, aspectosObservados}`. Quem lia o PO lia
+uma forma que o ficheiro não tem, e o vazio saía como lacuna em vez de como erro.
+
+**A ordem das fontes é declarada, e a razão é a riqueza de cada uma** (`dimensaoDoPo`):
+`itensPorDimensao` (traz o eixo, o que a dimensão é no corpo, e os itens) → `linhaDeBase` (as duas
+formas históricas) → `dimensoesObservadas` (o nome e mais nada). No terceiro caso **a vista diz que os
+itens não estão declarados** — sem essa frase, um PO que só nomeia a dimensão passaria por um PO que
+a descreve. O contrato antigo (`trazem/falta/dominam`) continua a ler-se: um PO escrito nele não
+perde o que diz.
+
+**O §2.4 — o acompanhamento pedia em lacuna o que estava a um argumento de distância.** Imprimia
+`[Preencher: linha de base — vem do PO, que não está no JSON (ver §7.1 da arquitetura).]`. A frase era
+verdadeira quanto ao sítio (`dados.po` guarda o **id** do envelope, `po-20261204-0800`, e não o PO) e
+falsa quanto à entrega: o PO tem os quatro grupos. O defeito não era a frase — era ninguém ter dado o
+PO à vista. `mdAcompanhamento` recebe-o, e o formulário do lançamento passou a passá-lo (`carregarEntradas`
+já é lido na mesma função para o guia e a musicalidade, e é cacheado). Sem PO, a lacuna continua — e
+deixa de afirmar o que não se mediu.
+
+**As medidas.** `provar-o-po-que-se-le-inteiro` novo, **25 asserções**, com o PO real lido do disco, o
+«antes» medido (não afirmado) e o caso do PO que só nomeia a dimensão. **Cinco mutações, todas
+mordem:** ler só a linha de base → **3**; não declarar que os itens faltam → **1**; o acompanhamento
+voltar a não receber o PO → **5**; inventar uma linha de base vazia em vez da lacuna → **3**; o eixo
+deixar de se imprimir → **2**. `correr-provas --mudou tools/lib-vistas.js` → **0 regressões**.
+
+**E fica dito o caminho até ao ecrã.** `publicacao/` é saída gerada e não versionada: `tools/lib-vistas.js`
+e o `lancamento.html` chegam ao pacote pela geração (`gerar-ciclo.sh`) e chegam ao ar pela publicação.
+A correcção está na fonte; **o teste de mão só a vê depois de o pacote ser gerado outra vez** — e isso
+não se fez aqui, porque gerar o pacote reescreve páginas e PDF que ninguém pediu para reescrever.
