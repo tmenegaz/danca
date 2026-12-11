@@ -74836,3 +74836,42 @@ caderno perder a régua → **8**. `correr-provas --mudou tools/lib-vistas.js` �
 
 **Fica dito o caminho até ao ecrã** — o mesmo do §2.3/§2.4: `publicacao/` é saída gerada e não
 versionada, e estas três vistas só mudam no pacote quando ele for gerado outra vez.
+
+## 11/12/2026 — As duas entregas passam a ser declaradas no índice (etapa 2 da Fase A)
+
+**O defeito, medido no `ciclos.json` de um ciclo real:** as 8 aulas do índice trazem `n, data, inicio,
+fim, marco, lancada, ancora, prazo, config` — e **nenhuma diz** «esta é a formativa». A regra existe e
+é simples (formativa = aula do meio, arredondando para cima; somativa = última), e o que faltava era
+**declarar o resultado**, e não voltar a calculá-lo em cada sítio.
+
+**A regra não foi reescrita, e é o ponto.** Ela já vive num sítio só — `tools/calendario.py`, que a
+publica em `AULA_FORMATIVA` desde sempre. O construtor do índice **lê** o que o calendário declarou.
+Se a fórmula fosse repetida em Python no construtor, o índice e o bloco do calendário podiam discordar
+sem ninguém notar — a família de defeito que este plano persegue.
+
+**O campo é `entregas`, e só existe onde há entrega** (como o `config`): `["formativa"]` na aula do
+meio, `["somativa"]` na última. Um ciclo de **uma** aula declara as duas na mesma aula — porque é o
+que ela é, e não porque tenhamos escolhido uma. A `_nota` do índice passou a declarar o campo.
+
+**E o gerador PÁRA sem a formativa.** `AULA_FORMATIVA` vazia, ilegível, zero ou fora do ciclo → erro
+declarado, e nenhum índice escrito: um índice a que falta a entrega é exactamente o defeito que esta
+etapa fecha, e escrevê-lo em silêncio seria pior do que não o ter.
+
+**As medidas.** `provar-as-duas-entregas` novo, **15 asserções**. E o método importa: o construtor é um
+bloco Python dentro de `tools/gerar-ciclo.sh`, e correr o gerador inteiro faria um pacote só para ler
+um campo. A prova **extrai o bloco do próprio script** (pela marca do comando, não por número de linha)
+e corre-o com um calendário de teste — não é uma cópia da regra, é o código que está em produção com a
+entrada controlada; se o bloco mudar de forma, a extracção falha alto. A secção B mede a concordância
+com `calendario.py` em 8, 7, 3 e 1 aulas: **os dois dizem a mesma aula**.
+
+**Quatro mutações, todas mordem:** a formativa deixar de ser declarada → **8**; a somativa → **4**; o
+campo aparecer vazio em todas as aulas → **2**; o gerador adivinhar em vez de parar → **4**.
+`correr-provas --mudou tools/gerar-ciclo.sh` → **0 regressões**.
+
+**Uma prova saiu da lista das vermelhas.** `provar-cabecalho-do-documento` passou a verde — medida três
+vezes seguidas e uma dentro da varredura em paralelo. Fica fora de `provas-vermelhas.json` pelo motivo
+que a própria lista escreve: uma prova que passa dentro dela é a próxima regressão dela a passar em
+silêncio. Restam **99** declaradas.
+
+**Fica dito o caminho até ao ecrã** — o mesmo das etapas anteriores: `publicacao/` é saída gerada e não
+versionada, e o campo só aparece no índice publicado quando o pacote for gerado outra vez.
