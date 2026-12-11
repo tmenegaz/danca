@@ -432,7 +432,7 @@
         "vava": {
           "battement_tendu_perna_ed_1": "Precisa melhorar",
           "battement_tendu_perna_ed_1_1": "Precisa melhorar",
-          "plie_quadril_ed_1_ed": "Precisa melhorar"
+          "plie_quadril_ed_1_ed": "Bom"
         }
       },
       "centro": {
@@ -444,7 +444,7 @@
         "vava": {
           "battement_tendu_perna_ed_1": "Bom",
           "battement_tendu_perna_ed_1_1": "Bom",
-          "plie_quadril_ed_1_ed": "Precisa melhorar"
+          "plie_quadril_ed_1_ed": "Bom"
         }
       },
       "musicalidade": {
@@ -454,7 +454,7 @@
         },
         "vava": {
           "battement_tendu": "Precisa melhorar",
-          "plie": "Precisa melhorar"
+          "plie": "Bom"
         }
       },
       "linha_de_base": {
@@ -498,13 +498,17 @@
         "surpresas": "",
         "ajustes": ""
       },
-      "ultimo_lancamento": "2026-12-11T13:30"
+      "ultimo_lancamento": "2026-12-11T13:55"
     }
   },
   "_nota": "JSON de dados do ciclo: `aulas` traz as 6 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO.",
-  "ajustes": [],
+  "ajustes": [
+    "aula 06.barra.vava.plie_quadril_ed_1_ed: Precisa melhorar → Bom",
+    "aula 06.centro.vava.plie_quadril_ed_1_ed: Precisa melhorar → Bom",
+    "aula 06.musicalidade.vava.plie: Precisa melhorar → Bom"
+  ],
   "motivo": "teste",
   "ajustado_por": "eu",
-  "ajustado_em": "2026-12-11T13:30",
+  "ajustado_em": "2026-12-11T13:55",
   "ajuste_de": "ciclo-01-breu-cortina-branca-bale-classico-dados.json"
 }
