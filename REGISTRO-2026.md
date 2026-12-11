@@ -74875,3 +74875,27 @@ silêncio. Restam **99** declaradas.
 
 **Fica dito o caminho até ao ecrã** — o mesmo das etapas anteriores: `publicacao/` é saída gerada e não
 versionada, e o campo só aparece no índice publicado quando o pacote for gerado outra vez.
+
+## 11/12/2026 — O pacote do Breu regerado, e o ruído do pandoc que se fica a ver
+
+**O que a regeneração levou ao pacote:** o `assets/lib-vistas.js` (as vistas dos três documentos com as
+cinco etapas da Fase A), o `lancamento.html` (que passa a dar o PO e o plano às vistas) e o
+`ciclos.json` (que passa a declarar `entregas` — formativa na aula 04, somativa na 08). Conferido:
+`check-pacote` → 0 erros e 1 aviso (o PDF, que deixou de ser gerado a 20/11/2026); `hash-ciclo.sh
+--check` → ciclo íntegro, cadeia intacta, **âncora inalterada** — só saídas geradas mudaram, e elas não
+entram na âncora.
+
+**As 16 páginas de documento ficaram de fora, e a razão é medida.** A regeneração reescreve-as com 37
+linhas de diferença por página, e **nenhuma delas é conteúdo**: são `class="header"`, `class="odd"`,
+`class="even"` e as marcas de coluna que a versão local do pandoc escreve de outra maneira. O `grep`
+que separou as duas coisas está no commit. Um commit não leva dentro uma versão de ferramenta.
+
+**E o ruído volta sozinho, o que fica dito.** O `pre-commit` corre o gerador em cada commit que toca o
+ciclo, e por isso as mesmas 16 páginas se sujam outra vez logo depois de o commit passar. Ficaram
+revertidas, e a árvore está limpa — mas o próximo commit que tocar o ciclo volta a encontrá-las sujas.
+**A saída definitiva é uma só**: regerar as 16 páginas com a versão do pandoc que as gerou, e
+committá-las uma vez. Não se fez aqui porque não é uma decisão de quem conserta relatórios — é escolher
+a versão de uma ferramenta para o repositório inteiro.
+
+**Falta o passo que não é meu:** publicar. `publicacao/` é saída gerada e não versionada, e o que o
+navegador lê é o que está publicado no Worker. Até isso acontecer, o teste de mão vê o pacote antigo.
