@@ -38,6 +38,11 @@ const RAIZ = path.join(__dirname, '..', '..');
 const SAIDA = __dirname;
 
 const CSS = fs.readFileSync(path.join(RAIZ, 'tools', 'templates', 'ciclo.css'), 'utf8');
+/* AS DUAS PÁGINAS DOS RELATÓRIOS (11/12/2026) — o conteúdo e a montagem vivem num módulo
+ * próprio, e não neste ficheiro de 270 kB: são as únicas propostas que montam uma PÁGINA INTEIRA
+ * com abas, e separá-las é o que permite lê-las sem rolar o construtor todo. O `construir`
+ * continua a ser quem embute o CSS e escreve os ficheiros. */
+const relatorios = require('./relatorios.js');
 
 /* A FONTE DA CASA, E ELA É ENTREGUE — também aqui (03/12/2026).
  *
@@ -49,7 +54,34 @@ const CSS = fs.readFileSync(path.join(RAIZ, 'tools', 'templates', 'ciclo.css'), 
  * O caminho certo é o dos assets partilhados, um nível acima. É a ÚNICA alteração que a cópia
  * embutida sofre: o resto da folha entra como está.
  */
-const CSS_EMBUTIDO = CSS.replace(/url\('fontes\//g, "url('../assets/fontes/");
+/* A FONTE VAI DENTRO DA PÁGINA (11/12/2026) — em base64, e não por caminho.
+ *
+ * A correcção de 03/12 apontava para `../assets/fontes/`, que é o caminho certo NO AR (o Worker
+ * serve `/breu/assets/fontes/`) e o errado em `file://`: a página aberta do disco pedia
+ * `experimentos/assets/fontes/…` e ficava sem a fonte — medido hoje, dois 404 por página, e a
+ * tipografia é metade da identidade.
+ *
+ * A bancada declara-se «autossuficiente: não depende de nenhum asset que o Git ignore». Um
+ * `@font-face` por caminho contradizia isso. Os dois ficheiros são 96 kB, e em base64 ficam em
+ * ~128 kB — o preço de a página ser a mesma aberta do disco e servida pelo Worker, com a fonte
+ * da casa nos dois casos. Quem não tiver os ficheiros (um clone sem `raiz/assets/fontes/`) fica
+ * com o caminho relativo de 03/12, e a página degrada em vez de partir. */
+const CSS_EMBUTIDO = (() => {
+  const semear = (css) => {
+    let saida = css;
+    for (const [arquivo, estilo] of [['open-sans-variavel.woff2', 'normal'],
+      ['open-sans-variavel-italico.woff2', 'italic']]) {
+      const caminho = path.join(RAIZ, 'raiz', 'assets', 'fontes', arquivo);
+      if (!fs.existsSync(caminho)) continue;
+      const dados = fs.readFileSync(caminho).toString('base64');
+      saida = saida.replace(new RegExp("url\\('fontes/" + arquivo + "'\\) format\\('woff2'\\)"),
+        "url(data:font/woff2;base64," + dados + ") format('woff2')");
+    }
+    return saida;
+  };
+  const comFonte = semear(CSS);
+  return comFonte === CSS ? CSS.replace(/url\('fontes\//g, "url('../assets/fontes/") : comFonte;
+})();
 const NAVJS = fs.readFileSync(path.join(RAIZ, 'tools', 'templates', 'nav.js'), 'utf8');
 /* A AULA É DESCOBERTA, não nomeada (21/10/2026). O construtor lia o nome de uma escola
  * escrita à mão — e as escolas deste protótipo são descartáveis por desenho: expurgada a
@@ -2377,6 +2409,42 @@ projeto, embutido. Nada aqui muda o que está publicado na escola; a escolha é 
     notação deixou de aparecer como código: cada parte escreve-se <strong>como se lê</strong> —
     «quinta posição, conduz a, ao lado, fecha, atrás». O que vai ser gravado aparece a cada
     escolha, aluna por aluna, e o envio passa pelo <strong>véu</strong> da operação.</p>
+    <span class="abrir">Abrir a proposta →</span>
+  </a>
+
+  <a class="cartao" href="proposta-relatorios-do-professor.html">
+    <p class="sobre">Proposta 8 · a Área do Professor</p>
+    <h2>Os relatórios do ciclo, na casca da casa</h2>
+    <p>Hoje os relatórios abrem num <strong>cartão branco centrado</strong>, com a casca das páginas
+    de estado — a tela que existe para quando «o resto não está disponível». Deixa de ser um
+    documento da escola. Aqui estão as cinco abas na casca dos documentos, com as peças do
+    catálogo, e a aula como <strong>linha de listagem com as três caixinhas</strong>.</p>
+    <table>
+      <tr><th>O que muda</th><th>Como fica</th></tr>
+      <tr><td>a casca</td><td><code>header.doc</code> + <code>.conteudo</code>, com a barra e a coluna</td></tr>
+      <tr><td>as abas</td><td>a <code>.abas</code> da folha (ou o índice da página, ou a pílula)</td></tr>
+      <tr><td>a aula</td><td>o padrão das oito listas: nome, selo, e as três caixinhas</td></tr>
+      <tr><td>os termos</td><td>«Objetivo geral do ciclo» · «O horizonte» · «Os marcos por aula» — e «O que se quer alcançar» <strong>saiu</strong></td></tr>
+    </table>
+    <p class="fina">O dado é o real do ciclo 01 da Breu: as seis aulas lançadas, a Mari e a Vavá, a
+    régua <em>Bom · Precisa melhorar · Recomeçar</em>.</p>
+    <span class="abrir">Abrir a proposta →</span>
+  </a>
+
+  <a class="cartao" href="proposta-pagina-da-aluna.html">
+    <p class="sobre">Proposta 9 · a página da aluna</p>
+    <h2>A página da Mari, na casca da casa</h2>
+    <p>O link do <code>/acesso/</code> abre hoje a mesma casca de estado. Aqui estão as cinco abas
+    do plano — <strong>O que trabalhei · Como estou · O que se espera de mim · A minha anamnese ·
+    As avaliações</strong> — na casca dos documentos, com a listagem empilhada e o bloco dito.</p>
+    <table>
+      <tr><th>Aba</th><th>O que responde</th></tr>
+      <tr><td>O que trabalhei</td><td>a listagem empilhada, sem repetir o que não mudou</td></tr>
+      <tr><td>Como estou</td><td>o primeiro registo × o de agora — <strong>contra a linha de base</strong></td></tr>
+      <tr><td>O que se espera de mim</td><td>objetivo geral, horizonte, marcos e o PO</td></tr>
+      <tr><td>A minha anamnese</td><td>o que foi medido, quando e quem mediu</td></tr>
+      <tr><td>As avaliações</td><td>a formativa e a somativa, com o que impediu cada uma</td></tr>
+    </table>
     <span class="abrir">Abrir a proposta →</span>
   </a>
 
@@ -5439,6 +5507,151 @@ ${blocoDoJson}
   });
 }
 
+// ================================ PROPOSTAS 8 e 9: AS DUAS PÁGINAS, NA CASCA DO DOCUMENTO
+
+/*
+ * O PEDIDO (11/12/2026). «Quando eu entro nos relatórios, você me pede a senha […] Quando eu abro,
+ * eu tenho aqui um relatório completamente fora do padrão. E é isso que eu quero que você faça lá
+ * no experimento: propostas para esse relatório com essas abas planejamento, execução, alunas,
+ * instrumento e caderno dentro do nosso plano, nosso projeto de identidade visual […] E a mesma
+ * coisa na página da aluna.»
+ *
+ * AS DUAS PÁGINAS REAIS SAEM DA CASCA DE **ESTADO** (`paginaEstado`) — um cartão branco centrado,
+ * corpo em serifa, para quando «o resto não está disponível». Foi uma escolha minha, e está errada:
+ * o relatório não é uma página de estado, é um documento. O que estas bancadas mostram é a mesma
+ * informação na casca dos documentos (`header.doc` + `.conteudo`) e com as peças do catálogo.
+ *
+ * O QUE A BANCADA COMPARA é o que ainda está aberto:
+ *   · **as abas** — a tira `.abas` da folha (a forma adoptada a 16/11/2026) ou o índice da própria
+ *     página, com as secções seguidas;
+ *   * **a aula** — uma linha de listagem com as três caixinhas (o padrão das oito listas) ou um
+ *     cartão com tudo dentro.
+ *
+ * E o que NÃO está em aberto, dito na cara: os termos. «Objetivo geral do ciclo» (o
+ * `objetivoGeral`), «o horizonte» (o objetivo de conjunto do PO) e «os marcos por aula» (o
+ * `marcosPorAula`, que é a mesma coisa que os `objetivosEspecificos` — as frases são iguais, e
+ * imprimi-las duas vezes era o defeito). E «O que se quer alcançar» não existe em documento nenhum:
+ * saiu.
+ */
+
+const OPCOES_RELATORIO = [
+  { id: 'A', n: 'A', t: 'As abas da folha, a aula em linha', m: 'ESCOLHIDA · padrão da casa',
+    d: 'a casca do documento, as abas da folha, e a aula como linha de listagem com as três '
+      + 'caixinhas — o mesmo padrão das oito listas da casa' },
+  { id: 'B', n: 'B', t: 'Sem abas, com o índice da página', m: '0 px de aba',
+    d: 'as cinco secções seguidas e o índice «Nesta página»: lê-se a rolar e imprime-se bem; '
+      + 'o custo é a página que nunca acaba' },
+  { id: 'C', n: 'C', t: 'Abas em pílula, a aula em cartão', m: '1 toque por aula',
+    d: 'a pílula «Seções» também no computador, e cada aula num cartão fechado: menos altura, '
+      + 'mais toques' },
+];
+
+const OPCOES_DA_ALUNA = [
+  { id: 'A', n: 'A', t: 'As abas da folha, a aula empilhada', m: 'ESCOLHIDA · padrão da casa',
+    d: 'a casca do documento e as abas da folha; a listagem empilhada com o bloco dito e a marca '
+      + 'da folha no lugar da chave interna' },
+  { id: 'B', n: 'B', t: 'Sem abas, com o índice da página', m: '0 px de aba',
+    d: 'as cinco secções seguidas: quem lê não escolhe nada, e nada se esconde' },
+  { id: 'C', n: 'C', t: 'Abas em pílula, as marcas em caixinhas', m: 'mais denso',
+    d: 'a pílula e as três caixinhas a arrumar as marcas de cada aula' },
+];
+
+function proporRelatoriosDoProfessor() {
+  const base = paginaDeNav({
+    titulo: 'Os relatórios do professor',
+    opcaoInicial: 'A',
+    nav: 'marcada',
+    barra: [
+      colunaDoMenu(true, true),
+      barraDoMenu(MENU_DA_BARRA, '/area-do-professor/relatorios/', ''),
+    ].join('\n'),
+    secoes: barraDeSecoes('Área do Professor', 'Relatórios do ciclo'),
+    corpo: '<div id="destino">' + relatorios.corpoDoProfessor('A') + '</div>',
+  });
+
+  const paginas = {
+    A: relatorios.corpoDoProfessor('A'),
+    B: relatorios.corpoDoProfessor('B'),
+    C: relatorios.corpoDoProfessor('C'),
+  };
+
+  const troca = `(function () {
+  ${relatorios.SCRIPT_DAS_ABAS}
+  var PAGINAS = ${JSON.stringify(paginas)};
+  var destino = document.getElementById('destino');
+  function montar(opcao) {
+    if (!PAGINAS[opcao] || !destino) return;
+    destino.innerHTML = PAGINAS[opcao];
+    ligarAbas(destino);
+  }
+  window.aoTrocarOpcao = montar;
+  ligarAbas(destino);
+})();`;
+
+  return base
+    .replace('</body>', `${marcacaoDaBancada({
+      sobre: 'Proposta 8 · a Área do Professor',
+      titulo: 'Os relatórios do ciclo, na casca da casa',
+      intro: 'As cinco abas que já existem (Planejamento · Execução · Alunas · Instrumento · '
+        + 'Caderno), com o dado real do ciclo 01 da Breu, na casca dos documentos e com as peças '
+        + 'do catálogo. O que está em aberto é só a forma: as abas e a aula.',
+      opcoes: OPCOES_RELATORIO,
+      inicio: 'A',
+    })}
+<script>${scriptDaBancada(OPCOES_RELATORIO)}</script>
+<script>${scriptDoMenu()}</script>
+<script>${troca}</script>
+</body>`);
+}
+
+function proporPaginaDaAluna() {
+  const base = paginaDeNav({
+    titulo: 'A página da aluna',
+    opcaoInicial: 'A',
+    nav: 'marcada',
+    barra: [
+      colunaDoMenu(true, true),
+      barraDoMenu(MENU_DA_BARRA, '/acesso/', ''),
+    ].join('\n'),
+    secoes: barraDeSecoes('A aluna', 'O que trabalhei'),
+    corpo: '<div id="destino">' + relatorios.corpoDaAluna('A') + '</div>',
+  });
+
+  const paginas = {
+    A: relatorios.corpoDaAluna('A'),
+    B: relatorios.corpoDaAluna('B'),
+    C: relatorios.corpoDaAluna('C'),
+  };
+
+  const troca = `(function () {
+  ${relatorios.SCRIPT_DAS_ABAS}
+  var PAGINAS = ${JSON.stringify(paginas)};
+  var destino = document.getElementById('destino');
+  function montar(opcao) {
+    if (!PAGINAS[opcao] || !destino) return;
+    destino.innerHTML = PAGINAS[opcao];
+    ligarAbas(destino);
+  }
+  window.aoTrocarOpcao = montar;
+  ligarAbas(destino);
+})();`;
+
+  return base
+    .replace('</body>', `${marcacaoDaBancada({
+      sobre: 'Proposta 9 · a página da aluna',
+      titulo: 'A página da Mari, na casca da casa',
+      intro: 'As cinco abas do §4.2 com o dado real da Mari — a listagem empilhada, o «onde eu '
+        + 'estava» contra a linha de base, os marcos por aula, a anamnese e as duas avaliações. '
+        + 'É a página que o link do `/acesso/` abre.',
+      opcoes: OPCOES_DA_ALUNA,
+      inicio: 'A',
+    })}
+<script>${scriptDaBancada(OPCOES_DA_ALUNA)}</script>
+<script>${scriptDoMenu()}</script>
+<script>${troca}</script>
+</body>`);
+}
+
 // ==================================================================================== escrever
 
 const arquivos = {
@@ -5454,6 +5667,8 @@ const arquivos = {
   'proposta-verbetes.html': proporVerbetes(),
   'proposta-painel-do-estudio.html': proporPainelDoEstudio(),
   'proposta-lancamento.html': proporLancamento(),
+  'proposta-relatorios-do-professor.html': proporRelatoriosDoProfessor(),
+  'proposta-pagina-da-aluna.html': proporPaginaDaAluna(),
 };
 
 for (const [nome, texto] of Object.entries(arquivos)) {

@@ -112,6 +112,10 @@ experimentos/*
 # («50 asserções»), e uma prova citada que não existe no clone é uma afirmação que
 # ninguém confere. É ela que mede o dicionário e o syllabus — o mecanismo, e não o
 # conteúdo: as fixtures são declaradas dentro da própria prova.
+# AS DUAS PROPOSTAS DAS PÁGINAS (11/12/2026). A bancada é um entregável, e uma bancada que não abre
+# não é uma proposta: foi o que ela cobrou — «não pode me entregar o experimento quebrado». Esta
+# prova monta as duas com o construtor do CI e abre-as num navegador, e o REGISTRO cita-a por nome.
+!experimentos/provar-as-propostas-das-duas-paginas.js
 !experimentos/provar-produtos.js
 !experimentos/provar-derivacao-da-turma.js
 !experimentos/provar-dicionario.js
@@ -172,6 +176,11 @@ experimentos/*
 experimentos/propostas/*
 !experimentos/propostas/construir.js
 !experimentos/propostas/medir.js
+# AS DUAS PÁGINAS DOS RELATÓRIOS (11/12/2026). O conteúdo e a montagem das propostas 8 e 9 vivem num
+# módulo próprio, e não no `construir.js`: são as únicas que montam uma PÁGINA INTEIRA com abas, e
+# separá-las é o que permite lê-las sem rolar 273 kB de construtor. Sem esta linha a bancada quebra
+# no clone — o `require('./relatorios.js')` não acha o ficheiro.
+!experimentos/propostas/relatorios.js
 # O MEDIDOR DA PROPOSTA 6 (25/10/2026). Ele não mede «cabe ou não cabe»: mede a única coisa que
 # separa as três opções — quantos pixels da tela o contexto do ato ocupa ANTES de se ver um
 # registo, e se o gesto de criar está à vista sem abrir nada. Foi ele que mostrou que a barra de

@@ -75504,3 +75504,52 @@ significam outra coisa**. Fica por fechar, e fecha-se com a proposta de identida
 `provar-a-pagina-do-professor` **57** e `provar-a-pagina-da-aluna` **53**. **Sete mutações mordem**: a
 palavra inventada de volta, os marcos impressos duas vezes, o `nao_vi` não contado, a chave crua no
 rótulo, o EN05 a contar blocos, «Como estou» sem a linha de base, e o rótulo cru na página da aluna.
+
+## 11/12/2026 — As duas páginas, na bancada: propostas 8 e 9 com a folha verdadeira
+
+**O pedido, e eu tinha entendido ao contrário:** «Eu não entendi o que eu quero de você no experimento.
+[…] É isso que eu quero que você faça lá no experimento: propostas para esse relatório com essas abas
+planejamento, execução, alunas, instrumento e caderno **dentro do nosso plano, nosso projeto de
+identidade visual**, para padronizar isso, porque tá completamente fora do padrão antigo. **Não tem as
+listagens, não tem os nichos.** […] E a mesma coisa na página da aluna.»
+
+Eu tinha respondido com um relatório de texto sobre o que fiz. O que ela queria era a **bancada**: as
+duas páginas desenhadas, para escolher com elas à frente.
+
+**O diagnóstico, e é meu.** As duas páginas reais saem da casca de **ESTADO** (`paginaEstado`) — o
+cartão branco centrado, corpo em serifa, que existe para quando «o resto não está disponível». Escolha
+minha, e errada: um relatório não é uma página de estado, é um **documento**. E as peças foram
+inventadas (`.olho`, `.tabela`, `.vazio` não existem na folha; `.ficha`, `.marca` e `.nota` existem e
+significam outra coisa). O que a bancada mostra é a mesma informação na casca dos documentos e com o
+catálogo.
+
+**`proposta-relatorios-do-professor.html`** e **`proposta-pagina-da-aluna.html`**, com o **dado real**
+do ciclo 01 da Breu — as seis aulas lançadas, a Mari e a Vavá, a régua `Bom · Precisa melhorar ·
+Recomeçar`. O que a bancada compara é o que ainda está aberto:
+
+| eixo | opções |
+|:--|:--|
+| **as abas** | a `.abas` da folha (A, escolhida) · o índice «Nesta página» com as secções seguidas (B) · a pílula «Seções» também no computador (C) |
+| **a aula** | a linha de listagem com as três caixinhas, o padrão das oito listas (A) · um cartão fechado por aula (C) |
+
+**O que NÃO está em aberto, e vai dito na cara da bancada:** os termos. «Objetivo geral do ciclo»
+(`objetivoGeral`), «o horizonte» (o objetivo de conjunto do PO) e «os marcos por aula»
+(`marcosPorAula`, que é a mesma coisa que os `objetivosEspecificos` — as frases são iguais). E **«O
+que se quer alcançar» saiu**: não existe em documento nenhum deste repositório, e era minha.
+
+**A fonte ia faltar, e era um defeito de todas as bancadas.** O `@font-face` apontava para
+`../assets/fontes/`, que é o caminho certo **no ar** e o errado em `file://` — medido hoje: dois 404
+por página, e a tipografia é metade da identidade. Os dois `.woff2` (96 kB) passam a ir **embutidos em
+base64** (~128 kB por página). A bancada declara-se «autossuficiente: não depende de nenhum asset que o
+Git ignore», e um `@font-face` por caminho contradizia isso. Corrige as catorze, e não só estas duas.
+
+**`provar-as-propostas-das-duas-paginas`, 54 asserções, e a §2 é a lição:** ela cobrou «não pode me
+entregar o experimento quebrado», e a prova **abre as duas num navegador** — sem `pageerror`, sem
+pedido falhado, com o painel das propostas a abrir, o clique a trocar de aba, e as opções B e C a
+montarem. Mede ainda o telemóvel a 390px: sem transbordo, e as três caixinhas lado a lado. **Cinco
+mutações mordem**: a palavra inventada de volta, a aula deixada de ser linha, a fonte de volta ao
+caminho, a casca de documento trocada, e o cartão do índice apontado ao vazio.
+
+**Um detalhe que a prova corrigiu em mim:** a primeira versão contava «Os marcos por aula» no **texto do
+ficheiro**, e dava quatro — porque o ficheiro traz as três opções. A conta que interessa é a da **página
+montada**, e é sobre os títulos: uma vez por página. Medir o ficheiro é medir o construtor, não a tela.
