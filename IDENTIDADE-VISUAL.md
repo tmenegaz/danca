@@ -1318,9 +1318,23 @@ sobre uma leitura que não aconteceu.
 página; `?feito=<script>…` → nada. Uma página que escrevesse o que o pedido mandasse seria a
 primeira do painel a fazer isso — e a prova mede as duas metades.
 
-**Como se mede.** `experimentos/provar-o-portao-da-rede.js`, secção D (as três frases de estado, os
-dois formulários, o desfecho e o lixo), e a checagem 8 do `check-identidade.js`, que passou a medir
-esta página nos dois estados que emitem marcação diferente.
+**O endereço que se compara não é sempre o mesmo texto.** Um IPv6 de cliente tem duas metades: o
+prefixo que a operadora atribui e o identificador de interface — e o segundo **muda sozinho** com as
+*privacy extensions* (RFC 4941), que o Windows, o macOS, o Android e o iOS usam por omissão. Por
+isso a linha de um IPv6 diz `IPv6 · rede /64`: o que fica autorizado é a **rede**, e o endereço
+escrito é só o de agora. No IPv4 a comparação continua **exacta** — alargar um IPv4 a `/24`
+autorizaria os vizinhos da operadora, que é o CGNAT, e a diferença não é gosto: um `/64` é de um
+assinante, um `/24` de IPv4 é de centenas.
+
+**E a escola que só tem uma família é avisada.** Uma rede doméstica tem as duas, e cada pedido chega
+por uma — foi assim que a escola se fechou com o IPv4 autorizado e o navegador em IPv6. A página
+conta as famílias e diz qual falta. A linha da família vai num `.selo discreto`, e não num `.sub`:
+**o `.sub` é emitido 133 vezes neste painel e não é desenhado em folha nenhuma** (achado a
+11/12/2026, declarado no registo e não corrigido aqui — a folha é congelada).
+
+**Como se mede.** `experimentos/provar-o-portao-da-rede.js`, secções A, C, D e E (o `/64`, o aviso
+da família, as três frases de estado, os dois formulários, o desfecho e o lixo), e a checagem 8 do
+`check-identidade.js`, que passou a medir esta página nos dois estados que emitem marcação diferente.
 
 ### «Como falar» com uma pessoa ou uma escola — duas formas, e são as mesmas em todo o lado *(23/11/2026)*
 

@@ -74408,3 +74408,99 @@ superfícies que emitem marcação, e a lista delas é escrita à mão — uma p
 na lista é **aprovada por omissão**, que é o modo mais silencioso de não verificar nada (foi o que a
 nota de 25/11, ao lado da mesma lista, já tinha dito). A mudança é de duas linhas e acrescenta a
 página nova; vai em **commit próprio**, com este motivo declarado, e não mexe em regra nenhuma.
+
+## 11/12/2026 — O IPv6 fecha a escola, e duas anamneses feitas diziam «pedida»
+
+Duas coisas no mesmo dia, e as duas contrariam uma afirmação minha de ontem.
+
+### O muro comparava coisas que não se comparam
+
+> «Autorizou com o IPv6 `2804:14d:3e89:8136:2222:3ef3:d1ba:c814`.»
+
+**Não era um erro de quem escreveu o endereço.** A rede dela tem as duas famílias — o IPv4 que ela
+leu (`86.223.243.1`) e um IPv6 —, e o navegador escolheu IPv6. O IPv4 estava autorizado e a escola
+fechou-se na mesma. E havia uma segunda armadilha por baixo: um IPv6 de cliente tem o **prefixo de
+rede** (a operadora) e o **identificador de interface**, e o segundo **muda sozinho** com as
+*privacy extensions* (RFC 4941) que o Windows, o macOS, o Android e o iOS usam por omissão.
+Autorizar o endereço inteiro seria uma autorização que se desfaz sozinha de um dia para o outro, com
+o mesmo sintoma: «fechou outra vez, e eu não mexi em nada».
+
+**A correcção, e ela é assimétrica de propósito:**
+
+| família | o que se compara | porquê |
+|:--|:--|:--|
+| **IPv6** | a **rede `/64`** | é a unidade que a operadora atribui a **um** assinante; a interface roda, a rede fica |
+| **IPv4** | o endereço **exacto** | um `/24` de IPv4 são **centenas** de assinantes — é o CGNAT, que a §10.9 aceita como risco declarado e não como funcionalidade |
+
+A assimetria não é gosto, é topologia. E a consequência fica dita na página: uma escola que só tenha
+uma família autorizada é **avisada de que a outra pode ser a que falta** — foi exactamente esse o
+caso. A linha da família (`IPv6 · rede /64`) mostra o que a decisão compara.
+
+**E o painel passou a dizer de onde a pessoa está.** «Como é que eu ajusto isso?» — a página
+`/enderecos` abre com o endereço **do pedido** (`CF-Connecting-IP`, o mesmo que o portão lê) e um
+botão que o autoriza na escola escolhida. **O endereço não viaja no corpo:** se viajasse, quem
+tivesse a senha da raiz poderia autorizar qualquer rede — e a asserção mede a negativa (um `rede` no
+corpo é ignorado; a prova morde, e o valor gravado é o do cabeçalho).
+
+### A anamnese feita dizia «pedida» — e eu tinha defendido a regra que a produzia
+
+> «A aluna Vavá tem anamnese dela que já foi feita. Mas a aluna Mari também tem anamnese que já foi
+> feita. […] A da Mari foi feita no dia 4 do 12 de 2026 e já está vinculada. Então há um defeito aí
+> na geração dessa listagem.»
+
+**Ela está certa, e a regra era minha.** O código dizia, por palavras minhas: «sem modalidade no
+envelope não se afirma nada» — e o vínculo ficava «pedida», que eu chamei «a verdade que se pode
+afirmar». **Não era: era uma afirmação falsa** sobre um documento que existe, datado, no acervo. O
+que a modalidade ausente impede é saber **de que vínculo** é a anamnese; não impede saber que **ela
+foi feita**. É a mesma família de erro que este ficheiro persegue em cada correcção.
+
+**Medido no acervo, não suposto:** dos três envelopes de anamnese da `breu`, **dois não declaram
+modalidade** (`anamnese-20261202-0822` e `anamnese-20261204-0757`) — porque ela viaja no
+`?modalidade=` do endereço da porta, e um atalho sem ele grava `null`, que quer dizer «não se sabe» e
+não «nenhuma». E o `estadoDaAnamnese`, com os envelopes reais, diz agora `Mari → concluída em
+04/12` e `Vavá → concluída em 02/12` — o que ela viu na tela.
+
+**A derivação passou a ter três passos, e nenhum inventa:**
+
+1. o envelope **declara** a modalidade → casa com o vínculo daquela modalidade (a regra de sempre, e
+   a primeira);
+2. o envelope **não declara**, e a pessoa tem **um** vínculo → é dele. Não há ambiguidade possível:
+   uma pessoa, uma modalidade, uma anamnese;
+3. não declara, e a pessoa tem **vários** vínculos → desempata o **professor** (que o envelope
+   declara). Se ainda sobrar mais do que um, **não se atribui** — e aí «pedida» continua a ser a
+   verdade, porque a dúvida é real.
+
+Com duas anamneses do mesmo par, vale a **mais recente**: é o retrato de hoje, e é a data que a ficha
+mostra. A modalidade passou a ser comparada pelo **id do catálogo** — a sala guarda «Balé clássico» e
+o perfil guarda `bale-classico`, e comparar o texto cru dava «pedida» sobre uma anamnese feita.
+
+**E o defeito deixou de ser produzido na origem.** O `POST /api/elicitar` passou a preencher a
+modalidade a partir do **vínculo** quando o endereço não a traz (`comAModalidadeDoVinculo`): só
+quando a resposta é única — um vínculo, ou vários com um professor só. Quem sabe de que modalidade é
+a anamnese é a escola, e ela própria o disse: «a anamnese já nasce sabendo de que modalidade ela é».
+O cliente deixou de ser a única fonte de um dado que o sistema já tem. Para isso, `lerMatriculas`
+entrou nas três ligações do roteador (shard, local e a do `cloudflare.js`), com a mesma chave do
+`bastidores.js`.
+
+**As medidas.** `provar-anamnese-da-aluna-certa` de 20 para **28** asserções (a secção E: os três
+passos, a mais recente, a modalidade que não é desta, o desempate pelo professor, e a gravação a
+preencher o que falta). `provar-o-portao-da-rede` de 49 para **65** (o `/64`, o vizinho que não
+entra, o IPv4 exacto, o aviso da família, o «de onde você está», e o `rede` do corpo a ser ignorado).
+
+**As mutações, e todas mordem:** tirar a anamnese sem modalidade do passo 2 → **4**; o mesmo
+professor a desempatar → **1**; a gravação a deixar de preencher → **1**; o IPv6 a comparar exacto →
+**2**; o aviso da família a desaparecer → **1**; o endereço a poder vir do corpo → **1**.
+
+**Um defeito PRÉ-EXISTENTE, achado pela checagem 8 e não corrigido aqui.** O `.sub` é emitido **133
+vezes** no painel (`painel-html.js` 90, `bastidores.js` 37, `franquia-do-mes.js` 6) e **não é
+desenhado em folha nenhuma** — `raiz/assets/style.css` é cópia byte-a-byte do `ciclo.css`, e nenhum
+dos dois tem a regra. Ou seja: tudo o que o painel marca como «linha secundária» sai como texto
+corrido. Não se corrigiu porque a folha é congelada e o conserto é uma decisão de desenho, não um
+efeito desta mudança; a página nova usa o `.selo discreto`, que existe. Fica aqui para não se
+atribuir a esta data nem se perder.
+
+**O que ela tem de fazer agora, e é operação e não código.** A escola tem de ter as **duas** famílias
+autorizadas, ou aceitar que só abre num dos caminhos. O gesto: abrir `/enderecos`, e usar o bloco
+«De onde você está agora» em cada aparelho/rede — ou, se a escola só tiver IPv6, escrever o IPv4 à
+mão no campo da escola. Se ficar fechada fora, é aqui que se volta: **esta página não passa pelo
+portão**, porque vive na raiz e não na escola.
