@@ -1770,7 +1770,7 @@ caixa. Não há uma segunda forma de listar: o que muda é o que cada caixa guar
 |:--|:--|:--|
 | **Sala** | `sem turma atribuída` / `com turma atribuída` | Ritmo (por faixa) · Régua (por régua) · Professor (por par) |
 | **Professor** | `professor principal` / `professor contratado pela escola` | Ficha (nome, documento, telefone, e-mail) · Régua (nome e escala) · Habilitações (modalidades e a tradição de cada uma) |
-| **Aluna** | — | Modalidade · Anamnese (professor + estado) · **Turma**, só quando ela está numa turma (sala, grau, nível, elenco, professor responsável) |
+| **Aluna** | — | **Informações** (a pessoa: telefone, CPF mascarado, modalidade) · **Anamnese** (por vínculo: modalidade, professor, estado e data) · **Turma**, só quando ela está numa turma (por turma: sala, modalidade, grau, nível, elenco, professor) |
 | **Elenco** | — | Alunas (nome, data da anamnese, professor) · Recorte (o conteúdo da **Turma**, com tempo musical e direção) · **Turma**, só quando ele é o corpo de uma turma (sala e ritmo, régua, professor responsável) |
 
 **A linha do nome não leva pílulas de vínculo.** A aluna e o professor tinham, ao lado do nome, a
@@ -1797,9 +1797,36 @@ falta uma** — que é o que a aluna sem turma não tem.
 
 **O que fica na caixa fechada é um valor curto, e o resto vive no painel.** O professor mostra `com
 CPF` (o documento, e não o número: um CPF não fica à vista de quem só passa os olhos pela lista); a
-aluna mostra o nome da modalidade, o do professor que fará a anamnese e o da sala. O estado da
+aluna mostra o telefone (Informações), o estado da anamnese e, na Turma, o nome da sala. O estado da
 anamnese — que antes morava na linha de cima — passou para **dentro** do nicho: a linha do nome é do
 nome.
+
+### O nicho amplia por REGISTO, e a caixa fechada diz o que os distingue *(11/12/2026)*
+
+> «Quando a aluna está em mais de uma modalidade, no nicho da turma […] vai aparecer ali que ela,
+> além de fazer ballet clássico, ela faz também jazz. […] Isso vai ser ampliado dentro do nicho
+> turma, que afinal de contas pode até ser a mesma sala, mas é outra turma. É outro grau, é outro
+> elenco, é tudo diferente. Então vai ampliando. Isso tem que ficar claro.»
+
+**A unidade do nicho é o REGISTO, e não o nome que o registo carrega.** Uma aluna pode ter duas
+turmas — **até na mesma sala** —, e cada uma é um bloco com o seu grau, o seu nível, o seu elenco e o
+seu professor. Agrupar por nome de sala (ou por modalidade) é o defeito que isto fecha: num cartão
+com uma turma por aluna o resultado parece o mesmo, e o segundo registo desaparece sem aviso.
+
+| nicho | a unidade de um bloco | o que fica na caixa fechada |
+|:--|:--|:--|
+| **Anamnese** | o **vínculo** (aluna × modalidade) | o **estado** — e a data diz o verbo: «feita em…» / «pedida em…» |
+| **Turma** | a **turma** (curadoria × sala) | **uma** turma: a sala · **mais de uma**: as modalidades, quando diferem; as salas, quando não; e «*sala* · N turmas» quando é a mesma sala repetida |
+
+**Quando são duas, a caixa fechada responde à pergunta nova: «ela faz mais do que uma coisa?»** É
+por isso que, com modalidades diferentes, o valor são as modalidades e não as salas — e o ritmo de
+cada turma continua no `title`, porque seis campos não cabem numa caixa fechada.
+
+**A data de um facto vai junto do facto, e diz qual é.** Uma anamnese **pedida** tem data, e não é a
+data em que foi feita: escrever `Data · 01/11/2026` ao lado de `Estado · pedida` faz o leitor
+concluir o contrário. O valor é «pedida em 01/11/2026» ou «feita em 01/11/2026», e nasce da **mesma
+leitura** do estado — dois `fetch` dariam dois instantes, e num dia de rede má dois estados no mesmo
+cartão.
 
 **O que é leitura de rede chega depois, e diz que não leu.** A ficha do professor (documento,
 telefone, e-mail) exige a credencial da direção e serve dados pessoais: nasce com um lugar
