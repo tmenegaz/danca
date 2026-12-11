@@ -976,7 +976,7 @@ saber com quem está a falar antes de a escola existir.
 |:--|:--|:--|
 | **1** | **A régua da turma chega ao documento** — ler a declarada, e a lacuna quando não há | um documento imprime `Bom · Precisa melhorar · Recomeçar`, e não os níveis do código |
 | **2** | **As duas entregas passam a ser declaradas** — formativa e somativa calculadas uma vez, no índice | `ciclos.json` diz «aula 04 — formativa; aula 08 — somativa» |
-| **3** | **As marcas deixam de se perder** (§2.1) — o leitor casa as duas convenções e **diz quantas não casaram** | zero células «—» onde há marca; e um aviso quando não casar |
+| **3** ✅ | **As marcas deixam de se perder** (§2.1) — o leitor casa as duas convenções e **diz quantas não casaram** | zero células «—» onde há marca; e um aviso quando não casar · **feito a 11/12/2026**: a chave exata vence, o exercício herda quando não há exata, a herança vai marcada com `†` e contada, e o que não casa com coluna nenhuma é dito. Medido nas cinco aulas do ciclo: **35 células «—» → 4**, e as 4 são honestas (aula sem marcas; e os campos de ânimo/interesse/harmonia da aula 05, que são outro defeito — declarado no registo). `provar-as-marcas-que-se-perdiam`, 23 asserções |
 | **4** | **A musicalidade entra** (§2.2) | as marcas musicais aparecem nos documentos |
 | **5** ◐ | **O PO é lido inteiro** (§2.3–2.5) — dimensões, itens, linha de base, rótulos | a musicalidade do PO aparece; o acompanhamento deixa de dizer «[Preencher: linha de base]» · **o §2.5 está feito a 11/12/2026**: o nome do campo (`aspectosObservados`) deixou de sair no papel, por dicionário **e** por regra — `provar-o-rotulo-do-campo`, 13 asserções. Faltam o §2.3 (a dimensão musical do PO) e o §2.4 (a linha de base que o acompanhamento diz faltar) |
 

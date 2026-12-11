@@ -74602,3 +74602,61 @@ entregas declaradas), a **3** (as marcas deixam de se perder — a mais importan
 4 (a musicalidade impressa) e a 5 (o PO lido inteiro: dimensões, itens, linha de base). As três
 últimas partilham uma causa — **quem lê o PO não o lê todo** — e é por isso que a 5 é a que mais
 devolve.
+
+## 11/12/2026 — As marcas voltam ao documento que se entrega (§2.1, etapa 3 da Fase A)
+
+**O defeito mais grave dos cinco, e o único que destruía evidência sem dar sinal.** O professor
+lançava; o relatório que se entrega dizia que não havia nada.
+
+> «O bloco `Solo` da aula 01 tem, no dado, **6 marcas reais**. O relatório gerado imprime `—` em todas
+> as células. […] Isto não é cosmético — é perda de evidência no documento que se entrega.»
+
+**A causa, lida nos ficheiros e não suposta:** o dado guarda a marca pelo **nome do exercício**
+(`battement_jete`); a captura declara as colunas por **exercício + notação**
+(`battement_jete_perna_5_5`). E o mesmo ciclo tem as duas convenções — a aula 01 no `solo` usa a
+antiga, a 05 no `centro` usa a nova.
+
+**A correcção, em três regras, e a terceira é o que impede a cura de ser pior do que a doença:**
+
+1. **a chave exata vence** — a convenção de hoje não muda;
+2. **sem chave exata, herda-se do EXERCÍCIO** — uma chave do dado que seja o prefixo da coluna,
+   seguida do separador (`battement_jete` → `battement_jete_perna_5_5`); entre dois prefixos, o mais
+   específico;
+3. **a herança vai MARCADA** (`†` na célula, e uma nota que diz quantas e porquê). Sem o sinal, o
+   documento passaria a afirmar que se marcaram as **duas notações** de um exercício quando o registo
+   diz «o exercício» — uma mentira trocada por outra, e da espécie que este projeto persegue.
+
+**E o que não casa com coluna nenhuma é CONTADO, com o nome.** Uma marca que ninguém imprime não pode
+desaparecer em silêncio: é a diferença entre «esta aula não tem marcas» e «tem, e a vista não as
+encontrou». Na aula 01 são duas — as do recorte de critérios, que o registo guardou dentro do `solo`.
+
+**Medido nas cinco aulas do ciclo real, e é o número que interessa:**
+
+| aula | células | «—» antes | «—» depois |
+|:--|--:|--:|--:|
+| 01 | 52 | 21 | **0** |
+| 02 | 23 | 8 | **0** |
+| 03 | 11 | 2 | 1 |
+| 04 | 11 | 1 | **0** |
+| 05 | 50 | 3 | 3 |
+| **total** | **147** | **35** | **4** |
+
+**E as 4 que sobram são honestas — cada uma por uma razão diferente, e nenhuma é a de hoje:**
+
+- a da **aula 03** é um bloco sem marca nenhuma (o próprio plano diz que a 03 não tem marcas);
+- as três da **aula 05** são o **ânimo, o interesse e a harmonia** — e aqui está um **segundo defeito,
+  encontrado por esta medição e NÃO corrigido**: esses três campos passaram a ser **por aluna** a
+  03/12/2026 (ela: «isso é por aluno»), o formulário já os grava em `por_aluna`, e o relatório continua
+  a lê-los de `condicoes_contorno`, onde a aula 05 tem `null`. Ou seja: **o documento imprime `—` numa
+  aula em que as duas alunas responderam 5**. Fica declarado aqui, com a medida, e não se corrige de
+  passagem: a correcção mexe na forma da secção «2. Condições de contorno» (uma linha por turma ou uma
+  por aluna), e isso é decisão de desenho, não efeito desta mudança. **É a próxima.**
+
+**As medidas.** `provar-as-marcas-que-se-perdiam.js` novo, **23 asserções**, com os ficheiros REAIS do
+ciclo (a captura publicada e os dados do histórico, lidos do disco) e com o controle negativo (`pela
+chave exata, nenhuma das sete colunas casava`). `correr-provas --mudou tools/lib-vistas.js` → **0
+regressões**.
+
+**As mutações, e todas mordem:** tirar a herança → **9**; tirar o sinal `†` → **1**; o prefixo sem o
+separador (`plie` passaria a comer `plie_quadril…` e `pli` também) → **1**; o prefixo mais **curto** a
+ganhar → **2**; não contar o que não casou → **1**.
