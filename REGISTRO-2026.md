@@ -74563,3 +74563,42 @@ redeclara o componente «sub»»).
 seguidas (exit 0). O `provar-celular` continua vermelho, e **já estava**: medido com as alterações
 guardadas (`git stash`), falha exactamente a mesma asserção («quando os botões descem, o nome ocupa a
 linha», 14 de 15) — não é desta mudança.
+
+## 11/12/2026 — Fase A começa: o nome do campo sai do papel (§2.5)
+
+**A primeira etapa da Fase A do plano dos relatórios, e é a menor de propósito** — porque as outras
+quatro mexem no leitor do ciclo inteiro, e esta é a que se prova sozinha.
+
+> «- **Os elementos basilares:** aspectosObservados *o tendu*»
+
+`aspectosObservados` é o **nome do campo** no extrator. Estava impresso no guia de observação — o papel
+que vai para a mão do professor — porque a vista o usava como rótulo. É o §2.5 dos cinco defeitos que a
+medição encontrou a 09/12, e o único dos cinco que se fecha sem tocar no que os dados querem dizer.
+
+**As duas metades da correcção, e a segunda é a que impede a recaída:**
+
+1. um **dicionário** para os campos que o PO já usa (`aspectosObservados` → «aspectos observados»,
+   `precisaDesenvolver` → «precisa desenvolver»);
+2. uma **regra** para o que não estiver lá — o camelCase parte-se e o resto baixa (`oQueElaAindaNaoFaz`
+   → «o que ela ainda nao faz»). Sem a regra, o primeiro campo novo que o extrator inventasse voltava a
+   sair cru, e ninguém daria por isso.
+
+**O que não se traduz é o que já é palavra:** `traz`, `falta`, `dominam` e `dimensao` ficam como estão —
+traduzi-los seria inventar vocabulário que o professor não escreveu.
+
+**A prova não foi para o `provar-po-completo`, e a razão importa.** Ele já está vermelho e aborta na
+asserção 11 («a linha de base segue com as cinco marcas»: `'rubrica' !== 'marca'`), e uma asserção
+acrescida lá **nunca correria**. Cobertura que não corre é pior do que nenhuma, porque parece que
+existe. Nasceu `provar-o-rotulo-do-campo.js`, **13 asserções**, node puro, sem rede e sem browser.
+
+**As mutações, e todas mordem:** o guia a voltar a imprimir a chave → **5**; a regra do camelCase a
+desaparecer (fica só o dicionário) → **4**, o que mostra que a segunda metade é mesmo a que segura o
+caso futuro e não o de hoje.
+
+`check-identidade` 23 ok. `correr-provas --mudou tools/lib-vistas.js` → **0 regressões**.
+
+**O que falta da Fase A**, e não é pouco: a etapa 1 (a régua da turma no documento), a 2 (as duas
+entregas declaradas), a **3** (as marcas deixam de se perder — a mais importante e a que ninguém vê), a
+4 (a musicalidade impressa) e a 5 (o PO lido inteiro: dimensões, itens, linha de base). As três
+últimas partilham uma causa — **quem lê o PO não o lê todo** — e é por isso que a 5 é a que mais
+devolve.
