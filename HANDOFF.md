@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-11T09:52:56-0300`
-Commit atual: `4b64f3a0` — chore(tools): a checagem 8 passa a medir a página dos endereços
+Gerado em: `2026-12-11T11:53:06-0300`
+Commit atual: `d195da9e` — docs(tools): etapa 2 fechada — as duas entregas no índice
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,26 +85,26 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
-4b64f3a0 chore(tools): a checagem 8 passa a medir a página dos endereços
-dd008398 docs(estrutura): o muro, a página que o administra, e o registo do dia
-4eb0f3bf feat(estrutura): o muro — a escola abre só da rede dela, e nasce com o IP da criação
-2d570272 docs(estrutura): o registo da turma que amplia e da data da anamnese
-bf693b53 docs(estrutura): o nicho amplia por registo, e a caixa fechada diz o que os distingue
-e2c48d3a feat(estrutura): a turma amplia por TURMA e a anamnese diz quando foi feita
-690f4125 docs(estrutura): a fase 7 fica «meia» e diz porquê — o alerta existe, o WhatsApp depende de terceiros
-c2ee95e2 docs(estrutura): o registo da listagem coerente — e o critério que os quatro pedidos têm em comum
-c965e661 feat(estrutura): a listagem das alunas passa a dizer o que serve — «Informações», o estado, e o telefone
-8be87f19 docs(estrutura): o registo das abas que não abriam no telemóvel — e a prova que só testava uma porta
-32c712be fix(estrutura): «Habilitações» e «Desligamento» não abriam no telemóvel — a folha não dizia o grupo
-f367da08 feat(estrutura): habilitar cupe-bom em bale-classico
-e4bc9a48 docs(estrutura): o handoff regerado sobre a correcção do ciclo
-9ccae667 docs(estrutura): o registo do ciclo que encheu a máquina — e das duas frases que mediam a bancada
-8df974a6 fix(experimentos): a prova das telas chamava o validador que corre a prova das telas
-bbbb3784 fix(tools): a frase da lista é da janela — o servidor não é quem a diz
-d36cfeff docs(estrutura): o registo da lista que escolhe a aluna — e o telefone que faltava no cadastro
-2bd5f142 feat(estrutura): o telefone da aluna — o campo que a lista de acessos precisava
-5a95024e feat(tools): a aluna do pedido passa a escolher-se numa LISTA — e os três rótulos dizem «solicitante»
-9808b34b docs(estrutura): o registo da correcção — o link não abre uma porta, abre o relatório de uma aluna
+d195da9e docs(tools): etapa 2 fechada — as duas entregas no índice
+7f27f232 feat(tools): as duas entregas passam a ser declaradas no índice
+bacf76d2 docs(tools): etapa 1 fechada — a régua da turma no documento
+e71c5367 fix(tools): o documento diz com que régua mede (etapa 1 da Fase A)
+62b3c3ac docs(tools): etapa 5 fechada — o PO lido inteiro
+2a719519 fix(tools): o PO é lido inteiro — a dimensão musical e a linha de base saem da lacuna
+95721adb docs(tools): etapa 4 fechada, e o aviso que se contradizia
+31b4bcc5 fix(tools): a musicalidade registada passa a ser impressa (§2.2)
+26cb6e48 docs(tools): a etapa 3 fecha com as duas metades, e o número que a mede
+5abd8c64 fix(tools): as condições de contorno passam a ser de cada aluna — o último «—» por mentira
+02ee57b5 docs(tools): o registo das marcas que voltaram, e as duas que sobram por outra razão
+25ad5bbf fix(tools): as marcas voltam ao documento — o leitor casa as duas convenções de chave (§2.1)
+8922136f docs(tools): o registo da primeira etapa da Fase A — o nome do campo sai do papel
+0ee487dd docs(tools): a etapa 5 da Fase A fica meio — o §2.5 fechado, o 2.3 e o 2.4 por fazer
+0d30b77b fix(tools): o nome do campo sai do papel — a primeira etapa da Fase A (§2.5)
+c004a59c docs(estrutura): a linha secundária entra no catálogo — e a correcção do número que eu disse mal
+759dea3c fix(tools): a `.sub` sobe de gancho a peça — o painel do dono emitia-a 95 vezes sem a desenhar
+6b1551af docs(estrutura): o registo do IPv6 e da anamnese que dizia «pedida»
+9ebf04bc fix(estrutura): o muro compara a REDE do IPv6, e a anamnese feita deixa de dizer «pedida»
+93536c76 docs(estrutura): o HANDOFF regerado depois do muro
 ```
 
 ## Por professor
@@ -214,121 +214,44 @@ d36cfeff docs(estrutura): o registo da lista que escolhe a aluna — e o telefon
 
 ## Última entrada do REGISTRO
 
-## 11/12/2026 — O muro: a escola abre só da rede dela. A fase 8 e a 0a eram o mesmo ponto, e fecharam juntas
+## 11/12/2026 — As duas entregas passam a ser declaradas no índice (etapa 2 da Fase A)
 
-> «Já que a fase 8 e a fase 0A estão no mesmo ponto, né? Vamos seguir e vamos concluir. […] Então
-> vamos seguir pra concluir esse muro, né.»
+**O defeito, medido no `ciclos.json` de um ciclo real:** as 8 aulas do índice trazem `n, data, inicio,
+fim, marco, lancada, ancora, prazo, config` — e **nenhuma diz** «esta é a formativa». A regra existe e
+é simples (formativa = aula do meio, arredondando para cima; somativa = última), e o que faltava era
+**declarar o resultado**, e não voltar a calculá-lo em cada sítio.
 
-**A CONFIRMAÇÃO QUE ESTE DIA DEU.** A fase 8 do `PLANO-DO-CANAL-DE-CHAMADOS.md` e a Fase 0a do
-`PLANO-DOS-RELATORIOS.md` não eram «parecidas»: eram **a mesma verificação**, e por isso a mesma
-tarefa. Os dois planos ficam com a linha fechada no mesmo dia, e a nota que dizia «a 8 é a 0a, e vem
-depois» deixou de ser uma promessa.
+**A regra não foi reescrita, e é o ponto.** Ela já vive num sítio só — `tools/calendario.py`, que a
+publica em `AULA_FORMATIVA` desde sempre. O construtor do índice **lê** o que o calendário declarou.
+Se a fórmula fosse repetida em Python no construtor, o índice e o bloco do calendário podiam discordar
+sem ninguém notar — a família de defeito que este plano persegue.
 
-**O que passou a existir.** Quatro peças, e a divisão é a do resto da casa — o núcleo decide, o
-servidor liga, a ponte responde:
+**O campo é `entregas`, e só existe onde há entrega** (como o `config`): `["formativa"]` na aula do
+meio, `["somativa"]` na última. Um ciclo de **uma** aula declara as duas na mesma aula — porque é o
+que ela é, e não porque tenhamos escolhido uma. A `_nota` do índice passou a declarar o campo.
 
-| ficheiro | o que é |
-|:--|:--|
-| `motor/nucleo/portao-de-rede.js` | **a regra**, pura: `normalizarRede`, `casasDaLista`, `decidir`, `linhaDaCasa` |
-| `motor/servidor/acessos.js` | **o fio**: `portaoDeRede`, `autorizarCasa`, `removerCasa` — a mesma lista que o link do aluno já escreve |
-| `motor/servidor/producao.js` | **a resposta**: `portaoDaRedeDaEscola`, logo **depois** de `/acesso/` e **antes** do freio e do estado comercial |
-| `motor/servidor/raiz.js` + `painel-html.js` | **o painel**: `/enderecos`, e `capturarARedeDaCriacao` |
+**E o gerador PÁRA sem a formativa.** `AULA_FORMATIVA` vazia, ilegível, zero ou fora do ciclo → erro
+declarado, e nenhum índice escrito: um índice a que falta a entrega é exactamente o defeito que esta
+etapa fecha, e escrevê-lo em silêncio seria pior do que não o ter.
 
-**As três decisões que impedem o desastre, e cada uma custa uma escola se estiver errada.** Estão
-escritas no núcleo, e a prova mede as três:
+**As medidas.** `provar-as-duas-entregas` novo, **15 asserções**. E o método importa: o construtor é um
+bloco Python dentro de `tools/gerar-ciclo.sh`, e correr o gerador inteiro faria um pacote só para ler
+um campo. A prova **extrai o bloco do próprio script** (pela marca do comando, não por número de linha)
+e corre-o com um calendário de teste — não é uma cópia da regra, é o código que está em produção com a
+entrada controlada; se o bloco mudar de forma, a extracção falha alto. A secção B mede a concordância
+com `calendario.py` em 8, 7, 3 e 1 aulas: **os dois dizem a mesma aula**.
 
-1. **lista vazia → passa.** Fechar uma lista vazia fecharia **todas** as escolas no dia do deploy, e
-   as escolas de hoje não têm lista nenhuma.
-2. **leitura falhada → passa, e fica dito.** Um soluço do KV não é um pedido de fora da rede.
-   **É fail-open declarado** — quem ler isto daqui a um ano tem de saber que foi escolha, e não
-   esquecimento. A barreira continua a ser a senha; o portão é higiene (§10.9).
-3. **sem endereço no pedido, com lista → não passa.** Aqui não há dúvida: um pedido sem
-   `CF-Connecting-IP` não se pode dizer que veio da escola.
+**Quatro mutações, todas mordem:** a formativa deixar de ser declarada → **8**; a somativa → **4**; o
+campo aparecer vazio em todas as aulas → **2**; o gerador adivinhar em vez de parar → **4**.
+`correr-provas --mudou tools/gerar-ciclo.sh` → **0 regressões**.
 
-**A ORDEM é a garantia, e mudou de forma em relação ao texto do plano.** A §8 pedia «(1) o painel,
-(2) a captura, (3) só então a verificação». O que se fez foi o mesmo na substância e diferente na
-contagem: o painel e a captura entraram **antes** de a verificação existir, e a verificação entrou
-depois — com as três decisões acima já a deixar passar a lista vazia. O modo de falha clássico («a
-escola fecha-se a si própria») não teve por onde acontecer: no instante em que o portão passou a
-fechar, a lista de todas as escolas estava vazia, e a primeira captura já escrevia a casa.
+**Uma prova saiu da lista das vermelhas.** `provar-cabecalho-do-documento` passou a verde — medida três
+vezes seguidas e uma dentro da varredura em paralelo. Fica fora de `provas-vermelhas.json` pelo motivo
+que a própria lista escreve: uma prova que passa dentro dela é a próxima regressão dela a passar em
+silêncio. Restam **99** declaradas.
 
-**A CORRECÇÃO DE UM DESENHO ANTERIOR, e é dela que eu tenho de dar contas.** O `acessos.js` já dizia,
-desde 10/12, que a lista `bastidores/<escola>/ips` «é ela que a 0a consulta» — e a lista tem duas
-espécies de linha. **A 0a consulta só as `casa`.** Se consultasse também as `aparelho`, abrir o link
-do relatório em casa do pai abriria o **Estúdio** a partir daquela casa, e o portão deixaria de querer
-dizer o que diz. As duas espécies continuam na mesma chave (é a mesma lista de endereços da escola, e
-o expurgo é um só); o que as separa é o `tipo`. A consequência é dita na página do painel: os
-endereços de aparelho são **contados** e o texto diz que **não abrem a escola**.
-
-**Três excepções, e cada uma com motivo escrito no código:**
-
-- `/acesso/<token>` — a exigência da §6 do plano: é ela que **cria** a autorização, e fechá-la seria
-  pedir a chave a quem está a bater à porta;
-- `/api/saude` — o diagnóstico. As páginas de erro mandam a pessoa a ele, e um diagnóstico que só se
-  lê de dentro da rede não serve para o caso em que a escola **não abre**, que é quando é preciso;
-- `/api/contato` — o «Fale conosco» não é conteúdo da escola (a nota dele dizia-o antes desta
-  mudança). Uma escola trancada fora é precisamente quem precisa de falar com a casa.
-
-**A página.** `/enderecos`, na coluna das acções da raiz, atrás da senha. Por escola: as redes da
-casa, a operadora (ASN/org, quando o `request.cf` a trouxe na criação), a data, o «Remover», e o
-campo para acrescentar. E a frase que a página **não pode calar**: uma escola sem nenhuma rede
-autorizada abre de qualquer lugar — **acrescentar o primeiro endereço é o gesto que FECHA a escola**.
-Documentada em `IDENTIDADE-VISUAL.md` §«A página que fecha a porta de uma escola», e a checagem 8 do
-`check-identidade.js` passou a medi-la (22 → **24 superfícies**), com duas amostras porque os dois
-estados do cartão emitem marcação diferente.
-
-**Uma mudança de casa sem mudança de regra.** O `redeDoPedido` saiu de `producao.js` para
-`motor/nucleo/rede-do-pedido.js`: o segundo chamador é a criação, no painel da raiz, e obrigar outro
-Worker a carregar a ponte inteira (Bastidores, cadeia, ASSET) para ler dois cabeçalhos seria pagar um
-módulo por uma função. Continua exportado de `producao.js`, e a regra — «o `CF-Connecting-IP` ganha
-ao `X-Forwarded-For`, e da cadeia só o primeiro» — continua a ser uma só.
-
-**As medidas.** `provar-o-portao-da-rede.js` novo, **49 asserções**: o núcleo (normalização IPv4/IPv6,
-a tabela de decisão, o aparelho que não autoriza), a ponte (o 404 e o corpo dele, as três excepções,
-o `no-store`, a ordem contra o estado comercial — uma escola suspensa dá **402 a quem está dentro** e
-**404 a quem está fora**, porque o contrário diria que ali há uma escola), o modo de falha (a captura,
-o mesmo endereço duas vezes, remover a última casa a **reabrir** a escola, o KV quebrado a passar), e
-o painel (as três frases de estado, os dois formulários, o desfecho por código e o desfecho inventado
-que não escreve nada).
-
-`provar-painel` 9 → **10 destinos** na coluna, com a asserção do novo e a razão do número.
-`correr-provas --mudou` sobre os seis ficheiros tocados: **0 regressões**.
-
-**As mutações, e todas mordem:** tirar a excepção do `/acesso/` da função do portão → **1**; a **dupla**
-(sem a excepção **e** com o portão chamado antes da rota) → **3**, e é a que mostra que cada uma cobre
-a outra; aceitar as linhas de `aparelho` como autorização → **1**; a leitura falhada a fechar → **2**;
-a captura a deixar de nomear a causa → **1**. Duas mutações **não** morderam, e ficam declaradas: tirar
-a excepção só da função (o percurso não passa por ela, porque a rota do link é servida antes) e pôr o
-portão antes da rota só (a excepção da função salva-o) — é o desenho a segurar-se nos dois sítios.
-
-**O QUE NÃO ESTÁ MEDIDO, e é honesto dizê-lo:** a **chamada** de `capturarARedeDaCriacao` dentro do
-`responderCriacao`. A função é medida; a linha que a chama vive num percurso que exige um Cloudflare a
-criar um Worker, e não cabe numa prova. Fica a **prova de mão**: a próxima escola criada devolve
-`rede: { autorizada: "<ip>" }` na resposta, e a página `/enderecos` mostra a linha. Se a resposta vier
-com `autorizada: null`, a chamada não correu.
-
-**E o que ela tem de testar à mão, na leaf:** abrir `/enderecos`, ver as escolas, e — quando quiser
-fechar uma — escrever o endereço. Antes disso, uma nota de operação que não é código: **fechar a Breu
-fecha-a para a rede que ela escrever**, e o sítio para a reabrir é este painel, que está fora da
-escola. É por isso que a página vem antes de a verificação fechar, e não depois.
-
-**Uma nota sobre os CPFs das fixtures**, porque ela perguntou e a resposta muda o que a prova prova:
-os números que ela usa vêm de um gerador público e **não pertencem a ninguém** — servem. O sistema
-valida a **forma** (11 dígitos, não repetidos) e não o dígito verificador, e isso está declarado no
-`cadastro-da-escola.js`: uma validação de verificador recusaria números de teste legítimos para o que
-eles servem, e não é ela que impede um CPF falso de entrar — é a conferência com o documento, que é
-humana.
-
-**E uma vermelha que passou, de novo.** `provar-eixos-do-po` estava na lista das provas conhecidas
-como falhas e passou — três vezes seguidas, e verde também no `correr-provas`. Uma vermelha que passa
-é uma regressão futura que ninguém verá, e por isso ela saiu da lista, como o `provar-compasso-limpo`
-saiu antes. Se voltar a falhar com o mesmo defeito, volta para lá com a data.
-
-**E uma linha sobre o `tools/`, que é congelado.** A checagem 8 do `check-identidade.js` mede as
-superfícies que emitem marcação, e a lista delas é escrita à mão — uma página que nasce e não entra
-na lista é **aprovada por omissão**, que é o modo mais silencioso de não verificar nada (foi o que a
-nota de 25/11, ao lado da mesma lista, já tinha dito). A mudança é de duas linhas e acrescenta a
-página nova; vai em **commit próprio**, com este motivo declarado, e não mexe em regra nenhuma.
+**Fica dito o caminho até ao ecrã** — o mesmo das etapas anteriores: `publicacao/` é saída gerada e não
+versionada, e o campo só aparece no índice publicado quando o pacote for gerado outra vez.
 
 ## O que está pendente
 
