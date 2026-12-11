@@ -75054,3 +75054,41 @@ invalida** nada: quem decifra o `-dados.json` é o Worker, com a `SENHA_CRIPTO`,
 **O que fica por medir, e digo-o:** se `A2805` for afinal a senha certa, então o defeito está no par
 `professor_sal`/`professor_hash` do registo — e isso só se vê lendo a chave. Fica pendente de quem
 tiver a credencial.
+
+## 11/12/2026 — A senha era `2805`, e o segundo prefixo dobrado
+
+**Ela deu a senha certa — `2805`, sem o `A`** — e a resposta mudou de sítio: passou de «senha não
+reconhecida» para **«o pacote não tem `breu/cortina-branca-bale-classico/…-dados.json`»**. Ou seja: a
+senha estava certa, o caminho estava validado, e o ficheiro existia publicado. Faltava a terceira
+coisa, e era a **mesma forma de erro** que eu tinha introduzido horas antes, no outro lado do fio.
+
+**O defeito.** O caminho que chega ao leitor já é o do SÍTIO: quem o compõe é a página, com
+`caminhoNoSite`, a partir do endereço dela — e no shard a página vive em `/breu/<turma>/lancamento`,
+logo o caminho já começa por `breu/`. O `criarLeitor` acrescentava-lhe
+`prefixoDaRaizDoPacote(env)` = `breu/`, e dava **`breu/breu/<turma>/…`**.
+
+**A correcção é a regra que a tarde ensinou, e agora vale nos dois lados: um caminho que vem do sítio
+não se prefixa outra vez.** O `criarLeitor` perdeu o parâmetro `prefixo` — um argumento que ninguém
+deve usar é um convite a usá-lo — e ficou exportado, para a prova medir a **ligação** e não só a
+regra: um prefixo errado aqui responde «o pacote não tem …» com a senha certa, e não se vê de fora.
+
+**Medido ao ar, com a senha dela:**
+
+```
+POST /breu/api/dados {arquivo: "breu/cortina-…/…-dados.json", senha: "2805"}
+→ 200 {"ok": true, "texto": "{\"ciclo\":\"01\", \"professor\":\"demi-plie\", …}"}
+   ciclo 01 · aulas 01,02,03,04,05,06 · apelidos vava, mari
+```
+
+E o resto do fluxo que ela disse não carregar: `/breu/api/linhas-de-base` → **200, 1 linha**;
+`/breu/api/lancadas` → **200**; a página `/breu/cortina-branca-bale-classico/lancamento` → **200**.
+
+`provar-o-ciclo-abre-no-shard` de 25 para **31 asserções**, com a ligação real do Worker e um ASSETS
+que serve a árvore publicada. A mutação que repõe o prefixo morde **2** asserções.
+
+**O que isto custa dizer, e fica dito:** foram **três** defeitos meus para chegar aqui — o `API()` a
+dobrar o prefixo da API, o comentário sem `*/` que comentou a página inteira, e este prefixo a dobrar
+o caminho do ficheiro. Os três têm a mesma raiz: eu corrigi antes de medir o caminho inteiro de um
+pedido, e cada correcção foi verificada no sítio onde a imaginei, não no sítio onde ela corre. As
+provas que apanharam o segundo (três do formulário) e o terceiro (a ligação do Worker) são a razão
+de eles não terem chegado a ela.
