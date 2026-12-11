@@ -74711,3 +74711,58 @@ a frase que declara de quem é o dado sair → **1**.
 **E uma nota de honestidade:** as células passaram de 147 a 149 porque a tabela por aluna tem uma
 coluna a mais do que a de turma. Comparar 35 com 1 é comparar o que interessa (quantas células dizem
 «não há nada» onde há); comparar 147 com 149 é a forma nova a fazer o seu trabalho.
+
+## 11/12/2026 — A musicalidade é registada e passa a ser impressa (o §2.2, e o aviso que se contradizia)
+
+**O defeito, medido nos ficheiros desta escola.** A aula 01 do ciclo tem, no dado,
+`musicalidade.vava['sustentar_a_transferencia_com_musicalidade_e_controle_do_movimento'] = 'Precisa
+melhorar'`. E os três entregáveis — relatório, acompanhamento, caderno — não imprimiam a marca.
+
+**A causa, lida e não suposta:** os três laços percorrem os blocos da **captura do ciclo**, e a
+captura da aula 01 **não declara** bloco de musicalidade. A da aula 05 declara (`Bloco 4 —
+Musicalidade`, `chave: 'musicalidade'`) — e é por isso que o defeito não aparecia em todas as aulas e
+nunca se deu por ele. Um registo que existe e um documento que o não vê.
+
+**A correcção é uma porta só, e a escolha do sítio é o que a torna uma:**
+`blocosDaCaptura(captura, aula)`. Quando a captura **não** declara o bloco e o dado **tem** marcas, o
+bloco é **composto a partir do dado** (`blocoDaMusicalidadeDoDado`) — as chaves viram colunas, com o
+rótulo legível do §2.5. Os três documentos o recebem pelo mesmo sítio, e não há três laços a divergir.
+Onde a captura declara o bloco, a declaração manda: nada é composto.
+
+**E o bloco composto é DECLARADO no papel:** «*(Este ciclo não declara um bloco de musicalidade na
+captura; as colunas abaixo são as marcas que a aula registou, lidas do dado.)*». Sem esta linha o
+documento afirmaria que a aula seguiu uma régua que o ciclo não declara — um bloco composto em
+silêncio seria a segunda convenção escondida, exactamente o que a etapa 3 acabou de desfazer.
+
+**A segunda correcção, e ela apareceu por causa da primeira.** O dado desta aula guarda o critério
+`sustentar_a_transferencia…` **duas vezes**: no bloco `solo`, ao lado dos exercícios, e em
+`musicalidade`. Enquanto a musicalidade não se imprimia, o aviso «*2 marcas desta aula não casam com
+nenhuma coluna do ciclo, e por isso não se imprime aqui*» era verdade por acidente para as duas.
+Impressa a marca, o aviso passaria a **mentir dentro do mesmo documento** — diria que não se imprime
+uma marca que está impressa três secções acima. `chavesSemColuna(aula, bloco, blocosDoCiclo)` passou a
+não contar a chave que tem casa noutro bloco; a que não tem casa nenhuma continua contada e nomeada
+(`reconhecer_o_apoio_e_alinhar_o_eixo_vertical`). A conta do `solo` baixou de **2 para 1**, e não é
+regressão: é a mesma verdade a ficar mais precisa.
+
+**As medidas.** `provar-a-musicalidade-que-se-registava` novo, **38 asserções**, com os ficheiros
+reais e um controle negativo que não se escreve de memória: o «antes» corre as três vistas sobre uma
+cópia dos dados **sem** o campo — e não filtrando a captura, que seria um controle falso, porque a
+composição lê o *dado*. E a palavra «musical» **também aparecia antes**, dentro do nome de um
+identificador; é por isso que a prova conta a **secção e o rótulo**, e não a palavra — contar a
+palavra daria «mencionava» a um documento que não imprimia marca nenhuma.
+
+`provar-as-marcas-que-se-perdiam` de 33 para **34** asserções: a secção D passou a medir a chave que
+tem casa noutro bloco. `correr-provas --mudou tools/lib-vistas.js` → **0 regressões**.
+
+**As mutações, e todas mordem:** compor sempre (ignorar a declaração do ciclo) → **2**; a declaração
+não se imprimir → **3**; a marca vazia virar coluna → **2**; a chave com casa voltar a ser dada por
+fora → **2**. Uma quinta não morde — tirar a guarda `if (!aula) return daCaptura` não muda nada, porque
+sem `aula` não há dado de onde compor — e por isso a guarda **saiu**: um ramo que nenhuma prova
+distingue é um ramo que ninguém lê.
+
+**Fica declarado, e não corrigido:** no caderno e no acompanhamento a linha de um bloco é
+`- **Rótulo:** coluna valor · coluna valor`, sem separador entre a coluna e o valor. Com as colunas do
+ciclo (`Battement jeté Bom`) lê-se; com um critério por extenso (`sustentar a transferencia com
+musicalidade e controle do movimento Precisa melhorar`) corre tudo numa frase. **Não se mexeu** porque
+o formato é o mesmo de todos os blocos e de todas as linhas de base: mudá-lo reescreve todos os
+documentos já gerados, e isso não se faz sem ela pedir.
