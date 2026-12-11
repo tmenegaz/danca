@@ -269,12 +269,22 @@ const painelDe = (sala, curadorias) => b.painelDoEstudio({
           const ident = document.querySelector('.identidade-do-painel');
           /* SÓ CONTA A LINHA QUE NÃO QUEBROU: quando o texto não cabe, o `.sub` desce à linha
            * seguinte e a distância horizontal fica negativa — isso é o `flex-wrap` a trabalhar, e
-           * não duas palavras coladas. O que se mede é o espaço na MESMA linha de base. */
+           * não duas palavras coladas. O que se mede é o espaço na MESMA linha de base.
+           *
+           * A MESMA LINHA É SOBREPOSIÇÃO VERTICAL, E NÃO `top` IGUAL (11/12/2026). O guarda era
+           * `|x.top − y.top| < 2`, e isso só vale enquanto os dois lados têm o MESMO corpo — o que
+           * deixou de ser verdade quando o `.sub` passou a ser desenhado pela folha (é menor, e a
+           * linha de base alinha corpos de alturas diferentes com topos diferentes). A asserção
+           * reprovou sobre uma página CORRECTA: dois textos na mesma linha, com ar entre eles, e
+           * topos distintos por serem de corpos distintos. O que a asserção quer dizer é «não se
+           * colam, e não quebraram» — e a pergunta certa para isso é se as duas caixas se
+           * sobrepõem na vertical. */
           const naMesmaLinha = (a2, b3) => {
             if (!a2 || !b3) return null;
             const x = a2.getBoundingClientRect();
             const y = b3.getBoundingClientRect();
-            return Math.abs(x.top - y.top) < 2 ? Math.round(y.left - x.right) : null;
+            const sobrepoem = x.top < y.bottom && y.top < x.bottom;
+            return sobrepoem ? Math.round(y.left - x.right) : null;
           };
           return {
             identidade: naMesmaLinha(ident && ident.querySelector('strong'),

@@ -261,6 +261,7 @@ experimentos/propostas/*
 # anamnese e sem turma, o passo 1 aberto e o 2 fechado, e a sala que só recebe turma com ritmo.
 !experimentos/provar-salas-e-elencos.js
 !experimentos/provar-o-portao-da-rede.js
+!experimentos/provar-a-linha-secundaria.js
 
 # A PROVA DAS ESCOLAS DE TESTE (19/10/2026): o fixture que nasce do sufixo do slug e a
 # regra «só preenche, não envia» — a prova que separa o atalho de teste de uma escrita no

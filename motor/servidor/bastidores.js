@@ -10884,7 +10884,11 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     'form{border:1px solid var(--borda-campo);background:var(--superficie);border-radius:var(--raio-3);padding:1rem 1.1rem;margin:0 0 1rem;}' +
 
     'label .dica{color:var(--texto-suave);font-weight:400;font-size:.85rem;}' +
-    '.sub{color:var(--texto-suave);font-size:.88rem;line-height:1.45;margin:.1rem 0 .6rem;}' +
+    /* O `.sub` SUBIU PARA A FOLHA (11/12/2026) — e a linha que aqui estava era o desenho dele,
+     * redeclarado. Fica só o vão, que é o ajuste DESTA página; o desenho (a cor, o corpo e a
+     * entrelinha) mora em `tools/templates/ciclo.css`, num sítio só, porque o painel do dono
+     * também o emite e não tinha quem o desenhasse. */
+    '.sub{margin:.1rem 0 .6rem;}' +
     // O «CARREGAR CATÁLOGO INICIAL» NÃO CABIA NO TELEFONE (18/10/2026). O botão base da folha
     // é `white-space:nowrap` — decisão certa para «Avançar» e «Cancelar», e errada para um
     // rótulo de 47 caracteres: em 320px ele media 367px dentro de uma coluna de 288, e a

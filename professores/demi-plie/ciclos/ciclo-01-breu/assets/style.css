@@ -1162,10 +1162,11 @@ body.coluna-aberta .veu { opacity: 1; pointer-events: auto; }
 .painel-numero-nota { display: block; margin: .3rem 0 0; font-size: .74rem; line-height: 1.35; color: var(--texto-suave); }
 /* A OCUPAÇÃO DA SALA. A barra é a `.cota` que o Monitoramento já usa — a mesma peça, e não uma
    segunda barra com outro desenho. O rótulo vai em versalete, como o do número.
-   O `.sub` e o `.rotulo` NÃO se estilizam daqui: a página dos Bastidores já os desenha, e uma
-   regra da folha a apontar-lhes (`.sala-do-painel .rotulo`) fazia deles componentes da folha —
-   a checagem 8 reprovava, com razão, a `porta` por os redeclarar. Quem os quer na página, usa os
-   da página. */
+   O `.rotulo` NÃO se estiliza daqui: a página dos Bastidores já o desenha, e uma regra da folha a
+   apontar-lhe (`.sala-do-painel .rotulo`) fazia dele componente da folha — a checagem 8 reprovava,
+   com razão, a `porta` por o redeclarar. Quem o quer na página, usa o da página.
+   O `.sub` SAIU desta lista a 11/12/2026, e subiu para peça: o PAINEL emite-o 95 vezes e não tem
+   `<style>` nenhum que o desenhe. Ver o bloco dele, acima do `.aviso`. */
 .sala-do-painel { padding: .55rem 0; }
 .sala-do-painel + .sala-do-painel { border-top: 1px solid var(--borda); }
 /* A OCUPAÇÃO À ESQUERDA, A DISPONIBILIDADE À DIREITA (04/12/2026) — «vamos dividir esse bloco das
@@ -3504,6 +3505,35 @@ section.caixa.preenchido[data-dobra="fechada"] > h2 { color: var(--ok); }
 }
 @media (prefers-reduced-motion: reduce) {
   .aviso-do-gesto { animation: none; }
+}
+
+/* ---------- a linha secundária (`.sub`) — 11/12/2026 ----------------------
+   A segunda linha de um dado: o «para que serve», o «desde quando», o «de que
+   família é». Texto menor, em tom suave, e NUNCA sozinho — ele acompanha um valor
+   que está acima.
+
+   PORQUE É QUE ELE PASSOU A SER UMA PEÇA DA FOLHA. Ele era um gancho de página:
+   os Bastidores o desenham no `<style>` que já levam, e a porta no dela. O PAINEL
+   não tem `<style>` nenhum — e emitia `.sub` **95 vezes** (89 no `painel-html.js`,
+   6 na franquia) num papel que não o desenhava: cada «linha secundária» das páginas
+   do dono saía no corpo do texto, do mesmo tamanho e da mesma cor do valor que ela
+   devia estar a acompanhar. A checagem 8 apanhou-o quando a página dos endereços
+   entrou na lista das superfícies medidas — antes disso ele passava por omissão.
+
+   A regra que isto cumpre é a de sempre: **uma peça, um desenho, um sítio.** As
+   duas páginas que já a desenhavam passaram a ajustar só o que é DELAS (o vão, no
+   caso da porta e do `mes-a-mes`), e não a redeclaram — quem redeclara um
+   componente quebra-o pela metade, que é o defeito que a checagem 7a existe para
+   apanhar.
+
+   O `.rotulo` CONTINUA FORA, e é deliberado: ele não é usado no painel, e a única
+   página que o usa (a porta) já o desenha. Uma peça que ninguém partilha não ganha
+   nada em subir para a folha — ganha um nome a mais para o mesmo desenho. */
+.sub {
+  color: var(--texto-suave);
+  font-size: .88rem;
+  line-height: 1.45;
+  margin: .1rem 0 .6rem;
 }
 
 /* ---------- aviso ----------------------------------------------------------

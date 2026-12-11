@@ -45,7 +45,12 @@
      os campos dela são recolhíveis num acordeão (`<details>`). */
   body { padding: var(--header-height) 0 40px; }
   html { scroll-padding-top: calc(var(--header-height) + 8px); }
-  .sub { color: var(--suave); font-size: .9rem; margin: 0 0 1.5rem; }
+  /* O DESENHO DO `.sub` É O DA FOLHA (11/12/2026) — aqui fica só o vão, que é o desta página.
+     Ele era `color: var(--suave); font-size: .9rem`, e o `--suave` é o `--texto-suave` (alias
+     desta folha, na linha 37): a cor não muda, e o corpo desce 0,02rem (0,3px). O que se ganha é
+     a peça deixar de existir em duas versões — a porta desenhava uma, os Bastidores outra, e o
+     painel do dono nenhuma. */
+  .sub { margin: 0 0 1.5rem; }
   /* Os links que embrulham um botão e as linhas da lista já se anunciam por si: o filete
      pontilhado do site (que marca link de prosa) vira ruído embaixo de um controle. O
      `:not(.acao)` é de 22/10/2026: a regra cancelava a aresta de TODO link em `.acoes`,
