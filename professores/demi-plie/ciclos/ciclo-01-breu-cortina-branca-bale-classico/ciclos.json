@@ -1,5 +1,5 @@
 {
-  "_nota": "Indice gerado por tools/gerar-ciclo.sh (nao editar a mao). O formulario de lancamento de aula le este arquivo primeiro e, do ciclo escolhido, busca o arquivo de dados declarado em \"arquivo\". O `aulas[]` e o INDICE POR AULA: a data e a hora de cada aula sao DECLARADAS ali, nao derivadas de um passo fixo. `ancora` sai nulo enquanto nao tiver produtor; `prazo` (§3.1) e o instante-limite de lancamento da aula, calculado do calendario. `lancada` e o FATO (a aula esta ou nao no JSON de dados). `estado` NAO esta aqui: ele e o juizo de um instante, e quem o calcula e quem tem um agora — o formulario, em `estadoDaAula`. Este arquivo nao leva carimbo de tempo: gerar duas vezes sem mudar nada tem de dar o mesmo texto.",
+  "_nota": "Indice gerado por tools/gerar-ciclo.sh (nao editar a mao). O formulario de lancamento de aula le este arquivo primeiro e, do ciclo escolhido, busca o arquivo de dados declarado em \"arquivo\". O `aulas[]` e o INDICE POR AULA: a data e a hora de cada aula sao DECLARADAS ali, nao derivadas de um passo fixo. `ancora` sai nulo enquanto nao tiver produtor; `prazo` (§3.1) e o instante-limite de lancamento da aula, calculado do calendario. `lancada` e o FATO (a aula esta ou nao no JSON de dados). `estado` NAO esta aqui: ele e o juizo de um instante, e quem o calcula e quem tem um agora — o formulario, em `estadoDaAula`. `entregas` e a avaliacao FORMATIVA e a SOMATIVA, declaradas na aula em que caem: formativa = aula do meio (arredondando para cima), somativa = ultima — as duas lidas do calendario, que e quem as calcula. O campo so existe na aula que tem entrega. Este arquivo nao leva carimbo de tempo: gerar duas vezes sem mudar nada tem de dar o mesmo texto.",
   "ciclos": [
     {
       "id": "01",
@@ -53,7 +53,10 @@
           "lancada": true,
           "ancora": null,
           "prazo": "2026-12-17T10:00",
-          "config": "captura-aula-04.json"
+          "config": "captura-aula-04.json",
+          "entregas": [
+            "formativa"
+          ]
         },
         {
           "n": "05",
@@ -95,7 +98,10 @@
           "marco": null,
           "lancada": false,
           "ancora": null,
-          "prazo": "2026-12-27T10:00"
+          "prazo": "2026-12-27T10:00",
+          "entregas": [
+            "somativa"
+          ]
         }
       ]
     }

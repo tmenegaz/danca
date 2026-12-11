@@ -1277,13 +1277,21 @@ async function mdDoFiltro() {
     // o mesmo arquivo, autor e hora em todas as partes; o AJUSTE é do ciclo e vai em
     // cada documento dele — cada parte é um documento, e declara de onde veio
     const provParte = { ...prov, ajuste: await ajusteDoCiclo(cache[m.id]) };
+    // O PO E O PLANO VÃO JUNTOS (11/12/2026). §2.4: sem o PO, o acompanhamento imprimia
+    // «[Preencher: linha de base — vem do PO, que não está no JSON]» sobre um ciclo cujo PO tem a
+    // linha de base inteira — verdade sobre o `dados.json` (que guarda o ID do envelope, não o PO)
+    // e mentira sobre a entrega. Etapa 1: sem o plano, nenhum dos três documentos dizia com que
+    // RÉGUA as marcas se medem, e uma escala sem escala lê-se como opinião. `carregarEntradas` é
+    // cacheado e já é lido nesta função para o guia e a musicalidade: o argumento estava a um
+    // `await` de distância nos dois casos.
+    const { po, plano } = await carregarEntradas(m.id);
     if (tipo === 'acompanhamento') {
       if (!(aluna in dados.apelidos)) continue;
-      partes.push(Vistas.acompanhamento({ meta: m, dados, aluna, aulas, prov: provParte, captura }));
+      partes.push(Vistas.acompanhamento({ meta: m, dados, aluna, aulas, prov: provParte, captura, po, plano }));
     } else if (tipo === 'relatorio') {
-      partes.push(Vistas.relatorio({ meta: m, dados, aulas, prov: provParte, captura }));
+      partes.push(Vistas.relatorio({ meta: m, dados, aulas, prov: provParte, captura, plano }));
     } else {
-      partes.push(Vistas.caderno({ meta: m, dados, aulas, prov: provParte, captura }));
+      partes.push(Vistas.caderno({ meta: m, dados, aulas, prov: provParte, captura, plano }));
     }
   }
   return { texto: partes.join('\n\n---\n\n') || '(Nada no filtro atual.)\n', prov };
