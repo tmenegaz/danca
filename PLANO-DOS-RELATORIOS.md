@@ -545,6 +545,59 @@ se sabe quando não há rede —, e `/api/lancadas` é a verdade quando há.
 **E o mesmo padrão serve o botão da captura**, que passa a viver dentro do formulário: ali o estado é
 ainda mais simples, porque o formulário já sabe qual é a aula e já pede o estado da geração.
 
+### 4.5 A que pergunta responde cada aba — o alinhamento com o catálogo *(11/12/2026)*
+
+**As abas não se nomeiam por gosto** — cada uma responde a perguntas que já estão firmadas em
+[PLANO-PERGUNTAS-DA-PROVENIENCIA.md](./PLANO-PERGUNTAS-DA-PROVENIENCIA.md) (76 perguntas, 8 famílias,
+fechadas a 19/10/2026). Esta tabela é a ligação entre os dois documentos, e é ela que impede duas
+coisas que já aconteceram: uma aba sem pergunta por trás, e um nome inventado («O que se quer
+alcançar», que não existe em documento nenhum).
+
+| aba | famílias / perguntas que ela responde |
+|:--|:--|
+| **Planejamento** (professor) | **CT10** (de quem é o ciclo), **TR01** (como a turma foi organizada), **OB05** (a régua foi usada?) |
+| **Execução** (professor) | **EN01** (seguiu o plano), **EN02** (o que ajustou), **EN03** (o que surpreendeu), **EN05** (que objetivos têm e não têm observação) |
+| **Alunas** (professor) | **AL01** (o que já foi trabalhado), **AL02** (em que aulas esteve), **AL03**/**AL04** (onde a marca se repete — parcial), **AL07** (que ajustes declarou), **AL09** (o percurso dela × a turma — parcial) |
+| **Instrumento** (professor) | **OB01** (colunas observáveis, e as que concentraram `nao_vi`), **OB02** (distribuição por coluna), **OB03** (as que nunca foram usadas), **OB04** (PO × folha — fora) |
+| **Caderno** (professor) | **EN02**/**EN03** na voz dele, **AL07** |
+| **O que trabalhei** (aluno) | **AL01**, **AL02** |
+| **Como estou** (aluno) | **AL05** (a linha de base declarada, e onde o registo a toca) |
+| **O que se espera de mim** (aluno) | **CT10** (contexto) + o horizonte do PO |
+| **A minha anamnese** (aluno) | **AL05** (a origem: o que se mediu, quando, quem) |
+| **As avaliações** (aluno) | **CT02** (o que foi dado e lançado, no recorte das duas entregas) |
+
+> **O vocabulário, e a decisão que ele já tinha.** `marco` e `objetivo específico` são **o mesmo
+> objeto**: o `REGRAS.md` pré-requisito 2 diz «objetivo específico da aula — o marco parcial daquela
+> aula», o plano guarda-o em `marcosPorAula`, e neste ciclo `objetivosEspecificos[i].objetivo` é
+> **literalmente igual** a `marcosPorAula[i].marco`. Na tela usa-se **um** nome — «os marcos por
+> aula» —, porque imprimir as duas listas é dizer a mesma coisa duas vezes com dois títulos.
+> «Objetivo geral» é outra coisa (`objetivoGeral`, o do ciclo), e **«horizonte»** é outra ainda (o
+> «objetivo geral de conjunto» do PO, ao longo de vários ciclos).
+
+**E o que está fora, medido a 11/12/2026** — o retrato honesto, para não se prometer o que não há:
+
+| família | cobertas | parciais | fora | o que as de fora pedem |
+|:--|--:|--:|--:|:--|
+| CT — continuidade | 5 | 1 | 4 | histórico de ciclos e versões do plano (CT04, CT05, CT06) |
+| AL — percurso | 5 | 2 | 4 | série temporal e comparação com a turma (AL06, AL09), `nao_vi` por aluna (AL08), mudanças de turma (AL10) |
+| EN — ensino | 4 | 0 | 5 | volume planejado × executado (EN04) e as **5 de vocabulário** (EN06–EN09) |
+| OB — instrumento | 3 | 1 | 5 | PO × folha (OB04), viabilidade por condição (OB06), PO entre ciclos (OB07, OB08) |
+| TR — turma e sala | 4 | 0 | 10 | **salas e horários**, que não estão no modelo (TR02, TR05, TR06, TR08–TR10, TR12–TR14) |
+| PE — permanência | 1 | 0 | 3 | primeira aparição e saída (PE01, PE02, PE04) |
+| PV — proveniência | 2 | 3 | 4 | versão no ar (PV02), plano reescrito depois da aula (PV05), a que versão a resposta aponta (PV06), ordem de criação (PV07) |
+| GE — gestão | 4 | 0 | 6 | carga semanal (GE03), uso de IA (GE06), linha do tempo da escola (GE07, GE08, GE10) |
+| **total** | **28** | **7** | **41** | |
+
+**Duas conclusões que se tiram dos números, e não do gosto:**
+
+1. **o núcleo pedagógico está coberto e a operação da escola não.** EN, AL, OB e CT são o relatório;
+   TR, GE e PE são o painel da escola — e é lá que estão as **10 de TR** e as **6 de GE**.
+2. **o §5 do catálogo está desactualizado no comércio, e não no conteúdo.** Ele distribui as 76 por
+   plano (7 / 14 / 46), e a unidade comercial passou a ser a **aula processada** com franquias de
+   100 / 300 / 800 por mês (17/11/2026, `REGISTRO-2026.md`). «Que plano entrega que pergunta» deixou
+   de ser a pergunta: hoje a pergunta é **que perguntas são entregues como relatório** e **que
+   perguntas são a operação** — e é essa a separação que esta secção começa a fazer.
+
 ### 5.1 O professor — endereço próprio, nenhum envio, e a senha dele
 
 **Decidido: a página do professor tem endereço próprio.** E as três coisas convivem sem conflito, o que
@@ -993,8 +1046,8 @@ saber com quem está a falar antes de a escola existir.
 | # | o que se faz | termina quando |
 |:--|:--|:--|
 | **9** | **O âmbito `aluno` e o registo do token** — sem prazo, com **revogação por aluna** e `noindex` | um token resolve `(escola, ciclo, alunaId)` e nada mais; a revogação fecha-o no acto |
-| **10** ◐ | **A página do aluno**, cinco abas (§4.2), com **a listagem empilhada**, a anamnese e a folha da casa | uma família lê sem tradutor, a aula sem marca não gera linha, e a prova mostra que a aluna B não aparece · **feito a 11/12/2026, com uma falta declarada**: as cinco abas, a régua no cabeçalho, a anamnese dela, a listagem que não repete, e a outra aluna ausente — `provar-a-pagina-da-aluna` 43 + `provar-as-abas-da-pagina-da-aluna` 11 num navegador. **Falta**: a página é de UM ciclo; uma aluna com duas modalidades vê o primeiro, e como empilhar dois ciclos é decisão dela |
-| **11** ◐ | **A página do professor**, cinco abas (§4.1), em **endereço próprio** e atrás da senha dele | o professor vê o ciclo inteiro e o caderno dele; sem a senha, a página não mostra dado nenhum · **feito a 11/12/2026, com uma falta declarada**: `/area-do-professor/relatorios` serve uma casca sem dado, a senha dele abre as cinco abas (Planejamento · Execução · Alunas · Instrumento · Caderno), e o menu ganhou a porta — `provar-a-pagina-do-professor` **42** + `provar-a-area-do-professor-no-navegador` **13**. **Falta**: a página abre UM ciclo (o que tem aula), e os outros são nomeados no rodapé; empilhar dois ciclos é a mesma decisão dela que a etapa 10 espera |
+| **10** ◐ | **A página do aluno**, cinco abas (§4.2), com **a listagem empilhada**, a anamnese e a folha da casa | uma família lê sem tradutor, a aula sem marca não gera linha, e a prova mostra que a aluna B não aparece · **feito a 11/12/2026, e fechado o furo de 11/12**: as cinco abas, a régua, a anamnese, a listagem que não repete, a outra aluna ausente, e **«Como estou» contra a linha de base** (AL05) — `provar-a-pagina-da-aluna` **53** + `provar-as-abas-da-pagina-da-aluna` 11 num navegador. **Falta**: a página é de UM ciclo; uma aluna com duas modalidades vê o primeiro, e como empilhar dois ciclos é decisão dela |
+| **11** ◐ | **A página do professor**, cinco abas (§4.1), em **endereço próprio** e atrás da senha dele | o professor vê o ciclo inteiro e o caderno dele; sem a senha, a página não mostra dado nenhum · **feito a 11/12/2026, com os furos fechados a 11/12**: a casca sem dado, as cinco abas, e as quatro correcções — **EN05** (objetivos com/sem observação, três estados), **OB01/OB02** (`nao_vi` contado por coluna), **o percurso de cada uma** (AL01/AL09, parcial) e o **rótulo da folha** no lugar da chave interna — `provar-a-pagina-do-professor` **57** + `provar-a-area-do-professor-no-navegador` **13**. **Falta**: a página abre UM ciclo; a **identidade visual** (as duas páginas usam a casca de ESTADO, não a do documento — §4.5 e o registo de hoje); e as perguntas da tabela do §4.5 que estão fora |
 
 ### Fase D — os envios, e a prova
 

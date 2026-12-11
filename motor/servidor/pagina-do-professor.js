@@ -110,7 +110,38 @@ const quem = (dados, k) => String(((dados && dados.apelidos) || {})[k] || k || '
 const CAMPOS_DA_AULA = new Set(['data', 'duracao_min', 'presentes', 'ausentes', 'relatorio',
   'config', 'ultimo_lancamento', 'condicoes_contorno', 'por_aluna', 'plano_seguido']);
 
-function marcasDaAula(aula) {
+/* O RÓTULO DE UMA MARCA — o do DADO quando ele existe (11/12/2026).
+ *
+ * O DEFEITO, visto por ela na aba «Alunas»: «battement tendu perna ed 1 1 (centro)». É a chave
+ * interna passada por um formatador — o mesmo defeito do `demi-plie` a sair no lugar do nome.
+ *
+ * A ORDEM DE LEITURA, e são três degraus porque o dado tem três formas:
+ *
+ *   1. o bloco da **linha de base** guarda o texto do item (`{chave, item, marca}`) — é o que o
+ *      professor leu, e é o melhor rótulo que existe;
+ *   2. a **folha de captura** declara a coluna com o rótulo legível (`Battement tendu · [Perna: …]`)
+ *      — procura-se a chave exata e, sem ela, o exercício de que a chave é prefixo (a mesma regra do
+ *      §2.1, para a marca não perder a coluna por causa da convenção);
+ *   3. e só no fim o formatador — que é honesto para uma chave que ninguém declarou, e nunca para
+ *      uma que a folha declara. */
+function rotuloDaChave(bloco, chave, captura) {
+  const colunas = [];
+  (vistas.helpers.blocosDaCaptura(captura) || []).forEach((b) => {
+    if (!b || b.chave !== bloco) return;
+    ((b.colunas) || []).forEach((c) => { if (c && c.chave) colunas.push(c); });
+  });
+  const exata = colunas.find((c) => c.chave === chave);
+  if (exata) return exata.rotulo || vistas.helpers.rotuloDoCampo(exata.chave);
+  let casou = null;
+  colunas.forEach((c) => {
+    if (c.chave.indexOf(String(chave) + '_') !== 0) return;
+    if (!casou || c.chave.length < casou.chave.length) casou = c;
+  });
+  if (casou) return casou.rotulo || vistas.helpers.rotuloDoCampo(casou.chave);
+  return vistas.helpers.rotuloDoCampo(chave);
+}
+
+function marcasDaAula(aula, captura) {
   const saida = [];
   Object.keys(aula || {}).forEach((bloco) => {
     if (CAMPOS_DA_AULA.has(bloco)) return;
@@ -121,7 +152,10 @@ function marcasDaAula(aula) {
       if (!daPessoa) return;
       if (Array.isArray(daPessoa)) {
         daPessoa.forEach((x) => {
-          if (x && x.chave && x.marca) saida.push({ bloco, aluna, chave: x.chave, marca: x.marca });
+          if (!x || !x.chave || !x.marca) return;
+          saida.push({ bloco, aluna, chave: x.chave, marca: x.marca,
+            // o texto do item vem do próprio dado: é o que o professor leu no PO
+            rotulo: String(x.item || '').trim() || rotuloDaChave(bloco, x.chave, captura) });
         });
         return;
       }
@@ -129,7 +163,8 @@ function marcasDaAula(aula) {
       Object.keys(daPessoa).forEach((chave) => {
         const marca = daPessoa[chave];
         if (marca === undefined || marca === null || marca === '') return;
-        saida.push({ bloco, aluna, chave, marca });
+        saida.push({ bloco, aluna, chave, marca,
+          rotulo: rotuloDaChave(bloco, chave, captura) });
       });
     });
   });
@@ -150,36 +185,79 @@ function abaPlanejamento(ciclo) {
   const plano = ciclo.plano || {};
   const partes = [];
 
+  /* O OBJETIVO GERAL DO CICLO — o pré-requisito 1 do `REGRAS.md`, e o do PLANO.
+   *
+   * NÃO É O HORIZONTE DO PO, e a diferença importa: `plano.objetivoGeral` é «o que este ciclo
+   * consolida», verificável no fim dele; `po.horizonte` é o «objetivo geral de conjunto» — o que se
+   * constrói ao longo de VÁRIOS ciclos («no fim do ano, onde essa turma deve estar»), e é opcional.
+   * A página mostra os dois, cada um com o nome que a casa lhe deu. */
   const geral = String(plano.objetivoGeral || '').trim();
   partes.push(geral
-    ? '<h2>O objetivo do ciclo</h2><p>' + esc(geral) + '</p>'
-    : vazio('O objetivo geral deste ciclo não está no plano publicado.'));
+    ? '<h2>Objetivo geral do ciclo</h2><p>' + esc(geral) + '</p>'
+    : vazio('Este ciclo não declara o objetivo geral no plano publicado.'));
 
-  const especificos = (Array.isArray(plano.objetivosEspecificos) ? plano.objetivosEspecificos : [])
-    .map((x) => String(x || '').trim()).filter(Boolean);
-  if (especificos.length) {
-    partes.push('<h2>O que se quer alcançar</h2><ul>'
-      + especificos.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>');
+  const horizonte = String((ciclo.po && ciclo.po.horizonte) || '').trim();
+  if (horizonte) {
+    partes.push('<h2>Horizonte — o objetivo de conjunto</h2><p>' + esc(horizonte) + '</p>'
+      + '<p class="nota">É o que se constrói ao longo de vários ciclos, e não de um só. '
+      + 'Vem do plano de observação, e é opcional: um ciclo isolado pode não o ter.</p>');
   }
 
+  /* OS MARCOS POR AULA — e UMA lista, não duas (11/12/2026).
+   *
+   * `objetivosEspecificos` e `marcosPorAula` são O MESMO OBJETO com dois nomes: no plano deste
+   * ciclo, `objetivosEspecificos[i].objetivo` é literalmente igual a `marcosPorAula[i].marco` — as
+   * mesmas seis frases. Imprimir as duas listas era dizer a mesma coisa duas vezes com dois
+   * títulos, e ela viu-o: «os dois não coexistem».
+   *
+   * O NOME QUE FICA É «MARCO», e a escolha é do repositório, não minha: é a chave do dado
+   * (`marcosPorAula`), é o termo de todas as decisões desde 25/10 («Ele pode até usar o mesmo marco
+   * da aula anterior»), e é o que o documento da aula imprime («o marco NN»). O `REGRAS.md`
+   * pré-requisito 2 diz o mesmo por outras palavras — «objetivo específico da aula: o marco parcial
+   * daquela aula» —, e é a legenda, não um segundo campo.
+   *
+   * A FONTE É DITA quando é a outra: sem `marcosPorAula` (um plano antigo), lê-se
+   * `objetivosEspecificos`, e a página diz que leu de lá. */
   const marcos = (Array.isArray(plano.marcosPorAula) ? plano.marcosPorAula : [])
     .filter((m) => m && (m.marco || m.n));
+  let linhas = [];
+  let fonteDosMarcos = '';
   if (marcos.length) {
-    const linhas = marcos.map((m) => '<tr><td>' + esc(m.n || '') + '</td><td>'
-      + esc(m.marco || '') + '</td></tr>').join('');
-    partes.push('<h2>Os marcos, aula a aula</h2>'
+    fonteDosMarcos = 'marcosPorAula';
+    linhas = marcos.map((m) => ({ n: String(m.n || ''), texto: String(m.marco || '') }));
+  } else {
+    const especificos = (Array.isArray(plano.objetivosEspecificos) ? plano.objetivosEspecificos : [])
+      .filter((x) => x && (typeof x === 'object' ? x.objetivo : x));
+    if (especificos.length) {
+      fonteDosMarcos = 'objetivosEspecificos';
+      linhas = especificos.map((x, i) => (typeof x === 'object'
+        ? { n: String(x.n || String(i + 1).padStart(2, '0')), texto: String(x.objetivo || '') }
+        : { n: String(i + 1).padStart(2, '0'), texto: String(x) }));
+    }
+  }
+  if (linhas.length) {
+    const corpo = linhas.map((l) => '<tr><td>' + esc(l.n) + '</td><td>' + esc(l.texto)
+      + '</td></tr>').join('');
+    partes.push('<h2>Os marcos por aula</h2>'
       + '<table class="tabela"><thead><tr><th>Aula</th><th>O marco</th></tr></thead><tbody>'
-      + linhas + '</tbody></table>');
+      + corpo + '</tbody></table>'
+      + '<p class="nota">É o objetivo específico de cada aula — «onde eu quero chegar nesta aula». '
+      + 'Um marco pode repetir-se de uma aula para a outra; o que não pode é ficar em silêncio. '
+      + (fonteDosMarcos === 'objetivosEspecificos'
+        ? 'Este plano não declara a lista por aula, e os marcos foram lidos dos objetivos específicos.'
+        : '') + '</p>');
+  } else {
+    partes.push(vazio('Este ciclo não declara marcos por aula no plano publicado.'));
   }
 
   const volume = (Array.isArray(plano.distribuicaoDeVolume) ? plano.distribuicaoDeVolume : [])
     .filter((v) => v && v.bloco);
   if (volume.length) {
-    const linhas = volume.map((v) => '<tr><td>' + esc(v.bloco) + '</td><td>'
+    const corpo = volume.map((v) => '<tr><td>' + esc(v.bloco) + '</td><td>'
       + esc(v.proporcaoAlvo || '—') + '</td><td>' + esc(v.justificativa || '') + '</td></tr>').join('');
-    partes.push('<h2>O volume por bloco</h2>'
+    partes.push('<h2>Volume por bloco</h2>'
       + '<table class="tabela"><thead><tr><th>Bloco</th><th>Proporção</th><th>Porquê</th></tr>'
-      + '</thead><tbody>' + linhas + '</tbody></table>');
+      + '</thead><tbody>' + corpo + '</tbody></table>');
   }
 
   const regua = reguaDoPlano(plano);
@@ -194,23 +272,65 @@ function abaPlanejamento(ciclo) {
 
 /* ═══ A ABA «EXECUÇÃO» ═════════════════════════════════════════════════════════════════════════ */
 
-/** OS BLOCOS QUE FICARAM SEM OBSERVAÇÃO NUMA AULA. Não é «não aconteceu»: é a célula vazia, e a
- * diferença é do P-11. Um bloco declarado na captura e sem marca nenhuma de ninguém é o que se diz. */
-function blocosSemObservacao(aula, captura) {
-  const blocos = vistas.helpers.blocosDaCaptura(captura, aula) || [];
-  const comMarca = new Set(marcasDaAula(aula).map((m) => m.bloco));
-  return blocos.map((b) => b.chave).filter((chave) => chave && !comMarca.has(chave));
+/* A COBERTURA DOS OBJETIVOS — EN05, e são TRÊS ESTADOS EXPLÍCITOS.
+ *
+ * «Que **objetivos** têm e não têm observação registrada?» (`PLANO-PERGUNTAS-DA-PROVENIENCIA.md`
+ * §4.3, EN05), com «três estados explícitos» na coluna do «como se responde». O objetivo é o
+ * **marco da aula**, e o estado lê-se de duas perguntas: a aula existe no registo? tem marca?
+ *
+ *   · **com observação** — a aula foi lançada e tem pelo menos uma marca;
+ *   · **sem observação** — a aula foi lançada e não tem marca nenhuma («não vi» e «não preenchi»
+ *     não se distinguem aqui, e é a diferença do P-11: o vazio não é «não aconteceu»);
+ *   · **sem aula lançada** — o marco existe no plano e não há registo dessa aula.
+ *
+ * Antes desta versão a conta era outra — «blocos sem marca» —, e não é a pergunta: um bloco é uma
+ * divisão da aula, um objetivo é uma meta do ciclo. Ela viu a diferença e disse-a: «o que se quer
+ * alcançar […] não é a mesma coisa do que os marcos aula-aula». */
+function coberturaDosObjetivos(ciclo) {
+  const plano = ciclo.plano || {};
+  const marcos = (Array.isArray(plano.marcosPorAula) ? plano.marcosPorAula : [])
+    .filter((m) => m && (m.marco || m.n));
+  const aulas = (ciclo.dados && ciclo.dados.aulas) || {};
+  return marcos.map((m) => {
+    const n = String(m.n || '');
+    const aula = aulas[n] || null;
+    const quantas = aula ? marcasDaAula(aula).length : 0;
+    const estado = !aula ? 'sem aula lançada' : (quantas ? 'com observação' : 'sem observação');
+    return { n, marco: String(m.marco || ''), aula, quantas, estado };
+  });
 }
 
 function abaExecucao(ciclo) {
   const lista = aulasDoCiclo(ciclo.dados);
-  if (!lista.length) return vazio('Este ciclo ainda não tem aula lançada.');
+  const cobertura = coberturaDosObjetivos(ciclo);
   const partes = [];
+
+  if (cobertura.length) {
+    const semAula = cobertura.filter((c) => c.estado === 'sem aula lançada');
+    const semMarca = cobertura.filter((c) => c.estado === 'sem observação');
+    const comMarca = cobertura.filter((c) => c.estado === 'com observação');
+    const corpo = cobertura.map((c) => '<tr><td>' + esc(c.n) + '</td><td>' + esc(c.marco)
+      + '</td><td>' + esc(c.estado) + (c.quantas ? ' (' + c.quantas + ' marca'
+        + (c.quantas === 1 ? '' : 's') + ')' : '') + '</td></tr>').join('');
+    partes.push('<h2>Os objetivos e a observação</h2>'
+      + '<p class="ficha">' + comMarca.length + ' com observação · ' + semMarca.length
+      + ' sem observação · ' + semAula.length + ' sem aula lançada — de ' + cobertura.length
+      + ' marco(s) do plano.</p>'
+      + '<table class="tabela"><thead><tr><th>Aula</th><th>O marco</th><th>Estado</th></tr></thead>'
+      + '<tbody>' + corpo + '</tbody></table>'
+      + '<p class="nota">«Sem observação» é a célula vazia, e «sem aula lançada» é a aula que ainda '
+      + 'não tem registo. Nenhum dos dois quer dizer que o objetivo não foi alcançado — o registo '
+      + 'não o mede assim.</p>');
+  }
+
+  if (!lista.length) {
+    return partes.join('') + vazio('Este ciclo ainda não tem aula lançada.');
+  }
+
   lista.forEach(({ n, aula }) => {
     const cc = aula.condicoes_contorno || {};
     const participaram = Array.isArray(aula.presentes) ? aula.presentes.length : 0;
     const ausentes = (Array.isArray(aula.ausentes) ? aula.ausentes : []).map((k) => quem(ciclo.dados, k));
-    const semObservacao = blocosSemObservacao(aula, ciclo.capturas && ciclo.capturas[n]);
     const porAluna = aula.por_aluna || {};
 
     /* AS TRÊS NOTAS — o valor da turma, e nunca um rol de nomes: é a decisão de 11/12/2026, e a
@@ -251,16 +371,17 @@ function abaExecucao(ciclo) {
         : (cc.plano_seguido === 'sim'
           ? '<p class="ficha">O que mudou em relação ao plano: nada — o plano foi seguido.</p>' : ''))
       + (surpresas.length ? '<ul>' + surpresas.join('') + '</ul>' : '')
-      + (semObservacao.length
-        ? '<p class="nota">Sem observação nesta aula: <b>' + esc(semObservacao.join(' · '))
-          + '</b>. «Sem observação» é a célula vazia — não quer dizer que não aconteceu.</p>'
-        : '')
       + '</div>');
   });
   return partes.join('');
 }
 
 /* ═══ A ABA «ALUNAS» ════════════════════════════════════════════════════════════════════════════ */
+
+/* QUANTOS ITENS UMA LISTA MOSTRA ANTES DE CONTAR O RESTO. Não é paginação: é a diferença entre um
+ * achado e um despejo. Com o dado real, «o êxito se repete» dava oito linhas da mesma aluna — ela
+ * leu e disse o que se lê: isto não informa. O que fica é o que se pode usar; o resto é contado. */
+const TETO_DA_LISTA = 6;
 
 function abaAlunas(ciclo, regua) {
   const lista = aulasDoCiclo(ciclo.dados);
@@ -274,17 +395,24 @@ function abaAlunas(ciclo, regua) {
   const turma = [...new Set(elenco.concat([...viram]))];
   if (!turma.length) return vazio('O ciclo não declara elenco nem tem presença registada.');
 
-  /* O PERCURSO DE CADA UMA: em quantas aulas esteve, quantas marcas se lhe fizeram, e quais. */
+  /* O PERCURSO DE CADA UMA — o que ela trabalhou, e como aquilo se moveu (11/12/2026).
+   *
+   * A versão anterior dava dois números («2 de 6», «27 marcas») e chamava-lhe percurso. Números não
+   * são percurso: o percurso é **o mesmo aspecto a mudar de marca entre aulas** — «mobilidade de
+   * quadril: Precisa melhorar (aula 02) → Recomeçar (aula 04)». É o que o professor lê para saber
+   * onde insistir, e é o que a aluna lê para saber que andou. */
   const porAluna = new Map(turma.map((k) => [k, { aulas: 0, marcas: 0, porChave: new Map() }]));
   lista.forEach(({ n, aula }) => {
     const presentes = new Set((Array.isArray(aula.presentes) ? aula.presentes : []).map(String));
     turma.forEach((k) => { if (presentes.has(k) && porAluna.has(k)) porAluna.get(k).aulas += 1; });
-    marcasDaAula(aula).forEach((m) => {
+    marcasDaAula(aula, ciclo.capturas && ciclo.capturas[n]).forEach((m) => {
       const alvo = porAluna.get(String(m.aluna));
       if (!alvo) return;
       alvo.marcas += 1;
       const id = m.bloco + '\u0000' + m.chave;
-      if (!alvo.porChave.has(id)) alvo.porChave.set(id, { bloco: m.bloco, chave: m.chave, marcas: [] });
+      if (!alvo.porChave.has(id)) {
+        alvo.porChave.set(id, { bloco: m.bloco, chave: m.chave, rotulo: m.rotulo, marcas: [] });
+      }
       alvo.porChave.get(id).marcas.push({ n, marca: m.marca });
     });
   });
@@ -299,6 +427,38 @@ function abaAlunas(ciclo, regua) {
     + '<table class="tabela"><thead><tr><th>Aluna</th><th>Aulas em que esteve</th>'
     + '<th>Marcas registadas</th></tr></thead><tbody>' + linhas + '</tbody></table>'];
 
+  /* O PERCURSO, aluna por aluna: os aspectos cuja marca MUDOU, com a primeira e a última. */
+  const percursos = [];
+  turma.forEach((k) => {
+    const d = porAluna.get(k);
+    const mudaram = [];
+    d.porChave.forEach((x) => {
+      if (x.marcas.length < 2) return;
+      const primeira = x.marcas[0];
+      const ultima = x.marcas[x.marcas.length - 1];
+      if (String(primeira.marca) === String(ultima.marca)) return;
+      mudaram.push({ rotulo: x.rotulo, bloco: x.bloco, primeira, ultima });
+    });
+    if (mudaram.length) percursos.push({ aluna: quem(ciclo.dados, k), mudaram });
+  });
+  if (percursos.length) {
+    partes.push('<h2>O percurso de cada uma</h2>');
+    percursos.forEach((p) => {
+      const mostrar = p.mudaram.slice(0, TETO_DA_LISTA);
+      partes.push('<h3>' + esc(p.aluna) + '</h3><ul>'
+        + mostrar.map((m) => '<li><strong>' + esc(m.rotulo) + '</strong>: '
+          + esc(nomeDaMarca(m.primeira.marca)) + ' (aula ' + esc(m.primeira.n) + ') → '
+          + esc(nomeDaMarca(m.ultima.marca)) + ' (aula ' + esc(m.ultima.n) + ')</li>').join('')
+        + '</ul>'
+        + (p.mudaram.length > mostrar.length
+          ? '<p class="nota">Mais ' + (p.mudaram.length - mostrar.length)
+            + ' aspecto(s) mudaram e não caberiam aqui.</p>' : ''));
+    });
+  } else {
+    partes.push(vazio('Ninguém tem a mesma marca de um aspecto em duas aulas com valores '
+      + 'diferentes — não há mudança registada para mostrar.'));
+  }
+
   /* OS DOIS AGRUPAMENTOS. A régua vem ordenada do melhor para o pior, e é ela que decide o que é
    * êxito (o primeiro nível) e o que é dificuldade (o último). Sem régua declarada, a secção não
    * existe — não se adivinha qual das palavras é a boa. */
@@ -311,20 +471,22 @@ function abaAlunas(ciclo, regua) {
         d.porChave.forEach((x) => {
           const iguais = x.marcas.filter((m) => String(m.marca) === String(valor));
           if (iguais.length < 2) return;
-          achados.push({ aluna: quem(ciclo.dados, k), bloco: x.bloco, chave: x.chave,
+          achados.push({ aluna: quem(ciclo.dados, k), bloco: x.bloco, rotulo: x.rotulo,
             aulas: iguais.map((m) => m.n) });
         });
       });
-      return achados;
+      return achados.sort((a, b) => b.aulas.length - a.aulas.length);
     };
     const listaDe = (achados, titulo, frase) => {
-      if (!achados.length) {
-        return '<p class="vazio">' + esc(frase) + '</p>';
-      }
-      const itens = achados.map((a) => '<li><strong>' + esc(a.aluna) + '</strong> — '
-        + esc(vistas.helpers.rotuloDoCampo(a.chave)) + ' (' + esc(a.bloco) + '): '
-        + esc(titulo) + ' nas aulas ' + esc(a.aulas.join(', ')) + '</li>').join('');
-      return '<ul>' + itens + '</ul>';
+      if (!achados.length) return '<p class="vazio">' + esc(frase) + '</p>';
+      const mostrar = achados.slice(0, TETO_DA_LISTA);
+      const itens = mostrar.map((a) => '<li><strong>' + esc(a.aluna) + '</strong> — '
+        + esc(a.rotulo) + ' (' + esc(a.bloco) + '): ' + esc(titulo) + ' nas aulas '
+        + esc(a.aulas.join(', ')) + '</li>').join('');
+      return '<ul>' + itens + '</ul>'
+        + (achados.length > mostrar.length
+          ? '<p class="nota">Mais ' + (achados.length - mostrar.length)
+            + ' aspecto(s) na mesma situação.</p>' : '');
     };
     partes.push('<h2>Onde a dificuldade se repete</h2>'
       + listaDe(repete(dificil), dificil,
@@ -344,15 +506,36 @@ function abaAlunas(ciclo, regua) {
 
 /* ═══ A ABA «INSTRUMENTO» ═══════════════════════════════════════════════════════════════════════ */
 
+/* O RÓTULO DA MARCA, O DA CASA. `nao_vi` e o vazio TÊM nome, e é o `lib-vistas` que o diz — não
+ * se inventa um segundo vocabulário aqui. As palavras da régua (Bom · Precisa melhorar · Recomeçar)
+ * saem como o professor as escreveu: traduzi-las seria inventar vocabulário que ele não usou. */
+const NOME_DA_MARCA = { nao_vi: 'não vi', '': 'não observei' };
+const nomeDaMarca = (valor) => {
+  const v = String(valor == null ? '' : valor);
+  return NOME_DA_MARCA[v] || v || '—';
+};
+
 function abaInstrumento(ciclo) {
   const lista = aulasDoCiclo(ciclo.dados);
   if (!lista.length) return vazio('Este ciclo ainda não tem aula lançada.');
 
   /* AS COLUNAS QUE O CICLO DECLARA — lidas da captura de cada aula, e não do dado: uma coluna que
-   * ninguém marcou não existe no dado, e é exactamente essa que interessa medir. */
-  const declaradas = new Map();          // chave → { bloco, rotulo }
-  const marcas = new Map();              // chave → número de marcas
+   * ninguém marcou não existe no dado, e é exactamente essa que interessa medir.
+   *
+   * O QUE SE CONTA AGORA, E NÃO SE CONTAVA (11/12/2026): as marcas **por valor**. `OB01` pede «quais
+   * colunas concentraram `nao_vi`/vazio», e `OB02` pede «a distribuição de marcas por coluna». A
+   * versão anterior contava só o total — respondia `OB03` («quais nunca foram usadas») e mais nada,
+   * e ela viu que faltava a parte que interessa: **onde o professor disse «não vi»**. */
+  const declaradas = new Map();          // id → { bloco, rotulo }
+  const contagem = new Map();            // id → Map(valor → quantas)
   let aulasComCaptura = 0;
+  const registar = (id, valor) => {
+    if (!contagem.has(id)) contagem.set(id, new Map());
+    const m = contagem.get(id);
+    const k = String(valor == null ? '' : valor);
+    m.set(k, (m.get(k) || 0) + 1);
+  };
+
   lista.forEach(({ n, aula }) => {
     const captura = ciclo.capturas && ciclo.capturas[n];
     if (!captura) return;
@@ -369,7 +552,7 @@ function abaInstrumento(ciclo) {
     marcasDaAula(aula).forEach((m) => {
       // a marca casa pela chave exata ou pelo exercício — a mesma regra do relatório (§2.1)
       const exata = m.bloco + '\u0000' + m.chave;
-      if (declaradas.has(exata)) { marcas.set(exata, (marcas.get(exata) || 0) + 1); return; }
+      if (declaradas.has(exata)) { registar(exata, m.marca); return; }
       let casou = null;
       declaradas.forEach((v, id) => {
         if (v.bloco !== m.bloco) return;
@@ -378,7 +561,7 @@ function abaInstrumento(ciclo) {
           casou = id;
         }
       });
-      if (casou) marcas.set(casou, (marcas.get(casou) || 0) + 1);
+      if (casou) registar(casou, m.marca);
     });
   });
 
@@ -388,31 +571,57 @@ function abaInstrumento(ciclo) {
   }
 
   const linhas = [...declaradas.entries()].map(([id, d]) => {
-    const quantas = marcas.get(id) || 0;
-    return { bloco: d.bloco, rotulo: d.rotulo, quantas };
+    const m = contagem.get(id) || new Map();
+    let total = 0;
+    m.forEach((v) => { total += v; });
+    const partes = [...m.entries()].sort((a, b) => b[1] - a[1])
+      .map(([valor, quantas]) => nomeDaMarca(valor) + ' ' + quantas);
+    return { bloco: d.bloco, rotulo: d.rotulo, total, partes };
   }).sort((a, b) => (a.bloco + a.rotulo).localeCompare(b.bloco + b.rotulo));
 
-  const usadas = linhas.filter((l) => l.quantas > 0);
-  const nunca = linhas.filter((l) => l.quantas === 0);
+  const usadas = linhas.filter((l) => l.total > 0);
+  const nunca = linhas.filter((l) => l.total === 0);
 
-  const tabela = (conjunto, tituloVazio) => {
+  /* O QUE CONCENTROU «NÃO VI» — a pergunta de OB01, e a que faltava. */
+  const naoVi = linhas.map((l) => {
+    const id = [...declaradas.entries()].find(([, d]) =>
+      d.bloco === l.bloco && d.rotulo === l.rotulo);
+    const m = (id && contagem.get(id[0])) || new Map();
+    return { ...l, naoVi: m.get('nao_vi') || 0, vazio: m.get('') || 0 };
+  }).filter((l) => l.naoVi || l.vazio)
+    .sort((a, b) => (b.naoVi + b.vazio) - (a.naoVi + a.vazio));
+
+  const tabela = (conjunto, tituloVazio, comPartes) => {
     if (!conjunto.length) return '<p class="vazio">' + esc(tituloVazio) + '</p>';
     const corpo = conjunto.map((l) => '<tr><td>' + esc(l.bloco) + '</td><td>' + esc(l.rotulo)
-      + '</td><td>' + l.quantas + '</td></tr>').join('');
-    return '<table class="tabela"><thead><tr><th>Bloco</th><th>Coluna</th><th>Marcas</th></tr>'
-      + '</thead><tbody>' + corpo + '</tbody></table>';
+      + '</td><td>' + l.total + '</td>'
+      + (comPartes ? '<td>' + esc(l.partes.join(' · ') || '—') + '</td>' : '') + '</tr>').join('');
+    return '<table class="tabela"><thead><tr><th>Bloco</th><th>Coluna</th><th>Marcas</th>'
+      + (comPartes ? '<th>Como foram marcadas</th>' : '') + '</tr></thead><tbody>' + corpo
+      + '</tbody></table>';
+  };
+
+  const tabelaNaoVi = () => {
+    if (!naoVi.length) {
+      return '<p class="vazio">Em nenhuma coluna o professor marcou «não vi» neste ciclo.</p>';
+    }
+    const corpo = naoVi.map((l) => '<tr><td>' + esc(l.bloco) + '</td><td>' + esc(l.rotulo)
+      + '</td><td>' + l.naoVi + '</td><td>' + l.vazio + '</td></tr>').join('');
+    return '<table class="tabela"><thead><tr><th>Bloco</th><th>Coluna</th><th>«Não vi»</th>'
+      + '<th>«Não observei»</th></tr></thead><tbody>' + corpo + '</tbody></table>';
   };
 
   return '<h2>O que o instrumento alcançou</h2>'
     + '<p class="ficha">' + declaradas.size + ' coluna(s) declaradas na folha de captura deste ciclo, '
     + 'contadas em ' + aulasComCaptura + ' aula(s) com folha.</p>'
-    + '<h3>Colunas com marca</h3>' + tabela(usadas, 'Nenhuma coluna recebeu marca neste ciclo.')
+    + '<h3>Colunas com marca</h3>' + tabela(usadas, 'Nenhuma coluna recebeu marca neste ciclo.', true)
     + '<h3>Colunas que nunca foram marcadas</h3>'
-    + tabela(nunca, 'Todas as colunas declaradas receberam pelo menos uma marca.')
+    + tabela(nunca, 'Todas as colunas declaradas receberam pelo menos uma marca.', false)
+    + '<h3>Onde o professor disse «não vi»</h3>' + tabelaNaoVi()
     + '<p class="nota">Esta é a régua a afinar: uma coluna que nunca recebe marca não está a medir '
-    + 'nada. A lista é do que a folha declara e do que o registo tem — e «nunca marcada» não é o '
-    + 'mesmo que «não observada»: a célula em branco é o «não vi», que o registo não distingue de '
-    + '«não preenchi».</p>';
+    + 'nada, e uma coluna onde o «não vi» se acumula está a pedir outro instrumento ou outro momento '
+    + 'de observação. A célula em branco é «não observei» — o registo não distingue o vazio de quem '
+    + 'não preencheu, e por isso o «não vi» marcado vale mais do que o silêncio.</p>';
 }
 
 /* ═══ A ABA «CADERNO» ═══════════════════════════════════════════════════════════════════════════ */
@@ -627,5 +836,5 @@ async function carregarDoProfessor({ env }) {
 module.exports = {
   paginaDoProfessor, carregarDoProfessor,
   abaPlanejamento, abaExecucao, abaAlunas, abaInstrumento, abaCaderno,
-  marcasDaAula, blocosSemObservacao, reguaDoPlano,
+  marcasDaAula, coberturaDosObjetivos, reguaDoPlano,
 };

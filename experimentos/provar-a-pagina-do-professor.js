@@ -143,14 +143,47 @@ const envCom = (mapa) => ({
     (html.match(/<section role="tabpanel"/g) || []).length);
 
   /* O CONTEÚDO DE CADA UMA — o que a aba promete, no dado real. */
+  /* ── OS NOMES SÃO OS DA CASA (11/12/2026) ──────────────────────────────────────────────────
+   *
+   * «O que se quer alcançar» não existe em documento nenhum deste repositório — eu escrevi —, e ela
+   * apanhou-o. O que existe é o **objetivo geral do ciclo** (pré-requisito 1 do REGRAS.md), os
+   * **marcos por aula** (`marcosPorAula`, que é a mesma coisa que os `objetivosEspecificos`) e o
+   * **horizonte** («objetivo geral de conjunto», no PO). */
   const planejamento = semTags(pagina.abaPlanejamento(ciclo));
-  conferir('Planejamento traz o objetivo do ciclo', /consolidar o alinhamento/.test(planejamento),
+  conferir('o Planejamento diz «Objetivo geral do ciclo»', /Objetivo geral do ciclo/.test(planejamento),
     planejamento.slice(0, 120));
-  conferir('…e os marcos, aula a aula', /reconhecer o apoio/.test(planejamento));
+  conferir('…traz o objetivo do plano', /consolidar o alinhamento/.test(planejamento));
+  conferir('…e o Horizonte, que é o objetivo de conjunto do PO',
+    /Horizonte/.test(planejamento) && /sustentar o en dehors/.test(planejamento),
+    planejamento.slice(0, 240));
+  conferir('…e diz «Os marcos por aula»', /Os marcos por aula/.test(planejamento));
+  conferir('…com o marco de cada aula', /reconhecer o apoio/.test(planejamento));
+  conferir('…UMA vez só: os marcos não se imprimem duas vezes com dois títulos',
+    (planejamento.match(/reconhecer o apoio/g) || []).length === 1,
+    (planejamento.match(/reconhecer o apoio/g) || []).length);
+  conferir('…e a expressão que ela recusou não existe',
+    planejamento.indexOf('O que se quer alcançar') === -1
+      && texto.indexOf('O que se quer alcançar') === -1);
   conferir('…e a régua da turma, lida do plano',
     planejamento.indexOf('Bom · Precisa melhorar · Recomeçar') !== -1);
 
   const execucao = semTags(pagina.abaExecucao(ciclo));
+  /* EN05 — «que OBJETIVOS têm e não têm observação registrada», com três estados explícitos. A
+   * versão anterior contava BLOCOS sem marca, e não é a pergunta: um bloco é uma divisão da aula,
+   * um objetivo é uma meta do ciclo. */
+  conferir('Execução abre com a cobertura dos objetivos', /Os objetivos e a observação/.test(execucao),
+    execucao.slice(0, 160));
+  conferir('…com os três estados ditos por extenso',
+    /com observação/.test(execucao) && /sem observação/.test(execucao) && /sem aula lançada/.test(execucao));
+  {
+    /* Um ciclo a que falta a última aula: o marco dela fica «sem aula lançada», e a conta muda. */
+    const semUltima = JSON.parse(JSON.stringify(ciclo.dados));
+    delete semUltima.aulas['06'];
+    const outro = Object.assign({}, ciclo, { dados: semUltima });
+    const t = semTags(pagina.abaExecucao(outro));
+    conferir('…e «sem aula lançada» é o estado de um marco que não tem registo',
+      /sem aula lançada/.test(t) && /1 sem aula lançada/.test(t), t.slice(0, 200));
+  }
   conferir('Execução traz as aulas, com a data', /Aula 06/.test(execucao));
   conferir('…e o «Alunos que participaram», e não «Frequentes»',
     /Alunos que participaram: 2/.test(execucao) && !/Frequentes/.test(execucao));
@@ -159,14 +192,43 @@ const envCom = (mapa) => ({
 
   const alunas = semTags(pagina.abaAlunas(ciclo, ['Bom', 'Precisa melhorar', 'Recomeçar']));
   conferir('Alunas traz a turma', /Mari|Vavá/.test(alunas));
+  conferir('…e o percurso de cada uma, com a marca de antes e a de agora',
+    /O percurso de cada uma/.test(alunas) && /\(aula \d\d\) → /.test(alunas),
+    alunas.slice(0, 240));
   conferir('…e os dois agrupamentos', /Onde a dificuldade se repete/.test(alunas)
     && /Onde o êxito se repete/.test(alunas));
+  /* O RÓTULO CRU — o defeito que ela viu: «battement tendu perna ed 1». O rótulo tem de vir da
+   * folha de captura, e a chave interna não pode aparecer como nome. */
+  conferir('…e nenhum nome de coluna sai como chave interna',
+    !/perna ed|quadril ed|battement tendu perna/i.test(alunas), alunas.slice(0, 240));
+  conferir('…e o bloco é dito, para duas marcas iguais não se lerem como contradição',
+    /\(barra\)|\(centro\)/.test(alunas), alunas.slice(0, 240));
 
   const instrumento = semTags(pagina.abaInstrumento(ciclo));
   conferir('Instrumento conta as colunas declaradas', /coluna\(s\) declaradas/.test(instrumento),
     instrumento.slice(0, 160));
   conferir('…e separa as que têm marca das que nunca tiveram',
     /Colunas com marca/.test(instrumento) && /nunca foram marcadas/.test(instrumento));
+  /* OB02 — «a distribuição de marcas por coluna». A versão anterior contava só o total. */
+  conferir('…e diz COMO cada coluna foi marcada, e não só quantas vezes',
+    /Como foram marcadas/.test(instrumento) && /Bom \d/.test(instrumento),
+    instrumento.slice(0, 240));
+  /* OB01 — «quais colunas concentraram nao_vi/vazio». Com o dado real não há nenhum «não vi»; a
+   * secção existe e DIZ isso. E com uma marca inventada de propósito, ela conta. */
+  conferir('…e há a secção do «não vi»', /Onde o professor disse «não vi»/.test(instrumento));
+  conferir('…que diz não haver nenhum, quando não há',
+    /Em nenhuma coluna o professor marcou «não vi»/.test(instrumento), instrumento.slice(-260));
+  {
+    const comNaoVi = JSON.parse(JSON.stringify(ciclo.dados));
+    const bloco = comNaoVi.aulas['06'].barra.mari;
+    const primeira = Object.keys(bloco).find((k) => bloco[k]);
+    if (primeira) bloco[primeira] = 'nao_vi';
+    const outro = Object.assign({}, ciclo, { dados: comNaoVi });
+    const t = semTags(pagina.abaInstrumento(outro));
+    conferir('…e conta o «não vi» quando ele existe',
+      /«Não vi»/.test(t) && /não vi 1|«não vi»/.test(t) && !/Em nenhuma coluna/.test(t),
+      t.slice(-320));
+  }
 
   const caderno = semTags(pagina.abaCaderno(ciclo));
   conferir('Caderno traz o que aconteceu na aula', /O que aconteceu/.test(caderno));

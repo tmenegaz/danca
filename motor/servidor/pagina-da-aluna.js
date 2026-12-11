@@ -99,7 +99,7 @@ const PAINEL = (id, visivel, corpo) => '<section role="tabpanel" id="painel-' + 
  * `marcasDaAula` devolve `[rótulo, valor]`, e é deliberadamente pobre: só o que se pode dizer sem
  * traduzir. Um valor técnico que o professor lançou sai como ele o escreveu — não se reescreve a
  * observação de ninguém. */
-function blocosDaAula(dados, aula, alunaId) {
+function blocosDaAula(dados, aula, alunaId, captura) {
   const saida = [];
   const conhece = new Set([
     'data', 'duracao_min', 'presentes', 'ausentes', 'relatorio', 'config', 'ultimo_lancamento',
@@ -119,12 +119,45 @@ function blocosDaAula(dados, aula, alunaId) {
       Object.keys(daPessoa).forEach((k) => {
         const v = daPessoa[k];
         if (v === undefined || v === null || v === '') return;
-        marcas.push([rotuloHumano(k), v]);
+        marcas.push([rotuloDaColuna(chave, k, captura), v]);
       });
     }
     if (marcas.length) saida.push({ chave, marcas });
   });
   return saida;
+}
+
+/* O RÓTULO DA COLUNA, O DA FOLHA DE CAPTURA (11/12/2026).
+ *
+ * O DEFEITO, visto por ela na aba «Como estou»: «battement tendu perna ed 1: Bom». A chave interna
+ * passada por um formatador — o mesmo defeito do `demi-plie` a sair no lugar do nome, e o que ela
+ * chamou «isola [o rótulo] do que a gente tem».
+ *
+ * A folha de captura DECLARA o rótulo legível de cada coluna (`Battement tendu · [Perna: ED 1ª]`).
+ * A ordem de leitura é a mesma da página do professor: a chave exata, depois o exercício de que a
+ * chave é prefixo (a convenção antiga do §2.1), e só no fim o formatador — que é honesto para uma
+ * chave que ninguém declarou, e nunca para uma que a folha declara. */
+function rotuloDaColuna(bloco, chave, captura) {
+  const colunas = [];
+  (((captura && captura.blocos) || [])).forEach((b) => {
+    if (!b || b.chave !== bloco) return;
+    ((b.colunas) || []).forEach((c) => { if (c && c.chave) colunas.push(c); });
+  });
+  const exata = colunas.find((c) => c.chave === chave);
+  if (exata) return exata.rotulo || rotuloHumano(exata.chave);
+  let casou = null;
+  colunas.forEach((c) => {
+    if (c.chave.indexOf(String(chave) + '_') !== 0) return;
+    if (!casou || c.chave.length < casou.chave.length) casou = c;
+  });
+  if (casou) return casou.rotulo || rotuloHumano(casou.chave);
+  return rotuloHumano(chave);
+}
+
+/** O nome do BLOCO da aula — «Barra», «Centro» — como a folha o declara. */
+function nomeDoBloco(chave, captura) {
+  const bloco = (((captura && captura.blocos) || [])).find((b) => b && b.chave === chave);
+  return (bloco && bloco.rotulo) || rotuloHumano(chave);
 }
 
 /** A chave de um campo escrita para ser lida — `sustentar_a_transferencia` não é português. */
@@ -163,7 +196,7 @@ function aulasDaAluna(dados, alunaId) {
  * **O QUE ISSO CUSTA, e fica dito:** quem lê a segunda aula e vê uma linha só pode pensar que só se
  * observou aquilo. Por isso a entrada diz, no fim, quantas marcas ficaram iguais — «mais 5 que
  * continuam como estavam». Sem essa frase, «não mudou» e «não foi observado» ler-se-iam igual. */
-function abaOQueTrabalhei(dados, alunaId) {
+function abaOQueTrabalhei(dados, alunaId, capturas) {
   const lista = aulasDaAluna(dados, alunaId);
   if (!lista.length) {
     return '<p class="vazio">Ainda não há aula registada com a sua presença.</p>';
@@ -171,8 +204,13 @@ function abaOQueTrabalhei(dados, alunaId) {
   const partes = [];
   lista.forEach(({ n, aula }, i) => {
     const anterior = lista[i + 1] ? lista[i + 1].aula : null;
-    const antes = anterior ? mapaDeMarcas(anterior, alunaId) : new Map();
-    const blocos = blocosDaAula(dados, aula, alunaId);
+    /* A COMPARAÇÃO USA A MESMA FOLHA DA LEITURA (11/12/2026). A chave do mapa é
+     * `bloco + rótulo`, e o rótulo passou a vir da folha de captura — se um dos lados a tivesse e o
+     * outro não, nenhuma marca voltaria a casar e TODA a aula pareceria nova. O defeito apareceu na
+     * prova («uma aula sem marca nova di-lo»), e é a razão de a folha viajar para os dois lados. */
+    const antes = anterior
+      ? mapaDeMarcas(anterior, alunaId, (capturas || {})[lista[i + 1].n]) : new Map();
+    const blocos = blocosDaAula(dados, aula, alunaId, (capturas || {})[n]);
     const mudaram = [];
     let iguais = 0;
     blocos.forEach(({ chave, marcas }) => {
@@ -183,8 +221,22 @@ function abaOQueTrabalhei(dados, alunaId) {
       });
     });
     const duracao = aula.duracao_min ? Math.round(Number(aula.duracao_min)) + ' min' : '';
-    const linhas = mudaram.map(([chave, rotulo, valor]) =>
-      '<li><span class="marca">' + esc(rotulo) + ':</span> ' + esc(valor) + '</li>');
+    /* O BLOCO É DITO (11/12/2026). Sem ele, a mesma marca aparece duas vezes com valores
+     * diferentes — «Battement tendu …: Bom» e, três linhas abaixo, «Battement tendu …: Precisa
+     * melhorar» —, porque são a BARRA e o CENTRO. Duas linhas iguais com valores opostos não se
+     * leem: o bloco é a primeira metade do nome do que se observou. */
+    const porBloco = new Map();
+    mudaram.forEach(([chave, rotulo, valor]) => {
+      if (!porBloco.has(chave)) porBloco.set(chave, []);
+      porBloco.get(chave).push([rotulo, valor]);
+    });
+    const linhas = [];
+    porBloco.forEach((itens, chave) => {
+      linhas.push('<li><span class="marca">' + esc(nomeDoBloco(chave, (capturas || {})[n]))
+        + '</span><ul>'
+        + itens.map(([rotulo, valor]) => '<li><span class="marca">' + esc(rotulo) + ':</span> '
+          + esc(valor) + '</li>').join('') + '</ul></li>');
+    });
     partes.push('<div class="aula">'
       + '<h3>Aula ' + esc(n) + ' — ' + esc(dataBr(aula.data) || 'sem data') + '</h3>'
       + (duracao ? '<p class="ficha">Duração executada: ' + esc(duracao) + '</p>' : '')
@@ -200,11 +252,13 @@ function abaOQueTrabalhei(dados, alunaId) {
   return partes.join('');
 }
 
-function mapaDeMarcas(aula, alunaId) {
+function mapaDeMarcas(aula, alunaId, captura) {
   const mapa = new Map();
-  // Os blocos vêm com a chave; o mapa precisa do mesmo par que a comparação usa.
+  // Os blocos vêm com a chave; o mapa precisa do mesmo par que a comparação usa. A comparação é
+  // por CHAVE e por RÓTULO — e os dois continuam estáveis sem a folha de captura (é a chave que
+  // identifica o aspecto; o rótulo só o nomeia).
   const faux = { aulas: { x: aula } };
-  blocosDaAula(faux, aula, alunaId).forEach(({ chave, marcas }) => {
+  blocosDaAula(faux, aula, alunaId, captura).forEach(({ chave, marcas }) => {
     marcas.forEach(([rotulo, valor]) => mapa.set(chave + '\u0000' + rotulo, valor));
   });
   return mapa;
@@ -212,47 +266,160 @@ function mapaDeMarcas(aula, alunaId) {
 
 /* ═══ A ABA «COMO ESTOU» ═════════════════════════════════════════════════════════════════════════ */
 
-function abaComoEstou(dados, alunaId, regua) {
+/* OS ASPECTOS DA LINHA DE BASE, por item — a chave e o texto que o professor leu.
+ *
+ * O BLOCO `linha_de_base` do lançamento é a LINHA DE BASE REVISITADA: uma marca por item do PO, em
+ * cada aula. É dele que sai o «onde eu estava → onde estou», e é a única forma de o dizer sem
+ * inventar: a PRIMEIRA marca registada é a base do registo, a ÚLTIMA é o agora. */
+function linhaDeBaseDaAluna(dados, alunaId) {
+  const aulas = (dados && dados.aulas) || {};
+  const porItem = new Map();
+  Object.keys(aulas).sort().forEach((n) => {
+    const bloco = aulas[n] && aulas[n].linha_de_base;
+    const dela = bloco && bloco[alunaId];
+    if (!Array.isArray(dela)) return;
+    dela.forEach((x) => {
+      if (!x || !x.chave || !x.marca) return;
+      if (!porItem.has(x.chave)) porItem.set(x.chave, { chave: x.chave, item: x.item || x.chave, marcas: [] });
+      porItem.get(x.chave).marcas.push({ n, marca: x.marca });
+    });
+  });
+  return [...porItem.values()];
+}
+
+function abaComoEstou(dados, alunaId, regua, po, capturas) {
   const lista = aulasDaAluna(dados, alunaId);
   if (!lista.length) {
     return '<p class="vazio">Ainda não há aula registada com a sua presença.</p>';
   }
   const ultima = lista[0];
-  const blocos = blocosDaAula(dados, ultima.aula, alunaId);
+  const blocos = blocosDaAula(dados, ultima.aula, alunaId, (capturas || {})[ultima.n]);
   const total = blocos.reduce((s, b) => s + b.marcas.length, 0);
   if (!total) {
     return '<p class="vazio">A última aula com registo (aula ' + esc(ultima.n)
       + ') não tem marca nenhuma para você — o professor não observou.</p>';
   }
+
+  /* A LINHA DE BASE, E O QUE MUDOU DESDE ELA (11/12/2026).
+   *
+   * O `PLANO-DOS-RELATORIOS.md` §4.2 pede esta aba «na régua da turma, **contra a linha de base**». A
+   * versão anterior mostrava só as marcas da última aula — um retrato sem termo de comparação, e ela
+   * perguntou, com razão, para que servia. Agora são duas colunas: **a base** (a primeira marca
+   * registada, com a aula em que apareceu) e **agora** (a da última aula com registo).
+   *
+   * O QUE NÃO SE DIZ: não se calcula nota, variação, percentagem nem seta de «melhorou/piorou». A
+   * ordem da régua é do plano, e mesmo ela não é uma escala numérica — «Precisa melhorar → Recomeçar»
+   * é um movimento no vocabulário da escola, e quem o interpreta é o professor. */
+  const base = linhaDeBaseDaAluna(dados, alunaId);
+  const comBase = base.map((x) => ({
+    item: x.item,
+    primeira: x.marcas[0],
+    ultima: x.marcas[x.marcas.length - 1],
+    mudou: String(x.marcas[0].marca) !== String(x.marcas[x.marcas.length - 1].marca),
+  }));
+
+  const partes = ['<p class="ficha">Aula ' + esc(ultima.n) + ' — '
+    + esc(dataBr(ultima.aula.data) || 'sem data') + ' (a mais recente com registo)</p>'];
+
+  if (comBase.length) {
+    const corpo = comBase.map((x) => '<tr><td>' + esc(x.item) + '</td>'
+      + '<td>' + esc(x.primeira.marca) + ' <span class="discreto">(aula ' + esc(x.primeira.n)
+      + ')</span></td><td>' + esc(x.ultima.marca) + ' <span class="discreto">(aula '
+      + esc(x.ultima.n) + ')</span></td></tr>').join('');
+    partes.push('<h3>Onde eu estava, e onde estou</h3>'
+      + '<table class="tabela"><thead><tr><th>O que se observa</th><th>Primeiro registo</th>'
+      + '<th>Agora</th></tr></thead><tbody>' + corpo + '</tbody></table>'
+      + '<p class="nota">O «primeiro registo» é a primeira vez que o professor marcou esse aspecto '
+      + 'em você — é a base do registo, e não um ponto de partida ideal. «Agora» é a última aula '
+      + 'com marca.</p>');
+    const mudaram = comBase.filter((x) => x.mudou);
+    partes.push(mudaram.length
+      ? '<p class="nota">' + mudaram.length + ' aspecto(s) mudaram de marca desde o primeiro '
+        + 'registo; ' + (comBase.length - mudaram.length) + ' continua' 
+        + (comBase.length - mudaram.length === 1 ? '' : 'm') + ' como estava' + (comBase.length - mudaram.length === 1 ? '' : 'm') + '.</p>'
+      : '<p class="nota">Nenhum aspecto mudou de marca desde o primeiro registo.</p>');
+  }
+
+  /* O RESTO DO QUE A ÚLTIMA AULA OBSERVOU — os blocos que não são a linha de base. */
+  const outros = blocos.filter((b) => b.chave !== 'linha_de_base');
   const linhas = [];
-  blocos.forEach(({ marcas }) => {
-    marcas.forEach(([rotulo, valor]) => {
-      linhas.push('<li><span class="marca">' + esc(rotulo) + ':</span> ' + esc(valor) + '</li>');
-    });
+  outros.forEach(({ chave, marcas }) => {
+    linhas.push('<li><span class="marca">' + esc(nomeDoBloco(chave, (capturas || {})[ultima.n]))
+      + '</span><ul>' + marcas.map(([rotulo, valor]) => '<li><span class="marca">'
+        + esc(rotulo) + ':</span> ' + esc(valor) + '</li>').join('') + '</ul></li>');
   });
-  return '<p class="ficha">Aula ' + esc(ultima.n) + ' — ' + esc(dataBr(ultima.aula.data) || 'sem data')
-    + ' (a mais recente com registo)</p>'
-    + '<ul>' + linhas.join('') + '</ul>'
-    + (regua.length
-      ? '<p class="nota">Estas palavras são da régua desta turma: <b>' + esc(regua.join(' · '))
-        + '</b>. A régua diz a escala; o que está marcado é o que o professor observou.</p>'
-      : '')
-    + '<p class="nota">«Não observado» e «não aconteceu» são coisas diferentes. O que não está '
-    + 'aqui não foi registado nesta aula — não quer dizer que não tenha acontecido.</p>';
+  if (linhas.length) {
+    partes.push('<h3>O que a aula ' + esc(ultima.n) + ' observou</h3><ul>' + linhas.join('') + '</ul>');
+  }
+
+  /* OS ASPECTOS QUE O PROFESSOR DECLAROU PARA A LINHA DE BASE E NÃO VOLTOU A MARCAR.
+   *
+   * O NOME É PRECISO, e a primeira versão não era: ela dizia «Ainda sem observação», comparando o
+   * texto do PO (`o tendu`) com os itens marcados na linha de base — e o `o tendu` aparecia como
+   * «sem observação» apesar de estar marcado no bloco da barra. Duas coisas com vocabulários
+   * diferentes não se comparam por texto sem inventar o mapa entre elas, e inventá-lo é o que não
+   * se faz. O que se diz, e é verdade: **os aspectos que o PO declara para a linha de base e que a
+   * linha de base nunca marcou**. */
+  const doPo = [];
+  ((po && po.linhaDeBase) || []).forEach((g) => {
+    const aspecto = String((g && g.aspectosObservados) || '').trim();
+    if (aspecto) doPo.push(aspecto);
+  });
+  const naBase = new Set(comBase.map((x) => String(x.item).trim().toLowerCase()));
+  const semMarca = doPo.filter((a) => !naBase.has(a.toLowerCase()));
+  if (semMarca.length) {
+    partes.push('<h3>Declarados na linha de base, e ainda sem marca nela</h3><ul>'
+      + semMarca.map((a) => '<li>' + esc(a) + '</li>').join('') + '</ul>'
+      + '<p class="nota">O professor declarou estes aspectos para a linha de base, e a linha de '
+      + 'base ainda não os marcou. Não é uma falta sua, e não quer dizer que não foram observados '
+      + 'noutro bloco da aula.</p>');
+  }
+
+  if (regua.length) {
+    partes.push('<p class="nota">As palavras são as da régua desta turma: <b>'
+      + esc(regua.join(' · ')) + '</b>. A régua diz a escala; o que está marcado é o que o '
+      + 'professor observou.</p>');
+  }
+  partes.push('<p class="nota">«Não observado» e «não aconteceu» são coisas diferentes. O que não '
+    + 'está aqui não foi registado — não quer dizer que não tenha acontecido.</p>');
+  return partes.join('');
 }
 
 /* ═══ A ABA «O QUE SE ESPERA DE MIM» ═════════════════════════════════════════════════════════════ */
 
 function abaOQueSeEspera(po, plano) {
   const partes = [];
-  const geral = String((plano && plano.objetivoGeral) || (po && po.horizonte) || '').trim();
-  if (geral) partes.push('<h3>O objetivo do ciclo</h3><p>' + esc(geral) + '</p>');
-  const especificos = (plano && Array.isArray(plano.objetivosEspecificos))
-    ? plano.objetivosEspecificos.map((x) => String(x || '').trim()).filter(Boolean) : [];
-  if (especificos.length) {
-    partes.push('<h3>O que se quer alcançar</h3><ul>'
-      + especificos.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>');
+
+  /* OS NOMES SÃO OS DA CASA (11/12/2026). Aqui estava «O que se quer alcançar» — uma expressão que
+   * não existe em documento nenhum deste repositório, e que eu escrevi. O que existe:
+   *
+   *   · **objetivo geral do ciclo** — o pré-requisito 1 do `REGRAS.md`, e o campo `objetivoGeral`
+   *     do plano;
+   *   · **os marcos por aula** — o `marcosPorAula` do plano, que é *literalmente* a mesma coisa que
+   *     os `objetivosEspecificos` (as mesmas seis frases neste ciclo) e por isso se lê UMA vez, com
+   *     um nome só;
+   *   · **o horizonte** — «objetivo geral de conjunto» no formulário do PO: o que se constrói ao
+   *     longo de vários ciclos. É o que responde à pergunta dela — «naquele ciclo a gente vai chegar
+   *     aonde? […] é pra gente aprender a fazer o quê?». */
+  const geral = String((plano && plano.objetivoGeral) || '').trim();
+  if (geral) partes.push('<h3>Objetivo geral do ciclo</h3><p>' + esc(geral) + '</p>');
+
+  const horizonte = String((po && po.horizonte) || '').trim();
+  if (horizonte) {
+    partes.push('<h3>O horizonte</h3><p>' + esc(horizonte) + '</p>'
+      + '<p class="nota">É o objetivo de conjunto, ao longo de vários ciclos: onde a turma deve '
+      + 'estar no fim do ano.</p>');
   }
+
+  const marcos = ((plano && Array.isArray(plano.marcosPorAula)) ? plano.marcosPorAula : [])
+    .filter((m) => m && (m.marco || m.n));
+  if (marcos.length) {
+    partes.push('<h3>Os marcos por aula</h3><ul>'
+      + marcos.map((m) => '<li><span class="marca">Aula ' + esc(m.n) + ':</span> '
+        + esc(m.marco) + '</li>').join('') + '</ul>'
+      + '<p class="nota">É onde cada aula quer chegar — o objetivo específico daquela aula.</p>');
+  }
+
   const itens = Array.isArray(po && po.itensPorDimensao) ? po.itensPorDimensao : [];
   if (itens.length) {
     const porEixo = new Map();
@@ -382,6 +549,10 @@ function paginaDaAluna(dados) {
       dados: c.dados,
       po: c.po,
       plano: c.plano,
+      /* AS FOLHAS VIAJAM COM O CICLO (11/12/2026) — sem elas o rótulo da coluna cai no formatador e
+       * a página diz «battement tendu perna ed 1». O campo estava no objeto carregado e era perdido
+       * AQUI, neste mapa que lista os campos à mão. */
+      capturas: c.capturas || {},
       temAula: aulasDoCiclo.length > 0,
     };
   });
@@ -398,7 +569,7 @@ function paginaDaAluna(dados) {
     ficha.push('ciclo ' + esc(c.meta.id || '—') + (periodo ? ' · ' + esc(periodo) : ''));
   });
 
-  const primeiro = referencia[0] || { dados: { aulas: {} }, po: null, plano: null, meta: {} };
+  const primeiro = referencia[0] || { dados: { aulas: {} }, po: null, plano: null, meta: {}, capturas: {} };
   const corpo = [
     /* SEM `<h1>` AQUI. A casca (`paginaEstado`) já escreve o título da página como `<h1>`, e um
      * segundo daria dois títulos de nível 1 no mesmo documento — que é o defeito de acessibilidade
@@ -416,8 +587,9 @@ function paginaDaAluna(dados) {
     ABA('anamnese', 'A minha anamnese', false),
     ABA('avaliacoes', 'As avaliações', false),
     '</div>',
-    PAINEL('trabalhei', true, abaOQueTrabalhei(primeiro.dados, alunaId)),
-    PAINEL('como-estou', false, abaComoEstou(primeiro.dados, alunaId, regua)),
+    PAINEL('trabalhei', true, abaOQueTrabalhei(primeiro.dados, alunaId, primeiro.capturas)),
+    PAINEL('como-estou', false, abaComoEstou(primeiro.dados, alunaId, regua, primeiro.po,
+      primeiro.capturas)),
     PAINEL('espera', false, abaOQueSeEspera(primeiro.po, primeiro.plano)),
     PAINEL('anamnese', false, abaAnamnese(d.anamneses, alunaId, d.professorNome)),
     PAINEL('avaliacoes', false, abaAvaliacoes(primeiro.meta, primeiro.dados, alunaId)),
@@ -531,7 +703,16 @@ async function carregarDaAluna({ env, alunaId, anamneses }) {
       lerJson(raizDoPacote + 'po-' + id + '.json'),
       lerJson(raizDoPacote + 'plano-' + id + '.json'),
     ]);
-    ciclos.push({ meta, dados, po, plano });
+    /* AS FOLHAS DE CAPTURA TAMBÉM (11/12/2026) — a página do aluno precisa do RÓTULO de cada
+     * coluna, e ele só existe na folha («Battement tendu · [Perna: ED 1ª]»). Sem elas, a lista da
+     * aula saía com a chave interna passada por um formatador («battement tendu perna ed 1»), que
+     * é o defeito de sempre: um identificador a fazer de nome. Lidas só das aulas que existem. */
+    const capturas = {};
+    for (const n of Object.keys(dados.aulas || {}).sort()) {
+      const c = await lerJson(raizDoPacote + 'captura-aula-' + n + '.json');
+      if (c) capturas[n] = c;
+    }
+    ciclos.push({ meta, dados, po, plano, capturas });
   }
 
   /* A RÉGUA VEM DO PLANO — a mesma que o documento do professor imprime desde a etapa 1 da Fase A.

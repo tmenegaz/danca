@@ -75418,3 +75418,89 @@ Aplicado a `provar-arvore-publicada`, `provar-cartao-da-aula`, `provar-navegacao
 `provar-paginacao` (as quatro que montam a árvore partilhada), e a `provar-ficha-na-listagem` e
 `provar-a-pagina-da-aluna` (as duas que a leem inteira). As quatro montadoras continuam a dar o que
 davam; o que muda é que deixam de depender da vez.
+
+## 11/12/2026 — O vocabulário inventado, os furos contra o plano, e as perguntas que ficam de fora
+
+**A frase que abriu isto:** «O que se quer alcançar seria um objetivos, né? […] Não entendi por que você
+colocou dessa maneira […] e não manteve os termos que a gente já tem […] Me parece que você inventou. E
+eu acho que tem alguma norma aí que proíbe você de inventar.» Está, e ela tem razão: **a expressão não
+existe** no `PLANO-DOS-RELATORIOS.md`, no `REGRAS.md`, no `PROTOCOLO.md`, no plano nem no PO. Fui eu
+que a escrevi, como `<h3>`, em dois ficheiros.
+
+### A decisão que já existia, e que eu não fui procurar
+
+**`marco` e `objetivo específico` são o mesmo objeto**, e o repositório já o tinha decidido:
+
+| onde | o que diz |
+|:--|:--|
+| `REGRAS.md`, pré-requisito 2 | «**Objetivo específico** da aula — o **marco parcial** daquela aula» |
+| `ARQUITETURA-AULA.md` §426 | «o objetivo específico: o **marco NN** do plano (Regra 2)» |
+| `REGISTRO-2026.md` §25/10 | «`marco` (é o **objetivo específico da aula**, não a sala)» |
+| `PLANO-AULA-E-OBSERVACAO.md` §358 | «é o **objetivo específico daquela aula** — o que o plano declara em `marcos-por-aula`» |
+| o dado deste ciclo | `objetivosEspecificos[i].objetivo` **é literalmente igual** a `marcosPorAula[i].marco` — as mesmas seis frases |
+
+E o que **não** é a mesma coisa: **objetivo geral do ciclo** (`objetivoGeral`, pré-requisito 1) e
+**horizonte** («objetivo geral de conjunto» no formulário do PO, ao longo de vários ciclos, e opcional).
+
+**Na tela fica um nome só — «Os marcos por aula»** —, e a lista imprime-se uma vez. Imprimir as duas
+era dizer a mesma coisa duas vezes com dois títulos, e era o que ela via. Quando um plano antigo não
+declarar `marcosPorAula`, lê-se `objetivosEspecificos` **e a página diz que leu de lá**.
+
+### Os quatro furos, medidos contra o plano
+
+| furo | o que o plano pede | o que havia | o que há |
+|:--|:--|:--|:--|
+| **EN05** | «que **objetivos** têm e não têm observação registrada», com três estados | contava **blocos** sem marca — outra pergunta | a cobertura dos **marcos**, com «com observação», «sem observação» e «sem aula lançada», e a contagem dos três |
+| **OB01/OB02** | «quais colunas concentraram `nao_vi`» e «a distribuição de marcas por coluna» | contava só o **total** por coluna | a quebra por valor («Bom 2 · Recomeçar 1») e a secção **«Onde o professor disse “não vi”»** |
+| **AL05** | «as marcas da última aula […] **contra a linha de base**» | mostrava a última aula, sem termo de comparação | **«Onde eu estava, e onde estou»**: o primeiro registo e o de agora, por aspecto |
+| **AL01/AL09** | «**o percurso de cada uma**» | dois números («2 de 6», «27 marcas») | **«O percurso de cada uma»**: o aspecto que mudou de marca, com a aula de antes e a de agora, e o bloco dito |
+
+**E o rótulo cru, que era o quinto:** «battement tendu perna ed 1 (centro)» — a chave interna passada
+por um formatador, o mesmo defeito do `demi-plie` a fazer de nome. O rótulo passa a vir da **folha de
+captura** («Battement tendu · [Perna: ED 1ª ○ - ●]»), em três degraus: o texto do item (quando o dado o
+traz), a coluna declarada, e só no fim o formatador. E o **bloco** passou a ser dito — sem ele, a mesma
+marca aparecia duas vezes com valores opostos (a Barra e o Centro) e lia-se como contradição.
+
+**Um defeito que a prova apanhou, e era meu, do mesmo dia:** ao passar o rótulo a vir da folha, a
+comparação «marca igual à da aula anterior» continuou a casar chave + **rótulo**, e um dos lados ia com
+a folha e o outro sem ela — nenhuma marca voltava a casar, e **toda a aula parecia nova**. A folha passa
+a viajar para os dois lados (`provar-a-pagina-da-aluna`, «uma aula sem marca nova di-lo»).
+
+### O alinhamento com as perguntas — e o que fica de fora
+
+O catálogo ([PLANO-PERGUNTAS-DA-PROVENIENCIA.md](./PLANO-PERGUNTAS-DA-PROVENIENCIA.md)) tem **76
+perguntas** firmadas. A tabela do §4.5 nova liga cada aba à família que ela responde, e o retrato medido
+é este: **28 cobertas · 7 parciais · 41 fora**.
+
+| família | cobertas | parciais | fora |
+|:--|--:|--:|--:|
+| CT continuidade | 5 | 1 | 4 |
+| AL percurso | 5 | 2 | 4 |
+| EN ensino | 4 | 0 | 5 |
+| OB instrumento | 3 | 1 | 5 |
+| TR turma e sala | 4 | 0 | 10 |
+| PE permanência | 1 | 0 | 3 |
+| PV proveniência | 2 | 3 | 4 |
+| GE gestão | 4 | 0 | 6 |
+
+**As duas conclusões que os números dão:** o **núcleo pedagógico** (EN, AL, OB, CT) está coberto e a
+**operação da escola** (TR, GE, PE) não — e é lá que estão as 10 de TR, que pedem **salas e horários**,
+e as 6 de GE, que pedem **série temporal da escola**. E as **5 de vocabulário** (EN06–EN09, TR07) não
+têm conceito no modelo: exigem o L10 antes de qualquer leitor.
+
+**E o §5 do catálogo está desactualizado no comércio.** Ele distribui as 76 por plano (7 / 14 / 46), e a
+unidade comercial passou a ser a **aula processada**, com franquias de 100 / 300 / 800 por mês
+(17/11/2026). «Que plano entrega que pergunta» deixou de ser a pergunta; a que fica é **que perguntas
+são entregues como relatório** e **que perguntas são a operação da escola**.
+
+### O buraco da checagem de identidade, dito para não se perder
+
+As duas páginas novas **não são medidas** pelo `check-identidade`: a checagem «Forma» (7a, a que proíbe
+uma página redeclarar um componente) corre sobre uma lista de **quatro** ficheiros, e a «Peça» gera a
+**casca de estado** com um corpo trivial. Por isso 23 verificações passaram com duas páginas a inventar
+classes — `.olho`, `.tabela` e `.vazio` não existem na folha, e `.ficha`, `.marca` e `.nota` **existem e
+significam outra coisa**. Fica por fechar, e fecha-se com a proposta de identidade (a próxima peça).
+
+`provar-a-pagina-do-professor` **57** e `provar-a-pagina-da-aluna` **53**. **Sete mutações mordem**: a
+palavra inventada de volta, os marcos impressos duas vezes, o `nao_vi` não contado, a chave crua no
+rótulo, o EN05 a contar blocos, «Como estou» sem a linha de base, e o rótulo cru na página da aluna.

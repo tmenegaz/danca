@@ -89,11 +89,21 @@ const anamneseMari = {
   respostas: { 'o-tendu': 'MARCA-SO-DA-MARI' },
 };
 
+/* AS FOLHAS DE CAPTURA VÃO COM O CICLO (11/12/2026) — é delas que sai o rótulo legível de cada
+ * coluna. Sem elas a página cai no formatador e diz «battement tendu perna ed 1»: o defeito que ela
+ * viu, e que só uma asserção com as folhas dentro apanha. */
+const CAPTURAS = {};
+for (const n of Object.keys(DADOS.aulas || {}).sort()) {
+  const arq = path.join(RAIZ, 'professores/demi-plie/ciclos',
+    'ciclo-01-breu-cortina-branca-bale-classico', 'captura-aula-' + n + '.json');
+  if (fs.existsSync(arq)) CAPTURAS[n] = JSON.parse(fs.readFileSync(arq, 'utf8'));
+}
+
 const montar = (extra) => pagina.paginaDaAluna(Object.assign({
   alunaId: 'vava', apelido: 'Vavá', escola: 'breu', escolaNome: 'Breu',
   modalidade: 'Balé clássico', professorNome: 'Demi Plié',
   regua: PLANO.reguaDaRubrica,
-  ciclos: [{ meta: META, dados: DADOS, po: PO, plano: PLANO }],
+  ciclos: [{ meta: META, dados: DADOS, po: PO, plano: PLANO, capturas: CAPTURAS }],
   anamneses: [anamneseVava, anamneseMari],
 }, extra || {})).corpo;
 
@@ -152,11 +162,63 @@ const comFalta = JSON.parse(JSON.stringify(DADOS));
 comFalta.aulas['06'] = { data: '2026-12-20', duracao_min: 45, presentes: ['mari'], ausentes: ['vava'],
   relatorio: { texto: 'ok', plano_seguido: 'sim' } };
 const semEla = montar({ ciclos: [{ meta: META, dados: comFalta, po: PO, plano: PLANO }] });
+/* O RECORTE É A LISTAGEM, E NÃO A PÁGINA (11/12/2026). A asserção procurava «Aula 06» no texto
+ * inteiro — e passou a falhar por uma razão BOA: a aba «O que se espera de mim» lista os **marcos
+ * por aula** do plano, e o marco da aula 06 tem de aparecer mesmo que ela não tenha estado lá. O
+ * que se quer medir é «a aula em que ela não esteve não gera ENTRADA na listagem empilhada», e o
+ * recorte é esse painel. */
+const painelTrabalhei = (texto) => {
+  const m = /<section role="tabpanel" id="painel-trabalhei"[^>]*>([\s\S]*?)<\/section>/.exec(texto);
+  return m ? m[1] : '';
+};
 conferir('a aula em que ela NÃO esteve não entra na lista dela',
-  semEla.indexOf('Aula 06') === -1, null);
+  painelTrabalhei(semEla).indexOf('Aula 06') === -1, painelTrabalhei(semEla).slice(0, 120));
+conferir('…e a listagem continua a ter as aulas em que esteve',
+  painelTrabalhei(semEla).indexOf('Aula 05') !== -1, null);
 
 conferir('…e uma marca que ela lançou aparece com o nome legível',
   paginaDaVava.indexOf('battement jete') !== -1 && paginaDaVava.indexOf('sustentar a transferencia') !== -1);
+
+/* ── OS NOMES SÃO OS DA CASA, E O QUE RESPONDE À PERGUNTA DELA (11/12/2026) ──────────────────── */
+conferir('a expressão inventada «O que se quer alcançar» não existe',
+  paginaDaVava.indexOf('O que se quer alcançar') === -1);
+conferir('…e a aba diz «Objetivo geral do ciclo»',
+  paginaDaVava.indexOf('Objetivo geral do ciclo') !== -1);
+conferir('…e «O horizonte», que é o «pra gente dominar o quê» do PO',
+  paginaDaVava.indexOf('O horizonte') !== -1
+    && paginaDaVava.indexOf('sustentar o en dehors') !== -1);
+conferir('…e «Os marcos por aula», uma vez só',
+  (paginaDaVava.match(/Os marcos por aula/g) || []).length === 1,
+  (paginaDaVava.match(/Os marcos por aula/g) || []).length);
+
+/* O RÓTULO CRU, e o bloco: «battement tendu perna ed 1» era a chave interna a fazer de nome. */
+conferir('nenhuma marca sai com a chave interna como nome',
+  !/perna ed \d|quadril ed \d/i.test(paginaDaVava));
+conferir('…e a listagem diz de que bloco é cada marca (Barra, Centro, Musicalidade)',
+  /Barra/.test(painelTrabalhei(paginaDaVava)) && /Centro/.test(painelTrabalhei(paginaDaVava)));
+
+/* «Como estou» CONTRA A LINHA DE BASE — o §4.2 pede-o, e a versão anterior não o fazia. */
+conferir('«Como estou» compara com a linha de base, e não só mostra a última aula',
+  paginaDaVava.indexOf('Onde eu estava, e onde estou') !== -1
+    && paginaDaVava.indexOf('Primeiro registo') !== -1
+    && paginaDaVava.indexOf('Agora') !== -1,
+  null);
+/* A REGRA, e não o acidente do dado: para a Vavá o PO e a linha de base coincidem, e a secção
+ * legitimamente não aparece. Acrescenta-se ao PO um aspecto que ninguém marcou — e ele tem de sair
+ * nomeado. */
+{
+  const poComAspectoNovo = JSON.parse(JSON.stringify(PO));
+  poComAspectoNovo.linhaDeBase = (poComAspectoNovo.linhaDeBase || [])
+    .concat([{ grupo: 'Um grupo que o registo não tocou', aspectosObservados: 'aspecto nunca marcado' }]);
+  const comAspecto = montar({ ciclos: [{ meta: META, dados: DADOS, po: poComAspectoNovo,
+    plano: PLANO, capturas: CAPTURAS }] });
+  conferir('…e nomeia o aspecto que o PO declara e a linha de base nunca marcou',
+    comAspecto.indexOf('Declarados na linha de base') !== -1
+      && comAspecto.indexOf('aspecto nunca marcado') !== -1,
+    comAspecto.slice(comAspecto.indexOf('linha de base'), comAspecto.indexOf('linha de base') + 200));
+  conferir('…e não o diz quando não falta nenhum',
+    paginaDaVava.indexOf('Declarados na linha de base') === -1);
+}
 
 conferir('«O que se espera de mim» traz o objetivo do plano, nas palavras dele',
   paginaDaVava.indexOf(String(PLANO.objetivoGeral).slice(0, 40)) !== -1, PLANO.objetivoGeral);
