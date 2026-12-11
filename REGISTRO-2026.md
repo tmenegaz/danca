@@ -74973,3 +74973,37 @@ responde o que a etapa 2 prometeu: **aula 04 → `["formativa"]`, aula 08 → `[
 presente deste repositório tem **cinco caminhos de escrita** que não passam pelo worktree. Antes de
 dizer que falta um passo, lê-se o gatilho de quem o dá. É a mesma família do «o worktree não sabe que o
 remoto mudou» — só que desta vez o que eu não sabia era que o fluxo já estava a correr.
+
+## 11/12/2026 — «Arquivo de dados inválido»: o ciclo não abria porque a regra de 06/11 recusava duas pastas
+
+**O defeito, medido no ar e não suposto.** A pesquisadora abriu o lançamento do Breu no shard
+(`lastro-teste`), digitou a senha de teste e recebeu **«não abri …: arquivo de dados inválido»**. Disse
+ela, com razão: «já digitei a senha do professor, então não tá funcionando o que você disse que
+estaria funcionando». E limpou cache, cookies e `localStorage` três vezes — o sintoma mandava-a para a
+senha, e a senha não tinha culpa nenhuma.
+
+**A causa, e é uma linha.** No shard a árvore publicada é `publicacao/<escola>/<turma>/` servida na
+raiz (`wrangler.lastro-teste.jsonc`), e a página manda o caminho que ela própria usa para ler o
+ficheiro: `breu/cortina-branca-bale-classico/ciclo-01-…-dados.json` — **duas** pastas.
+`partesDoCaminhoDeDados` (06/11/2026) aceitava **uma**, e recusava a segunda com esta razão escrita no
+comentário: «`../x/<nome>` e `a/b/<nome>` são recusados aqui». O `a/b/<nome>` **era** o caminho
+legítimo, e a regra estava a proteger-se do que ela própria produzia.
+
+**A trava certa não é contar as pastas.** O que torna `../x` perigoso é poder SAIR da árvore, e um
+segmento que só admite `[a-z0-9-]` não tem `.`, não tem `/` e não pode ser vazio. Com essa regra em
+cada segmento, um caminho de duas ou de dez pastas chega ao mesmo lugar: a um subdirectório legítimo.
+O número de pastas deixa de ser uma pergunta de segurança e passa a ser um tecto declarado
+(**quatro**), que existe para o erro ser claro. As recusas que importam continuam todas: `..`, `./`,
+maiúsculas, segmento vazio, `a.b`, `a_b`, e o caminho que acaba em barra.
+
+**As medidas.** `provar-o-ciclo-abre-no-shard` novo, **25 asserções**, com o leitor verdadeiro
+(`criarLeitorDeDados`) contra uma árvore com a FORMA da publicação — a asserção que hoje falha em
+produção é a primeira: *o leitor acha o ficheiro em `breu/cortina-branca-bale-classico/<nome>`*.
+**Quatro mutações, todas mordem:** voltar a exigir uma pasta → **9**; aceitar qualquer segmento → **7**;
+aceitar `..` → **3**; tirar o tecto → **3**.
+
+**E fica dito o que isto custou.** A regra de 06/11 tinha uma prova — `provar-abrir-o-ciclo`, 62
+asserções — que foi **apagada a 20/11** por medir «um mundo expurgado» (`batata`, `calango`,
+`perna-boa`). As asserções que ela levava eram sobre o ciclo daquelas escolas; a REGRA do caminho
+ficou de fora, sem nada a medi-la. Um defeito que dormiu três semanas num sítio de onde a prova tinha
+sido removida: não é azar, é o que acontece quando se apaga a prova e não se reinscreve a regra.
