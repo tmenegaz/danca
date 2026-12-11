@@ -498,8 +498,13 @@
         "surpresas": "",
         "ajustes": ""
       },
-      "ultimo_lancamento": "2026-12-04T19:25"
+      "ultimo_lancamento": "2026-12-11T13:30"
     }
   },
-  "_nota": "JSON de dados do ciclo: `aulas` traz as 6 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO."
+  "_nota": "JSON de dados do ciclo: `aulas` traz as 6 aula(s) já lançada(s), PRESERVADAS por esta geração; `elenco` é quem a turma observa HOJE, e `apelidos` é o mapa de nomes de hoje mais o de quem já apareceu nas aulas. Gerado pelo «Guardar» do PO.",
+  "ajustes": [],
+  "motivo": "teste",
+  "ajustado_por": "eu",
+  "ajustado_em": "2026-12-11T13:30",
+  "ajuste_de": "ciclo-01-breu-cortina-branca-bale-classico-dados.json"
 }
