@@ -191,20 +191,114 @@ const blocosDaCaptura = (captura) =>
   ((captura && Array.isArray(captura.blocos)) ? captura.blocos : [])
     .filter((b) => b && b.tipo === 'tabela' && b.chave);
 
-/** Os pares [rótulo da coluna, valor] de um bloco, para uma pessoa (ou para um par dela). */
+/* ═══ AS DUAS CONVENÇÕES DE CHAVE, E A MARCA QUE SE PERDIA (§2.1, 11/12/2026) ═════════════════
+ *
+ * O DEFEITO, medido no ciclo real: o bloco `Solo` da aula 01 tem **6 marcas reais** no dado, e o
+ * relatório que se entrega imprime `—` em todas as células.
+ *
+ * A CAUSA, lida nos ficheiros. O dado desta aula guarda a marca pelo **nome do exercício**
+ * (`battement_jete`, `plie`, `releve`); a captura que o relatório percorre declara as colunas por
+ * **exercício + notação** (`battement_jete_perna_5_5`, `releve_perna_ed_5`). Nenhuma casa — e o
+ * mesmo ciclo tem as duas convenções: as aulas 01, 02 e 04 usam a antiga, as 05 e 06 a nova.
+ *
+ * «Isto não é cosmético — é perda de evidência no documento que se entrega. O professor lançou; o
+ * relatório diz que não há nada.» (`PLANO-DOS-RELATORIOS.md` §2.1.)
+ *
+ * A REGRA, e o que ela NÃO faz:
+ *
+ *   1. **a chave exata vence** — é a convenção de hoje, e nada muda no que já casava;
+ *   2. **sem chave exata, procura-se o EXERCÍCIO**: uma chave do dado que seja o prefixo da coluna,
+ *      seguida de `_` (`battement_jete` → `battement_jete_perna_5_5`). Se houver mais do que uma, a
+ *      **mais específica** ganha — senão duas colunas de exercícios diferentes disputavam a mesma
+ *      marca por acidente de prefixo;
+ *   3. **a marca herdada VAI MARCADA** (`origem: 'herdada'`), e o relatório imprime-a com o sinal e
+ *      o aviso. Sem isso, a correcção trocava uma mentira por outra: o documento diria que se
+ *      marcaram as duas notações de um exercício quando o registo só diz «o exercício».
+ *
+ * O QUE A HERANÇA NÃO É: não é inventar notação. O valor é o do professor, palavra por palavra; o
+ * que a coluna acrescenta é a NOTAÇÃO que aquela aula não declarava — e o sinal `†` diz isso na
+ * cara de quem lê, e a nota abaixo da tabela diz por palavras.
+ */
+const chaveExata = (objeto, chave) => Boolean(objeto && chave
+  && Object.prototype.hasOwnProperty.call(objeto, chave));
+
+/** A chave do dado que é o EXERCÍCIO de uma coluna — a mais específica, ou nenhuma. */
+function exercicioDaColuna(daPessoa, coluna) {
+  const alvo = String((coluna && coluna.chave) || '');
+  if (!alvo || !daPessoa || typeof daPessoa !== 'object') return null;
+  const candidatas = Object.keys(daPessoa)
+    .filter((k) => k && alvo.indexOf(k + '_') === 0)
+    .filter((k) => daPessoa[k] !== undefined && daPessoa[k] !== null && daPessoa[k] !== '')
+    .sort((a, b) => b.length - a.length);
+  return candidatas.length ? candidatas[0] : null;
+}
+
+/** A marca de UMA coluna: `{ valor, origem, de }` — `exata`, `herdada` ou `ausente`. */
+function marcaDaColuna(daPessoa, coluna) {
+  if (!daPessoa || typeof daPessoa !== 'object') return { valor: undefined, origem: 'ausente' };
+  const chave = String((coluna && coluna.chave) || '');
+  if (chaveExata(daPessoa, chave)) return { valor: daPessoa[chave], origem: 'exata' };
+  const de = exercicioDaColuna(daPessoa, coluna);
+  if (de) return { valor: daPessoa[de], origem: 'herdada', de };
+  return { valor: undefined, origem: 'ausente' };
+}
+
+/**
+ * AS CHAVES QUE NÃO SÃO DE COLUNA NENHUMA — para o relatório poder CONTAR o que não casou.
+ *
+ * Uma marca que não é de nenhuma coluna não se imprime (não há onde), e o §2.1 pede que se diga
+ * quantas ficaram de fora. É o que separa «esta aula não tem marcas» de «tem, e a vista não as
+ * encontrou» — a mesma família de erro do «sem apelido» nas fichas.
+ */
+function chavesSemColuna(aula, bloco) {
+  const doBloco = (aula && aula[bloco.chave]) || null;
+  if (!doBloco || bloco.grao === 'dupla' || Array.isArray(doBloco)) return [];
+  const colunas = Array.isArray(bloco.colunas) ? bloco.colunas : [];
+  const herdadas = new Set();
+  colunas.forEach((c) => {
+    Object.keys(doBloco).forEach((quem) => {
+      if (!chaveExata(doBloco[quem], c.chave)) {
+        const de = exercicioDaColuna(doBloco[quem], c);
+        if (de) herdadas.add(quem + '\u0000' + de);
+      }
+    });
+  });
+  const fora = [];
+  Object.keys(doBloco).forEach((quem) => {
+    const daPessoa = doBloco[quem];
+    if (!daPessoa || typeof daPessoa !== 'object' || Array.isArray(daPessoa)) return;
+    Object.keys(daPessoa).forEach((chave) => {
+      if (colunas.some((c) => c.chave === chave)) return;
+      if (herdadas.has(quem + '\u0000' + chave)) return;
+      const valor = daPessoa[chave];
+      if (valor === undefined || valor === null || valor === '') return;
+      fora.push({ quem, chave });
+    });
+  });
+  return fora;
+}
+
+/**
+ * Os pares `[rótulo da coluna, valor, origem]` de um bloco, para uma pessoa (ou para um par dela).
+ * O terceiro elemento é NOVO (11/12/2026) e é opcional para quem só lê os dois primeiros: quem
+ * imprime a marca escolhe se quer dizer que ela foi herdada do exercício.
+ */
 function marcasDaPessoa(aula, bloco, quem) {
   const doBloco = (aula && aula[bloco.chave]) || null;
   if (!doBloco) return [];
   if (bloco.grao === 'dupla') {
     const par = (Array.isArray(doBloco) ? doBloco : [])
       .find((p) => p && (p.p1 === quem || p.p2 === quem));
-    return par ? bloco.colunas.map((c) => [c.rotulo, par[c.chave]]) : [];
+    return par ? bloco.colunas.map((c) => [c.rotulo, par[c.chave], 'exata']) : [];
   }
   const daPessoa = doBloco[quem];
   if (daPessoa === undefined || daPessoa === null) return [];
   // A linha de base revisitada tem uma marca POR ITEM do PO: ali o dado é uma LISTA de itens.
-  if (Array.isArray(daPessoa)) return daPessoa.map((x) => [x.item, x.marca]);
-  return bloco.colunas.map((c) => [c.rotulo, daPessoa[c.chave]]);
+  if (Array.isArray(daPessoa)) return daPessoa.map((x) => [x.item, x.marca, 'exata']);
+  return bloco.colunas.map((c) => {
+    const m = marcaDaColuna(daPessoa, c);
+    return [c.rotulo, m.valor, m.origem];
+  });
 }
 
 /** O valor de uma marca, para texto: booleano vira sim/não; vazio vira `—`. */
@@ -426,9 +520,37 @@ function mdRelatorio(m, dados, aulas, prov, captura) {
       }
       l.push(`| Aluna(o) | ${b.colunas.map((c) => c.rotulo).join(' | ')} |`);
       l.push(`|:--|${b.colunas.map(() => ':--:').join('|')}|`);
-      a.presentes.forEach((k) => l.push(`| ${nome(k)} | ` +
-        marcasDaPessoa(a, b, k).map(([, v]) => mdValor(v)).join(' | ') + ' |'));
+      /* A MARCA HERDADA VAI COM O SINAL, E A TABELA DIZ PORQUÊ (11/12/2026 — o §2.1).
+       *
+       * O documento que se entrega imprimia `—` em todas as células de uma aula com marcas reais,
+       * porque o dado guarda o EXERCÍCIO e a captura declara a NOTAÇÃO. A herança devolve a
+       * evidência — e o `†` impede que a devolução se leia como outra coisa: sem ele, a tabela
+       * diria que se marcaram duas notações quando o registo diz «o exercício».
+       *
+       * A NOTA CONTA também o que NÃO casou com coluna nenhuma. Uma marca que ninguém imprime não
+       * pode desaparecer em silêncio: é a diferença entre «esta aula não tem marcas» e «tem, e a
+       * vista não as encontrou». */
+      let herdadas = 0;
+      a.presentes.forEach((k) => {
+        const marcas = marcasDaPessoa(a, b, k);
+        marcas.forEach(([, , o]) => { if (o === 'herdada') herdadas += 1; });
+        l.push(`| ${nome(k)} | ` + marcas
+          .map(([, v, o]) => mdValor(v) + (o === 'herdada' ? ' †' : '')).join(' | ') + ' |');
+      });
       l.push('');
+      if (herdadas) {
+        l.push(`† ${herdadas === 1 ? '1 marca vem' : herdadas + ' marcas vêm'} do **exercício**, e `
+          + 'não da notação: o registo desta aula é anterior à convenção que declara a notação '
+          + 'em cada coluna. O valor é o que o professor lançou, palavra por palavra; o que a '
+          + 'coluna acrescenta é a notação, e ela vale para todas as colunas daquele exercício.', '');
+      }
+      const fora = chavesSemColuna(a, b);
+      if (fora.length) {
+        l.push(`*${fora.length === 1 ? '1 marca desta aula' : fora.length + ' marcas desta aula'} `
+          + (fora.length === 1 ? 'não casa' : 'não casam')
+          + ' com nenhuma coluna do ciclo, e por isso não se imprime aqui:* '
+          + fora.map((x) => '`' + x.chave + '`').join(' · ') + '.', '');
+      }
     });
   }
   l.push('### Ocorrências físicas (P-22)', '',
@@ -884,6 +1006,9 @@ const Vistas = {
     marcasDaPessoa,
     linhaDoBloco,
     chaveDoItem,
+    /* AS DUAS CONVENÇÕES DE CHAVE (§2.1, 11/12/2026) — exportadas para a prova medir a REGRA e a
+     * contagem, e não a substituição que ela fez num caso real. */
+    marcaDaColuna, exercicioDaColuna, chavesSemColuna,
     /* O NOME DO CAMPO, LEGÍVEL (11/12/2026) — exportado para a prova medir a REGRA e não a
      * substituição que ela fez num caso: uma chave nova tem de sair legível sem ninguém a acrescentar
      * ao dicionário. */
