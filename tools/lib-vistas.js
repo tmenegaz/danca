@@ -380,6 +380,37 @@ function linhaDoBloco(aula, bloco, quem) {
 
 const SEM_CAPTURA = '[Preencher: o captura-XX.json do ciclo não chegou à vista — sem ele não se sabe'
   + ' o que este ciclo observa (blocos, colunas e chaves).]';
+/* ═══ A RÉGUA DA TURMA NO DOCUMENTO (etapa 1 da Fase A, 11/12/2026) ══════════════════════════════
+ *
+ * O DEFEITO, e não é de texto: os documentos que o professor entrega imprimem as marcas — `Bom`,
+ * `Precisa melhorar` — **sem dizer com que régua se mede**. Quem lê o papel não sabe se `Bom` é o
+ * primeiro de três níveis ou de quatro, nem qual é o pior de todos. A informação existe: o plano do
+ * ciclo declara-a em `reguaDaRubrica`, e o formulário já a lê para desenhar os campos. O documento
+ * não a recebia, e uma escala sem escala lê-se como opinião.
+ *
+ * **A LISTA DE RECURSO DO FORMULÁRIO NÃO VEM PARA AQUI.** O formulário tem uma
+ * (`Satisfatório · Razoável · Em desenvolvimento · Não se aplica`) porque não pode ficar sem campo
+ * nenhum quando o ciclo não declara régua — é a diferença entre «esta turma mede assim» e «ninguém
+ * declarou nada». No papel, essa lista seria uma afirmação sobre a turma: diria que ela mede por
+ * níveis que ninguém declarou. Sem régua declarada, o documento **declara a lacuna**.
+ */
+const reguaDoPlano = (plano) => ((plano && plano.reguaDaRubrica) || [])
+  .filter((x) => typeof x === 'string' && x.trim())
+  .map((x) => x.trim());
+
+function secaoDaRegua(plano, nivel) {
+  const n = reguaDoPlano(plano);
+  if (!n.length) {
+    return [(nivel || '###') + ' A régua com que se mede', '',
+      '[Preencher: a régua da turma — o plano deste ciclo não declara a seção «Régua da rubrica»,',
+      'e os níveis não se inventam.]', ''];
+  }
+  return [(nivel || '###') + ' A régua com que se mede', '',
+    `- ${n.join(' · ')}`, '',
+    '> A régua é a da **turma**: vem do plano do ciclo, e as marcas deste documento são dela,',
+    '> palavra por palavra.', ''];
+}
+
 /**
  * A LINHA DE BASE DO ACOMPANHAMENTO (§2.4, 11/12/2026).
  *
@@ -415,7 +446,7 @@ function secaoDaLinhaDeBaseDoAcompanhamento(po) {
   return l;
 }
 
-function mdAcompanhamento(m, dados, chave, aulas, prov, captura, po) {
+function mdAcompanhamento(m, dados, chave, aulas, prov, captura, po, planoDoCiclo) {
   const nome = dados.apelidos[chave] || chave;
   const l = [
     '---',
@@ -438,6 +469,7 @@ function mdAcompanhamento(m, dados, chave, aulas, prov, captura, po) {
     '> **Material do professor.** Vista descritiva do que foi lançado no ciclo — lê os dados,',
     '> não classifica e não conclui (P-06).', '',
     ...secaoDaLinhaDeBaseDoAcompanhamento(po),
+    ...secaoDaRegua(planoDoCiclo, '##'),
     '## Linha do tempo', '',
   ];
   for (const k of aulas) {
@@ -531,12 +563,13 @@ function mdEntradaCaderno(m, dados, id, captura) {
   l.push('');
   return l;
 }
-function mdCaderno(m, dados, aulas, prov, captura) {
+function mdCaderno(m, dados, aulas, prov, captura, planoDoCiclo) {
   const l = [
     `# Caderno — Ciclo ${m.id} · ${m.escola}` +
       `${m.duracao_min ? ` · ${m.duracao_min} min por aula` : ''}`, '',
     ...linhasDeGeracao(prov),
     ...mdAjuste(prov && prov.ajuste),
+    ...secaoDaRegua(planoDoCiclo, '##'),
   ];
   for (const k of aulas) l.push(...mdEntradaCaderno(m, dados, k, captura));
   return l.join('\n');
@@ -611,7 +644,7 @@ function tabelaDasCondicoes(aula, dados, cc, plano) {
   return linhas;
 }
 
-function mdRelatorio(m, dados, aulas, prov, captura) {
+function mdRelatorio(m, dados, aulas, prov, captura, planoDoCiclo) {
   const id = aulas[0];                       // o filtro garante UMA aula (ver o §3.5)
   const a = dados.aulas[id], cc = a.condicoes_contorno;
   const nome = (k) => dados.apelidos[k] || k;
@@ -650,6 +683,7 @@ function mdRelatorio(m, dados, aulas, prov, captura) {
     '## 2. Condições de contorno (P-11)', '',
     ...tabelaDasCondicoes(a, dados, cc, plano),
     '',
+    ...secaoDaRegua(planoDoCiclo, '##'),
     '## 3. Observações por dimensão', '',
   ];
   // AS COLUNAS DO CICLO — os blocos e as chaves que o ciclo declara (`captura-XX.json`). Antes,
@@ -1239,12 +1273,12 @@ function linhasDeGeracao(prov) {
 const Vistas = {
   // `captura` é o `captura-XX.json` do ciclo: os blocos, os rótulos e as CHAVES que o ciclo
   // declara. Quem chama passa; sem ele, a vista imprime a lacuna em vez de inventar as colunas.
-  caderno: ({ meta, dados, aulas, prov, captura } = {}) =>
-    mdCaderno(meta, dados, aulas, prov, captura),
-  relatorio: ({ meta, dados, aulas, prov, captura } = {}) =>
-    mdRelatorio(meta, dados, aulas, prov, captura),
-  acompanhamento: ({ meta, dados, aluna, aulas, prov, captura, po } = {}) =>
-    mdAcompanhamento(meta, dados, aluna, aulas, prov, captura, po),
+  caderno: ({ meta, dados, aulas, prov, captura, plano } = {}) =>
+    mdCaderno(meta, dados, aulas, prov, captura, plano),
+  relatorio: ({ meta, dados, aulas, prov, captura, plano } = {}) =>
+    mdRelatorio(meta, dados, aulas, prov, captura, plano),
+  acompanhamento: ({ meta, dados, aluna, aulas, prov, captura, po, plano } = {}) =>
+    mdAcompanhamento(meta, dados, aluna, aulas, prov, captura, po, plano),
   guia: ({ meta, po, plano, aula, data, prov } = {}) => mdGuia(meta, po, plano, aula, data, prov),
   musicalidade: ({ meta, po, plano, prov } = {}) => mdMusicalidade(meta, po, plano, prov),
   // as peças puras que o formulário já usava fora dos builders — uma definição, sem cópia
