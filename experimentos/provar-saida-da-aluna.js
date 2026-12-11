@@ -198,8 +198,10 @@ async function principal() {
    * ══════════════════════════════════════════════════════════════════════════════════════════ */
   console.log('\nA — o registo tem id, e o mesmo apelido pode ser outra pessoa');
   const ghA = githubDeBolso();
+  /* O TELEFONE PASSOU A SER OBRIGATÓRIO NO CADASTRO (10/12/2026) — é ele que distingue duas alunas
+   * com o mesmo nome na lista de quem pede um acesso. Um número de prova, e não o de ninguém. */
   const criar = (apelido, cpf) => pedir(env, '/api/bastidores/aluna',
-    { apelido, cpf, token: TOKEN }, { fetchImpl: ghA.fetchFalso });
+    { apelido, cpf, telefone: '(53) 99999-0000', token: TOKEN }, { fetchImpl: ghA.fetchFalso });
 
   await comResumos([], async () => {
     const a1 = await criar('Aluno A', CPF.A);
@@ -446,7 +448,7 @@ async function principal() {
     try {
       const novo = await pedir(envE, '/api/bastidores/matricula', {
         aluna: 'Aluno A', modalidade: 'Balé clássico', professor: 'Demi Plier',
-        cpf: CPF.A, token: TOKEN_E,
+        cpf: CPF.A, telefone: '(53) 99999-0000', token: TOKEN_E,
       }, { fetchImpl: ghE.fetchFalso });
       provar('o vínculo da segunda é gravado (201)', novo.status === 201,
         novo.dados && novo.dados.erro);
@@ -511,7 +513,7 @@ async function principal() {
     await comResumos([], async () => {
       const novo = await pedir(envE2, '/api/bastidores/matricula', {
         aluna: 'Aluno A', modalidade: 'Balé clássico', professor: 'Demi Plier',
-        cpf: CPF.A, token: TOKEN_E2,
+        cpf: CPF.A, telefone: '(53) 99999-0000', token: TOKEN_E2,
       }, { fetchImpl: ghE2.fetchFalso });
       provar('a aluna é recriada (201)', novo.status === 201, novo.dados && novo.dados.erro);
       provar('…e o id dela NÃO é o que os vínculos antigos reivindicam',
@@ -571,7 +573,7 @@ async function principal() {
       /* ── A PRIMEIRA PASSAGEM ── */
       const p1 = await pedir(envP, '/api/bastidores/matricula', {
         aluna: 'Vavá', modalidade: 'Balé clássico', professor: 'Demi Plier',
-        cpf: CPF.A, token: TOKEN_P,
+        cpf: CPF.A, telefone: '(53) 99999-0000', token: TOKEN_P,
       }, { fetchImpl: gh.fetchFalso });
       provar('com CPF, a aluna nasce (201)', p1.status === 201, p1.dados && p1.dados.erro);
       const registos1 = JSON.parse(kvP.dados.get(RAIZ + '/alunas') || '[]');
@@ -582,7 +584,7 @@ async function principal() {
 
       const outroCpfMesmaPessoa = await pedir(envP, '/api/bastidores/matricula', {
         aluna: 'Vavá B', modalidade: 'Jazz', professor: 'Demi Plier',
-        cpf: CPF.A, token: TOKEN_P,
+        cpf: CPF.A, telefone: '(53) 99999-0000', token: TOKEN_P,
       }, { fetchImpl: gh.fetchFalso });
       provar('duas alunas ACTIVAS com o mesmo CPF é 409 — é a mesma pessoa, e ela não está duas '
         + 'vezes na escola',
@@ -595,7 +597,7 @@ async function principal() {
       provar('a aluna sai (200)', saiu.status === 200, saiu.dados && saiu.dados.erro);
       const voltou = await pedir(envP, '/api/bastidores/matricula', {
         aluna: 'Vavá', modalidade: 'Jazz', professor: 'Demi Plier',
-        cpf: CPF.A, token: TOKEN_P,
+        cpf: CPF.A, telefone: '(53) 99999-0000', token: TOKEN_P,
       }, { fetchImpl: gh.fetchFalso });
       provar('a mesma pessoa volta: é 201, com passagem NOVA', voltou.status === 201,
         voltou.dados && voltou.dados.erro);

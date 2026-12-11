@@ -604,6 +604,85 @@ const REDE = { ip: '203.0.113.9', asn: 1234, colo: 'GRU', pais: 'BR' };
       !/codigo=/.test(URL_DO_LINK), null);
   }
 
+  console.log('\nJ. A lista do seletor — o nome, o CPF MASCARADO e o telefone');
+  {
+    const kv = criarKv();
+    await kv.put('bastidores/breu/alunas', JSON.stringify([
+      { id: 'vava', apelido: 'Vavá', cpf: '46143489005', telefone: '(53) 99999-0000', criadaEm: T0, pessoaId: 'vava' },
+      { id: 'maju', apelido: 'Maju', cpf: '11144477735', criadaEm: T0, pessoaId: 'maju' },
+      { id: 'zefa', apelido: 'Zefa', cpf: '52998224725', criadaEm: T0, pessoaId: 'zefa', desligadaEm: T0 },
+    ]));
+    const lista = await acessos.alunasParaOSeletor({ kv, escola: 'breu' });
+
+    provar('a lista abre', lista.ok === true, lista.erro);
+    provar('…e traz só as ATIVAS — quem saiu não recebe acesso a um relatório que já não se escreve',
+      lista.alunas.length === 2 && !lista.alunas.some((a) => a.id === 'zefa'), lista.alunas.map((a) => a.id));
+    provar('…por ordem de nome, para se procurar de cima para baixo',
+      lista.alunas.map((a) => a.apelido).join(',') === 'Maju,Vavá', lista.alunas.map((a) => a.apelido));
+
+    /* O CPF NUNCA SAI INTEIRO. É a asserção que dá sentido ao mascaramento: se o número aparecesse
+     * completo em qualquer campo, a máscara seria decoração. */
+    const tudo = JSON.stringify(lista.alunas);
+    provar('…e o CPF NÃO aparece inteiro em lado nenhum da resposta',
+      tudo.indexOf('46143489005') === -1 && tudo.indexOf('11144477735') === -1, null);
+
+    const vava = lista.alunas.find((a) => a.id === 'vava') || {};
+    provar('…e o mascarado mostra os TRÊS primeiros e os TRÊS últimos dígitos',
+      vava.cpfMascarado === '461.***.***-005', vava.cpfMascarado);
+    provar('…com o miolo tapado', /\*\*\*/.test(vava.cpfMascarado), null);
+    provar('…e o telefone vem, para distinguir duas com o mesmo nome', vava.telefone === '(53) 99999-0000', vava.telefone);
+    const maju = lista.alunas.find((a) => a.id === 'maju') || {};
+    provar('…e vem vazio quando a aluna ainda não tem número (o registo antigo não é erro)',
+      maju.telefone === '', maju.telefone);
+
+    /* A MÁSCARA É A MESMA REGRA EM TODA A PARTE, e é pura: mede-se sem passar pelo KV. */
+    provar('um CPF de menos de seis dígitos fica TODO tapado, em vez de deixar adivinhar o resto',
+      liberacao.mascararCpf('123') === '***.***.***-**', liberacao.mascararCpf('123'));
+    provar('…e um registo sem CPF não inventa um', liberacao.mascararCpf('') === '', liberacao.mascararCpf(''));
+
+    /* O `id` É A CHAVE DO PEDIDO, e a rota confirma-o contra a lista da escola. */
+    const achada = await acessos.alunaPorId({ kv, escola: 'breu', id: 'vava' });
+    provar('a aluna acha-se pelo `id`', achada.ok === true && achada.aluna.apelido === 'Vavá', achada);
+    provar('…e o par devolvido NÃO leva o CPF', achada.aluna.cpf === undefined && achada.aluna.cpfMascarado === undefined,
+      achada.aluna);
+    const inventado = await acessos.alunaPorId({ kv, escola: 'breu', id: 'nao-existe' });
+    provar('um `id` que não existe não passa', inventado.ok === false && inventado.campo === 'alunaId', inventado);
+    const desligada = await acessos.alunaPorId({ kv, escola: 'breu', id: 'zefa' });
+    provar('…e o de quem saiu da escola também não', desligada.ok === false, desligada);
+    const naOutra = await acessos.alunaPorId({ kv, escola: 'clablun', id: 'vava' });
+    provar('…nem o de uma aluna de outra escola', naOutra.ok === false, naOutra);
+
+    /* A ROTA DA LISTA PEDE BILHETE — ela nomeia as alunas da escola, e uma leitura que nomeia
+     * alguém não é uma leitura aberta (a regra do `0b`, 10/12). */
+    const env = {
+      ESCOLA_SLUG: 'breu', ESCOLA_HABILITADA: 'sim', PADD_KV: kv,
+      SENHA_ADMIN: 's', SENHA_PROFESSOR: 'p', PROFESSOR_SLUG: 'demi-plie',
+      PROFESSOR_NOME: 'Demi Plié', SENHA_CRIPTO: 'c',
+      ASSETS: { async fetch() { return { ok: false, status: 404, json: async () => ({}), text: async () => '' }; } },
+    };
+    const BASE = 'https://breu.exemplo.com';
+    const semBilhete = await bastidores.fetch(
+      new Request(BASE + '/api/bastidores/alunas-para-o-link'), env, {});
+    provar('a lista recusa sem bilhete (401)', semBilhete.status === 401, semBilhete.status);
+    const corpoSem = await semBilhete.json().catch(() => ({}));
+    provar('…e a recusa diz a quem pedir, em vez de dizer «não autorizado»',
+      /secretaria/i.test(String(corpoSem.erro || '')), corpoSem.erro);
+
+    const sessao = await bastidores.fetch(new Request(BASE + '/api/bastidores/validar-producao', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha: 's' }),
+    }), env, {});
+    const bilhete = (await sessao.json().catch(() => ({}))).token || '';
+    const comBilhete = await bastidores.fetch(new Request(BASE + '/api/bastidores/alunas-para-o-link', {
+      headers: { 'x-lastro-token': bilhete },
+    }), env, {});
+    const corpo = await comBilhete.json().catch(() => ({}));
+    provar('…e com bilhete devolve a lista', comBilhete.status === 200 && Array.isArray(corpo.alunas)
+      && corpo.alunas.length === 2, corpo.alunas && corpo.alunas.length);
+    provar('…sem o CPF inteiro em lado nenhum da resposta',
+      JSON.stringify(corpo).indexOf('46143489005') === -1, null);
+  }
+
   console.log('\nI. O expurgo leva as duas chaves novas');
   {
     const fixas = expurgar.chavesFixasDaEscola('breu');

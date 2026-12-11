@@ -45,7 +45,7 @@
  * estava tudo lá», e não «erro em 300 linhas».
  */
 
-const { normalizarCpf } = require('./cadastro-da-escola.js');
+const { normalizarCpf, normalizarTelefone } = require('./cadastro-da-escola.js');
 
 /* OS NOMES DE COLUNA QUE SE ACEITAM. A escola escreve o cabeçalho que quiser — «Nome», «nome da
  * aluna», «Apelido», «Aluno», «Documento» —, e o que se compara é a forma normalizada (sem
@@ -60,6 +60,13 @@ const COLUNAS = {
   professor: ['professor', 'professora', 'nome do professor', 'nome da professora',
     'professor que vai fazer a anamnese', 'professor da anamnese', 'professor responsável',
     'professor responsavel', 'professor(a)'],
+  /* O TELEFONE ENTROU A 10/12/2026, e é o único campo desta carga que **não é exigido**. A razão é
+   * prática: os ficheiros que as escolas já têm não trazem a coluna, e uma carga que recusasse todas
+   * as linhas por um campo que não existia ontem seria uma parede. Quando a coluna vem e a célula
+   * está vazia, também passa — quem preenche é a direção, na ficha. O que o telefone serve está dito
+   * no `bastidores.js`: é ele que distingue quatro «Maria Júlia» na lista de quem pede um acesso. */
+  telefone: ['telefone', 'celular', 'whatsapp', 'telefone da aluna', 'telefone do aluno',
+    'celular da aluna', 'celular do aluno', 'whatsapp da aluna', 'whatsapp do aluno', 'fone'],
 };
 
 /** A forma de comparação: sem acentos, sem maiúsculas, sem espaços repetidos. */
@@ -290,6 +297,7 @@ function analisar(opcoes) {
     const cpfBruto = valor('cpf');
     const modalidadeBruta = valor('modalidade');
     const professorBruto = valor('professor');
+    const telefoneBruto = valor('telefone');
 
     /* A ORDEM DAS PERGUNTAS É A DA LETRA DELA — nome, CPF, modalidade, professor —, e a
      * mensagem é a primeira que falha: quem corrige um CSV corrige uma coisa de cada vez, e
@@ -413,10 +421,16 @@ function analisar(opcoes) {
     cpfDaCarga.set(cpf.valor, numeroDaLinha);
     apelidoDaCarga.set(normalizar(apelido), numeroDaLinha);
     novos += 1;
+    /* O TELEFONE É VALIDADO, E NÃO É RECUSADO. Um número que não confere vira aviso e não trava a
+     * linha: o que se está a importar é a matrícula, e o telefone é um dado a mais que se corrige na
+     * ficha. Recusar a linha por causa dele perderia a aluna inteira por um número mal escrito. */
+    const fone = telefoneBruto ? normalizarTelefone(telefoneBruto, { de: 'Telefone da aluna' }) : null;
+
     aceitas.push({
       linha: numeroDaLinha,
       apelido,
       cpf: cpf.valor,
+      telefone: fone && fone.ok ? fone.valor : '',
       modalidade: String(modalidade.nome || modalidade.id).trim(),
       modalidadeId: String(modalidade.id || '').trim() || null,
       professor: String(professor.slug || '').trim() || String(professor.nome || '').trim(),
@@ -444,7 +458,7 @@ function analisar(opcoes) {
 
 /** O MODELO do ficheiro — o cabeçalho que a carga lê, com o separador que o Excel usa em português. */
 function modeloDoCsv() {
-  return 'nome;cpf;modalidade;professor\n';
+  return 'nome;cpf;modalidade;professor;telefone\n';
 }
 
 /**

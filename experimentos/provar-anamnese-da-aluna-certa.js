@@ -428,7 +428,7 @@ async function principal() {
     const token = (await entrada.json()).token;
     const criada = await bastidores.fetch(new Request('https://novo.example/api/bastidores/aluna', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ apelido: 'Aluno A', cpf: CPF.B, token }),
+      body: JSON.stringify({ apelido: 'Aluno A', cpf: CPF.B, telefone: '(53) 99999-0000', token }),
     }), env, { fetchImpl: github.fetchFalso });
     const registo = await criada.json();
     provar('a escola nova cadastra a primeira «Aluno A», e ela tem id',

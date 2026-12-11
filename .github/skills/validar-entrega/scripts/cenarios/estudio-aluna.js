@@ -33,6 +33,8 @@ const ESCOLA = 'escola-do-teste';
 const SENHA = 'senha-sintetica-da-direcao-0001';
 const APELIDO = 'Aluno Teste';
 const CPF = '111.444.777-35';
+/* Um telefone SINTÉTICO, como o CPF: um número de prova não pode ser o de ninguém. */
+const TELEFONE = '(53) 99999-0000';
 
 /** O KV de bolso — o mesmo contrato dos Bastidores (`get`/`put`/`delete`/`list`), em memória. */
 function kvDeBolso() {
@@ -171,6 +173,9 @@ module.exports = {
      * «Gravar». A ordem importa: avançar antes de escrever o CPF deixaria o campo para trás, e foi
      * assim que a primeira versão deste cenário falhou a esperar por ele. */
     await page.type('#acpf', CPF);
+    /* O TELEFONE ENTROU NO PASSO 1 A 10/12/2026, e é obrigatório no cadastro: sem ele o «Gravar»
+     * nunca acende — e o cenário esperaria vinte segundos por um botão que não ia acender. */
+    await page.type('#atelefone', TELEFONE);
     await page.click('#aluna-seguir');
     await page.waitForSelector('#aluna-gravar', { visible: true, timeout: 20000 });
 

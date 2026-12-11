@@ -161,8 +161,15 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
       semAcento.modalidade === 2, semAcento);
 
     const bom = nucleo.modeloDoCsv();
-    conferir('o modelo traz as QUATRO colunas, com o separador do Excel',
-      bom === 'nome;cpf;modalidade;professor\n', JSON.stringify(bom));
+    /* CINCO DESDE 10/12/2026 — o telefone entrou no modelo. Ele NÃO é exigido na carga (os ficheiros
+     * que as escolas já têm não trazem a coluna), mas o modelo que a casa entrega tem de o pedir:
+     * um modelo que omite um campo que a ficha pede ensina a escola a não o preencher. */
+    conferir('o modelo traz as CINCO colunas, com o separador do Excel',
+      bom === 'nome;cpf;modalidade;professor;telefone\n', JSON.stringify(bom));
+
+    /* E A COLUNA NOVA É LIDA COM OS NOMES QUE A ESCOLA ESCREVE — «celular», «whatsapp», «fone». */
+    const comFone = nucleo.mapearCabecalho(['Nome', 'CPF', 'Modalidade', 'Professor', 'Celular']);
+    conferir('…e «Celular» é a coluna do telefone', comFone.telefone === 4, comFone);
   }
 
   /* ==================================================================================
@@ -354,7 +361,7 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
       modelo.status === 200 && /attachment/.test(modelo.cabecalhos.get('Content-Disposition') || ''),
       modelo.cabecalhos.get('Content-Disposition'));
     conferir('…e o conteúdo é o cabeçalho que a carga lê, sem o motivo',
-      String(modelo.dados).trim() === 'nome;cpf;modalidade;professor', modelo.dados);
+      String(modelo.dados).trim() === 'nome;cpf;modalidade;professor;telefone', modelo.dados);
 
     const semSenha = await pedir(env, '/api/bastidores/alunas-importar', 'POST', { csv: CABECALHO });
     conferir('sem a senha da direção, nada é importado',

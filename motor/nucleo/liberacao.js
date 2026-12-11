@@ -424,6 +424,29 @@ function revogar(registo, quando, motivo) {
 }
 
 /**
+ * O CPF MASCARADO — o único jeito de ele aparecer numa tela (10/12/2026).
+ *
+ * «o CPF é um dado sensível […] ele vai mostrar os três primeiros dígitos e os três últimos
+ * dígitos […] os do meio vêm com um X ou asterisco.»
+ *
+ * E a razão de ele aparecer é operacional, não decorativa: quem pede o acesso precisa de
+ * **distinguir** quatro «Maria Júlia», e o CPF é o que as distingue. Mascarado, ele distingue sem
+ * entregar o número — que continua a não ser consultável em sítio nenhum deste sistema.
+ *
+ * Um CPF com menos de seis dígitos não tem «três primeiros e três últimos»: mostra-se tudo tapado,
+ * em vez de deixar adivinhar o resto. Um registo antigo com o campo estragado não pode ser a razão
+ * de um número sair inteiro.
+ */
+function mascararCpf(valor) {
+  const digitos = String(valor == null ? '' : valor).replace(/\D/g, '');
+  if (!digitos) return '';
+  if (digitos.length < 6) return '***.***.***-**';
+  const primeiros = digitos.slice(0, 3);
+  const ultimos = digitos.slice(-3);
+  return primeiros + '.***.***-' + ultimos;
+}
+
+/**
  * O ID DE UM APARELHO — 32 hex do CSPRNG, pela mesma razão do token: um id adivinhável seria um
  * código que não se pede. É ele que vai no cookie depois de o código conferir.
  */
@@ -522,6 +545,7 @@ module.exports = {
   telefonePlausivel,
   novoId,
   novoCodigo,
+  mascararCpf,
   idDoAparelho,
   hashDoCodigo,
   criar,

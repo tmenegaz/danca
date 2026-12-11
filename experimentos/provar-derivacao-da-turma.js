@@ -599,7 +599,8 @@ async function principal() {
   };
   for (const a of ['Gabi', 'Nina', 'Ana']) {
     const r = await json(env, '/api/bastidores/aluna', 'POST',
-      { apelido: a, cpf: CPF_SINTETICO[a] });
+      /* O TELEFONE, OBRIGATÓRIO NO CADASTRO DESDE 10/12/2026 — e sintético, como os CPF. */
+      { apelido: a, cpf: CPF_SINTETICO[a], telefone: '(53) 99999-0000' });
     conferir('a aluna «' + a + '» é cadastrada para o filtro', r.status,
       r.status === 201 || r.status === 200 ? r.status : 201);
   }

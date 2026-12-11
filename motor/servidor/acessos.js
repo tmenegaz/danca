@@ -92,7 +92,83 @@ async function lerIps(kv, escola) {
 }
 
 /**
- * A ALUNA, ACHADA PELO CPF — a ÂNCORA do link (10/12/2026).
+ * A LISTA DE ALUNAS PARA O SELETOR — «vai aparecendo em uma lista o nome da pessoa, traço e o CPF».
+ *
+ * A razão de existir é a que ela deu, e é operacional: *«vai ser muito difícil saber o CPF da aluna e
+ * ter que digitar o CPF da aluna»*. A secretaria conhece o **nome** (que no sistema é o apelido) e
+ * não o CPF; obrigá-la a digitar o número para pedir um acesso seria transformar uma chave interna
+ * numa pergunta ao balcão.
+ *
+ * **O CPF SAI MASCARADO, e é a única forma de ele sair.** Três primeiros e três últimos dígitos, o
+ * meio tapado — chega para distinguir quatro «Maria Júlia» e não chega para ser um CPF. E o número
+ * completo **não sai daqui**: quem cria o link resolve a aluna pelo `id`, e o registo do pedido
+ * guarda o `id` e o apelido, nunca o CPF.
+ *
+ * SÓ AS ATIVAS — quem saiu da escola não recebe acesso a um relatório que deixou de ser escrito.
+ */
+async function alunasParaOSeletor({ kv, escola }) {
+  const e = String(escola || '').trim();
+  if (!e) return { ok: false, erro: 'não se sabe de que escola é esta lista', alunas: [] };
+
+  const lido = await lerBruto(kv, RAIZ + '/' + e + '/alunas');
+  if (!lido.ok) return { ok: false, erro: lido.erro, alunas: [] };
+
+  const registos = lerLista(lido.valor);
+  const alunas = registos
+    .filter((r) => r && !r.desligadaEm)
+    .map((r) => ({
+      id: String(r.id || '').trim(),
+      apelido: String(r.apelido || '').trim(),
+      cpfMascarado: liberacao.mascararCpf(r.cpf),
+      telefone: String(r.telefone || '').trim(),
+    }))
+    .filter((a) => a.id && a.apelido)
+    /* POR NOME, e o desempate é o id: a lista é para ser lida de cima para baixo à procura de um
+     * nome conhecido, e uma ordem que muda entre pedidos faria a pessoa procurar duas vezes. */
+    .sort((a, b) => a.apelido.localeCompare(b.apelido, 'pt-BR') || a.id.localeCompare(b.id));
+
+  return { ok: true, alunas };
+}
+
+/**
+ * A ALUNA, ACHADA PELO `id` — o caminho que o seletor usa.
+ *
+ * **O `id` E NÃO O CPF, e é a decisão de 10/12.** O seletor conhece o `id` de cada linha e o CPF só
+ * mascarado; mandar o CPF de volta obrigaria a tela a ter o número, que é exactamente o que não se
+ * quer. E o `id` é melhor chave do que o CPF para este uso: não muda quando o CPF é corrigido, e não
+ * é um dado sensível que viaje num pedido.
+ *
+ * O que a rota confirma é que o `id` é de uma aluna **desta** escola e **activa**: um pedido com um
+ * id inventado não vira link.
+ */
+async function alunaPorId({ kv, escola, id }) {
+  const e = String(escola || '').trim();
+  if (!e) return { ok: false, erro: 'não se sabe de que escola é esta aluna' };
+
+  const alvo = String(id == null ? '' : id).trim();
+  if (!alvo) return { ok: false, campo: 'alunaId', erro: 'escolha a aluna na lista — é ela que diz de quem é o relatório' };
+
+  const lido = await lerBruto(kv, RAIZ + '/' + e + '/alunas');
+  if (!lido.ok) return { ok: false, erro: lido.erro };
+
+  const achada = lerLista(lido.valor).find((r) => r && !r.desligadaEm && String(r.id || '').trim() === alvo);
+  if (!achada) {
+    return {
+      ok: false, campo: 'alunaId',
+      erro: 'essa aluna já não está nesta escola — escolha outra na lista',
+    };
+  }
+
+  return { ok: true, aluna: { id: alvo, apelido: String(achada.apelido || '').trim() } };
+}
+
+/**
+ * A ALUNA, ACHADA PELO CPF — o caminho de RECURSO, e ainda é preciso.
+ *
+ * O seletor é o caminho normal, mas há dois casos em que ele não serve: a lista não abriu (fora do
+ * Estúdio, onde o bilhete não existe) e a aluna é nova, cadastrada depois de a página abrir. Nesses
+ * dois, quem sabe o CPF escreve-o. A regra é a de sempre, e vale a pena dizê-la: **é a mesma função
+ * que decide**, e não uma segunda cópia dela.
  *
  * «Tem que ancorar em Aluna, porque a aluna ela pode estar em mais de uma turma, mais de um
  * professor, mais de uma modalidade. […] Eu acho que é o CPF. Eu acho que é assim que a gente
@@ -424,6 +500,8 @@ module.exports = {
   lerLista,
   lerAcessos,
   lerIps,
+  alunasParaOSeletor,
+  alunaPorId,
   alunaPorCpf,
   criarLink,
   abrirLink,

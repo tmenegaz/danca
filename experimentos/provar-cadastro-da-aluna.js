@@ -168,7 +168,7 @@ async function principal() {
     /* O CPF PASSOU A SER OBRIGATÓRIO (18/11/2026) — é o que distingue duas pessoas com o mesmo
      * apelido e o que permite reconhecer quem volta. Sintético e válido (11 dígitos, com o
      * verificador a fechar): um número de prova não pode pertencer a ninguém. */
-    cpf: '11144477735',
+    cpf: '11144477735', telefone: '(53) 99999-0000',
     token: entradaDono.dados && entradaDono.dados.token,
   });
   const cDono = rDono.dados && rDono.dados.correio;
@@ -353,6 +353,10 @@ async function principal() {
       /* O CPF ENTROU NO CADASTRO (18/11/2026) — e é obrigatório, como a modalidade e o professor. */
       const campoCpf = d.getElementById('acpf');
       if (campoCpf) campoCpf.value = '11144477735';
+      /* O TELEFONE ENTROU A 10/12/2026, e é obrigatório no CADASTRO pela mesma razão do CPF: é o
+       * que distingue duas alunas com o mesmo nome na lista de quem pede acesso a um aparelho. */
+      const campoFone = d.getElementById('atelefone');
+      if (campoFone) campoFone.value = '(53) 99999-0000';
       d.getElementById('aluna-seguir').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
       const sel = d.getElementById('amodalidade');
       sel.value = 'Balé clássico';

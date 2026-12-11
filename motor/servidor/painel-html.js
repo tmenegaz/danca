@@ -1987,6 +1987,11 @@ function paginaDosContatos({ contatos } = {}) {
                 /* A ALUNA (10/12/2026) — o CPF é a âncora do link, e é ele que ela confere antes
                  * de gerar. Sem esta linha, o painel diria para quem vai o link e não diria de
                  * quem é o relatório — que foi exactamente o que o teste dela mostrou. */
+                /* A ALUNA DO PEDIDO (10/12/2026). O `id` não se mostra — não diz nada a quem lê a
+                 * linha; o que ela precisa de saber é que este pedido tem uma aluna ancorada, e o
+                 * link gerado di-lo-á por extenso («relatório de Vavá»). O CPF só aparece nas
+                 * entradas antigas, as do punhado de horas em que era ele que viajava. */
+                + (e.destino.alunaId ? '<br>com a aluna escolhida na lista' : '')
                 + (e.destino.cpfDaAluna
                   ? '<br>aluna, CPF ' + esc(e.destino.cpfDaAluna) : '')
                 + '</span>'

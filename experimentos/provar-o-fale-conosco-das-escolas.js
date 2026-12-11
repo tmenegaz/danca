@@ -201,8 +201,19 @@ async function abrir(attrs) {
     const semCpf = contato.lerEntrada(Object.assign({}, base, DESTINO, {
       tipo: 'mais-um-aparelho', destinoCpf: '',
     }));
-    provar('…e sem o CPF o pedido é RECUSADO, dizendo qual campo falta',
-      semCpf.ok === false && semCpf.campo === 'destinoCpf', semCpf);
+    provar('…e sem a aluna o pedido é RECUSADO, dizendo qual campo falta',
+      semCpf.ok === false && semCpf.campo === 'destinoAluna', semCpf);
+
+    /* A ALUNA VAI PELO `id` (10/12/2026, mesma noite) — o campo passou a ser uma lista que filtra
+     * pelo nome, e o que ela conhece é o `id`. O CPF continua aceito, e o registo guarda um ou
+     * outro, nunca os dois: o `id` não é um dado sensível, o CPF é. */
+    const semAlunaPorId = contato.lerEntrada(Object.assign({}, base, DESTINO, {
+      tipo: 'mais-um-aparelho', destinoCpf: '', destinoAlunaId: 'vava',
+    }));
+    provar('…e com o `id` da aluna o pedido passa, e o CPF sai do registo',
+      semAlunaPorId.ok === true && semAlunaPorId.entrada.destino.alunaId === 'vava'
+      && semAlunaPorId.entrada.destino.cpfDaAluna === undefined,
+      semAlunaPorId.ok && semAlunaPorId.entrada.destino);
     const semDestino = contato.lerEntrada(Object.assign({}, base, { tipo: 'mais-um-aparelho' }));
     provar('…e sem o destino o pedido é RECUSADO, dizendo qual campo falta',
       semDestino.ok === false && semDestino.campo === 'destinoNome', semDestino);
@@ -465,6 +476,214 @@ async function abrir(attrs) {
     escolher('mais-um-aparelho');
 
     provar('a página não escreveu erro nenhum ao mudar de tipo', problemas.length === 0, problemas.slice(0, 2));
+  }
+
+  console.log('\nC2. O campo da aluna é um FILTRO — o nome, traço, o CPF mascarado, traço, o telefone');
+  {
+    /* «o campo CPF vai funcionar como se fosse um filtro que, na medida em que se escreve o nome ou o
+     * CPF, ele vai aparecendo em uma lista […] o nome, um espaço, um tracinho, um espaço e o CPF [e o
+     * telefone]» (10/12/2026).
+     *
+     * A bancada é a de sempre: o `nav.js` de verdade, num jsdom, sobre uma página de escola. O que
+     * muda é o `fetch`: a lista das alunas é STUBADA, para a prova medir o filtro e não a rede. */
+    const ALUNAS = [
+      { id: 'vava', apelido: 'Vavá', cpfMascarado: '461.***.***-005', telefone: '(53) 99999-0000' },
+      { id: 'maju', apelido: 'Maju', cpfMascarado: '111.***.***-735', telefone: '' },
+      { id: 'mj1', apelido: 'Maria Júlia', cpfMascarado: '222.***.***-111', telefone: '(53) 91111-0001' },
+      { id: 'mj2', apelido: 'Maria Júlia', cpfMascarado: '333.***.***-222', telefone: '(53) 92222-0002' },
+      { id: 'mfe', apelido: 'Maria Fernanda', cpfMascarado: '444.***.***-333', telefone: '(53) 93333-0003' },
+    ];
+
+    const html = pagina(' data-escola-nome="Escola Breu" data-raiz="/breu"');
+    const problemas = [];
+    const vc = new VirtualConsole();
+    vc.on('jsdomError', (e) => {
+      if (!/Not implemented|Could not parse CSS/i.test(e.message)) problemas.push(e.message);
+    });
+    const dom = new JSDOM(html, {
+      runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
+      url: 'https://prova.test/',
+      beforeParse(w) {
+        w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+        w.scrollTo = () => {};
+        /* A SESSÃO DO ESTÚDIO — é de onde o bilhete sai. Sem ele a lista não abre, e a prova mede
+         * justamente que ela abre quando há. */
+        w.sessionStorage.setItem('producao:token', 'bilhete-da-prova');
+        w.fetch = (alvo) => {
+          const u = String(alvo);
+          if (u.indexOf('/api/bastidores/alunas-para-o-link') !== -1) {
+            w.__pediuLista = (w.__pediuLista || 0) + 1;
+            w.__cabecalhos = arguments && arguments[1] ? arguments[1].headers : null;
+            return Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true, alunas: ALUNAS }) });
+          }
+          return Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true, enviado: true }) });
+        };
+      },
+    });
+    const doc = dom.window.document;
+    const win = dom.window;
+    const s2 = doc.createElement('script');
+    s2.textContent = fs.readFileSync(NAV, 'utf8');
+    doc.body.appendChild(s2);
+    await new Promise((r) => setTimeout(r, 60));
+
+    const abrirJanela = () => {
+      const b = doc.getElementById('btn-fale-conosco');
+      if (b) b.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    };
+    const escolherTipo = (id) => {
+      const sel = doc.getElementById('fale-tipo');
+      sel.value = id;
+      sel.dispatchEvent(new win.Event('change', { bubbles: true }));
+    };
+    const escrever = (id, v) => {
+      const e = doc.getElementById(id);
+      e.value = v;
+      e.dispatchEvent(new win.Event('input', { bubbles: true }));
+    };
+    const sugestoes = () => Array.from(doc.querySelectorAll('#fale-lista button')).map((b) => b.textContent);
+
+    abrirJanela();
+    const campo = doc.getElementById('fale-destino-aluna');
+    const lista = doc.getElementById('fale-lista');
+    const idOculto = doc.getElementById('fale-destino-aluna-id');
+    provar('a janela tem o campo da aluna e a lista, e a lista nasce escondida',
+      Boolean(campo) && Boolean(lista) && lista.hidden === true, Boolean(campo));
+
+    /* OS TRÊS RÓTULOS SÃO DE QUEM SOLICITA — a correcção de 10/12: «na verdade não é quem vai usar o
+     * aparelho, é quem solicita o acesso». */
+    const rotuloDe = (id) => {
+      const l = doc.querySelector('label[for="' + id + '"]');
+      return l ? String(l.textContent || '').trim() : '';
+    };
+    provar('…e os três rótulos dizem SOLICITANTE, e não «quem vai usar o aparelho»',
+      /solicitante/i.test(rotuloDe('fale-destino-nome'))
+      && /solicitante/i.test(rotuloDe('fale-destino-email'))
+      && /solicitante/i.test(rotuloDe('fale-destino-telefone')), [
+      rotuloDe('fale-destino-nome'), rotuloDe('fale-destino-email'), rotuloDe('fale-destino-telefone')]);
+
+    escolherTipo('mais-um-aparelho');
+    await new Promise((r) => setTimeout(r, 80));
+    provar('ao escolher o tipo, a lista de alunas é PEDIDA uma vez', win.__pediuLista === 1, win.__pediuLista);
+
+    escrever('fale-destino-aluna', 'maria j');
+    const daMaria = sugestoes();
+    provar('escrever «maria j» mostra as duas Maria Júlia', daMaria.length === 2 && lista.hidden === false, daMaria);
+    provar('…e o rótulo de cada uma é «nome — CPF mascarado — telefone»',
+      /Maria Júlia — \d{3}\.\*\*\*\.\*\*\*-\d{3} — \(53\) 9\d{4}-\d{4}/.test(daMaria[0] || ''), daMaria[0]);
+    provar('…e o CPF vem MASCARADO, e não inteiro', daMaria.every((t) => t.indexOf('***') !== -1), daMaria);
+
+    /* SEM TELEFONE NÃO FICA UM TRAÇO A MAIS: uma linha com dois traços seguidos parece um dado em
+     * falta por erro do sistema, e é só uma aluna que ainda não tem número. */
+    escrever('fale-destino-aluna', 'maju');
+    const daMaju = sugestoes();
+    provar('a aluna sem telefone mostra só o nome e o CPF, sem traço a mais',
+      daMaju.length === 1 && daMaju[0] === 'Maju — 111.***.***-735', daMaju[0]);
+
+    /* PELO CPF TAMBÉM — «na medida em que se escreve o nome ou o CPF». Os dígitos que se vêem contam,
+     * e o miolo tapado não impede a procura. */
+    escrever('fale-destino-aluna', '461');
+    provar('escrever os dígitos visíveis do CPF encontra a aluna',
+      sugestoes().length === 1 && /Vavá/.test(sugestoes()[0]), sugestoes());
+
+    /* E PELO TELEFONE — quem atende tem o número à frente, e não o CPF. */
+    escrever('fale-destino-aluna', '93333');
+    provar('escrever parte do telefone encontra a aluna',
+      sugestoes().length === 1 && /Maria Fernanda/.test(sugestoes()[0]), sugestoes());
+
+    /* ESCOLHER GRAVA O `id`, E O TEXTO QUE FICA À VISTA É O RÓTULO. É o `id` que o pedido leva. */
+    escrever('fale-destino-aluna', 'vav');
+    const primeira = doc.querySelector('#fale-lista button');
+    primeira.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    provar('escolher uma sugestão guarda o `id` da aluna', idOculto.value === 'vava', idOculto.value);
+    provar('…e o campo passa a mostrar o rótulo dela', /Vavá/.test(campo.value), campo.value);
+    provar('…e a lista fecha', lista.hidden === true && sugestoes().length === 0, lista.hidden);
+
+    /* MEXER NO TEXTO DEPOIS DE ESCOLHER DESFAZ A ESCOLHA. Sem isto, o pedido iria com o `id` da Vavá
+     * e com o nome de outra aluna à vista — o visível e o gravado a não dizerem o mesmo. */
+    escrever('fale-destino-aluna', 'maju');
+    provar('escrever por cima desfaz a escolha — o `id` esvazia-se', idOculto.value === '', idOculto.value);
+
+    provar('a página não escreveu erro nenhum ao filtrar', problemas.length === 0, problemas.slice(0, 2));
+
+    /* ── O QUE VIAJA NO PEDIDO É O `id`, E NÃO O CPF ──────────────────────────────────────────
+     *
+     * É a decisão de 10/12: a tela só conhece o CPF mascarado, e o servidor resolve o `id` contra a
+     * lista daquela escola. Mede-se no corpo que sai, porque é ele que o servidor lê. */
+    const enviados = [];
+    win.fetch = (alvo, opcoes) => {
+      const u = String(alvo);
+      if (u.indexOf('/api/contato') !== -1) {
+        enviados.push(JSON.parse(String((opcoes && opcoes.body) || '{}')));
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true, enviado: true }) });
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true }) });
+    };
+    const porId = (id, v) => {
+      const e = doc.getElementById(id);
+      if (e) { e.value = v; e.dispatchEvent(new win.Event('input', { bubbles: true })); }
+    };
+    porId('fale-nome', 'Direção do Breu');
+    porId('fale-email', 'direcao@breu.test');
+    porId('fale-telefone', '53999990000');
+    porId('fale-destino-nome', 'Ana Souza');
+    porId('fale-destino-email', 'ana@exemplo.com');
+    porId('fale-destino-telefone', '53988887777');
+    escrever('fale-destino-aluna', 'vav');
+    const sugestao = doc.querySelector('#fale-lista button');
+    sugestao.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    doc.getElementById('form-fale').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise((r) => setTimeout(r, 80));
+
+    const corpo = enviados[0] || {};
+    provar('o pedido leva o `id` da aluna', corpo.destinoAlunaId === 'vava', corpo.destinoAlunaId);
+    provar('…e NÃO leva o CPF — nem mascarado, nem inteiro',
+      corpo.destinoCpf === undefined && JSON.stringify(corpo).indexOf('461.***') === -1, corpo.destinoCpf);
+    provar('…e leva o contacto do SOLICITANTE, que é de quem pede o acesso',
+      corpo.destinoNome === 'Ana Souza' && corpo.destinoEmail === 'ana@exemplo.com'
+      && corpo.destinoTelefone === '53988887777',
+      { nome: corpo.destinoNome, email: corpo.destinoEmail });
+  }
+
+  console.log('\nC2b. SEM BILHETE NÃO HÁ LISTA — e a janela diz porquê, em vez de fingir filtrar');
+  {
+    /* Fora do Estúdio não há `producao:token`, e a rota responde 401. A janela não pode mostrar um
+     * campo que promete filtrar e não filtra: diz que o pedido é da secretaria. */
+    const html = pagina(' data-escola-nome="Escola Breu" data-raiz="/breu"');
+    const dom = new JSDOM(html, {
+      runScripts: 'dangerously', pretendToBeVisual: true,
+      virtualConsole: new VirtualConsole(), url: 'https://prova.test/',
+      beforeParse(w) {
+        w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+        w.scrollTo = () => {};
+        w.fetch = () => Promise.resolve({
+          ok: false, status: 401,
+          json: () => Promise.resolve({ ok: false, erro: 'a lista de alunas só abre dentro do Estúdio — peça à secretaria para fazer este pedido' }),
+        });
+      },
+    });
+    const doc = dom.window.document;
+    const win = dom.window;
+    const sc = doc.createElement('script');
+    sc.textContent = fs.readFileSync(NAV, 'utf8');
+    doc.body.appendChild(sc);
+    await new Promise((r) => setTimeout(r, 60));
+    const b = doc.getElementById('btn-fale-conosco');
+    if (b) b.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    const sel = doc.getElementById('fale-tipo');
+    sel.value = 'mais-um-aparelho';
+    sel.dispatchEvent(new win.Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 80));
+
+    const nota = doc.getElementById('fale-destino-aluna-nota');
+    provar('sem bilhete, a janela DIZ que a lista é da secretaria',
+      Boolean(nota) && nota.hidden === false && /secretaria/i.test(String(nota.textContent || '')),
+      nota && { escondida: nota.hidden, texto: nota.textContent });
+    const campo = doc.getElementById('fale-destino-aluna');
+    campo.value = 'vav';
+    campo.dispatchEvent(new win.Event('input', { bubbles: true }));
+    const lista = doc.getElementById('fale-lista');
+    provar('…e não mostra sugestão nenhuma', lista.hidden === true && lista.children.length === 0, null);
   }
 
   console.log('\nC3. O «onde» deixou de ser obrigatório — e o pedido SAI sem ele');

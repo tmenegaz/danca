@@ -337,9 +337,18 @@ function lerEntrada(dados) {
       }
       /* A ALUNA (10/12/2026) — «tem que ancorar em Aluna». Sem ela, o link autoriza um aparelho e
        * não diz de que relatório é: foi o defeito que o teste dela mostrou, com o link a abrir e
-       * nada do outro lado. */
-      if (!String(dados.destinoCpf == null ? '' : dados.destinoCpf).trim()) {
-        return { ok: false, campo: 'destinoCpf', erro: 'escreva o CPF da aluna — é por ele que se sabe de quem é o relatório' };
+       * nada do outro lado.
+       *
+       * **VAI PELO `id`, desde a correcção das 23h do mesmo dia.** A primeira versão pedia o CPF
+       * digitado, e ela derrubou-o com o argumento certo: *«vai ser muito difícil saber o CPF da
+       * aluna e ter que digitar o CPF da aluna»*. O campo passou a ser uma lista que filtra pelo
+       * nome, e o que a lista conhece é o `id` — o CPF só aparece mascarado, e não é ele que viaja.
+       * O `CPF` continua aceito no corpo por uma razão só: a rota pode ser chamada por quem tem o
+       * número à mão, e recusá-lo seria fechar um caminho que já existia. */
+      const temId = String(dados.destinoAlunaId == null ? '' : dados.destinoAlunaId).trim();
+      const temCpf = String(dados.destinoCpf == null ? '' : dados.destinoCpf).trim();
+      if (!temId && !temCpf) {
+        return { ok: false, campo: 'destinoAluna', erro: 'escolha a aluna na lista — é ela que diz de quem é o relatório' };
       }
     }
     /* O TEXTO É OPCIONAL — COM UMA EXCEPÇÃO, E ELA É A RAZÃO DE A REGRA EXISTIR.
@@ -372,11 +381,19 @@ function lerEntrada(dados) {
     if (!dm.ok) return { ok: false, campo: 'destinoEmail', erro: dm.erro };
     const df = normalizarTelefone(dados.destinoTelefone, { de: 'WhatsApp de quem vai usar o aparelho' });
     if (!df.ok) return { ok: false, campo: 'destinoTelefone', erro: df.erro };
-    /* O CPF, normalizado pela função do cadastro — a mesma que as duas portas da aluna usam. O que
-     * fica no registo é o número normalizado: é com ele que o painel da raiz acha a aluna. */
-    const dc = normalizarCpf(dados.destinoCpf, { de: 'CPF da aluna' });
-    if (!dc.ok) return { ok: false, campo: 'destinoCpf', erro: dc.erro };
-    destino = { nome: dn.valor, email: dm.valor, telefone: df.valor, cpfDaAluna: dc.valor };
+    /* A ALUNA FICA COMO `id` — e NUNCA como CPF no registo. O `id` não é um dado sensível, não muda
+     * quando o CPF é corrigido, e é o que a rota da raiz resolve contra a lista daquela escola. Um
+     * CPF gravado numa entrada de contacto seria um dado sensível a viver numa caixa de mensagens. */
+    const idDaAluna = String(dados.destinoAlunaId == null ? '' : dados.destinoAlunaId).trim();
+    destino = { nome: dn.valor, email: dm.valor, telefone: df.valor };
+    if (idDaAluna) destino.alunaId = idDaAluna.slice(0, 80);
+    else {
+      /* O RECURSO: veio o CPF, e o que se guarda é o número normalizado — é com ele que a raiz acha
+       * a aluna. Continua a ser um caminho, e é o único em que o CPF entra no registo. */
+      const dc = normalizarCpf(dados.destinoCpf, { de: 'CPF da aluna' });
+      if (!dc.ok) return { ok: false, campo: 'destinoCpf', erro: dc.erro };
+      destino.cpfDaAluna = dc.valor;
+    }
   }
 
   const n = normalizarNome(nome, { de: 'nome' });

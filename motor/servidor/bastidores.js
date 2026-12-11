@@ -730,7 +730,10 @@ function normalizarRegistoDeAluna(bruto) {
     const apelido = String(bruto.apelido || bruto.nome || '').trim();
     if (!apelido) return null;
     const registo = { id: String(bruto.id || '').trim() || idLegadoDaAluna(apelido), apelido };
-    for (const campo of ['cpf', 'pessoaId', 'ligadaA', 'criadaEm', 'desligadaEm', 'motivoDaSaida']) {
+    /* O `telefone` ENTROU A 10/12/2026, e é o único campo desta lista que não nasceu com o registo:
+     * os anteriores ficam sem ele, e é por isso que a lista é tolerante — um registo antigo não tem
+     * telefone e não é um registo estragado. */
+    for (const campo of ['cpf', 'telefone', 'pessoaId', 'ligadaA', 'criadaEm', 'desligadaEm', 'motivoDaSaida']) {
       const valor = String(bruto[campo] == null ? '' : bruto[campo]).trim();
       if (valor) registo[campo] = valor;
     }
@@ -8937,6 +8940,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
           + 'data-aluna-modalidade="' + esc(modalidadeDoVinculo) + '" '
           + 'data-aluna-professor="' + esc(professorDoVinculo) + '" '
           + 'data-aluna-modo="' + modoDoBotao + '" '
+          + 'data-aluna-telefone="' + esc(String((registoDela && registoDela.telefone) || '')) + '" '
           + (modoDoBotao === 'editar'
             ? 'title="Corrigir o vínculo desta aluna no lugar — ela ainda não está em turma, nem em '
               + 'elenco, nem num plano de ensino, por isso nada ficou congelado. Não se cria elo novo: '
@@ -11532,6 +11536,20 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '<div id="aluna-cpf-campo">' +
     '<label class="campo-rotulo" for="acpf">CPF da aluna</label>' +
     '<input id="acpf" inputmode="tel" autocomplete="off" placeholder="000.000.000-00">' +
+    '</div>' +
+    /* O TELEFONE (10/12/2026). «A gente não tem no cadastro da aluna o telefone, né? Seria legal a
+     * gente pedir?» — não tinha, e passa a ter.
+     *
+     * NÃO É PARA A FICHA. É para a LISTA de quem pede um acesso a um aparelho: o CPF é um número que
+     * ninguém decorou — «principalmente criança, sabe mais o próprio telefone do que o CPF» —, e é o
+     * telefone que distingue quatro «Maria Júlia» sem mostrar um dado sensível.
+     *
+     * FICA À VISTA EM TODOS OS MODOS, e é o único campo desta ficha que fica: quem já está no
+     * cadastro precisa de poder acrescentá-lo (a direção vai preencher os que faltam), e escondê-lo
+     * na correcção seria esconder exactamente o que se vai corrigir. */
+    '<div id="aluna-telefone-campo">' +
+    '<label class="campo-rotulo" for="atelefone">Telefone da aluna</label>' +
+    '<input id="atelefone" inputmode="tel" autocomplete="off" placeholder="(51) 99999-0000">' +
     '</div>' +
     // A FILEIRA DO BOTÃO É A DO PROFESSOR (26/10/2026). O `.acao` sozinho depois do `.res`
     // encostava no campo: a folha só dá vão ao botão que vem LOGO depois de um controle
@@ -15217,9 +15235,14 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * coisa, e o campo está escondido nesses dois casos (ver `mostrarPassoAluna`). */
     '  var cpf = String((document.getElementById("acpf") || {}).value || "").trim();' +
     '  var criando = String((document.getElementById("aluna-em-derivacao") || {}).value || "") === "";' +
+    '  var falsos = String((document.getElementById("atelefone") || {}).value || "").trim();' +
     '  var faltam = [];' +
     '  if (!nome) faltam.push("o apelido da aluna");' +
     '  if (criando && !cpf) faltam.push("o CPF da aluna");' +
+    /* O TELEFONE, E SÓ NO CADASTRO (10/12/2026) — «o campo é obrigatório a partir do próximo
+     * cadastro». Numa correcção ele é opcional de propósito: quem já está no cadastro e ainda não
+     * tem número não pode ficar impedido de corrigir a modalidade por causa disso. */
+    '  if (criando && !falsos) faltam.push("o telefone da aluna");' +
     '  if (!mod) faltam.push("a modalidade");' +
     '  if (!prof) faltam.push("o professor que vai fazer a anamnese");' +
     '  b.disabled = faltam.length > 0;' +
@@ -15321,6 +15344,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * escreveu no campo escondido é reposto ao valor do ATRIBUTO, e é isso que se quer. O que ele
      * não repõe é a marca escrita por `propriedade`: por isso ela se limpa aqui, à mão. */
     '    var campoCpf = document.getElementById("acpf"); if (campoCpf) campoCpf.value = "";' +
+    '    var campoFone = document.getElementById("atelefone"); if (campoFone) campoFone.value = "";' +
     '    ["aluna-derivar-de", "aluna-em-derivacao", "aluna-modo"].forEach(function(id){' +
     '      var c = document.getElementById(id); if (c) c.value = "";' +
     '    });' +
@@ -15347,6 +15371,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * que lá está. O cliente não decide nada além de dizer qual dos dois foi pedido. */
     '  var editando = derivarDe !== "" && modo === "editar";' +
     '  var cpf = String((document.getElementById("acpf") || {}).value || "").trim();' +
+    '  var telefone = String((document.getElementById("atelefone") || {}).value || "").trim();' +
     '  var motivo = String((document.getElementById("amotivo") || {}).value || "").trim();' +
     '  var antes = ocuparBotao(e.target, editando ? "gravando a correção..."' +
     '    : (derivarDe ? "gravando..." : "cadastrando..."));' +
@@ -15368,7 +15393,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '    method: "POST", headers: {"Content-Type": "application/json"},' +
     '    body: JSON.stringify({aluna: apelido, modalidade: modalidade, professor: professor,' +
     '      derivarDe: editando ? "" : derivarDe, editarDe: editando ? derivarDe : "",' +
-    '      cpf: cpf, motivo: motivo, token: TOKEN})' +
+    '      cpf: cpf, telefone: telefone, motivo: motivo, token: TOKEN})' +
     '  }).then(function(r){ return r.json(); }).then(function(m){' +
     '    if (!m.ok) { liberarBotao(antes); recado("erro", "Erro: " + (m.erro || "desconhecido")); return; }' +
     /* O DESFECHO DO CORREIO DIZ-SE, e não se esconde atrás de um recarregamento. Um e-mail que não
@@ -15526,6 +15551,10 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
     '  var modo = botao.getAttribute("data-aluna-modo") || "derivar";' +
     '  var mod = botao.getAttribute("data-aluna-modalidade") || "";' +
     '  var prof = botao.getAttribute("data-aluna-professor") || "";' +
+    /* O TELEFONE VEM NO BOTÃO (10/12/2026) e preenche-se, para a direção VER o que está lá antes de
+     * corrigir. Vazio quando a aluna ainda não tem número — e aí o campo fica vazio para ela
+     * preencher, que é metade da razão de ele existir. */
+    '  var fone = botao.getAttribute("data-aluna-telefone") || "";' +
     '  var campoNome = document.getElementById("anome");' +
     '  var campoDerivar = document.getElementById("aluna-derivar-de");' +
     '  var marcaDerivacao = document.getElementById("aluna-em-derivacao");' +
@@ -15537,6 +15566,7 @@ function paginaProducao(escola, contexto, profs, aluns, dono, donoSlug, trms, tr
      * de derivação continua a dizer «há um vínculo debaixo disto»; o modo diz qual é o acto. */
     '  if (campoModo) campoModo.value = modo;' +
     '  if (marcaDerivacao) marcaDerivacao.value = (id !== "" || modo === "derivar") ? "sim" : "";' +
+    '  var campoFone = document.getElementById("atelefone"); if (campoFone) campoFone.value = fone;' +
     '  var selMod = document.getElementById("amodalidade");' +
     '  if (selMod) selMod.value = mod;' +
     '  professoresDaAluna();' +
@@ -26389,6 +26419,34 @@ async function fetch(request, env, extras) {
     });
   }
 
+  /* GET /api/bastidores/alunas-para-o-link — a LISTA do seletor (10/12/2026).
+   *
+   * «vai ser muito difícil saber o CPF da aluna e ter que digitar o CPF da aluna. Então o campo CPF
+   * vai funcionar como se fosse um filtro que, na medida em que se escreve o nome ou o CPF, ele vai
+   * aparecendo em uma lista.»
+   *
+   * PEDE BILHETE, e não é zelo: a resposta nomeia as alunas da escola e traz o CPF — mascarado, mas
+   * é o CPF. É a mesma regra do `0b` (10/12): uma leitura que nomeia alguém não é uma leitura
+   * aberta. Quem abre o «Fale conosco» dentro do Estúdio tem o bilhete na sessão; quem o abre noutra
+   * página não o tem, e a lista não aparece — a janela diz porquê, em vez de mostrar um campo que
+   * não filtra nada.
+   *
+   * O QUE NÃO SAI DAQUI: o CPF inteiro (só três dígitos de cada ponta), a data de nascimento, a
+   * anamnese, o contacto da família. Sai o `id`, o apelido, o CPF mascarado e o telefone. */
+  if (path === '/api/bastidores/alunas-para-o-link' && request.method === 'GET') {
+    const autorizado = await autorizacaoDirecaoOk(env, { token: tokenDoPedido(request) });
+    if (!autorizado) {
+      return json(401, {
+        ok: false,
+        erro: 'a lista de alunas só abre dentro do Estúdio — peça à secretaria para fazer este pedido',
+      });
+    }
+    const acessos = require('./acessos.js');
+    const lido = await acessos.alunasParaOSeletor({ kv, escola });
+    if (!lido.ok) return json(503, { ok: false, erro: lido.erro, alunas: [] });
+    return json(200, { ok: true, escola, alunas: lido.alunas });
+  }
+
   // GET /api/bastidores/acessos — a lista, para a direção ver e revogar.
   if (path === '/api/bastidores/acessos' && request.method === 'GET') {
     const autorizado = await autorizacaoDirecaoOk(env, { token: tokenDoPedido(request) });
@@ -27032,10 +27090,26 @@ async function fetch(request, env, extras) {
     /* O ID TAMBÉM SE ESQUIVA AOS VÍNCULOS (18/11/2026) — ver `idNovoDaAluna`. Uma aluna apagada
      * antes de o registo existir deixou vínculos que reivindicam o id do apelido, e o novo titular
      * não os pode herdar. */
+    /* O TELEFONE, E PORQUÊ (10/12/2026). A pergunta foi dela: *«A gente não tem no cadastro da aluna
+     * o telefone, né? Seria legal a gente pedir?»* — e não tinha, em sítio nenhum. O motivo de o
+     * pedir agora não é a ficha: é o **link**. Quem pede o acesso a um aparelho precisa de dizer
+     * **de que aluna** é o relatório, e o CPF é um número que ninguém decorou — «principalmente
+     * criança, sabe mais o próprio telefone do que o CPF». O telefone é o que distingue quatro
+     * «Maria Júlia» numa lista.
+     *
+     * OBRIGATÓRIO A PARTIR DE AGORA, e o registo antigo fica como está: ela mesma preenche os que
+     * faltam, e um cadastro que se recusasse por um campo que não existia ontem seria uma parede. */
+    const foneNormalizado = cadastroDaEscola.normalizarTelefone(String(corpo.telefone || '').trim(),
+      { de: 'Telefone da aluna' });
+    if (!foneNormalizado.ok) {
+      return json(400, { ok: false, erro: foneNormalizado.erro, falta: ['telefone'] });
+    }
+    const telefone = foneNormalizado.valor;
+
     const passagemAnterior = acharPassagemAnterior(registos, cpf);
     const registo = {
       id: idNovoDaAluna(registos, apelido, idsDosVinculos(await matriculas(kv, escola))),
-      apelido, cpf, criadaEm: new Date().toISOString(),
+      apelido, cpf, telefone, criadaEm: new Date().toISOString(),
       pessoaId: passagemAnterior ? String(passagemAnterior.pessoaId || passagemAnterior.id) : undefined,
       ...(passagemAnterior ? { ligadaA: passagemAnterior.id } : {}),
     };
@@ -27043,7 +27117,7 @@ async function fetch(request, env, extras) {
     registos.push(registo);
     await kv.put(RAIZ + '/' + escola + '/alunas', JSON.stringify(registos));
     return json(201, {
-      ok: true, aluna: apelido, id: registo.id, cpf,
+      ok: true, aluna: apelido, id: registo.id, cpf, telefone,
       ...(passagemAnterior ? {
         ligadaA: passagemAnterior.id,
         aviso: 'esta pessoa já esteve nesta escola (registo de ' +
@@ -27158,6 +27232,19 @@ async function fetch(request, env, extras) {
         });
       }
       const cpf = cpfNormalizado.valor;
+      /* O TELEFONE, OBRIGATÓRIO PARA QUEM NASCE (10/12/2026). «o campo é obrigatório a partir do
+       * próximo cadastro» — e é aqui que a aluna nasce, tanto pela ficha como pelo segundo passo
+       * dela. Quem já está no cadastro não o repete por obrigação: se o trouxer, ele é gravado. */
+      const foneNormalizado = cadastroDaEscola.normalizarTelefone(String(corpo.telefone || '').trim(),
+        { de: 'Telefone da aluna' });
+      if (!foneNormalizado.ok) {
+        return json(400, {
+          ok: false, erro: foneNormalizado.erro, falta: ['telefone'],
+          ajuda: 'o telefone é o que distingue duas alunas com o mesmo nome na lista de quem pede '
+            + 'acesso a um aparelho — e é um número que a família sabe de cor, ao contrário do CPF.',
+        });
+      }
+      const fone = foneNormalizado.valor;
       /* DUAS ALUNAS ACTIVAS COM O MESMO CPF SÃO A MESMA PESSOA, e uma pessoa não está duas vezes na
        * escola. A recusa nomeia a outra — sem isso, quem digitou o CPF não sabe o que corrigir. */
       const jaNaEscola = registosDaAluna.find((r) => !r.desligadaEm && r.cpf && r.cpf === cpf);
@@ -27181,7 +27268,7 @@ async function fetch(request, env, extras) {
       passagemAnterior = acharPassagemAnterior(registosDaAluna, cpf);
       registoDaAluna = {
         id: idNovoDaAluna(registosDaAluna, aluna, idsDosVinculos(await matriculas(kv, escola))),
-        apelido: aluna, cpf, criadaEm: new Date().toISOString(),
+        apelido: aluna, cpf, telefone: fone, criadaEm: new Date().toISOString(),
         /* A PASSAGEM ANTERIOR, QUANDO HÁ: o mesmo `pessoaId` (ou um novo, que é o id desta se não
          * houver antes) e o elo para o registo de onde vem. A história dela pré-existe a esta — é
          * o que a ligação diz, e é tudo o que ela diz. */
@@ -27340,6 +27427,31 @@ async function fetch(request, env, extras) {
       else if (derivarDe) novo.derivadoDe = derivarDe;
       lista.push(novo);
     }
+    /* O TELEFONE DE QUEM JÁ ESTÁ NO CADASTRO (10/12/2026) — «para os que já existem eu mesmo vou lá,
+     * edito e acrescento».
+     *
+     * Fica AQUI, depois de todas as recusas e antes das escritas: uma correcção que não passou não
+     * pode gravar nada, e é essa a regra da casa — «nada foi alterado» tem de ser verdade. Escreve-se
+     * só quando o número VEIO e é DIFERENTE: gravar o que já lá está seria uma escrita a dizer o
+     * mesmo, e o KV é eventualmente consistente — duas escritas seguidas podem apagar-se uma à outra.
+     *
+     * Numa aluna que nasceu neste pedido, o telefone já entrou com o registo e não há segunda
+     * escrita. */
+    const foneQueVeio = String(corpo.telefone || '').trim();
+    if (foneQueVeio && registoDaAluna && registoDaAluna.id) {
+      const cadastroDaEscola = require('../nucleo/cadastro-da-escola.js');
+      const foneNormalizado = cadastroDaEscola.normalizarTelefone(foneQueVeio,
+        { de: 'Telefone da aluna' });
+      if (!foneNormalizado.ok) {
+        return json(400, { ok: false, erro: foneNormalizado.erro, falta: ['telefone'] });
+      }
+      const i = registosDaAluna.findIndex((r) => r && String(r.id || '').trim() === registoDaAluna.id);
+      if (i !== -1 && String(registosDaAluna[i].telefone || '') !== foneNormalizado.valor) {
+        registosDaAluna[i] = Object.assign({}, registosDaAluna[i], { telefone: foneNormalizado.valor });
+        await kv.put(RAIZ + '/' + escola + '/alunas', JSON.stringify(registosDaAluna));
+      }
+    }
+
     await kv.put(RAIZ + '/' + escola + '/matriculas', JSON.stringify(lista));
 
     /* O E-MAIL AO PROFESSOR — «vai dizer que ele tem uma aluna nova para fazer anamnese e vai
@@ -27537,6 +27649,9 @@ async function fetch(request, env, extras) {
         id: idNovoDaAluna(registosNovos, linha.apelido, idsEmUso),
         apelido: linha.apelido,
         cpf: linha.cpf,
+        /* O TELEFONE VEM DA CARGA QUANDO ELA O TRAZ (10/12/2026), e vem vazio quando não traz — a
+         * coluna é opcional de propósito. Ver a nota em `importacao-de-alunas.js`. */
+        ...(linha.telefone ? { telefone: linha.telefone } : {}),
         criadaEm: new Date().toISOString(),
         pessoaId: passagemAnterior
           ? String(passagemAnterior.pessoaId || passagemAnterior.id)

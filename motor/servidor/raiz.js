@@ -5074,17 +5074,23 @@ async function fetch(request, env) {
 
     const acessos = require('./acessos.js');
 
-    /* A ÂNCORA — a aluna, achada pelo CPF que o pedido trouxe (10/12/2026).
+    /* A ÂNCORA — a aluna do pedido (10/12/2026).
      *
      * «Não faz sentido a gente liberar pra quem chega lá e pede, né? Tem que ter a aluna.» É a
-     * diferença entre um link que abre uma porta e um link que abre o relatório de alguém. O CPF
-     * chega no bloco do destino e é resolvido **contra a lista daquela escola** — não contra o que
-     * o pedido diz que ela é. */
+     * diferença entre um link que abre uma porta e um link que abre o relatório de alguém.
+     *
+     * **PELO `id`, desde as 23h do mesmo dia** — a lista do «Fale conosco» filtra pelo nome e o que
+     * ela conhece é o `id`; o CPF só aparece mascarado. O CPF fica como recurso, para o pedido que o
+     * trouxer escrito. Em qualquer dos casos a aluna é resolvida **contra a lista daquela escola**,
+     * e nunca contra o que o pedido diz que ela é: um `id` inventado não vira link. */
+    const idDaAluna = String(destino.alunaId || '').trim();
     const cpfDaAluna = String(destino.cpfDaAluna || destino.cpf || '').trim();
-    if (!cpfDaAluna) {
-      return json({ ok: false, erro: 'o pedido não trouxe o CPF da aluna — sem ele não se sabe de quem é o relatório' }, 409);
+    if (!idDaAluna && !cpfDaAluna) {
+      return json({ ok: false, erro: 'o pedido não trouxe a aluna — sem ela não se sabe de quem é o relatório' }, 409);
     }
-    const achada = await acessos.alunaPorCpf({ kv, escola: escolaDoPedido, cpf: cpfDaAluna });
+    const achada = idDaAluna
+      ? await acessos.alunaPorId({ kv, escola: escolaDoPedido, id: idDaAluna })
+      : await acessos.alunaPorCpf({ kv, escola: escolaDoPedido, cpf: cpfDaAluna });
     if (!achada.ok) {
       return json({ ok: false, erro: achada.erro, falta: achada.campo ? [achada.campo] : [] }, 409);
     }
