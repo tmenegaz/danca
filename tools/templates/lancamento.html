@@ -420,25 +420,17 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
 <script src="assets/nav.js"></script>
 <script>
 const P = './';
-/* O PREFIXO DA ESCOLA NO CAMINHO — e sem ele o pedido perde a escola (11/12/2026).
+/* OS CAMINHOS DA API NÃO SE PREFIXAM AQUI — e a razão é medida (11/12/2026).
  *
- * O DEFEITO, medido no ar no shard `lastro-teste`: esta página chamava `/api/dados`,
- * `/api/lancadas`, `/api/linhas-de-base` e `/api/receber` com caminho ABSOLUTO. No shard a escola
- * vive no PRIMEIRO SEGMENTO (`/breu/…`), e quem a resolve é `mapa-de-escolas.js` pelo caminho do
- * pedido — `/api/dados` tem `api` no primeiro segmento, não uma escola, e a resposta era **404
- * `não encontrado`** antes de a senha ser olhada. O sintoma que se via: «a senha do professor não
- * serve». A senha nunca chegou a ser conferida. E como o `/api/dados` era o que abria o ciclo,
- * falhava tudo o que depende dele — o filtro das alunas, a aula, o «Abrir» e a geração dos
- * entregáveis —, cada um com a sua própria frase.
+ * Estas quatro chamadas já viajam com a escola à frente, e quem as prefixa é o SERVIDOR:
+ * `comPrefixoDosCaminhos` (`producao.js`) reescreve `/api/…` dentro do próprio HTML, e a página
+ * servida no shard chega ao navegador com `fetch("/breu/api/dados")`. Acrescentar aqui o prefixo
+ * de `data-raiz` daria `/breu/breu/api/dados` — medido no ar a 11/12/2026, e é por isso que esta
+ * nota existe em vez de um `const API`.
  *
- * O PREFIXO VEM DA PÁGINA, como no `nav.js`: `data-raiz`, escrito pelo servidor que já o calculou
- * (`comAparencia`, em `producao.js`). Sem ele (um Worker de uma escola só, ou a raiz) o valor é
- * `''` e o caminho é o de sempre — o comportamento antigo fica intacto por construção. */
-const RAIZ_DO_PEDIDO = (function () {
-  try { return String(document.documentElement.getAttribute('data-raiz') || '').replace(/\/+$/, ''); }
-  catch (e) { return ''; }
-})();
-const API = (caminho) => RAIZ_DO_PEDIDO + caminho;
+ * O que se conclui daí é mais importante do que a nota: o 404 que a pesquisadora viu NÃO vinha
+ * destas chamadas. Ver `REGISTRO-2026.md` §«arquivo de dados inválido» — o defeito era a regra do
+ * caminho do ficheiro de dados recusar duas pastas, e o `Referer` no Worker é a rede que fica. */
 // A lib das vistas entra por <script src="../../tools/lib-vistas.js"> (linha acima, ANTES deste
 // bloco). Se ela não carregou, o sintoma lá dentro é "Vistas is not defined" — que não diz nada a
 // quem só abriu a página, e ainda faz a mensagem de erro culpar o arquivo errado. Aqui o problema
@@ -523,7 +515,7 @@ async function lerLinhasDeBase() {
     recortesPromessa = (async () => {
       const mapa = new Map();
       try {
-        const r = await fetch(API('/api/linhas-de-base'), { headers: { Accept: 'application/json' } });
+        const r = await fetch('/api/linhas-de-base', { headers: { Accept: 'application/json' } });
         const d = await r.json();
         const linhas = (d && Array.isArray(d.linhas)) ? d.linhas : [];
         linhas.forEach((l) => {
@@ -548,7 +540,7 @@ async function perguntarOQueFoiLancado(c) {
   if (!c || !c.arquivo) return;
   const variante = escolaDoArquivo(c.arquivo);
   try {
-    const r = await fetch(API('/api/lancadas'), {
+    const r = await fetch('/api/lancadas', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ variante, ciclo: c.id }),
@@ -684,7 +676,7 @@ async function lerDadosDoCiclo(texto, arquivo, c) {
   // O nome do campo continua sendo o id `senha` e a leitura, a mesma: só o DESTINO mudou.
   let claro;
   try {
-    const resposta = await fetch(API('/api/dados'), {
+    const resposta = await fetch('/api/dados', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ arquivo: caminhoNoSite(arquivo), senha }),
@@ -1360,7 +1352,7 @@ function nomeDoArquivo(tipo) {
 // A rota é RELATIVA de propósito: o mesmo Worker serve o pacote estático e esta rota de POST,
 // na mesma origem — ver `wrangler.<escola>.jsonc`. Assim a página funciona igual em `wrangler dev`,
 // no `workers.dev` e num domínio próprio, sem CORS e sem endereço absoluto no código.
-const RECEBER = API('/api/receber');
+const RECEBER = '/api/receber';
 async function enviar(arquivos) {
   // A SENHA É OBRIGATÓRIA PARA GRAVAR (15/10/2026). O Worker confere antes de aceitar, e o
   // lançamento vai CIFRADO para o cofre. Antes disto, gravar não pedia senha nenhuma: quem soubesse

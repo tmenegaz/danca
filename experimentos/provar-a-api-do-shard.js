@@ -154,23 +154,40 @@ const pedir = async (caminho, cabecalhos) => {
     comPrefixo.status === 200 && comPrefixo.json && typeof comPrefixo.json.ok === 'boolean',
     { status: comPrefixo.status, corpo: comPrefixo.texto.slice(0, 90) });
 
-  /* ═══ C. A PÁGINA ════════════════════════════════════════════════════════════════════════════ */
+  /* ═══ C. A PÁGINA — E A LIÇÃO QUE CUSTOU UM COMMIT ═══════════════════════════════════════════ */
 
-  console.log('\nC. A página manda o prefixo — e não depende de cabeçalho nenhum');
+  console.log('\nC. A página NÃO prefixa as chamadas — o servidor já o faz');
 
   const fonte = fs.readFileSync(path.join(RAIZ, 'tools/templates/lancamento.html'), 'utf8');
-  const absolutas = fonte.split('\n')
-    .map((l, i) => [i + 1, l])
-    .filter(([, l]) => /fetch\(\s*['"`]\/api\//.test(l) || /=\s*['"]\/api\//.test(l));
-  conferir('não sobrou nenhuma chamada absoluta a `/api/`', absolutas.length === 0, absolutas);
+  /* A LIÇÃO, e ela é contra mim: eu «corrigi» estas chamadas acrescentando o `data-raiz` à frente,
+   * e o resultado foi `/breu/breu/api/dados` — medido no ar. O servidor já reescreve `/api/…` para
+   * `/breu/api/…` dentro do HTML (`comPrefixoDosCaminhos`), e prefixar outra vez dobra o segmento.
+   * Esta asserção existe para o erro não voltar a parecer uma correcção. */
+  conferir('nenhuma chamada é prefixada na página (o servidor é quem prefixa)',
+    /API\s*=|\(RAIZ_DO_PEDIDO\)\s*\+\s*caminho/.test(fonte) === false);
+  conferir('…e as quatro continuam absolutas no TEMPLATE, para o servidor as reescrever',
+    ['/api/linhas-de-base', '/api/lancadas', '/api/dados', '/api/receber']
+      .every((c) => fonte.indexOf("'" + c + "'") !== -1),
+    ['/api/linhas-de-base', '/api/lancadas', '/api/dados', '/api/receber']
+      .filter((c) => fonte.indexOf("'" + c + "'") === -1));
 
-  conferir('a página lê o `data-raiz` que o servidor escreve',
-    /getAttribute\('data-raiz'\)/.test(fonte));
-  conferir('…e compõe as quatro chamadas com ele',
-    ['/api/linhas-de-base', '/api/lancadas', '/api/dados', '/api/receber']
-      .every((c) => fonte.indexOf("API('" + c + "')") !== -1),
-    ['/api/linhas-de-base', '/api/lancadas', '/api/dados', '/api/receber']
-      .filter((c) => fonte.indexOf("API('" + c + "')") === -1));
+  /* O SERVIDOR É QUEM PREFIXA — e é a função dele que se mede, não a página servida: a página
+   * inteira passa por `comAparencia`, que precisa do menu, da paleta e do nome da casa, e uma
+   * prova que montasse tudo isso mediria o cenário, não a regra. O que interessa é uma coisa só:
+   * depois de prefixado, o caminho tem UM segmento de escola. */
+  const servir = producao.comPrefixoDosCaminhos || null;
+  conferir('o servidor expõe a reescrita que a prova mede', typeof servir === 'function');
+
+  if (typeof servir === 'function') {
+    const trecho = '<script>fetch("/api/dados"),x="/api/receber";</script>';
+    const saida = servir(trecho, '/breu');
+    conferir('`/api/…` sai com a escola à frente, um segmento só',
+      /fetch\("\/breu\/api\/dados"\)/.test(saida) && saida.indexOf('/breu/breu/') === -1, saida);
+    conferir('…e a segunda chamada também', saida.indexOf('"/breu/api/receber"') !== -1, saida);
+    /* E O CONTROLE: sem prefixo (o Worker de uma escola) nada muda. */
+    conferir('sem prefixo, o texto fica como estava',
+      servir(trecho, '') === trecho);
+  }
 
   /* ═══ D. O QUE NÃO SE ABRE ═══════════════════════════════════════════════════════════════════ */
 
