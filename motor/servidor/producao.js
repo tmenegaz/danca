@@ -1460,7 +1460,11 @@ async function fetch(request, env) {
    *     antes (`origem: 'vars'`);
    *   · sem mapa e sem `vars` → não se serve nada.
    */
-  const resolucao = await mapaDeEscolas.resolver(env, url.hostname, path);
+  /* O `Referer` VAI JUNTO (11/12/2026): é a PÁGINA que fez o pedido, e é por ele que um `/api/…`
+   * chamado de uma página estática do pacote (`/breu/…/lancamento`) encontra a escola que a rota
+   * sozinha não nomeia. Ver `escolaDoReferer`, em `mapa-de-escolas.js`. */
+  const resolucao = await mapaDeEscolas.resolver(env, url.hostname, path,
+    request.headers.get('referer'));
   const escolaResolvida = resolucao.escola;
 
   /* A ESCOLA VEM NO CAMINHO, E O CAMINHO SAI DA FRENTE (06/12/2026).

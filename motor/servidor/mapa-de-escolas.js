@@ -160,19 +160,57 @@ function escolaDoCaminho(mapa, path) {
 }
 
 /**
+ * A ESCOLA PELO CAMINHO DA PÁGINA QUE FEZ O PEDIDO — a quarta origem, e é a que faltava nos `/api/`
+ * (11/12/2026).
+ *
+ * O DEFEITO, medido no ar no shard `lastro-teste`. As páginas ESTÁTICAS do pacote chamam a API na
+ * raiz do Worker (`/api/dados`, `/api/lancadas`, `/api/receber`, `/api/bastidores/…`) — o modelo
+ * de um Worker por escola, onde a raiz é a raiz da escola. No shard a raiz não é de ninguém: a
+ * escola está no PRIMEIRO SEGMENTO da página (`/breu/…`), e o caminho do pedido, `/api/dados`,
+ * tem `api` nesse lugar. `escolaDoCaminho` devolvia `null`, a resolução caía em `'nada'`, e o
+ * Worker respondia **404 `não encontrado`** — antes de olhar para a senha, antes de olhar para o
+ * caminho do ficheiro, antes de tudo.
+ *
+ * O SINTOMA QUE ISSO PRODUZ é o pior possível numa casa que mede: cada consumidor daquele 404
+ * escrevia a sua própria frase. O «Abrir» dizia «não abri … : não encontrado»; a geração dizia
+ * «arquivo de dados inválido»; e a pesquisadora, com razão, concluiu **«a senha do professor não
+ * serve»** — e limpou cache, cookies e armazenamento três vezes para resolver um problema que não
+ * era do navegador nem dela.
+ *
+ * A FONTE É O `Referer`, e não é um remendo: é a única coisa no pedido que diz de que PÁGINA ele
+ * veio, e o navegador manda-o nas chamadas da mesma origem. Quando a página já leva o prefixo
+ * (`data-raiz`, lido pelo `lancamento.html`), o caminho do pedido chega certo e esta origem nem é
+ * tentada — ela é a rede para as páginas que ainda não foram tocadas, e para um formulário antigo
+ * em cache.
+ *
+ * E CONTINUA A NÃO SE INVENTAR ESCOLA: o primeiro segmento do `Referer` só vale se for o slug de
+ * uma escola que o MAPA conhece — a mesma conferência do caminho, feita sobre outro texto.
+ * `Referer` de outro host é ignorado: quem manda o pedido de fora não escolhe a escola que este
+ * Worker serve.
+ */
+function escolaDoReferer(mapa, referer) {
+  if (!mapa) return null;
+  let url;
+  try { url = new URL(String(referer || '')); } catch (e) { return null; }
+  if (!url || !url.hostname) return null;
+  return escolaDoCaminho(mapa, url.pathname);
+}
+
+/**
  * RESOLVE A ESCOLA DE UM PEDIDO.
  *
  * Devolve `{ escola, origem, por, esperada, conflito }`:
  *
  *   · `origem` — `'mapa'` (o dado mandou), `'vars'` (não há entrada no mapa; vale a var, o caminho
  *     de antes), `'caminho'` (o primeiro segmento do caminho nomeia a escola, ver
- *     `escolaDoCaminho`) ou `'nada'` (ninguém sabe que escola é esta);
+ *     `escolaDoCaminho`), `'referer'` (o caminho não nomeia ninguém e a PÁGINA que fez o pedido
+ *     nomeia — ver `escolaDoReferer`) ou `'nada'` (ninguém sabe que escola é esta);
  *   · `esperada` — a `vars`, quando existe. É a expectativa que se confere;
  *   · `conflito` — `true` quando mapa e var dizem escolas diferentes. Quem chama RECUSA servir:
  *     servir a escola do mapa um bundle que se acha outra é o deploy trocado que a trava existe
  *     para apanhar.
  */
-async function resolver(env, host, path) {
+async function resolver(env, host, path, referer) {
   const kv = env && env.PADD_KV;
   const esperada = String((env && env.ESCOLA_SLUG) || '').trim() || null;
 
@@ -200,9 +238,17 @@ async function resolver(env, host, path) {
    * host no mapa é uma afirmação mais forte do que um segmento de caminho. Só quando nenhuma das
    * duas respondeu é que o caminho é perguntado — e só se a `var` o autorizar. */
   if (String((env && env.ESCOLA_POR_CAMINHO) || '').trim().toLowerCase() === 'sim') {
-    const porCaminho = escolaDoCaminho(await mapaEmCache(kv, false), path);
+    const mapa = await mapaEmCache(kv, false);
+    const porCaminho = escolaDoCaminho(mapa, path);
     if (porCaminho) {
       return { escola: porCaminho, origem: 'caminho', por: '/' + porCaminho + '/', esperada, conflito: false };
+    }
+    /* A PÁGINA DE ONDE VEIO O PEDIDO (11/12/2026) — e é a última tentativa, depois do caminho.
+     * Só entra quando ele não nomeou ninguém, que é o caso de todos os `/api/…` das páginas
+     * estáticas do pacote: o caminho do pedido é o da rota, e a escola está no caminho da PÁGINA. */
+    const porReferer = escolaDoReferer(mapa, referer);
+    if (porReferer) {
+      return { escola: porReferer, origem: 'referer', por: '/' + porReferer + '/', esperada, conflito: false };
     }
   }
   return { escola: null, origem: 'nada', por: null, esperada: null, conflito: false };
@@ -275,6 +321,7 @@ module.exports = {
   normalizarHost,
   subdominioDe,
   escolaDoCaminho,
+  escolaDoReferer,
   comoMapa,
   lerMapa,
   mapaEmCache,
