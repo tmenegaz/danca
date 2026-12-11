@@ -75237,3 +75237,51 @@ declaradas); `--mudou tools/lib-vistas.js` → 16 provas, **0 regressões** (5 j
 0 erro, 1 aviso (o PDF que já não se gera). `check-identidade` continua a passar as seis checagens, com
 as 24 superfícies e os 16 ganchos, depois de a ajuda ter saído. O pacote foi regerado com o **pandoc
 3.1.3**, e as 16 páginas de documento não voltaram a sujar-se.
+
+## 11/12/2026 — O segundo ajuste nunca gravava: a lista da raiz ocupa várias linhas
+
+**O relato:** «Tentei editar o formulário de lançamento da Mari e deu erro: não enviei: o arquivo
+sairia inválido (Expected ',' or '}' after property value in JSON at position 13853 (line 503 column
+5)).» O guard da página estava certo — o texto que ela montava era mesmo inválido. O que estava
+errado era quem o montava.
+
+**O defeito, e a razão de só aparecer agora.** `camposNaRaiz` troca os campos da raiz
+*cirurgicamente*, para o commit ser um diff e não um arquivo reformatado. A troca ancorava na
+indentação da raiz e reescrevia **uma linha** (`[^\n]*?(,?)\s*$`). Enquanto o valor cabia numa
+linha, funcionava. O campo `ajustes` é uma lista, e a partir de dois itens o `JSON.stringify`
+escreve-a em várias linhas — o `[^\n]*` apanhava só o `[`:
+
+```json
+  "ajustes": ["a mudança de hoje"]
+    "a mudança de ontem",          ← órfã, e o parser morre no fecho de `aulas`
+```
+
+**Ou seja: o primeiro ajuste funcionava e o segundo não.** O primeiro escrevia a lista numa linha
+(um item); o segundo lia-a já com várias e partia-a. Foi por isso que ela nunca vira isto antes — e
+o erro apontava para o fecho de `aulas`, ~500 linhas abaixo do defeito real.
+
+**A correcção.** O fim do valor passa a ser **lido**, não adivinhado por linha: `fimDoValor` conhece
+as três formas de um valor JSON — string com as suas escapes, objecto ou array com o fecho contado,
+escalar até à vírgula. A âncora continua a ser a indentação exata da raiz (dois espaços): é ela que
+impede `relatorio.ajustes` — a chave de mesmo nome **dentro** da aula — de ser tocada, e é a nota de
+«colisão de nomes» do `ARQUITETURA-CAPTURA.md` §5 que o exige. E a inserção de um campo que ainda não
+existe ganhou a vírgula do lado certo nos dois casos: no meio (o campo novo leva a dele) e no fim
+(é o `criado_em` que a ganha, e o novo fica sem).
+
+**`provar-o-campo-da-raiz-que-ocupa-varias-linhas`, 38 asserções, quatro secções:**
+
+| secção | o que mede |
+|:--|:--|
+| **o caso dela, até ao fim** | com o dado real (a raiz `ajustes` já com três itens), o painel ajusta a aula 06 por causa da Mari: o pedido **sai** (antes não saía), o ficheiro é válido, tem as seis aulas, e a lista da raiz passa a ter as mudanças de hoje — sem nenhum item de ontem |
+| **o fim do valor, por forma** | string, string com aspas escapadas, array de várias linhas, `]` dentro de uma string, objecto, escalar antes da vírgula e antes do fim da linha |
+| **a inserção** | no meio, no fim, num objecto vazio e num texto sem `criado_em` — os quatro sítios onde a vírgula já partiu um JSON nesta casa |
+| **a colisão** | `ajustes` na raiz é trocado, e o de dentro da aula continua a ser texto |
+
+**Quatro mutações, todas mordem.** A que devolve a troca por linha reproduz **literalmente** o erro
+que ela viu (`Expected ',' or '}' after property value … (line 503 column 5)`); a que ignora as
+escapes da string parte o `fimDoValor`; a que esquece a vírgula do último campo parte a inserção; e a
+que relaxa a âncora faz o `ajustes` da raiz deixar de ser o de hoje.
+
+`check-pacote` 0 erro · `check-identidade` as seis checagens · `correr-provas --mudou
+tools/templates/lancamento.html` → 19 provas, **0 regressões** (7 vermelhas já declaradas). O pacote
+foi regerado com o pandoc 3.1.3 e a página que o site serve passou a ter a função nova.

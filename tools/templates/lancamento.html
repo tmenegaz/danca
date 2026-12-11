@@ -3749,6 +3749,59 @@ function textoComAula(texto, id, aula) {
   return texto.slice(0, k + 1) + (vazio ? '\n' : ',\n') + bloco + texto.slice(k + 1);
 }
 
+/* ONDE ACABA O VALOR DE UM CAMPO DA RAIZ (11/12/2026).
+ *
+ * A troca cirúrgica de `camposNaRaiz` ancorava na indentação da raiz e reescrevia **uma linha**
+ * (`[^\n]*?(,?)\s*$`). Enquanto o valor cabia numa linha, funcionava. A lista de `ajustes` não
+ * cabe: ela é gravada como array de várias linhas, e o `[^\n]*` apanhava só o `[`. O texto saía
+ *
+ *     "ajustes": ["o novo item"]
+ *       "o item de ontem",        ← o resto da lista, agora sem lugar
+ *
+ * — inválido, e o «Enviar» recusava com «Expected ',' or '}' after property value» a apontar para
+ * a linha errada (a do fecho de `aulas`, 500 linhas abaixo do defeito). Ela levou o erro à mão:
+ * «tentei editar o formulário de lançamento […] e deu erro».
+ *
+ * POR ISSO O FIM DO VALOR PASSA A SER LIDO, e não adivinhado por linha: string com as suas
+ * escapes, objecto ou array com o fecho contado, escalar até à vírgula. A âncora continua a ser a
+ * indentação exata da raiz — é ela que impede `relatorio.ajustes` (dentro da aula) de ser tocado,
+ * e a nota de «colisão de nomes» do ARQUITETURA-CAPTURA §5 depende disso.
+ */
+function fimDoValor(texto, i) {
+  let k = i;
+  while (k < texto.length && /\s/.test(texto[k])) k++;
+  if (k >= texto.length) return -1;
+  if (texto[k] === '"') {
+    for (k++; k < texto.length; k++) {
+      if (texto[k] === '\\') { k++; continue; }
+      if (texto[k] === '"') return k;
+    }
+    return -1;
+  }
+  if (texto[k] === '[' || texto[k] === '{') {
+    let prof = 0;
+    for (; k < texto.length; k++) {
+      const c = texto[k];
+      if (c === '"') {                       // uma string pode trazer `[`, `{` ou `,` dentro
+        for (k++; k < texto.length; k++) {
+          if (texto[k] === '\\') { k++; continue; }
+          if (texto[k] === '"') break;
+        }
+        continue;
+      }
+      if (c === '[' || c === '{') prof++;
+      else if (c === ']' || c === '}') { prof--; if (prof === 0) return k; }
+    }
+    return -1;
+  }
+  // Escalar (número, true, false, null): acaba na vírgula, no fim da linha ou no fecho do pai.
+  let fim = k - 1;
+  for (; k < texto.length && !',\n}]'.includes(texto[k]); k++) {
+    if (!/\s/.test(texto[k])) fim = k;
+  }
+  return fim;
+}
+
 // Campos na RAIZ do texto do JSON, cirurgicamente: troca o valor se o campo existe,
 // senão insere depois de `criado_em` (e, se nem isso, logo depois da chave de abertura).
 // CUIDADO: a raiz é indentada com DOIS espaços, e o que está dentro das aulas com quatro
@@ -3758,13 +3811,35 @@ function camposNaRaiz(texto, campos) {
   let t = texto;
   for (const [k, v] of Object.entries(campos)) {
     const val = JSON.stringify(v);
-    const re = new RegExp(`^(  "${k}":\\s*)[^\\n]*?(,?)\\s*$`, 'm');
-    if (re.test(t)) t = t.replace(re, `$1${val}$2`);
-    else if (/^  "criado_em":/m.test(t)) {
-      t = t.replace(/^(  "criado_em":\s*[^\n]*,?\n)/m, `$1  ${JSON.stringify(k)}: ${val},\n`);
-    } else {
-      t = t.replace(/^\{/, `{\n  ${JSON.stringify(k)}: ${val},`);
+    const chave = JSON.stringify(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const achado = new RegExp(`^  ${chave}:`, 'm').exec(t);
+    if (achado) {
+      const ini = achado.index + achado[0].length;
+      const fim = fimDoValor(t, ini);
+      if (fim >= 0) { t = t.slice(0, ini) + ' ' + val + t.slice(fim + 1); continue; }
     }
+    // O campo não existe: entra depois de `criado_em`, com a vírgula que a linha de lá tiver —
+    // a que falta é a que parte o JSON, e a que sobra (num objecto) também.
+    const criado = /^  "criado_em":/m.exec(t);
+    if (criado) {
+      const fimLinha = t.indexOf('\n', criado.index);
+      const linha = t.slice(criado.index, fimLinha < 0 ? t.length : fimLinha);
+      /* A VÍRGULA VAI PARA A LINHA DO LADO CERTO. Se `criado_em` já tem a sua, o campo novo
+       * precisa da dele (vem outro depois); se `criado_em` era o ÚLTIMO campo, é ele que ganha a
+       * vírgula e o novo fica sem — é a diferença entre `{…, "novo": x}` e `{… "novo": x}`, e a
+       * segunda não é JSON. */
+      const tinhaVirgula = /,\s*$/.test(linha);
+      const corpo = linha.replace(/\s*$/, '');
+      const nova = (tinhaVirgula ? corpo : corpo + ',')
+        + '\n  ' + JSON.stringify(k) + ': ' + val + (tinhaVirgula ? ',' : '');
+      t = t.slice(0, criado.index) + nova + (fimLinha < 0 ? '' : t.slice(fimLinha));
+      continue;
+    }
+    const abre = t.indexOf('{');
+    if (abre < 0) continue;
+    const primeiro = t.slice(abre + 1).replace(/^\s*/, '')[0];
+    t = t.slice(0, abre + 1) + '\n  ' + JSON.stringify(k) + ': ' + val
+      + (primeiro === '}' ? '' : ',') + t.slice(abre + 1);
   }
   return t;
 }
