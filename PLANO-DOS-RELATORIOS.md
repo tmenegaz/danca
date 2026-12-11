@@ -547,6 +547,12 @@ ainda mais simples, porque o formulário já sabe qual é a aula e já pede o es
 
 ### 4.5 A que pergunta responde cada aba — o alinhamento com o catálogo *(11/12/2026)*
 
+**A pergunta → a tela está no [RELATORIO-DAS-PERGUNTAS.md](./RELATORIO-DAS-PERGUNTAS.md)**
+(11/12/2026): as mesmas 76, uma a uma, com o lugar onde a resposta se lê hoje — 21 respondidas, 17
+parciais, 38 fora, das quais 13 candidatas (o dado existe, falta a leitura) e 25 à espera de uma
+decisão dela. Esta secção liga **aba → família** (o desenho); aquele liga **pergunta → tela** (o que
+existe).
+
 **As abas não se nomeiam por gosto** — cada uma responde a perguntas que já estão firmadas em
 [PLANO-PERGUNTAS-DA-PROVENIENCIA.md](./PLANO-PERGUNTAS-DA-PROVENIENCIA.md) (76 perguntas, 8 famílias,
 fechadas a 19/10/2026). Esta tabela é a ligação entre os dois documentos, e é ela que impede duas

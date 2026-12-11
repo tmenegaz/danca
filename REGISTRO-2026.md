@@ -75634,3 +75634,41 @@ passa a capitalizar (o rótulo **declarado** não se toca: é do professor).
 **Falta, e é decisão dela:** empilhar dois ciclos numa página (as duas abrem o primeiro); e o
 `plano.html` continua a imprimir «Objetivos específicos» e «Marcos parciais por aula», que são a
 mesma lista com dois títulos.
+
+## 11/12/2026 — O catálogo, pergunta a pergunta: o que respondemos, com o quê, e o que espera por ela
+
+**O pedido:** «me mostra isso como dois grupos em tabela — um as perguntas que respondemos,
+respondemos usando o quê? E outras perguntas que não respondemos. E nessa me diz quais são as
+candidatas para responder. E o que é que depende de mim ainda elaborar para poder responder.»
+
+**A FONTE É O CATÁLOGO, e o número foi medido, não herdado.** As 76 perguntas de
+[PLANO-PERGUNTAS-DA-PROVENIENCIA.md](PLANO-PERGUNTAS-DA-PROVENIENCIA.md) §4.1–4.8 foram extraídas
+do documento (76 de 76, sem duplicados) e cruzadas uma a uma com as telas que existem. O §4.5 do
+`PLANO-DOS-RELATORIOS.md` dava o mesmo total por família (28/7/41); este cruzamento dá **21
+respondidas · 17 parciais · 38 fora**, e a diferença não é correcção daquela conta — é outra
+pergunta: lá conta-se **família → aba** (o desenho), aqui conta-se **pergunta → tela** (o que se
+abre hoje).
+
+**O CRITÉRIO, e é o que faz o documento valer: «respondida» quer dizer que a resposta EXISTE numa
+tela** — e a tabela diz qual. Dado no JSON que página nenhuma mostra conta como **fora**, e é por
+isso que há uma terceira coluna: **candidatas** (13), onde o registo já tem o que é preciso e o que
+falta é a leitura; e **não candidatas** (25), onde falta modelo, campo ou histórico, com o que
+**depende dela** dito por extenso.
+
+**O QUE OS NÚMEROS DIZEM, e não é gosto:** o **pedagógico está coberto e a operação não**. AL e EN
+têm 9 de 11 e 6 de 9 com resposta; TR tem 10 de 14 fora, GE 6 de 10 e PE 4 de 4 — e o que falta ali
+não é tela, é **sala, agenda e histórico**. O PV é o caso oposto: 5 de 9 com alguma resposta e
+nenhuma por inteiro, porque a proveniência do **ciclo** existe (a âncora encadeada) e a de **cada
+resposta** ainda não.
+
+**AS SEIS DECISÕES QUE DESTRAVAM O RESTO**, por ordem de alcance: a **sala** com nome, agenda e
+capacidade (9 perguntas); o **vocabulário** que liga o elemento ao contexto (2 — é a L10 que o
+próprio catálogo marca como pendente); a **intervenção docente** como campo (1); o **histórico**
+(mais ciclos, mais POs, versões — 6); a **versão dentro do documento** (2); e a **linha do tempo da
+escola e o uso do sistema** (3).
+
+**O QUE ESTE DOCUMENTO NÃO FAZ, e está escrito nele:** não promete que uma candidata seja barata,
+não substitui o §4.5, e não julga a qualidade de nenhuma resposta — se a tela mostra a coisa certa
+com a régua certa é matéria de auditoria, e não desta contagem. E leva ao lado a ressalva que o dia
+de hoje produziu: «respondida» é o que a tela mostra, **não** garantia de que mostra tudo — a aba
+«Instrumento» dizia «todas as colunas receberam marca» sobre 74 de 113 marcas.

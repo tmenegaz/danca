@@ -206,6 +206,13 @@ prova de ausência de aprendizagem»).
 **Legenda de plano.** As tabelas abaixo são **técnicas** — dizem se o dado existe. O plano
 comercial de cada pergunta está no **§5**, que é a única fonte da distribuição (e é onde se muda).
 
+> **O que o produto responde HOJE está noutro documento** (11/12/2026): o
+> [RELATORIO-DAS-PERGUNTAS.md](./RELATORIO-DAS-PERGUNTAS.md) pega nestas 76 e diz, pergunta a
+> pergunta, **onde a resposta se lê** (21 respondidas, 17 parciais, 38 fora), quais das de fora são
+> **candidatas** (13 — o dado existe e falta a leitura) e o que **depende de uma decisão da
+> proprietária** (25). A classe [S]/[C]/[V] desta tabela diz se o **dado** existe; aquela diz se a
+> **resposta** existe — e são perguntas diferentes, como o caso do `nao_vi` mostrou.
+
 ---
 
 ### 4.1 CT — Continuidade: o que vem agora
