@@ -2125,6 +2125,129 @@ function paginaDosContatos({ contatos } = {}) {
   });
 }
 
+/** As frases do desfecho — vindas de um CÓDIGO, e nunca do texto que viajou na URL. */
+const DESFECHOS_DOS_ENDERECOS = {
+  autorizada: { tipo: 'ok', texto: 'Endereço autorizado. A escola passa a abrir só das redes desta lista.' },
+  removida: { tipo: 'ok', texto: 'Endereço removido da lista desta escola.' },
+  'ja-estava': { tipo: 'ok', texto: 'Este endereço já estava autorizado — nada mudou.' },
+  'sem-endereco': { tipo: 'alerta', texto: 'Não há endereço para autorizar: escreva um IP completo.' },
+  'sem-escola': { tipo: 'alerta', texto: 'Escolha a escola antes de autorizar o endereço.' },
+  'nao-estava': { tipo: 'alerta', texto: 'Esse endereço não estava na lista desta escola.' },
+  'nao-gravou': { tipo: 'alerta', texto: 'Não foi possível gravar agora — nada mudou. Tente outra vez.' },
+};
+
+function paginaDosEnderecos({ escolas, feito } = {}) {
+  const lista = (Array.isArray(escolas) ? escolas : []).slice()
+    .sort((a, b) => String(a.nome || a.slug).localeCompare(String(b.nome || b.slug), 'pt-BR'));
+
+  /* O DESFECHO DO GESTO — um código da lista acima, e mais nada. Texto livre na URL seria uma
+   * página que escreve o que o pedido mandar: a mesma disciplina do resto das rotas. */
+  const desfecho = feito && DESFECHOS_DOS_ENDERECOS[feito] ? DESFECHOS_DOS_ENDERECOS[feito] : null;
+  const faixaDoDesfecho = desfecho
+    ? '<p class="aviso' + (desfecho.tipo === 'ok' ? '' : ' alerta') + '" id="enderecos-desfecho">'
+      + esc(desfecho.texto) + '</p>'
+    : '';
+
+  const abertura = '<div class="caixa" id="enderecos-como-funciona">' +
+    '<h2>O que esta lista faz</h2>' +
+    '<p>Cada escola abre <strong>só</strong> das redes que estiverem na lista dela. Uma escola ' +
+    '<strong>sem nenhum endereço</strong> autorizado abre de qualquer lugar — é assim que as ' +
+    'escolas de hoje continuam a funcionar, e é por isso que a lista nasce vazia.</p>' +
+    '<p class="aviso">Acrescentar o <strong>primeiro</strong> endereço é o gesto que fecha a ' +
+    'escola: a partir dele, quem não estiver numa dessas redes recebe «não encontrado». O ' +
+    'endereço é escrito à mão — quem sabe o IP de uma escola é a escola, e o sistema não o ' +
+    'adivinha. O de quem criou a escola é capturado sozinho, no acto da criação.</p>' +
+    '<p class="aviso">O link de acesso de uma aluna abre de <strong>qualquer</strong> rede, e ' +
+    'nunca é fechado por esta lista: é ele que cria a autorização, e fechá-lo seria pedir a chave ' +
+    'a quem está a bater à porta.</p>' +
+    '</div>';
+
+  if (!lista.length) {
+    return pagina({
+      titulo: 'Endereços autorizados',
+      subtitulo: 'De que rede cada escola pode abrir.',
+      atual: 'enderecos',
+      /* O DESFECHO SAI MESMO QUANDO NÃO HÁ ESCOLAS. Ele é a resposta a um gesto, e o gesto pode
+       * ter sido feito sobre a última escola que existia — perdê-lo aqui seria a página a calar-se
+       * exactamente no caso em que a pessoa precisa de saber o que aconteceu. */
+      corpo: abertura + faixaDoDesfecho +
+        '<div class="caixa nota"><h2>Nenhuma escola</h2>' +
+        '<p>A lista de escolas vem do índice do acervo, e está vazia — nenhuma escola existe, ou a ' +
+        'leitura falhou.</p></div>',
+    });
+  }
+
+  const blocoDeUmaEscola = (e) => {
+    const casas = (Array.isArray(e.casas) ? e.casas : []);
+    const aparelhos = Number(e.aparelhos) || 0;
+    const nome = String(e.nome || e.slug);
+
+    const linhasDaCasa = casas.map((l) => '<tr>' +
+      '<td><code>' + esc(l.rede) + '</code></td>' +
+      /* A REDE É IDENTIFICADA PELA OPERADORA, quando o `request.cf` a trouxe no acto da criação.
+       * É o sinal modesto da §10.11: duas escolas a nascer do mesmo ASN é o que DÁ QUE PERGUNTAR,
+       * e não prova nenhuma. Só se mostra o que existe. */
+      '<td>' + (l.asn ? 'ASN ' + esc(String(l.asn)) : '—') + (l.org ? ' · ' + esc(l.org) : '') + '</td>' +
+      '<td>' + esc(diaOuTraco(String(l.desde || '').slice(0, 10))) + '</td>' +
+      '<td><form method="post" action="/api/enderecos/remover">' +
+      '<input type="hidden" name="escola" value="' + esc(e.slug) + '">' +
+      '<input type="hidden" name="rede" value="' + esc(l.rede) + '">' +
+      '<button class="acao perigo pequena" type="submit" title="esta escola deixa de abrir desta '
+      + 'rede">Remover</button></form></td>' +
+      '</tr>').join('');
+
+    const tabela = casas.length
+      ? '<table><thead><tr><th>Rede</th><th>Operadora</th><th>Autorizada em</th><th></th></tr>' +
+        '</thead><tbody>' + linhasDaCasa + '</tbody></table>'
+      : (e.leu === false
+        ? '<p class="aviso alerta">Não foi possível ler a lista de endereços desta escola agora — ' +
+          'e <strong>isto não quer dizer que ela não tenha nenhuma</strong>. Enquanto a leitura ' +
+          'falhar, o portão deixa passar: «não sei» não é «não».</p>'
+        : '<p class="aviso">Nenhuma rede autorizada — <strong>esta escola abre de qualquer ' +
+          'lugar</strong>.</p>');
+
+    const idDoCampo = 'endereco-' + String(e.slug);
+    const formulario = '<form method="post" action="/api/enderecos">' +
+      '<p><label class="campo-rotulo" for="' + esc(idDoCampo) + '">Autorizar um endereço</label>' +
+      '<input id="' + esc(idDoCampo) + '" name="rede" autocomplete="off" spellcheck="false" ' +
+      'inputmode="numeric" placeholder="187.10.5.9" required></p>' +
+      '<input type="hidden" name="escola" value="' + esc(e.slug) + '">' +
+      '<div class="par-botoes"><button class="acao grande" type="submit">Autorizar</button></div>' +
+      '</form>';
+
+    /* O ENDEREÇO DE APARELHO NÃO ABRE A ESCOLA, e dizer a contagem ao lado é o que desfaz a
+     * confusão que os dois números juntos criam: quem lê «3 endereços» e vê o portão a fechar não
+     * percebe porquê. Uma frase, e a verdade inteira: aqueles abrem o relatório de quem recebeu o
+     * link, e não a escola. */
+    const dosAparelhos = aparelhos
+      ? '<p class="aviso">' + aparelhos + (aparelhos === 1
+        ? ' endereço de <strong>aparelho</strong>' : ' endereços de <strong>aparelho</strong>')
+        + ' — de onde alguém abriu um link de aluna. Não abrem a escola, e por isso não contam ' +
+        'para este portão.</p>'
+      : '';
+
+    return '<div class="caixa" id="enderecos-' + esc(e.slug) + '" data-escola="' + esc(e.slug) + '">' +
+      '<h3>' + esc(nome) + ' <span class="selo discreto">' + esc(e.slug) + '</span> ' +
+      (casas.length
+        ? '<span class="selo ok">' + casas.length + (casas.length === 1
+          ? ' rede autorizada' : ' redes autorizadas') + '</span>'
+        : (e.leu === false
+          ? '<span class="selo alerta">não lido</span>'
+          : '<span class="selo alerta">aberta a qualquer rede</span>')) +
+      '</h3>' +
+      tabela + dosAparelhos + formulario +
+      '</div>';
+  };
+
+  return pagina({
+    titulo: 'Endereços autorizados',
+    subtitulo: 'De que rede cada escola pode abrir — e o gesto que fecha a porta.',
+    atual: 'enderecos',
+    corpo: abertura + faixaDoDesfecho +
+      '<h2 id="as-escolas">As escolas</h2>' + lista.map(blocoDeUmaEscola).join(''),
+  });
+}
+
 /**
  * A PÁGINA DOS CONSULTORES — quem atende as escolas, e quem pode abrir uma (25/11/2026).
  *
@@ -4425,6 +4548,7 @@ module.exports = {
   indiceDaPagina, urlDaEscola, baseDasEscolas, listaDeLigacoes, nomeDoProfessor,
   pagina, resposta, paginaDasApagadas, paginaDasVivas, paginaDosProfessores, paginaDoRegistro, paginaSemToken,
   paginaDosContatos,
+  paginaDosEnderecos, DESFECHOS_DOS_ENDERECOS,
   paginaDosConsultores,
   paginaDoConsultor,
   paginaDaVisita,

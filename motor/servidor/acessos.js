@@ -40,6 +40,7 @@
 
 const segredo = require('../nucleo/segredo.js');
 const liberacao = require('../nucleo/liberacao.js');
+const portaoDeRedeNucleo = require('../nucleo/portao-de-rede.js');
 
 /** O prefixo das chaves da escola — o mesmo do resto dos Bastidores, e o que o expurgo enumera. */
 const RAIZ = 'bastidores';
@@ -89,6 +90,91 @@ async function lerIps(kv, escola) {
   const lido = await lerBruto(kv, chaveDosIps(escola));
   if (!lido.ok) return { ok: false, erro: lido.erro, lista: [] };
   return { ok: true, lista: lerLista(lido.valor) };
+}
+
+/* ═══════════════ O PORTÃO DA REDE — a 0a (11/12/2026) ═══════════════
+ *
+ * A REGRA é do núcleo (`motor/nucleo/portao-de-rede.js`): normalizar, escolher as linhas que
+ * autorizam, decidir. Aqui está só o fio: ler a lista da escola e entregar a decisão pronta.
+ *
+ * O MOTIVO VAI JUNTO (`motivo`, `casas`), e não é enfeite de diagnóstico: é ele que a página do
+ * painel mostra e que a prova mede. Uma decisão sem motivo obriga a adivinhar se a escola está
+ * aberta porque não tem lista, porque a leitura falhou, ou porque está fechada — três estados
+ * diferentes com a mesma cara.
+ *
+ * `escola` vazia devolve `passa: true, motivo: 'sem-escola'`: um pedido a que nenhuma escola
+ * reclamou não tem lista para consultar, e quem o trata é a ponte (que já responde 404 antes de
+ * aqui chegar). Inventar uma decisão para esse caso seria decidir sobre nada.
+ */
+async function portaoDeRede({ kv, escola, ip }) {
+  const e = String(escola || '').trim();
+  if (!e) return { passa: true, motivo: 'sem-escola', casas: 0 };
+  const lido = await lerIps(kv, e);
+  const decisao = portaoDeRedeNucleo.decidir({ lista: lido.lista, leu: lido.ok, ip });
+  if (!lido.ok) decisao.erro = lido.erro;
+  return decisao;
+}
+
+/**
+ * AUTORIZAR A REDE DA ESCOLA — a linha de espécie `casa`, escrita em dois actos: a criação da
+ * escola (automática, com o endereço de quem a criou) e o painel da raiz (à mão, com o que ela
+ * escrever).
+ *
+ * **O MESMO ENDEREÇO DUAS VEZES NÃO SÃO DUAS LINHAS.** Acrescentar uma casa que já lá está
+ * devolve a lista como está, com `mudou: false` — sem isso, criar a escola duas vezes na mesma
+ * rede, ou carregar duas vezes no botão do painel, encheria a lista com cópias da mesma rede, e
+ * apagar uma não a apagaria.
+ *
+ * O QUE ACONTECE ÀS LINHAS DE APARELHO DO MESMO ENDEREÇO: **ficam**, e a casa passa a estar ao
+ * lado delas. As duas dizem coisas diferentes («esta rede é da escola» / «deste sítio alguém abriu
+ * um link»), e a segunda não é apagada por a primeira existir. Quem manda no portão é a casa.
+ */
+async function autorizarCasa({ kv, escola, ip, quando, origem, asn, org, pais, nota }) {
+  const e = String(escola || '').trim();
+  if (!e) return { ok: false, erro: 'não se sabe de que escola é esta rede' };
+  const linha = portaoDeRedeNucleo.linhaDaCasa({ ip, quando, origem, asn, org, pais, nota });
+  if (!linha) return { ok: false, erro: 'não há endereço a autorizar' };
+
+  const lido = await lerIps(kv, e);
+  if (!lido.ok) return { ok: false, erro: lido.erro, lista: [] };
+
+  const lista = lido.lista.slice();
+  const i = lista.findIndex((l) => l && l.tipo === 'casa'
+    && portaoDeRedeNucleo.normalizarRede(l.rede) === linha.rede);
+  if (i !== -1) return { ok: true, mudou: false, linha: lista[i], lista };
+
+  lista.push(linha);
+  const gravado = await gravar(kv, chaveDosIps(e), lista);
+  if (!gravado.ok) return { ok: false, erro: gravado.erro, lista: lido.lista };
+  return { ok: true, mudou: true, linha, lista };
+}
+
+/**
+ * TIRAR A REDE DA ESCOLA — e **só a casa**. Um endereço que seja, ao mesmo tempo, a rede da
+ * escola e o sítio de onde se abriu um link de aluno perde a primeira linha e mantém a segunda: a
+ * vaga do aparelho é outra coisa, e apagá-la junto tiraria o acesso de quem não pediu nada.
+ *
+ * Tirar a ÚLTIMA casa deixa a lista **sem casas** — e uma lista sem casas é uma escola ABERTA, como
+ * uma que nunca teve nenhuma. É a decisão da `decidir` (ver o núcleo), e é a razão de o painel ter
+ * de dizer isso por palavras em vez de deixar a pessoa descobrir.
+ */
+async function removerCasa({ kv, escola, ip }) {
+  const e = String(escola || '').trim();
+  if (!e) return { ok: false, erro: 'não se sabe de que escola é esta rede' };
+  const alvo = portaoDeRedeNucleo.normalizarRede(ip);
+  if (!alvo) return { ok: false, erro: 'não há endereço a remover' };
+
+  const lido = await lerIps(kv, e);
+  if (!lido.ok) return { ok: false, erro: lido.erro, lista: [] };
+
+  const lista = lido.lista.filter((l) => !(l && l.tipo === 'casa'
+    && portaoDeRedeNucleo.normalizarRede(l.rede) === alvo));
+  if (lista.length === lido.lista.length) {
+    return { ok: false, mudou: false, erro: 'esse endereço não está na lista da escola', lista: lido.lista };
+  }
+  const gravado = await gravar(kv, chaveDosIps(e), lista);
+  if (!gravado.ok) return { ok: false, erro: gravado.erro, lista: lido.lista };
+  return { ok: true, mudou: true, lista };
 }
 
 /**
@@ -509,4 +595,7 @@ module.exports = {
   removerAparelhoDoLink,
   anotarOAparelho,
   paraATela,
+  portaoDeRede,
+  autorizarCasa,
+  removerCasa,
 };

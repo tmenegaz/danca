@@ -58,6 +58,7 @@ const mapaDeEscolas = require('./mapa-de-escolas.js');
 const { doGitHub } = require('./ambiente-do-github.js');
 /* O NOME DO SEGREDO PODE VIR COM O SUFIXO DO AMBIENTE (07/12/2026) — ver o módulo. */
 const { credenciaisDoAmbiente } = require('./credenciais-do-ambiente.js');
+const { redeDoPedido } = require('../nucleo/rede-do-pedido.js');
 /* UMA CHAVE POR ESCOLA, DERIVADA DE UMA MESTRA (15/11/2026) — num shard há um `env` para N
  * escolas, e a `SENHA_CRIPTO` deixou de poder viver lá com um valor por Worker. */
 const chaveMestra = require('../nucleo/chave-mestra.js');
@@ -1184,53 +1185,73 @@ function ehEscrita(request, path) {
   return true;
 }
 
-/**
- * A REDE DO PEDIDO — o endereço de quem clicou, lido UMA vez, na fronteira (10/12/2026).
- *
- * É aqui, e não no motor, pela razão que a §6 do `PLANO-DO-CANAL-DE-CHAMADOS.md` já tinha escrito
- * antes de esta função existir: **o motor não sabe de onde veio um pedido**. `CF-Connecting-IP` e
- * `request.cf` são preenchidos pela Cloudflare no pedido que chega, e a fronteira é o único sítio
- * que os vê. Um IP inventado dentro do núcleo seria uma ficção com aparência de medida.
- *
- * **ESTE É O ÚNICO SÍTIO DO SISTEMA QUE LÊ UM IP, e lê-lo não é guardá-lo.** Quem decide guardá-lo
- * é o chamador — hoje, e só, o link de liberação (`motor/servidor/acessos.js`), onde o endereço é
- * a prova do que se autorizou. As outras rotas não chamam esta função.
- *
- * A ORDEM DE PREFERÊNCIA, e a razão de cada uma:
- *
- *   1. `CF-Connecting-IP` — o endereço do cliente tal como a Cloudflare o viu. É o único que não
- *      pode ser forjado por quem pede;
- *   2. `X-Forwarded-For`, e só o PRIMEIRO endereço da lista — o resto é a cadeia de proxies, e um
- *      `X-Forwarded-For` inteiro guardado seria um registo de infraestrutura, não de uma pessoa;
- *   3. nada. Sem endereço, `ip` sai vazio — e o `liberacao.abrir` recusa a abertura em vez de
- *      gravar um «aberto» sem se saber de onde, que é a única coisa que este mecanismo existe para
- *      saber.
- *
- * A REDE QUE ACOMPANHA (`asn`, `colo`, `pais`) vem do `request.cf`, e é o que distingue «a mesma
- * rede» de «outra rede» sem guardar mais nada sobre ninguém.
- */
-function redeDoPedido(request) {
-  const cabecalhos = (request && request.headers) || null;
-  const ler = (nome) => {
-    try { return cabecalhos && typeof cabecalhos.get === 'function' ? String(cabecalhos.get(nome) || '').trim() : ''; }
-    catch (erro) { return ''; }
-  };
-  const doCabecalho = ler('cf-connecting-ip');
-  const encaminhado = ler('x-forwarded-for').split(',')[0].trim();
-  const ip = doCabecalho || encaminhado;
+/* A REDE DO PEDIDO SAIU DAQUI, SEM MUDAR DE REGRA (11/12/2026) — ver `motor/nucleo/…`. O segundo
+ * chamador é a criação da escola, no painel da raiz, e obrigar outro Worker a carregar esta ponte
+ * inteira (Bastidores, cadeia, ASSET) para ler dois cabeçalhos seria pagar um módulo por uma
+ * função. A regra — «o `CF-Connecting-IP` ganha ao `X-Forwarded-For`, e da cadeia só o primeiro» —
+ * é uma só e vive agora no núcleo; uma segunda cópia nas duas pontes divergiria à primeira
+ * correcção. Continua exportada daqui, e o `provar-o-link-de-acesso` continua a medi-la por este
+ * nome. */
 
-  const cf = request && request.cf;
-  const numero = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
-  const texto = (v, tecto) => {
-    const t = String(v == null ? '' : v).trim();
-    return t ? t.slice(0, tecto) : null;
-  };
-  return {
-    ip: ip || '',
-    asn: cf ? numero(cf.asn) : null,
-    colo: cf ? texto(cf.colo, 8) : null,
-    pais: cf ? texto(cf.country, 8) : null,
-  };
+/**
+ * O PORTÃO DA REDE — a 0a (11/12/2026): «a escola só entra pela rede autorizada».
+ *
+ * **A REGRA É DO NÚCLEO, A LISTA É DA ESCOLA, E O 404 É DA PONTE.** A decisão está em
+ * `motor/nucleo/portao-de-rede.js` (puro, medido sem bancada); a leitura e a escrita da lista em
+ * `motor/servidor/acessos.js`; aqui está a TERCEIRA coisa, e só ela: transformar «não passa» na
+ * resposta que um endereço inexistente daria.
+ *
+ * **404, E NUNCA 403** — a regra que o projeto já aplicou três vezes, e a última está duas
+ * linhas acima: «um 401 ou uma frase diriam a quem tentasse que ali há uma porta». O corpo é o
+ * MESMO `'não encontrado'` do host que nenhuma escola reclama, e é de propósito: quem está fora da
+ * rede não pode distinguir «esta escola existe e está fechada para mim» de «este endereço não
+ * existe». Um texto diferente seria o mapa que a §10.8 recusa.
+ *
+ * ── AS TRÊS EXCEPÇÕES, e cada uma tem motivo escrito ────────────────────────────────────────────
+ *
+ *   · `/acesso/<token>` — a exigência declarada da §6 daquele plano: «a rota responde a qualquer
+ *     rede, porque é ela que CRIA a autorização. Fechá-la seria pedir a chave a quem está a bater
+ *     à porta.» Já foi servida antes desta linha (`respostaDoAcesso`), e a excepção fica aqui
+ *     escrita por duas razões: para quem ler esta função saber que ela existe, e para o dia em que
+ *     a ordem mudar.
+ *   · `/api/saude` — é o diagnóstico, e as páginas de erro mandam a pessoa a ele
+ *     («Diagnóstico: curl <origin>/api/saude»). Um diagnóstico que só se lê de dentro da rede não
+ *     serve para o caso em que a escola NÃO abre — que é exactamente quando ele é preciso. O que
+ *     ele devolve é identidade de deploy, e nenhum dado de ninguém.
+ *   · `/api/contato` — o «Fale conosco» não é conteúdo da escola (é o que a nota dele, mais abaixo,
+ *     já diz sobre as travas dela). Uma escola que não consegue abrir é precisamente quem precisa
+ *     de falar com a casa, e fechar a caixa de correio de quem está trancado fora seria a pior
+ *     altura para a fechar.
+ *
+ * **O QUE ISSO NÃO ABRE:** nada da escola. Nenhuma das três lê um ficheiro do pacote, e nenhuma
+ * devolve apelido, turma, professor, elenco ou documento.
+ *
+ * ── E O QUE ACONTECE QUANDO A LEITURA FALHA ────────────────────────────────────────────────────
+ *
+ * **Passa, e fica dito.** A decisão é do núcleo (`decidir`, motivo `sem-leitura`), e a razão está
+ * escrita lá: um soluço do KV não é um pedido fora da rede, e fechar por causa dele derrubaria uma
+ * escola inteira por um problema que não é dela. É a mesma cautela do «não sei não é não» que o
+ * `senhaDoProfessorDaEscolaOk` já aplica. **Não é fail-open por descuido: é fail-open declarado**,
+ * e a prova mede-o para que ninguém o leia como garantia.
+ */
+const CAMINHOS_FORA_DO_PORTAO = new Set(['/api/saude', '/api/contato']);
+
+async function portaoDaRedeDaEscola(request, env, path) {
+  if (!path || path === '/acesso' || path.startsWith('/acesso/')) return null;
+  if (CAMINHOS_FORA_DO_PORTAO.has(path)) return null;
+  const escola = String((env && env.ESCOLA_SLUG) || '').trim();
+  if (!escola) return null;
+  const acessos = require('./acessos.js');
+  const este = redeDoPedido(request);
+  const decisao = await acessos.portaoDeRede({ kv: env && env.PADD_KV, escola, ip: este.ip });
+  if (decisao.passa) return null;
+  /* O 404 É O MESMO DE UM HOST SEM ESCOLA, corpo e tudo. A única coisa que muda é o `no-store`,
+   * que aqui não é sobre cache: é para o navegador não guardar um «não encontrado» e continuar a
+   * mostrá-lo depois de a rede ser autorizada. */
+  return new Response('não encontrado', {
+    status: 404,
+    headers: { 'Content-Type': 'text/plain;charset=utf-8', 'Cache-Control': 'no-store' },
+  });
 }
 
 /**
@@ -1643,6 +1664,19 @@ async function fetch(request, env) {
     const lido = await respostaDoAcesso(request, env, path, prefixoDaEscola);
     if (lido) return lido;
   }
+
+  /* 0.001 O PORTÃO DA REDE — a 0a (11/12/2026).
+   *
+   * A ORDEM É A GARANTIA, e não é arbitrária: o portão vem **depois** de `/acesso/` (que cria a
+   * autorização) e **antes** do freio da habilitação e do estado comercial. Um pedido de fora da
+   * rede não pode distinguir uma escola suspensa de uma que não existe — e se a checagem comercial
+   * viesse primeiro, o 402 «demonstração terminada» diria a quem está fora que ali há uma escola,
+   * que é a informação que o 404 existe para não dar.
+   *
+   * E vem **antes do menu** de propósito: o menu lê o disco da escola, e um pedido recusado não
+   * deve pagar essa leitura. */
+  const recusaDaRede = await portaoDaRedeDaEscola(request, env, path);
+  if (recusaDaRede) return recusaDaRede;
 
   // O MENU DA ESCOLA, uma vez por pedido (o isolate guarda-o entre pedidos: só muda em deploy).
   const menu = await menuDaEscola(env);
@@ -2254,6 +2288,10 @@ module.exports = {
    * `X-Forwarded-For`, que da cadeia se guarda só o primeiro endereço, e que sem cabeçalho nenhum
    * o valor é vazio — e nunca inventado. */
   redeDoPedido,
+  /* O PORTÃO DA REDE, exportado pela mesma razão (11/12/2026): o que se mede não é o `fetch`
+   * inteiro — é a decisão de recusar, e ela tem de ser a mesma que a ponte usa. A lista das três
+   * excepções também sai, porque uma excepção que ninguém mede é uma excepção que cresce. */
+  portaoDaRedeDaEscola, CAMINHOS_FORA_DO_PORTAO,
   /* A MONTAGEM DA CADEIA, exportada para a prova (09/11/2026). A prova mede a MESMA função que
    * a ponte usa — reconstruí-la na bancada mediria a bancada, não a ligação. */
   montarCadeia,

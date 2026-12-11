@@ -370,6 +370,11 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
         <button class="acao" id="btn-criar" type="button">Criar nova escola</button>
         <a class="acao secundario" href="/escolas-apagadas" data-dono>Ver só as apagadas</a>
         <a class="acao secundario" href="/escolas-vivas" data-dono>Ver só as vivas</a>
+        <!-- DE QUE REDE CADA ESCOLA PODE ABRIR (11/12/2026). É a página da 0a — a lista de IPs
+             autorizados de cada escola, com o gesto de acrescentar e o de remover. Vive aqui, na
+             coluna das acções, porque é ali que se escolhe para onde ir; e é `data-dono` pela
+             mesma razão do cofre: é o mapa de todas as portas. -->
+        <a class="acao secundario" href="/enderecos" data-dono>Endereços autorizados</a>
         <a class="acao secundario" href="/professores" data-dono>Professores</a>
         <!-- QUEM ATENDE AS ESCOLAS EM CONSULTORIA (25/11/2026). «Vou adicionar lá em
              danca.padd.com.br um botão que leva até o cadastro e a listagem de consultores.» É do

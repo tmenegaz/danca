@@ -52,6 +52,13 @@ const dominioDaEscola = require('./dominio-da-escola.js');
 const { doGitHub } = require('./ambiente-do-github.js');
 /* O NOME DO SEGREDO PODE VIR COM O SUFIXO DO AMBIENTE (07/12/2026) — ver o módulo. */
 const { credenciaisDoAmbiente } = require('./credenciais-do-ambiente.js');
+/* O ENDEREÇO DE QUEM CRIA (11/12/2026) — a escola nasce com a rede de quem a criou, e é a 0a. A
+ * leitura é a MESMA da ponte (`motor/nucleo/rede-do-pedido.js`): `CF-Connecting-IP` ganha ao
+ * `X-Forwarded-For`, e da cadeia só se guarda o primeiro. Duas cópias da regra divergiriam. */
+const { redeDoPedido } = require('../nucleo/rede-do-pedido.js');
+/* A LISTA DE ENDEREÇOS DA ESCOLA — o mesmo módulo que a ponte consulta no portão, e de propósito:
+ * quem escreve a casa e quem a lê têm de ser a mesma opinião sobre o que é uma linha `casa`. */
+const acessosDaRede = require('./acessos.js');
 const { excluirEscola, apagarChavesDeEscola, prefixosDaEscola } = require('./expurgar-escola.js');
 const {
   listarEscolas, listarEscolasPeloIndice, listarProfessores, listarProfessoresPeloIndice,
@@ -1069,6 +1076,47 @@ async function scheduled(event, env, ctx) {
  *     proprietário continua a criar escolas de teste sem eles. O que é obrigatório numa porta não
  *     é obrigatório na outra, e isso é declarado aqui, num sítio só.
  */
+/**
+ * A REDE DA ESCOLA NO ACTO DA CRIAÇÃO — a 0a, e a metade que a torna segura (11/12/2026).
+ *
+ * «Quando a gente mandar o link, acessar o link, a gente já tem que capturar isso.» A escola **não
+ * sabe o seu IP** — e é verdade —, portanto o primeiro endereço autorizado é um FACTO capturado no
+ * acto que a criou, e nunca uma pergunta. É o mesmo princípio do resto do sistema: o dado vem do
+ * acto que o produziu.
+ *
+ * **É ESTA LINHA QUE IMPEDE O MODO DE FALHA CLÁSSICO.** Se a verificação existisse antes de a
+ * escola nascer com a casa, a primeira escola criada ficava fechada a si própria, sem forma de a
+ * reabrir senão pelo painel da raiz. E o par que a completa é o do painel: o endereço que a criação
+ * capturar errado (uma VPN, o 4G do telemóvel) apaga-se lá e escreve-se o certo.
+ *
+ * **NUNCA FAZ FALHAR A CRIAÇÃO.** A escola já está no ar quando esta função corre; uma lista que
+ * não se escreveu é um aviso na resposta, não um rollback. E sem endereço — uma bancada, um pedido
+ * sem `CF-Connecting-IP` — não se escreve nada: uma linha com `rede: ''` contaria como lista não
+ * vazia e fecharia a escola, que é o contrário do que se quer.
+ *
+ * PORQUE É UMA FUNÇÃO E NÃO TRÊS LINHAS DENTRO DO `responderCriacao`: é assim que ela é MEDIDA. O
+ * `responderCriacao` inteiro exige um Cloudflare à frente (cria Worker, rota, DNS) e não cabe numa
+ * prova; a captura, isolada, cabe — e é a parte que pode partir-se em silêncio.
+ */
+async function capturarARedeDaCriacao({ env, escola, request, quando }) {
+  const slug = String(escola || '').trim();
+  if (!slug) return { ok: false, erro: 'a criação não disse de que escola é' };
+  const este = redeDoPedido(request);
+  if (!este.ip) {
+    return { ok: false, erro: 'o pedido não trouxe endereço (CF-Connecting-IP ausente)' };
+  }
+  return await acessosDaRede.autorizarCasa({
+    kv: env && env.PADD_KV,
+    escola: slug,
+    ip: este.ip,
+    quando,
+    origem: 'criacao',
+    asn: este.asn,
+    org: null,
+    pais: este.pais,
+  });
+}
+
 async function responderCriacao(request, env, opcoes) {
   const origem = (opcoes && opcoes.origem) || 'painel';
   const exigirCadastro = Boolean(opcoes && opcoes.exigirCadastro);
@@ -1537,6 +1585,29 @@ async function responderCriacao(request, env, opcoes) {
        * escola à visita que a abriu — e é ele que a F4 vai ler para os R$ 10. */
       ...escolaDoConsultor.camposComerciais(corpoDaPorta),
     }, origem);
+    /* A REDE DA ESCOLA NASCE COM O IP DA CRIAÇÃO (11/12/2026) — a 0a, e a metade que a torna
+     * segura.
+     *
+     * «Quando a gente mandar o link, acessar o link, a gente já tem que capturar isso.» A escola
+     * **não sabe o seu IP** — e é verdade —, portanto o primeiro endereço autorizado é um FACTO
+     * capturado no acto que a criou, e nunca uma pergunta. É o mesmo princípio do resto do sistema:
+     * o dado vem do acto que o produziu.
+     *
+     * **E É ESTA LINHA QUE IMPEDE O MODO DE FALHA CLÁSSICO.** Se a lista fosse consultada antes de
+     * a escola nascer com a casa, a primeira escola criada ficava fechada a si própria, sem forma
+     * de a reabrir senão pelo painel. A ordem está escrita na §8 do `PLANO-DOS-RELATORIOS.md`:
+     * (1) o painel escreve a lista, (2) a criação captura o IP, (3) só então a verificação fecha —
+     * e aqui estão a (1) e a (2) antes de a verificação existir.
+     *
+     * NÃO FAZ FALHAR A CRIAÇÃO. A escola já está no ar, e o que faltar viaja na resposta ao lado do
+     * sucesso, como o cadastro e o correio. Sem endereço (uma bancada, um pedido de dentro da
+     * Cloudflare sem `CF-Connecting-IP`), não se escreve nada: uma linha com `rede: ''` contaria
+     * como lista não vazia e fecharia a escola — o contrário do que se quer.
+     */
+    const casaDaEscola = await capturarARedeDaCriacao({
+      env, escola: escola.escola, request, quando: agoraDaCriacao,
+    });
+
     const correioEnviado = await mandarBoasVindas({
       env,
       escola: escola.escola,
@@ -1557,6 +1628,14 @@ async function responderCriacao(request, env, opcoes) {
         ? { estado: comercialGravado.comercial.estado, plano: escolha.plano,
             planoNome: escolha.planoNome, valor: escolha.valor }
         : { estado: null, erro: comercialGravado.erro },
+      /* A REDE AUTORIZADA DA ESCOLA, dita na resposta (11/12/2026). Sem esta linha, uma criação
+       * feita de uma rede que se descobre depois ser a errada (VPN, 4G do telemóvel, um hotel) não
+       * teria como ser corrigida sem se abrir o painel a adivinhar — e a resposta é o único sítio
+       * onde o endereço capturado aparece a quem o produziu. */
+      rede: casaDaEscola && casaDaEscola.linha
+        ? { autorizada: casaDaEscola.linha.rede, tipo: 'casa' }
+        : { autorizada: null, erro: (casaDaEscola && casaDaEscola.erro)
+            || 'não foi possível capturar o endereço desta criação' },
       // A PORTA POR ONDE A ESCOLA NASCEU. É um facto da proveniência: um dia se pergunta «esta
       // escola entrou pelo consultor ou pela página dela?», e só o registo do momento o sabe.
       origem,
@@ -5404,6 +5483,96 @@ async function fetch(request, env) {
     });
   }
 
+  /* ═══ OS ENDEREÇOS AUTORIZADOS — a página que só ela vê (11/12/2026) ═══════════════════════
+   *
+   * «A lista de IPs é gerida no painel da raiz, com CRUD completo.» A página é estática na forma e
+   * viva no dado: as escolas vêm do índice (o mesmo que a lista das vivas lê) e a lista de cada
+   * uma vem do KV, uma leitura por escola — o mesmo preço que a coluna do estado comercial já
+   * paga naquela outra página.
+   *
+   * O QUE A PÁGINA NÃO FAZ: escrever. Os dois gestos são `POST`, e estão abaixo, separados por
+   * método como o resto deste ficheiro. Uma `GET` que gravasse seria uma página que muda o sistema
+   * ao ser aberta.
+   *
+   * E ELA NÃO É DA ESCOLA: nenhum caminho aqui é servido pelo Worker de uma escola, e nenhuma
+   * escola tem este endereço no menu. `data-dono` na coluna da raiz é a segunda barreira, não a
+   * primeira — a primeira é a senha, que o `autorizado()` acima já exigiu.
+   */
+  if (url.pathname === '/enderecos' && request.method === 'GET') {
+    const token = env && env.GITHUB_TOKEN;
+    if (!token) return painel.resposta(painel.paginaSemToken(), 500);
+    try {
+      const [escolasDoAcervo] = await escolasDoIndice({ token, env });
+      const kv = env && env.PADD_KV;
+      const escolas = [];
+      for (const e of escolasDoAcervo) {
+        if (!e || e.expurgada || !e.slug) continue;
+        const lido = await acessosDaRede.lerIps(kv, e.slug);
+        const linhas = Array.isArray(lido.lista) ? lido.lista : [];
+        escolas.push({
+          slug: String(e.slug),
+          nome: String(e.nome || e.slug),
+          leu: lido.ok,
+          /* SÓ AS `casa` ENTRAM NA TABELA. As de aparelho vão contadas, e a página diz o que
+           * elas não fazem: abrem o relatório de quem recebeu o link, e não a escola. */
+          casas: linhas.filter((l) => l && l.tipo === 'casa'),
+          aparelhos: linhas.filter((l) => l && l.tipo !== 'casa').length,
+        });
+      }
+      return painel.resposta(painel.paginaDosEnderecos({
+        escolas,
+        feito: url.searchParams.get('feito'),
+      }));
+    } catch (err) {
+      return painel.resposta(painel.paginaSemToken(
+        'não foi possível ler o índice: ' + ((err && err.message) || String(err))), 500);
+    }
+  }
+
+  /* OS DOIS GESTOS DA LISTA — acrescentar e remover. `POST` porque escrevem, e `303` de volta para
+   * a página: um formulário que gravasse e ficasse no `POST` recarregava-se ao «atualizar» e
+   * repetia a escrita.
+   *
+   * O DESFECHO VIAJA COMO CÓDIGO (`?feito=autorizada`), e nunca como texto: uma frase escrita na
+   * URL é uma página que escreve o que o pedido mandar. A página traduz o código — e um código que
+   * ela não conhece não diz nada. */
+  if ((url.pathname === '/api/enderecos' || url.pathname === '/api/enderecos/remover')
+      && request.method === 'POST') {
+    let corpo = new URLSearchParams();
+    try {
+      const tipo = String(request.headers.get('content-type') || '');
+      if (tipo.indexOf('application/json') !== -1) {
+        const dados = await request.json();
+        corpo = new URLSearchParams(Object.entries(dados || {}).map(([k, v]) => [k, String(v == null ? '' : v)]));
+      } else {
+        corpo = new URLSearchParams(await request.text());
+      }
+    } catch (erro) { corpo = new URLSearchParams(); }
+
+    const slug = String(corpo.get('escola') || '').trim().toLowerCase();
+    const rede = String(corpo.get('rede') || '').trim();
+    const remover = url.pathname === '/api/enderecos/remover';
+    let codigo;
+    if (!slug) codigo = 'sem-escola';
+    else if (!rede) codigo = 'sem-endereco';
+    else {
+      const feito = remover
+        ? await acessosDaRede.removerCasa({ kv: env && env.PADD_KV, escola: slug, ip: rede })
+        : await acessosDaRede.autorizarCasa({
+            kv: env && env.PADD_KV, escola: slug, ip: rede, origem: 'painel',
+          });
+      /* OS TRÊS DESFECHOS DO «REMOVER», e os dois do «autorizar». `mudou === false` com `ok:false`
+       * é o «não estava lá» — a única recusa que a pessoa resolve sozinha, e por isso a única que
+       * merece uma frase diferente de «não foi possível gravar». */
+      if (feito.ok) codigo = remover ? 'removida' : (feito.mudou ? 'autorizada' : 'ja-estava');
+      else codigo = (remover && feito.mudou === false) ? 'nao-estava' : 'nao-gravou';
+    }
+    return new Response(null, {
+      status: 303,
+      headers: { Location: '/enderecos?feito=' + encodeURIComponent(codigo), 'Cache-Control': 'no-store' },
+    });
+  }
+
   if (url.pathname === '/escolas-apagadas' || url.pathname === '/escolas-vivas') {
     const token = env && env.GITHUB_TOKEN;
     if (!token) return painel.resposta(painel.paginaSemToken(), 500);
@@ -7455,6 +7624,10 @@ module.exports = {
   // de medir sem um Worker à frente: «este pedido é do público ou do proprietário?» decide o que
   // se serve e o que se recusa, e uma regra que só se testa em produção descobre-se em produção.
   responderCriacao, gravarCadastro, mandarBoasVindas, ehPaginaPublica, servirAPagina,
+  /* A CAPTURA DA REDE NO ACTO DA CRIAÇÃO (11/12/2026) — exportada porque é ela que se mede: o
+   * `responderCriacao` inteiro exige um Cloudflare à frente, e a parte que pode partir-se em
+   * silêncio é esta. */
+  capturarARedeDaCriacao,
   /* A ESCOLA QUE NASCE DE UM LINK (25/11/2026 — F3). `receberAVisita` é exportada porque recebe as
    * dependências (`deps.responderCriacao`) e é isso que permite à prova exercer a reserva, o gasto
    * e a libertação SEM um Cloudflare à frente — que é a única forma de medir o que acontece quando
