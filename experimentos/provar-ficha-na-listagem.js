@@ -173,12 +173,29 @@ const envelope = ({ id, professor, aluna, respostas, geradoEm }) => ({
 });
 
 (async () => {
-  const dirDaPublicacao = path.join(raiz, 'publicacao', ESCOLA);
-  if (!fs.existsSync(dirDaPublicacao)) {
-    console.error('provar-ficha-na-listagem: falta publicacao/' + ESCOLA
-      + ' — corra `node tools/montar-publicacao.js ' + ESCOLA + '` — NÃO FEITO.');
+  /* A ÁRVORE DA PROVA É UMA CÓPIA PRIVADA (11/12/2026).
+   *
+   * Esta prova LÊ `publicacao/<escola>/`, e há outras que a ESCREVEM (`provar-arvore-publicada`,
+   * `provar-publicacao-da-escola`, `provar-a-api-do-shard` correm o `montar-publicacao.js`). Na
+   * suíte, seis provas correm em paralelo: lida no meio de uma reescrita, esta falhava 8 de 35
+   * asserções — e o relatório chamava-lhe REGRESSÃO de um commit que não lhe tocou. Uma prova que
+   * mede a ordem em que as provas calharam de correr não mede o produto.
+   *
+   * A cópia custa milésimos e tira-lhe essa dependência. A mensagem de falta mantém-se: sem a
+   * árvore publicada, a prova continua a dizer o que fazer em vez de falhar em silêncio. */
+  /* A ÁRVORE DA PROVA É UMA CÓPIA PRIVADA — e a cópia ESPERA pelos ficheiros que a prova lê
+   * (`experimentos/lib-publicacao.js`): o `montar-publicacao.js` apaga a árvore antes de a
+   * reescrever, e copiar nesse instante copia um esqueleto. */
+  const copia = require('./lib-publicacao.js').copiarPublicacao({
+    exigidos: [ESCOLA + '/escola.json'],
+  });
+  if (copia.faltando.length) {
+    console.error('provar-ficha-na-listagem: NÃO EXECUTADO — a árvore publicada não está inteira '
+      + '(outra prova monta-a nesta corrida), e falta: ' + copia.faltando.join(', ')
+      + '. Corra `node tools/montar-publicacao.js ' + ESCOLA + '`.');
     process.exit(2);
   }
+  const dirDaPublicacao = path.join(copia.raiz, ESCOLA);
 
   const env = {
     ESCOLA_SLUG: ESCOLA, ESCOLA_HABILITADA: 'sim', PROFESSOR_NOME: 'Demi Plié',

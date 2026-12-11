@@ -33,7 +33,8 @@ const comercialDoNucleo = require('../nucleo/comercial.js');
 const { MARCA, MARCA_NA_BARRA } = require('../../tools/templates/nav-html.js');
 // A BARRA DE NAVEGAÇÃO — o MESMO desenho que a montagem da publicação usa (20/10/2026).
 const navModulo = require('../nucleo/nav.js');
-const { criarArmazenamento, carregarEstatico, passosDeGeracao } = require('./cloudflare.js');
+const { criarArmazenamento, carregarEstatico, passosDeGeracao, senhaDoProfessor } =
+  require('./cloudflare.js');
 // A CADEIA AUTOMÁTICA (09/11/2026) — a travessia que a troca/saída de aluna e a troca de
 // direção de turma passam a fazer sozinhas. Monta-se só nas rotas que a pedem: carregar os
 // conteúdos da porta em toda a página seria pagar quatro leituras por um gesto que não houve.
@@ -1318,6 +1319,166 @@ function valorDoCookie(cabecalho, nome) {
  * única forma de o prefixo não ter de ser escrito outra vez aqui — a família de defeito do `/breu`
  * já custou quatro correcções.
  */
+/* ═══ A ÁREA DO PROFESSOR — ETAPA 11 DO `PLANO-DOS-RELATORIOS.md` ═══════════════════════════════
+ *
+ * Duas respostas, e a divisão é a regra inteira:
+ *
+ *   · a CASCA, que se serve sem senha e não tem dado nenhum — um campo, um botão, e a frase do que
+ *     é isto;
+ *   · o CONTEÚDO, que só sai depois de a senha conferir, e sai montado no servidor (`pagina-do-
+ *     professor.js`), a partir do pacote publicado.
+ *
+ * A SENHA NUNCA VAI NO ENDEREÇO. Ela viaja no corpo de um `POST` — como o código do aluno, e pela
+ * mesma razão: um segredo no URL entra no histórico, no `Referer` e nos registos.
+ *
+ * E A RESPOSTA NÃO DIZ SE A ESCOLA TEM CICLO. Uma senha errada recebe a mesma casca com a frase da
+ * recusa; não há um ramo que revele «existe, mas a senha está errada» com mais detalhe do que isso.
+ */
+
+/** A casca da área do professor: sem senha, sem dado. */
+function cascaDaAreaDoProfessor(prefixo, aviso) {
+  const corpo = [
+    '<header><p class="olho">Sistema Lastro · área do professor</p>',
+    '<p class="ficha">O ciclo inteiro num lugar: o planejamento, a execução, as alunas, o '
+    + 'instrumento e o caderno.</p></header>',
+    aviso ? '<p class="erro">' + esc(aviso) + '</p>' : '',
+    /* `action` vazio de propósito: o formulário publica no próprio endereço, e é o servidor que
+     * responde com o conteúdo. É o caminho de quem está sem JavaScript; com script, o `submit` é
+     * interceptado e a senha vai por `fetch`, sem recarregar. */
+    '<form id="porta" method="post">',
+    '<label for="senha">Senha do professor</label>',
+    '<input id="senha" name="senha" type="password" autocomplete="current-password" required '
+    + 'autofocus>',
+    '<button type="submit">Abrir</button>',
+    '</form>',
+    '<p class="nota">É a mesma senha que abre o ciclo no lançamento — não há uma segunda. '
+    + 'A página não guarda a senha: cada abertura a pede outra vez.</p>',
+    '<p class="acoes"><a href="' + esc(String(prefixo || '') + '/') + '">Abrir a escola</a></p>',
+  ].join('');
+
+  /* O SCRIPT É O ÚNICO DOBRAMENTO: intercepta o formulário e injeta o corpo que a rota devolve.
+   * O `<script>` que vem DENTRO do corpo injetado não corre por `innerHTML` — o padrão do DOM —, e
+   * por isso ele é trocado por um elemento novo (ver `ligarOsScripts`). Sem isto, as abas
+   * apareciam e não trocavam: o defeito que parece «a página carregou e não funciona». */
+  const script = '<script>(function(){'
+    + 'var f=document.getElementById("porta");if(!f)return;'
+    + 'var aviso=document.getElementById("aviso-do-professor");'
+    + 'function ligarOsScripts(alvo){'
+    + '[].slice.call(alvo.querySelectorAll("script")).forEach(function(s){'
+    + 'var n=document.createElement("script");n.textContent=s.textContent;'
+    + 's.parentNode.replaceChild(n,s);});}'
+    + 'f.addEventListener("submit",function(ev){'
+    + 'ev.preventDefault();'
+    + 'var senha=document.getElementById("senha").value;'
+    + 'if(!senha){if(aviso){aviso.textContent="Escreva a senha do professor.";}return;}'
+    + 'if(aviso){aviso.textContent="A conferir…";}'
+    + 'fetch("/api/area-do-professor",{method:"POST",'
+    + 'headers:{"Content-Type":"application/json"},body:JSON.stringify({senha:senha})})'
+    + '.then(function(r){return r.json();})'
+    + '.then(function(j){'
+    + 'if(!j.ok){if(aviso){aviso.textContent=j.erro||"A senha foi recusada — confira e escreva '
+    + 'outra vez.";}return;}'
+    + 'var caixa=document.getElementById("porta-caixa");'
+    + 'if(caixa){caixa.hidden=true;}'
+    + 'var alvo=document.getElementById("conteudo");'
+    + 'if(!alvo){return;}'
+    + 'alvo.hidden=false;alvo.innerHTML=j.html;ligarOsScripts(alvo);'
+    + 'document.getElementById("senha").value="";'
+    + '})'
+    + '.catch(function(){if(aviso){aviso.textContent="Não consegui falar com o servidor agora — '
+    + 'tente outra vez.";}});'
+    + '});'
+    + '})();</script>';
+
+  return '<div id="porta-caixa">' + corpo + '</div>'
+    + '<p id="aviso-do-professor" class="erro" role="status"></p>'
+    + '<div id="conteudo" hidden></div>'
+    + script;
+}
+
+async function respostaDaAreaDoProfessor(request, env, prefixo) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Este endereço não aceita esse pedido.', { status: 405,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+  }
+  const html = comPrefixoDosCaminhos(paginaEstado('Relatórios do ciclo',
+    cascaDaAreaDoProfessor(prefixo)), prefixo);
+  return new Response(html, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html;charset=utf-8',
+      'Cache-Control': 'no-store, max-age=0',
+      /* A ÁREA DO PROFESSOR NÃO SE INDEXA, pela mesma razão da página do aluno: é de alguém. */
+      'X-Robots-Tag': 'noindex, nofollow',
+    },
+  });
+}
+
+async function respostaDoConteudoDoProfessor(request, env, prefixo) {
+  const json = (corpo, status) => new Response(JSON.stringify(corpo), {
+    status: status || 200,
+    headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' },
+  });
+
+  if (request.method !== 'POST') {
+    return json({ ok: false, erro: 'esta rota recebe a senha por POST' }, 405);
+  }
+
+  const bruto = await request.text().catch(() => '');
+  const tipo = String(request.headers.get('content-type') || '');
+  let senha = '';
+  let porFormulario = false;
+  if (/application\/json/i.test(tipo)) {
+    try { senha = String((JSON.parse(bruto || '{}') || {}).senha || ''); } catch (e) { senha = ''; }
+  } else {
+    // O caminho de quem está sem JavaScript: a resposta é a PÁGINA, e não JSON.
+    porFormulario = true;
+    try { senha = String(new URLSearchParams(bruto || '').get('senha') || ''); } catch (e) { senha = ''; }
+  }
+
+  /* A CONFERÊNCIA É A MESMA DO LANÇAMENTO — e não uma segunda. `senhaDoProfessor` já compõe o
+   * registo da escola e o `SENHA_PROFESSOR`, na ordem que a casa decidiu (24/11/2026). */
+  let confere = false;
+  try { confere = await senhaDoProfessor(env)(senha); } catch (e) { confere = false; }
+
+  if (!confere) {
+    const recusa = 'A senha foi recusada — confira e escreva outra vez.';
+    if (!porFormulario) return json({ ok: false, erro: recusa }, 401);
+    const html = comPrefixoDosCaminhos(paginaEstado('Relatórios do ciclo',
+      cascaDaAreaDoProfessor(prefixo, recusa)), prefixo);
+    return new Response(html, {
+      status: 401,
+      headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store',
+        'X-Robots-Tag': 'noindex, nofollow' },
+    });
+  }
+
+  const pagina = require('./pagina-do-professor.js');
+  let carregado = { ciclos: [], naoAbriram: 0, professorNome: '' };
+  try {
+    carregado = await pagina.carregarDoProfessor({ env });
+  } catch (e) { /* sem leitura: a página monta-se vazia, e diz que não abriu */ }
+
+  const montada = pagina.paginaDoProfessor({
+    escola: String((env && env.ESCOLA_SLUG) || ''),
+    escolaNome: (carregado.ciclos[0] && carregado.ciclos[0].meta
+      && carregado.ciclos[0].meta.escola) || String((env && env.ESCOLA_SLUG) || ''),
+    professorNome: carregado.professorNome,
+    ciclos: carregado.ciclos,
+  });
+
+  if (!porFormulario) {
+    return json({ ok: true, html: comPrefixoDosCaminhos(montada.corpo, prefixo) });
+  }
+
+  const html = comPrefixoDosCaminhos(paginaEstado('Relatórios do ciclo', montada.corpo), prefixo);
+  return new Response(html, {
+    status: 200,
+    headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store, max-age=0',
+      'X-Robots-Tag': 'noindex, nofollow' },
+  });
+}
+
 async function respostaDoAcesso(request, env, path, prefixo) {
   const acessos = require('./acessos.js');
   const liberacao = require('../nucleo/liberacao.js');
@@ -1952,6 +2113,34 @@ async function fetch(request, env) {
     }
   }
 
+  /* 0.155 A ÁREA DO PROFESSOR — OS RELATÓRIOS (11/12/2026, etapa 11 do `PLANO-DOS-RELATORIOS.md`).
+   *
+   * «A página do professor, cinco abas (§4.1), em endereço próprio e atrás da senha dele.» As cinco
+   * são as do plano — Planejamento · Execução · Alunas · Instrumento · Caderno —, e o conteúdo é
+   * lido do pacote publicado (o mesmo que o aluno vê), não de uma segunda fonte.
+   *
+   * A CASCA É PÚBLICA, O DADO NÃO (§5.1). O endereço é fixo e conhecido, e a página que se serve
+   * sem senha não tem uma linha de dado: um campo de senha e um botão. É o mesmo regime do
+   * `lancamento.html`, e é o que faz a senha ser a única chave — sem token, sem link que circule,
+   * sem uma segunda senha inventada.
+   *
+   * DOIS CAMINHOS, UM SÓ VEREDICTO:
+   *
+   *   · **com JavaScript** — o formulário é interceptado, a senha vai num `POST` JSON, e a resposta
+   *     é o corpo da página, que a casca injeta. Sem recarregar, sem `?senha=` no endereço, e sem o
+   *     aviso de «reenviar formulário» ao atualizar;
+   *   · **sem JavaScript** — o mesmo formulário faz o `POST` de verdade, e a resposta é a página
+   *     inteira. Quem abre isto num tablet da escola sem script nenhum entra à mesma.
+   *
+   * O QUE A PÁGINA NÃO FAZ: nem uma leitura ao KV para desenhar a casca, e nenhuma promessa sobre o
+   * que ela mostra antes de a senha servir. */
+  if (path === '/area-do-professor/relatorios' || path.startsWith('/area-do-professor/relatorios/')) {
+    return respostaDaAreaDoProfessor(request, env, prefixoDaEscola);
+  }
+  if (path === '/api/area-do-professor') {
+    return respostaDoConteudoDoProfessor(request, env, prefixoDaEscola);
+  }
+
   /* 0.16 O QUE JÁ FOI LANÇADO — `POST /api/lancadas` (06/11/2026).
    *
    * O FORMULÁRIO NÃO PODE OFERECER-SE PARA UMA AULA JÁ DADA, e o pacote não lhe pode responder
@@ -2337,6 +2526,10 @@ module.exports = {
    * inteiro — é a decisão de recusar, e ela tem de ser a mesma que a ponte usa. A lista das três
    * excepções também sai, porque uma excepção que ninguém mede é uma excepção que cresce. */
   portaoDaRedeDaEscola, CAMINHOS_FORA_DO_PORTAO,
+  /* A ÁREA DO PROFESSOR (11/12/2026) — as duas respostas exportadas para a prova medir a REGRA que
+   * separa a casca do conteúdo: a casca não pode ter dado nenhum, e o conteúdo não pode sair sem a
+   * senha. É a fronteira mais fácil de partir sem ninguém dar por isso, e a que mais custaria. */
+  respostaDaAreaDoProfessor, respostaDoConteudoDoProfessor, cascaDaAreaDoProfessor,
   /* A MONTAGEM DA CADEIA, exportada para a prova (09/11/2026). A prova mede a MESMA função que
    * a ponte usa — reconstruí-la na bancada mediria a bancada, não a ligação. */
   montarCadeia,

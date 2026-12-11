@@ -42,9 +42,28 @@ const inteira = (corpo, titulo) => paginaEstado(titulo || 'Vavá', corpo);
  * ninguém vai abrir. */
 const DADOS = require(path.join(RAIZ, 'professores/demi-plie/ciclos',
   'ciclo-01-breu-cortina-branca-bale-classico-dados.json'));
-const PO = require(path.join(RAIZ, 'publicacao/breu/cortina-branca-bale-classico/po-01.json'));
-const PLANO = require(path.join(RAIZ, 'publicacao/breu/cortina-branca-bale-classico/plano-01.json'));
-const META = require(path.join(RAIZ, 'publicacao/breu/cortina-branca-bale-classico/ciclos.json')).ciclos[0];
+/* A ÁRVORE DA PROVA É UMA CÓPIA PRIVADA (11/12/2026) — pela mesma razão do
+ * `provar-ficha-na-listagem`: `publicacao/` tem três provas que a REESCREVEM
+ * (`provar-arvore-publicada` e `provar-publicacao-da-escola` correm o `montar-publicacao.js`), e a
+ * suíte corre seis em paralelo. Ler o sítio partilhado no meio de uma reescrita dava «módulo
+ * ausente: …/po-01.json» a esta prova — e o relatório chamava-lhe regressão de um commit que não lhe
+ * tocou. A cópia custa milésimos e tira-lhe essa dependência. */
+const { copiarPublicacao } = require('./lib-publicacao.js');
+const { raiz: ARVORE_DA_PROVA, faltando: FALTA_NA_ARVORE } = copiarPublicacao({
+  exigidos: [
+    'breu/cortina-branca-bale-classico/po-01.json',
+    'breu/cortina-branca-bale-classico/plano-01.json',
+    'breu/cortina-branca-bale-classico/ciclos.json',
+  ],
+});
+if (FALTA_NA_ARVORE.length) {
+  console.log('NÃO EXECUTADO — publicacao/ está a ser montada por outra prova nesta corrida, e a '
+    + 'cópia ficou sem: ' + FALTA_NA_ARVORE.join(', '));
+  process.exit(2);
+}
+const PO = require(path.join(ARVORE_DA_PROVA, 'breu/cortina-branca-bale-classico/po-01.json'));
+const PLANO = require(path.join(ARVORE_DA_PROVA, 'breu/cortina-branca-bale-classico/plano-01.json'));
+const META = require(path.join(ARVORE_DA_PROVA, 'breu/cortina-branca-bale-classico/ciclos.json')).ciclos[0];
 
 let n = 0;
 let falhas = 0;
@@ -217,7 +236,7 @@ console.log('\nF. O carregador lê o pacote e o vínculo, e degrada quando não 
 /* A ÁRVORE É A DO PACOTE PUBLICADO, e o `ASSETS` lê do disco: é a mesma forma que o Worker vê, sem
  * inventar um fixture. O `KV` é um `Map` — o que interessa é a leitura das três chaves do vínculo. */
 const { carregarDaAluna } = pagina;
-const PAC = path.join(RAIZ, 'publicacao');
+const PAC = ARVORE_DA_PROVA;
 const kvFalso = (mapa) => ({
   async get(k) { return mapa.has(String(k)) ? mapa.get(String(k)) : null; },
   async put() {}, async delete() {},

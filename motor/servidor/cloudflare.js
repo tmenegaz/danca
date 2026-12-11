@@ -803,6 +803,12 @@ async function fetch(request, env, opcoes) {
  * Produção) contra o mesmo KV, que é a única forma de provar que elas dizem o mesmo: uma prova que
  * reconstruísse o leitor mediria a prova, não a regra. */
 module.exports = { fetch, montarPorta, passosDeGeracao, carregarEstatico, servirEstatico,
+  /* A CONFERÊNCIA DA SENHA DO PROFESSOR, exportada para a ÁREA DO PROFESSOR (11/12/2026). Ela já
+   * existia aqui, privada, a servir o leitor do `-dados.json` e o lançamento — e é a MESMA
+   * pergunta que a página do professor faz. Uma segunda composição das duas conferências (o registo
+   * da escola e o `SENHA_PROFESSOR`) divergiria no dia em que uma delas mudasse, e a página do
+   * professor diria «senha recusada» a quem o formulário deixa entrar. */
+  senhaDoProfessor,
   criarArmazenamento, lerLinhasDeBaseDoEnv, lerAlunasDoEnv,
   /* O LEITOR DO `-dados.json`, exportado para a prova poder medir a LIGAÇÃO (qual prefixo o
    * `criarLeitor` passa ao ASSETS) e não só a regra. Um prefixo errado aqui responde «o pacote

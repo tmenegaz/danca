@@ -1,0 +1,253 @@
+#!/usr/bin/env node
+'use strict';
+
+/*
+ * provar-a-pagina-do-professor.js — a área do professor existe, tem as cinco abas do plano, e a
+ * casca não tem uma linha de dado (11/12/2026, etapa 11).
+ *
+ * A ETAPA E O QUE ELA PEDE (§8, §4.1 do `PLANO-DOS-RELATORIOS.md`): «A página do professor, cinco
+ * abas (Planejamento · Execução · Alunas · Instrumento · Caderno), em endereço próprio e atrás da
+ * senha dele. Termina quando: o professor vê o ciclo inteiro e o caderno dele; sem a senha, a
+ * página não mostra dado nenhum.»
+ *
+ * O QUE ESTA PROVA MEDE, e a §3 é a que a etapa nomeia como critério:
+ *
+ *   1. A CARGA — o pacote é lido do ASSETS, o ciclo abre, o professor vem pelo nome (e não pelo
+ *      slug), e a folha de captura de cada aula chega para o instrumento não ter de a adivinhar.
+ *   2. AS CINCO ABAS — os nomes são os da casa (substantivos), na ordem do trabalho, e cada uma
+ *      mostra o que promete: o objetivo e os marcos; o plano × o que aconteceu; a turma e os dois
+ *      agrupamentos; as colunas observáveis; e o caderno.
+ *   3. A FRONTEIRA — a casca, servida SEM senha, não tem nenhuma palavra de dado; a senha errada
+ *      não a faz aparecer; e a certa traz as cinco abas. É o critério da etapa, medido nos dois
+ *      sentidos.
+ *   4. O QUE A PÁGINA NÃO INVENTA — «a pergunta que ficou» não tem campo no registo, e a página
+ *      di-lo em vez de a inventar; e a linha da aula não nomeia alunas (a decisão de hoje).
+ *
+ *   node experimentos/provar-a-pagina-do-professor.js
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+const RAIZ = path.join(__dirname, '..');
+const PACOTE = path.join(RAIZ, 'professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico');
+const FONTE = path.join(RAIZ, 'professores/demi-plie/ciclos/ciclo-01-breu-cortina-branca-bale-classico-dados.json');
+const pagina = require(path.join(RAIZ, 'motor/servidor/pagina-do-professor.js'));
+const producao = require(path.join(RAIZ, 'motor/servidor/producao.js'));
+const { hashSenha, salAleatorio } = require(path.join(RAIZ, 'motor/nucleo/senha.js'));
+
+let n = 0;
+let falhas = 0;
+function conferir(rotulo, ok, detalhe) {
+  n += 1;
+  if (ok === true) { console.log('  ok    ' + rotulo); return; }
+  falhas += 1;
+  if (ok !== false) {
+    console.log('  FALHA ' + rotulo + '  → a condição não é um booleano: ' + JSON.stringify(ok));
+    return;
+  }
+  console.log('  FALHA ' + rotulo + (detalhe === undefined ? '' : '  → ' + JSON.stringify(detalhe)));
+}
+
+const semTags = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+const kvFalso = (mapa) => ({
+  async get(k) { return mapa.has(String(k)) ? mapa.get(String(k)) : null; },
+  async put() {}, async delete() {},
+  async list() { return { keys: [], list_complete: true }; },
+});
+
+/* A ÁRVORE SERVIDA AO ASSETS — os ficheiros REAIS do ciclo, em claro (a fonte), com o índice e o
+ * `escola.json` montados à mão: o que se mede é a página, e o pacote publicado está cifrado com uma
+ * chave que esta prova não tem (a chave certa mede-se ao vivo). */
+const ARVORE = new Map();
+ARVORE.set('escola.json', JSON.stringify({ escola: 'breu', pastas: ['cortina-branca-bale-classico'] }));
+ARVORE.set('cortina-branca-bale-classico/ciclos.json', JSON.stringify({
+  ciclos: [{ id: '01', arquivo: 'dados.json', inicio: '2026-12-09', fim: '2026-12-25' }],
+}));
+ARVORE.set('cortina-branca-bale-classico/dados.json', fs.readFileSync(FONTE, 'utf8'));
+for (const nome of ['po-01.json', 'plano-01.json']) {
+  ARVORE.set('cortina-branca-bale-classico/' + nome, fs.readFileSync(path.join(PACOTE, nome), 'utf8'));
+}
+for (let i = 1; i <= 6; i += 1) {
+  const nn = String(i).padStart(2, '0');
+  const arq = path.join(PACOTE, 'captura-aula-' + nn + '.json');
+  if (fs.existsSync(arq)) {
+    ARVORE.set('cortina-branca-bale-classico/captura-aula-' + nn + '.json', fs.readFileSync(arq, 'utf8'));
+  }
+}
+
+const envCom = (mapa) => ({
+  ESCOLA_SLUG: 'breu', PACOTE_PARTILHADO: 'sim', SENHA_CRIPTO: 'x', GITHUB_TOKEN: null,
+  ASSETS: {
+    async fetch(p) {
+      const u = p instanceof URL ? p : new URL(p.url, 'https://assets.local');
+      const rel = u.pathname.replace(/^\/+/, '').replace(/^breu\//, '');
+      if (!ARVORE.has(rel)) return new Response('n', { status: 404 });
+      return new Response(ARVORE.get(rel), { status: 200 });
+    },
+  },
+  PADD_KV: kvFalso(mapa),
+});
+
+(async () => {
+  console.log('A ÁREA DO PROFESSOR — as cinco abas do plano, atrás da senha dele\n');
+
+  /* ── 1. A CARGA ────────────────────────────────────────────────────────────────────────── */
+  const sal = salAleatorio();
+  const hash = await hashSenha('2805', sal);
+  const mapa = new Map([
+    ['bastidores/breu/dono', JSON.stringify({ professor_hash: hash, professor_sal: sal })],
+    ['bastidores/breu/professores', JSON.stringify([{ slug: 'demi-plie', nome: 'Demi Plié' }])],
+  ]);
+  const env = envCom(mapa);
+
+  const carregado = await pagina.carregarDoProfessor({ env });
+  conferir('o ciclo abre do pacote servido', carregado.ciclos.length === 1,
+    { ciclos: carregado.ciclos.length, naoAbriram: carregado.naoAbriram });
+  const ciclo = carregado.ciclos[0] || { dados: { aulas: {} }, capturas: {} };
+  conferir('…com as seis aulas lançadas', Object.keys(ciclo.dados.aulas || {}).length === 6,
+    Object.keys(ciclo.dados.aulas || {}));
+  conferir('…com o plano e o PO', Boolean(ciclo.plano && ciclo.po));
+  conferir('…e as folhas de captura de cada aula', Object.keys(ciclo.capturas || {}).length === 6,
+    Object.keys(ciclo.capturas || {}));
+  conferir('o professor vem pelo NOME, e não pelo slug', carregado.professorNome === 'Demi Plié',
+    carregado.professorNome);
+
+  /* A DEGRADAÇÃO: sem ASSETS, a carga não rebenta e diz que não abriu. */
+  const semNada = await pagina.carregarDoProfessor({ env: { ESCOLA_SLUG: 'breu' } });
+  conferir('sem ASSETS, o carregador não rebenta e devolve lista vazia',
+    Array.isArray(semNada.ciclos) && semNada.ciclos.length === 0);
+
+  /* ── 2. AS CINCO ABAS ──────────────────────────────────────────────────────────────────── */
+  const montada = pagina.paginaDoProfessor({
+    escola: 'breu', escolaNome: 'Breu', professorNome: carregado.professorNome,
+    ciclos: carregado.ciclos,
+  });
+  const html = montada.corpo;
+  const texto = semTags(html);
+
+  ['Planejamento', 'Execução', 'Alunas', 'Instrumento', 'Caderno'].forEach((nome) => {
+    conferir('a aba «' + nome + '» existe, com esse nome', html.indexOf('>' + nome + '</button>') !== -1,
+      nome);
+  });
+  conferir('e são cinco, nem mais nem menos', (html.match(/class="aba"/g) || []).length === 5,
+    (html.match(/class="aba"/g) || []).length);
+  conferir('…e a primeira está aberta, para a página não abrir em branco',
+    /id="painel-planejamento"[^>]*>/.test(html) && !/id="painel-planejamento"[^>]*hidden/.test(html));
+  /* O `<section role="tabpanel">` é a marcação; o `role="tabpanel"` solto também está no CSS desta
+   * página (duas regras), e contá-lo daria sete. */
+  conferir('…e as outras quatro fechadas, e existem no HTML (degradam sem JavaScript)',
+    (html.match(/<section role="tabpanel"/g) || []).length === 5
+      && (html.match(/<section role="tabpanel"[^>]*hidden/g) || []).length === 4,
+    (html.match(/<section role="tabpanel"/g) || []).length);
+
+  /* O CONTEÚDO DE CADA UMA — o que a aba promete, no dado real. */
+  const planejamento = semTags(pagina.abaPlanejamento(ciclo));
+  conferir('Planejamento traz o objetivo do ciclo', /consolidar o alinhamento/.test(planejamento),
+    planejamento.slice(0, 120));
+  conferir('…e os marcos, aula a aula', /reconhecer o apoio/.test(planejamento));
+  conferir('…e a régua da turma, lida do plano',
+    planejamento.indexOf('Bom · Precisa melhorar · Recomeçar') !== -1);
+
+  const execucao = semTags(pagina.abaExecucao(ciclo));
+  conferir('Execução traz as aulas, com a data', /Aula 06/.test(execucao));
+  conferir('…e o «Alunos que participaram», e não «Frequentes»',
+    /Alunos que participaram: 2/.test(execucao) && !/Frequentes/.test(execucao));
+  conferir('…e NÃO nomeia aluna na linha da aula (a decisão de hoje)',
+    !/Mari 5|Vavá 5/.test(execucao), execucao.slice(0, 200));
+
+  const alunas = semTags(pagina.abaAlunas(ciclo, ['Bom', 'Precisa melhorar', 'Recomeçar']));
+  conferir('Alunas traz a turma', /Mari|Vavá/.test(alunas));
+  conferir('…e os dois agrupamentos', /Onde a dificuldade se repete/.test(alunas)
+    && /Onde o êxito se repete/.test(alunas));
+
+  const instrumento = semTags(pagina.abaInstrumento(ciclo));
+  conferir('Instrumento conta as colunas declaradas', /coluna\(s\) declaradas/.test(instrumento),
+    instrumento.slice(0, 160));
+  conferir('…e separa as que têm marca das que nunca tiveram',
+    /Colunas com marca/.test(instrumento) && /nunca foram marcadas/.test(instrumento));
+
+  const caderno = semTags(pagina.abaCaderno(ciclo));
+  conferir('Caderno traz o que aconteceu na aula', /O que aconteceu/.test(caderno));
+  conferir('…e diz que «a pergunta que ficou» não tem campo, em vez de a inventar',
+    /A pergunta que ficou.*não tem campo/i.test(caderno), caderno.slice(-200));
+
+  /* A ABA QUE NÃO SE PODE INVENTAR: sem régua no plano, não há agrupamento. */
+  const semRegua = semTags(pagina.abaAlunas(ciclo, []));
+  conferir('sem régua declarada, a página não agrupa — e diz porquê',
+    /não declara a régua/.test(semRegua) && !/Onde a dificuldade se repete/.test(semRegua));
+
+  /* ── 3. A FRONTEIRA: A CASCA NÃO TEM DADO ─────────────────────────────────────────────── */
+  const casca = await producao.respostaDaAreaDoProfessor(
+    new Request('https://breu.local/area-do-professor/relatorios'), env, '');
+  const cascaTexto = semTags(await casca.text());
+  conferir('a casca responde 200 sem senha', casca.status === 200, casca.status);
+  conferir('…e pede a senha do professor', /Senha do professor/.test(cascaTexto));
+  conferir('…e NÃO tem nenhum dado do ciclo',
+    !/Aula 06|Mari|Vavá|consolidar o alinhamento|Precisa melhorar/.test(cascaTexto), cascaTexto);
+  conferir('…nem uma aba — a página do professor só nasce depois da senha',
+    !/role="tab"/.test(await (await producao.respostaDaAreaDoProfessor(
+      new Request('https://breu.local/area-do-professor/relatorios'), env, '')).text()));
+  conferir('…e não se indexa', casca.headers.get('x-robots-tag') === 'noindex, nofollow',
+    casca.headers.get('x-robots-tag'));
+
+  /* A SENHA ERRADA NÃO ABRE — pelo caminho do JSON e pelo caminho do formulário. */
+  const pedido = (corpo, tipo) => new Request('https://breu.local/api/area-do-professor', {
+    method: 'POST', headers: { 'Content-Type': tipo }, body: corpo,
+  });
+  const errada = await producao.respostaDoConteudoDoProfessor(
+    pedido(JSON.stringify({ senha: '0000' }), 'application/json'), env, '');
+  const erradaJson = await errada.json();
+  conferir('senha errada: a rota recusa', errada.status === 401 && erradaJson.ok === false,
+    { status: errada.status, corpo: erradaJson });
+  conferir('…e a recusa não diz nada da escola',
+    !/Aula|Mari|Vavá|régua/i.test(JSON.stringify(erradaJson)), erradaJson);
+
+  const erradaForm = await producao.respostaDoConteudoDoProfessor(
+    pedido('senha=0000', 'application/x-www-form-urlencoded'), env, '');
+  conferir('…e pelo formulário (sem JavaScript) também não: volta a casca, com a frase da recusa',
+    erradaForm.status === 401
+      && (await erradaForm.text()).indexOf('A senha foi recusada') !== -1, erradaForm.status);
+
+  /* A SENHA CERTA ABRE — e é a MESMA do lançamento (o registo da escola, com hash + sal). */
+  const certa = await producao.respostaDoConteudoDoProfessor(
+    pedido(JSON.stringify({ senha: '2805' }), 'application/json'), env, '');
+  const certaJson = await certa.json();
+  conferir('a senha do professor abre a área', certa.status === 200 && certaJson.ok === true,
+    { status: certa.status, ok: certaJson.ok });
+  const corpoDoProfessor = String(certaJson.html || '');
+  conferir('…e o que volta são as cinco abas, com o conteúdo',
+    (corpoDoProfessor.match(/class="aba"/g) || []).length === 5
+      && /Planejamento/.test(corpoDoProfessor) && /Aula 06/.test(corpoDoProfessor));
+  /* O PREFIXO É DA CASCA, e é ela que tem o `fetch` — o corpo que a rota devolve não fala com o
+   * servidor. É aqui que se mede, e não no conteúdo: uma asserção no sítio errado passaria a medir
+   * uma string que nunca esteve lá. */
+  const cascaComPrefixo = await (await producao.respostaDaAreaDoProfessor(
+    new Request('https://breu.local/area-do-professor/relatorios'), env, '/breu')).text();
+  conferir('…e a casca pede o conteúdo com a escola à frente',
+    cascaComPrefixo.indexOf('/breu/api/area-do-professor') !== -1,
+    (cascaComPrefixo.match(/fetch\([^)]*/) || [])[0]);
+  conferir('…e o «Abrir a escola» também leva o prefixo',
+    cascaComPrefixo.indexOf('href="/breu/"') !== -1);
+
+  /* O CAMINHO SEM JAVASCRIPT DEVOLVE A PÁGINA INTEIRA. */
+  const semJs = await producao.respostaDoConteudoDoProfessor(
+    pedido('senha=2805', 'application/x-www-form-urlencoded'), env, '');
+  const semJsHtml = await semJs.text();
+  conferir('sem JavaScript, a resposta é a página inteira', /^<!doctype html>/i.test(semJsHtml.trim()),
+    semJsHtml.slice(0, 40));
+  conferir('…e traz as cinco abas', (semJsHtml.match(/class="aba"/g) || []).length === 5);
+
+  /* E O MÉTODO: nada de senha por GET. */
+  const porGet = await producao.respostaDoConteudoDoProfessor(
+    new Request('https://breu.local/api/area-do-professor'), env, '');
+  conferir('a rota do conteúdo não responde a GET', porGet.status === 405, porGet.status);
+
+  console.log('\n' + n + ' verificações, ' + falhas + ' falha(s)');
+  process.exit(falhas ? 1 : 0);
+})().catch((e) => {
+  console.log('  FALHA a prova não correu: ' + (e && e.message));
+  console.log(e && e.stack ? String(e.stack).split('\n').slice(0, 4).join('\n') : '');
+  process.exit(1);
+});

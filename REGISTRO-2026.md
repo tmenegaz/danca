@@ -75325,3 +75325,58 @@ média em vez do intervalo, e o vão a zero.
 **Um defeito meu no caminho, e é o mesmo de hoje de manhã:** a primeira edição deste bloco deixou o
 comentário sem o fecho `*/`, e o script da página morreu com `temPorAluna is not defined`. A bancada
 disse-o na primeira execução — foi por isso que ela não chegou a ver a página partida.
+
+## 11/12/2026 — A área do professor existe: as cinco abas do ciclo, atrás da senha dele (etapa 11)
+
+**O que a etapa pedia** (§8, §4.1 do `PLANO-DOS-RELATORIOS.md`): «A página do professor, cinco abas
+(Planejamento · Execução · Alunas · Instrumento · Caderno), em endereço próprio e atrás da senha
+dele. Termina quando: o professor vê o ciclo inteiro e o caderno dele; sem a senha, a página não
+mostra dado nenhum.» Antes disto, o professor tinha cinco documentos para descarregar, um por vez, e
+nenhum lugar onde os cinco estivessem juntos.
+
+**O desenho é o da §5.1, e as três coisas convivem:** `/area-do-professor/relatorios` é uma **casca
+pública** — um campo de senha e um botão, e nem uma palavra de dado; a senha viaja no **corpo de um
+`POST`**, nunca no endereço (como o código do aluno, e pela mesma razão); e a rota
+`/api/area-do-professor` responde com a página montada **só depois de a senha conferir**. A
+conferência é a **mesma do lançamento** — `senhaDoProfessor`, exportada do `cloudflare.js` em vez de
+reescrita aqui: uma segunda composição do registo da escola com o `SENHA_PROFESSOR` divergiria no dia
+em que uma das duas mudasse.
+
+**As cinco abas, e o que cada uma lê.** Planejamento: o objetivo geral, os específicos, os marcos por
+aula, o volume por bloco e a régua — tudo do `plano-NN.json`. Execução: aula a aula, o plano seguido,
+o que mudou, a surpresa de cada aluna, e **que blocos ficaram sem observação** (a célula vazia, que é
+«não vi» — e não «não aconteceu»). Alunas: quem está na turma, quantas aulas esteve, quantas marcas
+tem, e os dois agrupamentos do plano — **onde a dificuldade se repete e onde o êxito se repete**,
+com a régua do plano a decidir qual é a palavra do êxito (a primeira) e a da dificuldade (a última).
+Instrumento: as colunas que a folha de captura declara, quantas receberam marca, e quais **nunca
+receberam nenhuma** — a régua a afinar, que é o que a aba existe para mostrar. Caderno: o que
+aconteceu, o que decidi e o que me surpreendeu, por aula.
+
+**O que a página não inventa, e é a parte que custa.** «A pergunta que ficou» **não tem campo no
+registo** — o `lib-vistas.js` imprime `[Preencher: …]` desde sempre —, e a aba diz isso em voz baixa
+em vez de a inventar ou de a omitir em silêncio. A ordem da régua é **lida** do plano, e não sabida
+de cor: sem régua declarada, a página **não agrupa** e diz porquê. E a linha da aula não nomeia
+alunas — a decisão de hoje vale aqui por maioria de razão, porque o detalhe por aluna é a aba ao
+lado.
+
+**Duas provas, e cada uma mede o que a outra não pode:**
+
+| prova | o que mede |
+|:--|:--|
+| `provar-a-pagina-do-professor`, **42** | a carga do pacote, as cinco abas com o conteúdo real, a degradação sem ASSETS, e **a fronteira nos dois sentidos**: a casca não tem dado nem uma aba; a senha errada não abre (pelo JSON e pelo formulário); a certa traz as cinco |
+| `provar-a-area-do-professor-no-navegador`, **13** | a porta, a senha errada que fica na porta, a certa que abre, e **o clique que troca de aba** — que é o que falha se o `<script>` injetado por `innerHTML` não for religado, porque o DOM não o executa sozinho |
+
+**Sete mutações, todas mordem:** a casca a devolver dado; a senha a deixar de ser conferida; o
+agrupamento a ignorar a régua; «Frequentes» de volta; as capturas a não serem lidas; a linha da aula
+a nomear alunas; e o `ligarOsScripts` removido — esta última é a que prova o comportamento, e sem ela
+as abas apareciam e não trocavam.
+
+**Duas provas alheias ficaram determinísticas.** `provar-ficha-na-listagem` e `provar-a-pagina-da-aluna`
+liam `publicacao/` do sítio partilhado enquanto três outras provas o reescrevem; na suíte, seis em
+paralelo, falhavam («módulo ausente: …/po-01.json») e o relatório chamava-lhes regressão de um commit
+que não lhes tocou. Passaram a ler uma **cópia privada**, e a cópia **espera** pelos ficheiros que a
+prova declara precisar — `experimentos/lib-publicacao.js`, porque copiar sozinho não bastava: o
+`montar-publicacao.js` **apaga** a árvore antes de a reescrever, e copiar nesse instante copia um
+esqueleto (medido: falhou com a cópia feita, à espera do `po-01.json`). Quando a espera acaba sem os
+ficheiros, a prova diz **«NÃO EXECUTADO»** e sai com 2 — uma resposta, não uma falha inventada. A
+suíte dá **0 regressões**.
