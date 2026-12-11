@@ -515,28 +515,25 @@ function menuDaEscola({ turmas, blocos }) {
        `lancamento.html` continua a chamar-se «Lançamento de aula — formulário eletrônico»:
        ele é o documento, e o documento diz o que é. */
     itensDaArea.push({ rotulo: 'Aulas', href: '/aulas/' });
-    /* «AULAS DADAS» — A LISTA DO QUE JÁ ACONTECEU (06/11/2026).
+    /* «RELATÓRIOS» — A LISTA DO QUE JÁ ACONTECEU, E A PORTA DE CADA AULA (11/12/2026).
      *
-     * «Aulas» lista as aulas DECLARADAS pelo ciclo (o plano, a data, o marco). Esta lista as que
-     * foram DADAS e lançadas, com o registro de cada uma — quando foi lançada, até quando se
-     * ajusta, se houve ajuste —, e é por ela que se abre o que foi preenchido. A página é SERVIDA
-     * pela ponte (`motor/servidor/aulas-dadas.js`), e não montada aqui: o que ela lista muda a
-     * cada lançamento, e uma página montada no deploy mostraria a escola do dia do deploy.
+     * As palavras são dela: «os relatórios vão ser acessados a partir das aulas dadas […] o aulas
+     * dadas vai ter o nome de relatórios do professor. E aí a listagem […] é que dá acesso ao
+     * relatório de cada uma das aulas.»
      *
-     * O item vive no menu mesmo antes de haver aula dada: uma lista vazia que diz «Nenhuma aula
-     * foi realizada até o momento» é a resposta certa a «onde estão as aulas dadas?» — e um item
-     * que só aparece depois do primeiro lançamento obrigaria a saber que ele existe. */
-    itensDaArea.push({ rotulo: 'Aulas dadas', href: '/area-do-professor/aulas-dadas/' });
-    /* «RELATÓRIOS» — O CICLO INTEIRO NUM LUGAR (11/12/2026, etapa 11 do `PLANO-DOS-RELATORIOS.md`).
+     * O QUE ESTE ITEM ERA. «Aulas dadas» (06/11/2026): a lista das aulas DADAS e lançadas, com o
+     * registro de cada uma — quando foi lançada, até quando se ajusta, se houve ajuste. O nome
+     * prometia uma lista de aulas; o que a lista serve é abrir o relatório de cada uma.
      *
-     * As três listas de cima são peças (as anamneses, os planos, os PO) e as duas de baixo são
-     * listas de aulas. Nenhuma delas junta o ciclo: para saber o que se propôs e o que aconteceu, o
-     * professor abria cinco documentos, um por vez. A página nova abre as cinco abas do §4.1 —
-     * Planejamento · Execução · Alunas · Instrumento · Caderno — e o item do menu é a porta dela.
+     * E ELE SUBSTITUI O ITEM «RELATÓRIOS» DE ONTEM, que abria a página do ciclo atrás de uma senha.
+     * Ela recusou a senha («não tem isso. Tira isso de pedir senha») e recusou a porta: o caminho é
+     * a LISTA, e cada linha abre o relatório da sua aula. Dois itens de menu a apontar para a mesma
+     * ideia — um deles fechado — seria a duplicação que o menu já pagou caro.
      *
-     * FICA DEPOIS DE «AULAS DADAS» porque as duas listas são o trabalho do dia e esta é a
-     * leitura do ciclo; e vive DENTRO do `if (turmas.length)` pela mesma razão que «Aulas»: sem
-     * ciclo gerado não há o que relatar. */
+     * A página é SERVIDA pela ponte (`motor/servidor/aulas-dadas.js`), e não montada aqui: o que ela
+     * lista muda a cada lançamento, e uma página montada no deploy mostraria a escola do dia do
+     * deploy. O item vive no menu mesmo antes de haver aula dada: uma lista vazia que diz «Nenhuma
+     * aula foi realizada até o momento» é a resposta certa a «onde estão os relatórios?». */
     itensDaArea.push({ rotulo: 'Relatórios', href: '/area-do-professor/relatorios/' });
   }
   coluna.push({ tipo: 'menu', rotulo: 'Área do Professor', itens: itensDaArea });
