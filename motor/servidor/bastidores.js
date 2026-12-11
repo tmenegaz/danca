@@ -895,11 +895,41 @@ function idDaMatricula(aluna, modalidade, lista) {
  * pela listagem as duas divergiam em silêncio. É a mesma regra do selo «vinculada» da Sala e do
  * «em turma» do elenco: o estado deriva do que existe.
  *
- * SEM MODALIDADE NO ENVELOPE NÃO SE AFIRMA NADA. As anamneses anteriores a hoje não a declaram, e
- * marcá-las como «não é desta modalidade» faria toda a escola antiga aparecer com a anamnese por
- * fazer. Uma anamnese sem modalidade não responde à pergunta — e o vínculo fica «pedida», que é a
- * verdade que se pode afirmar. */
-function estadoDaAnamnese(matricula, anamneses) {
+ * ── A ANAMNESE SEM MODALIDADE CONTAVA COMO «NÃO FEITA» (11/12/2026) ──────────────────────────
+ *
+ * «A aluna Vavá tem anamnese dela que já foi feita. Mas a aluna Mari também tem anamnese que já foi
+ * feita. […] A da Mari foi feita no dia 4 do 12 de 2026 e já está vinculada. Então há um defeito aí
+ * na geração dessa listagem.»
+ *
+ * E havia. A regra anterior era «sem modalidade no envelope não se afirma nada» — o vínculo ficava
+ * «pedida», que parecia a verdade cautelosa. **Não era: era uma afirmação falsa**, e do mesmo tipo
+ * que este ficheiro persegue em cada correcção — a tela a dizer «não foi feita» sobre um documento
+ * que existe, datado, no acervo. O que a modalidade ausente impede é saber **de que vínculo** é a
+ * anamnese; não impede saber que **ela foi feita**.
+ *
+ * E a modalidade ausente não é um caso raro nem antigo: dois dos três envelopes da `breu` não a
+ * declaram (medido: `anamnese-20261202-0822` e `anamnese-20261204-0757`), porque ela chega pelo
+ * `?modalidade=` do endereço da porta e um atalho sem ele grava `null` — que quer dizer «não se
+ * sabe», e não «nenhuma».
+ *
+ * ── A REGRA, EM TRÊS PASSOS, E NENHUM DELES INVENTA ───────────────────────────────────────────
+ *
+ *   1. **o envelope DECLARA a modalidade** → casa com o vínculo daquela modalidade, e só com ele.
+ *      É a regra de sempre, e continua a ser a primeira.
+ *   2. **o envelope NÃO a declara, e a pessoa tem UM vínculo** → é dele. Não há ambiguidade
+ *      possível: uma pessoa, uma modalidade, uma anamnese.
+ *   3. **não a declara, e a pessoa tem VÁRIOS vínculos** → tenta-se o PROFESSOR (que o envelope
+ *      declara e o vínculo também); se ainda assim sobrar mais do que um vínculo sem anamnese, não
+ *      se atribui — e aí sim o vínculo fica «pedida», porque a dúvida é real.
+ *
+ * Quando um vínculo tem mais de uma anamnese (a derivação da mesma modalidade), vale a **mais
+ * recente**: é o retrato de hoje, e é a data que a ficha mostra.
+ *
+ * `irmaos` são os outros vínculos VIGENTES da mesma pessoa. Sem eles, o passo 2 e o 3 não têm como
+ * distinguir «um vínculo» de «vários», e é por isso que a rota os passa — um `estadoDaAnamnese`
+ * chamado sozinho (as provas antigas) continua a funcionar com a lista vazia, e cai no passo 2.
+ */
+function estadoDaAnamnese(matricula, anamneses, irmaos) {
   const aluna = String((matricula && matricula.aluna) || '').trim();
   const modalidade = String((matricula && matricula.modalidade) || '').trim();
   if (!aluna) return { estado: 'pedida', desde: (matricula && matricula.pedidaEm) || '' };
@@ -931,21 +961,71 @@ function estadoDaAnamnese(matricula, anamneses) {
    * respondia «pedida» para sempre, mesmo com a anamnese feita. O cadastro da aluna nunca dizia
    * «concluída» — o mesmo tipo de defeito do «sem apelido»: a tela a afirmar um facto que não leu,
    * e ninguém a duvidar dele porque ele parecia o estado normal. */
+  /* O PROFESSOR VAI JUNTO (11/12/2026) — é ele que desempata dois vínculos quando o envelope não
+   * declara modalidade. Ele já estava no `contexto` do envelope desde sempre; o que faltava era
+   * esta leitura passar a levá-lo. */
   const campos = (a) => {
     const c = a && (a.contexto || a.meta);
     if (c) return { aluna: c.aluna, modalidade: c.modalidade, alunaId: c.alunaId,
-      gerado_em: a.gerado_em };
+      professor: c.professor, gerado_em: a.gerado_em };
     return a || {};
   };
-  const achada = (Array.isArray(anamneses) ? anamneses : []).find((a) => {
-    const c = campos(a);
-    return String(c.aluna || '').trim() === aluna
-      && String(c.modalidade || '').trim() === modalidade
-      && idDoEnvelope(c) === idDoVinculo;
+  /* A MODALIDADE COMPARA-SE PELO `id` DO CATÁLOGO, e não pelo texto. A Turma guarda o nome
+   * («Balé clássico») e o perfil do professor guarda o id (`bale-classico`); as duas formas são a
+   * mesma modalidade, e comparar o texto cru daria «pedida» sobre uma anamnese feita — o mesmo
+   * defeito que o `idDaModalidadeDoCatalogo` já fecha no cliente. */
+  const chave = (v) => perfilNucleo.idDaModalidade(String(v == null ? '' : v).trim());
+
+  const minhas = (Array.isArray(anamneses) ? anamneses : [])
+    .map((a) => campos(a))
+    .filter((c) => String(c.aluna || '').trim() === aluna && idDoEnvelope(c) === idDoVinculo);
+
+  const recente = (lista) => lista.slice().sort((a, b) => {
+    const qa = String(a.gerado_em || a.quando || '').trim();
+    const qb = String(b.gerado_em || b.quando || '').trim();
+    if (qa === qb) return 0;
+    if (!qa) return 1;
+    if (!qb) return -1;
+    return qb.localeCompare(qa);
+  })[0] || null;
+
+  const concluida = (r) => ({
+    estado: 'concluida',
+    desde: String(r.gerado_em || r.quando || '').slice(0, 10),
   });
-  if (!achada) return { estado: 'pedida', desde: (matricula && matricula.pedidaEm) || '' };
-  const r = campos(achada);
-  return { estado: 'concluida', desde: String(r.gerado_em || r.quando || '').slice(0, 10) };
+  const pedida = () => ({ estado: 'pedida', desde: (matricula && matricula.pedidaEm) || '' });
+
+  const declaradas = minhas.filter((c) => String(c.modalidade || '').trim() !== '');
+  const semModalidade = minhas.filter((c) => String(c.modalidade || '').trim() === '');
+  /* O envelope que DECLARA a modalidade deste vínculo é desta — é a regra de sempre, e é a única
+   * que não admite dúvida. Um que declare OUTRA modalidade não é desta, e fica de fora: um vínculo
+   * de Balé não fica «feito» por uma anamnese de Jazz. */
+  const daMesmaModalidade = declaradas.filter((c) => chave(c.modalidade) === chave(modalidade));
+
+  const meus = (Array.isArray(irmaos) ? irmaos : []).filter((m) => m && m !== matricula
+    && String((m && m.aluna) || '').trim() === aluna);
+  if (!meus.length) {
+    /* PASSO 2 — UMA PESSOA, UM VÍNCULO. Não há ambiguidade possível: todas as anamneses dela que
+     * não contradigam a modalidade são deste vínculo, e vale a mais recente. É o caso da Mari, e é
+     * o que faltava: a anamnese de 4/12 existe, está no acervo, e a ficha dizia «pedida». */
+    const dela = daMesmaModalidade.concat(semModalidade);
+    return dela.length ? concluida(recente(dela)) : pedida();
+  }
+
+  /* PASSO 1 — com irmãos, só o que declara a modalidade se atribui sem mais perguntas. */
+  if (daMesmaModalidade.length) return concluida(recente(daMesmaModalidade));
+  if (!semModalidade.length) return pedida();
+
+  /* PASSO 3 — a dúvida é real, e resolve-se pelo PROFESSOR, o único discriminador que sobra. Não
+   * se atribui quando mais do que um vínculo aponta ao mesmo professor: aí a escolha seria um
+   * palpite, e um palpite numa ficha é pior do que uma lacuna. */
+  const meuProfessor = String((matricula && matricula.professor) || '').trim();
+  if (!meuProfessor) return pedida();
+  const doProfessor = semModalidade.filter((c) => String(c.professor || '').trim() === meuProfessor);
+  if (!doProfessor.length) return pedida();
+  const rivais = meus.filter((m) => String((m && m.professor) || '').trim() === meuProfessor);
+  if (rivais.length) return pedida();
+  return concluida(recente(doProfessor));
 }
 async function turmas(kv, escola) {
   return lerLista(kv, RAIZ + '/' + escola + '/turmas');
@@ -27354,8 +27434,24 @@ async function fetch(request, env, extras) {
     } catch (e) {
       resumos = null;
     }
-    const comEstado = lista.map((m) => Object.assign({}, m,
-      resumos ? { anamnese: estadoDaAnamnese(m, resumos.map((x) => x.resumo)) } : { anamnese: null, naoLido: true }));
+    /* OS IRMÃOS VÃO JUNTO (11/12/2026) — os outros vínculos vigentes da MESMA pessoa. É o que
+     * distingue «uma pessoa, um vínculo» (o envelope sem modalidade é dela, e acabou a dúvida) de
+     * «a mesma pessoa em duas modalidades» (aí a modalidade ausente não decide nada sozinha). A
+     * lista é lida UMA vez, e o recorte é por pessoa — não por apelido. */
+    const porPessoa = new Map();
+    for (const m of lista) {
+      const chavePessoa = String((m && m.alunaId) || '').trim() || idLegadoDaAluna((m && m.aluna) || '');
+      if (!porPessoa.has(chavePessoa)) porPessoa.set(chavePessoa, []);
+      porPessoa.get(chavePessoa).push(m);
+    }
+    const resumosAchatados = resumos ? resumos.map((x) => x.resumo) : [];
+    const comEstado = lista.map((m) => {
+      const chavePessoa = String((m && m.alunaId) || '').trim() || idLegadoDaAluna((m && m.aluna) || '');
+      const irmaos = (porPessoa.get(chavePessoa) || []).filter((x) => x !== m);
+      return Object.assign({}, m,
+        resumos ? { anamnese: estadoDaAnamnese(m, resumosAchatados, irmaos) }
+          : { anamnese: null, naoLido: true });
+    });
     return json(200, { ok: true, escola, matriculas: comEstado, lido: Boolean(resumos) });
   }
 

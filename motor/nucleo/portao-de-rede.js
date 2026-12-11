@@ -98,6 +98,61 @@ function normalizarRede(valor) {
 }
 
 /**
+ * A FAMÍLIA DE UM ENDEREÇO — `ipv4`, `ipv6`, ou vazio.
+ *
+ * Serve à página e à prova, e não à decisão: a decisão compara chaves (ver `chaveDaRede`), e uma
+ * família é uma coisa que se MOSTRA — «esta escola só tem IPv6 autorizado» é a frase que evita o
+ * próximo susto.
+ */
+function familiaDaRede(valor) {
+  const t = normalizarRede(valor);
+  if (!t) return '';
+  return t.indexOf(':') === -1 ? 'ipv4' : 'ipv6';
+}
+
+/**
+ * A CHAVE DE COMPARAÇÃO — e aqui está a decisão que faz a autorização durar (11/12/2026).
+ *
+ * ── O QUE ACONTECEU, e foi ela a vivê-lo ───────────────────────────────────────────────────────
+ *
+ * «Autorizou com o IPv6 `2804:14d:3e89:8136:2222:3ef3:d1ba:c814`.» A rede da casa dela tem as duas
+ * famílias — o IPv4 que ela leu (`86.223.243.1`) e um IPv6 —, e o navegador escolheu IPv6. O IPv4
+ * estava autorizado e a escola fechou-se na mesma: o pedido chegou por uma família e a lista tinha
+ * a outra. Não era um erro de quem escreveu o endereço; era o sistema a comparar coisas que não se
+ * comparam.
+ *
+ * ── E A COMPARAÇÃO EXACTA DE UM IPv6 NÃO DURA ─────────────────────────────────────────────────
+ *
+ * Um IPv6 de cliente tem duas metades: o **prefixo de rede** (os primeiros 64 bits, atribuídos
+ * pela operadora) e o **identificador de interface** (os últimos 64). Com *privacy extensions*
+ * (RFC 4941) — que o Windows, o macOS, o Android e o iOS usam por omissão —, a segunda metade
+ * **muda sozinha**, de horas em horas ou a cada reinício. Autorizar o endereço inteiro seria uma
+ * autorização que se desfaz sozinha no dia seguinte, e o sintoma seria sempre o mesmo: «fechou
+ * outra vez, e eu não mexi em nada».
+ *
+ * **A REDE DE UM IPv6 É O /64.** É a unidade que a operadora atribui a um assinante, e é o que se
+ * compara aqui. É a mesma conta que qualquer firewall doméstico faz, e não alarga além da casa.
+ *
+ * ── O QUE NÃO SE FAZ, e porquê ────────────────────────────────────────────────────────────────
+ *
+ * **No IPv4 continua a comparação EXACTA.** Alargar um IPv4 a `/24` autorizaria os vizinhos da
+ * operadora — é o caso CGNAT, que a §10.9 do plano aceita como risco declarado e **não** como
+ * funcionalidade. Um `/24` de IPv4 não é «a rede da escola»: é «a faixa da operadora naquele
+ * bairro». A diferença entre as duas famílias não é gosto, é topologia: um `/64` de IPv6 é de um
+ * assinante; um `/24` de IPv4 é de centenas.
+ *
+ * A consequência está dita na página do painel: uma escola que só tenha IPv6 autorizado recusa os
+ * pedidos que cheguem por IPv4, e é por isso que a página conta as famílias e o avisa.
+ */
+function chaveDaRede(valor) {
+  const t = normalizarRede(valor);
+  if (!t) return '';
+  if (t.indexOf(':') === -1) return t;
+  const grupos = t.split(':');
+  return grupos.slice(0, 4).join(':') + '::/64';
+}
+
+/**
  * AS LINHAS QUE AUTORIZAM A ESCOLA — só as `casa`, e só as que têm endereço.
  *
  * Uma linha sem `rede` não autoriza nada: é um registo estragado, e um registo estragado não é uma
@@ -106,7 +161,11 @@ function normalizarRede(valor) {
 function casasDaLista(lista) {
   return (Array.isArray(lista) ? lista : [])
     .filter((l) => l && l.tipo === 'casa' && normalizarRede(l.rede))
-    .map((l) => Object.assign({}, l, { rede: normalizarRede(l.rede) }));
+    .map((l) => Object.assign({}, l, {
+      rede: normalizarRede(l.rede),
+      chave: chaveDaRede(l.rede),
+      familia: familiaDaRede(l.rede),
+    }));
 }
 
 /**
@@ -123,8 +182,11 @@ function decidir({ lista, leu, ip } = {}) {
   if (!casas.length) return { passa: true, motivo: 'sem-lista', casas: 0 };
   const aqui = normalizarRede(ip);
   if (!aqui) return { passa: false, motivo: 'sem-endereco', casas: casas.length };
-  if (casas.some((l) => l.rede === aqui)) return { passa: true, motivo: 'da-casa', casas: casas.length };
-  return { passa: false, motivo: 'fora-da-lista', casas: casas.length };
+  const chaveAqui = chaveDaRede(aqui);
+  if (casas.some((l) => l.chave === chaveAqui)) {
+    return { passa: true, motivo: 'da-casa', casas: casas.length, familia: familiaDaRede(aqui) };
+  }
+  return { passa: false, motivo: 'fora-da-lista', casas: casas.length, familia: familiaDaRede(aqui) };
 }
 
 /**
@@ -158,4 +220,4 @@ function linhaDaCasa({ ip, quando, origem, asn, org, pais, nota } = {}) {
   return linha;
 }
 
-module.exports = { normalizarRede, casasDaLista, decidir, linhaDaCasa };
+module.exports = { normalizarRede, familiaDaRede, chaveDaRede, casasDaLista, decidir, linhaDaCasa };

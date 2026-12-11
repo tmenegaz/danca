@@ -5522,6 +5522,10 @@ async function fetch(request, env) {
       return painel.resposta(painel.paginaDosEnderecos({
         escolas,
         feito: url.searchParams.get('feito'),
+        /* O ENDEREÇO DE QUEM ESTÁ A ABRIR ESTA PÁGINA (11/12/2026). É o mesmo que o portão
+         * consulta, lido no mesmo sítio — e é a resposta ao caso em que a escola se fechou a si
+         * própria: a página diz qual é o endereço de agora, e autoriza-o num botão. */
+        meuEndereco: redeDoPedido(request).ip,
       }));
     } catch (err) {
       return painel.resposta(painel.paginaSemToken(
@@ -5566,6 +5570,47 @@ async function fetch(request, env) {
        * merece uma frase diferente de «não foi possível gravar». */
       if (feito.ok) codigo = remover ? 'removida' : (feito.mudou ? 'autorizada' : 'ja-estava');
       else codigo = (remover && feito.mudou === false) ? 'nao-estava' : 'nao-gravou';
+    }
+    return new Response(null, {
+      status: 303,
+      headers: { Location: '/enderecos?feito=' + encodeURIComponent(codigo), 'Cache-Control': 'no-store' },
+    });
+  }
+
+  /* «AUTORIZAR ESTE ENDEREÇO» — o endereço vem do PEDIDO, e nunca do corpo (11/12/2026).
+   *
+   * «Como é que eu ajusto isso?» — foi a pergunta dela, com a escola fechada para os dois
+   * aparelhos. A resposta tem de ser um gesto, e não uma transcrição de IP: um campo onde se
+   * escreve um endereço à mão, sem a página dizer qual é o de quem escreve, é um campo onde se
+   * erra sem se saber. Aqui o formulário manda só a ESCOLA, e o endereço é lido do pedido.
+   *
+   * E UMA COISA QUE ESTA ROTA NÃO FAZ: aceitar um endereço do corpo. Se aceitasse, quem tivesse
+   * a senha da raiz poderia autorar qualquer rede — e, pior, um corpo forjado por um cliente
+   * qualquer abriria a escola a quem o pedisse. A diferença é a mesma do `redeDoPedido` no link
+   * do aluno: o IP é um facto do pedido, não uma afirmação de quem o manda. */
+  if (url.pathname === '/api/enderecos/este' && request.method === 'POST') {
+    let corpo = new URLSearchParams();
+    try {
+      const tipo = String(request.headers.get('content-type') || '');
+      if (tipo.indexOf('application/json') !== -1) {
+        const dados = await request.json();
+        corpo = new URLSearchParams(Object.entries(dados || {}).map(([k, v]) => [k, String(v == null ? '' : v)]));
+      } else {
+        corpo = new URLSearchParams(await request.text());
+      }
+    } catch (erro) { corpo = new URLSearchParams(); }
+
+    const slug = String(corpo.get('escola') || '').trim().toLowerCase();
+    const este = redeDoPedido(request);
+    let codigo;
+    if (!slug) codigo = 'sem-escola';
+    else if (!este.ip) codigo = 'sem-endereco';
+    else {
+      const feito = await acessosDaRede.autorizarCasa({
+        kv: env && env.PADD_KV, escola: slug, ip: este.ip, origem: 'painel',
+        asn: este.asn, pais: este.pais,
+      });
+      codigo = feito.ok ? (feito.mudou ? 'autorizada' : 'ja-estava') : 'nao-gravou';
     }
     return new Response(null, {
       status: 303,

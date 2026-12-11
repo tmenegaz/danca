@@ -462,6 +462,124 @@ async function principal() {
       && gravado.contexto.alunaId === 'aluno-a', gravado && gravado.contexto);
   }
 
+  /* ══════════════════════════════════════════════════════════════════════════════════════════
+   * E. A ANAMNESE SEM MODALIDADE CONTA COMO FEITA (11/12/2026)
+   * ══════════════════════════════════════════════════════════════════════════════════════════
+   *
+   * O QUE ELA VIU, e é um facto do acervo da `breu`: «a aluna Vavá tem anamnese dela que já foi
+   * feita. Mas a aluna Mari também tem anamnese que já foi feita. […] A da Mari foi feita no dia 4
+   * do 12 de 2026 e já está vinculada.»
+   *
+   * A CAUSA, lida no ficheiro: `esquema/…` não — no envelope. Dois dos três envelopes da `breu`
+   * têm `contexto.modalidade` ausente (`anamnese-20261202-0822` e `anamnese-20261204-0757`),
+   * porque ela viaja no `?modalidade=` do endereço da porta. E a regra de então — «sem modalidade
+   * não se afirma nada» — deixava o vínculo «pedida» para sempre. Não era cautela: era uma
+   * afirmação falsa sobre um documento que existe.
+   *
+   * O QUE SE MEDE: os três caminhos da derivação (uma pessoa um vínculo; uma pessoa dois vínculos
+   * com professores diferentes; e a anamnese que DECLARA outra modalidade, que não é desta), e a
+   * rota de gravação a preencher a modalidade a partir do VÍNCULO quando o endereço não a traz.
+   */
+  console.log('\nE — a anamnese sem modalidade conta como feita, e a que nasce já sabe de que é');
+  {
+    const mari = { id: 'mari-bale', aluna: 'Mari', alunaId: 'mari', modalidade: 'Balé clássico',
+      professor: 'demi-plie', pedidaEm: '2026-12-01' };
+    const daMari = bastidores.estadoDaAnamnese(mari,
+      [{ aluna: 'Mari', alunaId: 'mari', modalidade: null, professor: 'demi-plie',
+        gerado_em: '2026-12-04T07:57' }]);
+    provar('uma pessoa com UM vínculo: a anamnese sem modalidade é dela, e está FEITA',
+      daMari.estado === 'concluida', daMari);
+    provar('…e a data é a do envelope, que é o que a ficha mostra',
+      daMari.desde === '2026-12-04', daMari.desde);
+
+    /* A DERIVAÇÃO: duas anamneses da mesma pessoa, a segunda sem modalidade. Vale a mais recente,
+     * porque é o retrato de hoje — e é a data que a ficha deve dizer. */
+    const vava = { id: 'vava-bale', aluna: 'Vavá', alunaId: 'vava', modalidade: 'Balé clássico',
+      professor: 'demi-plie', pedidaEm: '2026-11-20' };
+    const daVava = bastidores.estadoDaAnamnese(vava, [
+      { aluna: 'Vavá', alunaId: 'vava', modalidade: 'Balé clássico', gerado_em: '2026-11-23T10:55' },
+      { aluna: 'Vavá', alunaId: 'vava', modalidade: null, gerado_em: '2026-12-02T08:22' },
+    ]);
+    provar('com duas anamneses da mesma modalidade, vale a MAIS RECENTE',
+      daVava.estado === 'concluida' && daVava.desde === '2026-12-02', daVava);
+
+    /* A anamnese que declara OUTRA modalidade não é deste vínculo — senão uma aluna de balé
+     * ficava «feita» por uma anamnese de jazz. */
+    const deJazz = bastidores.estadoDaAnamnese(vava,
+      [{ aluna: 'Vavá', alunaId: 'vava', modalidade: 'Jazz contemporâneo', gerado_em: '2026-12-05' }]);
+    provar('…e a que declara OUTRA modalidade não conta para este vínculo',
+      deJazz.estado === 'pedida', deJazz);
+
+    /* DUAS MODALIDADES, A MESMA PESSOA: a modalidade ausente não decide sozinha. O PROFESSOR
+     * desempata — e quando não desempata, não se atribui. É o único caso em que «pedida» continua
+     * a ser a verdade: a dúvida é real. */
+    const dois = [
+      { id: 'x-bale', aluna: 'X', alunaId: 'x', modalidade: 'Balé clássico', professor: 'a' },
+      { id: 'x-jazz', aluna: 'X', alunaId: 'x', modalidade: 'Jazz contemporâneo', professor: 'b' },
+    ];
+    const doA = bastidores.estadoDaAnamnese(dois[0],
+      [{ aluna: 'X', alunaId: 'x', modalidade: null, professor: 'a', gerado_em: '2026-12-01' }],
+      [dois[1]]);
+    const doB = bastidores.estadoDaAnamnese(dois[1],
+      [{ aluna: 'X', alunaId: 'x', modalidade: null, professor: 'a', gerado_em: '2026-12-01' }],
+      [dois[0]]);
+    provar('com dois vínculos, o PROFESSOR desempata: é do vínculo dele',
+      doA.estado === 'concluida', doA);
+    provar('…e o outro vínculo da mesma pessoa continua «pedida»',
+      doB.estado === 'pedida', doB);
+    const mesmoProf = [
+      { id: 'y-bale', aluna: 'Y', alunaId: 'y', modalidade: 'Balé clássico', professor: 'a' },
+      { id: 'y-jazz', aluna: 'Y', alunaId: 'y', modalidade: 'Jazz contemporâneo', professor: 'a' },
+    ];
+    provar('…e quando os dois vínculos têm o mesmo professor, não se atribui a nenhum',
+      bastidores.estadoDaAnamnese(mesmoProf[0],
+        [{ aluna: 'Y', alunaId: 'y', modalidade: null, professor: 'a', gerado_em: '2026-12-01' }],
+        [mesmoProf[1]]).estado === 'pedida', null);
+
+    /* A GRAVAÇÃO PREENCHE O QUE O ENDEREÇO NÃO TROUXE — e é isto que impede o defeito de voltar
+     * em cada anamnese nova. Uma pessoa com um vínculo; o `contexto` chega sem modalidade. */
+    {
+      const kv = criarKV({
+        ['bastidores/' + ESCOLA + '/matriculas']: JSON.stringify([{
+          id: 'mari-bale-classico', aluna: 'Mari', alunaId: 'mari',
+          modalidade: 'Balé clássico', professor: 'demi-plier', pedidaEm: '2026-12-01',
+        }]),
+      });
+      const github = githubDeBolso();
+      const rotas = criarRotas({
+        armazenamento: acervo.combinar(acervo.criarAcervoDeEnvelopes({
+          token: 't', escola: ESCOLA, senhaCripto: 's', fetchImpl: github.fetchFalso, legado: kv,
+        }), kv),
+        conteudo: lerConteudo('conteudo/anamnese.json'),
+        esquema: lerConteudo('envelope/elicitacao-schema.json'),
+        escolaDoWorker: ESCOLA,
+        agora: () => '2026-12-11T10:00',
+        lerAlunas: async (escola) => {
+          const bruto = await kv.get('bastidores/' + escola + '/alunas');
+          const lista = bruto ? JSON.parse(bruto) : [];
+          return Array.isArray(lista) ? lista : [];
+        },
+        lerMatriculas: async (escola) => {
+          const bruto = await kv.get('bastidores/' + escola + '/matriculas');
+          const lista = bruto ? JSON.parse(bruto) : [];
+          return Array.isArray(lista) ? lista : [];
+        },
+      });
+      const r = await pedirNaPorta(rotas, {
+        fonte: 'anamnese',
+        respostas: { apelido: { valor: 'Mari', origem: 'declarado' } },
+        contexto: { professor: 'demi-plier', aluna: 'Mari', alunaId: 'mari' },
+      });
+      const chave = [...github.arquivos.keys()]
+        .filter((k) => new RegExp('^escola/' + ESCOLA + '/envelopes/anamnese-').test(k)).pop();
+      const gravado = chave ? JSON.parse(github.arquivos.get(chave)) : null;
+      provar('a gravação sem `?modalidade=` passa a declarar a modalidade do VÍNCULO',
+        r.dados && r.dados.gravado === true && gravado
+          && String(gravado.contexto.modalidade || '') === 'Balé clássico',
+        gravado && gravado.contexto);
+    }
+  }
+
   console.log('\n' + (falhas === 0 ? 'PASSOU' : 'FALHOU') + ' — ' + (total - falhas) + ' de ' + total);
   process.exit(falhas === 0 ? 0 : 1);
 }

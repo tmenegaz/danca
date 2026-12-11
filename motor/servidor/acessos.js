@@ -138,9 +138,14 @@ async function autorizarCasa({ kv, escola, ip, quando, origem, asn, org, pais, n
   const lido = await lerIps(kv, e);
   if (!lido.ok) return { ok: false, erro: lido.erro, lista: [] };
 
+  /* A COMPARAÇÃO É PELA CHAVE, e não pelo texto (11/12/2026): um IPv6 autorizado pela interface de
+   * hoje e outra vez pela de amanhã — depois de as *privacy extensions* rodarem — é a MESMA rede, e
+   * duas linhas para ela seriam duas linhas a manter. Só o IPv6 tem chave alargada; o IPv4 compara
+   * exato, e a razão está em `portao-de-rede.chaveDaRede`. */
+  const chaveNova = portaoDeRedeNucleo.chaveDaRede(linha.rede);
   const lista = lido.lista.slice();
   const i = lista.findIndex((l) => l && l.tipo === 'casa'
-    && portaoDeRedeNucleo.normalizarRede(l.rede) === linha.rede);
+    && portaoDeRedeNucleo.chaveDaRede(l.rede) === chaveNova);
   if (i !== -1) return { ok: true, mudou: false, linha: lista[i], lista };
 
   lista.push(linha);
@@ -161,14 +166,14 @@ async function autorizarCasa({ kv, escola, ip, quando, origem, asn, org, pais, n
 async function removerCasa({ kv, escola, ip }) {
   const e = String(escola || '').trim();
   if (!e) return { ok: false, erro: 'não se sabe de que escola é esta rede' };
-  const alvo = portaoDeRedeNucleo.normalizarRede(ip);
+  const alvo = portaoDeRedeNucleo.chaveDaRede(ip);
   if (!alvo) return { ok: false, erro: 'não há endereço a remover' };
 
   const lido = await lerIps(kv, e);
   if (!lido.ok) return { ok: false, erro: lido.erro, lista: [] };
 
   const lista = lido.lista.filter((l) => !(l && l.tipo === 'casa'
-    && portaoDeRedeNucleo.normalizarRede(l.rede) === alvo));
+    && portaoDeRedeNucleo.chaveDaRede(l.rede) === alvo));
   if (lista.length === lido.lista.length) {
     return { ok: false, mudou: false, erro: 'esse endereço não está na lista da escola', lista: lido.lista };
   }

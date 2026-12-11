@@ -148,7 +148,20 @@ function montar() {
       return [];
     }
   };
-  return criarRotas({ armazenamento, conteudo, esquema, conteudoPO, conteudoPlano, fichaHtml, prompt, identidade, servirEstatico, disparar, escreverPO, escreverPlano, escreverCiclo, fuso: process.env.FUSO, escolaDoWorker: process.env.ESCOLA_SLUG || '', lerCuradorias, lerAlunas });
+  return criarRotas({ armazenamento, conteudo, esquema, conteudoPO, conteudoPlano, fichaHtml, prompt, identidade, servirEstatico, disparar, escreverPO, escreverPlano, escreverCiclo, fuso: process.env.FUSO, escolaDoWorker: process.env.ESCOLA_SLUG || '', lerCuradorias, lerAlunas,
+    /* OS VÍNCULOS EM LOCAL (11/12/2026) — a mesma chave do `bastidores.js`. Sem esta leitura, a
+     * modalidade da anamnese dependeria do `?modalidade=` do endereço também na bancada, e o
+     * defeito que ela viu não se podia reproduzir antes do deploy. */
+    lerMatriculas: async (escola) => {
+      if (!escola) return [];
+      try {
+        const bruto = await armazenamento.ler('bastidores/' + escola + '/matriculas');
+        const lista = bruto ? JSON.parse(bruto) : [];
+        return Array.isArray(lista) ? lista : [];
+      } catch (erro) {
+        return [];
+      }
+    } });
 }
 
 async function pedidoParaRequest(req) {

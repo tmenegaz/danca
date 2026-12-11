@@ -67,6 +67,11 @@ const { SCRIPT_DO_COPIAR } = require('../nucleo/copiar.js');
  * painel e não em cada página: todas as páginas do dono precisam de dizer «não deu», e uma que
  * a esquecesse seria a próxima a falhar em silêncio. */
 const { PILHA: PILHA_DE_AVISOS, SCRIPT_DO_AVISO } = require('../nucleo/aviso.js');
+/* A FAMÍLIA DE UM ENDEREÇO, E A REDE DE UM IPv6 (11/12/2026) — a mesma função que o portão usa
+ * para decidir. A página mostra o que a decisão compara; uma segunda tabela aqui divergiria no dia
+ * em que a primeira mudasse, e o sintoma seria a página a dizer «IPv4 · exato» sobre uma linha que
+ * o portão trata por /64. */
+const portaoDeRedeNucleo = require('../nucleo/portao-de-rede.js');
 
 /**
  * OS MINUTOS DE UM PERÍODO DE ENSAIO (17/11/2026) — um número, num sítio só.
@@ -2136,7 +2141,7 @@ const DESFECHOS_DOS_ENDERECOS = {
   'nao-gravou': { tipo: 'alerta', texto: 'Não foi possível gravar agora — nada mudou. Tente outra vez.' },
 };
 
-function paginaDosEnderecos({ escolas, feito } = {}) {
+function paginaDosEnderecos({ escolas, feito, meuEndereco } = {}) {
   const lista = (Array.isArray(escolas) ? escolas : []).slice()
     .sort((a, b) => String(a.nome || a.slug).localeCompare(String(b.nome || b.slug), 'pt-BR'));
 
@@ -2148,7 +2153,52 @@ function paginaDosEnderecos({ escolas, feito } = {}) {
       + esc(desfecho.texto) + '</p>'
     : '';
 
-  const abertura = '<div class="caixa" id="enderecos-como-funciona">' +
+  /* ── O ENDEREÇO DE ONDE ESTA PÁGINA ESTÁ A SER ABERTA (11/12/2026) ──────────────────────────
+   *
+   * «É o 86.223.243.1 assim. Aí eu atualizei aqui a parte dos endereços […] e acontece que agora
+   * […] não consigo usar em nenhum dos dois agora. Como é que eu ajusto isso?»
+   *
+   * O QUE ACONTECEU, e não foi um defeito: ela escreveu um endereço que **não era o da rede de
+   * onde estava** (o `.1` de uma faixa é tipicamente o router, não o computador), aplicou-o, e a
+   * escola fechou-se para toda a gente — incluindo ela. O painel não a fechou, e é por isso que a
+   * saída existe: **esta página não passa pelo portão**, porque vive na raiz e não na escola.
+   *
+   * O QUE FALTAVA ERA O DADO. Um campo onde se escreve um endereço à mão, sem que a página diga
+   * qual é o endereço de quem está a escrever, é um campo onde se erra sem se saber. Aqui o
+   * servidor diz o que vê — o mesmo `CF-Connecting-IP` que o portão consulta —, e o gesto de
+   * autorizar esse endereço é um botão, não uma transcrição.
+   *
+   * **O ENDEREÇO NÃO VIAJA NO CORPO.** O formulário manda só a escola; o servidor lê o endereço do
+   * PEDIDO. Um IP que o cliente afirmasse seria a porta a autorizar quem a bater, que é a única
+   * coisa que este mecanismo não pode aceitar. */
+  const blocoDoMeuEndereco = meuEndereco
+    ? '<div class="caixa" id="enderecos-de-onde-estou">' +
+      '<h2>De onde você está agora</h2>' +
+      '<p>Este pedido chegou de <code id="enderecos-meu-ip">' + esc(meuEndereco) + '</code>. ' +
+      'É este o endereço que o portão vê — e é este que se autoriza se a escola tiver de abrir ' +
+      'daqui.</p>' +
+      (lista.length
+        ? '<form method="post" action="/api/enderecos/este">' +
+          '<p><label class="campo-rotulo" for="enderecos-este-escola">Autorizar este endereço ' +
+          'para</label><select id="enderecos-este-escola" name="escola" required>' +
+          '<option value="">— escolha a escola —</option>' +
+          lista.map((e) => '<option value="' + esc(e.slug) + '">'
+            + esc(String(e.nome || e.slug)) + '</option>').join('') +
+          '</select></p>' +
+          '<div class="par-botoes"><button class="acao grande" type="submit">' +
+          'Autorizar este endereço</button></div>' +
+          '</form>'
+        : '') +
+      /* A FRASE QUE EVITA O PRÓXIMO SUSTO, e é a que faltou da primeira vez: um endereço errado
+       * fecha a escola para todos, e é esta a página que a reabre. */
+      '<p class="aviso alerta">Se a escola deixou de abrir <strong>para você</strong>, é aqui que ' +
+      'se volta: a lista de endereços é o que fecha a porta, e este painel está fora da escola. ' +
+      'Remover o endereço errado devolve a escola a «aberta a qualquer rede» — e depois autorize ' +
+      'o de cima, que é o de agora.</p>' +
+      '</div>'
+    : '';
+
+  const abertura = blocoDoMeuEndereco + '<div class="caixa" id="enderecos-como-funciona">' +
     '<h2>O que esta lista faz</h2>' +
     '<p>Cada escola abre <strong>só</strong> das redes que estiverem na lista dela. Uma escola ' +
     '<strong>sem nenhum endereço</strong> autorizado abre de qualquer lugar — é assim que as ' +
@@ -2182,8 +2232,22 @@ function paginaDosEnderecos({ escolas, feito } = {}) {
     const aparelhos = Number(e.aparelhos) || 0;
     const nome = String(e.nome || e.slug);
 
+    /* A FAMÍLIA VAI AO LADO DO ENDEREÇO (11/12/2026). «Autorizou com o IPv6» — e a lista tem de
+     * dizer de que família é cada linha, senão a pergunta «porque é que fechou, se eu autorizei?»
+     * não tem onde ser respondida. É também o que explica por que um IPv6 vale pelo /64: o
+     * endereço escrito é o de agora, e o que fica autorizado é a rede dele. */
+    const rotuloDaFamilia = (l) => {
+      const f = portaoDeRedeNucleo.familiaDaRede(l.rede);
+      return f === 'ipv6' ? 'IPv6 · rede /64' : (f === 'ipv4' ? 'IPv4' : '—');
+    };
+    /* A FAMÍLIA VAI NUM `.selo discreto`, E NÃO NUM `.sub` (11/12/2026). O `.sub` é emitido 133
+     * vezes neste painel e **não é desenhado em folha nenhuma** — a checagem 8 apanhou-o aqui
+     * porque foi aqui que ele entrou numa superfície MEDIDA. Fica registado como defeito
+     * pré-existente (ver `REGISTRO-2026.md`); esta página usa a peça que existe, e a família de um
+     * endereço é um atributo do dado, que é exactamente o que o `.selo` desenha. */
     const linhasDaCasa = casas.map((l) => '<tr>' +
-      '<td><code>' + esc(l.rede) + '</code></td>' +
+      '<td><code>' + esc(l.rede) + '</code><br><span class="selo discreto">'
+        + esc(rotuloDaFamilia(l)) + '</span></td>' +
       /* A REDE É IDENTIFICADA PELA OPERADORA, quando o `request.cf` a trouxe no acto da criação.
        * É o sinal modesto da §10.11: duas escolas a nascer do mesmo ASN é o que DÁ QUE PERGUNTAR,
        * e não prova nenhuma. Só se mostra o que existe. */
@@ -2196,8 +2260,23 @@ function paginaDosEnderecos({ escolas, feito } = {}) {
       + 'rede">Remover</button></form></td>' +
       '</tr>').join('');
 
+    /* SÓ UMA FAMÍLIA, E O PEDIDO PODE CHEGAR PELA OUTRA (11/12/2026). Foi exactamente o que
+     * aconteceu: o IPv4 estava autorizado e o browser ligou-se por IPv6. A página conta as
+     * famílias e di-lo — porque um sintoma intermitente («às vezes abre, às vezes não») é o mais
+     * difícil de diagnosticar sem esta frase. */
+    const familias = [...new Set(casas.map((l) => portaoDeRedeNucleo.familiaDaRede(l.rede))
+      .filter(Boolean))];
+    const soUmaFamilia = casas.length > 0 && familias.length === 1
+      ? '<p class="aviso alerta">Esta escola só tem ' + (familias[0] === 'ipv6' ? 'IPv6' : 'IPv4')
+        + ' autorizado. Uma rede doméstica costuma ter <strong>as duas</strong> famílias, e cada '
+        + 'pedido chega por uma delas — por isso pode abrir num aparelho e não noutro, ou abrir '
+        + 'hoje e não amanhã. Alinhe as duas: o bloco «De onde você está agora», no alto desta '
+        + 'página, autoriza a que este pedido trouxe.</p>'
+      : '';
+
     const tabela = casas.length
-      ? '<table><thead><tr><th>Rede</th><th>Operadora</th><th>Autorizada em</th><th></th></tr>' +
+      ? soUmaFamilia +
+        '<table><thead><tr><th>Rede</th><th>Operadora</th><th>Autorizada em</th><th></th></tr>' +
         '</thead><tbody>' + linhasDaCasa + '</tbody></table>'
       : (e.leu === false
         ? '<p class="aviso alerta">Não foi possível ler a lista de endereços desta escola agora — ' +

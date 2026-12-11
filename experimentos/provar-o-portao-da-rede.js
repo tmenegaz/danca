@@ -36,6 +36,8 @@ const raiz = require('../motor/servidor/raiz.js');
 const BASE = 'https://barra.tmenegaz77.workers.dev';
 const FORA = '200.1.2.3';
 const CASA = '187.10.5.9';
+/* O endereço de quem administra — o do painel, e não o da escola: são redes diferentes. */
+const MEU = '86.223.243.100';
 
 let n = 0;
 let falhas = 0;
@@ -133,6 +135,30 @@ async function principal() {
         leu: true, ip: CASA }).passa === true, null);
     conferir('uma linha estragada (sem `rede`) não é uma autorização',
       portao.decidir({ lista: [{ tipo: 'casa' }], leu: true, ip: FORA }).motivo === 'sem-lista', null);
+
+    /* ── O IPv6 VALE PELA REDE, E É ISSO QUE FAZ A AUTORIZAÇÃO DURAR (11/12/2026) ────────────
+     *
+     * «Autorizou com o IPv6 `2804:14d:3e89:8136:2222:3ef3:d1ba:c814`.» Duas coisas a medir, e são
+     * duas: (1) o MESMO aparelho com a interface rodada pelo RFC 4941 continua a entrar — senão a
+     * autorização desfaz-se sozinha de um dia para o outro; (2) uma casa VIZINHA, noutro /64 da
+     * mesma operadora, NÃO entra — senão o portão autorizava o bairro. */
+    const casaV6 = [{ rede: '2804:14d:3e89:8136:2222:3ef3:d1ba:c814', tipo: 'casa' }];
+    conferir('o mesmo telemóvel, com a interface rodada, continua a entrar (a rede é o /64)',
+      portao.decidir({ lista: casaV6, leu: true,
+        ip: '2804:14d:3e89:8136:a1b2:c3d4:e5f6:7788' }).passa === true, null);
+    conferir('…e outra casa da mesma operadora, noutro /64, NÃO entra',
+      portao.decidir({ lista: casaV6, leu: true,
+        ip: '2804:14d:3e89:9999:2222:3ef3:d1ba:c814' }).passa === false, null);
+    /* O IPv4 CONTINUA EXACTO — o vizinho do lado não é «a rede da escola». A assimetria com o IPv6
+     * é de topologia, e está escrita no núcleo: um /64 é de um assinante, um /24 de IPv4 é de
+     * centenas. */
+    conferir('o IPv4 continua a comparar EXATO: o vizinho do lado não entra',
+      portao.decidir({ lista: [{ rede: '86.223.243.1', tipo: 'casa' }], leu: true,
+        ip: '86.223.243.2' }).passa === false, null);
+    conferir('…e a família de cada endereço é dita, para a página a poder mostrar',
+      portao.familiaDaRede('86.223.243.1') === 'ipv4'
+        && portao.familiaDaRede('2804:14d::1') === 'ipv6'
+        && portao.familiaDaRede('') === '', null);
   }
 
   console.log('\nB. A PONTE — o 404, as três excepções, e a ordem');
@@ -236,6 +262,17 @@ async function principal() {
     const outra = await acessos.autorizarCasa({ kv: env2.PADD_KV, escola: 'barra', ip: CASA, origem: 'painel' });
     conferir('…e o mesmo endereço duas vezes NÃO são duas linhas',
       outra.ok === true && outra.mudou === false && outra.lista.length === 1, outra.lista.length);
+
+    /* A MESMA REDE IPv6, COM A INTERFACE RODADA: uma linha, e não duas. É o caso real — ela
+     * autoriza hoje, e amanhã o aparelho aparece com outro sufixo. */
+    const env6 = ambiente();
+    await acessos.autorizarCasa({ kv: env6.PADD_KV, escola: 'barra',
+      ip: '2804:14d:3e89:8136:2222:3ef3:d1ba:c814', origem: 'painel' });
+    const rodada = await acessos.autorizarCasa({ kv: env6.PADD_KV, escola: 'barra',
+      ip: '2804:14d:3e89:8136:a1b2:c3d4:e5f6:7788', origem: 'painel' });
+    conferir('…e o mesmo IPv6 com a interface rodada também é uma linha só',
+      rodada.mudou === false && rodada.lista.filter((l) => l.tipo === 'casa').length === 1,
+      rodada.lista);
     const lida = await acessos.lerIps(env2.PADD_KV, 'barra');
     conferir('…a lista lida é a mesma que o portão consulta, e tem uma linha',
       lida.ok === true && lida.lista.length === 1, lida.lista);
@@ -328,6 +365,86 @@ async function principal() {
       comLixo.indexOf('alert(1)') === -1 && comLixo.indexOf('&lt;script&gt;') === -1, null);
     conferir('a página não tem `style=""` nem classe inventada — as peças são as da folha',
       !/style="/.test(html) && !/class="[^"]*\b(fileira|cartao-rede)\b/.test(html), null);
+
+    /* ── A FAMÍLIA NA LINHA, E O AVISO DA REDE QUE SÓ TEM UMA (11/12/2026) ──────────────── */
+    const soV6 = painel.paginaDosEnderecos({
+      escolas: [{ slug: 'breu', nome: 'Breu', leu: true, aparelhos: 0,
+        casas: [{ rede: '2804:14d:3e89:8136:2222:3ef3:d1ba:c814', desde: '2026-12-11T13:00:00Z' }] }],
+    });
+    conferir('cada linha diz de que família é, e que o IPv6 vale pela rede /64',
+      /IPv6 · rede \/64/.test(soV6), null);
+    conferir('…e a escola que só tem uma família é avisada de que a outra pode ser a que falta',
+      /só tem IPv6 autorizado/.test(soV6)
+        && /<strong>as duas<\/strong> famílias/.test(soV6), null);
+    const asDuas = painel.paginaDosEnderecos({
+      escolas: [{ slug: 'breu', nome: 'Breu', leu: true, aparelhos: 0,
+        casas: [{ rede: '86.223.243.1', desde: '2026-12-11T13:00:00Z' },
+          { rede: '2804:14d:3e89::1', desde: '2026-12-11T13:00:00Z' }] }],
+    });
+    conferir('…e com as duas famílias o aviso não aparece',
+      !/só tem IPv/.test(asDuas) && /IPv4/.test(asDuas) && /IPv6/.test(asDuas), null);
+  }
+
+  console.log('\nE. O PAINEL DIZ DE ONDE VOCÊ ESTÁ — e o gesto autoriza o endereço do PEDIDO');
+  {
+    const html = painel.paginaDosEnderecos({
+      escolas: [{ slug: 'breu', nome: 'Breu', leu: true, aparelhos: 0, casas: [] }],
+      meuEndereco: MEU,
+    });
+    conferir('a página diz o endereço de quem a está a abrir, e é o do PEDIDO',
+      new RegExp('id="enderecos-meu-ip">' + MEU.replace(/\./g, '\\.') + '<').test(html),
+      /id="enderecos-meu-ip">([^<]*)</.exec(html) && /id="enderecos-meu-ip">([^<]*)</.exec(html)[1]);
+    conferir('…e o gesto de o autorizar é um botão, com a escola à escolha',
+      /action="\/api\/enderecos\/este"/.test(html)
+        && /id="enderecos-este-escola"/.test(html) && /<option value="breu">/.test(html), null);
+    /* O ENDEREÇO NÃO VIAJA NO CORPO. É a diferença entre «autorizar a rede de quem está aqui» e
+     * «autorizar a rede que o cliente disser» — e a segunda abriria a porta a quem a batesse. */
+    const form = (/<form method="post" action="\/api\/enderecos\/este">([\s\S]*?)<\/form>/
+      .exec(html) || [])[1] || '';
+    conferir('…e o formulário NÃO leva o endereço: leva a escola, e o servidor lê o IP do pedido',
+      form.length > 0 && !/name="rede"/.test(form) && /name="escola"/.test(form), null);
+    conferir('a frase que evita o susto seguinte: a escola fechada reabre-se AQUI',
+      /é aqui que se volta/.test(html) && /aberta a qualquer rede/.test(html), null);
+
+    /* E A ROTA DE VERDADE. `raiz.fetch` com a senha da raiz e o KV de bancada: o endereço que fica
+     * gravado é o do CABEÇALHO, e um `rede` no corpo é ignorado — a asserção é a negativa, e é a
+     * que importa. */
+    /* O HOST É O DA RAIZ, e não um nome inventado: `ehPaginaPublica` decide pelo HOST, e um
+     * endereço qualquer cairia no modo público — a asserção mediria o 404 do modo errado. O
+     * próprio Worker é o `*.workers.dev`, que a função declara explicitamente como privado. */
+    const envR = ambiente({ SENHA_RAIZ: 'a-senha-da-raiz' });
+    const cabecalhos = { authorization: 'Basic ' + Buffer.from('tmenegaz:a-senha-da-raiz').toString('base64') };
+    const pedidoRaiz = (caminho, init) => new Request(
+      'https://danca.lastro-leaf.workers.dev' + caminho, init);
+    const r = await raiz.fetch(pedidoRaiz('/enderecos', {
+      headers: Object.assign({ 'cf-connecting-ip': MEU }, cabecalhos),
+    }), envR);
+    const corpoPainel = await r.text();
+    /* SEM O ÍNDICE NÃO HÁ LISTA DE ESCOLAS — e a página diz isso (500 + `paginaSemToken`), em vez
+     * de mostrar uma lista vazia. As duas asserções abaixo são as que importam aqui: a PÁGINA DO
+     * PORTÃO NÃO ESTÁ ATRÁS DO PORTÃO (é ela que o abre), e a senha da raiz é a primeira barreira. */
+    conferir('a página /enderecos responde atrás da senha da raiz, e sem o índice diz porquê',
+      r.status === 500 && /token/i.test(corpoPainel), r.status);
+    const semSenha = await raiz.fetch(pedidoRaiz('/enderecos', {
+      headers: { 'cf-connecting-ip': MEU },
+    }), envR);
+    conferir('…e sem a senha da raiz não abre — o painel que reabre a escola é protegido',
+      semSenha.status === 401, semSenha.status);
+
+    const rPost = await raiz.fetch(pedidoRaiz('/api/enderecos/este', {
+      method: 'POST',
+      headers: Object.assign({ 'content-type': 'application/x-www-form-urlencoded',
+        'cf-connecting-ip': MEU }, cabecalhos),
+      /* O `rede` vai de propósito: tem de ser IGNORADO. */
+      body: 'escola=breu&rede=9.9.9.9',
+    }), envR);
+    const gravadas = await acessos.lerIps(envR.PADD_KV, 'breu');
+    const casasGravadas = (gravadas.lista || []).filter((l) => l && l.tipo === 'casa').map((l) => l.rede);
+    conferir('…e o «Autorizar este endereço» grava o endereço do PEDIDO, e volta para a página',
+      rPost.status === 303 && String(rPost.headers.get('location') || '').indexOf('feito=autorizada') !== -1,
+      { status: rPost.status, loc: rPost.headers.get('location') });
+    conferir('…e o `rede` que o corpo mandou é IGNORADO — o cliente não autoriza a rede que quiser',
+      casasGravadas.length === 1 && casasGravadas[0] === MEU, casasGravadas);
   }
 
   console.log('');

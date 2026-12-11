@@ -406,6 +406,32 @@ function lerTurmasDoEnv(env) {
 }
 
 /**
+ * OS VÍNCULOS DA ESCOLA — o par (aluna × modalidade) que a direção declarou (11/12/2026).
+ *
+ * Existe pelo mesmo motivo do `lerTurmasDoEnv`, e pela mesma chave do `bastidores.js`
+ * (`bastidores/<escola>/matriculas`): a anamnese de uma pessoa COM UM SÓ vínculo não precisa de
+ * perguntar a modalidade ao endereço — o vínculo diz. Duas leituras da mesma chave divergiriam no
+ * dia em que uma delas mudasse.
+ *
+ * A leitura tolerante devolve `[]`: uma lista estragada não impede gravar uma anamnese, e o
+ * contexto fica como veio — «não se sabe» continua a ser a verdade, e não um erro.
+ */
+function lerMatriculasDoEnv(env) {
+  return async (escola) => {
+    const kv = env && env.PADD_KV;
+    const slug = String(escola || (env && env.ESCOLA_SLUG) || '').trim();
+    if (!kv || !slug) return [];
+    try {
+      const bruto = await kv.get('bastidores/' + slug + '/matriculas');
+      const lista = bruto ? JSON.parse(bruto) : [];
+      return Array.isArray(lista) ? lista : [];
+    } catch (erro) {
+      return [];
+    }
+  };
+}
+
+/**
  * AS LINHAS DE BASE DA ESCOLA — para a porta do professor (05/11/2026).
  *
  * A MESMA CHAVE QUE A PRODUÇÃO ESCREVE (`bastidores/<escola>/linhas-de-base`), lida pela mesma
@@ -728,6 +754,11 @@ async function fetch(request, env, opcoes) {
     lerCuradorias: lerCuradoriasDoEnv(env),
     lerTurmas: lerTurmasDoEnv(env),
     lerLinhasDeBase: lerLinhasDeBaseDoEnv(env),
+    /* OS VÍNCULOS (11/12/2026) — a modalidade da anamnese vem daqui quando o endereço não a traz.
+     * Sem esta linha, o `comAModalidadeDoVinculo` degradava sempre em produção, e o defeito que
+     * ela viu (a Mari com a anamnese feita e a ficha a dizer «pedida») continuava a ser produzido
+     * em cada anamnese aberta por um atalho sem `?modalidade=`. */
+    lerMatriculas: lerMatriculasDoEnv(env),
     /* O CADASTRO DAS ALUNAS (18/11/2026) — a anamnese é de uma pessoa, e é o `id` do cadastro que
      * a distingue quando duas partilham o apelido. Mesma chave do `bastidores.js`. */
     lerAlunas: lerAlunasDoEnv(env),

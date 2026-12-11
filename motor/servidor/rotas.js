@@ -75,7 +75,7 @@ function recusar(mensagem, status) {
 /** O rótulo de exibição do conteúdo na ficha — o núcleo o trata como texto. */
 const ROTULO_ANAMNESE = 'conteudo/anamnese.json';
 
-function criarRotas({ armazenamento, conteudo, esquema, conteudoPO, conteudoPlano, fichaHtml, prompt, identidade, servirEstatico, agora, fuso, disparar, escreverPO, escreverPlano, escreverCiclo, apagarCiclo, lerDados, lancamentoSeguro, consolidarLancamentos, escolaDoWorker, lerCuradorias, lerTurmas, lerLinhasDeBase, lerAlunas, geracao, indice }) {
+function criarRotas({ armazenamento, conteudo, esquema, conteudoPO, conteudoPlano, fichaHtml, prompt, identidade, servirEstatico, agora, fuso, disparar, escreverPO, escreverPlano, escreverCiclo, apagarCiclo, lerDados, lancamentoSeguro, consolidarLancamentos, escolaDoWorker, lerCuradorias, lerTurmas, lerMatriculas, lerLinhasDeBase, lerAlunas, geracao, indice }) {
   const roteador = criarRoteador();
 
   /*
@@ -126,6 +126,57 @@ function criarRotas({ armazenamento, conteudo, esquema, conteudoPO, conteudoPlan
    *
    * O CUSTO: duas leituras de lista por gravação de plano ou de PO. Não são cargas de página — são
    * actos deliberados do professor, alguns por ciclo. */
+  /* A MODALIDADE DA ANAMNESE, QUANDO O ENDEREÇO NÃO A TROUXE (11/12/2026).
+   *
+   * O DEFEITO QUE ISTO FECHA, e ele foi medido no acervo da `breu`: dois dos três envelopes de
+   * anamnese **não declaram modalidade** (`anamnese-20261202-0822` e `anamnese-20261204-0757`),
+   * porque ela viaja no `?modalidade=` do endereço da porta e um atalho sem ele grava `null`. O
+   * efeito na tela foi o que ela viu: a Mari com a anamnese feita em 4/12 e a ficha a dizer
+   * «pedida».
+   *
+   * A MODALIDADE NÃO É UMA PERGUNTA, e ela própria o disse: «a anamnese já nasce sabendo de que
+   * modalidade ela é». Quem sabe é o VÍNCULO — o par (aluna × modalidade) que a direção declarou —,
+   * e é dele que o servidor a lê quando o endereço não a traz. O cliente deixa de ser a única
+   * fonte de um dado que a escola já tem.
+   *
+   * SÓ SE PREENCHE O QUE ESTÁ VAZIO, e só quando a resposta é ÚNICA: uma pessoa com um vínculo
+   * vigente; ou com vários, quando um só deles tem o professor que o ato declara. Com dois vínculos
+   * e nada que os distinga, o campo fica vazio — «não se sabe» continua a ser a verdade, e a
+   * derivação do estado já sabe lê-la (`estadoDaAnamnese`, passo 3).
+   *
+   * DEGRADA, NÃO REBENTA: sem `lerMatriculas` (uma bancada, um adaptador sem KV) ou sem `aluna` no
+   * contexto, o contexto fica como veio. */
+  const comAModalidadeDoVinculo = async (contexto) => {
+    const c = Object.assign({}, contexto || {});
+    if (String(c.modalidade || '').trim()) return c;
+    const aluna = String(c.aluna || '').trim();
+    if (!aluna || typeof lerMatriculas !== 'function') return c;
+    try {
+      const escola = escolaDoWorker || identidade.escola;
+      const lista = await lerMatriculas(escola);
+      const vigentes = (Array.isArray(lista) ? lista : [])
+        .filter((m) => m && !m.substituidaPor && String(m.aluna || '').trim() === aluna);
+      const idDela = String(c.alunaId || '').trim();
+      const dela = idDela
+        ? vigentes.filter((m) => (String(m.alunaId || '').trim() || idDela) === idDela)
+        : vigentes;
+      if (dela.length === 1 && String(dela[0].modalidade || '').trim()) {
+        c.modalidade = String(dela[0].modalidade).trim();
+        return c;
+      }
+      /* Vários vínculos: o professor do ato desempata, e só se ele for de um vínculo só. */
+      const professor = String(c.professor || '').trim();
+      if (!professor) return c;
+      const doProfessor = dela.filter((m) => String(m.professor || '').trim() === professor);
+      if (doProfessor.length === 1 && String(doProfessor[0].modalidade || '').trim()) {
+        c.modalidade = String(doProfessor[0].modalidade).trim();
+      }
+      return c;
+    } catch (erro) {
+      return c;
+    }
+  };
+
   const comAModalidadeDaSala = async (contexto) => {
     const c = Object.assign({}, contexto || {});
     const turma = String(c.turma || '').trim();
@@ -1287,6 +1338,12 @@ async function recusaDaRelacaoDoCiclo({ armazenamento, corpo, escola, doPlano })
      * sala. O PO entra aqui também: ele mede contra os níveis da régua que veio com o par. */
     if (corpo.contexto && (corpo.fonte === 'plano' || corpo.fonte === 'po')) {
       corpo.contexto = await comAModalidadeDaSala(corpo.contexto);
+    }
+    /* E A DA ANAMNESE, QUE VEM DO VÍNCULO E NÃO DA SALA (11/12/2026) — a anamnese é de uma
+     * pessoa, e o vínculo dela é que diz de que modalidade é. Sem esta linha, um atalho sem
+     * `?modalidade=` produzia um envelope mudo, e a ficha da aluna dizia «pedida» para sempre. */
+    if (corpo.contexto && corpo.fonte === 'anamnese') {
+      corpo.contexto = await comAModalidadeDoVinculo(corpo.contexto);
     }
 
     /* A TURMA DO PLANO TEM DE SER A DO PROFESSOR — E A REGRA É AQUI (27/10/2026).
