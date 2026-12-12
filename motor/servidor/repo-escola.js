@@ -278,7 +278,14 @@ async function listarProfessores({ token, dono, repo, ref, fetchImpl, kv }) {
      * formas estava a ler. As `escolas` continuam a sair do config, e num shard isso é vazio:
      * por isso `viva` NÃO se declara aqui — dizer «sem escola viva» por não haver config seria
      * repetir o defeito de confundir «escola» com «tem config». */
-    lista.push({ slug, nome, escolas: minhas.map((e) => e.slug), pasta: true });
+    /* O MESMO RÓTULO NA VARREDURA (12/12/2026) — ver `listarProfessoresPeloIndice`. Aqui as
+     * `escolas` são as que ele RESPONDE, e por isso `principal` é a existência de alguma: a
+     * varredura não sabe dizer se a escola está expurgada sem ler mais um ficheiro por escola, e
+     * um recurso que só corre quando o índice falhou não é sítio para uma segunda leitura. */
+    lista.push({
+      slug, nome, escolas: minhas.map((e) => e.slug), pasta: true,
+      principal: minhas.length > 0,
+    });
   }
   return lista;
 }
@@ -331,6 +338,19 @@ async function listarProfessoresPeloIndice({ token, dono, repo, ref, fetchImpl, 
                 const daEscola = r.indice.escolas.find((e) => e.slug === slug);
                 return daEscola && !daEscola.expurgada;
               }),
+              /* QUEM É DONO DE ESCOLA — «o professor principal» (12/12/2026).
+               *
+               * «Professores que são donos de escola não aparecem nessa lista. […] nessa lista só
+               * vai ter professores que são contratados por escola, aqueles que são donos de escola
+               * não aparecem. Que a gente classifica como professor principal.»
+               *
+               * O `professor` (singular) do inventário de uma escola é o RESPONSÁVEL por ela; o
+               * `professores[]` são os que ela contratou. É essa a distinção que o índice guarda, e
+               * é dela que sai o rótulo — derivado, e não um campo novo a manter em dois sítios.
+               *
+               * ESCOLA EXPURGADA NÃO FAZ DONO: quem criou uma escola que já não existe voltou a
+               * estar livre, e é a mesma regra do `viva` acima. */
+              principal: r.indice.escolas.some((e) => e.professor === p.slug && !e.expurgada),
             })),
         };
       }

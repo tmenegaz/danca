@@ -173,8 +173,16 @@ const RESPOSTAS = {
     await d.abrirModal();
     conferir('o caminho «usar um professor que já existe» está DESABILITADO',
       d.byId('modo-existente').disabled === true, d.byId('modo-existente').disabled);
-    conferir('…e o rótulo diz por quê',
-      d.byId('dica-existente').textContent === '— informe o nome da escola primeiro', d.byId('dica-existente').textContent);
+    /* O RÓTULO DEIXOU DE EXPLICAR, E É DE PROPÓSITO (12/12/2026). «A pasta dele ainda não existe»
+     * e «— 2 professores cadastrados» saíram: «vai tirar essa parte que explica […] Tira isso. Não
+     * vai ter esse tipo de informação.» O rótulo diz o que a opção É, e mais nada.
+     *
+     * MEDE-SE NO HTML, e não no DOM falso: o arreio desta prova cria um elemento para qualquer
+     * `id` que se lhe peça, e por isso «o `dica-existente` está vazio» passaria a verde mesmo que
+     * o elemento continuasse na página. Um `id` que não existe é uma pergunta sobre a marcação. */
+    conferir('…e o rótulo NÃO explica por que está desabilitado — a opção é a palavra e mais nada',
+      html.indexOf('id="dica-existente"') === -1 && html.indexOf('informe o nome da escola primeiro') === -1,
+      null);
     conferir('a opção fica apagada (não parece clicável)', d.byId('opcao-existente').classList.contains('apagada'), null);
     conferir('nenhum aviso de escola existente', d.byId('aviso-escola-existente').hidden === true, null);
     conferir('a lista já está carregada (para você VER antes de digitar)',
@@ -203,11 +211,13 @@ const RESPOSTAS = {
       d.byId('professor-existente').selectedIndex);
     conferir('o caminho do reúso agora se HABILITA (há um professor livre)',
       d.byId('modo-existente').disabled === false, d.byId('modo-existente').disabled);
-    /* O RÓTULO CONTA QUANTOS HÁ, e não afirma uma coisa que pode ser falsa. «já dá aula em
-     * outra escola» era o texto de antes, e deixou de ser verdade no dia em que a lista passou a
-     * incluir quem não tem escola viva nenhuma — que é exactamente o caso do reúso. */
-    conferir('…e o rótulo diz quantos professores há para escolher',
-      d.byId('dica-existente').textContent === '— 2 professores cadastrados', d.byId('dica-existente').textContent);
+    /* A CONTAGEM SAIU COM O RÓTULO (12/12/2026): «E o outro é 18 professores. Tira isso.»
+     * O número continua a existir para quem quiser — está no `<select>`, que se abre. O que não
+     * fica é a frase que o diz antes de a pessoa perguntar. */
+    conferir('…e não conta quantos professores há: o número está no menu, não no rótulo',
+      html.indexOf('professores cadastrados') === -1
+      && d.opcoes().filter((o) => !o.desabilitado).length > 0,
+      d.opcoes());
     conferir('A ESCOLA QUE JÁ EXISTE é avisada antes',
       d.byId('aviso-escola-existente').hidden === false, null);
     conferir('…nomeando a escola e o professor dela',
@@ -259,9 +269,16 @@ const RESPOSTAS = {
     d.digitar('Ponta');
     conferir('o caminho do reúso fica desabilitado mesmo com o nome dado',
       d.byId('modo-existente').disabled === true, null);
-    conferir('…e o rótulo explica («nenhum professor cadastrado ainda»)',
-      d.byId('dica-existente').textContent === '— nenhum professor cadastrado ainda', d.byId('dica-existente').textContent);
-    conferir('a nota de «sem professores» aparece', d.byId('nota-sem-professores').hidden === false, null);
+    /* SEM A DICA, NÃO FICA RECADO NENHUM AO LADO DA OPÇÃO (12/12/2026) — é o que ela pediu, e o
+     * preço está declarado: nesta situação a opção está apagada e ninguém escreve porquê. A
+     * alternativa era manter uma frase a explicar um campo, que é a espécie que ela mandou tirar.
+     * A asserção mede a MARCAÇÃO: o arreio desta prova inventa um elemento para qualquer `id`, e
+     * por isso «o texto está vazio» passaria a verde com a dica ainda na página. */
+    conferir('…e nada ao lado da opção explica por que está desabilitada',
+      html.indexOf('dica-existente') === -1 && html.indexOf('nenhum professor cadastrado') === -1,
+      null);
+    conferir('…nem existe uma nota de «sem professores» a dizer o mesmo',
+      html.indexOf('nota-sem-professores') === -1, null);
   }
 
   // ------------------------------------------------------------------------------------
@@ -300,9 +317,12 @@ const RESPOSTAS = {
     /* O RÓTULO DIZ O CASO, não um genérico: este professor existe, e o que o impede de servir é
      * a escola já existir com ele dentro. A frase antiga («não há outro professor cadastrado»)
      * era falsa — há um. */
-    conferir('…com o rótulo dizendo por que não serve',
-      d.byId('dica-existente').textContent === '— o único professor é o desta escola, e ela já existe',
-      d.byId('dica-existente').textContent);
+    /* O CASO DEIXOU DE SER EXPLICADO (12/12/2026). A frase «o único professor é o desta escola, e
+     * ela já existe» era a mais informativa das três, e saiu com as outras: o formulário pede, e a
+     * razão de uma opção apagada é uma explicação. O que fica é a opção apagada e a escola avisada
+     * por nome, duas linhas abaixo. */
+    conferir('…e o rótulo já não explica o caso: a opção diz o que é, e não porquê',
+      html.indexOf('o único professor é o desta escola') === -1, null);
     /* A NOTA «sem professores» SAIU DA PÁGINA em 26/10/2026 (`2a8f3687`), e a prova continuou a
      * exigir que ela estivesse escondida. Um elemento que não existe é criado pelo DOM falso com
      * `hidden: false`, de modo que a asserção reprovava sempre — e o defeito que ela acusava era

@@ -1368,7 +1368,21 @@ async function responderCriacao(request, env, opcoes) {
               + 'cadastro não se refaz por aqui: escreva para a administração do '
               + 'Sistema Lastro' + (contacto ? ' (' + contacto + ')' : '')
               + ' e peça a escola nova com este professor.'
-            : 'já existe o professor "' + quem + '" na pasta `professores/' + professor + '/`. Se for OUTRA pessoa, informe o CPF dela — é o CPF que separa dois homônimos, e a pasta nova nasce ao lado. Se for a mesma, use «usar este professor».',
+            /* O CONSELHO MUDA QUANDO O PROFESSOR É DONO DE OUTRA ESCOLA (12/12/2026). A lista de
+             * «um professor que já existe» passou a mostrar só os CONTRATADOS — os donos de escola
+             * («professor principal») saíram dela. Mandar «use «usar este professor»» para um
+             * professor que o formulário já não oferece é o convite a uma opção que não existe, e
+             * foi assim que ela ficou sem saída a 24/11.
+             *
+             * A SAÍDA PARA ESSE CASO É A ADMINISTRAÇÃO, e a frase diz porquê: um professor
+             * principal é de uma escola, e uma segunda escola com ele é uma decisão de quem
+             * administra — não um gesto do formulário. */
+            : (colisao.principal
+              ? 'o professor "' + quem + '" é o professor principal de uma escola, e não aparece '
+                + 'na lista de professores para reutilizar — ela mostra só os contratados. Para '
+                + 'uma escola nova com ele, escreva para a administração do Sistema Lastro'
+                + (contacto ? ' (' + contacto + ')' : '') + '.'
+              : 'já existe o professor "' + quem + '" na pasta `professores/' + professor + '/`. Se for OUTRA pessoa, informe o CPF dela — é o CPF que separa dois homônimos, e a pasta nova nasce ao lado. Se for a mesma, use «usar este professor».'),
           colisao: colisao.slug,
           procuraAAdministracao: origem === 'publico' ? true : undefined,
         }), {
@@ -4532,17 +4546,16 @@ async function respostaDaPagina(env, modo) {
 const TAGS_VAZIAS = new Set(['input', 'img', 'br', 'hr', 'meta', 'link', 'source', 'area', 'base', 'col', 'embed', 'track', 'wbr']);
 
 /**
- * TIRA DO HTML OS ELEMENTOS MARCADOS COM UM ATRIBUTO — e é a mesma função para duas marcas
- * (11/12/2026).
+ * TIRA DO HTML OS ELEMENTOS MARCADOS COM UM ATRIBUTO (11/12/2026).
  *
- * `data-dono` é «só do painel»: sai no endereço público. `data-nao-em-producao` é outra coisa, e
- * nasceu de um pedido preciso: «a beta já é o nosso ambiente que tem que estar mais próximo do que
- * é a produção. Então até passa ter um comentário ou outro desnecessário. Até passa. Mas na
- * produção não tem que ter nada, absolutamente nada.» A nota das escolas de teste é útil na leaf e
- * na beta, onde as escolas de teste se criam, e é ruído na produção, onde ninguém as cria.
+ * `data-dono` é «só do painel»: sai no endereço público. Houve uma segunda marca, a
+ * `data-nao-em-producao`, que existia para uma coisa só — a nota das escolas de teste, útil na leaf
+ * e na beta e ruído na produção. A nota saiu de TODAS as casas a 12/12/2026 («Mesmo no meu ambiente,
+ * tira»), e a marca foi atrás dela: um mecanismo de remoção sem nada que se remova é a próxima
+ * pessoa a supor que ele está a fazer serviço.
  *
- * UMA SÓ IMPLEMENTAÇÃO porque o problema é o mesmo — retirar um elemento inteiro, com os filhos e
- * o fecho —, e uma segunda cópia do laço seria a que divergisse no primeiro caso de tag aninhada.
+ * O laço é um só porque o problema é um só — retirar um elemento inteiro, com os filhos e o fecho
+ * —, e uma segunda cópia seria a que divergisse no primeiro caso de tag aninhada.
  */
 function removerPor(html, marca) {
   const texto = String(html || '');
@@ -4578,11 +4591,6 @@ function removerPor(html, marca) {
 /** O que é só do painel sai do endereço público. */
 function removerDoPainel(html) {
   return removerPor(html, 'data-dono');
-}
-
-/** O que é do desenvolvimento — a nota das escolas de teste — sai da produção. */
-function removerNaProducao(html) {
-  return removerPor(html, 'data-nao-em-producao');
 }
 
 /**
@@ -4676,12 +4684,19 @@ async function servirAPagina(request, env, { modo }) {
   /* O QUE É DO PAINEL SAI DO HTML — ver `removerDoPainel`. Feito DEPOIS do painel, para o público
    * não compor blocos que ia deitar fora. */
   if (publico) html = removerDoPainel(html);
-  /* E NA PRODUÇÃO SAI O QUE É DE DESENVOLVIMENTO (11/12/2026). A nota das escolas de teste é útil
-   * na leaf e na beta — é lá que se criam escolas com o nome do `teste/<palavra>.json` —, e na
-   * produção é ruído que explica uma convenção que ninguém ali usa. A casa vem da `var.AMBIENTE`
-   * (ver `casaDoAmbiente`); sem ela, não se remove nada, porque remover a partir de uma suposição
-   * é o defeito ao contrário. */
-  if (casaDoAmbiente(env) === 'prod') html = removerNaProducao(html);
+
+  /* O BOTÃO «COPIAR» DA CHAVE PIX (12/12/2026). A rotina é UMA (`motor/nucleo/copiar.js`), e ela
+   * não pode ser copiada para o HTML: quatro superfícies já a usam, e a quinta cópia seria a que
+   * divergiria. O que a página faz é EMITIR o botão com `data-copiar`; o que o servidor faz é
+   * servir a rotina, e só quando a página tem um botão desses — uma página sem `[data-copiar]` não
+   * leva script nenhum a mais.
+   *
+   * `includes` no HTML servido, e não a promessa de que a raiz precisa dele: quem não emite o
+   * botão não recebe o ouvinte. */
+  if (html.indexOf('data-copiar') !== -1 && html.indexOf('__copiarLigado') === -1) {
+    const copiar = require('../nucleo/copiar.js');
+    html = html.replace('</body>', '<script>' + copiar.SCRIPT_DO_COPIAR + '</script>\n</body>');
+  }
 
   return new Response(html, {
     status: 200,

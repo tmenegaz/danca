@@ -85,19 +85,16 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                 <label class="campo-rotulo" for="nome">Nome da escola</label>
                 <input id="nome" name="nome" autocomplete="off" placeholder="ex.: Maria">
               </p>
-              <!-- NOTA TEMPORÁRIA (19/10/2026) — a convenção das ESCOLAS DE TESTE. Uma das três
-                   palavras no nome — «Calango», «Batata» ou «Breu» — faz o Worker carregar
-                   `teste/<palavra>.json` nos formulários. É só preenchimento de campo: nada é
-                   enviado. Remover esta nota quando o recurso deixar de ser necessário. -->
-              <p class="etapa-campo largo" id="nota-teste" data-dono data-nao-em-producao>
-                <span class="aviso">
-                  <b>Escola de teste (temporário).</b> Para nascer com os dados de teste, o nome
-                  precisa conter uma destas palavras: <code>Calango</code>, <code>Batata</code>
-                  ou <code>Breu</code>. São três escolas de teste; o resto do nome é livre.
-                </span>
-              </p>
-              <p class="etapa-campo largo res" id="teste-detectado" hidden data-dono
-                 data-nao-em-producao></p>
+              <!-- A NOTA DAS ESCOLAS DE TESTE SAIU (12/12/2026). «O primeiro step tem um texto que
+                   você tem que tirar. Escola de teste temporário […] tira isso daqui. Mesmo no meu
+                   ambiente, tira.»
+
+                   O QUE ELA DIZIA — que «calango», «batata» ou «breu» no nome faz nascer com dados
+                   de teste — continua verdadeiro no servidor (`teste-fixtures.js` lê a mesma
+                   convenção); o que sai é a explicação no formulário. A regra do §6 das proibições
+                   é esta: um formulário pede, não ensina. E a nota era o caso mais claro dela —
+                   texto sobre uma convenção interna, num ecrã que quem contrata não tem de
+                   conhecer. -->
               <p class="etapa-campo">
                 <label class="campo-rotulo" for="escola-cnpj">CNPJ da escola</label>
                 <input id="escola-cnpj" name="escola-cnpj" autocomplete="off" inputmode="numeric"
@@ -138,9 +135,17 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                    quem preenche — é resolvido por quem administra, e a mensagem diz isso. -->
               <fieldset class="quem etapa-campo largo" data-dono>
                 <legend>Quem é o professor desta escola?</legend>
+                <!-- OS DOIS RÓTULOS SÃO CURTOS (12/12/2026): «você vai colocar somente assim: um
+                     professor novo. E do lado um professor que já fez cadastro aqui. […] E vai tirar
+                     essa parte que explica. "A pasta dele ainda não existe." Tira isso. E o outro é
+                     18 professores. Tira isso. Não vai ter esse tipo de informação.»
+
+                     O QUE SAIU, e era tudo explicação: a pasta de quem ainda não existe, e a
+                     contagem de quem já existe. O rótulo diz o que a opção é; quantos são, o
+                     `<select>` mostra ao abrir. -->
                 <label class="opcao" id="opcao-novo">
                   <input type="radio" name="modo-professor" value="novo" id="modo-novo" checked>
-                  <span>Um professor novo <em>— a pasta dele ainda não existe</em></span>
+                  <span>Um professor novo</span>
                 </label>
                 <!-- AS DUAS PÁGINAS IDENTIFICAM O PROFESSOR DE MANEIRAS DIFERENTES (25/11/2026).
                      No painel há a LISTA — ela é do dono, e só ele a vê. No público a lista NÃO se
@@ -156,11 +161,11 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                      conclusão certa não era retirar a opção, era mudar a forma de responder. -->
                 <label class="opcao" id="opcao-existente">
                   <input type="radio" name="modo-professor" value="existente" id="modo-existente">
-                  <span>Um professor que já existe <em id="dica-existente">— informe o nome da escola primeiro</em></span>
+                  <span>Um professor que já fez cadastro aqui</span>
                 </label>
               </fieldset>
 
-              <div class="etapa-campos largo" id="bloco-novo">
+              <div class="etapa-campos largo tres" id="bloco-novo">
                 <p class="etapa-campo">
                   <label class="campo-rotulo" for="professor-nome">Nome do professor</label>
                   <input id="professor-nome" name="professor-nome" autocomplete="off" placeholder="ex.: Ana">
@@ -174,7 +179,11 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                 </p>
                 <p class="etapa-campo">
                   <label class="campo-rotulo" for="professor-cpf">CPF do professor</label>
-                  <input id="professor-cpf" name="professor-cpf" autocomplete="off" inputmode="numeric"
+                  <!-- `inputmode="text"` E NÃO `numeric` (12/12/2026): o CPF passou a aceitar o
+                       formato alfanumérico, e um teclado numérico no telemóvel trancava a pessoa
+                       fora do campo que ela teria de preencher. A máscara continua a pôr os
+                       pontos e o traço, e quem digita só algarismos não perde nada. -->
+                  <input id="professor-cpf" name="professor-cpf" autocomplete="off" inputmode="text"
                          placeholder="000.000.000-00">
                 </p>
                 <p class="etapa-campo">
@@ -203,8 +212,8 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                    retirado a escolha (errado) e ela ter dito qual é a regra (certa): no público o
                    professor é SEMPRE NOVO. Um campo que nenhuma porta usa é um segundo caminho à
                    espera de alguém lhe abrir a porta. -->
-              <div class="etapa-campos largo" id="bloco-existente" hidden data-dono>
-                <p class="etapa-campo largo" id="campo-existente-lista">
+              <div class="etapa-campos largo tres" id="bloco-existente" hidden data-dono>
+                <p class="etapa-campo" id="campo-existente-lista">
                   <label class="campo-rotulo" for="professor-existente">Professor</label>
                   <select id="professor-existente" name="professor-existente"></select>
                 </p>
@@ -225,8 +234,8 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
 
                    E ELA NÃO LEVA `data-dono`: o público também cria escola, o professor lá é sempre
                    novo, e o servidor exige a senha nas duas portas. -->
-              <div class="etapa-campos largo" id="bloco-senha-professor">
-                <p class="etapa-campo largo">
+              <div class="etapa-campos largo tres" id="bloco-senha-professor">
+                <p class="etapa-campo">
                   <label class="campo-rotulo" for="senha-professor">Senha do professor</label>
                   <input id="senha-professor" name="senha-professor" type="password" autocomplete="new-password">
                 </p>
@@ -262,7 +271,7 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
 
                    NADA DE PREÇO ESCRITO AQUI: tudo vem do catálogo (`/api/pagina`), e um número
                    copiado para o HTML é o que divergiria do cobrado. -->
-              <fieldset class="escolhas colunas-tres etapa-campo largo" id="planos-lista">
+              <fieldset class="escolhas colunas-tres cartoes etapa-campo largo" id="planos-lista">
                 <legend>Qual plano</legend>
               </fieldset>
 
@@ -271,7 +280,7 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                    São TRÊS opções independentes e nenhuma é obrigatória: `checkbox`, e não `radio`,
                    porque a escola pode comprar mais do que um pacote — e porque um `radio` não
                    volta a «nenhum» depois de clicado. -->
-              <fieldset class="escolhas colunas-tres etapa-campo largo" id="pacotes-lista">
+              <fieldset class="escolhas colunas-tres cartoes etapa-campo largo" id="pacotes-lista">
                 <legend>Pacote de aulas extras, na mensalidade</legend>
               </fieldset>
 
@@ -304,43 +313,34 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
           <section class="etapa" id="etapa-4" aria-labelledby="etapa-4-titulo" hidden>
             <h3 class="etapa-titulo" id="etapa-4-titulo">O pagamento, por Pix</h3>
             <div class="etapa-campos">
-              <!-- O PAGAMENTO É A CHAVE E O VALOR, E MAIS NADA (11/12/2026).
-                   O passo diz o que se copia e para onde: a chave e o montante. A conciliação e o
-                   prazo continuam declarados — no painel, com `data-dono`, que é onde quem cobra
-                   os lê. Texto de circunstância num ecrã de pagamento é ruído a competir com os
-                   dois campos que a pessoa veio buscar. -->
+              <!-- O PAGAMENTO É A CHAVE, O BOTÃO E O VALOR (12/12/2026).
+                   «No pagamento vai ficar somente pagamento por Pix, chave Pix copia e cola […]
+                   Tem que botar o botão de copiar e colar […] O valor da primeira mensalidade que é
+                   conforme o plano que foi escolhido.»
+
+                   O QUE SAIU: a prosa da conciliação (o prazo, o «vai direto para a conta»), a
+                   instrução para escrever o nome da escola na descrição do Pix, e as frases de
+                   circunstância que já tinham saído na véspera. A chave, o botão e o valor são as
+                   três coisas de que quem paga precisa; o resto é da operação de quem cobra, e o
+                   painel mostra-o onde é útil.
+
+                   O BOTÃO É A PEÇA `[data-copiar]`, com a rotina de `motor/nucleo/copiar.js`
+                   servida pelo Worker — uma rotina só para os quatro sítios que copiam (o nicho
+                   «Pagar», a coluna do mês a mês, a cobrança do financeiro e este). -->
               <div class="etapa-campo largo" id="pix-bloco">
                 <p class="etapa-campo largo">
                   <label class="campo-rotulo" for="pix-chave">Chave Pix (copia e cola)</label>
                   <input id="pix-chave" readonly>
+                </p>
+                <p class="etapa-campo largo" id="pix-copiar-linha">
+                  <button type="button" class="acao secundario pequena" data-copiar="pix-chave"
+                          id="pix-copiar">Copiar</button>
                 </p>
                 <p class="etapa-campo largo">
                   <label class="campo-rotulo" for="pix-valor">Valor da primeira mensalidade</label>
                   <input id="pix-valor" readonly>
                 </p>
               </div>
-              <!-- A CONCILIAÇÃO É MANUAL, E A PÁGINA DIZ ISSO EM VEZ DE PROMETER
-                   INSTANTANEIDADE. É a decisão dela: «a conciliação bancária é feita por mim, é
-                   feita manualmente. […] O tempo para fazer isso é de até 24 horas.» Um sistema
-                   que escrevesse «acesso liberado» logo a seguir à criação estaria a mentir sobre
-                   o que ainda não aconteceu. -->
-              <p class="etapa-campo largo aviso" id="pix-conciliacao" data-dono>
-                <b>Como funciona.</b> O pagamento vai direto para a conta do Sistema Lastro e a
-                conciliação é feita à mão. Assim que ela for confirmada — <b>em até 24 horas</b> —,
-                o acesso à escola é liberado e o professor recebe o aviso no e-mail do cadastro.
-              </p>
-              <!-- QUEM PAGA ESCREVE O NOME DA ESCOLA NO PIX (16/11/2026).
-                   A conciliação é feita à mão, e por proximidade: um Pix de R$ 69,90 às 10h30 sem
-                   nome é indistinguível de outro. O pedido dela é literal — «quando ela fizer o
-                   pagamento pelo Pix, ela precisa escrever […] para eu saber qual é a escola que
-                   está fazendo o pagamento» —, e é por isso que a instrução está NO ECRÃ do
-                   pagamento, e não só na mensagem que o professor recebe. -->
-              <p class="etapa-campo largo aviso" id="pix-identificacao" data-dono>
-                <b>Ao pagar, escreva o nome da escola.</b> No aplicativo do banco, procure o campo
-                de <b>descrição</b> (às vezes «mensagem» ou «observação») do Pix e escreva o nome da
-                escola que está a contratar. A conciliação é feita à mão, e é por esse nome que o
-                pagamento é ligado à escola certa.
-              </p>
               <p class="etapa-campo largo" data-dono>
                 <label class="opcao" for="dispensar-pagamento">
                   <input type="checkbox" id="dispensar-pagamento" name="dispensar-pagamento">
@@ -855,6 +855,16 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
             font-size: .86rem;
           }
 
+          /* O CARTÃO DA TERCEIRA LINHA NÃO SE CLICA (12/12/2026). A `.cartao` da página nasceu na
+             lista do expurgo, onde cada caixa é um `button`: ali o cursor de mão e o `:hover` são a
+             promessa de um gesto. A terceira linha da etapa do plano são três números alinhados por
+             coluna — um cartão de leitura. Sem estas quatro linhas ele prometia o que não faz, e o
+             título saía maior e noutra cor do que o do plano logo acima. */
+          #faixa-por-aluno .cartao { cursor: default; }
+          #faixa-por-aluno .cartao:hover { background: var(--fundo-hover); }
+          #faixa-por-aluno .cartao b { font-size: .87rem; color: inherit; }
+          #faixa-por-aluno .cartao small { font-size: .87rem; color: inherit; }
+
           .relato {
             font: .9rem/1.5 var(--ui);
           }
@@ -944,7 +954,6 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
             carregarProfessores();
             pintarModo();
             atualizarOpcaoExistente();
-            pintarTeste();
             document.getElementById("nome").focus();
           }
           function fechar() {
@@ -977,6 +986,65 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
 
           function v(id) { return ((document.getElementById(id) || {}).value || "").trim(); }
           function soDigitos(t) { return String(t || "").replace(/\D+/g, ""); }
+
+          /* ── AS MÁSCARAS DO CNPJ E DO CPF (12/12/2026) ────────────────────────────────
+           *
+           * «Aqui tem que ter uma máscara do CNPJ que imita até os 14 caracteres, tá? Não pode
+           * digitar oito. […] No CPF do professor também tem que colocar o limite de 11
+           * caracteres. E tem que aceitar também o novo CPF, né? […] que é alfanumérico.»
+           *
+           * A MÁSCARA É DESENHADA A CADA TECLA, e o valor que se digita é sempre o mesmo que se lê:
+           * a pessoa escreve `12345678000199` e vê `12.345.678/0001-99`. O corte é feito no número
+           * de CARACTERES ÚTEIS, não no comprimento do texto — senão a pontuação comia o limite e
+           * o campo parava antes dos 14.
+           *
+           * SEM `maxlength` NO HTML, e é de propósito: um `maxlength="18"` contaria a pontuação e
+           * cortaria em 14 dígitos só por coincidência; um `maxlength="14"` cortaria em `12.345.678/0`.
+           * O limite é uma regra do dado, e mora no script que o aplica.
+           *
+           * O CPF ACEITA LETRAS. O CPF alfanumérico (o novo) tem as mesmas 11 posições, com as
+           * primeiras podendo ser `A-Z`. A validação do DV alfanumérico NÃO está implementada: é uma
+           * regra nacional recente, e adivinhá-la seria pior do que não a ter — o que se mede é o
+           * comprimento e o alfabeto, que é o que o servidor também confere. */
+          function mascaraCnpj(valor) {
+            var d = soDigitos(String(valor || "").slice(0, 18)).slice(0, 14);
+            var out = d;
+            if (d.length > 2) out = d.slice(0, 2) + "." + d.slice(2);
+            if (d.length > 5) out = d.slice(0, 2) + "." + d.slice(2, 5) + "." + d.slice(5);
+            if (d.length > 8) out = d.slice(0, 2) + "." + d.slice(2, 5) + "." + d.slice(5, 8) + "/" + d.slice(8);
+            if (d.length > 12) out = d.slice(0, 2) + "." + d.slice(2, 5) + "." + d.slice(5, 8) + "/"
+              + d.slice(8, 12) + "-" + d.slice(12);
+            return out;
+          }
+
+          function mascaraCpf(valor) {
+            var t = String(valor || "").toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 11);
+            var out = t;
+            if (t.length > 3) out = t.slice(0, 3) + "." + t.slice(3);
+            if (t.length > 6) out = t.slice(0, 3) + "." + t.slice(3, 6) + "." + t.slice(6);
+            if (t.length > 9) out = t.slice(0, 3) + "." + t.slice(3, 6) + "." + t.slice(6, 9)
+              + "-" + t.slice(9);
+            return out;
+          }
+
+          /** Liga a máscara a um campo: aplica-se ao digitar E ao colar. */
+          function comMascara(id, funcao) {
+            var campo = document.getElementById(id);
+            if (!campo) return;
+            var aplicar = function () {
+              var antes = campo.value;
+              var depois = funcao(antes);
+              if (depois !== antes) {
+                /* O CARET VAI PARA O FIM, e não para onde estava: a pontuação entra à frente do
+                 * que se digitou, e uma posição guardada a meio salta para o sítio errado. Num
+                 * campo de 14 caracteres que se preenche de uma vez, o fim é onde se está. */
+                campo.value = depois;
+              }
+            };
+            campo.addEventListener("input", aplicar);
+            campo.addEventListener("blur", aplicar);
+            aplicar();
+          }
           function ehPublica() { return Boolean(PAGINA && PAGINA.modo === "publico"); }
 
           function irPara(n) {
@@ -1032,7 +1100,12 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
               }
               if (!v("professor-nome")) return "informe o nome do professor";
               if (!v("professor-sobrenome")) return "informe o sobrenome (ou apelido) do professor — é ele que separa dois professores do mesmo nome";
-              if (soDigitos(v("professor-cpf")).length !== 11) return "o CPF do professor tem de ter 11 dígitos";
+              /* O CPF PASSOU A SER ALFANUMÉRICO (12/12/2026) — «tem que aceitar também o novo CPF
+               * […] que é alfanumérico». A conta mudou de «11 dígitos» para «11 caracteres A-Z0-9»,
+               * e o servidor confere a mesma coisa (`cadastro-da-escola.normalizarCpf`). */
+              if (String(v("professor-cpf")).toUpperCase().replace(/[^0-9A-Z]/g, "").length !== 11) {
+                return "o CPF do professor tem de ter 11 caracteres";
+              }
               if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v("professor-email"))) return "informe um e-mail válido do professor";
               if (soDigitos(v("professor-telefone")).length < 10) return "o telefone do professor precisa de DDD e número";
               if (!v("professor-modalidade")) return "escolha a habilidade do professor";
@@ -1106,31 +1179,11 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
           // «Breu», em qualquer posição, e a primeira que aparece decide. Duas listas da
           // mesma regra divergiriam no dia em que uma mudasse — por isso o aviso do
           // formulário e a decisão do Worker dizem a mesma coisa, palavra por palavra.
-          var PALAVRAS_DO_TESTE = [
-            { palavra: "calango", teste: 1 },
-            { palavra: "batata", teste: 2 },
-            { palavra: "breu", teste: 3 }
-          ];
-          function numeroDeTeste() {
-            var partes = slugDaEscola().split(/[^a-z0-9]+/).filter(Boolean);
-            for (var i = 0; i < partes.length; i++) {
-              for (var j = 0; j < PALAVRAS_DO_TESTE.length; j++) {
-                if (partes[i] === PALAVRAS_DO_TESTE[j].palavra) return PALAVRAS_DO_TESTE[j].teste;
-              }
-            }
-            return 0;
-          }
-          function pintarTeste() {
-            var aviso = document.getElementById("teste-detectado");
-            if (!aviso) return;
-            var n = numeroDeTeste();
-            aviso.hidden = !n;
-            aviso.className = "res ok";
-            aviso.textContent = n
-              ? "Esta escola vai nascer como escola de teste " + n +
-                " — os formulários vêm preenchidos, e nada é enviado."
-              : "";
-          }
+          /* A MENSAGEM DAS ESCOLAS DE TESTE SAIU COM A NOTA (12/12/2026). As duas diziam a mesma
+           * convenção, uma antes de digitar o nome e outra depois — e o pedido foi para tirar «esse
+           * texto todo, mesmo no meu ambiente». O PREENCHIMENTO continua: quem o faz é o servidor
+           * (`motor/servidor/teste-fixtures.js`), que lê a mesma convenção sem precisar de a
+           * anunciar no ecrã. */
           /** A escola digitada JÁ EXISTE e está viva? É o que separa «recriar» de «repetir». */
           function escolaDigitadaViva() {
             var escola = slugDaEscola();
@@ -1140,8 +1193,23 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
           }
 
           /** Um professor só é oferecido se tiver PASTA — é ela que o servidor confere e reusa. */
+          /* QUEM PODE SER ESCOLHIDO COMO «JÁ EXISTE» (12/12/2026) — e os DONOS DE ESCOLA não
+           * podem. «Professores que são donos de escola não aparecem nessa lista. […] nessa lista
+           * só vai ter professores que são contratados por escola, aqueles que são donos de escola
+           * não aparecem. Que a gente classifica como professor principal.»
+           *
+           * `principal` vem do servidor, derivado do inventário: é o `professor` (singular) de
+           * alguma escola viva. É a MESMA distinção da frase dela, e o servidor não a inventa —
+           * lê-a do mesmo índice que decide a colisão.
+           *
+           * E A CONSEQUÊNCIA FICA DITA, porque é dela: um professor que já é principal de uma
+           * escola não se reutiliza pelo formulário. Quando alguém escreve o nome dele como
+           * professor novo, a recusa do servidor diz o caminho (a administração) em vez de mandar
+           * «usar este professor» para uma opção que já não está à vista. */
           function professoresEscolhiveis() {
-            return PROFESSORES.filter(function (p) { return p.pasta !== false; });
+            return PROFESSORES.filter(function (p) {
+              return p.pasta !== false && p.principal !== true;
+            });
           }
 
           /** Os professores que AINDA PODEM assumir esta escola — os que não estão nela VIVA. */
@@ -1198,7 +1266,6 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
              * pública de voltar a oferecer um caminho que o servidor já não aceita. */
             if (PUBLICO) return;
             var escola = slugDaEscola();
-            var temProf = professoresEscolhiveis().length > 0;
             var livres = professoresLivres();
             var pode = Boolean(escola) && livres.length > 0;
 
@@ -1206,12 +1273,9 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
             if (radioExistente) radioExistente.disabled = !pode;
             var opcaoExistente = document.getElementById("opcao-existente");
             if (opcaoExistente) opcaoExistente.classList.toggle("apagada", !pode);
-            var dica = document.getElementById("dica-existente");
-            if (dica) dica.textContent = !escola
-              ? "— informe o nome da escola primeiro"
-              : (!temProf ? "— nenhum professor cadastrado ainda"
-                : (!livres.length ? "— o único professor é o desta escola, e ela já existe"
-                  : "— " + livres.length + (livres.length === 1 ? " professor cadastrado" : " professores cadastrados")));
+            /* O RECADO AO LADO DA OPÇÃO SAIU (12/12/2026) — «E o outro é 18 professores. Tira
+             * isso.» O que resta é a decisão: a opção está disponível quando há algum professor
+             * livre para escolher, e o motivo deixou de ser escrito ao lado dela. */
             var radioNovo = document.getElementById("modo-novo");
             if (!pode && modo() === "existente" && radioNovo) {
               radioNovo.checked = true;
@@ -1292,7 +1356,6 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
           document.getElementById("nome").addEventListener("input", function () {
             pintarProfessores();
             atualizarOpcaoExistente();
-            pintarTeste();
           });
           pintarModo();
 
@@ -1448,28 +1511,38 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
               r.name = "plano";
               r.value = pl.id;
               if (pl.id === PLANO) r.checked = true;
+              /* O CARTÃO DO PLANO, EM QUATRO LINHAS (12/12/2026).
+               *
+               * «você vai colocar em lista como já tá […] o plano em destaque, o título do plano.
+               * Embaixo você vai colocar o preço. Embaixo você vai colocar o que o preço leva, que
+               * é a quantidade de aulas por mês. […] o título e abaixo o preço e do lado do preço o
+               * que esse preço dá de direito. […] Só palavras diretas.»
+               *
+               * E O TÍTULO DIZ «PLANO»: «Então quer dizer, a palavra plano tem que acompanhar o
+               * título do plano. Plano básico, plano intermediário, plano avançado.» Numa grelha de
+               * três caixas iguais, «Básico» sozinho não diz de que escolha se trata.
+               *
+               * O PREÇO E O QUE ELE DÁ ficam na MESMA linha, com o separador do `catalogo` ao lado,
+               * porque é assim que se lê uma proposta: quanto custa, e o que traz. Em duas linhas
+               * separadas o número e a contrapartida distavam, e o cartão passava a ter quatro
+               * alturas diferentes entre os três degraus. */
               var texto = document.createElement("span");
-              texto.appendChild(document.createTextNode(pl.nome + " — " + pl.precoTexto + "/" + catalogo.periodicidade));
-              /* O CARTÃO DIZ QUATRO COISAS, E SÓ QUATRO (11/12/2026).
-               *
-               * «A etapa de plano […] deve ter apenas o nome do plano, o valor e a franquia e o
-               * preço sugerido de 29,90. Mais nada.»
-               *
-               * O QUE SAIU: o `resumo` (aconselhamento comercial), a nota «quanto mais alunos,
-               * menor o mínimo» (a mesma família), o intervalo e as consultas 7/14/46.
-               *
-               * O QUE FICA: nome e preço na linha de cima, as aulas por mês, e o preço sugerido ao
-               * aluno. O preço que a ESCOLA paga por aluno não se escreve — está no aceite. */
-              var mi = document.createElement("small");
-              mi.appendChild(document.createElement("br"));
-              mi.appendChild(document.createTextNode((Number(pl.aulas) || 0) + " aulas por mês"));
+              var titulo = document.createElement("b");
+              titulo.textContent = "Plano " + pl.nome;
+              texto.appendChild(titulo);
+              var preco = document.createElement("small");
+              preco.appendChild(document.createElement("br"));
+              preco.appendChild(document.createTextNode(pl.precoTexto + "/" + catalogo.periodicidade
+                + " · " + (Number(pl.aulas) || 0) + " aulas por mês"));
+              texto.appendChild(preco);
               var repasse = (catalogo.repasseAsFamilias || null);
               if (repasse && repasse.tetoTexto) {
-                mi.appendChild(document.createElement("br"));
-                mi.appendChild(document.createTextNode(
-                  "Preço sugerido ao aluno: até " + repasse.tetoTexto + " por mês"));
+                var sugerido = document.createElement("small");
+                sugerido.appendChild(document.createElement("br"));
+                sugerido.appendChild(document.createTextNode(
+                  "Preço sugerido ao aluno: até " + repasse.tetoTexto + "/mês"));
+                texto.appendChild(sugerido);
               }
-              texto.appendChild(mi);
               rotulo.appendChild(r);
               rotulo.appendChild(texto);
               r.addEventListener("change", function () {
@@ -1516,9 +1589,19 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
               c.name = "pacote";
               c.value = p.id;
               if (PACOTES.indexOf(p.id) !== -1) c.checked = true;
+              /* O PACOTE TEM TÍTULO E PREÇO, como o plano (12/12/2026): «Pacote de 20 aulas
+               * extras» em cima, «R$ 10,00/mês» em baixo. «O título, né? Ele fica no topo e abaixo
+               * fica o preço.» O `+` que aqui estava dizia «mais» antes de haver um total ao lado
+               * de que fosse o acréscimo — num cartão que se lê sozinho, não diz nada. */
               var texto = document.createElement("span");
-              texto.appendChild(document.createTextNode("+" + aulasDoPacote(p) + " aulas — "
-                + reaisDe(centavosDe(p.preco)) + "/mês"));
+              var tituloDoPacote = document.createElement("b");
+              tituloDoPacote.textContent = "Pacote de " + aulasDoPacote(p) + " aulas extras";
+              texto.appendChild(tituloDoPacote);
+              var precoDoPacote = document.createElement("small");
+              precoDoPacote.appendChild(document.createElement("br"));
+              precoDoPacote.appendChild(document.createTextNode(
+                reaisDe(centavosDe(p.preco)) + "/mês"));
+              texto.appendChild(precoDoPacote);
               rotulo.appendChild(c);
               rotulo.appendChild(texto);
               c.addEventListener("change", function () {
@@ -1550,14 +1633,28 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
             caixa.innerHTML = "";
             if (!repasse || !repasse.tetoTexto || !planos.length) { caixa.hidden = true; return; }
             caixa.hidden = false;
+            /* CADA CÉLULA REPETE O PLANO A QUE PERTENCE (12/12/2026). «você vai repetir dizendo em
+             * cada um dessas colunas, né? […] Então vai aparecer repetido o plano, então plano
+             * básico, no plano básico. Plano intermediário, no plano intermediário.»
+             *
+             * A RAZÃO É DE LEITURA: esta linha é um grupo próprio, três cartões soltos por baixo
+             * dos planos. Um «de R$ 16,89 até R$ 29,90» sem o nome ao lado obriga a subir com os
+             * olhos para saber de que degrau se trata — e no telemóvel, onde as colunas empilham,
+             * já não há coluna nenhuma para o dizer. */
             planos.forEach(function (pl) {
               var faixa = (repasse.porPlano || []).filter(function (x) { return x.plano === pl.id; })[0];
-              var celula = document.createElement("p");
-              celula.className = "trio-frase";
-              celula.appendChild(document.createTextNode(faixa && faixa.minimo
+              var celula = document.createElement("div");
+              celula.className = "cartao";
+              var tituloDoPlano = document.createElement("b");
+              tituloDoPlano.textContent = "Plano " + pl.nome;
+              celula.appendChild(tituloDoPlano);
+              var valor = document.createElement("small");
+              valor.appendChild(document.createElement("br"));
+              valor.appendChild(document.createTextNode(faixa && faixa.minimo
                 ? "A escola cobra de " + faixa.minimo + " até " + repasse.tetoTexto
                   + " por aluno, por mês\u002a"
                 : "A escola cobra até " + repasse.tetoTexto + " por aluno, por mês\u002a"));
+              celula.appendChild(valor);
               caixa.appendChild(celula);
             });
           }
@@ -2221,6 +2318,13 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
               .catch(function () { selo.hidden = true; });
           }
           pintarSininho();
+
+          /* AS MÁSCARAS LIGAM-SE UMA VEZ, no arranque da página (12/12/2026). Não em `abrir()`:
+           * a janela abre e fecha muitas vezes, e um ouvinte registado por abertura seria o mesmo
+           * campo a aplicar a máscara duas vezes — que é inofensivo hoje e um defeito no dia em que
+           * a máscara passar a ter estado. */
+          comMascara("escola-cnpj", mascaraCnpj);
+          comMascara("professor-cpf", mascaraCpf);
 
           if (btnConfirmar) btnConfirmar.addEventListener("click", function () {
             if (!escolaEscolhida) return;

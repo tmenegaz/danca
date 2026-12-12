@@ -116,6 +116,12 @@ experimentos/*
 # não é uma proposta: foi o que ela cobrou — «não pode me entregar o experimento quebrado». Esta
 # prova monta as duas com o construtor do CI e abre-as num navegador, e o REGISTRO cita-a por nome.
 !experimentos/provar-as-propostas-das-duas-paginas.js
+# A IDENTIDADE DOS QUATRO PASSOS DO CADASTRO (12/12/2026). É a única prova desta casa que mede o
+# formulário num NAVEGADOR e não em `jsdom` — metade do que se pediu é geometria (três colunas de
+# 261px, cantos de 12px, um `cursor`), e um DOM sem layout não tem o que medir. Ela serve a página
+# por `servirAPagina`, a mesma função que o Worker usa, com um `env.ASSETS` de bolso: sem rede, sem
+# token, sem escola criada. O REGISTRO cita-a pelo nome e pelo número de asserções.
+!experimentos/provar-a-identidade-do-cadastro.js
 !experimentos/provar-produtos.js
 !experimentos/provar-derivacao-da-turma.js
 !experimentos/provar-dicionario.js

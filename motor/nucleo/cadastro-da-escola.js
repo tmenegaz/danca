@@ -27,32 +27,51 @@ function soDigitos(valor) {
 }
 
 /**
- * O CPF: onze dígitos, e a conferência é de FORMA, não de dígito verificador.
+ * O CPF: onze POSIÇÕES, e a mesma disciplina do CNPJ — forma, não verificador.
  *
- * A ESCOLHA, declarada: o protótipo não valida o dígito verificador. Validá-lo impediria o teste
- * com um número inventado — e o que se está a testar aqui é o cadastro, não a Receita. O que a
- * regra impede é o erro de digitação (dez ou doze dígitos, letras, máscara colada duas vezes),
- * que é o erro que acontece. Um CPF bem formado e falso passa; isso está dito, e não é silêncio.
- */
-/**
- * O CPF: onze dígitos, e a mesma disciplina do CNPJ — forma, não verificador.
+ * A ESCOLHA, declarada, e ela é de dois dias diferentes. O protótipo nunca validou o dígito
+ * verificador: validá-lo impediria o teste com um número inventado, e o que aqui se confere é o
+ * cadastro, não a Receita. O que a regra impede é o erro de digitação (dez ou doze caracteres, a
+ * máscara colada duas vezes), que é o erro que acontece; um CPF bem formado e falso passa, e isso
+ * está dito em vez de ficar em silêncio.
  *
  * O `de` ENTROU A 18/11/2026, quando o CPF passou a ser pedido também à ALUNA («ele é outra pessoa,
  * ele tem outro CPF»). Sem ele, a resposta de um erro no cadastro da aluna dizia «CPF do professor»
  * — e uma mensagem que nomeia a pessoa errada manda corrigir o campo errado. O valor por omissão é
  * o de sempre, para os chamadores antigos não mudarem.
+ *
+ * O CPF, E O CPF ALFANUMÉRICO (12/12/2026).
+ *
+ * «No CPF do professor também tem que colocar o limite de 11 caracteres. E tem que aceitar também o
+ * novo CPF, né? […] que é alfanumérico. Eu não sei a quantidade de caracteres, mas tem que funcionar
+ * também.»
+ *
+ * A REGRA PASSOU A SER A MESMA NAS DUAS PORTAS: 11 POSIÇÕES, `A-Z` e `0-9`. O CPF numérico continua
+ * a passar — são 11 dígitos, que cabem no alfabeto novo —, e um CPF com letras passa a passar.
+ * Guarda-se em MAIÚSCULAS e sem pontuação, que é a forma canónica: `ABC12345678` e `abc.123.456-78`
+ * são o mesmo CPF, e comparar as duas formas como se fossem pessoas diferentes é o defeito que a
+ * unicidade existe para impedir.
+ *
+ * O DÍGITO VERIFICADOR NÃO SE CONFERE, e é declarado: o algoritmo do CPF alfanumérico é uma regra
+ * nacional recente, e implementá-lo de memória seria pior do que não o ter — um DV mal implementado
+ * recusa CPFs válidos, e a pessoa não tem como saber porquê. O que se confere é o que o formulário
+ * pede e o que a colisão precisa: comprimento e alfabeto.
+ *
+ * O QUE NÃO SE PERDE: o CPF repetido (`111.111.111-11`) continua recusado — a regra do número
+ * repetido era sobre o número, e um CPF de letras repetidas é igualmente um preenchimento de
+ * fachada.
  */
 function normalizarCpf(valor, { de = 'CPF do professor' } = {}) {
   const bruto = String(valor == null ? '' : valor).trim();
   if (!bruto) return { ok: false, erro: 'informe o ' + de };
-  const digitos = soDigitos(bruto);
-  if (digitos.length !== 11) {
-    return { ok: false, erro: 'o ' + de + ' tem de ter 11 dígitos (vieram ' + digitos.length + ')' };
+  const util = bruto.toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (util.length !== 11) {
+    return { ok: false, erro: 'o ' + de + ' tem de ter 11 caracteres (vieram ' + util.length + ')' };
   }
-  if (/^(\d)\1{10}$/.test(digitos)) {
-    return { ok: false, erro: 'o ' + de + ' não pode ser um número repetido' };
+  if (/^(.)\1{10}$/.test(util)) {
+    return { ok: false, erro: 'o ' + de + ' não pode ser um carácter repetido' };
   }
-  return { ok: true, valor: digitos };
+  return { ok: true, valor: util };
 }
 
 /**

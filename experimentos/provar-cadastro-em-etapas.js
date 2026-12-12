@@ -334,12 +334,21 @@ async function medirComportamento() {
     ligado(doc.getElementById('etapa-3')), null);
 
   // 5. Os planos vêm do catálogo, com o preço do catálogo.
+  //
+  // O CARTÃO PASSOU A TER TÍTULO, PREÇO E FRANQUIA EM LINHAS PRÓPRIAS (12/12/2026): «o título e
+  // abaixo o preço e do lado do preço o que esse preço dá de direito […] por extenso, por mês, você
+  // vai colocar barra mês». O «—» que aqui se procurava já não existe, e o `textContent` colado
+  // («BásicoR$ 69,90») é o que a formatação produz — a asserção mede as três partes separadas.
   const cartoes = [...doc.querySelectorAll('#planos-lista .escolha')];
   const precos = cartoes.map((c) => c.textContent.replace(/\s+/g, ' ').trim());
+  const tituloDoCartao = (c) => (c.querySelector('b') || {}).textContent;
+  const precoDoCartao = (c) => ((c.querySelector('small') || {}).textContent || '');
   conferir('os TRÊS planos aparecem, com o preço da tabela',
     cartoes.length === 3 &&
-    /Básico — R\$ 69,90/.test(precos[0]) && /Intermediário — R\$ 99,90/.test(precos[1]) &&
-    /Avançado — R\$ 139,90/.test(precos[2]), precos);
+    tituloDoCartao(cartoes[0]) === 'Plano Básico' && /^R\$ 69,90\/mês · 130 aulas/.test(precoDoCartao(cartoes[0])) &&
+    tituloDoCartao(cartoes[1]) === 'Plano Intermediário' && /^R\$ 99,90\/mês · 320 aulas/.test(precoDoCartao(cartoes[1])) &&
+    tituloDoCartao(cartoes[2]) === 'Plano Avançado' && /^R\$ 139,90\/mês · 500 aulas/.test(precoDoCartao(cartoes[2])),
+    precos);
 
   // 6. Sem escolher plano, não se avança.
   clicar('btn-continuar');
@@ -380,8 +389,14 @@ async function medirComportamento() {
   conferir('a ETAPA 4 abre com o valor da primeira mensalidade',
     ligado(doc.getElementById('etapa-4')) && /99,90/.test(valor('pix-valor')),
     valor('pix-valor'));
-  conferir('…e diz que a conciliação é manual, em até 24 horas',
-    /24 horas/.test(texto('pix-conciliacao')), null);
+  /* A CONCILIAÇÃO NÃO SE EXPLICA NESTA ETAPA (12/12/2026). «No pagamento vai ficar somente
+   * pagamento por Pix, chave Pix copia e cola […] Tem que botar o botão de copiar e colar […] O
+   * valor da primeira mensalidade.» O prazo da liberação é operação de quem cobra e vive no painel
+   * — aqui ficam duas palavras de rótulo, o botão e o número. A asserção mudou de sinal: antes
+   * exigia a frase, agora exige que ela não volte. */
+  conferir('…e não repete o prazo da conciliação, que é da operação e não do formulário',
+    doc.getElementById('pix-conciliacao') === null
+    && !/24 horas/.test(doc.getElementById('etapa-4').textContent), null);
   /* SEM CHAVE, O CAMPO FICA VAZIO — e o vazio é a resposta (11/12/2026). Saíram as duas frases que
    * diziam em prosa que não havia chave: um campo de pagamento vazio já diz isso, e o passo é a
    * chave e o valor. O que NÃO se pode é inventar uma chave de exemplo: dinheiro enviado para o

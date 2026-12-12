@@ -623,21 +623,38 @@ console.log('\nI. O plano inclui uma lista; o que se contrata a mais é capacida
     conferir('…a terceira linha também — o alinhamento vertical depende dela',
       /colunas-tres/.test(linhaFaixa.className), linhaFaixa.className);
 
+    /* O PACOTE PASSOU A TER TÍTULO E PREÇO, EM DUAS LINHAS (12/12/2026). O `+` que aqui estava
+     * dizia «mais» antes de haver um total ao lado de que fosse acréscimo; num cartão que se lê
+     * sozinho não dizia nada. O título mora no `<b>` e o preço no `<small>` — e a asserção mede os
+     * dois separados, porque é essa separação que se pediu («o título fica no topo e abaixo fica o
+     * preço»), e um `textContent` colado passaria com a formatação errada. */
+    const semEspaco = (s) => String(s || '').replace(/\s+/g, ' ').trim();
     const pacotesNaTela = [...linhaPacote.querySelectorAll('.escolha')];
-    conferir('a linha dos pacotes tem os três, com aulas e preço do catálogo',
+    conferir('a linha dos pacotes tem os três, com título e preço do catálogo',
       pacotesNaTela.length === 3
-      && /\+20 aulas — R\$ 10,00/.test(pacotesNaTela[0].textContent)
-      && /\+100 aulas — R\$ 50,00/.test(pacotesNaTela[2].textContent),
-      pacotesNaTela.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
+      && /^Pacote de 20 aulas extras$/.test(semEspaco(pacotesNaTela[0].querySelector('b').textContent))
+      && /^R\$ 10,00\/mês$/.test(semEspaco(pacotesNaTela[0].querySelector('small').textContent))
+      && /^Pacote de 100 aulas extras$/.test(semEspaco(pacotesNaTela[2].querySelector('b').textContent))
+      && /^R\$ 50,00\/mês$/.test(semEspaco(pacotesNaTela[2].querySelector('small').textContent)),
+      pacotesNaTela.map((x) => semEspaco(x.textContent)));
     conferir('…e são `checkbox`, porque a escola pode somar dois e nenhum é obrigatório',
       pacotesNaTela.every((x) => x.querySelector('input').type === 'checkbox'));
 
-    const celulasDaFaixa = [...linhaFaixa.querySelectorAll('p')];
+    /* A TERCEIRA LINHA PASSOU A SER DE CARTÕES (12/12/2026) — `<div>`, e não `<p>`: cada célula
+     * repete o plano a que pertence, com o título num `<b>` como as duas linhas de cima. */
+    const celulasDaFaixa = [...linhaFaixa.querySelectorAll('div')];
     conferir('a terceira linha diz o mínimo e o máximo de cada degrau',
       celulasDaFaixa.length === 3
       && /de R\$ 16,89 até R\$ 29,90/.test(celulasDaFaixa[0].textContent)
       && /de R\$ 7,46 até R\$ 29,90/.test(celulasDaFaixa[2].textContent),
       celulasDaFaixa.map((x) => x.textContent.trim()));
+    conferir('…e cada célula repete o plano a que pertence, em cartão',
+      celulasDaFaixa.length === 3
+      && /^Plano Básico/.test(semEspaco(celulasDaFaixa[0].textContent))
+      && /^Plano Intermediário/.test(semEspaco(celulasDaFaixa[1].textContent))
+      && /^Plano Avançado/.test(semEspaco(celulasDaFaixa[2].textContent))
+      && celulasDaFaixa.every((x) => x.classList.contains('cartao')),
+      celulasDaFaixa.map((x) => semEspaco(x.textContent).slice(0, 40)));
     conferir('…com o asterisco, que é condição de contrato',
       celulasDaFaixa.every((x) => /\u002a/.test(x.textContent)),
       (celulasDaFaixa[0] || {}).textContent);

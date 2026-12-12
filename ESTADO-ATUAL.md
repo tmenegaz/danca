@@ -4,9 +4,10 @@
 > pontualmente, e classifica o que afirma. Não é promocional, não é cópia da documentação e
 > **não é gerado** — o gerado é o `HANDOFF.md`.
 >
-> **Atualização parcial:** 09/12/2026 — ver **§10**. A fotografia completa **está por fazer**: há
-> **224 commits** desde a última passagem (03/12/2026), e só a §10 foi revista. Uma linha que
-> dissesse «09/12/2026» no cabeçalho estaria a afirmar mais do que se mediu, e é precisamente o
+> **Atualização parcial:** 09/12/2026 (ver **§10**) e **12/12/2026** (a decisão **211**, a do
+> formulário do cadastro — §6). A fotografia completa **está por fazer**: há mais de **224 commits**
+> desde a última passagem (03/12/2026), e só aquelas duas secções foram revistas. Uma linha que
+> dissesse «12/12/2026» no cabeçalho estaria a afirmar mais do que se mediu, e é precisamente o
 > erro que este documento existe para não cometer.
 >
 > **Última fotografia:** 03/12/2026 — **cada eixo mede a sua PARTE do exercício.**
@@ -5480,6 +5481,24 @@ Só o que **não se pode ignorar**. O motivo completo de cada uma está no `REGI
      frase que diz onde resolver; não declarou → aceita, «não sei» ≠ «não pode»), e o **`motivo`
      saiu** — «ele só existe como elemento da edição ou do ajuste da derivação […] não faz parte do
      criar aluna». O modelo passa a `nome; cpf; modalidade; professor`.
+211. **O FORMULÁRIO DO CADASTRO NÃO ENSINA, NÃO ACONSELHA E NÃO DECIDE POR QUEM PREENCHE — e a
+     regra é a §6 da proibição.** «Mesmo no meu ambiente, tira» (a nota das escolas de teste), «não
+     tem que ter esse tipo de informações em formulário» (a senha), «pra que dizer isso? […] você
+     está matando o meu negócio» (as frases comerciais), «chave Pix, copiou. Valor da mensalidade,
+     copiou. Acabou.» **DECIDIDO e IMPLEMENTADO** 12/12/2026, e vale para as três casas — leaf, beta
+     e produção —, porque a página é a mesma e o que a distingue é a marca `<html data-pagina>` e a
+     `var.AMBIENTE`, não um texto por ambiente. O que o cadastro diz, passo a passo: **nome, CNPJ
+     (14), e-mail, telefone, senha**; **quem é o professor** (a escolha entre novo e já existente
+     existe só onde há lista — no painel) com os sete campos em três colunas; **o plano** com nome,
+     preço/franquia e o preço sugerido ao aluno; e **o pagamento** com a chave, o botão «Copiar» e o
+     valor. As três consequências que não se podem ignorar: **(a)** a nota das escolas de teste saiu
+     de todas as casas e o mecanismo `data-nao-em-producao` saiu com ela; **(b)** o **dono de escola
+     não aparece** na lista de quem se pode contratar — a marca `principal` nasce da derivação do
+     índice (`professor` é o dono, `professores[]` os contratados), e o filtro não pode esvaziar a
+     lista; **(c)** o CPF é **11 caracteres alfanuméricos** em maiúsculas e **sem dígito
+     verificador** — recusar um CPF legítimo é pior do que aceitar um inventado. Ver
+     `REGISTRO-2026.md`, 12/12/2026, e `IDENTIDADE-VISUAL.md` (`.escolhas.cartoes`,
+     `.etapa-campos.tres`, `.cartao`).
 
 **A medida não é o repertório — e o objetivo 3 não tinha sujeito (03/11/2026).** Ela abriu um plano
 novo, com **dois** objetivos, e a sequência mostrou «*Port de Bras*» em três blocos e uma linha a

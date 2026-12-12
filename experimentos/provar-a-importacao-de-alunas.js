@@ -216,8 +216,12 @@ const comSenha = (corpo) => Object.assign({ senhaDirecao: '123' }, corpo || {});
     conferir('a linha sem nome é recusada, e diz que falta o nome',
       torto.recusadas.some((r) => r.linha === 2 && /nome/i.test(r.motivo)), torto.recusadas);
     conferir('a linha sem CPF é recusada', torto.recusadas.some((r) => r.linha === 3), torto.recusadas);
-    conferir('o CPF de três dígitos é recusado, e o motivo diz que tem de ter onze',
-      torto.recusadas.some((r) => r.linha === 4 && /11 dígitos/.test(r.motivo)), torto.recusadas);
+    /* «CARACTERES» E NÃO «DÍGITOS» (12/12/2026): o CPF passou a admitir o formato alfanumérico, e
+     * uma mensagem que pedisse «11 dígitos» a quem colou um CPF de letras mandaria corrigir o que
+     * está certo. A recusa é a mesma — a linha de três posições continua fora —, e o que muda é a
+     * palavra que diz porquê. */
+    conferir('o CPF de três caracteres é recusado, e o motivo diz que tem de ter onze',
+      torto.recusadas.some((r) => r.linha === 4 && /11 caracteres/.test(r.motivo)), torto.recusadas);
     conferir('o CPF repetido é recusado', torto.recusadas.some((r) => r.linha === 5), torto.recusadas);
     conferir('a linha sem professor é recusada', torto.recusadas.some((r) => r.linha === 6),
       torto.recusadas);

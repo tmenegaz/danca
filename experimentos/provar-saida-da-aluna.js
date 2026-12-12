@@ -566,8 +566,11 @@ async function principal() {
         aluna: 'Vavá', modalidade: 'Balé clássico', professor: 'Demi Plier',
         cpf: '123', token: TOKEN_P,
       }, { fetchImpl: gh.fetchFalso });
-      provar('CPF com menos de 11 dígitos é 400, e a mensagem diz quantos vieram',
-        cpfMau.status === 400 && /11 dígitos/.test(String(cpfMau.dados && cpfMau.dados.erro)),
+      /* «CARACTERES» E NÃO «DÍGITOS» (12/12/2026): o CPF passou a admitir o formato alfanumérico
+       * (`cadastro-da-escola.normalizarCpf`), e pedir «11 dígitos» a quem colou um CPF de letras
+       * seria mandar corrigir o que está certo. A recusa e o número continuam os mesmos. */
+      provar('CPF com menos de 11 caracteres é 400, e a mensagem diz quantos vieram',
+        cpfMau.status === 400 && /11 caracteres/.test(String(cpfMau.dados && cpfMau.dados.erro)),
         cpfMau.dados && cpfMau.dados.erro);
 
       /* ── A PRIMEIRA PASSAGEM ── */

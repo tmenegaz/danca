@@ -4890,3 +4890,42 @@ que o valor por aluno. Se um dia não for, o repasse deixa de ser um convite e p
 armadilha — a escola perderia dinheiro em cada aluno que vendesse. E a margem negativa tem de se
 **ler** negativa: `precoEmTexto` trata negativos como zero, e uma escola a perder R$ 4,90 por aluno
 leria «R$ 0,00» — foi uma mutação que destapou isso, e a função passou a marcar o sinal.
+
+## ADITIVO COMERCIAL IV — o formulário do cadastro, que é o funil de venda (12/12/2026)
+
+**Porque isto é matéria comercial e não de desenho.** O cadastro de uma escola é a única página que
+fecha um negócio. A pessoa que chega a `lastro.padd.com.br` cria a escola sozinha, escolhe o degrau,
+paga o primeiro Pix — e é esse percurso que a escola vai percorrer outra vez sempre que abrir uma
+sala nova. Um passo confuso não é um defeito de estilo: é uma venda que não acontece.
+
+**O QUE O FORMULÁRIO DIZ, em quatro passos, e nada mais:**
+
+| passo | o que pede | o que NÃO diz |
+|:--|:--|:--|
+| 1 | nome da escola, CNPJ (14), e-mail, telefone, senha | nada sobre o nome ser «de teste» — a nota das escolas de teste saiu de todas as casas |
+| 2 | quem é o professor — novo, ou um que já existe —, com sete campos em três colunas | que a pasta dele não existe, quantos professores já existem, e a que propósito serve a senha |
+| 3 | o plano: nome, preço e franquia; o pacote de aulas extras; e o que a escola pode cobrar por aluno | o que o plano «inclui» além da franquia, o intervalo por degrau, e qualquer conselho sobre qual escolher |
+| 4 | a chave Pix, o botão «Copiar» e o valor da primeira mensalidade | para onde vai o dinheiro, o prazo da liberação, e o que fazer com o comprovante |
+
+**AS TRÊS DECISÕES QUE O FUNIL FIXA, e não são de desenho:**
+
+1. **O preço sugerido ao aluno é público; o repasse não.** O cartão diz «preço sugerido ao aluno: até
+   R$ 29,90/mês» — é a referência que segura o tecto do lado da família —, e o valor que a escola
+   **paga** por aluno vive no aceite. Um número na página e outro no contrato, e o da página é o que
+   a família pode conferir.
+2. **O dono de escola não é um professor contratável.** Quem já é dono de uma escola não aparece na
+   lista de quem se pode contratar: a pergunta «quer contratar-se a si mesmo?» não tem sentido, e a
+   lista de um endereço aberto ao público não pode ser o cadastro de clientes de ninguém.
+3. **O CPF identifica, e não autentica.** Onze caracteres — dígitos ou o formato alfanumérico novo —,
+   em maiúsculas, **sem dígito verificador**. Quem valida identidade é o cartório; aqui o CPF separa
+   dois homónimos e nada mais. Recusar um CPF legítimo porque a receita do DV mudou é o pior
+   resultado possível para quem está a comprar.
+
+**O QUE ISSO CUSTA, e fica declarado:** o formulário deixou de ter texto de ajuda, e quem chega sem
+saber o que é a «franquia de aulas» não a aprende ali. A aposta é que a dúvida dessa pessoa é com a
+escola, não com o cartão — e que o cartão, dizendo quatro coisas, se lê. Se a aposta estiver errada,
+o sítio de a corrigir é **uma página de apoio**, e não o formulário: o formulário pede.
+
+**A linha que o funil publica, e é a única do tecto que se publica:** a escola cobra **de R$ 16,89 a
+R$ 29,90 por aluno, por mês**, conforme o degrau, com o asterisco a remeter para o aceite. É o
+mecanismo que segura o tecto — e é por isso que ele está no cartão e não numa nota de rodapé.
