@@ -5308,6 +5308,35 @@ Só o que **não se pode ignorar**. O motivo completo de cada uma está no `REGI
      `provar-a-oferta-em-aulas` 20, `provar-a-cobranca-por-aluno` 36,
      `provar-o-repasse-as-familias` 42, `check-identidade` 23/23, `correr-provas` **0 regressões**.
 
+210. **O PLANO EM TRÊS COLUNAS: a franquia, o pacote, a margem por aluno — e o selo que a conta
+     decide.** «Você vai colocar os planos em três colunas […] Na linha de baixo […] as opções de
+     pacote de aula […] E aí na terceira linha […] a cobrança que a gente faz por aluna, com o mínimo
+     e o máximo […] e vai colocar o asterisco.» **APLICADO**, com a peça nova `.colunas-tres` na folha
+     (commit próprio, motivo declarado — ver o REGISTRO) e as três linhas alinhadas por coluna.
+     **O SELO «MELHOR ESCOLHA» É UMA CONTA, NÃO UM GOSTO:** `centavos ÷ aulas` da combinação à vista.
+     Na linha dos planos, `plano + pacotes marcados` → o Avançado (R$ 0,28). Na linha dos pacotes,
+     `plano marcado + aquele pacote` → o pacote que **baixa** o custo, e **nenhum** quando todos o
+     sobem. **MEDIDO:** no Básico (R$ 0,5377 a aula) o pacote de 100 baixa para R$ 0,5213 e leva o
+     selo; no Intermediário (R$ 0,3122) e no Avançado (R$ 0,2798) nenhum baixa, e não há selo. É a
+     frase dela — «é vantagem ficar no plano básico e contratar quantas aulas extras antes de mudar
+     para o intermediário» — traduzida em número. **O selo não trava nada.**
+     **E OS PACOTES ENTRARAM NA CONTA E NO PEDIDO:** até hoje a página pública não os somava nem os
+     enviava, e a escola nascia sem as aulas que a pessoa marcou. Agora Básico + 100 = **R$ 119,90**,
+     e o pedido leva `pacotes`. São `checkbox` — somam-se dois, e um `radio` não volta a «nenhum».
+     **A LIÇÃO DO ASTERISCO, e é minha:** na véspera tirei-o por o achar «prosa», e não era — «é uma
+     condição do contrato», e uma marca que aponta para o contrato é a informação que o formulário
+     deve. O §6 barra o texto que **explica o campo** ou **aconselha o negócio**; não barra a remissão
+     para uma cláusula. Voltou com a nota que ela ditou.
+     **E A PRODUÇÃO FICOU LIMPA:** a nota das escolas de teste («calango, batata ou breu») sai da
+     produção e fica na leaf e na beta, por `data-nao-em-producao` — o mesmo mecanismo do `data-dono`,
+     generalizado em `removerPor(html, marca)` e decidido pela `var.AMBIENTE`. Sem ela, não se remove
+     nada: remover a partir de uma suposição é o defeito ao contrário.
+     **PROVADO:** `provar-pagina-publica` 86 → **101** (as três linhas, os pacotes com aulas e preço,
+     o asterisco, a nota, e o selo a seguir o plano — com o contraste Básico/Intermediário a ser o que
+     mede a regra) e `provar-o-que-o-plano-vende` 47 → **60** (a peça na folha e no catálogo, e a
+     remoção na produção medida em duas metades). Mutações: selo fixo no primeiro pacote reprova 4;
+     pacote fora do total reprova 1.
+
 206. **AS TRÊS PERGUNTAS DA COBRANÇA POR ALUNO — respondidas: pró-rata, custo insignificante, virada.**
      Eram as três que a decisão 204 deixou abertas, e as respostas são dela a 11/12/2026: **pró-rata**;
      o custo marginal de uma aluna é **«muito baixo ou zero»**; e o plano novo vale **«a partir da

@@ -604,6 +604,88 @@ console.log('\nI. O plano inclui uma lista; o que se contrata a mais é capacida
     conferir('…e o resumo continua a dizer um valor por mês, vindo do plano e não de gente',
       /por mês/.test(antes) && !/lote/i.test(antes), antes.replace(/\s+/g, ' ').trim());
 
+    /* ── AS TRÊS LINHAS DE TRÊS COLUNAS, E O SELO (11/12/2026) ─────────────────────────────
+     *
+     * «Você vai colocar os planos em três colunas […] Na linha de baixo […] as opções de pacote de
+     * aula […] E aí você vai colocar na linha de baixo, na terceira linha, essa parte que é da
+     * cobrança que a gente faz por aluna, com o mínimo e o máximo.»
+     *
+     * O QUE SE MEDE AQUI É COMPORTAMENTO, e o selo é o que o justifica: ele depende do plano
+     * escolhido, e a regra não é arbitrária — é o custo por aula da combinação. */
+    const linhaPlano = d.getElementById('planos-lista');
+    const linhaPacote = d.getElementById('pacotes-lista');
+    const linhaFaixa = d.getElementById('faixa-por-aluno');
+    conferir('as três linhas existem: planos, pacotes e a margem por aluno',
+      Boolean(linhaPlano && linhaPacote && linhaFaixa));
+    conferir('…e as duas escolhas levam a peça das colunas',
+      /colunas-tres/.test(linhaPlano.className) && /colunas-tres/.test(linhaPacote.className),
+      [linhaPlano.className, linhaPacote.className]);
+    conferir('…a terceira linha também — o alinhamento vertical depende dela',
+      /colunas-tres/.test(linhaFaixa.className), linhaFaixa.className);
+
+    const pacotesNaTela = [...linhaPacote.querySelectorAll('.escolha')];
+    conferir('a linha dos pacotes tem os três, com aulas e preço do catálogo',
+      pacotesNaTela.length === 3
+      && /\+20 aulas — R\$ 10,00/.test(pacotesNaTela[0].textContent)
+      && /\+100 aulas — R\$ 50,00/.test(pacotesNaTela[2].textContent),
+      pacotesNaTela.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
+    conferir('…e são `checkbox`, porque a escola pode somar dois e nenhum é obrigatório',
+      pacotesNaTela.every((x) => x.querySelector('input').type === 'checkbox'));
+
+    const celulasDaFaixa = [...linhaFaixa.querySelectorAll('p')];
+    conferir('a terceira linha diz o mínimo e o máximo de cada degrau',
+      celulasDaFaixa.length === 3
+      && /de R\$ 16,89 até R\$ 29,90/.test(celulasDaFaixa[0].textContent)
+      && /de R\$ 7,46 até R\$ 29,90/.test(celulasDaFaixa[2].textContent),
+      celulasDaFaixa.map((x) => x.textContent.trim()));
+    conferir('…com o asterisco, que é condição de contrato',
+      celulasDaFaixa.every((x) => /\u002a/.test(x.textContent)),
+      (celulasDaFaixa[0] || {}).textContent);
+    const nota = d.getElementById('nota-do-asterisco');
+    conferir('…e a nota do asterisco está escrita, com as palavras dela',
+      Boolean(nota) && /Valores por aluno conforme faixa\/franquia e condições discriminadas no\s+aceite/.test(
+        nota.textContent.replace(/\s+/g, ' ')), nota && nota.textContent.slice(0, 80));
+
+    /* O SELO DEPENDE DO PLANO ESCOLHIDO — e é aqui que a regra se mede. */
+    const comSelo = (id) => [...d.querySelectorAll('#' + id + ' .escolha')]
+      .filter((e) => e.querySelector('.selo'))
+      .map((e) => e.querySelector('input').value);
+    conferir('sem plano escolhido, nenhum pacote leva selo — não há com o quê competir',
+      comSelo('pacotes-lista').length === 0, comSelo('pacotes-lista'));
+
+    const marcarPlano = async (id) => {
+      const r = d.querySelector('input[name="plano"][value="' + id + '"]');
+      r.checked = true;
+      r.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+      await new Promise((x) => setTimeout(x, 40));
+    };
+    await marcarPlano('basico');
+    conferir('no Básico, o pacote de 100 aulas é o que baixa o custo por aula',
+      comSelo('pacotes-lista').join(',') === 'g', comSelo('pacotes-lista'));
+    /* PORQUE: R$ 69,90 / 130 aulas = R$ 0,5377; com o pacote grande, R$ 119,90 / 230 = R$ 0,5213. */
+    conferir('…e o plano com o selo é o que tem a aula mais barata',
+      comSelo('planos-lista').join(',') === 'avancado', comSelo('planos-lista'));
+
+    await marcarPlano('intermediario');
+    conferir('no Intermediário NENHUM pacote baixa o custo — a aula do plano já é mais barata',
+      comSelo('pacotes-lista').length === 0, comSelo('pacotes-lista'));
+    conferir('…e o selo do pacote sai, em vez de ficar onde estava',
+      !d.querySelector('#pacotes-lista .selo'));
+
+    await marcarPlano('avancado');
+    conferir('no Avançado também nenhum — R$ 0,28 a aula contra R$ 0,50 do pacote',
+      comSelo('pacotes-lista').length === 0, comSelo('pacotes-lista'));
+
+    /* O TOTAL SOMA O PACOTE — e o pedido leva-o. Sem isto a fatura saía mais baixa do que o ecrã. */
+    await marcarPlano('basico');
+    const cx = d.querySelector('input[name="pacote"][value="g"]');
+    cx.checked = true;
+    cx.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await new Promise((x) => setTimeout(x, 40));
+    conferir('marcar o pacote soma-o ao valor da primeira mensalidade',
+      /119,90/.test((d.getElementById('pix-valor') || {}).value || ''),
+      (d.getElementById('pix-valor') || {}).value);
+
     conferir('…e nada disto faz a página pública lançar', erros.length === 0, erros.slice(0, 1));
     dom.window.close();
   }

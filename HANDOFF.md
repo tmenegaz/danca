@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-12T00:12:27-0300`
-Commit atual: `31aa4394` — fix(estrutura): o formulário deixa de ensinar — o cartão diz quatro coisas, o pagamento diz duas
+Gerado em: `2026-12-12T00:14:55-0300`
+Commit atual: `1925e511` — chore(tools): a peça `.colunas-tres` — três escolhas lado a lado, e o motivo declarado
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,7 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+1925e511 chore(tools): a peça `.colunas-tres` — três escolhas lado a lado, e o motivo declarado
 31aa4394 fix(estrutura): o formulário deixa de ensinar — o cartão diz quatro coisas, o pagamento diz duas
 dc135637 docs(estrutura): o comentário do cartão deixa de prometer o que saiu
 2011ead4 fix(estrutura): o cartão do plano dizia o que não se vende — agora diz a franquia e a margem
@@ -104,7 +105,6 @@ f91314a7 feat(estrutura): o menu ganha a porta dos relatórios
 97467eac fix(experimentos): as provas da árvore publicada deixam de correr umas contra as outras
 d11f2cf3 feat(estrutura): a área do professor existe, com as cinco abas do ciclo
 74d4e380 fix(estrutura): a linha da aula diz o valor da turma, e não um rol de alunas
-4d69d971 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 ```
 
 ## Por professor

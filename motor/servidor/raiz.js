@@ -4531,11 +4531,24 @@ async function respostaDaPagina(env, modo) {
  */
 const TAGS_VAZIAS = new Set(['input', 'img', 'br', 'hr', 'meta', 'link', 'source', 'area', 'base', 'col', 'embed', 'track', 'wbr']);
 
-function removerDoPainel(html) {
+/**
+ * TIRA DO HTML OS ELEMENTOS MARCADOS COM UM ATRIBUTO — e é a mesma função para duas marcas
+ * (11/12/2026).
+ *
+ * `data-dono` é «só do painel»: sai no endereço público. `data-nao-em-producao` é outra coisa, e
+ * nasceu de um pedido preciso: «a beta já é o nosso ambiente que tem que estar mais próximo do que
+ * é a produção. Então até passa ter um comentário ou outro desnecessário. Até passa. Mas na
+ * produção não tem que ter nada, absolutamente nada.» A nota das escolas de teste é útil na leaf e
+ * na beta, onde as escolas de teste se criam, e é ruído na produção, onde ninguém as cria.
+ *
+ * UMA SÓ IMPLEMENTAÇÃO porque o problema é o mesmo — retirar um elemento inteiro, com os filhos e
+ * o fecho —, e uma segunda cópia do laço seria a que divergisse no primeiro caso de tag aninhada.
+ */
+function removerPor(html, marca) {
   const texto = String(html || '');
   let saida = '';
   let i = 0;
-  const abertura = /<([a-zA-Z][a-zA-Z0-9-]*)\b[^>]*\sdata-dono\b[^>]*>/g;
+  const abertura = new RegExp('<([a-zA-Z][a-zA-Z0-9-]*)\\b[^>]*\\s' + marca + '\\b[^>]*>', 'g');
   while (i < texto.length) {
     abertura.lastIndex = i;
     const m = abertura.exec(texto);
@@ -4560,6 +4573,16 @@ function removerDoPainel(html) {
     i = fim;
   }
   return saida;
+}
+
+/** O que é só do painel sai do endereço público. */
+function removerDoPainel(html) {
+  return removerPor(html, 'data-dono');
+}
+
+/** O que é do desenvolvimento — a nota das escolas de teste — sai da produção. */
+function removerNaProducao(html) {
+  return removerPor(html, 'data-nao-em-producao');
 }
 
 /**
@@ -4653,6 +4676,12 @@ async function servirAPagina(request, env, { modo }) {
   /* O QUE É DO PAINEL SAI DO HTML — ver `removerDoPainel`. Feito DEPOIS do painel, para o público
    * não compor blocos que ia deitar fora. */
   if (publico) html = removerDoPainel(html);
+  /* E NA PRODUÇÃO SAI O QUE É DE DESENVOLVIMENTO (11/12/2026). A nota das escolas de teste é útil
+   * na leaf e na beta — é lá que se criam escolas com o nome do `teste/<palavra>.json` —, e na
+   * produção é ruído que explica uma convenção que ninguém ali usa. A casa vem da `var.AMBIENTE`
+   * (ver `casaDoAmbiente`); sem ela, não se remove nada, porque remover a partir de uma suposição
+   * é o defeito ao contrário. */
+  if (casaDoAmbiente(env) === 'prod') html = removerNaProducao(html);
 
   return new Response(html, {
     status: 200,

@@ -89,14 +89,15 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                    palavras no nome — «Calango», «Batata» ou «Breu» — faz o Worker carregar
                    `teste/<palavra>.json` nos formulários. É só preenchimento de campo: nada é
                    enviado. Remover esta nota quando o recurso deixar de ser necessário. -->
-              <p class="etapa-campo largo" id="nota-teste" data-dono>
+              <p class="etapa-campo largo" id="nota-teste" data-dono data-nao-em-producao>
                 <span class="aviso">
                   <b>Escola de teste (temporário).</b> Para nascer com os dados de teste, o nome
                   precisa conter uma destas palavras: <code>Calango</code>, <code>Batata</code>
                   ou <code>Breu</code>. São três escolas de teste; o resto do nome é livre.
                 </span>
               </p>
-              <p class="etapa-campo largo res" id="teste-detectado" hidden data-dono></p>
+              <p class="etapa-campo largo res" id="teste-detectado" hidden data-dono
+                 data-nao-em-producao></p>
               <p class="etapa-campo">
                 <label class="campo-rotulo" for="escola-cnpj">CNPJ da escola</label>
                 <input id="escola-cnpj" name="escola-cnpj" autocomplete="off" inputmode="numeric"
@@ -248,19 +249,44 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
           <section class="etapa" id="etapa-3" aria-labelledby="etapa-3-titulo" hidden>
             <h3 class="etapa-titulo" id="etapa-3-titulo">O plano</h3>
             <div class="etapa-campos">
-              <!-- OS PLANOS VÊM DO CATÁLOGO (`biblioteca/comercial/planos.json`, servido em
-                   `/api/pagina`). NÃO se escreve um preço nesta página: a fonte única é o JSON,
-                   e um preço copiado para o HTML é o que divergiria do cobrado. Os cartões usam
-                   as peças `.escolhas`/`.escolha`, que já existem — uma escolha é uma escolha,
-                   seja de modalidade ou de plano. -->
-              <fieldset class="escolhas etapa-campo largo" id="planos-lista">
+              <!-- TRÊS LINHAS DE TRÊS COLUNAS (11/12/2026).
+                   «Você vai colocar os planos em três colunas, na horizontal, um do lado do outro
+                   […] Na linha de baixo você vai colocar também em três colunas as opções de pacote
+                   de aula na mensalidade […] E aí você vai colocar na linha de baixo, na terceira
+                   linha, você vai colocar essa parte que é da cobrança que a gente faz por aluna,
+                   com o mínimo e o máximo.»
+
+                   AS COLUNAS SÃO A COLUNA DE CADA PLANO, e as três linhas alinham por ela: a
+                   franquia em cima, o pacote extra ao meio, a margem por aluno em baixo. A leitura
+                   é vertical — quem olha o Avançado vê as três coisas na mesma coluna.
+
+                   NADA DE PREÇO ESCRITO AQUI: tudo vem do catálogo (`/api/pagina`), e um número
+                   copiado para o HTML é o que divergiria do cobrado. -->
+              <fieldset class="escolhas colunas-tres etapa-campo largo" id="planos-lista">
                 <legend>Qual plano</legend>
               </fieldset>
-              <!-- O PREÇO SUGERIDO NÃO TEM BLOCO PRÓPRIO (11/12/2026). Ele passou para dentro do
-                   cartão do plano, como a quarta e última linha — «no lastro.padd.com.br […] a etapa
-                   de plano deve ter apenas o nome do plano, o valor e a franquia e o preço sugerido
-                   de 29,90. Mais nada.» Um parágrafo de prosa aqui competia com o cartão que a
-                   pessoa está a ler, e a escolha é dele. -->
+
+              <!-- A SEGUNDA LINHA — OS PACOTES DE AULAS (11/12/2026). «mais 20 aulas que custa 10
+                   reais o mês, mais 50 aulas que custa 25 mês e 100 aulas que custa 50 reais o mês».
+                   São TRÊS opções independentes e nenhuma é obrigatória: `checkbox`, e não `radio`,
+                   porque a escola pode comprar mais do que um pacote — e porque um `radio` não
+                   volta a «nenhum» depois de clicado. -->
+              <fieldset class="escolhas colunas-tres etapa-campo largo" id="pacotes-lista">
+                <legend>Pacote de aulas extras, na mensalidade</legend>
+              </fieldset>
+
+              <!-- A TERCEIRA LINHA — A MARGEM DA ESCOLA POR ALUNO, alinhada por plano. O texto do
+                   número vem do catálogo (`repasseAsFamilias.porPlano`), que o calcula a partir da
+                   base e da margem: um limite escrito à mão divergiria no dia em que o preço mudasse.
+                   O asterisco é dela — «o asterisco foi algo que eu pedi que deveria existir, porque
+                   justamente é uma condição do contrato» —, e a nota que o explica está logo abaixo,
+                   com as palavras que ela ditou. -->
+              <div class="colunas-tres etapa-campo largo" id="faixa-por-aluno" aria-live="polite"></div>
+              <p class="sub etapa-campo largo" id="nota-do-asterisco">
+                &#42; Valores por aluno conforme faixa/franquia e condições discriminadas no aceite
+                do contrato.
+              </p>
+
               <fieldset class="escolhas etapa-campo largo" id="lotes-lista" hidden>
                 <legend>Capacidade a mais (por lote, na mensalidade)</legend>
               </fieldset>
@@ -1281,9 +1307,123 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
            * R$ 149,90 tem de ver de onde vêm os R$ 50. Um número único que não se explica é o que
            * faz a pessoa desistir no passo do pagamento. */
           var PLANO = "";
+          var PACOTES = [];
           var LOTES = { professores: [], alunos: [] };
 
           function planoEscolhido() { return PLANO; }
+
+          /* ── O CUSTO POR AULA, E A «MELHOR ESCOLHA» (11/12/2026) ──────────────────────
+           *
+           * «cada plano tem uma quantidade de aula, e essa quantidade de aula pelo valor é que você
+           * chega à vantagem de custo unitário por aula, 54 centavos, 31 centavos ou 28 centavos.
+           * Mas se somar, escolher um dos pacotes extras e fizer a soma dessa quantidade de aula na
+           * mensalidade, aí os custos unitários mudam […] É vantagem ficar no plano básico e
+           * contratar quantas aulas extras antes de mudar para o plano intermediário. […] se
+           * escolher algo que ultrapasse essa vantagem, aí você já indica o que é a melhor
+           * vantagem.»
+           *
+           * A CONTA É UMA SÓ, E É A MESMA NAS DUAS LINHAS: `centavos ÷ aulas` da combinação que
+           * está à vista. Ela serve às duas perguntas porque as duas são a mesma pergunta feita de
+           * lados diferentes — qual das três colunas entrega a aula mais barata.
+           *
+           *   · NA LINHA DOS PLANOS, a combinação é `plano + os pacotes já marcados`. O selo vai
+           *     para o plano que dá a aula mais barata com o que a escola já escolheu.
+           *   · NA LINHA DOS PACOTES, a combinação é `o plano marcado + aquele pacote`. O selo vai
+           *     para o pacote que baixa o custo — e NENHUM quando todos o sobem. É o que traduz a
+           *     frase dela: no Básico o extra melhora a média (a aula do plano custa R$ 0,538 e a
+           *     do pacote R$ 0,50); no Intermediário e no Avançado ele piora (R$ 0,312 e R$ 0,280
+           *     são mais baratos do que R$ 0,50), e aí não há vantagem a indicar.
+           *
+           * O SELO DOS PLANOS NÃO ESPERA A ESCOLA ESCOLHER, e o dos pacotes espera. O custo por
+           * aula de cada plano é uma propriedade da tabela — não depende de nada que a escola tenha
+           * feito —, e por isso o selo está lá desde o primeiro instante. Já o pacote só tem com o
+           * quê competir depois de haver um plano: sem plano, a conta é `centavos ÷ 0`, e marcar um
+           * pacote seria indicar uma vantagem sobre nada.
+           *
+           * E O SELO NÃO É UMA RECOMENDAÇÃO DE TAMANHO. Ele diz «esta é a aula mais barata», não
+           * «este é o plano que a sua escola precisa» — uma escola de cinco alunas não compra o
+           * Avançado por causa de um selo, e o número que o justifica está à vista nas três
+           * colunas.
+           *
+           * O SELO NÃO IMPEDE NADA, e é deliberado: a escola compra a combinação que quiser, e o
+           * selo é uma informação, não uma trava. */
+          function centavosDe(valor) { return Math.round(Number(valor || 0) * 100); }
+
+          function aulasDoPacote(pacote) { return Number(pacote && pacote.aulas) || 0; }
+
+          function pacotesEscolhidos() {
+            var catalogo = (PAGINA && PAGINA.planos) || null;
+            var itens = (catalogo && catalogo.pacotesDeAulas) || [];
+            return itens.filter(function (p) { return PACOTES.indexOf(p.id) !== -1; });
+          }
+
+          /** O custo por aula de uma combinação, em centavos. `Infinity` sem aula nenhuma. */
+          function custoPorAula(plano, pacotes) {
+            if (!plano) return Infinity;
+            var aulas = Number(plano.aulas) || 0;
+            var cent = centavosDe(plano.preco);
+            (pacotes || []).forEach(function (p) {
+              aulas += aulasDoPacote(p);
+              cent += centavosDe(p.preco);
+            });
+            return aulas ? cent / aulas : Infinity;
+          }
+
+          function reaisDe(centavos) {
+            return "R$ " + (centavos / 100).toFixed(2).replace(".", ",");
+          }
+
+          function seloMelhor() {
+            var selo = document.createElement("span");
+            selo.className = "selo ok";
+            selo.textContent = "melhor escolha";
+            return selo;
+          }
+
+          /** Marca o selo no cartão do plano com a aula mais barata, dada a escolha de pacotes. */
+          function marcarMelhorPlano() {
+            var caixa = document.getElementById("planos-lista");
+            if (!caixa) return;
+            var catalogo = (PAGINA && PAGINA.planos) || null;
+            var planos = (catalogo && catalogo.assinaturas) || [];
+            var escolhidos = pacotesEscolhidos();
+            var melhor = null;
+            var melhorCusto = Infinity;
+            planos.forEach(function (pl) {
+              var c = custoPorAula(pl, escolhidos);
+              if (c < melhorCusto - 1e-9) { melhorCusto = c; melhor = pl.id; }
+            });
+            [].forEach.call(caixa.querySelectorAll(".escolha"), function (rotulo) {
+              var marca = rotulo.querySelector(".selo");
+              if (marca) marca.parentNode.removeChild(marca);
+              var campo = rotulo.querySelector("input");
+              if (campo && campo.value === melhor) rotulo.querySelector("span").appendChild(seloMelhor());
+            });
+          }
+
+          /** Marca o selo no pacote que baixa o custo por aula do plano escolhido. */
+          function marcarMelhorPacote() {
+            var caixa = document.getElementById("pacotes-lista");
+            if (!caixa) return;
+            var catalogo = (PAGINA && PAGINA.planos) || null;
+            var plano = ((catalogo && catalogo.assinaturas) || []).filter(function (p) {
+              return p.id === PLANO;
+            })[0] || null;
+            var itens = (catalogo && catalogo.pacotesDeAulas) || [];
+            var base = custoPorAula(plano, []);
+            var melhor = null;
+            var melhorCusto = base;
+            itens.forEach(function (p) {
+              var c = custoPorAula(plano, [p]);
+              if (c < melhorCusto - 1e-9) { melhorCusto = c; melhor = p.id; }
+            });
+            [].forEach.call(caixa.querySelectorAll(".escolha"), function (rotulo) {
+              var marca = rotulo.querySelector(".selo");
+              if (marca) marca.parentNode.removeChild(marca);
+              var campo = rotulo.querySelector("input");
+              if (campo && campo.value === melhor) rotulo.querySelector("span").appendChild(seloMelhor());
+            });
+          }
 
           function pintarPlanos() {
             var caixa = document.getElementById("planos-lista");
@@ -1315,14 +1455,8 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                * «A etapa de plano […] deve ter apenas o nome do plano, o valor e a franquia e o
                * preço sugerido de 29,90. Mais nada.»
                *
-               * O QUE SAIU, e cada um por uma razão diferente:
-               *   · o `resumo` — texto de aconselhamento comercial, que num cartão de compra é a
-               *     casa a falar no lugar de quem vende;
-               *   · a nota «quanto mais alunos, menor o mínimo» — a mesma família: uma frase que
-               *     ensina a fazer a conta em voz alta no sítio onde se escolhe;
-               *   · o intervalo («de R$ 16,89 a R$ 29,90») — ele existe e fica calculado no
-               *     catálogo, mas o que o cartão publica é o PREÇO SUGERIDO;
-               *   · as CONSULTAS (7/14/46), que já tinham saído horas antes.
+               * O QUE SAIU: o `resumo` (aconselhamento comercial), a nota «quanto mais alunos,
+               * menor o mínimo» (a mesma família), o intervalo e as consultas 7/14/46.
                *
                * O QUE FICA: nome e preço na linha de cima, as aulas por mês, e o preço sugerido ao
                * aluno. O preço que a ESCOLA paga por aluno não se escreve — está no aceite. */
@@ -1341,27 +1475,93 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
               r.addEventListener("change", function () {
                 PLANO = pl.id;
                 lotesDoPlano();
-                /* AS EXTENSÕES SÃO DO PLANO, e por isso se repintam quando ele muda (16/11/2026).
-                 * Sem esta linha a escolha ficava a do plano que estava escolhido quando a página
-                 * abriu — e quem mudasse de plano escolhia a extensão de outro. */
                 pintarResumo();
                 pintarPix();
+                /* A ESCOLHA DO PLANO MUDA A VANTAGEM DOS PACOTES (11/12/2026): no Básico o extra
+                 * baixa o custo da aula, no Intermediário e no Avançado sobe. É esta linha que faz
+                 * o selo seguir a relação em vez de ficar onde estava. */
+                marcarMelhorPlano();
+                marcarMelhorPacote();
               });
               caixa.appendChild(rotulo);
             });
+            marcarMelhorPlano();
             pintarLotes();
+            pintarPacotes();
+            pintarFaixaPorAluno();
             pintarResumo();
           }
 
-          /* O QUE O PLANO INCLUI — UMA LISTA, E NÃO UMA ESCOLHA (16/11/2026).
+          /* A SEGUNDA LINHA — OS PACOTES DE AULAS EXTRAS (11/12/2026).
            *
-           * Aqui esteve, por umas horas, uma escolha entre duas «extensões» do catálogo («Turma
-           * pronta — configuração» e «— configuração e conteúdo»). Ela corrigiu o vocabulário: o
-           * que se contrata a mais são PROFESSORES e ALUNAS, com preço por lote — isso é a
-           * capacidade, logo abaixo. As extensões são outra coisa, e não são desta conversa.
+           * «mais 20 aulas que custa 10 reais o mês, mais 50 aulas que custa 25 mês e 100 aulas que
+           * custa 50 reais o mês.» São `checkbox` e não `radio`: a escola pode somar dois pacotes, e
+           * um `radio` não volta a «nenhum» depois de clicado. Nenhum é obrigatório.
            *
-           * A lista fica como estava: ela não decide nada, diz o que o degrau escolhido traz.
-           * Quem escolhe a capacidade é `pintarLotes`, e quem soma é `calcularAqui`. */
+           * O PREÇO É RECORRENTE, e a linha diz «por mês» — quem compra um pacote e o vê somado à
+           * mensalidade sem aviso sente-se enganado, e tem razão. */
+          function pintarPacotes() {
+            var caixa = document.getElementById("pacotes-lista");
+            if (!caixa) return;
+            var catalogo = (PAGINA && PAGINA.planos) || null;
+            var itens = (catalogo && catalogo.pacotesDeAulas) || [];
+            var legenda = caixa.querySelector("legend");
+            caixa.innerHTML = "";
+            if (legenda) caixa.appendChild(legenda);
+            itens.forEach(function (p) {
+              var rotulo = document.createElement("label");
+              rotulo.className = "escolha";
+              var c = document.createElement("input");
+              c.type = "checkbox";
+              c.name = "pacote";
+              c.value = p.id;
+              if (PACOTES.indexOf(p.id) !== -1) c.checked = true;
+              var texto = document.createElement("span");
+              texto.appendChild(document.createTextNode("+" + aulasDoPacote(p) + " aulas — "
+                + reaisDe(centavosDe(p.preco)) + "/mês"));
+              rotulo.appendChild(c);
+              rotulo.appendChild(texto);
+              c.addEventListener("change", function () {
+                var i = PACOTES.indexOf(p.id);
+                if (c.checked && i === -1) PACOTES.push(p.id);
+                if (!c.checked && i !== -1) PACOTES.splice(i, 1);
+                pintarResumo();
+                pintarPix();
+                marcarMelhorPlano();
+                marcarMelhorPacote();
+              });
+              caixa.appendChild(rotulo);
+            });
+            marcarMelhorPacote();
+          }
+
+          /* A TERCEIRA LINHA — A MARGEM DA ESCOLA POR ALUNO (11/12/2026).
+           *
+           * «você vai dizer que a escola cobra de X até 29,90 por aluno por mês e vai colocar o
+           * asterisco.» O X é o mínimo do degrau, calculado no catálogo (`porPlano`), e alinha por
+           * coluna com o plano de cima — a leitura é vertical. O asterisco remete para a nota, que
+           * está no HTML com as palavras dela. */
+          function pintarFaixaPorAluno() {
+            var caixa = document.getElementById("faixa-por-aluno");
+            if (!caixa) return;
+            var catalogo = (PAGINA && PAGINA.planos) || null;
+            var repasse = (catalogo && catalogo.repasseAsFamilias) || null;
+            var planos = (catalogo && catalogo.assinaturas) || [];
+            caixa.innerHTML = "";
+            if (!repasse || !repasse.tetoTexto || !planos.length) { caixa.hidden = true; return; }
+            caixa.hidden = false;
+            planos.forEach(function (pl) {
+              var faixa = (repasse.porPlano || []).filter(function (x) { return x.plano === pl.id; })[0];
+              var celula = document.createElement("p");
+              celula.className = "trio-frase";
+              celula.appendChild(document.createTextNode(faixa && faixa.minimo
+                ? "A escola cobra de " + faixa.minimo + " até " + repasse.tetoTexto
+                  + " por aluno, por mês\u002a"
+                : "A escola cobra até " + repasse.tetoTexto + " por aluno, por mês\u002a"));
+              caixa.appendChild(celula);
+            });
+          }
+
           /* «O QUE ESTE PLANO INCLUI» SAIU A 11/12/2026, e não é um bloco a esconder — é código
            * que deixou de ter razão de existir.
            *
@@ -1435,6 +1635,15 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
             var total = cent(plano.preco);
             var capacidade = 0;
             var partes = [];
+            /* OS PACOTES DE AULAS ENTRAM NA CONTA (11/12/2026). Eles somam-se à mensalidade como
+             * os lotes, e a linha diz o que foi comprado — «+100 aulas (R$ 50,00)» —, pela mesma
+             * razão do excedente: um número somado que não se explica é o que faz a pessoa
+             * desconfiar do total. */
+            pacotesEscolhidos().forEach(function (p) {
+              capacidade += cent(p.preco);
+              partes.push("+" + aulasDoPacote(p) + " aulas (R$ "
+                + String(p.preco).replace(".", ",") + ")");
+            });
             ["professores", "alunos"].forEach(function (eixo) {
               (catalogo.lotes[eixo] || []).forEach(function (lote) {
                 var quantos = LOTES[eixo].filter(function (q) { return q === lote.qtd; }).length;
@@ -1557,6 +1766,11 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                  * que não esteja no catálogo. O `dispensarPagamento` só tem efeito na porta do
                  * proprietário — o servidor ignora-o na pública, e é ele que decide. */
                 plano: PLANO,
+                /* OS PACOTES ESCOLHIDOS (11/12/2026) — sem esta linha o pedido levava o plano e
+                 * deitava fora as aulas extras que a pessoa acabou de marcar, e a fatura saía mais
+                 * baixa do que o ecrã dizia. É a mesma deriva que o comentário do contrato já
+                 * descreve para a mudança de plano. */
+                pacotes: PACOTES.slice(),
                 lotesProfessores: LOTES.professores,
                 lotesAlunos: LOTES.alunos,
                 dispensarPagamento: Boolean((document.getElementById("dispensar-pagamento") || {}).checked)
