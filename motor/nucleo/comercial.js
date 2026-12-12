@@ -1009,7 +1009,28 @@ function catalogoDaPagina() {
        * Não vira `false` nem `0` na página: quem lê isto tem de poder distinguir «não há medidor»
        * de «há um medidor desligado». */
       medidor: REPASSE.medidor === undefined ? null : REPASSE.medidor,
-      porPlano: ASSINATURAS.map((a) => margemDoRepasse(a.id)).filter(Boolean),
+      porPlano: ASSINATURAS.map((a) => {
+        const m = margemDoRepasse(a.id);
+        if (!m) return null;
+        /* O PISO DA ESCOLA, NO TAMANHO DE REFERÊNCIA DO DEGRAU (11/12/2026).
+         *
+         * É o preço por aluno em que a mensalidade do plano se paga com o número de alunas que o
+         * degrau espera servir — o único número de «mínimo» que tem significado, porque a base é
+         * fixa e o mínimo DESCE com mais alunas (`69,90 ÷ n + 9,90`). Dizer «o mínimo é R$ 16,89»
+         * sem dizer sobre quantas alunas seria falso para uma escola de 30.
+         *
+         * A proprietária decidiu que este número pode ser público: «não tem problema nenhum
+         * descobrir o meu valor de repasse. Porque, afinal de contas, esse valor vai estar
+         * discriminado, bem detalhado e bem explicado dentro do contrato.» O que se publica é a
+         * margem da ESCOLA — e um intervalo diz mais sobre o negócio dela do que o tecto sozinho. */
+        const ref = Number(a.alunos) || 0;
+        const piso = ref > 0 ? precoMinimoAFamilia(a.id, ref) : null;
+        return Object.assign({}, m, {
+          minimoCentavos: piso ? piso.centavos : null,
+          minimo: piso ? piso.texto : null,
+          minimoComAlunos: piso ? piso.alunos : null,
+        });
+      }).filter(Boolean),
       nota: 'A escola pode cobrar da família até ' + tetoDoRepasseEmTexto() + ' por '
         + (REPASSE.por || 'aluno ativo') + ', por mês — ou nada, incluindo o acesso na'
         + ' mensalidade. Não há cobrança por uso.',

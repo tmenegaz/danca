@@ -76002,3 +76002,58 @@ publicado na oferta e na nota da família, e a nota renderizada com o valor do c
 o índice tirado do cabeçalho); `provar-as-telas` **42**. As duas peças
 medidas em navegador com a folha verdadeira: a oferta a 830×97 (1280px) e 292×218 (390px), e a nota da
 família em `.aviso` sobre `--header-height:0px` — nenhuma com transbordo horizontal.
+
+## 11/12/2026 — O cartão do plano dizia o que não se vende
+
+**O defeito, e as palavras dela:** «O plano básico de 69,90 por mês tá certo. Essa parte que a gente
+coloca ali a destrinchando de que é uma turma, um professor, as consultas do primeiro degrau do
+catálogo inclui 130 aulas por mês e sete consultas. **A gente não tem mais isso.** Olha a
+documentação. **Você tá vendendo um negócio errado.** […] O que a gente consegue medir e entregar e
+que é custo nosso […] é a **quantidade de aulas por mês**. É isso. […] E inclusive não tá de acordo
+com o financeiro, tanto o que tá no espaço a escola, quanto no financeiro que tá na minha raiz.»
+
+**ERAM DOIS DEFEITOS NUMA LINHA, e nenhum era de estilo.**
+
+1. **Um limite de gente que não existe.** «Uma turma, um professor» / «três professores, quarenta
+   alunas» / «seis professores, noventa alunas» — números que são a **referência interna** de tamanho
+   do §L9c, e que o §ADITIVO §2 já proibia apresentar como limite comercial. Mostrá-los não é só
+   impreciso: **um número que se mostra é um número que se pode exigir**, e a escola que lesse
+   «1 professor» tinha razão para reclamar no dia em que tivesse dois.
+2. **Uma distribuição de perguntas reformada.** Os «7 consultas» vêm da divisão 7/14/46 do §5 do
+   `PLANO-PERGUNTAS-DA-PROVENIENCIA`, que declara por escrito que ela «**deixou de ser a pergunta**».
+   A oferta vendia uma divisão que o próprio planeamento tinha reformado — a prova de que a deriva
+   não estava no desenho, estava no cartão.
+
+**O QUE PASSA A SER DITO** — `plano = franquia de aulas por mês + valor por aluno activo`. Duas
+parcelas, as duas mensuráveis e as duas custo do sistema. Os campos `professores`, `alunos` e
+`consultas` **ficam no catálogo** (referência interna e distribuição reformada), e sai o **texto que
+os apresentava como o que se vende** (`_notaDosResumos`). Os três `resumo` passaram a dizer para quem
+é o degrau, sem números: «Para crescer: mais do dobro das aulas, e a aula a custar menos».
+
+**E O PREÇO QUE A ESCOLA PAGA SAIU DO CARTÃO, por decisão dela:** «não quero tornar público o valor
+que ela me repassa […]. Então o valor que ela me repassa vai ficar dentro do contrato, do aceite.» O
+que entra no lugar é a **margem dela**: «Você pode cobrar de **R$ 16,89 a R$ 29,90** por aluno, por
+mês\*» — e o mesmo nos outros dois degraus (10,40 e 7,46 no piso). O mínimo é dito **com o número de
+alunas que o degrau espera servir**, e a página acrescenta que ele **desce** com mais alunas: sem
+isso o número vira um piso que ele não é. O asterisco, por palavras dela: «Valores por aluno conforme
+faixa/franquia e condições discriminadas no aceite do contrato.»
+
+**O QUE ISTO CUSTA, e fica declarado em vez de escondido:** a escola que contrata pela página **não vê
+o preço por aluno que vai pagar** — vê que a parcela existe e que o aceite a discrimina. Ela aceitou o
+risco e argumentou-o: «qualquer um pode descobrir e não tem problema nenhum […] ela assina, lê o
+contrato, descobre o que quer descobrir e aí cancela em sete dias.» A contrapartida é uma obrigação:
+**o aceite tem de trazer o número**, senão a oferta fica omissa e não discreta.
+
+**AS TRÊS PORTAS DIZEM O MESMO**, e é estrutural: a oferta pública, o convite de recriação e a visita
+do consultor leem todos `comercial.catalogoDaPagina()`. Uma página com a sua cópia da tabela seria a
+divergência a nascer — e foi exactamente uma divergência deste tipo que fez a oferta dizer «undefined
+professor(es)» a 27/11.
+
+**A PROVA:** `provar-o-que-o-plano-vende` (**33**, novo) — o catálogo não promete o que não se vende,
+sobra a franquia, a página não imprime consultas nem contagem de gente, as três portas concordam, e a
+oferta e o financeiro dizem a mesma franquia do mesmo plano. Três mutações mordem (pôr «Uma turma, um
+professor» no resumo reprova 1; voltar a imprimir as consultas reprova 1; tirar a nota reprova 2).
+`provar-a-cobranca-por-aluno` 34 → **36** e `provar-o-repasse-as-familias` 41 → **46**, com as
+asserções a medir a decisão nova: o número do repasse **não** se escreve na oferta, e o intervalo
+**sim**. `provar-pagina-publica` 86 e `check-identidade` 23/23. A oferta medida em navegador: os três
+cartões mostram «Inclui 130/320/500 aulas por mês» e o intervalo, sem erro de consola.

@@ -5254,6 +5254,31 @@ Só o que **não se pode ignorar**. O motivo completo de cada uma está no `REGI
      escrito à mão. Ver `PLANEJAMENTO-LASTRO.md` §ADITIVO COMERCIAL III §3 e `REGISTRO-2026.md`,
      11/12/2026.
 
+208. **O CARTÃO DO PLANO DIZIA O QUE NÃO SE VENDE — e agora diz a franquia e a margem da escola.**
+     «Essa coisa de um professor, uma turma, três professores, 40 não sei o quê, isso não existe mais.
+     […] O que a gente consegue medir e entregar e que é custo nosso […] é a quantidade de aulas por
+     mês. É isso. […] Você tá vendendo um negócio errado. […] E inclusive não tá de acordo com o
+     financeiro.» **DOIS DEFEITOS NUMA LINHA, e nenhum era de estilo:** (1) «uma turma, um professor»
+     e «três professores, quarenta alunas» são a **referência interna** do §L9c, que o §ADITIVO §2 já
+     proibia apresentar como limite — e **um número que se mostra é um número que se pode exigir**;
+     (2) «7 consultas» é a distribuição 7/14/46 que o §5 do `PLANO-PERGUNTAS-DA-PROVENIENCIA` declara
+     «deixou de ser a pergunta». **APLICADO:** o cartão passa a dizer `plano = franquia de aulas por
+     mês + valor por aluno activo`, e nada mais. Os campos `professores`/`alunos`/`consultas` **ficam
+     no catálogo** (referência interna e distribuição reformada) e sai o **texto** que os vendia
+     (`_notaDosResumos`); os três `resumo` dizem para quem é o degrau, sem números.
+     **E O PREÇO QUE A ESCOLA PAGA SAIU DO CARTÃO, por decisão dela:** «não quero tornar público o
+     valor que ela me repassa […]. Vai ficar dentro do contrato, do aceite.» Entra a **margem dela** —
+     «você pode cobrar de **R$ 16,89 a R$ 29,90** por aluno, por mês\*» (10,40 e 7,46 nos outros) —,
+     com o asterisco «valores por aluno conforme faixa/franquia e condições discriminadas no aceite do
+     contrato» e a frase de que **o mínimo desce com mais alunas**. **O CUSTO, declarado:** a escola
+     contrata sem ver o preço por aluno que vai pagar; ela aceitou-o («qualquer um pode descobrir e
+     não tem problema nenhum»), e a contrapartida é uma obrigação — **o aceite tem de trazer o
+     número**. **AS TRÊS PORTAS DIZEM O MESMO** (oferta pública, convite de recriação, visita do
+     consultor), porque as três leem `catalogoDaPagina()`. **PROVADO** por
+     `provar-o-que-o-plano-vende.js` (**33**, novo; três mutações mordem),
+     `provar-a-cobranca-por-aluno` 36 e `provar-o-repasse-as-familias` 46. Ver
+     `PLANEJAMENTO-LASTRO.md` §ADITIVO COMERCIAL III §5 e `REGISTRO-2026.md`, 11/12/2026.
+
 206. **AS TRÊS PERGUNTAS DA COBRANÇA POR ALUNO — respondidas: pró-rata, custo insignificante, virada.**
      Eram as três que a decisão 204 deixou abertas, e as respostas são dela a 11/12/2026: **pró-rata**;
      o custo marginal de uma aluna é **«muito baixo ou zero»**; e o plano novo vale **«a partir da

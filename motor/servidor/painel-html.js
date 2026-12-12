@@ -1069,9 +1069,7 @@ function paginaDoConvite({ escola, nome, token, catalogo, pix, estado, retrato, 
      * segunda formatação no cliente. Vazia quando o plano não cobra por aluno (a consultoria),
      * e é a ausência que a frase do valor lê para se calar. */
     + ' data-por-aluno="' + esc(Number(p.porAluno) > 0 ? (p.porAlunoTexto || '') : '') + '">'
-    + esc(p.nome) + ' — ' + esc(p.precoTexto || '')
-    + (Number(p.porAluno) > 0 ? esc(' + ' + (p.porAlunoTexto || '') + ' por aluno') : '')
-    + '</option>').join('');
+    + esc(p.nome) + ' — ' + esc(p.precoTexto || '') + '</option>').join('');
   const moeda = String((catalogo && catalogo.moeda_simbolo) || 'R$');
   const emReais = (v) => moeda + ' ' + (Math.round(Number(v) * 100) / 100).toFixed(2).replace('.', ',');
 
@@ -1437,7 +1435,11 @@ const SCRIPT_DO_CONVITE = '<script>(function(){' +
   '  return {total:reais(base+extra),' +
   '    texto:o.textContent.split(" — ")[0]+": "+reais(base)+(inclui?" ("+inclui+")":"")' +
   '      +(partes.length?" · "+partes.join(" · "):"")' +
-  '      +(porAluno?"  +  "+porAluno+" por aluno ativo":"")' +
+  /* O NÚMERO DO REPASSE NÃO SE ESCREVE AQUI (11/12/2026) — a mesma decisão da oferta. O que fica é a
+   * existência da parcela, com o asterisco a remeter para o aceite: uma conta que dissesse só
+   * «R$ 69,90» e depois cobrasse mais seria pior do que esta. O `data-por-aluno` continua no
+   * elemento porque é ele que diz se há parcela; o texto dele não se mostra. */
+  '      +(porAluno?"  +  valor por aluno ativo\\u002a":"")' +
   '      +"  →  "+reais(base+extra)+" por mês"};}' +
   'function mostrarValor(){if(!valor)return;var c=conta();' +
   'valor.textContent=c?("Primeira mensalidade — "+c.texto):"";}' +

@@ -29,7 +29,7 @@
       "professores": 1,
       "alunos": 10,
       "consultas": 7,
-      "resumo": "Uma turma, um professor. As consultas do primeiro degrau do catálogo.",
+      "resumo": "Para começar: o menor compromisso mensal, e a aula mais cara por unidade.",
       "inclui": [
         "A porta com a anamnese, o plano de ensino e o plano de observação",
         "Produção: turmas, alunas, vocabulário e régua",
@@ -45,11 +45,11 @@
       "professores": 3,
       "alunos": 40,
       "consultas": 14,
-      "resumo": "Três professores, quarenta alunas. O degrau do meio.",
+      "resumo": "Para crescer: mais do dobro das aulas, e a aula a custar menos.",
       "inclui": [
         "Tudo o que o Básico inclui",
-        "As consultas novas do segundo degrau (7 a mais)",
-        "Três professores e quarenta alunas incluídos"
+        "A turma pronta — configuração, com as turmas iniciais já nomeadas e o nível de referência",
+        "Três vezes a franquia do Básico, com o preço por aula a cair"
       ]
     },
     {
@@ -61,11 +61,11 @@
       "professores": 6,
       "alunos": 90,
       "consultas": 46,
-      "resumo": "Seis professores, noventa alunas, e o catálogo completo.",
+      "resumo": "Para a escola cheia: a franquia maior e a aula mais barata dos três.",
       "inclui": [
         "Tudo o que o Intermediário inclui",
-        "As consultas novas do terceiro degrau (32 a mais)",
-        "A turma pronta com conteúdo pedagógico gerado, e não só a configuração"
+        "A turma pronta com conteúdo pedagógico gerado, e não só a configuração",
+        "O preço por aula mais baixo dos três degraus"
       ]
     }
   ],
@@ -145,7 +145,6 @@
       "turmas": 3
     }
   },
-
   "pacotesDeAulas": {
     "_nota": "AS EXTENSÕES DE AULAS (§ADITIVO §5), medidas a R$ 0,50 por aula. O preço não é um custo a minimizar: é um COMANDO que escolhe onde a migração acontece. A regra que ele cumpre é a da proprietária: «o custo unitário da aula da extensão é maior do que o custo unitário da aula do próximo plano». A aula do Intermediário custa R$ 0,312 e a do Avançado R$ 0,280; a R$ 0,50 a extensão é mais cara do que o degrau para onde se migraria, e mais barata do que a aula do Básico (R$ 0,538) — no degrau de entrada ela melhora o preço médio de quem a compra. Consequência medida (com a escada 130/320/500 de 25/11/2026): a migração do Básico acontece às 190 aulas (190 de 320, 59% da franquia) e a do Intermediário às 400 (de 500, 80%). Abaixo do ponto de viragem o desembolso manda e a extensão ganha; acima, o preço por aula manda e o plano ganha. A R$ 0,20 (uma proposta anterior) a extensão ficaria MAIS BARATA do que a aula do Intermediário e ninguém migraria nunca — é o que a prova `provar-o-custo-de-uma-aula` reprova. Sobre o Avançado não há degrau acima: a extensão custa 1,79× a aula do próprio plano (era 2,86× com a franquia de 800), e é declarado — acima de 500 aulas a conversa é com a proprietária.",
     "itens": [
@@ -168,5 +167,6 @@
         "preco": 50
       }
     ]
-  }
+  },
+  "_notaDosResumos": "O QUE OS CARTÕES DIZEM, E O QUE DEIXARAM DE DIZER (11/12/2026). Os `resumo` e os `inclui` falavam de «uma turma, um professor», «três professores, quarenta alunas» e «as consultas do primeiro degrau do catálogo». Nada disso se vende, e a proprietária foi directa: «a gente tá dizendo uma coisa no plano que é super restritiva, difícil de controlar. […] O que a gente consegue medir e entregar e que é custo nosso […] é a quantidade de aulas por mês. É isso.» O QUE O PLANO VENDE, e agora é só isto: a FRANQUIA DE AULAS por mês (130 · 320 · 500) e, por aluno activo, o valor por aluno do degrau. OS CAMPOS `professores`, `alunos` e `consultas` FICAM no ficheiro e não se mostram: os dois primeiros são a REFERÊNCIA INTERNA de tamanho que o §L9c usa para a capacidade da infraestrutura, e o terceiro é a distribuição 7/14/46 das perguntas que o §5 do PLANO-PERGUNTAS-DA-PROVENIENCIA já declarou «deixou de ser a pergunta». Um número que se mostra é um número que se pode exigir — e nenhum destes três é uma promessa comercial."
 }

@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-11T22:52:25-0300`
-Commit atual: `c97b312b` — feat(estrutura): o pró-rata do mês de entrada, a virada do plano, e a coluna dos alunos
+Gerado em: `2026-12-11T23:16:11-0300`
+Commit atual: `b5afc81f` — feat(estrutura): o tecto publicado, a âncora nos R$ 90, e as colunas dos alunos
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,7 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+b5afc81f feat(estrutura): o tecto publicado, a âncora nos R$ 90, e as colunas dos alunos
 c97b312b feat(estrutura): o pró-rata do mês de entrada, a virada do plano, e a coluna dos alunos
 73775d6a feat(estrutura): o tecto do repasse às famílias — a porta do lado da escola
 0b53050e chore(registro): o HANDOFF regenerado sobre a fotografia da cobrança por aluno
@@ -104,7 +105,6 @@ d11f2cf3 feat(estrutura): a área do professor existe, com as cinco abas do cicl
 215ff201 chore(estrutura): fechar os derivados — âncoras e índices
 0da68560 feat(lancamento): a aula 01 e 02 e 03 e 04 e 05 e 06 de breu/demi-plie/breu-cortina-branca-bale-classico
 3b4a1845 feat(lancamento): a aula 01 e 02 e 03 e 04 e 05 e 06 de breu/demi-plie/breu-cortina-branca-bale-classico
-8c86c637 fix(estrutura): o segundo ajuste grava um JSON válido
 ```
 
 ## Por professor
@@ -214,80 +214,60 @@ d11f2cf3 feat(estrutura): a área do professor existe, com as cinco abas do cicl
 
 ## Última entrada do REGISTRO
 
-## 11/12/2026 — O tecto publicado, a âncora nos R$ 90, e a coluna dos alunos em três ecrãs
+## 11/12/2026 — O cartão do plano dizia o que não se vende
 
-**As quatro respostas, e as palavras dela:** «Os irmãos […] é assunto da escola e não meu.» · «A linha
-na página da família […] **vamos publicar**.» · «A âncora dos 29,90 […] **R$90,00**.» · «Cobrar pela
-plataforma […] eu já não tô cobrando pela plataforma? […] quem tá cobrando é a escola, eu não.» E o
-pedido que veio com elas: «no nicho contrato, quantos alunos a escola tem e valor por aluno […] na
-tabela […] coloca só quantos alunos, seis. Aí você cria uma outra coluna chamada pro rata e ali você
-coloca o valor, 5,65. E aí depois dessa coluna é que vem a coluna valor, que daí é o consolidado.»
+**O defeito, e as palavras dela:** «O plano básico de 69,90 por mês tá certo. Essa parte que a gente
+coloca ali a destrinchando de que é uma turma, um professor, as consultas do primeiro degrau do
+catálogo inclui 130 aulas por mês e sete consultas. **A gente não tem mais isso.** Olha a
+documentação. **Você tá vendendo um negócio errado.** […] O que a gente consegue medir e entregar e
+que é custo nosso […] é a **quantidade de aulas por mês**. É isso. […] E inclusive não tá de acordo
+com o financeiro, tanto o que tá no espaço a escola, quanto no financeiro que tá na minha raiz.»
 
-**O TECTO PUBLICADO — nos dois sítios que ela nomeou.** Na **oferta** (o cadastro): «a escola pode
-cobrar de cada família **até R$ 29,90** por aluno, por mês, pelo acesso ao acompanhamento — ou incluir
-esse acesso na mensalidade que já cobra, sem cobrar a mais. **Não há cobrança por uso**». Na **página
-da aluna** (o link que a família recebe, via token), uma nota no rodapé, em `.aviso`: «O acesso a este
-acompanhamento é oferecido pela escola. **O Sistema Lastro não cobra nada à família**: o valor é o que
-a escola contratou consigo, e o limite que ela pode cobrar por aluno é de R$ 29,90 por mês.»
+**ERAM DOIS DEFEITOS NUMA LINHA, e nenhum era de estilo.**
 
-**A MECÂNICA É DELA, e é o único mecanismo que existe:** «se o pai olhar a sua fatura e ver, opa,
-espera aí, mas eu tô pagando mais que isso. Aí ele vai conversar na escola. E se a escola já tiver me
-oferecido 10, 20, 30 alunos, ela não vai querer perder o negócio dela. Ela vai diminuir o preço.» O
-produto **não fiscaliza** o preço — não há meio de pagamento entre a família e o sistema —, e o que
-segura o tecto é a família **saber o máximo**. Nos dois sítios o número vem do **catálogo**, e sem
-tecto declarado as duas peças **desaparecem**: anunciar um limite que o catálogo não afirma seria
-inventá-lo.
+1. **Um limite de gente que não existe.** «Uma turma, um professor» / «três professores, quarenta
+   alunas» / «seis professores, noventa alunas» — números que são a **referência interna** de tamanho
+   do §L9c, e que o §ADITIVO §2 já proibia apresentar como limite comercial. Mostrá-los não é só
+   impreciso: **um número que se mostra é um número que se pode exigir**, e a escola que lesse
+   «1 professor» tinha razão para reclamar no dia em que tivesse dois.
+2. **Uma distribuição de perguntas reformada.** Os «7 consultas» vêm da divisão 7/14/46 do §5 do
+   `PLANO-PERGUNTAS-DA-PROVENIENCIA`, que declara por escrito que ela «**deixou de ser a pergunta**».
+   A oferta vendia uma divisão que o próprio planeamento tinha reformado — a prova de que a deriva
+   não estava no desenho, estava no cartão.
 
-**A ÂNCORA: R$ 90 POR MÊS** (uma aula semanal; R$ 180 por duas; a particular R$ 200; ela cobra R$ 120
-a hora-aula da escola). **É DECLARADA, NÃO MEDIDA** — é o preço que ela própria pratica, e o
-documento diz qual é o estatuto do número. **E o achado, que a simulação não dava:** ao tecto, o
-repasse é **33 %** da mensalidade de quem paga R$ 90 e **16,6 %** de quem paga R$ 180. Em cima de
-R$ 180 é um adicional que se aceita; em cima de R$ 90 é **um terço da fatura**, e a família que paga
-menos é a que reage pior a um terço a mais. Não é razão para mudar o tecto — é razão para a escola o
-vender **dentro** do serviço, e não como uma linha a mais.
+**O QUE PASSA A SER DITO** — `plano = franquia de aulas por mês + valor por aluno activo`. Duas
+parcelas, as duas mensuráveis e as duas custo do sistema. Os campos `professores`, `alunos` e
+`consultas` **ficam no catálogo** (referência interna e distribuição reformada), e sai o **texto que
+os apresentava como o que se vende** (`_notaDosResumos`). Os três `resumo` passaram a dizer para quem
+é o degrau, sem números: «Para crescer: mais do dobro das aulas, e a aula a custar menos».
 
-**OS IRMÃOS SAEM DO PRODUTO:** «é assunto da escola e não meu». O tecto é por aluno, e o sistema **não
-modela família nem parentesco** — seria uma tabela nova para resolver um preço que não é dele. Os
-R$ 89,70 de três irmãs passam de risco do produto a prática comercial da escola.
+**E O PREÇO QUE A ESCOLA PAGA SAIU DO CARTÃO, por decisão dela:** «não quero tornar público o valor
+que ela me repassa […]. Então o valor que ela me repassa vai ficar dentro do contrato, do aceite.» O
+que entra no lugar é a **margem dela**: «Você pode cobrar de **R$ 16,89 a R$ 29,90** por aluno, por
+mês\*» — e o mesmo nos outros dois degraus (10,40 e 7,46 no piso). O mínimo é dito **com o número de
+alunas que o degrau espera servir**, e a página acrescenta que ele **desce** com mais alunas: sem
+isso o número vira um piso que ele não é. O asterisco, por palavras dela: «Valores por aluno conforme
+faixa/franquia e condições discriminadas no aceite do contrato.»
 
-**«COBRAR PELA PLATAFORMA» — ESCLARECIDO, e a distinção é de sujeito.** Quem cobra à **família** é a
-escola, no sistema dela, e discrimina a linha para fazer marketing; a proprietária cobra **à escola**
-(assinatura + valor por aluno). São duas cobranças, dois devedores, dois meios. O «outro negócio» que
-ficou dito designava uma terceira coisa que não existe nem se pretende: a **plataforma** a receber da
-família e a repassar à escola — isso pediria meio de pagamento, nota fiscal, estorno e suporte de
-fraude, e nada disso está em curso.
+**O QUE ISTO CUSTA, e fica declarado em vez de escondido:** a escola que contrata pela página **não vê
+o preço por aluno que vai pagar** — vê que a parcela existe e que o aceite a discrimina. Ela aceitou o
+risco e argumentou-o: «qualquer um pode descobrir e não tem problema nenhum […] ela assina, lê o
+contrato, descobre o que quer descobrir e aí cancela em sete dias.» A contrapartida é uma obrigação:
+**o aceite tem de trazer o número**, senão a oferta fica omissa e não discreta.
 
-**OS TRÊS ECRÃS.** O nicho **Contrato** ganhou **«Alunos»** (6 ativos) e **«Valor por aluno»**
-(R$ 9,90) em linhas próprias, ao lado de **«Parcela das alunas»** (R$ 53,33 neste mês, com o
-pró-rata). E a tabela do mês a mês — nos Bastidores **e** no financeiro dela — passou a **Mês ·
-Vencimento · Alunos · Pró-rata · Valor · Situação · Pix**, com a **composição** por baixo do total.
+**AS TRÊS PORTAS DIZEM O MESMO**, e é estrutural: a oferta pública, o convite de recriação e a visita
+do consultor leem todos `comercial.catalogoDaPagina()`. Uma página com a sua cópia da tabela seria a
+divergência a nascer — e foi exactamente uma divergência deste tipo que fez a oferta dizer «undefined
+professor(es)» a 27/11.
 
-**A SEGUNDA LIÇÃO, e é sobre provas:** a tabela tinha **seis** colunas desde 25/11/2026, e a prova
-media «tem SEIS colunas, e não sete — a ação não sai do ecrã». O número era um **proxy** da regra, e
-com as duas colunas novas ficou falso **sem que a regra fosse quebrada**: medido em navegador com a
-folha verdadeira, a tabela encolhe para dentro da `.rolagem-caixa` (900px de 1024 a 1600, 852px
-abaixo disso) com `scrollWidth === clientWidth`, e o botão fica dentro da caixa em todas as larguras de
-desktop; ao telemóvel (390px) ela rola — e rolava antes com seis. A asserção passou a medir **a
-regra** (a acção dentro da caixa, e o índice da coluna tirado do cabeçalho em vez de um
-`nth-child(5)` escrito à mão), com o número de colunas registado como facto. Uma prova que fixa a
-posição mede a posição; uma que fixa o proxy mede o proxy — e ambas deixam de medir o que importa no
-dia em que o desenho muda por decisão de quem manda.
-
-**A LIÇÃO QUE CUSTOU UMA VERSÃO, e fica escrita:** a primeira tabela punha a fracção («5,39 de 6») na
-coluna e a conta **não fechava** — 5,39 × R$ 9,90 dá R$ 53,36 e a fatura usava R$ 53,33, porque o
-pró-rata se calcula em cêntimos e a fracção é o mesmo número arredondado a duas casas. A correção
-**não** foi arredondar o dinheiro à fracção (seria cobrar R$ 11,48 onde o mês deve R$ 11,50): foi pôr
-na célula o número que a fatura usa — o **dinheiro** — e deixar a fracção como **equivalente**, com
-«≈» a dizer que não é para multiplicar. Um número que se mostra e não soma para o total ao lado faz
-desconfiar da fatura inteira.
-
-**A PROVA:** `provar-o-prorata-e-a-virada` 34 → **42** (a ordem das colunas, o dinheiro na célula, a
-soma que fecha, e a tabela irmã no painel dela); `provar-o-repasse-as-familias` 32 → **41** (o tecto
-publicado na oferta e na nota da família, e a nota renderizada com o valor do catálogo);
-`provar-conciliacao-do-painel` 94 → **98** (com a asserção das colunas reescrita para medir a regra, e
-o índice tirado do cabeçalho); `provar-as-telas` **42**. As duas peças
-medidas em navegador com a folha verdadeira: a oferta a 830×97 (1280px) e 292×218 (390px), e a nota da
-família em `.aviso` sobre `--header-height:0px` — nenhuma com transbordo horizontal.
+**A PROVA:** `provar-o-que-o-plano-vende` (**33**, novo) — o catálogo não promete o que não se vende,
+sobra a franquia, a página não imprime consultas nem contagem de gente, as três portas concordam, e a
+oferta e o financeiro dizem a mesma franquia do mesmo plano. Três mutações mordem (pôr «Uma turma, um
+professor» no resumo reprova 1; voltar a imprimir as consultas reprova 1; tirar a nota reprova 2).
+`provar-a-cobranca-por-aluno` 34 → **36** e `provar-o-repasse-as-familias` 41 → **46**, com as
+asserções a medir a decisão nova: o número do repasse **não** se escreve na oferta, e o intervalo
+**sim**. `provar-pagina-publica` 86 e `check-identidade` 23/23. A oferta medida em navegador: os três
+cartões mostram «Inclui 130/320/500 aulas por mês» e o intervalo, sem erro de consola.
 
 ## O que está pendente
 

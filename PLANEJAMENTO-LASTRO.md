@@ -4798,9 +4798,65 @@ curso, e nada no código o sugere.
 |:--|:--|
 | `biblioteca/comercial/planos.json` | `repasseAsFamilias` (tecto, unidade, periodicidade, `medidor: null`) e `_notaDoRepasseAsFamilias` — a **fonte única** |
 | `motor/nucleo/comercial.js` | `tetoDoRepasse`, `margemDoRepasse`, `alunosQuePagamOSistema`, `precoMinimoAFamilia`; o catálogo da página leva o tecto e a margem de cada degrau |
-| a oferta (`raiz/index.html`) | **diz o tecto**, do catálogo: «pode cobrar até R$ 29,90 por aluno, por mês — ou incluir esse acesso». Sem tecto no catálogo, o bloco desaparece |
+| a oferta (`raiz/index.html`) | **diz o tecto e o intervalo por degrau**, do catálogo: «você pode cobrar de R$ 16,89 a R$ 29,90 por aluno, por mês\*». O **valor que a escola paga** não se escreve — um asterisco remete para o aceite do contrato |
 | a página da família (`producao.js` → `pagina-de-documento.js`) | a **nota do rodapé**: o sistema não cobra nada à família; o limite é R$ 29,90/mês |
-| prova | `experimentos/provar-o-repasse-as-familias.js` (41 asserções, e três mutações mordem) |
+| provas | `experimentos/provar-o-repasse-as-familias.js` (46) · `experimentos/provar-o-que-o-plano-vende.js` (33) — três mutações mordem em cada |
+
+### 5. O cartão do plano: o que se vende, e o que se cala *(11/12/2026)*
+
+> «O plano básico de 69,90 por mês tá certo. Essa parte que a gente coloca ali a destrinchando de
+> que é uma turma, um professor, as consultas do primeiro degrau do catálogo inclui 130 aulas por mês
+> e sete consultas. **A gente não tem mais isso.** Olha a documentação. **Você tá vendendo um negócio
+> errado.** […] O que a gente consegue medir e entregar e que é custo nosso […] é a **quantidade de
+> aulas por mês**. É isso. […] E inclusive não tá de acordo com o financeiro.»
+
+**O DEFEITO, e eram dois numa linha.** O cartão dizia «Uma turma, um professor. As consultas do
+primeiro degrau do catálogo.» e «Inclui 130 aulas por mês · 7 consultas»:
+
+1. **Um limite de gente que não existe.** Professores e alunas são a **referência interna** de
+   tamanho que o §L9c usa para a capacidade da infraestrutura — e o §ADITIVO §2 já proibia
+   apresentá-los como limite comercial. Um número que se mostra é um número que se pode **exigir**:
+   a escola que lesse «1 professor» podia reclamar contra o sistema no dia em que tivesse dois.
+2. **Uma distribuição de perguntas que já não é a pergunta.** Os 7/14/46 vêm do §5 do
+   `PLANO-PERGUNTAS-DA-PROVENIENCIA`, que declara por escrito: «a distribuição por plano (7 / 14 / 46)
+   **deixou de ser a pergunta**». A oferta estava a vender uma divisão que o próprio planejamento
+   tinha reformado.
+
+**O QUE PASSA A SER DITO, e é tudo o que se mede:**
+
+```
+plano  =  franquia de aulas por mês  +  valor por aluno activo (o do degrau)
+```
+
+Duas parcelas, e as duas são custo do sistema e facto verificável. Nada mais. Os campos
+`professores`, `alunos` e `consultas` **ficam no catálogo** — os dois primeiros são a referência
+interna, e o terceiro é a distribuição reformada —, e o que sai é o **texto que os apresentava como
+se fossem o que se vende**. A nota está em `_notaDosResumos`.
+
+**E O PREÇO QUE A ESCOLA PAGA SAIU DO CARTÃO, POR DECISÃO DELA:** «não quero tornar público o valor
+que ela me repassa […]. Então o valor que ela me repassa vai ficar dentro do contrato, do aceite.» O
+que entra no lugar é a **margem dela** — o intervalo entre o ponto em que a linha fecha e o tecto:
+
+| plano | a escola pode cobrar | o mínimo desce com mais alunas |
+|:--|:--|:--|
+| Básico | **R$ 16,89 a R$ 29,90** | sim — a mensalidade do plano é fixa |
+| Intermediário | **R$ 10,40 a R$ 29,90** | sim |
+| Avançado | **R$ 7,46 a R$ 29,90** | sim |
+
+**O mínimo é dito com o número de alunas que o degrau espera servir**, e a página acrescenta que ele
+**desce** com mais alunas — senão o número vira um piso que ele não é. E o asterisco, por palavras
+dela: «\*Valores por aluno conforme faixa/franquia e condições discriminadas no aceite do contrato.»
+
+**O QUE ISTO CUSTA, e fica declarado.** A escola que contrata pela página **não vê o preço por aluno**
+que vai pagar; vê que ele existe e que o contrato o discrimina. A proprietária aceitou o risco e
+argumentou-o: «qualquer um pode descobrir e não tem problema nenhum […] ela faz o contrato, assina, lê
+o contrato, descobre o que quer descobrir e aí cancela em sete dias.» A contrapartida é que o
+**aceite tem de trazer o número** — se não trouxer, a oferta fica omissa e não apenas discreta.
+
+**As três portas dizem o mesmo**, porque as três leem `comercial.catalogoDaPagina()`: a oferta
+pública (a escola cria a sua), o **convite de recriação** (o professor recria) e a **visita do
+consultor**. Uma página com a sua própria cópia da tabela seria a divergência a nascer — e foi uma
+divergência deste tipo que fez a oferta dizer «undefined professor(es)» a 27/11.
 
 **A invariante que a prova guarda, e que protege a escola:** em todo plano pago o tecto é **maior** do
 que o valor por aluno. Se um dia não for, o repasse deixa de ser um convite e passa a ser uma

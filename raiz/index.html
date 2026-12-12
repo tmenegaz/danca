@@ -280,6 +280,19 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                 <legend>Capacidade a mais (por lote, na mensalidade)</legend>
               </fieldset>
               <p class="etapa-campo largo res" id="resumo-do-plano"></p>
+              <!-- A NOTA DA ESTRELA (11/12/2026). Ela existe porque os cartões passaram a falar do que
+                   a ESCOLA pode cobrar, e a oferta deixou de dizer o que ela PAGA por aluno — um
+                   número que se mostra é um número que se pode exigir, e a decisão é que ele fique
+                   no aceite, discriminado. Mas uma oferta sem NENHUMA palavra sobre a conta por
+                   aluno seria omissa, e não discreta: esta nota diz que a conta existe, que ela
+                   segue a faixa do plano, e onde é que fica fechada. A formulação é da proprietária:
+                   «*Valores por aluno conforme faixa/franquia e condições discriminadas no aceite do
+                   contrato.» -->
+              <p class="sub etapa-campo largo" id="nota-do-asterisco">
+                &#42; Valores por aluno conforme a faixa do plano e as condições discriminadas no
+                aceite do contrato. A mensalidade soma a franquia de aulas, os pacotes que você
+                contratar e o valor por aluno activo — o contrato detalha cada parcela.
+              </p>
             </div>
           </section>
 
@@ -1291,6 +1304,12 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
            * R$ 149,90 tem de ver de onde vêm os R$ 50. Um número único que não se explica é o que
            * faz a pessoa desistir no passo do pagamento. */
           var PLANO = "";
+          /* A ESTRELA DA REMISSÃO PARA O CONTRATO (11/12/2026). Ela acompanha todo o valor por
+           * aluno que a página diz, porque o número que a ESCOLA paga não se escreve aqui: fica
+           * discriminado no aceite, e o asterisco é o que impede a oferta de parecer omissa. A nota
+           * que a explica está fixa no HTML, ao fim da lista dos planos — uma por cartão seria a
+           * mesma frase três vezes. */
+          var ESTRELA = "\u002a";
           var LOTES = { professores: [], alunos: [] };
 
           function planoEscolhido() { return PLANO; }
@@ -1357,21 +1376,48 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                *     escola por ter mais pessoas cadastradas.»
                *
                * O que se mostra é o que se vende: a franquia mensal de aulas e as consultas. */
-              mi.appendChild(document.createTextNode("Inclui " + (Number(pl.aulas) || 0)
-                + " aulas por mês · " + pl.consultas + " consultas"));
-              /* A COBRANÇA POR ALUNO (11/12/2026) — a parcela que se soma à mensalidade por cada
-               * aluno ativo, e o número sai do catálogo como o preço do plano.
+              /* O QUE O PLANO ENTREGA — A FRANQUIA E MAIS NADA (11/12/2026).
                *
-               * ELA VOLTA A FALAR DE ALUNOS, E ISSO É DE PROPÓSITO. O §ADITIVO §2 do
-               * PLANEJAMENTO-LASTRO proibia «exibir limites comerciais de professores e alunos na
-               * oferta» — e um PREÇO por aluno não é um limite: não trava cadastro nenhum, e é a
-               * escola que o vê antes de contratar. O que continua proibido (e não se faz) é
-               * apresentar os 10/40/90 como teto. Quem decidiu foi ela, a 11/12/2026, e a nota
-               * está no catálogo (`_notaDaCobrancaPorAluno`) e no REGISTRO. */
-              if (Number(pl.porAluno) > 0) {
-                mi.appendChild(document.createElement("br"));
-                mi.appendChild(document.createTextNode("+ " + pl.porAlunoTexto
-                  + " por aluno ativo, por mês"));
+               * Aqui dizia «Inclui 130 aulas por mês · 7 consultas». A segunda metade era a
+               * distribuição 7/14/46 das perguntas, que o §5 do PLANO-PERGUNTAS-DA-PROVENIENCIA já
+               * tinha declarado «deixou de ser a pergunta»; a primeira é a única coisa que se
+               * vende e se mede. Fica a franquia. */
+              mi.appendChild(document.createTextNode("Inclui " + (Number(pl.aulas) || 0)
+                + " aulas por mês"));
+              /* A REFERÊNCIA DE MERCADO PARA A ESCOLA COBRAR — no lugar onde estava o PREÇO que
+               * ela paga (11/12/2026).
+               *
+               * «Eu quero tornar público que a escola pode oferecer até o valor de R$ 29,90. E não
+               * quero tornar público o valor que ela me repassa, tá? Então o valor que ela me
+               * repassa vai ficar dentro do contrato, do aceite.»
+               *
+               * O QUE SE DIZ É O INTERVALO DA ESCOLA, e ele é o argumento de venda: com este
+               * plano, cada aluno activo vale entre X e R$ 29,90 por mês para ela. O X é o ponto em
+               * que a mensalidade do plano se paga com o número de alunas que o degrau espera
+               * servir — e desce com mais alunas, o que também se diz, senão o número vira um piso
+               * que ele não é.
+               *
+               * O PREÇO QUE ELA PAGA NÃO DESAPARECE DO MUNDO: fica no contrato, e o asterisco
+               * remete para lá. A proprietária decidiu que o valor é público por aritmética
+               * («qualquer um pode descobrir e não tem problema nenhum»), mas não se escreve
+               * aqui — o cartão vende a margem dela, e o aceite discrimina a conta. */
+              var repasse = (catalogo.repasseAsFamilias || null);
+              var faixa = repasse && (repasse.porPlano || []).filter(function (x) {
+                return x.plano === pl.id;
+              })[0];
+              mi.appendChild(document.createElement("br"));
+              if (faixa && faixa.minimo && faixa.teto) {
+                mi.appendChild(document.createTextNode(
+                  "Você pode cobrar de " + faixa.minimo + " a " + faixa.teto
+                  + " por aluno, por mês" + ESTRELA));
+                var nota = document.createElement("span");
+                nota.className = "sub";
+                nota.textContent = " Quanto mais alunos, menor o mínimo: a mensalidade do plano é"
+                  + " fixa, e cada aluno a mais pesa menos nela.";
+                mi.appendChild(nota);
+              } else if (repasse && repasse.tetoTexto) {
+                mi.appendChild(document.createTextNode(
+                  "Você pode cobrar até " + repasse.tetoTexto + " por aluno, por mês" + ESTRELA));
               }
               texto.appendChild(mi);
               rotulo.appendChild(r);
@@ -1511,11 +1557,16 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
             conta.partes.forEach(function (p) { linhas.push(p); });
             /* A PARCELA POR ALUNO NA CONTA, E FORA DO TOTAL (11/12/2026). No dia da criação a
              * escola não tem aluno nenhum, e inventar-lhe um total com alunos seria cobrar por
-             * gente que não existe. O que se diz é o PREÇO UNITÁRIO, e diz-se que ele entra a
-             * partir do cadastro — a mesma frase que o cartão do plano já traz. */
+             * gente que não existe.
+             *
+             * O NÚMERO SAIU DAQUI A 11/12/2026, por decisão dela: «não quero tornar público o
+             * valor que ela me repassa […]. Então o valor que ela me repassa vai ficar dentro do
+             * contrato, do aceite.» O que fica é a EXISTÊNCIA da parcela, com o asterisco a
+             * remeter para o aceite — uma conta que dissesse só «R$ 69,90» e depois cobrasse mais
+             * seria pior do que esta, que diz que há mais uma parcela e onde ela é explicada. */
             var porAluno = Number(conta.plano.porAluno) || 0;
             var sufixo = porAluno > 0
-              ? "  +  " + conta.plano.porAlunoTexto + " por aluno ativo"
+              ? "  +  valor por aluno activo" + ESTRELA
               : "";
             alvo.textContent = linhas.join("  ·  ") + sufixo
               + "  →  " + conta.total + " por mês";
@@ -1553,8 +1604,8 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
               ? (PAGINA.planos.assinaturas || []).filter(function (p) { return p.id === PLANO; })[0]
               : null;
             if (instrucoes && planoDaVez && Number(planoDaVez.porAluno) > 0) {
-              instrucoes.textContent += " A partir do cadastro, a mensalidade soma "
-                + planoDaVez.porAlunoTexto + " por aluno ativo.";
+              instrucoes.textContent += " A partir do cadastro, a mensalidade soma o valor por"
+                + " aluno activo" + ESTRELA + ".";
             }
             var dispensar = document.getElementById("dispensar-pagamento");
             if (dispensar) dispensar.disabled = !conta;
