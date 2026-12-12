@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-11T11:53:06-0300`
-Commit atual: `d195da9e` — docs(tools): etapa 2 fechada — as duas entregas no índice
+Gerado em: `2026-12-11T22:02:58-0300`
+Commit atual: `3c649bf7` — feat(estrutura): a cobrança por aluno — a mensalidade ganha a parcela que cresce com o cadastro
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,26 +85,26 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
-d195da9e docs(tools): etapa 2 fechada — as duas entregas no índice
-7f27f232 feat(tools): as duas entregas passam a ser declaradas no índice
-bacf76d2 docs(tools): etapa 1 fechada — a régua da turma no documento
-e71c5367 fix(tools): o documento diz com que régua mede (etapa 1 da Fase A)
-62b3c3ac docs(tools): etapa 5 fechada — o PO lido inteiro
-2a719519 fix(tools): o PO é lido inteiro — a dimensão musical e a linha de base saem da lacuna
-95721adb docs(tools): etapa 4 fechada, e o aviso que se contradizia
-31b4bcc5 fix(tools): a musicalidade registada passa a ser impressa (§2.2)
-26cb6e48 docs(tools): a etapa 3 fecha com as duas metades, e o número que a mede
-5abd8c64 fix(tools): as condições de contorno passam a ser de cada aluna — o último «—» por mentira
-02ee57b5 docs(tools): o registo das marcas que voltaram, e as duas que sobram por outra razão
-25ad5bbf fix(tools): as marcas voltam ao documento — o leitor casa as duas convenções de chave (§2.1)
-8922136f docs(tools): o registo da primeira etapa da Fase A — o nome do campo sai do papel
-0ee487dd docs(tools): a etapa 5 da Fase A fica meio — o §2.5 fechado, o 2.3 e o 2.4 por fazer
-0d30b77b fix(tools): o nome do campo sai do papel — a primeira etapa da Fase A (§2.5)
-c004a59c docs(estrutura): a linha secundária entra no catálogo — e a correcção do número que eu disse mal
-759dea3c fix(tools): a `.sub` sobe de gancho a peça — o painel do dono emitia-a 95 vezes sem a desenhar
-6b1551af docs(estrutura): o registo do IPv6 e da anamnese que dizia «pedida»
-9ebf04bc fix(estrutura): o muro compara a REDE do IPv6, e a anamnese feita deixa de dizer «pedida»
-93536c76 docs(estrutura): o HANDOFF regerado depois do muro
+3c649bf7 feat(estrutura): a cobrança por aluno — a mensalidade ganha a parcela que cresce com o cadastro
+c7581462 fix(estrutura): as duas páginas voltam a ter folha, o título preso, e a porta é a lista
+21b6db28 chore(tools): o menu da Área do Professor passa a ter «Relatórios» — um item só
+0ca85daf docs(relatorio): o catálogo, pergunta a pergunta — o que respondemos, com o quê, e o que espera por ela
+8473a4c2 feat(estrutura): a opção A nas duas páginas — a folha da casa e a listagem
+f2d93a50 fix(tools): a checagem passa a medir as duas páginas dos relatórios
+cbb28656 feat(experimentos): as duas páginas na bancada — propostas 8 e 9, com a folha verdadeira
+8e32bbce fix(estrutura): o vocabulário da casa, e os furos que o plano pedia
+f91314a7 feat(estrutura): o menu ganha a porta dos relatórios
+97467eac fix(experimentos): as provas da árvore publicada deixam de correr umas contra as outras
+d11f2cf3 feat(estrutura): a área do professor existe, com as cinco abas do ciclo
+74d4e380 fix(estrutura): a linha da aula diz o valor da turma, e não um rol de alunas
+4d69d971 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
+215ff201 chore(estrutura): fechar os derivados — âncoras e índices
+0da68560 feat(lancamento): a aula 01 e 02 e 03 e 04 e 05 e 06 de breu/demi-plie/breu-cortina-branca-bale-classico
+3b4a1845 feat(lancamento): a aula 01 e 02 e 03 e 04 e 05 e 06 de breu/demi-plie/breu-cortina-branca-bale-classico
+8c86c637 fix(estrutura): o segundo ajuste grava um JSON válido
+52c4d7ee chore(ciclo-01): pacote do Breu regerado com a tela nova
+fc553a25 fix(estrutura): o ajuste da aluna deixa de ser engolido pelo que já estava lançado
+5d19cae6 chore(estrutura): fechar os derivados — âncoras e índices
 ```
 
 ## Por professor
@@ -133,7 +133,7 @@ c004a59c docs(estrutura): a linha secundária entra no catálogo — e a correc�
 | Variante | .fipp | hash (12) | parentHash | po_state |
 |:--|:--|:--|:--|:--|
 | breu | ciclo-01-breu.fipp | `e81a3e1cf08c` | (vazio) | — |
-| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `ecb5993dbbaa` | (vazio) | Input_PO_Validado |
+| breu-cortina-branca-bale-classico | ciclo-01-breu-cortina-branca-bale-classico.fipp | `a3e662e90894` | (vazio) | Input_PO_Validado |
 
 ### fernando-franciose — 0 ciclo(s)
 
@@ -214,44 +214,70 @@ c004a59c docs(estrutura): a linha secundária entra no catálogo — e a correc�
 
 ## Última entrada do REGISTRO
 
-## 11/12/2026 — As duas entregas passam a ser declaradas no índice (etapa 2 da Fase A)
+## 11/12/2026 — A cobrança por aluno: a mensalidade ganha a parcela que cresce com o cadastro
 
-**O defeito, medido no `ciclos.json` de um ciclo real:** as 8 aulas do índice trazem `n, data, inicio,
-fim, marco, lancada, ancora, prazo, config` — e **nenhuma diz** «esta é a formativa». A regra existe e
-é simples (formativa = aula do meio, arredondando para cima; somativa = última), e o que faltava era
-**declarar o resultado**, e não voltar a calculá-lo em cada sítio.
+**A decisão, e as palavras são dela:** «além da estrutura de franquia/planos que já existe, entra uma
+cobrança **por aluno** vinculada aos planos, de forma que a escola seja recompensada conforme cresce e
+cadastra mais alunos, mantendo uma boa margem para a operação.»
 
-**A regra não foi reescrita, e é o ponto.** Ela já vive num sítio só — `tools/calendario.py`, que a
-publica em `AULA_FORMATIVA` desde sempre. O construtor do índice **lê** o que o calendário declarou.
-Se a fórmula fosse repetida em Python no construtor, o índice e o bloco do calendário podiam discordar
-sem ninguém notar — a família de defeito que este plano persegue.
+**O que foi decidido, e com os números dela:** R$ **9,90** por aluno no Básico, **7,90** no
+Intermediário (≈20 % de desconto) e **5,90** no Avançado (≈40 %), **somados** à base e aos pacotes de
+aulas. Três regras fechadas na mesma conversa: **uma** cobrança por aluno — não se multiplica por
+turmas nem por modalidades; sobre **todo aluno ativo** — quem tem `desligadaEm` não conta, e os
+10/40/90 do catálogo são referência de tamanho e **não** franquia gratuita; e **soma-se**, não
+substitui. Medido com o catálogo: Básico com 10 alunos = **R$ 168,90**; Intermediário com 40 =
+**R$ 415,90**; Avançado com 90 = **R$ 670,90**.
 
-**O campo é `entregas`, e só existe onde há entrega** (como o `config`): `["formativa"]` na aula do
-meio, `["somativa"]` na última. Um ciclo de **uma** aula declara as duas na mesma aula — porque é o
-que ela é, e não porque tenhamos escolhido uma. A `_nota` do índice passou a declarar o campo.
+**O QUE ISTO RETIFICA, e é a parte que tem de ficar escrita.** O §ADITIVO COMERCIAL de 17/11/2026 diz,
+em duas frases, duas coisas diferentes: «não usar essas quantidades para **calcular a mensalidade**
+nem para **bloquear** a escola por ter mais pessoas cadastradas». A primeira metade fica **retificada**
+— o aluno volta a ser eixo de receita. A segunda fica **de pé, sem excepção**: cadastrar continua a
+não ser recusado, e a franquia de aulas continua a ser o único limite comercial que a oferta mostra.
+A proibição de exibir **limites** de alunos fica; o que a oferta passa a mostrar é o **preço** por
+aluno, que não é um teto e não trava nada. É uma retificação declarada, e não uma contradição: o que
+17/11 protegia era a escola de ser travada por crescer; o que 11/12 quer é que ela pague conforme
+cresce, com o preço unitário a cair.
 
-**E o gerador PÁRA sem a formativa.** `AULA_FORMATIVA` vazia, ilegível, zero ou fora do ciclo → erro
-declarado, e nenhum índice escrito: um índice a que falta a entrega é exactamente o defeito que esta
-etapa fecha, e escrevê-lo em silêncio seria pior do que não o ter.
+**OS PONTOS QUE PRECISARAM DE MUDANÇA, e cada um respondia a uma pergunta diferente do**
+«onde está o preço?»:
 
-**As medidas.** `provar-as-duas-entregas` novo, **15 asserções**. E o método importa: o construtor é um
-bloco Python dentro de `tools/gerar-ciclo.sh`, e correr o gerador inteiro faria um pacote só para ler
-um campo. A prova **extrai o bloco do próprio script** (pela marca do comando, não por número de linha)
-e corre-o com um calendário de teste — não é uma cópia da regra, é o código que está em produção com a
-entrada controlada; se o bloco mudar de forma, a extracção falha alto. A secção B mede a concordância
-com `calendario.py` em 8, 7, 3 e 1 aulas: **os dois dizem a mesma aula**.
+| onde | o quê, e porquê |
+|:--|:--|
+| `biblioteca/comercial/planos.json` | `assinaturas[].porAluno` (9,90 · 7,90 · 5,90) e o bloco `cobrancaPorAluno` — a **fonte única**. A `_nota` do topo foi **emendada com data**, não reescrita: ela afirmava que os alunos não entram na mensalidade. |
+| `motor/nucleo/comercial.js` | `precoPorAluno`, `parcelaDosAlunos`, `contarAlunosAtivos`, `calcular({…, alunos})` e **`valorDoMes`** — a função nova, que é o coração da mudança (ver abaixo). |
+| `motor/nucleo/mensalidades.js` | a fatura dos meses **em aberto** passou a usar `valorDoMes`; o mês **pago** continua congelado no livro, e a parcela vai decomposta para o cartão a poder explicar. |
+| `motor/servidor/bastidores.js` · `motor/servidor/raiz.js` | a **contagem de alunos ativos** chega à fatura pela leitura do cadastro. A leitura é **estrita**: falha → `null`, nunca `0`. |
+| `raiz/index.html` · `motor/servidor/painel-html.js` | a oferta e o convite de recriação dizem «+ R$ 9,90 por aluno ativo, por mês» — o preço **unitário**, e nunca um total com gente que não existe. |
 
-**Quatro mutações, todas mordem:** a formativa deixar de ser declarada → **8**; a somativa → **4**; o
-campo aparecer vazio em todas as aulas → **2**; o gerador adivinhar em vez de parar → **4**.
-`correr-provas --mudou tools/gerar-ciclo.sh` → **0 regressões**.
+**AS TRÊS DECISÕES DE IMPLEMENTAÇÃO QUE NÃO SÃO ÓBVIAS, e as três foram medidas:**
 
-**Uma prova saiu da lista das vermelhas.** `provar-cabecalho-do-documento` passou a verde — medida três
-vezes seguidas e uma dentro da varredura em paralelo. Fica fora de `provas-vermelhas.json` pelo motivo
-que a própria lista escreve: uma prova que passa dentro dela é a próxima regressão dela a passar em
-silêncio. Restam **99** declaradas.
+1. **O valor não se congela no contrato.** No dia da criação a escola não tem aluno nenhum; guardar
+   a soma faria a mesma fatura com 3 e com 40 alunos. `valorDoMes` recalcula a cada mês **em aberto**.
+2. **A base é a do CONTRATO, e não a do catálogo.** `valorCentavos` é o que foi acordado com aquela
+   escola; recalculá-lo pela tabela de hoje mudaria o preço de quem contratou antes de uma mudança de
+   tabela. A parcela nova é que se calcula — o unitário vem do plano do contrato, a quantidade do
+   cadastro. (Uma escola que paga R$ 79,90 acordados continua a pagar R$ 79,90 **mais** os alunos.)
+3. **Sem contagem, não há zero.** Uma leitura falhada faria a fatura cair para a base e ninguém, do
+   lado de quem cobra, o notaria. `null` é «não contei», `0` é «não tem alunos» — e a fatura usa o
+   valor gravado quando não contou. É a mesma disciplina do `ancora: null` e do consumo que não se
+   inventa.
 
-**Fica dito o caminho até ao ecrã** — o mesmo das etapas anteriores: `publicacao/` é saída gerada e não
-versionada, e o campo só aparece no índice publicado quando o pacote for gerado outra vez.
+**E A CORRECÇÃO QUE O TRABALHO DESTAPOU, ao lado:** o §10.4 do `CUSTO-DOS-FLUXOS.md` dizia
+**100 / 300 / 800** aulas — as franquias do aditivo de 17/11, que eram **proposta** —, e o catálogo
+fixou **130 / 320 / 500** a 25/11. Duas tabelas com números diferentes para a mesma coisa. Os valores
+passam a ser os do catálogo (e o R$/aula com eles: 0,538 · 0,312 · 0,280; a migração às 190 e 400
+aulas). As tabelas de margem dos §10.5 e §10.6 ficam **marcadas como pendentes de recálculo**, e
+diz-se em vez de se reescrever: um número de margem recalculado a correr seria a mesma família de erro.
+
+**O QUE FICA EM ABERTO, e é dela:** o **pró-rata** do mês de entrada (hoje cobra-se o mês inteiro), o
+**custo marginal de uma ficha** (não medido) e o **ponto de viragem** em que subir de degrau passa a
+ser mais barato do que ficar e pagar por aluno. As três estão declaradas no §ADITIVO COMERCIAL II §3 e
+na decisão **204** do `ESTADO-ATUAL.md`.
+
+**A PROVA:** `provar-a-cobranca-por-aluno` **34 asserções**, e **duas mutações mordem** — tirar a
+parcela do total reprova 5, e transformar «sem contagem» em zero reprova 4.
+`provar-a-franquia-de-aulas` (43), `provar-a-cobranca-pix` (102) e `provar-o-financeiro-que-fica` (35)
+continuam verdes; `correr-provas` **0 regressões** sobre a base; `check-identidade` **23/23**.
 
 ## O que está pendente
 
