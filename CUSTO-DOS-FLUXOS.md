@@ -1204,15 +1204,21 @@ Cada plano entrega uma **quantidade de aulas contratada**, e é esse o limite. E
 
 | plano | aulas/mês | preço | R$/aula | acima da franquia |
 |:--|--:|--:|--:|:--|
-| **Básico** | **100** | R$ 69,90 | R$ 0,699 | excedente a **R$ 0,50/aula** |
-| **Intermediário** | **300** | R$ 99,90 | R$ 0,333 | excedente a **R$ 0,50/aula** |
-| **Avançado** | **800** | R$ 139,90 | R$ 0,175 | excedente a **R$ 0,50/aula** |
+| **Básico** | **130** | R$ 69,90 | R$ 0,538 | excedente a **R$ 0,50/aula** |
+| **Intermediário** | **320** | R$ 99,90 | R$ 0,312 | excedente a **R$ 0,50/aula** |
+| **Avançado** | **500** | R$ 139,90 | R$ 0,280 | excedente a **R$ 0,50/aula** |
+
+> **CORRIGIDO A 11/12/2026.** Esta tabela dizia **100 / 300 / 800** — as franquias do §ADITIVO de
+> 17/11, que eram **proposta** —, e o catálogo (`biblioteca/comercial/planos.json`) fixou
+> **130 / 320 / 500** a 25/11/2026. Duas tabelas com números diferentes para a mesma coisa é a
+> deriva que esta secção existe para não ter: os valores passam a ser os do catálogo, e o R$/aula
+> com eles (0,538 · 0,312 · 0,280 — os mesmos que o comentário do `pacotesDeAulas` já usava).
 
 O excedente tem nome e preço: `pacotesDeAulas` — 20 aulas por R$ 10, 50 por R$ 25, 100 por R$ 50 —
 sempre a **R$ 0,50 a aula**, e o comentário do catálogo diz por que é esse valor: tem de ser **mais caro
 que a aula do plano seguinte** (senão ninguém migra) e **mais barato que a aula do Básico** (senão
-ninguém compra no degrau de entrada). A migração do Básico acontece às **160 aulas**, a do
-Intermediário às **380**.
+ninguém compra no degrau de entrada). A migração do Básico acontece às **190 aulas**, a do
+Intermediário às **400**.
 
 **E o sistema já sabe calcular isto:** `comercial.situacaoDaFranquia({ contrato, aulasUsadas })`
 devolve os quatro estados — `folga` · `perto` · `limite` · `passou` —, o `excedente`, o `restantes` e a
@@ -1222,6 +1228,13 @@ distinção que ele guarda é a que interessa: `aulasUsadas: null` («não conte
 nenhuma»).
 
 ### 10.5 A tabela — uma escola em cada plano, dentro da franquia
+
+> **AS DUAS TABELAS SEGUINTES (10.5 e 10.6) AINDA USAM 100 / 300 / 800**, as franquias do
+> §ADITIVO de 17/11, e o catálogo fixou **130 / 320 / 500** a 25/11 (ver a correcção do §10.4). As
+> contas de margem abaixo estão certas **para aquela premissa** e ficam **pendentes de recálculo** —
+> e diz-se em vez de se reescrever: um número de margem recalculado a correr seria a mesma família de
+> erro que esta secção persegue. O que **não** muda é a conclusão que importa: uma escola sozinha
+> cabe na cota gratuita em qualquer dos três degraus (260, 640 e 1 000 minutos contra os 2 000).
 
 É o caso **normal**, e é o que a pergunta dela quer dizer: o cliente contrata 100, 300 ou 800 aulas e
 não passa disso.
@@ -1237,6 +1250,30 @@ não passa disso.
 
 **Cada uma sozinha custa zero** — 200, 600 e 1 600 minutos contra os 2 000 do plano gratuito. Só a
 partir da **segunda escola do Avançado** é que a cota estoura.
+
+### 10.5.1 A cobrança por aluno — a receita que sobe com o cadastro *(11/12/2026)*
+
+A 11/12/2026 a mensalidade ganhou uma **terceira parcela**: `plano + pacotes + alunos ativos × valor
+por aluno` (R$ 9,90 · 7,90 · 5,90 — §ADITIVO COMERCIAL II do `PLANEAMENTO-LASTRO.md`). O que isso
+faz à conta desta secção, e é o que interessa a quem lê custo:
+
+| | Básico | Intermediário | Avançado |
+|:--|--:|--:|--:|
+| base (a franquia de aulas) | R$ 69,90 | R$ 99,90 | R$ 139,90 |
+| por aluno ativo | R$ 9,90 | R$ 7,90 | R$ 5,90 |
+| **receita com a referência do degrau** (10 · 40 · 90 alunos) | **R$ 168,90** | **R$ 415,90** | **R$ 670,90** |
+| acrescento sobre a base | +142 % | +316 % | +380 % |
+
+**A receita deixa de ser plana.** As tabelas dos §10.5 e §10.6 continuam certas para a **base** e
+passam a ser um **piso**: cada aluno ativo acrescenta o valor do degrau, e o custo de infraestrutura
+não cresce na mesma proporção — o cadastro de um aluno não dispara job nenhum, e é o *lançamento* da
+aula que consome Actions. É por isso que a decisão fala de «boa margem».
+
+**O que NÃO se pode afirmar, e fica declarado.** O **custo marginal de uma ficha** não está medido
+nesta secção: o §ADITIVO §2 do planejamento já disse que não é zero (KV, índice, workflow de
+derivados), e a magnitude não foi medida. Enquanto não for, a margem por aluno é **receita
+conhecida contra custo desconhecido** — e um número calculado sobre um custo desconhecido é a
+família de erro que esta secção persegue. A medição fica pendente, ao lado das outras desta secção.
 
 ### 10.6 Quantas escolas — e onde (não) começa o prejuízo
 

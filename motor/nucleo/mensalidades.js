@@ -596,7 +596,7 @@ function instanteDoEnsaio({ contrato, ensaio, agora } = {}) {
  * O DADO NÃO SE PERDE em nenhum dos dois: o livro é o mesmo, e o que muda é o recorte de quem lê.
  */
 function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
-  cobrancas, contagem, fonteDaContagem, ciclos, incluirRelacoesAnteriores, ate } = {}) {
+  cobrancas, contagem, fonteDaContagem, ciclos, incluirRelacoesAnteriores, ate, alunos } = {}) {
   /* `aulasUsadas` chega de FORA, e é opcional de propósito: quem conta as aulas tem o plano
    * próprio (PLANO-CONTADOR-DE-AULAS.md) e ainda não existe. Sem ele, a franquia é mostrada e
    * o consumo é omitido — ver o comentário no `franquia` do objecto devolvido. */
@@ -633,7 +633,16 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
    * campo dariam três respostas no dia em que uma delas ganhasse uma reserva. Ver
    * `comercial.valorDoContrato`: o defeito que o motivou foi o registo da `breu` perder o
    * `valorCentavos` e o painel passar a dizer R$ 0,00. */
-  const valorDaVez = comercial.valorDoContrato(c);
+  /* A FATURA DO MÊS — e ela passou a depender de QUANTOS ALUNOS a escola tem (11/12/2026). O
+   * `valorDoContrato` lê o número gravado na criação, quando a escola não tinha aluno nenhum;
+   * `valorDoMes` recalcula plano + pacotes + alunos ativos × preço por aluno. Quando a contagem de
+   * alunos não vem (quem chama não a leu), `valorDoMes` devolve o valor gravado — e diz isso na
+   * `origem`, em vez de fingir que contou. */
+  const valorDaVez = comercial.valorDoMes({ contrato: c, alunos });
+  /* A PARCELA DOS ALUNOS, para o cartão e a fatura a poderem mostrar decomposta. `null` quando o
+   * plano não tem valor por aluno ou quando não se contou — nunca um zero inventado. */
+  const parcelaDosAlunos = (valorDaVez && valorDaVez.decomposicao)
+    ? valorDaVez.decomposicao.alunos : null;
 
   /* ── AS RELAÇÕES: OS CONTRATOS QUE A ESCOLA JÁ TEVE *(01/12/2026)* ─────────────────────────
    *
@@ -1085,6 +1094,12 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
      * campo próprio faltou e que o preço foi reconstruído — e a página escreve-o ao lado, para
      * ninguém confundir uma reserva com o preço contratado. */
     valorOrigem: valorDaVez ? valorDaVez.origem : null,
+    /* A PARCELA DOS ALUNOS (11/12/2026) — o que a fatura tem a mais por causa do cadastro, com o
+     * unitário e a quantidade. `null` quando não se contou; o cartão não escreve «0 alunos» sobre
+     * uma contagem que não foi feita. */
+    porAluno: parcelaDosAlunos,
+    /* A DECOMPOSIÇÃO INTEIRA, para o cartão poder explicar o total em vez de o afirmar. */
+    decomposicaoDoValor: (valorDaVez && valorDaVez.decomposicao) || null,
     plano: c.plano || null,
     planoNome: c.planoNome || null,
     capacidade: c.capacidade || null,

@@ -561,6 +561,15 @@ declarado é **não registrado**, não é «professor nenhum».
 
 ## 5. O que cada plano comercial entrega
 
+> **A UNIDADE COMERCIAL MUDOU DUAS VEZES DEPOIS DESTA SECÇÃO, e o texto abaixo fica como registo.**
+> A 17/11/2026 a unidade passou a ser a **aula processada**, com franquias mensais de 100 / 300 / 800
+> (§ADITIVO COMERCIAL do `PLANEJAMENTO-LASTRO.md`), e a distribuição por plano (7 / 14 / 46) deixou
+> de ser a pergunta: hoje a pergunta é **que perguntas são entregues como relatório** e **que
+> perguntas são a operação**. A 11/12/2026 entrou ainda uma **cobrança por aluno** (R$ 9,90 · 7,90 ·
+> 5,90 por aluno ativo), que **não distribui perguntas** — é receita, não funcionalidade —, e por
+> isso não altera a tabela das 76: um plano entrega as mesmas perguntas com 10 ou com 100 alunos.
+> Ver o §ADITIVO COMERCIAL II.
+
 ### 5.1 O erro de partida: quantidade não é regra de negócio
 
 **Correção de rota (18/10/2026).** A primeira versão deste documento propôs **6 / 15 / 55** e

@@ -1064,8 +1064,14 @@ function paginaDoConvite({ escola, nome, token, catalogo, pix, estado, retrato, 
      * que a confirmação de perda de dados compara com o retrato da escola (quantos documentos dela
      * cabem no degrau novo). Sem eles a pergunta «vão perder-se 12 professores, confirma?» deixava
      * de ser feita — e ela pediu-a por palavras próprias. */
-    + ' data-inclui="' + esc('inclui ' + (Number(p.aulas) || 0) + ' aulas por mês') + '">'
-    + esc(p.nome) + ' — ' + esc(p.precoTexto || '') + '</option>').join('');
+    + ' data-inclui="' + esc('inclui ' + (Number(p.aulas) || 0) + ' aulas por mês') + '"'
+    /* A PARCELA POR ALUNO (11/12/2026) — em texto, para a linha do valor a poder dizer sem uma
+     * segunda formatação no cliente. Vazia quando o plano não cobra por aluno (a consultoria),
+     * e é a ausência que a frase do valor lê para se calar. */
+    + ' data-por-aluno="' + esc(Number(p.porAluno) > 0 ? (p.porAlunoTexto || '') : '') + '">'
+    + esc(p.nome) + ' — ' + esc(p.precoTexto || '')
+    + (Number(p.porAluno) > 0 ? esc(' + ' + (p.porAlunoTexto || '') + ' por aluno') : '')
+    + '</option>').join('');
   const moeda = String((catalogo && catalogo.moeda_simbolo) || 'R$');
   const emReais = (v) => moeda + ' ' + (Math.round(Number(v) * 100) / 100).toFixed(2).replace('.', ',');
 
@@ -1423,9 +1429,15 @@ const SCRIPT_DO_CONVITE = '<script>(function(){' +
   '    var v=Number(c.getAttribute("data-centavos")||0);extra+=v;' +
   '    partes.push("+"+c.getAttribute("data-aulas")+" aulas ("+reais(v)+")");}' +
   '  var inclui=o.getAttribute("data-inclui")||"";' +
+  /* A PARCELA POR ALUNO (11/12/2026) — dita como UNITÁRIO, e não somada. O total aqui é o do
+   * primeiro mês, e quantos alunos a escola terá depois de recriada não é uma conta que esta
+   * página possa afirmar: o retrato é o que ela TEM, não necessariamente o que fica. Um número
+   * somado a partir de uma suposição seria a fatura errada mostrada como se fosse a certa. */
+  '  var porAluno=o.getAttribute("data-por-aluno")||"";' +
   '  return {total:reais(base+extra),' +
   '    texto:o.textContent.split(" — ")[0]+": "+reais(base)+(inclui?" ("+inclui+")":"")' +
   '      +(partes.length?" · "+partes.join(" · "):"")' +
+  '      +(porAluno?"  +  "+porAluno+" por aluno ativo":"")' +
   '      +"  →  "+reais(base+extra)+" por mês"};}' +
   'function mostrarValor(){if(!valor)return;var c=conta();' +
   'valor.textContent=c?("Primeira mensalidade — "+c.texto):"";}' +

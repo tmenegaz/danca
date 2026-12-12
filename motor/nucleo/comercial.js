@@ -25,6 +25,13 @@ const EXTENSOES = Array.isArray(CATALOGO.extensoes) ? CATALOGO.extensoes : [];
 /** Os pacotes de aulas — o eixo que substituiu os lotes de gente (17/11/2026). */
 const PACOTES = (CATALOGO.pacotesDeAulas && Array.isArray(CATALOGO.pacotesDeAulas.itens))
   ? CATALOGO.pacotesDeAulas.itens : [];
+/* A COBRANÇA POR ALUNO (11/12/2026) — o eixo que voltou à mensalidade, e a nota inteira está no
+ * catálogo (`_notaDaCobrancaPorAluno`). O que este módulo guarda dela é UMA coisa: a quantidade de
+ * alunos que o plano já inclui. Hoje é zero — todo aluno ativo é cobrado —, e é zero por DECISÃO,
+ * não por omissão: a prova `provar-a-cobranca-por-aluno` mede que um contrato com dez alunos cobra
+ * dez. Se um dia houver franquia gratuita, muda no catálogo e o cálculo obedece. */
+const COBRANCA_POR_ALUNO = CATALOGO.cobrancaPorAluno || {};
+const ALUNOS_INCLUIDOS = Math.max(0, Math.round(Number(COBRANCA_POR_ALUNO.incluidos) || 0));
 
 /** O dinheiro não se guarda em vírgula flutuante, e é por isso que a conta é em cêntimos. */
 function centavos(valor) {
@@ -56,6 +63,74 @@ function extensoesDoPlano(id) {
   return EXTENSOES.filter((e) => e && Array.isArray(e.em) && e.em.indexOf(alvo) !== -1);
 }
 
+/**
+ * O PREÇO POR ALUNO DE UM PLANO, em cêntimos (11/12/2026).
+ *
+ * `0` quando o plano não declara valor por aluno — a consultoria, que é demonstração, e qualquer
+ * plano que o catálogo venha a ter sem este eixo. Zero aqui quer dizer «não há cobrança por aluno
+ * neste plano», e é uma afirmação do catálogo; o que NÃO se faz é devolver `null` e deixar quem
+ * chama somar com `undefined` — isso daria `NaN` num total, e um total `NaN` não se vê.
+ */
+function precoPorAluno(id) {
+  const plano = assinaturaPorId(id);
+  if (!plano) return 0;
+  const n = Number(plano.porAluno);
+  return Number.isFinite(n) && n > 0 ? centavos(n) : 0;
+}
+
+/** O mesmo, em texto — `R$ 9,90`. */
+function precoPorAlunoEmTexto(id) {
+  return precoEmTexto(precoPorAluno(id) / 100);
+}
+
+/**
+ * QUANTOS ALUNOS CONTAM — a regra da cobrança, e ela é uma linha (11/12/2026).
+ *
+ * «Incidem sobre todos os alunos ativos»: quem tem `desligadaEm` saiu, e não se cobra por quem já
+ * não está. A leitura do cadastro é de quem chama (KV); esta função é pura para poder ser medida
+ * sem store, e tolera as duas formas que a lista já teve — o registo com `desligadaEm` e o apelido
+ * solto dos registos antigos (que nunca tem saída, e por isso conta).
+ */
+function contarAlunosAtivos(registos) {
+  const lista = Array.isArray(registos) ? registos : [];
+  return lista.filter((r) => {
+    if (r && typeof r === 'object') return !String(r.desligadaEm || '').trim();
+    return Boolean(String(r == null ? '' : r).trim());
+  }).length;
+}
+
+/**
+ * A PARCELA DOS ALUNOS, em cêntimos — e ela distingue TRÊS coisas que se confundem:
+ *
+ *   · `quantidade: 0`  — a escola não tem aluno nenhum, e a parcela é zero a sério;
+ *   · `quantidade: null` — NÃO SE CONTOU (a leitura do cadastro falhou, ou quem chama não a fez).
+ *     A parcela é `null`, e o total NÃO a inclui: um zero seria a afirmação de que a escola não tem
+ *     alunos, e sobre uma contagem que não se fez isso é falso. É a mesma disciplina do
+ *     `ancora: null` e do consumo que não se inventa.
+ */
+function parcelaDosAlunos(id, alunos) {
+  const unitario = precoPorAluno(id);
+  const semContagem = alunos === null || alunos === undefined || alunos === '';
+  if (semContagem) {
+    return { quantidade: null, incluidos: ALUNOS_INCLUIDOS, cobrados: null,
+      unitarioCentavos: unitario, unitario: precoEmTexto(unitario / 100), centavos: null,
+      texto: null, contado: false };
+  }
+  const quantidade = Math.max(0, Math.round(Number(alunos) || 0));
+  const cobrados = Math.max(0, quantidade - ALUNOS_INCLUIDOS);
+  const centavosDaParcela = unitario * cobrados;
+  return {
+    quantidade,
+    incluidos: ALUNOS_INCLUIDOS,
+    cobrados,
+    unitarioCentavos: unitario,
+    unitario: precoEmTexto(unitario / 100),
+    centavos: centavosDaParcela,
+    texto: precoEmTexto(centavosDaParcela / 100),
+    contado: true,
+  };
+}
+
 /** Os lotes de um eixo (`professores` ou `alunos`), como a página os mostra. */
 function lotesDe(eixo) {
   const lista = (LOTES && LOTES[eixo]) || [];
@@ -70,7 +145,7 @@ function lotesDe(eixo) {
  * é RECUSADA (e não arredondada para a mais próxima): um preço que não é o da tabela é um preço
  * que ninguém decidiu.
  */
-function calcular({ assinatura, lotes, pacotes } = {}) {
+function calcular({ assinatura, lotes, pacotes, alunos } = {}) {
   const plano = assinaturaPorId(assinatura);
   if (!plano) return { ok: false, erro: 'escolha um plano' };
   const base = centavos(plano.preco);
@@ -105,7 +180,14 @@ function calcular({ assinatura, lotes, pacotes } = {}) {
 
   if (erros.length) return { ok: false, erro: erros[0], erros };
 
-  const total = base + capacidade;
+  /* A PARCELA DOS ALUNOS — a cobrança de 11/12/2026, que se SOMA à base e aos pacotes.
+   *
+   * `alunos` chega como NÚMERO (a contagem de alunos ativos, feita por quem tem o cadastro) ou
+   * ausente. Ausente, a parcela é `null` e o total NÃO a inclui — nunca um zero. Ver
+   * `parcelaDosAlunos`: um total que dissesse R$ 69,90 porque não se contou seria a mentira que o
+   * `valorDoContrato` nasceu para corrigir, agora com um número a mais. */
+  const porAluno = parcelaDosAlunos(plano.id, alunos);
+  const total = base + capacidade + (porAluno.centavos || 0);
   return {
     ok: true,
     assinatura: plano.id,
@@ -120,6 +202,12 @@ function calcular({ assinatura, lotes, pacotes } = {}) {
     pacotes: aulasCompradas,
     baseCentavos: base,
     capacidadeCentavos: capacidade,
+    /* A PARCELA DOS ALUNOS, decomposta: a página mostra o unitário, a quantidade e o que dá — e
+     * é isso que faz o número ser conferível em vez de aparecer somado. `centavos: null` quer
+     * dizer «não se contou», e o total também não a tem. */
+    porAluno,
+    porAlunoCentavos: porAluno.centavos,
+    semContagemDeAlunos: !porAluno.contado,
     descontoCentavos: 0,
     totalCentavos: total,
     base: precoEmTexto(plano.preco),
@@ -204,6 +292,12 @@ function validarEscolha(pedido, { podeDispensar = false } = {}) {
     /* OS PACOTES DE AULAS (17/11/2026) — a escolha que a página passou a poder fazer. Vêm como
      * ids, e o `calcular` recusa um que não exista. */
     pacotes: Array.isArray(p.pacotes) ? p.pacotes : [],
+    /* OS ALUNOS (11/12/2026). Na CRIAÇÃO não há nenhum — a escola nasce sem cadastro —, e por
+     * isso a contagem chega aqui como `0` quando a porta a manda, e como ausente quando não a
+     * manda. As duas leituras são diferentes de propósito: `0` é «não tem alunos», ausente é
+     * «não se contou». Quem cria uma escola sabe que ela tem zero; quem relê um contrato antigo
+     * não sabe quantos alunos ele tinha, e não inventa. */
+    alunos: p.alunos,
   });
   if (!calculo.ok) return calculo;
   const dispensado = Boolean(podeDispensar && p.dispensarPagamento);
@@ -220,6 +314,12 @@ function validarEscolha(pedido, { podeDispensar = false } = {}) {
       pacotes: calculo.pacotes.map((x) => x.id),
       valorCentavos: calculo.totalCentavos,
       valor: calculo.total,
+      /* O PREÇO UNITÁRIO POR ALUNO FICA NO CONTRATO (11/12/2026), e não é um preço copiado: é a
+       * testemunha do que a escola contratou. O valor MENSAL não se congela — ele depende de
+       * quantos alunos ativos a escola tem, e quem o calcula é `valorDoMes`. Guardar aqui o total
+       * faria o extrato cobrar a mesma coisa com 3 e com 40 alunos. */
+      porAlunoCentavos: calculo.porAluno.unitarioCentavos,
+      porAluno: calculo.porAluno.unitario,
       extensoes: calculo.extensoes,
       capacidade: calculo.capacidadeTotal,
       periodicidade: calculo.periodicidade,
@@ -620,13 +720,25 @@ function catalogoDaPagina() {
     assinaturas: ASSINATURAS.map((a) => ({
       id: a.id, nome: a.nome, preco: a.preco, precoTexto: precoEmTexto(a.preco),
       // A FRANQUIA é o que se mostra. `professores`/`alunos` vão no `referencia`, para a
-      // controladoria, e a página não os apresenta como limite (o §ADITIVO §2 proíbe).
+      // controladoria, e a página não os apresenta como limite (o §ADITIVO §2 proíbe) — o que ela
+      // apresenta, desde 11/12/2026, é o PREÇO por aluno, que é outra coisa.
       aulas: Number(a.aulas) || 0,
       referencia: { professores: Number(a.professores) || 0, alunos: Number(a.alunos) || 0 },
+      /* O VALOR POR ALUNO (11/12/2026) — a parcela que se soma à mensalidade por cada aluno ativo.
+       * Vai em número e em texto, como o preço do plano: a página soma cêntimos, e mostra reais. */
+      porAluno: precoPorAluno(a.id) / 100,
+      porAlunoTexto: precoPorAlunoEmTexto(a.id),
       consultas: a.consultas,
       piso: pisoDoPlano(a.id), teto: tetoDoPlano(a.id),
       resumo: a.resumo, inclui: a.inclui || [],
     })),
+    /* A REGRA DA COBRANÇA POR ALUNO, dita uma vez para a página não a inferir do número. */
+    cobrancaPorAluno: {
+      unidade: COBRANCA_POR_ALUNO.unidade || 'aluno ativo',
+      incluidos: ALUNOS_INCLUIDOS,
+      nota: 'Uma cobrança por aluno ativo, independentemente das turmas e modalidades que ele '
+        + 'frequente. Soma-se à mensalidade do plano.',
+    },
     // Os lotes ficam no catálogo como LEGADO DE LEITURA (ver a `_nota` no JSON): nada novo os
     // vende, mas um contrato antigo continua a poder ser lido e mostrado.
     lotes: { professores: lotesDe('professores'), alunos: lotesDe('alunos') },
@@ -835,11 +947,85 @@ function valorDoContrato(contrato) {
   return null;
 }
 
+/**
+ * QUANTO A ESCOLA PAGA NESTE MÊS — a fatura, e não o valor do contrato *(11/12/2026)*.
+ *
+ * A DIFERENÇA, e ela é o coração da cobrança por aluno. O `valorCentavos` do contrato é o que foi
+ * calculado NO DIA EM QUE A ESCOLA NASCEU — e no dia em que ela nasce não tem aluno nenhum. A
+ * partir de 11/12/2026 a mensalidade tem três parcelas, e uma delas MUDA com o cadastro:
+ *
+ *     plano + pacotes de aulas + (alunos ativos × preço por aluno do plano)
+ *
+ * Congelar a soma no contrato faria a escola pagar o mesmo com 3 e com 40 alunos — e é exactamente
+ * isso que a decisão quer evitar («a escola ser recompensada conforme cresce» na tabela, e cobrada
+ * conforme cresce no valor).
+ *
+ * O QUE NÃO SE RECALCULA, e é a regra de sempre: o mês JÁ PAGO. O livro guarda o `valorCentavos` da
+ * fatura no clique (`mensalidades.registarPagamento`), e é ele que responde pelos meses quitados.
+ * Esta função responde pelos meses EM ABERTO — que é o que a escola ainda vai pagar.
+ *
+ * AS DUAS PORTAS QUE NÃO PASSAM POR AQUI, e porquê:
+ *   · **consultoria** — não está na escada, não tem preço, e o contrato diz `valorCentavos: 0`;
+ *   · **dispensado pelo proprietário** — os ensaios dela. Uma escola de teste não paga a si mesma.
+ * Nas duas, e em qualquer contrato sem plano no catálogo, a resposta é a de `valorDoContrato` — o
+ * número gravado, com a `origem` a dizer de onde veio.
+ */
+function valorDoMes({ contrato, alunos } = {}) {
+  const c = contrato || {};
+  const plano = c.plano || c.assinatura || null;
+  /* AS TRÊS PORTAS QUE NÃO PASSAM POR AQUI, e porquê: sem plano não há o que decompor; a
+   * consultoria não está na escada e não tem preço; e o ensaio do proprietário não paga a si
+   * mesmo. Nas três responde-se o valor do registo, com a `origem` a dizer de onde veio. */
+  if (!plano) return valorDoContrato(c);
+  if (String(c.pagamento || '') === 'dispensado-pelo-proprietario') return valorDoContrato(c);
+  if (!assinaturaPorId(plano)) return valorDoContrato(c);
+
+  /* SEM A CONTAGEM, NÃO SE RECALCULA — a mesma disciplina da parcela, do lado do total. A conta
+   * nova é base + alunos, e sem o número de alunos ela ficaria a meio: o total sairia só com a
+   * base, mais baixo do que o contrato gravado, e quem lê a fatura não saberia que falta uma
+   * parcela. Responde-se o valor do registo, e diz-se que a contagem não foi feita. */
+  const semContagem = alunos === null || alunos === undefined || alunos === '';
+  const doRegisto = valorDoContrato(c);
+  if (semContagem) {
+    const base = doRegisto || { centavos: 0, texto: reais(0), origem: 'sem-valor' };
+    return Object.assign({}, base, { semContagemDeAlunos: true });
+  }
+
+  /* A BASE É A DO CONTRATO, E NÃO A DO CATÁLOGO — e isto é uma decisão sobre dinheiro, não sobre
+   * estilo. O `valorCentavos` do registo é o que foi acordado com aquela escola e recalculá-lo
+   * pela tabela de hoje mudaria, em silêncio, o preço de quem contratou antes de uma mudança de
+   * tabela. O que a 11/12/2026 acrescenta é a PARCELA NOVA, e é só ela que se calcula aqui: o
+   * unitário vem do plano do contrato, e a quantidade vem do cadastro. Assim, a fatura de uma
+   * escola que já pagava R$ 79,90 continua a ser R$ 79,90 mais os alunos — e não R$ 69,90 por
+   * causa de uma tabela que mudou depois. */
+  const base = doRegisto || { centavos: 0, texto: reais(0), origem: 'sem-valor' };
+  const porAluno = parcelaDosAlunos(plano, alunos);
+  const total = base.centavos + (porAluno.centavos || 0);
+  return {
+    centavos: total,
+    texto: reais(total),
+    /* A ORIGEM É A DA BASE: é ela que responde «de onde veio este número?», e a parcela dos alunos
+     * tem a sua própria decomposição. */
+    origem: base.origem,
+    /* A DECOMPOSIÇÃO VAI JUNTO. Quem mostra «R$ 168,90» tem de poder dizer de onde vêm os R$ 99,00
+     * — um total que não se explica é o que faz a escola desconfiar da fatura. */
+    decomposicao: {
+      base: { centavos: base.centavos, texto: base.texto, origem: base.origem },
+      alunos: porAluno,
+    },
+    semContagemDeAlunos: false,
+  };
+}
+
 module.exports = {
   centavos,
   reais,
   precoEmTexto,
   valorDoContrato,
+  valorDoMes,
+  precoPorAluno,
+  precoPorAlunoEmTexto,
+  contarAlunosAtivos,
   ESTADO_PADRAO,
   ESTADOS,
   MENSAGEM_DA_SUSPENSAO,

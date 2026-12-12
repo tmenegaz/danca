@@ -75731,3 +75731,68 @@ caixinha; e as duas metades do título preso, com barra e sem barra),
 `provar-as-abas-da-pagina-da-aluna` **13** (mais a geometria depois de rolar). O defeito que a prova
 apanhou: `''.padStart(2,'0')` dá `'00'`, que é verdadeiro — e a página do ciclo abria na aba
 «Execução» à procura de uma aula zero.
+
+## 11/12/2026 — A cobrança por aluno: a mensalidade ganha a parcela que cresce com o cadastro
+
+**A decisão, e as palavras são dela:** «além da estrutura de franquia/planos que já existe, entra uma
+cobrança **por aluno** vinculada aos planos, de forma que a escola seja recompensada conforme cresce e
+cadastra mais alunos, mantendo uma boa margem para a operação.»
+
+**O que foi decidido, e com os números dela:** R$ **9,90** por aluno no Básico, **7,90** no
+Intermediário (≈20 % de desconto) e **5,90** no Avançado (≈40 %), **somados** à base e aos pacotes de
+aulas. Três regras fechadas na mesma conversa: **uma** cobrança por aluno — não se multiplica por
+turmas nem por modalidades; sobre **todo aluno ativo** — quem tem `desligadaEm` não conta, e os
+10/40/90 do catálogo são referência de tamanho e **não** franquia gratuita; e **soma-se**, não
+substitui. Medido com o catálogo: Básico com 10 alunos = **R$ 168,90**; Intermediário com 40 =
+**R$ 415,90**; Avançado com 90 = **R$ 670,90**.
+
+**O QUE ISTO RETIFICA, e é a parte que tem de ficar escrita.** O §ADITIVO COMERCIAL de 17/11/2026 diz,
+em duas frases, duas coisas diferentes: «não usar essas quantidades para **calcular a mensalidade**
+nem para **bloquear** a escola por ter mais pessoas cadastradas». A primeira metade fica **retificada**
+— o aluno volta a ser eixo de receita. A segunda fica **de pé, sem excepção**: cadastrar continua a
+não ser recusado, e a franquia de aulas continua a ser o único limite comercial que a oferta mostra.
+A proibição de exibir **limites** de alunos fica; o que a oferta passa a mostrar é o **preço** por
+aluno, que não é um teto e não trava nada. É uma retificação declarada, e não uma contradição: o que
+17/11 protegia era a escola de ser travada por crescer; o que 11/12 quer é que ela pague conforme
+cresce, com o preço unitário a cair.
+
+**OS PONTOS QUE PRECISARAM DE MUDANÇA, e cada um respondia a uma pergunta diferente do**
+«onde está o preço?»:
+
+| onde | o quê, e porquê |
+|:--|:--|
+| `biblioteca/comercial/planos.json` | `assinaturas[].porAluno` (9,90 · 7,90 · 5,90) e o bloco `cobrancaPorAluno` — a **fonte única**. A `_nota` do topo foi **emendada com data**, não reescrita: ela afirmava que os alunos não entram na mensalidade. |
+| `motor/nucleo/comercial.js` | `precoPorAluno`, `parcelaDosAlunos`, `contarAlunosAtivos`, `calcular({…, alunos})` e **`valorDoMes`** — a função nova, que é o coração da mudança (ver abaixo). |
+| `motor/nucleo/mensalidades.js` | a fatura dos meses **em aberto** passou a usar `valorDoMes`; o mês **pago** continua congelado no livro, e a parcela vai decomposta para o cartão a poder explicar. |
+| `motor/servidor/bastidores.js` · `motor/servidor/raiz.js` | a **contagem de alunos ativos** chega à fatura pela leitura do cadastro. A leitura é **estrita**: falha → `null`, nunca `0`. |
+| `raiz/index.html` · `motor/servidor/painel-html.js` | a oferta e o convite de recriação dizem «+ R$ 9,90 por aluno ativo, por mês» — o preço **unitário**, e nunca um total com gente que não existe. |
+
+**AS TRÊS DECISÕES DE IMPLEMENTAÇÃO QUE NÃO SÃO ÓBVIAS, e as três foram medidas:**
+
+1. **O valor não se congela no contrato.** No dia da criação a escola não tem aluno nenhum; guardar
+   a soma faria a mesma fatura com 3 e com 40 alunos. `valorDoMes` recalcula a cada mês **em aberto**.
+2. **A base é a do CONTRATO, e não a do catálogo.** `valorCentavos` é o que foi acordado com aquela
+   escola; recalculá-lo pela tabela de hoje mudaria o preço de quem contratou antes de uma mudança de
+   tabela. A parcela nova é que se calcula — o unitário vem do plano do contrato, a quantidade do
+   cadastro. (Uma escola que paga R$ 79,90 acordados continua a pagar R$ 79,90 **mais** os alunos.)
+3. **Sem contagem, não há zero.** Uma leitura falhada faria a fatura cair para a base e ninguém, do
+   lado de quem cobra, o notaria. `null` é «não contei», `0` é «não tem alunos» — e a fatura usa o
+   valor gravado quando não contou. É a mesma disciplina do `ancora: null` e do consumo que não se
+   inventa.
+
+**E A CORRECÇÃO QUE O TRABALHO DESTAPOU, ao lado:** o §10.4 do `CUSTO-DOS-FLUXOS.md` dizia
+**100 / 300 / 800** aulas — as franquias do aditivo de 17/11, que eram **proposta** —, e o catálogo
+fixou **130 / 320 / 500** a 25/11. Duas tabelas com números diferentes para a mesma coisa. Os valores
+passam a ser os do catálogo (e o R$/aula com eles: 0,538 · 0,312 · 0,280; a migração às 190 e 400
+aulas). As tabelas de margem dos §10.5 e §10.6 ficam **marcadas como pendentes de recálculo**, e
+diz-se em vez de se reescrever: um número de margem recalculado a correr seria a mesma família de erro.
+
+**O QUE FICA EM ABERTO, e é dela:** o **pró-rata** do mês de entrada (hoje cobra-se o mês inteiro), o
+**custo marginal de uma ficha** (não medido) e o **ponto de viragem** em que subir de degrau passa a
+ser mais barato do que ficar e pagar por aluno. As três estão declaradas no §ADITIVO COMERCIAL II §3 e
+na decisão **204** do `ESTADO-ATUAL.md`.
+
+**A PROVA:** `provar-a-cobranca-por-aluno` **34 asserções**, e **duas mutações mordem** — tirar a
+parcela do total reprova 5, e transformar «sem contagem» em zero reprova 4.
+`provar-a-franquia-de-aulas` (43), `provar-a-cobranca-pix` (102) e `provar-o-financeiro-que-fica` (35)
+continuam verdes; `correr-provas` **0 regressões** sobre a base; `check-identidade` **23/23**.

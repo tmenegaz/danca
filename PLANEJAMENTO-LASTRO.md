@@ -164,6 +164,15 @@
 > `biblioteca/comercial/planos.json` continua com a matriz **antiga** (1/10 · 3/40 · 6/90), que é o
 > que o produto cobra hoje: a distância entre o aditivo e o dado é a obra que a L8 tem pela frente.
 
+> **Registo de 11/12/2026 — o ADITIVO COMERCIAL II retifica uma metade do primeiro.** A proprietária
+> decidiu que entra uma **cobrança por aluno** vinculada aos planos (R$ 9,90 · 7,90 · 5,90 por aluno
+> ativo, somados à base e aos pacotes), «de forma que a escola seja recompensada conforme cresce e
+> cadastra mais alunos». O §ADITIVO §2 de 17/11 proibia usar professores e alunos **para calcular a
+> mensalidade**; essa metade fica **retificada**, e a outra metade — «nem para bloquear a escola por
+> ter mais pessoas cadastradas» — fica **de pé, sem excepção**. O texto completo, os números e o que
+> ainda não está decidido (o pró-rata do mês, o custo marginal de uma ficha, o ponto de viragem da
+> migração) estão no **§ADITIVO COMERCIAL II**, no fim. O catálogo passa a ter `porAluno` por degrau.
+
 ---
 
 ## 1. O nome e o que ele designa
@@ -466,7 +475,11 @@ o detalhe e a evidência na tabela da própria frente. O resumo, porque ele corr
 | **EXISTE** | Fonte de verdade em ficheiros + Git; contrato por artefacto (schema versionado); documento derivado por transformação determinística; as três fontes com chave-valor por `id` de nó no envelope; a **âncora encadeada** por ciclo **e por aula**; o **elo do ajuste** com `motivo` e a recusa de apagar o vinculado; o envelope **versionado** (`1.3.0`) com proveniência **por campo** (`{valor, origem, respondente, nota}`); o armazenamento por contrato de 6 verbos com adaptador `fs`↔KV; turma e termo com **id slug** e a relação turma↔termo chaveada por id; o **índice por aula** do ciclo (`aulas[]` com `estado`/`prazo`/`lancada`); a **vista determinística** por aluna; o isolamento por escola na família do envelope; o `pagante` como trava de expurgo; o cadastro de professores com **senha em hash + sal** (nunca em claro); **a identidade visual como contrato** — fonte única (`tools/templates/ciclo.css`), papel por token, piso de contraste **medido** e validador (`tools/check-identidade.js`) |
 | **EXISTE PARCIALMENTE** | **Chave estável dos campos**: existe para a folha de captura (`_declaracao`, rótulo↔chave↔tipo) e **não** para os 111 nós (a chave do derivado vem do rótulo visível); **identidade das entidades**: escola/ciclo/turma/termo têm id, **aluna e professor não**; **índice**: existe por escola (inventário, não lido pela aplicação) e por aula, **não** há índice invertido nem de consulta; **proveniência**: existe por campo e por elo de ajuste, **falta** o produtor de `ancora` e de `conteudo.digest`; **leitura do lançamento**: o dado **está gravado** e **não tem rota**; **relações**: existem derivadas por varredura (`vinculos`, `vinculosDePlano`) e faltam declaradas; **imutabilidade**: implementada para a anamnese (ajuste) e **não** para o PO (sobrescrito); **medidor de IA**: escrito e **nunca lido** |
 | **NÃO EXISTE** | Cruzamento entre entidades, filtro, agregação e **busca textual**; **exportação**; leitor do lançamento; as cinco camadas de indexação do texto 1 §4 como camadas; o **conceito de «contexto»** (isolado × combinação), de **«componente»**, de **«intervenção docente»** e de **«resposta observada»** — medidos: **zero** ocorrências nos três conteúdos (§7); `modalidade` como campo (vive só na curadoria); a referência **curricular** versionada e os objetivos do **próximo nível**; tudo o comercial (plano, preço, assinatura, cobrança, cota, limite por plano); **o catálogo de paletas e o seletor de aparência** — as seis famílias e as doze combinações **não existem no código** (nenhum hex, nenhum item de menu, nenhuma persistência: §L13); o vínculo persistido entre lançamento e versão do plano — **decidido em 15/10/2026 que passa a existir**, realiza-se em **L5** (§3 C3) |
-| **PRECISA DE DECISÃO** | **C1** lançamento: fonte versionada × leitura do KV · **C2** namespace partilhado × separado (isolamento) · **C4** vínculo da aula ao marco por id · **C5** quais consultas em cada plano (C5b) — **«todas» já decidida** em 18/10/2026: é a fotografia da data de vigência (C5a) · **C6** contagem de nós · **C7** leitor do medidor · **C8** valores comerciais como dado · **C9** a frase de B5 sobre os envelopes · **C10** os quatro conceitos ausentes do modelo (§3) — e, com ela, a ordem: acrescentar o vocabulário do domínio (L10) antes ou depois de L6 · **C11** onde vive o **estado comercial** (plano, período, pagamento, provisionamento) — KV × Git × D1 —, e, com ela, o achado de que **não existe lado público** na porta (§3). **Entraram em 16/10/2026: C12** as **quatro durações** (2 h · 48 h · 3 meses de oferta · e a «regra dos 30 dias» de suspensão, que **não existe** no repositório), e o que «suspender» bloqueia · **C13** em que **instalação** vive a página de planos e pagamentos (o Worker da escola, onde `ESCOLA_SLUG` identifica, ou a raiz, onde não há escola a identificar) · **C14** quando **começam as 48 h** de conciliação · **C16** onde vive o **material** de cobrança que o banco gera (QR Code, copia e cola, instruções) e o que dele é **público** — decisão **distinta** de **C11**, que continua a ser o «onde» do **estado** comercial, e que a proposta **não** pode duplicar · **Entraram em 16/10/2026 (a avaliação): C17** quem é o **«administrador»** do Sistema Lastro — a direção da escola, o dono da plataforma, ou ambos com fronteiras —, papel que a L11 (a confirmação) e a L12 (o e-mail) invocam e que **não existe** · **C18** `pagante` com **dois significados** (a trava de expurgo do andaime × o estado comercial da L12), e **o que faz uma escola ser `pagante`**. **Entrou em 10/11/2026: C23** a **assimetria da escada** — a assinatura subiu +37,50 sempre, enquanto a capacidade sobe 3× a quantidade por 5/3 do preço, e o passo de R$ 30 não compra capacidade nenhuma porque um lote de 30 alunos custa os mesmos R$ 30. **Entraram em 01–02/11/2026: C19** o que é uma **«turma pronta»** (só o esqueleto, ou o conteúdo pedagógico) e **de quem é o ritmo** — **resolvida a 02/11/2026 nas duas metades**: a extensão depende do plano contratado, e o ritmo é **do contrato** (já existe, obrigatório, no cadastro da turma) · **C20** os **três aspectos macro** que o Lastro observa (força e flexibilidade · técnica/código · poiésis) e a **Regra 4**, que pede o primeiro e é alimentada por um campo sobre o espaço · **C21** a **Regra 15 substituída** (o dado venceu o arquivo paralelo) · **C22** o **verbete como átomo do syllabus**, os quatro degraus com os seus bloqueios e a **viabilidade do motor**, medida — e, a 02/11/2026, a **correção de leitura**: o gerador **não é o quarto produto**, é o **meio**, e o que se vende são **três**. A decisão de **como** isso se constrói está no [PLANO-PRODUTOS-DO-MOTOR.md](./PLANO-PRODUTOS-DO-MOTOR.md), que declara ainda as **nove colisões** com os planos existentes e o ajuste de cada uma. **Entrou em 17/11/2026: C24** o **plano de entrada é menor do que o menor uso declarado** — franquia do Básico **100 aulas/mês** contra o mínimo de **5/dia = 110/mês** (§L9f) — **RESOLVIDA no mesmo dia** pela proprietária: as 5/dia são de uma escola **no tamanho máximo**, e uma escola do Básico lança ~13/mês, logo 100 é folgado. **E, ao fechá-la, abriu-se a C25**: a **mesma** escola no tamanho máximo aparece com **110 aulas/mês** (a resposta da C24) e com **440** (§L9c, «20 prof × 1 aula/dia × 22 dias») — um factor de 4 que muda a capacidade de **13 escolas para 3** e a conta da escola grande de **R$ 79,90 para R$ 139,90**, sem decisão. **Saiu desta lista em 18/10/2026: C15** — decidida pelo dono do produto: **a preferência de aparência é da escola** (e, com ela, o mecanismo passa a ser o **servidor**, porque a escolha de uma escola não pode viver num navegador) — §3 C15. **Saiu desta lista em 15/10/2026: C3** — decidida (o PO/plano publicado passa a ter versão explícita que o lançamento referencia); as sub-decisões de desenho **S1–S4** foram **aprovadas no mesmo dia**, e as três **de produto** (**S5** o formato do ordinal · **S6** quando reancorar · **S7** como o formulário mostra a versão) foram **decididas em seguida** — o desenho de L5 está **completo** — §3 C3 e §L5 |
+| **PRECISA DE DECISÃO** | **C1** lançamento: fonte versionada × leitura do KV · **C2** namespace partilhado × separado (isolamento) · **C4** vínculo da aula ao marco por id · **C5** quais consultas em cada plano (C5b) — **«todas» já decidida** em 18/10/2026: é a fotografia da data de vigência (C5a) · **C6** contagem de nós · **C7** leitor do medidor · **C8** valores comerciais como dado · **C9** a frase de B5 sobre os envelopes · **C10** os quatro conceitos ausentes do modelo (§3) — e, com ela, a ordem: acrescentar o vocabulário do domínio (L10) antes ou depois de L6 · **C11** onde vive o **estado comercial** (plano, período, pagamento, provisionamento) — KV × Git × D1 —, e, com ela, o achado de que **não existe lado público** na porta (§3). **Entraram em 16/10/2026: C12** as **quatro durações** (2 h · 48 h · 3 meses de oferta · e a «regra dos 30 dias» de suspensão, que **não existe** no repositório), e o que «suspender» bloqueia · **C13** em que **instalação** vive a página de planos e pagamentos (o Worker da escola, onde `ESCOLA_SLUG` identifica, ou a raiz, onde não há escola a identificar) · **C14** quando **começam as 48 h** de conciliação · **C16** onde vive o **material** de cobrança que o banco gera (QR Code, copia e cola, instruções) e o que dele é **público** — decisão **distinta** de **C11**, que continua a ser o «onde» do **estado** comercial, e que a proposta **não** pode duplicar · **Entraram em 16/10/2026 (a avaliação): C17** quem é o **«administrador»** do Sistema Lastro — a direção da escola, o dono da plataforma, ou ambos com fronteiras —, papel que a L11 (a confirmação) e a L12 (o e-mail) invocam e que **não existe** · **C18** `pagante` com **dois significados** (a trava de expurgo do andaime × o estado comercial da L12), e **o que faz uma escola ser `pagante`**. **Entrou em 10/11/2026: C23** a **assimetria da escada** — a assinatura subiu +37,50 sempre, enquanto a capacidade sobe 3× a quantidade por 5/3 do preço, e o passo de R$ 30 não compra capacidade nenhuma porque um lote de 30 alunos custa os mesmos R$ 30. **Entraram em 01–02/11/2026: C19** o que é uma **«turma pronta»** (só o esqueleto, ou o conteúdo pedagógico) e **de quem é o ritmo** — **resolvida a 02/11/2026 nas duas metades**: a extensão depende do plano contratado, e o ritmo é **do contrato** (já existe, obrigatório, no cadastro da turma) · **C20** os **três aspectos macro** que o Lastro observa (força e flexibilidade · técnica/código · poiésis) e a **Regra 4**, que pede o primeiro e é alimentada por um campo sobre o espaço · **C21** a **Regra 15 substituída** (o dado venceu o arquivo paralelo) · **C22** o **verbete como átomo do syllabus**, os quatro degraus com os seus bloqueios e a **viabilidade do motor**, medida — e, a 02/11/2026, a **correção de leitura**: o gerador **não é o quarto produto**, é o **meio**, e o que se vende são **três**. A decisão de **como** isso se constrói está no [PLANO-PRODUTOS-DO-MOTOR.md](./PLANO-PRODUTOS-DO-MOTOR.md), que declara ainda as **nove colisões** com os planos existentes e o ajuste de cada uma. **Entrou em 17/11/2026: C24** o **plano de entrada é menor do que o menor uso declarado** — franquia do Básico **100 aulas/mês** contra o mínimo de **5/dia = 110/mês** (§L9f) — **RESOLVIDA no mesmo dia** pela proprietária: as 5/dia são de uma escola **no tamanho máximo**, e uma escola do Básico lança ~13/mês, logo 100 é folgado. **E, ao fechá-la, abriu-se a C25**: a **mesma** escola no tamanho máximo aparece com **110 aulas/mês** (a resposta da C24) e com **440** (§L9c, «20 prof × 1 aula/dia × 22 dias») — um factor de 4 que muda a capacidade de **13 escolas para 3** e a conta da escola grande de **R$ 79,90 para R$ 139,90**, sem decisão. **Entrou em 11/12/2026: C26** — a **cobrança por aluno** foi decidida (9,90 · 7,90 · 5,90 por aluno
+ativo, somados ao plano e aos pacotes), e deixou **três pontas em aberto** que não são de código: o
+**pró-rata** do mês de entrada, o **custo marginal** de uma ficha de aluno (que não está medido) e o
+**ponto de viragem** em que subir de degrau passa a ser mais barato do que ficar e pagar por aluno —
+as três no §ADITIVO COMERCIAL II §3. **Saiu desta lista em 18/10/2026: C15** — decidida pelo dono do produto: **a preferência de aparência é da escola** (e, com ela, o mecanismo passa a ser o **servidor**, porque a escolha de uma escola não pode viver num navegador) — §3 C15. **Saiu desta lista em 15/10/2026: C3** — decidida (o PO/plano publicado passa a ter versão explícita que o lançamento referencia); as sub-decisões de desenho **S1–S4** foram **aprovadas no mesmo dia**, e as três **de produto** (**S5** o formato do ordinal · **S6** quando reancorar · **S7** como o formulário mostra a versão) foram **decididas em seguida** — o desenho de L5 está **completo** — §3 C3 e §L5 |
 
 ### 2.11 O que acontece quando o professor aciona «Gerar PO», operação por operação
 
@@ -1811,6 +1824,13 @@ decisão.
   faz o preço por consulta **subir** no Intermediário — o oposto do que o produto promete —, e a
   que mantém −37% constante esvazia o meio. As duas estão registadas para não voltarem como
   novidade.
+- **A TERCEIRA PARCELA (11/12/2026).** A mensalidade deixou de ser `assinatura + Σ lotes` e passou
+  a ser **plano + pacotes + alunos ativos × valor por aluno** (ver o §ADITIVO COMERCIAL II). O que
+  muda nesta frente: o valor **não** se congela no contrato — a parcela dos alunos depende do
+  cadastro e é recalculada a cada fatura em aberto (`comercial.valorDoMes`); e o critério (i) abaixo
+  passa a ter de reproduzir também a parcela dos alunos, incluindo o caso em que **não se contou**
+  (`null`, e não `0`).
+
 - **Critérios verificáveis.** (i) O calculador reproduz os valores de referência do texto 2 §9
   para os quatro períodos e para 0..N adicionais (tabela de casos, incluindo os descontos de
   5/10/20%); (ii) alterar um valor num lugar só muda o exibido e o calculado — teste que muda a
@@ -1867,6 +1887,13 @@ decisão.
   compara-o com o que a rota devolve.
 
 **L9b — A capacidade (o volume, cobrado por lote).**
+
+> **O EIXO DAS PESSOAS MUDOU DUAS VEZES, e o histórico fica.** Os lotes de professores e alunos
+> (10/11/2026) foram **retirados do comercial** a 17/11/2026 pelo §ADITIVO §2 — ficaram como legado
+> de leitura para os contratos antigos —, e a 11/12/2026 o eixo dos **alunos voltou**, não por lote
+> e não como trava, mas como **preço por aluno** (R$ 9,90 · 7,90 · 5,90 por aluno ativo, §ADITIVO
+> COMERCIAL II). O que se lê abaixo é o desenho de 10/11, mantido como registo: a geometria dos lotes
+> já não é a que se vende, e a cobrança de hoje está no aditivo II.
 
 - **A REGRA, decidida a 10/11/2026.** Dois eixos, cada um com lotes de quantidade e preço, e a
   **mesma geometria** nos dois:
@@ -4515,3 +4542,79 @@ cadastro; em seguida, simular a escada de preços e extensões em escolas com di
 verificando que o plano superior seja mais econômico por aula sem retirar da escola pequena a
 opção de crescer gradualmente.
 
+
+---
+
+## ADITIVO COMERCIAL II — a cobrança por aluno (11/12/2026)
+
+> **Este aditivo registra uma decisão do proprietário do produto, tomada a 11/12/2026, e ela
+> RETIFICA uma metade do ADITIVO de 17/11/2026.** O texto dela, que fixa a decisão: «além da
+> estrutura de franquia/planos que já existe, entra uma cobrança **por aluno** vinculada aos
+> planos, de forma que a escola seja recompensada conforme cresce e cadastra mais alunos,
+> mantendo uma boa margem para a operação.» O aditivo de 17/11 fica inteiro no documento, e o que
+> ele diz de errado passa a estar dito aqui, ao lado — a história não se reescreve.
+
+### 1. O que se cobra, e como
+
+A mensalidade passa a ter **duas parcelas comerciais**, e não uma:
+
+```
+mensalidade = plano (a franquia de aulas) + pacotes de aulas contratados + alunos ativos × valor por aluno
+```
+
+| plano | base | valor por aluno | desconto sobre o Básico |
+|:--|--:|--:|--:|
+| **Básico** | R$ 69,90 | **R$ 9,90** | — |
+| **Intermediário** | R$ 99,90 | **R$ 7,90** | ≈ 20 % |
+| **Avançado** | R$ 139,90 | **R$ 5,90** | ≈ 40 % |
+
+**A regra, em três frases:**
+
+1. **Uma cobrança por aluno** — independentemente da quantidade de turmas ou modalidades que ele
+   frequente. O aluno não se multiplica por estar em duas salas.
+2. **Sobre todo aluno ativo** — quem está no cadastro e não saiu. Os 10 / 40 / 90 do catálogo são
+   **referência interna de tamanho**, e **não** uma franquia gratuita de alunos.
+3. **Soma-se à mensalidade** do plano e dos pacotes, e não a substitui.
+
+Números medidos com o catálogo (prova `provar-a-cobranca-por-aluno`): Básico com 10 alunos =
+**R$ 168,90**; Intermediário com 40 = **R$ 415,90**; Avançado com 90 = **R$ 670,90**.
+
+### 2. O que isto retifica — e o que NÃO retifica
+
+O §ADITIVO §2 (17/11/2026) diz, em duas frases, duas coisas diferentes:
+
+| a frase de 17/11 | o que fica, a 11/12/2026 |
+|:--|:--|
+| «Não usar essas quantidades para **calcular a mensalidade**» | **RETIFICADA.** O aluno volta a ser eixo de receita, com preço próprio por degrau. |
+| «nem para **bloquear** a escola por ter mais pessoas cadastradas» | **MANTIDA, sem excepção.** Cadastrar continua a não ser recusado. A cobrança é uma linha da fatura, não uma porta fechada. |
+| «Não exibir limites comerciais de professores e alunos na oferta» | **MANTIDA para os LIMITES.** O que a oferta passa a mostrar é o **preço** por aluno — que não é um teto e não trava nada. |
+
+É por isso que a decisão é uma **retificação declarada** e não uma contradição: o que o aditivo de
+17/11 protegia era a escola de ser travada por crescer; o que a de 11/12 quer é que ela **pague
+conforme cresce, com o preço unitário a cair** a cada degrau. As duas convivem.
+
+### 3. O que ainda não está decidido, e fica dito
+
+1. **O pró-rata do mês.** Um aluno cadastrado a 20 do mês é cobrado pelo mês inteiro. Não há regra de
+   proporção, e inventá-la no código seria decidir preço — matéria desta secção, não de um `if`.
+2. **O custo marginal de uma ficha de aluno.** O §ADITIVO §2 já diz que não é zero; o número **não
+   está medido** (KV, índice, workflow de derivados). É ele que diz se a «boa margem» que a decisão
+   quer se mantém com 300 alunos numa escola. Fica como medição pendente do §L8.
+3. **A migração de degrau por causa dos alunos.** A tabela faz o preço por aluno cair 20 % e 40 %,
+   mas a base sobe R$ 30,00 e R$ 40,00. Com quantos alunos é que subir de plano passa a ser mais
+   barato? É aritmética, e é a próxima simulação — não um número que se escreva aqui sem a fazer.
+
+### 4. Onde a decisão vive no produto
+
+| onde | o quê |
+|:--|:--|
+| `biblioteca/comercial/planos.json` | `assinaturas[].porAluno` (9,90 · 7,90 · 5,90) e `cobrancaPorAluno` — a **fonte única** |
+| `motor/nucleo/comercial.js` | `precoPorAluno`, `parcelaDosAlunos`, `calcular({…, alunos})`, `valorDoMes`, `contarAlunosAtivos` |
+| `motor/nucleo/mensalidades.js` | a fatura do mês em aberto usa `valorDoMes`; o mês **pago** continua congelado no livro |
+| `motor/servidor/bastidores.js` · `raiz.js` | a contagem de alunos ativos chega à fatura pela leitura do cadastro (leitura **estrita**: falha → `null`, nunca `0`) |
+| a oferta (`raiz/index.html`) e o convite de recriação (`painel-html.js`) | «+ R$ 9,90 por aluno ativo, por mês» — o preço dito antes de contratar |
+| prova | `experimentos/provar-a-cobranca-por-aluno.js` |
+
+**A regra que a implementação guarda, e é a de sempre:** sem contagem, a parcela é `null` e o total
+**não a inclui** — nunca um zero. Uma fatura que dissesse «0 alunos» sobre uma leitura falhada
+baixaria a conta por um erro de rede, e ninguém do lado de quem cobra o notaria.

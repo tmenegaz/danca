@@ -6223,8 +6223,19 @@ async function dadosDaEscolaParaAProducao(env, kv, escola) {
     contagem = null;
     ciclosDaEscola = null;
   }
+  /* QUANTOS ALUNOS ATIVOS — a fatura depende deles desde 11/12/2026 (a cobrança por aluno). A
+   * leitura é a MESMA do cadastro (`registosDeAlunas`), e é ESTRITA: uma leitura falhada não pode
+   * virar «0 alunos» — isso baixaria a fatura por um erro de rede, e a escola pagaria menos do que
+   * deve sem ninguém saber. Falhando, fica `null`, e a fatura volta ao valor gravado, dizendo-o na
+   * `origem`. */
+  let alunosAtivos = null;
+  try {
+    alunosAtivos = comercialDoNucleo.contarAlunosAtivos(
+      await registosDeAlunas(kv, escola, { estrito: true }));
+  } catch (erro) { alunosAtivos = null; }
   const situacao = mensalidadesDoNucleo.situacaoDaEscola({
     escola, contrato, livro, ensaio, cobrancas: daEscola, contagem, ciclos: ciclosDaEscola,
+    alunos: alunosAtivos,
     /* O EXTRATO DA ESCOLA COMEÇA NA RELAÇÃO EM VIGOR (27/11/2026) — e é a única diferença entre
      * este ecrã e o financeiro de controle (`danca.padd.com.br`), que continua a ver tudo.
      *
@@ -6556,6 +6567,20 @@ function painelDoContratoDaEscola(s) {
   const pacotes = Array.isArray(s.pacotes) && s.pacotes.length
     ? s.pacotes.map((p) => '+' + p.aulas + ' aulas').join(' e ')
     : null;
+  /* OS ALUNOS, E O QUE ELES CUSTAM (11/12/2026) — a parcela que a mensalidade passou a ter.
+   *
+   * A LINHA DIZ A CONTA INTEIRA e não só o total: «10 ativo(s) × R$ 9,90 = R$ 99,00». É a mesma
+   * regra do excedente de aulas, logo acima, e a razão é a mesma: um número somado que não se
+   * explica é o que faz a escola desconfiar da fatura.
+   *
+   * QUANDO NÃO SE CONTOU, DIZ-SE — e não se escreve «0 alunos». `s.porAluno` é `null` quando o
+   * plano não cobra por aluno (a consultoria) e quando a leitura do cadastro falhou; o segundo caso
+   * é o que interessa, porque a mensalidade mostrada é a do valor gravado, e a escola tem de saber
+   * que o número não inclui o cadastro. */
+  const alunosCobrados = s.porAluno && s.porAluno.contado
+    ? s.porAluno.quantidade + ' ativo(s) × ' + s.porAluno.unitario + ' = ' + s.porAluno.texto
+    : null;
+  const alunosSemContagem = Boolean(s.porAluno) && !s.porAluno.contado;
   const par = (rotulo, valor) => (valor
     ? '<div><span class="trio-k">' + esc(rotulo) + '</span><span class="trio-v">'
       + esc(String(valor)) + '</span></div>'
@@ -6563,6 +6588,8 @@ function painelDoContratoDaEscola(s) {
   const pares = [
     par('Plano', s.planoNome || s.plano),
     par('Mensalidade', s.valorCentavos ? 'R$ ' + emReaisDoCartao(s.valorCentavos) : null),
+    par('Alunos cobrados', alunosCobrados),
+    par('Alunos', alunosSemContagem ? 'não contados — a mensalidade não os inclui' : null),
     par('Franquia de aulas', aulas),
     par('Aulas extras', pacotes),
     par('Consumo do mês', consumo),

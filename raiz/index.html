@@ -1318,6 +1318,20 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                * O que se mostra é o que se vende: a franquia mensal de aulas e as consultas. */
               mi.appendChild(document.createTextNode("Inclui " + (Number(pl.aulas) || 0)
                 + " aulas por mês · " + pl.consultas + " consultas"));
+              /* A COBRANÇA POR ALUNO (11/12/2026) — a parcela que se soma à mensalidade por cada
+               * aluno ativo, e o número sai do catálogo como o preço do plano.
+               *
+               * ELA VOLTA A FALAR DE ALUNOS, E ISSO É DE PROPÓSITO. O §ADITIVO §2 do
+               * PLANEJAMENTO-LASTRO proibia «exibir limites comerciais de professores e alunos na
+               * oferta» — e um PREÇO por aluno não é um limite: não trava cadastro nenhum, e é a
+               * escola que o vê antes de contratar. O que continua proibido (e não se faz) é
+               * apresentar os 10/40/90 como teto. Quem decidiu foi ela, a 11/12/2026, e a nota
+               * está no catálogo (`_notaDaCobrancaPorAluno`) e no REGISTRO. */
+              if (Number(pl.porAluno) > 0) {
+                mi.appendChild(document.createElement("br"));
+                mi.appendChild(document.createTextNode("+ " + pl.porAlunoTexto
+                  + " por aluno ativo, por mês"));
+              }
               texto.appendChild(mi);
               rotulo.appendChild(r);
               rotulo.appendChild(texto);
@@ -1454,7 +1468,16 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
             if (!conta) { alvo.textContent = ""; return; }
             var linhas = [conta.plano.nome + ": " + conta.base];
             conta.partes.forEach(function (p) { linhas.push(p); });
-            alvo.textContent = linhas.join("  ·  ") + "  →  " + conta.total + " por mês";
+            /* A PARCELA POR ALUNO NA CONTA, E FORA DO TOTAL (11/12/2026). No dia da criação a
+             * escola não tem aluno nenhum, e inventar-lhe um total com alunos seria cobrar por
+             * gente que não existe. O que se diz é o PREÇO UNITÁRIO, e diz-se que ele entra a
+             * partir do cadastro — a mesma frase que o cartão do plano já traz. */
+            var porAluno = Number(conta.plano.porAluno) || 0;
+            var sufixo = porAluno > 0
+              ? "  +  " + conta.plano.porAlunoTexto + " por aluno ativo"
+              : "";
+            alvo.textContent = linhas.join("  ·  ") + sufixo
+              + "  →  " + conta.total + " por mês";
           }
 
           function pintarPix() {
@@ -1481,6 +1504,16 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                 instrucoes.textContent = "A chave Pix ainda não está configurada neste sistema. "
                   + "A escola é criada e fica aguardando a conciliação.";
               }
+            }
+            /* O QUE O VALOR DO PIX AINDA NÃO INCLUI (11/12/2026). O campo leva o valor exato do
+             * primeiro mês — sem alunos, porque não há nenhum —, e a frase ao lado diz o que entra
+             * depois. Uma nota a mais é melhor do que um número que cresce sem aviso. */
+            var planoDaVez = (PAGINA && PAGINA.planos && PLANO)
+              ? (PAGINA.planos.assinaturas || []).filter(function (p) { return p.id === PLANO; })[0]
+              : null;
+            if (instrucoes && planoDaVez && Number(planoDaVez.porAluno) > 0) {
+              instrucoes.textContent += " A partir do cadastro, a mensalidade soma "
+                + planoDaVez.porAlunoTexto + " por aluno ativo.";
             }
             var dispensar = document.getElementById("dispensar-pagamento");
             if (dispensar) dispensar.disabled = !conta;

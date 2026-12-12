@@ -1,13 +1,20 @@
 {
-  "_nota": "OS PARÂMETROS COMERCIAIS, NUM LUGAR SÓ (25/11/2026 · reescrito a 17/11/2026 para a unidade AULA). É a fonte única que a frente L8 do PLANEJAMENTO-LASTRO.md pede. A UNIDADE COMERCIAL PASSOU A SER A AULA PROCESSADA (§ADITIVO COMERCIAL de 17/11/2026): a escola contrata uma franquia mensal de aulas (100 · 300 · 800) e não uma quantidade de professores e alunas. As três assinaturas mantêm os nomes e os preços da escada decidida a 10/11/2026 (69,90 · 99,90 · 139,90); o que muda é o eixo contra o qual o preço se lê. OS CAMPOS `professores` E `alunos` JÁ NÃO SÃO LIMITE: são a REFERÊNCIA INTERNA do tamanho de escola que cada degrau espera servir, e existem porque o cadastro de uma pessoa consome recurso medido (KV, índice, workflow) — o §ADITIVO §2 diz que não é correcto afirmar que fichas não custam nada. Não bloqueiam cadastro, não entram na mensalidade e não se mostram à escola como limite. O que se mostra é a franquia de aulas e o consumo dela. O QUE FICA POR DECIDIR: a C25 do PLANEJAMENTO (a escola no tamanho máximo gasta 110 ou 440 aulas/mês) — enquanto não se decide, `teto.aulas` é null e a página não afirma um número que ninguém mediu.",
+  "_nota": "OS PARÂMETROS COMERCIAIS, NUM LUGAR SÓ (25/11/2026 · reescrito a 17/11/2026 para a unidade AULA). É a fonte única que a frente L8 do PLANEJAMENTO-LASTRO.md pede. A UNIDADE COMERCIAL PASSOU A SER A AULA PROCESSADA (§ADITIVO COMERCIAL de 17/11/2026): a escola contrata uma franquia mensal de aulas (100 · 300 · 800) e não uma quantidade de professores e alunas. As três assinaturas mantêm os nomes e os preços da escada decidida a 10/11/2026 (69,90 · 99,90 · 139,90); o que muda é o eixo contra o qual o preço se lê. OS CAMPOS `professores` E `alunos` JÁ NÃO SÃO LIMITE: são a REFERÊNCIA INTERNA do tamanho de escola que cada degrau espera servir, e existem porque o cadastro de uma pessoa consome recurso medido (KV, índice, workflow) — o §ADITIVO §2 diz que não é correcto afirmar que fichas não custam nada. Não bloqueiam cadastro e não se mostram à escola como limite. O que se mostra é a franquia de aulas e o consumo dela. RETIFICADO A 11/12/2026: os alunos VOLTAM a entrar na mensalidade, por uma cobrança própria de valor por aluno (`porAluno`, abaixo) — decisão da proprietária, que repõe o eixo do aluno como receita sem o repor como trava: cadastrar continua a não ser recusado. Os 10/40/90 continuam a ser referência interna de tamanho, e NÃO uma franquia gratuita: todo aluno ativo é cobrado. O QUE FICA POR DECIDIR: a C25 do PLANEJAMENTO (a escola no tamanho máximo gasta 110 ou 440 aulas/mês) — enquanto não se decide, `teto.aulas` é null e a página não afirma um número que ninguém mediu.",
   "moeda": "BRL",
   "moeda_simbolo": "R$",
   "periodicidade": "mês",
+  "_notaDaCobrancaPorAluno": "A COBRANÇA POR ALUNO (11/12/2026) — decisão da proprietária, com as palavras dela: «além da estrutura de franquia/planos que já existe, entra uma cobrança por aluno vinculada aos planos, de forma que a escola seja recompensada conforme cresce e cadastra mais alunos, mantendo uma boa margem para a operação.» A REGRA, e são três frases: (1) é UMA cobrança por aluno, independentemente da quantidade de turmas ou modalidades que ele frequente — o aluno não se multiplica por frequentar duas salas; (2) incide sobre TODO aluno ATIVO do cadastro (quem tem `desligadaEm` não conta), e NÃO só acima dos 10/40/90: esses números são referência interna de tamanho, e não uma franquia gratuita; (3) soma-se à mensalidade do plano e dos pacotes de aulas, e não a substitui. O VALOR POR ALUNO CAI COM O DEGRAU — 9,90 · 7,90 · 5,90 —, que é o que a decisão chama «a escola ser recompensada conforme cresce»: quem sobe de plano paga menos por aluno. O DESCONTO É O DA ESCADA (≈20% e ≈40% sobre o Básico), e não um percentual de tabela aplicado à parte. O QUE ISTO RETIFICA: o §ADITIVO §2 do PLANEJAMENTO-LASTRO (17/11/2026) dizia «não usar essas quantidades para calcular a mensalidade»; a proibição que continua de pé é a outra metade — «nem para bloquear a escola por ter mais pessoas cadastradas». O registo da decisão, com o que ela revoga e o que mantém, está no REGISTRO-2026.md (11/12/2026).",
+  "cobrancaPorAluno": {
+    "unidade": "aluno ativo",
+    "incluidos": 0,
+    "_nota": "`incluidos: 0` NÃO É UM ZERO DE ENGANO — é a afirmação de que nenhum aluno está fora da conta. Se um dia houver uma franquia gratuita de alunos, o número muda AQUI, e o cálculo (`comercial.calcular`) já o respeita sem código novo."
+  },
   "assinaturas": [
     {
       "id": "basico",
       "nome": "Básico",
       "preco": 69.9,
+      "porAluno": 9.9,
       "aulas": 130,
       "professores": 1,
       "alunos": 10,
@@ -23,6 +30,7 @@
       "id": "intermediario",
       "nome": "Intermediário",
       "preco": 99.9,
+      "porAluno": 7.9,
       "aulas": 320,
       "professores": 3,
       "alunos": 40,
@@ -38,6 +46,7 @@
       "id": "avancado",
       "nome": "Avançado",
       "preco": 139.9,
+      "porAluno": 5.9,
       "aulas": 500,
       "professores": 6,
       "alunos": 90,

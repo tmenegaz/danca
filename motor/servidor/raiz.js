@@ -2576,6 +2576,32 @@ function chaveComercial(escola) {
  * MESMA chave e validá-la da MESMA maneira, ou volta a haver duas respostas para «esta escola está
  * em ensaio?» — que é o defeito que esta função existe para fechar.
  */
+/**
+ * QUANTOS ALUNOS ATIVOS TEM A ESCOLA — a entrada da cobrança por aluno (11/12/2026).
+ *
+ * A FATURA DEPENDE DESTE NÚMERO, e é por isso que ele se lê aqui e não se adivinha. O painel do
+ * financeiro mostra o que cada escola deve, e uma mensalidade que ignorasse os alunos estaria a
+ * cobrar menos do que o contratado — sem que ninguém, do lado de quem cobra, tivesse como o notar.
+ *
+ * DEVOLVE `null` QUANDO NÃO CONSEGUIU LER, e nunca `0`: «não tem alunos» e «não consegui contar» são
+ * respostas diferentes, e a segunda tem de deixar a fatura cair para o valor gravado em vez de a
+ * baixar para o do plano. A conta é a MESMA do cadastro (`comercial.contarAlunosAtivos`), e a
+ * chave é a mesma que a Produção lê (`bastidores/<escola>/alunas`).
+ *
+ * O CUSTO é uma leitura por escola nesta página. Aceita-se, e é declarado: a alternativa era uma
+ * cópia da contagem no contrato, que envelhece no dia seguinte ao primeiro cadastro. A lista do
+ * financeiro é da proprietária e abre-se algumas vezes por dia; a fatura certa vale uma leitura.
+ */
+async function lerAlunosAtivos(kv, escola) {
+  if (!kv || typeof kv.get !== 'function' || !escola) return null;
+  try {
+    const texto = await kv.get('bastidores/' + escola + '/alunas');
+    const lista = texto ? JSON.parse(texto) : [];
+    if (!Array.isArray(lista)) return null;
+    return comercial.contarAlunosAtivos(lista);
+  } catch (erro) { return null; }
+}
+
 async function lerEnsaio(kv, escola) {
   if (!kv || typeof kv.get !== 'function' || !escola) return null;
   try {
@@ -4725,9 +4751,11 @@ async function extratoDasEscolas({ env, escolas, agora, nomes }) {
      * sítio e não no outro: o vencimento de um lado (adiantado pelo ensaio), a data da emissão do
      * outro (real), e uma cobrança colada agora acusada de ser anterior ao vencimento. */
     const daEscola = cobrancasDoNucleo.cobrancasDaEscola(cobrancas, slug);
+    /* QUANTOS ALUNOS ATIVOS — a parcela da fatura que depende do cadastro (11/12/2026). */
+    const alunosAtivos = await lerAlunosAtivos(kv, slug);
     const situacao = mensalidades.situacaoDaEscola({
       escola: slug, contrato, livro, agora, ensaio, cobrancas: daEscola, contagem,
-      fonteDaContagem,
+      fonteDaContagem, alunos: alunosAtivos,
       /* A DÍVIDA DE UMA ESCOLA QUE SAIU PARA NO DIA EM QUE ELA SAIU (27/11/2026). Sem o tecto, o
        * contrato que o expurgo parcial preserva continuaria a gerar uma mensalidade por mês, e a
        * dívida cresceria sobre uma relação que já não existe. Ver `mensalidades.situacaoDaEscola`. */

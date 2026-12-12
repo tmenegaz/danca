@@ -5159,6 +5159,27 @@ Só o que **não se pode ignorar**. O motivo completo de cada uma está no `REGI
      `provar-o-copiar` (31) e `provar-o-financeiro-que-fica` (30) continuam verdes;
      `check-identidade` **0 problemas**; `correr-provas` **0 regressões** sobre a base.
 
+204. **A COBRANÇA POR ALUNO — a mensalidade ganhou a parcela que cresce com o cadastro.**
+     «Além da estrutura de franquia/planos que já existe, entra uma cobrança por aluno vinculada aos
+     planos, de forma que a escola seja recompensada conforme cresce e cadastra mais alunos.»
+     **DECIDIDO pela proprietária a 11/12/2026, e APLICADO:** R$ **9,90** (Básico) · **7,90**
+     (Intermediário) · **5,90** (Avançado) **por aluno ativo**, somados à base e aos pacotes de aulas.
+     Três regras: **uma** cobrança por aluno (não se multiplica por turmas nem modalidades); sobre
+     **todo aluno ativo** (quem tem `desligadaEm` não conta; os 10/40/90 do catálogo são referência,
+     **não** franquia gratuita); e **soma-se**, não substitui. **RETIFICA METADE do §ADITIVO de
+     17/11** — «não usar essas quantidades para calcular a mensalidade» —, e mantém a outra metade
+     inteira: **cadastrar nunca é recusado**, e a oferta mostra o PREÇO, não um teto. **MEDIDO:**
+     Básico com 10 alunos = R$ 168,90; Intermediário com 40 = R$ 415,90; Avançado com 90 = R$ 670,90.
+     **A FATURA NÃO SE CONGELA NO CONTRATO:** `comercial.valorDoMes` recalcula plano + pacotes +
+     alunos a cada mês **em aberto**; o mês **pago** continua congelado no livro. **A CONTAGEM VEM DO
+     CADASTRO, e a leitura é ESTRITA:** falha de leitura dá `null`, **nunca `0`** — um zero baixaria
+     a fatura por um erro de rede, do lado de quem cobra, sem ninguém notar. **O QUE FICA EM ABERTO,
+     e é dela:** o **pró-rata** do mês de entrada (hoje cobra-se o mês inteiro), o **custo marginal
+     de uma ficha** (não medido — §ADITIVO COMERCIAL II §3) e o **ponto de viragem** em que subir de
+     degrau passa a ser mais barato do que ficar e pagar por aluno. **PROVADO** por
+     `provar-a-cobranca-por-aluno.js`. Ver `PLANEJAMENTO-LASTRO.md` §ADITIVO COMERCIAL II e
+     `REGISTRO-2026.md`, 11/12/2026.
+
 188. **A SALA NOVA NÃO PODE CRIAR COLISÃO EM SILÊNCIO — e as mensagens não sugerem resolução.** A
      edição da Sala já corria a cadeia, mas a cadeia relê o ritmo e deriva o plano; **não conferia a
      ocupação**. Medido: mudar a hora de uma sala com duas turmas podia criar a colisão **em silêncio**,
