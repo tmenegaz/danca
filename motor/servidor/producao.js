@@ -1543,12 +1543,34 @@ async function respostaDoAcesso(request, env, path, prefixo) {
      * «Bastidores» e «Área do Professor» seria abrir-lhe a planta da casa. O `nav` vazio é a
      * resposta certa, e o `nav.js` não desenha nada quando não há barra. */
     const documento = require('./pagina-de-documento.js');
+    /* A NOTA DO TECTO, NO FIM DA PÁGINA QUE A FAMÍLIA RECEBE (11/12/2026).
+     *
+     * Palavras dela: «quando eu disponibilizo a página para aluna, que é via token, ali também tem
+     * uma prestação de contas. […] a gente pode apenas dizer que a escola parceira tem esse sistema
+     * por 29,90 […] num lugarzinho lá separado ou no rodapé uma nota, alguma coisa que informe, que
+     * publique. E aí se o pai olhar a sua fatura e ver, opa, espera aí, mas eu tô pagando mais que
+     * isso. Aí ele vai conversar na escola.»
+     *
+     * É ESSA A MECÂNICA, e é por isso que a nota existe: o produto não tem como fiscalizar o preço
+     * que a escola cobra — não há meio de pagamento entre a família e o sistema —, e a única coisa
+     * que o segura é a família saber o máximo. A nota não denuncia ninguém nem compara: declara o
+     * limite, e deixa a conversa do lado de quem cobrou.
+     *
+     * O NÚMERO VEM DO CATÁLOGO. Sem tecto declarado, a nota inteira desaparece — anunciar «até
+     * R$ 29,90» sobre um catálogo que o não diz seria afirmar um limite que ninguém decidiu. */
+    const notaDoTecto = comercialDoNucleo.tetoDoRepasse() > 0
+      ? 'O acesso a este acompanhamento é oferecido pela escola. O Sistema Lastro não cobra nada'
+        + ' à família: o valor é o que a escola contratou consigo, e o limite que ela pode cobrar'
+        + ' por aluno é de ' + documento.esc(comercialDoNucleo.tetoDoRepasseEmTexto())
+        + ' por mês.'
+      : '';
     const html = documento.paginaDeDocumento({
       titulo: apelido,
       subtitulo: montada.subtitulo,
       ficha: montada.ficha,
       corpo: montada.corpo,
       nav: '',
+      rodape: notaDoTecto,
       scripts: montada.scripts || [],
       noindex: true,
     });

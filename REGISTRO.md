@@ -25,7 +25,7 @@ datada **dentro da própria entrada** (ver `.github/instructions/registro-md.ins
 
 | arquivo | entradas | período | peso |
 |:--|--:|:--|--:|
-| [REGISTRO-2026.md](REGISTRO-2026.md) | **988** | 18/09/2026 → 11/12/2026 | 5,6 MB |
+| [REGISTRO-2026.md](REGISTRO-2026.md) | **989** | 18/09/2026 → 11/12/2026 | 5,6 MB |
 
 ### Por que a partição, e o que ela custa
 

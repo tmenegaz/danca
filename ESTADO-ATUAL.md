@@ -5212,6 +5212,48 @@ Só o que **não se pode ignorar**. O motivo completo de cada uma está no `REGI
      a margem negativa se imprimia «R$ 0,00», que a função passou a marcar com sinal). Ver
      `PLANEJAMENTO-LASTRO.md` §ADITIVO COMERCIAL III e `REGISTRO-2026.md`, 11/12/2026.
 
+207. **O TECTO PUBLICADO, A ÂNCORA NOS R$ 90, E A COLUNA DOS ALUNOS EM TRÊS ECRÃS.**
+     As quatro perguntas do aditivo III e o pedido que veio com elas, respondidos por ela a
+     11/12/2026. **DECIDIDO e APLICADO:**
+     **(1) O TECTO É PUBLICADO — «vamos publicar».** Na **oferta** (`raiz/index.html`, o cadastro):
+     «a escola pode cobrar de cada família **até R$ 29,90** por aluno, por mês […] ou incluir esse
+     acesso na mensalidade que já cobra». Na **página da aluna** (o link da família, via token): uma
+     nota em `.aviso` no fim, «o Sistema Lastro **não cobra nada à família**; o limite que a escola
+     pode cobrar é de R$ 29,90 por mês». O número vem do **catálogo** nos dois sítios, e sem tecto
+     declarado as duas peças **desaparecem** — anunciar um limite que o catálogo não afirma seria
+     inventá-lo. **A mecânica é dela e é o único mecanismo que existe:** o produto não fiscaliza o
+     preço (não há meio de pagamento entre a família e o sistema), e o que segura o tecto é a família
+     **saber o máximo**.
+     **(2) A ÂNCORA: R$ 90 por mês** (uma aula semanal; R$ 180 por duas). **DECLARADA, não medida** —
+     é o preço que ela própria pratica, e fica dito qual é. **E o achado:** ao tecto, o repasse é
+     **33 %** da mensalidade de quem paga R$ 90 e **16,6 %** de quem paga R$ 180. Em cima de R$ 180 é
+     um adicional que se aceita; em cima de R$ 90 é **um terço da fatura** — não é razão para mudar o
+     tecto, é razão para a escola o vender dentro do serviço.
+     **(3) OS IRMÃOS: «é assunto da escola e não meu».** O tecto é **por aluno**, e o sistema **não
+     modela família nem parentesco** — não vai modelar: seria uma tabela para resolver um preço que
+     não é dele. Os R$ 89,70 de três irmãs passam de risco do produto a prática comercial da escola.
+     **(4) «COBRAR PELA PLATAFORMA» ESCLARECIDO, e é uma distinção de sujeito:** quem cobra à família
+     é **a escola**; a proprietária cobra **à escola** (assinatura + por aluno). Uma terceira coisa —
+     a plataforma a receber da família e a repassar — não existe e não está em curso.
+     **E O PEDIDO ESTRUTURAL, em três ecrãs:** o nicho **Contrato** ganhou **«Alunos»** (quantos) e
+     **«Valor por aluno»** em linhas próprias, além da **«Parcela das alunas»** com o pró-rata; e a
+     tabela do **mês a mês** — nos Bastidores **e** no financeiro dela — passou a
+     **Mês · Vencimento · Alunos · Pró-rata · Valor · Situação · Pix**, com o **dinheiro** na coluna
+     do pró-rata e a fracção como equivalente («&asymp; 5,39 de 6»), e a **composição** por baixo do
+     total («plano + aulas R$ 69,90 + alunas R$ 53,33»). **A RAZÃO DE O DINHEIRO ESTAR NA CÉLULA:** a
+     primeira versão punha a fracção, e a conta da linha **não fechava** (5,39 × R$ 9,90 = R$ 53,36
+     contra os R$ 53,33 que a fatura usava) — um número que se mostra e não multiplica para o total ao
+     lado faz desconfiar da fatura inteira. **PROVADO** por `provar-o-prorata-e-a-virada.js` (41) e
+     `provar-o-repasse-as-familias.js` (41); a oferta e a nota da família medidas em navegador
+     (830×97 a 1280px, 292×218 a 390px, sem transbordo). **E uma prova corrigida no caminho:**
+     `provar-conciliacao-do-painel` media «a tabela tem SEIS colunas» como **proxy** da regra de
+     25/11 («a ação não sai do ecrã»), e com as duas colunas novas o proxy ficou falso **sem a regra
+     ser quebrada** — medido: a tabela encolhe para dentro da `.rolagem-caixa` (900px de 1024 a
+     1600, 852 abaixo) com `scrollWidth === clientWidth`, e o botão fica dentro da caixa. A asserção
+     passou a medir **a regra**, e o índice da coluna sai do cabeçalho em vez de um `nth-child(5)`
+     escrito à mão. Ver `PLANEJAMENTO-LASTRO.md` §ADITIVO COMERCIAL III §3 e `REGISTRO-2026.md`,
+     11/12/2026.
+
 206. **AS TRÊS PERGUNTAS DA COBRANÇA POR ALUNO — respondidas: pró-rata, custo insignificante, virada.**
      Eram as três que a decisão 204 deixou abertas, e as respostas são dela a 11/12/2026: **pró-rata**;
      o custo marginal de uma aluna é **«muito baixo ou zero»**; e o plano novo vale **«a partir da

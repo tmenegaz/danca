@@ -4732,23 +4732,65 @@ aluno`, como no ADITIVO II. Ao tecto, com o tamanho de referência de cada degra
 e não se escreve em lado nenhum que haja: a frase «o Sistema Lastro cobra R$ 29,90 à família» seria
 falsa. A cobrança é da escola, no sistema de cobrança dela, e o sistema só declara o limite.
 
-### 3. O que ainda não está decidido, e é dela
+### 3. Os quatro pontos em aberto — **respondidos a 11/12/2026**
 
-1. **O valor não tem âncora medida.** R$ 29,90 é uma proposta, e o catálogo diz isso
-   (`_notaDoTeto`). Não há neste repositório nenhum número de quanto uma escola de dança cobra por mês
-   a uma família. O que daria a âncora é barato: perguntar a duas ou três escolas quanto cobram pela
-   mensalidade de uma aula semanal, e verificar que R$ 29,90 é uma fracção pequena dela. Sem isso, a
-   prova mede o **efeito** do tecto e não a **escolha** do tecto — e é assim que fica declarado.
-2. **A linha na página da família.** É o único mecanismo que o produto tem para **segurar** o tecto: se
-   a família sabe o máximo, a escola não o estica em silêncio. Publicá-la é barato — uma frase na
-   página que a aluna recebe —, mas é uma decisão dela, e não está feita.
-3. **Os irmãos.** O tecto é por aluno, e uma família com três filhas matriculadas pode pagar até
-   **R$ 89,70** por mês. Se isso é aceitável ou se o tecto deve ser por família (ou ter desconto a
-   partir do segundo), é uma decisão comercial, com um efeito directo no risco de rejeição que este
-   aditivo existe para reduzir.
-4. **Cobrar pela plataforma.** Se um dia ela quiser **receber** os R$ 29,90 e repassar à escola, isso é
-   outro negócio — meio de pagamento, nota fiscal, reembolso, estorno — e não é uma evolução deste
-   tecto. Fica dito para que ninguém o leia como um passo já dado.
+Eram quatro, e as respostas são dela. O texto de origem fica, e a resposta ao lado.
+
+> **1. A âncora dos R$ 29,90.** «A âncora dos 29,90 […] R$90,00.»
+
+**RESPONDIDO, e o número é DECLARADO, não medido.** A mensalidade que uma aluna paga é da ordem de
+**R$ 90 por uma aula semanal**, e **R$ 180 por duas** (o preço que ela própria pratica como
+professora: «duas vezes na semana tá custando R$ 180»; a aula particular, R$ 200). Não há neste
+repositório nenhum levantamento de mercado, e um número que se apresentasse como medido sem o ser
+seria a falta que o P-22 proíbe: fica **declarado por ela**, com a data.
+
+**E o que a âncora diz, quando se divide — e é o achado que interessa.** Ao tecto, o repasse é
+**33 % da mensalidade** de quem paga uma aula semanal (29,90 / 90) e **16,6 %** de quem paga duas
+(29,90 / 180). Os dois números descrevem produtos diferentes: em cima de R$ 180 é um adicional que se
+aceita; em cima de R$ 90 é **um terço da fatura**, e uma família que já paga pouco é exactamente a
+que reage pior a um terço a mais. Não se muda o tecto por causa disto — muda-se a **expectativa**: a
+escola que vende o acesso a uma turma de uma aula semanal precisa de o vender como parte do serviço,
+e não como uma linha a mais. Fica escrito para que a primeira venda não ensine a lição ao contrário.
+
+> **2. A linha na página da família.** «Vamos publicar.»
+
+**FEITO, e em dois sítios** — os dois que ela nomeou:
+
+- **a oferta** (`raiz/index.html`, o cadastro): «A escola pode cobrar de cada família **até R$ 29,90**
+  por aluno, por mês, pelo acesso ao acompanhamento — ou incluir esse acesso na mensalidade que já
+  cobra, sem cobrar a mais. **Não há cobrança por uso**». O número vem do catálogo
+  (`repasseAsFamilias`), e sem tecto declarado o bloco inteiro desaparece — anunciar um limite que o
+  catálogo não afirma seria inventá-lo.
+- **a página da aluna** (o link que a família recebe, via token): uma nota no fim, em `.aviso`:
+  «O acesso a este acompanhamento é oferecido pela escola. **O Sistema Lastro não cobra nada à
+  família**: o valor é o que a escola contratou consigo, e o limite que ela pode cobrar por aluno é
+  de R$ 29,90 por mês.»
+
+**A MECÂNICA, e é dela:** «se o pai olhar a sua fatura e ver, opa, espera aí, mas eu tô pagando mais
+que isso. Aí ele vai conversar na escola. E se a escola já tiver me oferecido 10, 20, 30 alunos, ela
+não vai querer perder o negócio dela. Ela vai diminuir o preço.» O produto **não fiscaliza** o preço
+— não há meio de pagamento entre a família e o sistema —, e o que segura o tecto é a família saber o
+máximo. É o único mecanismo que existe, e é por isso que ele teve de ser publicado.
+
+> **3. Os irmãos.** «É assunto da escola e não meu.»
+
+**RESPONDIDO, e simplifica o desenho:** o tecto é **por aluno**, e o que a escola faz com uma família
+de três filhas é negócio dela — desconto, tecto por família, ou nada. O sistema não modela família nem
+parentesco, e **não vai modelar**: seria uma tabela nova para resolver um preço que não é dele. Os
+R$ 89,70 de três irmãs deixam de ser um risco do produto e passam a ser uma prática comercial da
+escola, à qual o tecto dá o máximo e a liberdade toda abaixo dele.
+
+> **4. Cobrar pela plataforma.** «Eu já não tô cobrando pela plataforma? […] quem tá cobrando é a
+> escola, eu não. Eu tô oferecendo o serviço do Lastro e cobro uma assinatura e cobro por aluno dentro
+> do sistema.»
+
+**ESCLARECIDO, e é uma distinção de sujeito, não de mecanismo.** Quem cobra à família é **a escola**,
+no sistema de cobrança dela, e **discrimina** essa linha para fazer disso marketing — «o acesso ao
+sistema» como diferencial. A proprietária cobra **à escola**: a assinatura do plano mais o valor por
+aluno. São **duas cobranças, dois devedores, dois meios** — e o que o «outro negócio» designava era
+uma terceira coisa que não existe nem se pretende: a **plataforma** a receber da família e a repassar
+à escola. Isso pediria meio de pagamento, nota fiscal, estorno e suporte de fraude; nada disso está em
+curso, e nada no código o sugere.
 
 ### 4. Onde a proposta vive no produto
 
@@ -4756,9 +4798,9 @@ falsa. A cobrança é da escola, no sistema de cobrança dela, e o sistema só d
 |:--|:--|
 | `biblioteca/comercial/planos.json` | `repasseAsFamilias` (tecto, unidade, periodicidade, `medidor: null`) e `_notaDoRepasseAsFamilias` — a **fonte única** |
 | `motor/nucleo/comercial.js` | `tetoDoRepasse`, `margemDoRepasse`, `alunosQuePagamOSistema`, `precoMinimoAFamilia`; o catálogo da página leva o tecto e a margem de cada degrau |
-| a oferta (`raiz/index.html`) | **ainda não diz o tecto** — é a decisão 3.2 acima. Hoje mostra o preço por aluno, que é o do ADITIVO II |
-| a página da família | **ainda não diz a linha do tecto** — a mesma decisão |
-| prova | `experimentos/provar-o-repasse-as-familias.js` (32 asserções, e três mutações mordem) |
+| a oferta (`raiz/index.html`) | **diz o tecto**, do catálogo: «pode cobrar até R$ 29,90 por aluno, por mês — ou incluir esse acesso». Sem tecto no catálogo, o bloco desaparece |
+| a página da família (`producao.js` → `pagina-de-documento.js`) | a **nota do rodapé**: o sistema não cobra nada à família; o limite é R$ 29,90/mês |
+| prova | `experimentos/provar-o-repasse-as-familias.js` (41 asserções, e três mutações mordem) |
 
 **A invariante que a prova guarda, e que protege a escola:** em todo plano pago o tecto é **maior** do
 que o valor por aluno. Se um dia não for, o repasse deixa de ser um convite e passa a ser uma

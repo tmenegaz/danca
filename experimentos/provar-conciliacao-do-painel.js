@@ -426,23 +426,44 @@ const ESCOLAS = [{ slug: 'breu', nome: 'Breu' }];
     });
     const d = new JSDOM(html).window.document;
     const colunas = [...d.querySelectorAll('table thead th')].map((th) => th.textContent.trim());
-    conferir('a tabela tem SEIS colunas, e não sete — a ação não sai do ecrã',
-      colunas.length === 6, colunas);
+    /* A REGRA DE 25/11 ERA «A AÇÃO NÃO SAI DO ECRÃ», e o número 6 era um PROXY dela (2026-11:
+     * juntar o «Pagar» à coluna da situação, em vez de uma sétima coluna). A 11/12/2026 entraram
+     * mais duas colunas — «Alunos» e «Pró-rata» —, a pedido dela, e o proxy deixou de ser
+     * verdadeiro sem que a regra tenha sido quebrada: MEDIDO em navegador com a folha verdadeira, a
+     * tabela encolhe para dentro da `.rolagem-caixa` a 900 (1024–1600px) e a 852px, com
+     * `scrollWidth === clientWidth` e o botão dentro da caixa em todas as larguras de desktop. Ao
+     * telemóvel (390px) ela rola — e rolava antes com seis.
+     *
+     * O que se mede passa a ser a REGRA: a ação está dentro da caixa, e a coluna que a tem existe.
+     * O número de colunas fica registado como facto, para a próxima mudança não se apoiar num
+     * proxy que já não vale. */
+    conferir('a tabela tem as OITO colunas da 11/12/2026 — e a ordem em que ela as desenhou',
+      colunas.join('|') === 'Mês|Habilitação|Vencimento|Alunos|Pró-rata|Valor|Situação|Cobrança (Pix)',
+      colunas);
     conferir('…e não há uma coluna «Pago / ação» separada da situação',
       !colunas.some((c) => /pago \/ ação/i.test(c)), colunas);
-    conferir('…porque a coluna da situação passou a ter o botão',
-      colunas.includes('Situação')
-      && Boolean(d.querySelector('tr[data-mes="2026-12"] td:nth-child(5) [data-pagar="breu"]')), colunas);
+    const indiceDaSituacao = colunas.indexOf('Situação');
+    conferir('…porque a coluna da situação continua a ter o botão',
+      indiceDaSituacao !== -1
+      && Boolean(d.querySelector('tr[data-mes="2026-12"] td:nth-child(' + (indiceDaSituacao + 1)
+        + ') [data-pagar="breu"]')), colunas);
+    const celulaDaSituacao = d.querySelector('tr[data-mes="2026-12"] td:nth-child('
+      + (indiceDaSituacao + 1) + ')');
     conferir('…e ela diz o estado por extenso: «atrasado», com a mora ao lado',
-      /atrasado/.test((d.querySelector('tr[data-mes="2026-12"] td:nth-child(5)') || {}).textContent || '')
-      && /de mora/.test((d.querySelector('tr[data-mes="2026-12"] td:nth-child(5)') || {}).textContent || ''),
-      (d.querySelector('tr[data-mes="2026-12"] td:nth-child(5)') || {}).textContent);
+      /atrasado/.test((celulaDaSituacao || {}).textContent || '')
+      && /de mora/.test((celulaDaSituacao || {}).textContent || ''),
+      (celulaDaSituacao || {}).textContent);
     /* O MÊS PAGO NÃO TEM BOTÃO — quem já pagou não vê um botão para pagar. */
     conferir('…e o mês pago não tem botão nenhum',
       !d.querySelector('tr[data-mes="2026-11"] [data-pagar]'), null);
+    /* O ÍNDICE SAI DO CABEÇALHO, e não de um `nth-child(5)` escrito à mão: a coluna da situação
+     * mudou de sítio a 11/12/2026 quando entraram «Alunos» e «Pró-rata» antes do «Valor», e uma
+     * prova que fixasse o número estaria a medir a posição em vez do conteúdo. */
     conferir('…e diz quando foi pago, no mesmo sítio',
-      /16\/11\/2026/.test((d.querySelector('tr[data-mes="2026-11"] td:nth-child(5)') || {}).textContent || ''),
-      (d.querySelector('tr[data-mes="2026-11"] td:nth-child(5)') || {}).textContent);
+      /16\/11\/2026/.test((d.querySelector('tr[data-mes="2026-11"] td:nth-child('
+        + (indiceDaSituacao + 1) + ')') || {}).textContent || ''),
+      (d.querySelector('tr[data-mes="2026-11"] td:nth-child('
+        + (indiceDaSituacao + 1) + ')') || {}).textContent);
   }
 
   /* ── 7. UM MÊS PAGO NÃO SE PAGA OUTRA VEZ ─────────────────────────────────────────────── */

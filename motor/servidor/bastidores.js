@@ -6583,8 +6583,23 @@ function painelDoContratoDaEscola(s) {
    * plano não cobra por aluno (a consultoria) e quando a leitura do cadastro falhou; o segundo caso
    * é o que interessa, porque a mensalidade mostrada é a do valor gravado, e a escola tem de saber
    * que o número não inclui o cadastro. */
+  /* «QUANTOS ALUNOS A ESCOLA TEM E QUAL É O VALOR QUE ELA TÁ PAGANDO POR ALUNO» (11/12/2026) — as
+   * duas coisas em LINHAS SEPARADAS, e não somadas numa frase só.
+   *
+   * Palavras dela: «no nicho contrato, quantos alunos a escola tem e valor por aluno». A frase
+   * antiga — «10 ativo(s) × R$ 9,90 = R$ 99,00» — dizia as três coisas de uma vez, e o que ela
+   * procura no cartão de um contrato é o DADO, não a conta: quantos são, e quanto cada um custa.
+   * A conta fica na terceira linha, para quem a quiser conferir. */
+  const alunosDaEscola = s.porAluno && s.porAluno.contado
+    ? s.porAluno.quantidade + (s.porAluno.quantidade === 1 ? ' ativo' : ' ativos')
+    : null;
+  const valorPorAluno = s.porAluno && s.porAluno.contado && s.porAluno.unitarioCentavos > 0
+    ? s.porAluno.unitario : null;
   const alunosCobrados = s.porAluno && s.porAluno.contado
-    ? s.porAluno.quantidade + ' ativo(s) × ' + s.porAluno.unitario + ' = ' + s.porAluno.texto
+    ? s.porAluno.texto + (s.porAluno.prorrateada
+      ? ' neste mês (pró-rata: ≈ ' + String(s.porAluno.cobrados).replace('.', ',') + ' de '
+        + s.porAluno.quantidade + ')'
+      : ' neste mês')
     : null;
   const alunosSemContagem = Boolean(s.porAluno) && !s.porAluno.contado;
   const par = (rotulo, valor) => (valor
@@ -6594,7 +6609,9 @@ function painelDoContratoDaEscola(s) {
   const pares = [
     par('Plano', s.planoNome || s.plano),
     par('Mensalidade', s.valorCentavos ? 'R$ ' + emReaisDoCartao(s.valorCentavos) : null),
-    par('Alunos cobrados', alunosCobrados),
+    par('Alunos', alunosDaEscola),
+    par('Valor por aluno', valorPorAluno),
+    par('Parcela das alunas', alunosCobrados),
     par('Alunos', alunosSemContagem ? 'não contados — a mensalidade não os inclui' : null),
     par('Franquia de aulas', aulas),
     par('Aulas extras', pacotes),
@@ -6968,26 +6985,64 @@ function paginaFinanceiro(escola, contexto, aparencia, dados) {
      * SEM CONTA, CÉLULA VAZIA: um traço e não «0 × R$ 9,90», que seria a afirmação de uma contagem
      * que não se fez. */
     const alunos = m.alunosNoMes;
-    /* O PRÓ-RATA DIZ-SE EM ALUNAS, E NÃO EM DIAS. «43 de 31 dias» é a conta certa e lê-se como
-     * erro — 43 é maior do que 31, e o leitor não sabe que são DIAS-ALUNA somados. O que se
-     * escreve é o equivalente: «1,39 de 2 alunas», que é o número que a conta usou e o que a
-     * escola consegue verificar olhando para o cadastro. */
-    const dias = (alunos && alunos.prorrateada)
-      ? '<br><span class="sub">pró-rata: '
-        + esc(String(alunos.cobrados).replace('.', ',')) + ' de '
-        + esc(String(alunos.quantidade)) + ' aluna(s)</span>'
-      : '';
+    /* AS TRÊS COLUNAS QUE ELA DESENHOU (11/12/2026), e cada uma responde a uma pergunta diferente:
+     *
+     *   Alunos    — QUANTAS a escola tem naquele mês. Só o número, porque é o dado;
+     *   Pró-rata  — QUANTAS dessas o mês paga. Com todas inteiras é o mesmo número (6 = 6); com
+     *               uma a entrar a 20, é a fracção (5,65 de 6). É a coluna que faz a conta fechar,
+     *               e é ela que explica por que o valor não é «6 × R$ 9,90»;
+     *   Valor     — o CONSOLIDADO, que é a fatura do mês inteira (base + aulas + alunos). Vem
+     *               DEPOIS das duas, porque é a soma delas com a base — a ordem em que se lê uma
+     *               conta: as parcelas primeiro, o total depois.
+     *
+     * Palavras dela: «coloca só quantos alunos, seis. Aí você cria uma outra coluna chamada pro
+     * rata e ali você coloca o valor, 5,65. E aí depois dessa coluna pro rata é que vem a coluna
+     * valor, que daí é o consolidado.» */
     const celulaDosAlunos = alunos && alunos.contado
       ? esc(String(alunos.quantidade))
+      : '<span class="sub">—</span>';
+    /* O PRÓ-RATA DIZ-SE EM ALUNAS, E NÃO EM DIAS. «43 de 31 dias» é a conta certa e lê-se como
+     * erro — 43 é maior do que 31, e o leitor não sabe que são DIAS-ALUNA somados. O que se
+     * escreve é o equivalente: «5,65 de 6», que é o número que a conta usou e o que a escola
+     * consegue verificar olhando para o cadastro.
+     *
+     * A UNIDADE VAI NA CÉLULA, e não no cabeçalho: «6,00» sozinho ao lado de «6» lê-se como a
+     * mesma coisa duas vezes; «6,00 de 6» diz que a segunda é a fracção que o mês paga. */
+    /* O DINHEIRO NA CÉLULA, A FRACÇÃO ABAIXO — E A RAZÃO É A SOMA FECHAR.
+     *
+     * A primeira versão punha «5,39 de 6» na célula, e a conta da linha não fechava: 5,39 × R$ 9,90
+     * dá R$ 53,36 e a fatura usava R$ 53,33. A diferença vem de o pró-rata ser calculado em
+     * CÊNTIMOS (uma vez, no fim — ver `parcelaDosAlunosNoMes`) e de a fracção ser o mesmo número
+     * arredondado a duas casas. Um número que se mostra e não multiplica para o total ao lado é a
+     * mesma família de erro que este projeto persegue: o leitor confere, não fecha, e desconfia da
+     * fatura inteira.
+     *
+     * A CORREÇÃO NÃO É ARREDONDAR O DINHEIRO À FRACÇÃO — seria cobrar R$ 11,48 onde o mês deve
+     * R$ 11,50. É pôr na célula o número que a fatura usa (o dinheiro, exacto) e deixar a fracção
+     * como o que ela é: um EQUIVALENTE, com o sinal «≈» a dizer que não é para multiplicar. */
+    const celulaDoProrata = alunos && alunos.contado
+      ? esc(alunos.texto)
         + '<br><span class="sub">' + (alunos.prorrateada
-          ? esc(String(alunos.cobrados).replace('.', ',')) + ' × '
-          : '× ')
-        + esc(alunos.unitario) + ' = ' + esc(alunos.texto) + '</span>' + dias
+          ? '&asymp; ' + esc(String(alunos.cobrados).replace('.', ',')) + ' de '
+            + esc(String(alunos.quantidade))
+          : esc(String(alunos.quantidade)) + ' de ' + esc(String(alunos.quantidade)))
+        + ' &middot; ' + esc(alunos.unitario) + '</span>'
       : '<span class="sub">—</span>';
     return '<tr><td>' + esc(m.nome) + '</td>'
       + '<td>' + esc(dia(m.vencimento)) + '</td>'
-      + '<td>' + esc(valor) + doExcedente + '</td>'
       + '<td>' + celulaDosAlunos + '</td>'
+      + '<td>' + celulaDoProrata + '</td>'
+      /* A COMPOSIÇÃO DO CONSOLIDADO, EMBAIXO DO TOTAL (11/12/2026) — «você tem que fazer a soma».
+       * O número que ela confere é «plano + aulas + alunas = total», e ele tem de estar ao lado do
+       * total, não a três colunas de distância: a base é a parcela que a tabela não mostra em
+       * coluna nenhuma, e sem ela a soma nunca fecha aos olhos de quem lê. */
+      + '<td>' + esc(valor) + doExcedente
+      + ((alunos && alunos.contado && !pago && m.valorCentavos)
+        ? '<br><span class="sub">plano + aulas ' + esc('R$ ' + emReaisDoCartao(
+          Math.max(0, m.valorCentavos - (alunos.centavos || 0))))
+          + ' + alunas ' + esc(alunos.texto) + '</span>'
+        : '')
+      + '</td>'
       + '<td>' + selo
       + (pago && m.emTexto ? ' <span class="dono">' + esc(String(m.emTexto).split(' ')[0])
         + '</span>' : '') + '</td>'
@@ -7161,7 +7216,8 @@ function paginaFinanceiro(escola, contexto, aparencia, dados) {
     ? '<div data-paginar data-por-pagina="10" id="fi-meses">'
       + '<div class="rolagem-caixa" tabindex="0">'
       + '<table><thead><tr><th scope="col">Mês</th><th scope="col">Vencimento</th>'
-      + '<th scope="col">Valor</th><th scope="col">Alunos</th><th scope="col">Situação</th>'
+      + '<th scope="col">Alunos</th><th scope="col">Pró-rata</th>'
+      + '<th scope="col">Valor</th><th scope="col">Situação</th>'
       + '<th scope="col">Cobrança (Pix)</th></tr></thead>'
       + '<tbody>' + meses.map(linha).join('') + '</tbody></table>'
       + '</div>'

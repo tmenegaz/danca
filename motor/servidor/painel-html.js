@@ -3139,9 +3139,40 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
       /* A DATA SÓ SE ANUNCIA QUANDO COBRA ALGUMA COISA (08/12/2026). «2026-11-25» ao lado de «—»
        * e de «sem cobrança» é uma data a prometer uma conta que não existe. */
       '<td>' + esc(m.status === 'sem-cobranca' ? '—' : (m.vencimento || '—')) + '</td>' +
+      /* AS DUAS COLUNAS DA COBRANÇA POR ALUNO (11/12/2026) — «na minha tabela financeiro […] não
+       * tem aqui a quantidade de alunos e o pro rata, tá? Ficou devendo isso».
+       *
+       *   Alunos    — QUANTAS a escola tem naquele mês. Só o número, porque é o dado;
+       *   Pró-rata  — o DINHEIRO que as alunas pesam naquele mês, com a fracção ao lado quando o
+       *               mês não é inteiro. O dinheiro na célula, e não a fracção, porque é ele que
+       *               soma com a base para dar o valor ao lado — a lição da tabela irmã.
+       *
+       * A ORDEM É A DA CONTA: as parcelas antes do total, o total depois. É a mesma do extrato da
+       * escola, e as duas páginas dizem a mesma coisa pela mesma ordem. */
+      '<td>' + (m.alunosNoMes && m.alunosNoMes.contado
+        ? esc(String(m.alunosNoMes.quantidade)) : '<span class="sub">—</span>') + '</td>' +
+      '<td>' + (m.alunosNoMes && m.alunosNoMes.contado
+        ? esc(m.alunosNoMes.texto)
+          + '<br><span class="sub">' + (m.alunosNoMes.prorrateada
+            ? '&asymp; ' + esc(String(m.alunosNoMes.cobrados).replace('.', ',')) + ' de '
+              + esc(String(m.alunosNoMes.quantidade))
+            : esc(String(m.alunosNoMes.quantidade)) + ' de '
+              + esc(String(m.alunosNoMes.quantidade)))
+          + ' &middot; ' + esc(m.alunosNoMes.unitario) + '</span>'
+        : '<span class="sub">—</span>') + '</td>' +
       '<td>' + (m.valorPagoCentavos != null
         ? 'R$ ' + emReais(m.valorPagoCentavos)
-        : (m.valorCentavos ? 'R$ ' + emReais(m.valorCentavos) : '—')) + '</td>' +
+        : (m.valorCentavos ? 'R$ ' + emReais(m.valorCentavos) : '—')) +
+      /* A COMPOSIÇÃO, EMBAIXO DO TOTAL — «você tem que fazer a soma». A base é a parcela que
+       * nenhuma coluna mostra, e sem ela a soma nunca fecha aos olhos de quem confere. Só nos
+       * meses em aberto: num mês pago o número é o que entrou, e decompô-lo seria reescrever a
+       * conta que ele já fechou. */
+      ((m.alunosNoMes && m.alunosNoMes.contado && m.status !== 'pago' && m.valorCentavos)
+        ? '<br><span class="sub">plano + aulas R$ ' + emReais(Math.max(0,
+          m.valorCentavos - (m.alunosNoMes.centavos || 0)))
+          + ' + alunas ' + esc(m.alunosNoMes.texto) + '</span>'
+        : '') +
+      '</td>' +
       celulaDaSituacao(m) +
       celulaDaCobranca(m) +
       '</tr>').join('');
@@ -3188,7 +3219,7 @@ function paginaFinanceira({ pix, descontos, escolas, extrato, catalogo, dados })
          * lado, já é o do pagamento — duas colunas a dizer «estado» seria a confusão a mudar de
          * sítio. */
         '<th>Habilitação</th>' +
-        '<th>Vencimento</th><th>Valor</th><th>Situação</th>' +
+        '<th>Vencimento</th><th>Alunos</th><th>Pró-rata</th><th>Valor</th><th>Situação</th>' +
         /* A COLUNA DA COBRANÇA FICA NO FIM, e continua a ser outro assunto: o «pago» é a
          * conciliação (o dinheiro entrou) e a cobrança é a entrega do documento (o dinheiro ainda
          * não entrou). Encostá-las faria confundir uma com a outra. */

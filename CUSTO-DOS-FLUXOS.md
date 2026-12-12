@@ -1385,10 +1385,21 @@ posição de quem já está bem posicionado; não substitui a escada.
 | 10 | 900 | R$ 6 709,00 | R$ 26 910,00 | R$ 20 201,00 |
 | 50 | 4 500 | R$ 33 545,00 | R$ 134 550,00 | R$ 101 005,00 |
 
+**A ÂNCORA CHEGOU A 11/12/2026, e é DECLARADA — não medida.** A proprietária respondeu com o preço
+que ela própria pratica: **R$ 90 por mês por uma aula semanal**, **R$ 180 por duas** (a aula
+particular, R$ 200; e ela cobra R$ 120 a hora-aula da escola). Não é um levantamento de mercado — é um
+número declarado, e fica dito qual é.
+
+**E ele diz uma coisa que a simulação acima não dizia:** ao tecto, o repasse é **33 % da mensalidade**
+de quem paga uma aula semanal (29,90 / 90) e **16,6 %** de quem paga duas (29,90 / 180). São dois
+produtos diferentes. Em cima de R$ 180 é um adicional que se aceita; em cima de R$ 90 é **um terço da
+fatura**, e a família que paga menos é a que reage pior a um terço a mais. Não é razão para mudar o
+tecto — é razão para a escola o vender **dentro** do serviço, e não como uma linha a mais.
+
 **O QUE ESTA SIMULAÇÃO NÃO MEDE, e é a honestidade que a secção deve.** Ela não diz se **R$ 29,90 é o
-preço certo**: não há neste repositório nenhum número medido de quanto uma escola de dança cobra por
-mês a uma família, e um preço inventado sobre uma ausência é a família de erro que esta secção
-persegue. O que ela mede é o **efeito** do tecto, e o efeito é este: ao tecto, o sistema consome entre
+preço certo**: o número acima é a mensalidade do aluno, não um preço de mercado para o acesso ao
+sistema — não há neste repositório nenhum número medido desse segundo preço, e um preço inventado
+sobre uma ausência é a família de erro que esta secção persegue. O que ela mede é o **efeito** do tecto, e o efeito é este: ao tecto, o sistema consome entre
 **25 % e 57 %** do que a família paga; a escola paga o sistema entre o **4.º e o 6.º aluno**; e o preço
 de equilíbrio no tamanho de referência (R$ 16,89 · 10,40 · 7,46) está **bem abaixo** do tecto, o que
 quer dizer que a escola pode cobrar menos do que o tecto e ainda ganhar. **O tecto é a margem dela para

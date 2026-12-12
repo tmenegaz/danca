@@ -95,7 +95,7 @@ const SCRIPT_DAS_ABAS = `(function () {
  *   noindex   — `true` nas páginas que são de alguém.
  */
 function paginaDeDocumento({ titulo, subtitulo = '', ficha = '', corpo = '', nav = '',
-  scripts = [], noindex = false }) {
+  rodape = '', scripts = [], noindex = false }) {
   const t = esc(titulo || '');
   /* SEM BARRA, A ALTURA DA BARRA É ZERO — e isto foi MEDIDO, não suposto (11/12/2026).
    *
@@ -135,6 +135,7 @@ ${nav || ''}
 <div class="conteudo">
 ${corpo || ''}
 </div>
+${rodape ? `<div class="conteudo"><p class="aviso">${rodape}</p></div>` : ''}
 </main>
 
 <a class="topo" href="#top" title="Voltar ao topo">&#8593;</a>
@@ -147,4 +148,4 @@ ${scripts.filter(Boolean).map((s) => '<script>' + s + '</script>').join('\n')}
 `;
 }
 
-module.exports = { paginaDeDocumento, SCRIPT_DAS_ABAS, ANTI_FLASH };
+module.exports = { paginaDeDocumento, SCRIPT_DAS_ABAS, ANTI_FLASH, esc };

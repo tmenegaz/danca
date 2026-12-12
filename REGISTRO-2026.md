@@ -75927,3 +75927,78 @@ fica com um traço: **nunca «0 × R$ 9,90»**, que seria a afirmação de uma c
 pró-rata (fixar os dias ao mês inteiro) reprova 5; ignorar o retrato reprova 5. Um erro meu de
 aritmética na própria prova (R$ 198,90 escrito como 14 580 em vez de 19 890) foi apanhado por ela: a
 conta certa é `13990 + 10 × 590`. `provar-a-cobranca-por-aluno` (34) continua verde.
+
+## 11/12/2026 — O tecto publicado, a âncora nos R$ 90, e a coluna dos alunos em três ecrãs
+
+**As quatro respostas, e as palavras dela:** «Os irmãos […] é assunto da escola e não meu.» · «A linha
+na página da família […] **vamos publicar**.» · «A âncora dos 29,90 […] **R$90,00**.» · «Cobrar pela
+plataforma […] eu já não tô cobrando pela plataforma? […] quem tá cobrando é a escola, eu não.» E o
+pedido que veio com elas: «no nicho contrato, quantos alunos a escola tem e valor por aluno […] na
+tabela […] coloca só quantos alunos, seis. Aí você cria uma outra coluna chamada pro rata e ali você
+coloca o valor, 5,65. E aí depois dessa coluna é que vem a coluna valor, que daí é o consolidado.»
+
+**O TECTO PUBLICADO — nos dois sítios que ela nomeou.** Na **oferta** (o cadastro): «a escola pode
+cobrar de cada família **até R$ 29,90** por aluno, por mês, pelo acesso ao acompanhamento — ou incluir
+esse acesso na mensalidade que já cobra, sem cobrar a mais. **Não há cobrança por uso**». Na **página
+da aluna** (o link que a família recebe, via token), uma nota no rodapé, em `.aviso`: «O acesso a este
+acompanhamento é oferecido pela escola. **O Sistema Lastro não cobra nada à família**: o valor é o que
+a escola contratou consigo, e o limite que ela pode cobrar por aluno é de R$ 29,90 por mês.»
+
+**A MECÂNICA É DELA, e é o único mecanismo que existe:** «se o pai olhar a sua fatura e ver, opa,
+espera aí, mas eu tô pagando mais que isso. Aí ele vai conversar na escola. E se a escola já tiver me
+oferecido 10, 20, 30 alunos, ela não vai querer perder o negócio dela. Ela vai diminuir o preço.» O
+produto **não fiscaliza** o preço — não há meio de pagamento entre a família e o sistema —, e o que
+segura o tecto é a família **saber o máximo**. Nos dois sítios o número vem do **catálogo**, e sem
+tecto declarado as duas peças **desaparecem**: anunciar um limite que o catálogo não afirma seria
+inventá-lo.
+
+**A ÂNCORA: R$ 90 POR MÊS** (uma aula semanal; R$ 180 por duas; a particular R$ 200; ela cobra R$ 120
+a hora-aula da escola). **É DECLARADA, NÃO MEDIDA** — é o preço que ela própria pratica, e o
+documento diz qual é o estatuto do número. **E o achado, que a simulação não dava:** ao tecto, o
+repasse é **33 %** da mensalidade de quem paga R$ 90 e **16,6 %** de quem paga R$ 180. Em cima de
+R$ 180 é um adicional que se aceita; em cima de R$ 90 é **um terço da fatura**, e a família que paga
+menos é a que reage pior a um terço a mais. Não é razão para mudar o tecto — é razão para a escola o
+vender **dentro** do serviço, e não como uma linha a mais.
+
+**OS IRMÃOS SAEM DO PRODUTO:** «é assunto da escola e não meu». O tecto é por aluno, e o sistema **não
+modela família nem parentesco** — seria uma tabela nova para resolver um preço que não é dele. Os
+R$ 89,70 de três irmãs passam de risco do produto a prática comercial da escola.
+
+**«COBRAR PELA PLATAFORMA» — ESCLARECIDO, e a distinção é de sujeito.** Quem cobra à **família** é a
+escola, no sistema dela, e discrimina a linha para fazer marketing; a proprietária cobra **à escola**
+(assinatura + valor por aluno). São duas cobranças, dois devedores, dois meios. O «outro negócio» que
+ficou dito designava uma terceira coisa que não existe nem se pretende: a **plataforma** a receber da
+família e a repassar à escola — isso pediria meio de pagamento, nota fiscal, estorno e suporte de
+fraude, e nada disso está em curso.
+
+**OS TRÊS ECRÃS.** O nicho **Contrato** ganhou **«Alunos»** (6 ativos) e **«Valor por aluno»**
+(R$ 9,90) em linhas próprias, ao lado de **«Parcela das alunas»** (R$ 53,33 neste mês, com o
+pró-rata). E a tabela do mês a mês — nos Bastidores **e** no financeiro dela — passou a **Mês ·
+Vencimento · Alunos · Pró-rata · Valor · Situação · Pix**, com a **composição** por baixo do total.
+
+**A SEGUNDA LIÇÃO, e é sobre provas:** a tabela tinha **seis** colunas desde 25/11/2026, e a prova
+media «tem SEIS colunas, e não sete — a ação não sai do ecrã». O número era um **proxy** da regra, e
+com as duas colunas novas ficou falso **sem que a regra fosse quebrada**: medido em navegador com a
+folha verdadeira, a tabela encolhe para dentro da `.rolagem-caixa` (900px de 1024 a 1600, 852px
+abaixo disso) com `scrollWidth === clientWidth`, e o botão fica dentro da caixa em todas as larguras de
+desktop; ao telemóvel (390px) ela rola — e rolava antes com seis. A asserção passou a medir **a
+regra** (a acção dentro da caixa, e o índice da coluna tirado do cabeçalho em vez de um
+`nth-child(5)` escrito à mão), com o número de colunas registado como facto. Uma prova que fixa a
+posição mede a posição; uma que fixa o proxy mede o proxy — e ambas deixam de medir o que importa no
+dia em que o desenho muda por decisão de quem manda.
+
+**A LIÇÃO QUE CUSTOU UMA VERSÃO, e fica escrita:** a primeira tabela punha a fracção («5,39 de 6») na
+coluna e a conta **não fechava** — 5,39 × R$ 9,90 dá R$ 53,36 e a fatura usava R$ 53,33, porque o
+pró-rata se calcula em cêntimos e a fracção é o mesmo número arredondado a duas casas. A correção
+**não** foi arredondar o dinheiro à fracção (seria cobrar R$ 11,48 onde o mês deve R$ 11,50): foi pôr
+na célula o número que a fatura usa — o **dinheiro** — e deixar a fracção como **equivalente**, com
+«≈» a dizer que não é para multiplicar. Um número que se mostra e não soma para o total ao lado faz
+desconfiar da fatura inteira.
+
+**A PROVA:** `provar-o-prorata-e-a-virada` 34 → **42** (a ordem das colunas, o dinheiro na célula, a
+soma que fecha, e a tabela irmã no painel dela); `provar-o-repasse-as-familias` 32 → **41** (o tecto
+publicado na oferta e na nota da família, e a nota renderizada com o valor do catálogo);
+`provar-conciliacao-do-painel` 94 → **98** (com a asserção das colunas reescrita para medir a regra, e
+o índice tirado do cabeçalho); `provar-as-telas` **42**. As duas peças
+medidas em navegador com a folha verdadeira: a oferta a 830×97 (1280px) e 292×218 (390px), e a nota da
+família em `.aviso` sobre `--header-height:0px` — nenhuma com transbordo horizontal.

@@ -254,6 +254,28 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                 <legend>Qual plano</legend>
               </fieldset>
               <div class="etapa-campo largo" id="planos-extensoes"></div>
+              <!-- O TECTO QUE A ESCOLA PODE COBRAR DA FAMÍLIA (11/12/2026) — publicado AQUI, onde
+                   ele é lido por quem vai contratar, e não só no contrato.
+
+                   Palavras dela: «a linha na página da família, o único mecanismo de o produto
+                   segurar o tecto é divulgar o preço. […] no lastro.padd.com.br quando a pessoa faz
+                   o cadastro […] ali já tem o preço e o tecto, né? Que as escolas cobram a
+                   assinatura por aluno de até R$ 29,90 por mês.»
+
+                   A FRASE DIZ TRÊS COISAS, e cada uma fecha uma porta: que a escola PODE cobrar
+                   (é um direito dela, não uma obrigação); que o máximo é R$ 29,90 (o tecto); e que
+                   pode ser zero (o acesso pode estar incluído — um preço que se anuncia como teto
+                   e não como mínimo). O texto do número vem do catálogo, como o do plano: um valor
+                   copiado para o HTML é o que divergiria do publicado.
+
+                   E NÃO DIZ «o Sistema Lastro cobra R$ 29,90 à família» — seria falso. Quem cobra
+                   é a escola; o sistema declara o limite. -->
+              <p class="aviso etapa-campo largo" id="tecto-do-repasse">
+                A escola pode cobrar de cada família <strong id="tecto-valor">até R$ 29,90</strong>
+                por aluno, por mês, pelo acesso ao acompanhamento — ou incluir esse acesso na
+                mensalidade que já cobra, sem cobrar a mais. Não há cobrança por uso: quem tem
+                acesso consulta os relatórios que quiser.
+              </p>
               <fieldset class="escolhas etapa-campo largo" id="lotes-lista" hidden>
                 <legend>Capacidade a mais (por lote, na mensalidade)</legend>
               </fieldset>
@@ -1273,9 +1295,28 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
 
           function planoEscolhido() { return PLANO; }
 
+          /* O TECTO DO REPASSE VEM DO CATÁLOGO, E NÃO DO HTML (11/12/2026).
+           *
+           * A frase já está na página, e o número dela é escrito aqui a partir de
+           * `PAGINA.planos.repasseAsFamilias` — um valor copiado para o HTML é o que divergiria do
+           * publicado no dia em que a proprietária mudasse o tecto. Se o catálogo não declarar
+           * tecto, o bloco INTEIRO desaparece: anunciar «até R$ 29,90» sobre um catálogo que não o
+           * diz seria afirmar um limite que ninguém decidiu. */
+          function pintarTecto() {
+            var bloco = document.getElementById("tecto-do-repasse");
+            var alvo = document.getElementById("tecto-valor");
+            if (!bloco) return;
+            var repasse = (PAGINA && PAGINA.planos && PAGINA.planos.repasseAsFamilias) || null;
+            var texto = repasse && repasse.tetoTexto ? String(repasse.tetoTexto) : "";
+            if (!texto || !alvo) { bloco.hidden = true; return; }
+            bloco.hidden = false;
+            alvo.textContent = "até " + texto;
+          }
+
           function pintarPlanos() {
             var caixa = document.getElementById("planos-lista");
             if (!caixa) return;
+            pintarTecto();
             var catalogo = (PAGINA && PAGINA.planos) || null;
             var legenda = caixa.querySelector("legend");
             caixa.innerHTML = "";
