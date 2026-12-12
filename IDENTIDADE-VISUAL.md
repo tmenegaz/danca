@@ -554,6 +554,7 @@ desenho.
 | **O que a pessoa preenche** | `.campo` | um valor digitado ou escolhido num menu | `<label class="campo-rotulo">` + `input`/`select`/`textarea` |
 | **O que o sistema DECLARA** | inscrição | o dado que não se digita porque não é escolha de ninguém (a escola do ato) | texto com voz de título — **nunca** um `input` desabilitado |
 | **Uma escolha entre POUCAS, todas à vista** | `.escolhas` / `.escolha` (pílula) | dias da semana, aparência da escola — lista curta, fechada e fixa | `<label class="escolha"><input …><span>…</span></label>`, `radio` para uma, `checkbox` para várias |
+| **Uma escolha entre poucas, com PESO** (três planos, três pacotes) | `.escolhas.colunas-tres` / `.escolha` | a etapa do plano do cadastro — cada opção tem quatro linhas e as três têm de ser comparáveis lado a lado | a mesma marcação, com `colunas-tres` no `fieldset`; `.colunas-tres` sozinha serve a linha de TEXTO que alinha pelas mesmas colunas |
 | **Uma escolha entre MUITAS, ou variável** | `.escolhedor` | turmas, alunas, repertório, os 84 termos | menu + «Adicionar» + ficha com o «×» |
 | **Um valor único de uma lista fechada, com rótulo próprio** | `select` + `.campo-rotulo` | a turma da curadoria, a tradição | `<select>` (nunca `multiple`) |
 | **Uma ORDEM** — algo que acontece ao clicar | `.acao` | gravar, excluir, voltar, avançar | `<button class="acao">`; `secundario` para o que não é a ação principal, `perigo` para o que apaga |
@@ -720,6 +721,7 @@ numa página: quem carrega a folha já as recebe desenhadas.
 | --- | --- | --- |
 | `.acao` | `ciclo.css` | base, `:hover`, `:focus-visible`, `:disabled`, `secundario`, `perigo`, `grande`, `pequena` |
 | `.escolhas`/`.escolha` | `ciclo.css` | base, `:checked`, `:focus-visible`, `:disabled` |
+| `.colunas-tres` | `ciclo.css` | a grelha de três colunas iguais, com `align-items:stretch` (os três cartões ficam com a mesma altura) e a cedência a uma coluna abaixo de 760px. Não exige o `.escolhas`: serve também uma linha de TEXTO alinhada pelas mesmas colunas (a margem por aluno da etapa do plano) |
 | `.campo` (`input`/`select`/`textarea`) | `ciclo.css` | base, `:focus-visible`, `:disabled`, e a seta do `select` nos dois temas |
 | `.campo-rotulo` | `ciclo.css` | base, `em-linha` |
 | `.selo` | `ciclo.css` | base + um estado por significado (`ok`, `vigente`, `livre`…) |

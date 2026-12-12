@@ -76118,3 +76118,74 @@ existir, e uma prova que exige um bloco é a próxima pessoa a repô-lo:
 de `pintarRoteiro` a ler `.nos` de um nó que ainda não existe — e passam sozinhas. A nota do
 `provas-vermelhas.json` diz que o aviso «esta prova passa agora» é **esperado** numa corrida com menos
 contenção, e não uma ordem para apagar: o aviso lê uma corrida, a lista declara o comportamento.
+
+## 11/12/2026 — O plano em três colunas: a franquia, o pacote e a margem por aluno
+
+**O pedido, e as palavras são dela:** «Você vai colocar os planos em três colunas, na horizontal, um
+do lado do outro […] Na linha de baixo você vai colocar também em três colunas as opções de pacote de
+aula na mensalidade: mais 20 aulas que custa 10 reais o mês, mais 50 aulas que custa 25 mês e 100
+aulas que custa 50 reais o mês. […] E aí você vai colocar na linha de baixo, na terceira linha, você
+vai colocar essa parte que é da cobrança que a gente faz por aluna, com o mínimo e o máximo […]. E
+vai colocar o asterisco.»
+
+**A FORMA.** Três linhas de três colunas, alinhadas por coluna: a franquia em cima, o pacote ao
+meio, a margem por aluno em baixo. A leitura é vertical — quem olha o Avançado vê as três coisas na
+mesma coluna.
+
+**A PEÇA NOVA, E PORQUE TINHA DE SER NOVA.** A `.escolhas` é `flex-wrap`: as pílulas encostam e cada
+uma fica com a largura do seu texto. Servia às sete pílulas dos dias da semana — rótulos de uma
+palavra. Não serve a três cartões de plano com quatro linhas cada: as larguras ficam diferentes e a
+linha deixa de se ler como uma escolha entre iguais. Nasceu `.colunas-tres` em `ciclo.css` — grelha de
+três colunas iguais, `align-items:stretch` (os três cartões com a mesma altura, que é metade do que
+os torna comparáveis) e cedência a uma coluna abaixo de **760px**, a mesma largura em que a
+`.etapa-campos` já empilha. **MEDIDO** a 390px com a pílula antiga: três colunas davam 109px cada e o
+selo «melhor escolha» (156px) transbordava 8px para cima da vizinha — é a razão da cedência. A peça
+não exige o `.escolhas`, porque a terceira linha é **texto** alinhado pelas mesmas colunas e não uma
+escolha; se exigisse, o alinhamento vertical quebrava.
+
+**O SELO «MELHOR ESCOLHA», E A CONTA QUE O DECIDE.** A regra é uma só e serve às duas linhas:
+`centavos ÷ aulas` da combinação à vista.
+
+- **Na linha dos planos**, a combinação é `plano + os pacotes já marcados`. O selo vai para o plano
+  que dá a aula mais barata com o que a escola escolheu — hoje, o Avançado (R$ 0,28 contra R$ 0,31 e
+  R$ 0,54). E ele **não é uma recomendação de tamanho**: diz «esta é a aula mais barata», não «este é
+  o plano que a sua escola precisa».
+- **Na linha dos pacotes**, a combinação é `o plano marcado + aquele pacote`, e o selo vai para o
+  pacote que **baixa** o custo — nenhum, quando todos o sobem. É o que traduz a frase dela: «é
+  vantagem ficar no plano básico e contratar quantas aulas extras antes de mudar para o plano
+  intermediário». No Básico a aula do plano custa R$ 0,5377 e a do pacote R$ 0,50, e o extra melhora
+  a média; no Intermediário (R$ 0,3122) e no Avançado (R$ 0,2798) ele piora, e aí não há vantagem a
+  indicar. **MEDIDO no navegador**: Básico → selo no pacote de 100 (R$ 0,5213); Intermediário e
+  Avançado → nenhum; sem plano escolhido → nenhum, porque não há com o quê competir.
+
+**O SELO NÃO TRAVA NADA** — a escola compra a combinação que quiser, e o selo é informação. É a
+diferença entre «aqui há uma vantagem» e «aqui só se pode isto».
+
+**OS PACOTES ENTRARAM NA CONTA E NO PEDIDO.** Até hoje a página pública **não os somava** nem os
+enviava: a pessoa marcava +100 aulas, o ecrã não mudava, e a escola nascia sem elas. Agora o total
+soma-os (Básico + 100 = **R$ 119,90**) e o pedido leva `pacotes`. São `checkbox` e não `radio`:
+podem-se somar dois, e um `radio` não volta a «nenhum» depois de clicado.
+
+**O ASTERISCO, E A NOTA QUE ELE APONTA.** «o asterisco foi algo que eu pedi que deveria existir,
+porque justamente é uma condição do contrato. […] Bote de volta o asterisco e a informação que eu te
+pedi naquela hora.» A terceira linha diz «A escola cobra de **R$ 16,89** até **R$ 29,90** por aluno,
+por mês\*», e a nota, com as palavras dela: «\*Valores por aluno conforme faixa/franquia e condições
+discriminadas no aceite do contrato.» **A LIÇÃO:** na véspera eu tinha tirado o asterisco e o
+intervalo por os achar «prosa» — e não eram: o asterisco é uma remissão para uma condição contratual,
+que é o contrário de prosa. O que a proibição §6 barra é o texto que **explica o campo** ou
+**aconselha o negócio**; uma marca que aponta para o contrato é a informação que o formulário deve.
+
+**E A PRODUÇÃO.** «a beta já é o nosso ambiente que tem que estar mais próximo do que é a produção […]
+Mas na produção não tem que ter nada, absolutamente nada.» A nota das escolas de teste («o nome
+precisa conter calango, batata ou breu») sai da produção e fica na leaf e na beta, onde as escolas de
+teste se criam. O mecanismo é o do servidor, e é o mesmo que já tira o que é do painel:
+`removerPor(html, marca)` generaliza `removerDoPainel`, e a marca nova é `data-nao-em-producao`. A
+casa vem da `var.AMBIENTE`; sem ela não se remove nada, porque remover a partir de uma suposição é o
+defeito ao contrário.
+
+**A PROVA:** `provar-pagina-publica` 86 → **101** (as três linhas, os três pacotes com aulas e preço,
+a terceira linha com mínimo e máximo, o asterisco, a nota, e o selo a seguir o plano — com o
+contraste entre Básico e Intermediário a ser o que mede a regra). `provar-o-que-o-plano-vende` 47 →
+**60** (a peça na folha e no catálogo, a grelha, e a remoção na produção medida em duas metades: sai
+na produção, fica o que é do painel). Mutações: fixar o selo no primeiro pacote reprova 4; tirar o
+pacote do total reprova 1.

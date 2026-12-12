@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-11T23:52:01-0300`
-Commit atual: `dc135637` — docs(estrutura): o comentário do cartão deixa de prometer o que saiu
+Gerado em: `2026-12-12T00:12:27-0300`
+Commit atual: `31aa4394` — fix(estrutura): o formulário deixa de ensinar — o cartão diz quatro coisas, o pagamento diz duas
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,7 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+31aa4394 fix(estrutura): o formulário deixa de ensinar — o cartão diz quatro coisas, o pagamento diz duas
 dc135637 docs(estrutura): o comentário do cartão deixa de prometer o que saiu
 2011ead4 fix(estrutura): o cartão do plano dizia o que não se vende — agora diz a franquia e a margem
 b5afc81f feat(estrutura): o tecto publicado, a âncora nos R$ 90, e as colunas dos alunos
@@ -104,7 +105,6 @@ f91314a7 feat(estrutura): o menu ganha a porta dos relatórios
 d11f2cf3 feat(estrutura): a área do professor existe, com as cinco abas do ciclo
 74d4e380 fix(estrutura): a linha da aula diz o valor da turma, e não um rol de alunas
 4d69d971 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
-215ff201 chore(estrutura): fechar os derivados — âncoras e índices
 ```
 
 ## Por professor
@@ -214,66 +214,76 @@ d11f2cf3 feat(estrutura): a área do professor existe, com as cinco abas do cicl
 
 ## Última entrada do REGISTRO
 
-## 11/12/2026 — O formulário deixa de ensinar: o cartão diz quatro coisas e o pagamento diz duas
+## 11/12/2026 — O plano em três colunas: a franquia, o pacote e a margem por aluno
 
-**O pedido, e as palavras são dela:** «Page acessar o lastro ponto P A D D ponto com ponto br e você
-não fez o ajuste na etapa de plano. A etapa de plano […] deve ter apenas o nome do plano, o valor e a
-franquia e o preço sugerido de 29,90. **Mais nada.** […] Tem uma informação aqui no step 2 que você
-tem que tirar […]. Isso tá errado, não tem que ter esse tipo de informações em formulário. **Eu já te
-disse isso um milhão de vezes.** […] Você inclusive colocou uma ideia que prejudica o negócio. […]
-**Você tá estragando, matando o meu negócio** dizendo um negócio desse. […] No pagamento […] **pra que
-isso?** […] É assim, chave Pix, copiou. Valor da mensalidade, copiou. **Acabou.** Não tem que dizer
-mais nada. […] Tem que dar a instrução de guarde o comprovante. **A pessoa é adulta.**»
+**O pedido, e as palavras são dela:** «Você vai colocar os planos em três colunas, na horizontal, um
+do lado do outro […] Na linha de baixo você vai colocar também em três colunas as opções de pacote de
+aula na mensalidade: mais 20 aulas que custa 10 reais o mês, mais 50 aulas que custa 25 mês e 100
+aulas que custa 50 reais o mês. […] E aí você vai colocar na linha de baixo, na terceira linha, você
+vai colocar essa parte que é da cobrança que a gente faz por aluna, com o mínimo e o máximo […]. E
+vai colocar o asterisco.»
 
-**O QUE SAIU, e tudo era meu:**
+**A FORMA.** Três linhas de três colunas, alinhadas por coluna: a franquia em cima, o pacote ao
+meio, a margem por aluno em baixo. A leitura é vertical — quem olha o Avançado vê as três coisas na
+mesma coluna.
 
-| onde | o quê |
-|:--|:--|
-| cartão do plano | o `resumo` — «o menor compromisso mensal, e a aula mais cara por unidade», que é aconselhamento comercial e, no degrau de entrada, um argumento **contra** o produto |
-| cartão do plano | a nota «quanto mais alunos, menor o mínimo» — a mesma família: uma frase que ensina a fazer a conta em voz alta no sítio onde se escolhe |
-| cartão do plano | o **intervalo** por degrau (16,89 · 10,40 · 7,46) — continua **calculado** no catálogo, e não se publica |
-| cartão do plano | o bloco **«O que este plano inclui»** — «turma pronta, configuração, o ritmo, dia, hora, duração, período»: é **matéria do contrato**, não do cartão |
-| passo 2 | a nota «A senha com que ele vai abrir esta escola» |
-| passo 4 | «Pague por Pix para … e guarde o comprovante», «a liberação é manual» e «a soma do valor por aluno» |
+**A PEÇA NOVA, E PORQUE TINHA DE SER NOVA.** A `.escolhas` é `flex-wrap`: as pílulas encostam e cada
+uma fica com a largura do seu texto. Servia às sete pílulas dos dias da semana — rótulos de uma
+palavra. Não serve a três cartões de plano com quatro linhas cada: as larguras ficam diferentes e a
+linha deixa de se ler como uma escolha entre iguais. Nasceu `.colunas-tres` em `ciclo.css` — grelha de
+três colunas iguais, `align-items:stretch` (os três cartões com a mesma altura, que é metade do que
+os torna comparáveis) e cedência a uma coluna abaixo de **760px**, a mesma largura em que a
+`.etapa-campos` já empilha. **MEDIDO** a 390px com a pílula antiga: três colunas davam 109px cada e o
+selo «melhor escolha» (156px) transbordava 8px para cima da vizinha — é a razão da cedência. A peça
+não exige o `.escolhas`, porque a terceira linha é **texto** alinhado pelas mesmas colunas e não uma
+escolha; se exigisse, o alinhamento vertical quebrava.
 
-**O QUE FICA NO CARTÃO, e são quatro coisas:** nome, valor, franquia de aulas, preço sugerido ao aluno
-(«até R$ 29,90 por mês»). **O QUE FICA NO PAGAMENTO, e são duas:** a chave e o valor. A conciliação, o
-prazo e a identificação do Pix continuam declarados — com `data-dono`, no painel, que é onde quem
-cobra os lê. É a mesma peça que tira «Apagar escola».
+**O SELO «MELHOR ESCOLHA», E A CONTA QUE O DECIDE.** A regra é uma só e serve às duas linhas:
+`centavos ÷ aulas` da combinação à vista.
 
-**A REGRA VIROU PROIBIÇÃO ESCRITA**, porque ela gastou a paciência a repeti-la:
-`.github/instructions/proibicoes.instructions.md` **§6** — *um formulário pede; não ensina, não
-aconselha, não vende*. E o sítio onde se mede: `provar-o-que-o-plano-vende.js`, secção
-**«O FORMULÁRIO PEDE, E NÃO ENSINA»**, com uma mutação que devolve cada uma das frases e reprova.
+- **Na linha dos planos**, a combinação é `plano + os pacotes já marcados`. O selo vai para o plano
+  que dá a aula mais barata com o que a escola escolheu — hoje, o Avançado (R$ 0,28 contra R$ 0,31 e
+  R$ 0,54). E ele **não é uma recomendação de tamanho**: diz «esta é a aula mais barata», não «este é
+  o plano que a sua escola precisa».
+- **Na linha dos pacotes**, a combinação é `o plano marcado + aquele pacote`, e o selo vai para o
+  pacote que **baixa** o custo — nenhum, quando todos o sobem. É o que traduz a frase dela: «é
+  vantagem ficar no plano básico e contratar quantas aulas extras antes de mudar para o plano
+  intermediário». No Básico a aula do plano custa R$ 0,5377 e a do pacote R$ 0,50, e o extra melhora
+  a média; no Intermediário (R$ 0,3122) e no Avançado (R$ 0,2798) ele piora, e aí não há vantagem a
+  indicar. **MEDIDO no navegador**: Básico → selo no pacote de 100 (R$ 0,5213); Intermediário e
+  Avançado → nenhum; sem plano escolhido → nenhum, porque não há com o quê competir.
 
-**O CATÁLOGO FICOU MAIS CURTO, e de propósito:** o campo `resumo` **saiu do ficheiro** — um campo
-vazio é um convite a preenchê-lo outra vez. O `inclui` fica **sem leitor** (descreve a configuração
-inicial, e um dia pode ter sítio no contrato, nunca no cartão). `professores`, `alunos` e `consultas`
-continuam a ser referência interna e distribuição reformada; nenhum se mostra.
+**O SELO NÃO TRAVA NADA** — a escola compra a combinação que quiser, e o selo é informação. É a
+diferença entre «aqui há uma vantagem» e «aqui só se pode isto».
 
-**AS PROVAS, e duas delas mudaram de sinal** — porque mediam a existência do que devia deixar de
-existir, e uma prova que exige um bloco é a próxima pessoa a repô-lo:
+**OS PACOTES ENTRARAM NA CONTA E NO PEDIDO.** Até hoje a página pública **não os somava** nem os
+enviava: a pessoa marcava +100 aulas, o ecrã não mudava, e a escola nascia sem elas. Agora o total
+soma-os (Básico + 100 = **R$ 119,90**) e o pedido leva `pacotes`. São `checkbox` e não `radio`:
+podem-se somar dois, e um `radio` não volta a «nenhum» depois de clicado.
 
-- `provar-o-que-o-plano-vende` 33 → **47**: o cartão diz quatro coisas, o formulário não ensina, e as
-  três portas concordam. Mutações: devolver a nota da senha reprova 1; devolver a prosa do pagamento
-  reprova 3.
-- `provar-pagina-publica` **86**, com a asserção das extensões **invertida** («a página NÃO tem o
-  sítio das extensões») — e a razão escrita: um sítio vazio voltaria a ser preenchido.
-- `provar-cadastro-em-etapas` **51**: o recado da senha passa a medir-se pela **ausência**, e o campo
-  continua utilizável — era essa a parte funcional que o recado acompanhava.
-- `provar-a-oferta-em-aulas` **20** e `provar-a-cobranca-por-aluno` **36**: o «Inclui» e o asterisco
-  saíram das asserções; o **número** e a **unidade** é que são contrato.
-- `provar-o-repasse-as-familias` 46 → **42**, com uma lição: uma asserção que procurava a frase
-  apagada reprovava **o comentário que explicava a remoção** — a página leva comentários ao navegador.
-  A prova passou a medir o **texto que chega ao browser**, sem comentários. E a nota do catálogo que
-  eu tinha escrito com as palavras dela foi **reescrita sem elas**, pelo mesmo motivo: o `index.html`
-  é servido, e uma frase sobre «matar o negócio» num ficheiro público é a coisa a não publicar.
+**O ASTERISCO, E A NOTA QUE ELE APONTA.** «o asterisco foi algo que eu pedi que deveria existir,
+porque justamente é uma condição do contrato. […] Bote de volta o asterisco e a informação que eu te
+pedi naquela hora.» A terceira linha diz «A escola cobra de **R$ 16,89** até **R$ 29,90** por aluno,
+por mês\*», e a nota, com as palavras dela: «\*Valores por aluno conforme faixa/franquia e condições
+discriminadas no aceite do contrato.» **A LIÇÃO:** na véspera eu tinha tirado o asterisco e o
+intervalo por os achar «prosa» — e não eram: o asterisco é uma remissão para uma condição contratual,
+que é o contrário de prosa. O que a proibição §6 barra é o texto que **explica o campo** ou
+**aconselha o negócio**; uma marca que aponta para o contrato é a informação que o formulário deve.
 
-**E a linha de base das provas vermelhas ganhou duas entradas declaradas:** `provar-compasso-limpo` e
-`provar-eixos-do-po` falham **4 de 6** sob seis cópias em paralelo — medido agora, com o `TypeError`
-de `pintarRoteiro` a ler `.nos` de um nó que ainda não existe — e passam sozinhas. A nota do
-`provas-vermelhas.json` diz que o aviso «esta prova passa agora» é **esperado** numa corrida com menos
-contenção, e não uma ordem para apagar: o aviso lê uma corrida, a lista declara o comportamento.
+**E A PRODUÇÃO.** «a beta já é o nosso ambiente que tem que estar mais próximo do que é a produção […]
+Mas na produção não tem que ter nada, absolutamente nada.» A nota das escolas de teste («o nome
+precisa conter calango, batata ou breu») sai da produção e fica na leaf e na beta, onde as escolas de
+teste se criam. O mecanismo é o do servidor, e é o mesmo que já tira o que é do painel:
+`removerPor(html, marca)` generaliza `removerDoPainel`, e a marca nova é `data-nao-em-producao`. A
+casa vem da `var.AMBIENTE`; sem ela não se remove nada, porque remover a partir de uma suposição é o
+defeito ao contrário.
+
+**A PROVA:** `provar-pagina-publica` 86 → **101** (as três linhas, os três pacotes com aulas e preço,
+a terceira linha com mínimo e máximo, o asterisco, a nota, e o selo a seguir o plano — com o
+contraste entre Básico e Intermediário a ser o que mede a regra). `provar-o-que-o-plano-vende` 47 →
+**60** (a peça na folha e no catálogo, a grelha, e a remoção na produção medida em duas metades: sai
+na produção, fica o que é do painel). Mutações: fixar o selo no primeiro pacote reprova 4; tirar o
+pacote do total reprova 1.
 
 ## O que está pendente
 

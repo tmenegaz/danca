@@ -2460,6 +2460,41 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
 .escolha input:disabled + span,
 .filtro-etiqueta:disabled { opacity: .4; cursor: not-allowed; }
 
+/* ---------- as escolhas em COLUNAS (11/12/2026) ----------------------------
+   TRÊS PLANOS LADO A LADO, E O MESMO PARA OS PACOTES DE AULAS. A `.escolhas` é
+   `flex-wrap`: as pílulas encostam umas às outras e cada uma fica com a largura do
+   seu texto. Servia às sete pílulas dos dias da semana — rótulos de uma palavra. Não
+   serve a três cartões de plano, que têm quatro linhas cada e ficam com larguras
+   diferentes: a linha deixa de se ler como uma escolha entre iguais.
+
+   PORQUE É UMA PEÇA E NÃO UM `style` NO HTML. A geometria de uma grelha é desenho, e
+   desenho vive na folha: um `grid-template-columns` escrito num atributo seria a
+   primeira regra a não acompanhar o tema nem a largura.
+
+   O `.escolhas` continua a mandar no resto (o `border:0` do `fieldset`, o `padding`),
+   e esta peça manda na distribuição — por isso as duas classes andam juntas na
+   marcação. `align-items:stretch` é o que faz os três cartões ficarem com a MESMA
+   ALTURA, que é metade do que os torna comparáveis; o `span` a 100% é a outra metade,
+   e sem ele a pílula ficaria do tamanho do texto dentro de uma célula larga.
+
+   A CEDÊNCIA AOS 760px É A MESMA DO `.etapa-campos`, e é de propósito: é a largura em
+   que a etapa já passa a uma coluna. MEDIDO a 390px com a pílula antiga: três colunas
+   davam 109px cada e o selo «melhor escolha» (156px) transbordava 8px para cima da
+   vizinha. Abaixo de 760 a fila empilha e o cartão fica largo. */
+/* A PEÇA NÃO EXIGE O `.escolhas` (11/12/2026). A terceira linha da etapa do plano — a margem
+   por aluno — não é uma escolha: é texto alinhado pelas mesmas colunas. Se a regra pedisse
+   `.escolhas`, essa linha ficava sem grelha e o alinhamento vertical quebrava. Onde as duas classes
+   aparecem juntas, esta manda no `display` porque vem depois na folha (mesma especificidade). */
+.colunas-tres {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch; gap: var(--esp-2);
+}
+.colunas-tres > .escolha { display: flex; }
+.colunas-tres > .escolha > span { display: block; width: 100%; box-sizing: border-box; }
+@media (max-width: 760px) {
+  .colunas-tres { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---------- barra de uma cota (17/11/2026) ---------------------------------
    A DISTÂNCIA ATÉ UM TETO, desenhada. Nasceu com o painel de Monitoramento, onde
    a pergunta que ela faz é sempre a mesma: «quanto falta para acabar?» — e a
