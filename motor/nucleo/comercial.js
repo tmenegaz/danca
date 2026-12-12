@@ -131,6 +131,105 @@ function parcelaDosAlunos(id, alunos) {
   };
 }
 
+/* ── O TECTO DO REPASSE ÀS FAMÍLIAS (11/12/2026) ──────────────────────────────────────────────
+ *
+ * A ESCOLA PODE VENDER O ACESSO, E ESTE É O MÁXIMO QUE PODE COBRAR. Não é uma taxa da escola
+ * para a proprietária: o que ELA recebe continua a ser `porAluno`, e este tecto não lhe muda a
+ * receita nem um cêntimo. É o limite do que a escola cobra à família, para que o sistema não
+ * seja vendido como uma taxa por uso — a nota inteira está no catálogo
+ * (`_notaDoRepasseAsFamilias`, `repasseAsFamilias`), e não se repete aqui.
+ *
+ * O QUE ESTE MÓDULO GUARDA DELE SÃO TRÊS CONTAS, e todas respondem a perguntas da escola e não
+ * da proprietária: quanto sobra por aluno, com quantos alunos a linha deixa de ser custo, e por
+ * quanto ela tem de vender para empatar. São a matéria da simulação do CUSTO-DOS-FLUXOS §10.5.2.
+ */
+const REPASSE = CATALOGO.repasseAsFamilias || {};
+
+/** O tecto, em cêntimos. `0` quando o catálogo não declara tecto — e então não há o que medir. */
+function tetoDoRepasse() {
+  const n = Number(REPASSE.teto);
+  return Number.isFinite(n) && n > 0 ? centavos(n) : 0;
+}
+
+/** O mesmo, em texto — `R$ 29,90`. */
+function tetoDoRepasseEmTexto() {
+  return precoEmTexto(tetoDoRepasse() / 100);
+}
+
+/**
+ * O QUE SOBRA À ESCOLA EM CADA ALUNO, ao tecto.
+ *
+ * `null` quando falta um dos dois lados — plano sem eixo de aluno (a consultoria) ou catálogo sem
+ * tecto declarado. Um `null` aqui quer dizer «não há conta a fazer», e não «a margem é zero»: são
+ * coisas diferentes, e a segunda faria a escola acreditar que trabalha de graça.
+ */
+function margemDoRepasse(id) {
+  const teto = tetoDoRepasse();
+  const unidade = precoPorAluno(id);
+  if (!teto || !unidade) return null;
+  const margem = teto - unidade;
+  /* A MARGEM NEGATIVA TEM DE APARECER NEGATIVA. `precoEmTexto` passa por `centavos`, que trata
+   * um valor negativo como zero — é a disciplina certa para um preço (não há preço negativo) e a
+   * errada para uma diferença: um tecto abaixo do unitário imprimir-se-ia «R$ 0,00», ou seja, a
+   * escola a perder dinheiro em cada aluno e a ler que não ganha nem perde. É o defeito que a
+   * mutação da prova destapou, e é o mesmo de sempre: um número que se apresenta e não se pode
+   * ler. */
+  const negativo = margem < 0;
+  return {
+    plano: String(id || '').trim().toLowerCase(),
+    tetoCentavos: teto,
+    teto: precoEmTexto(teto / 100),
+    unidadeCentavos: unidade,
+    unidade: precoEmTexto(unidade / 100),
+    margemCentavos: margem,
+    margem: (negativo ? '− ' : '') + precoEmTexto(Math.abs(margem) / 100),
+    /* A conta fecha ou não fecha. É este booleano que a prova lê para exigir que o tecto exceda
+     * o unitário — e é ele que impede alguém de tratar a margem negativa como «quase zero». */
+    cobre: margem > 0,
+    /* Quantas vezes o preço da família cobre o preço do sistema. É o número que a escola usa
+     * quando diz «o sistema custa-me X e eu cobro Y» — e ele DIFERE por degrau, porque o unitário
+     * cai com o degrau e o tecto não. */
+    multiplo: Math.round((teto / unidade) * 100) / 100,
+  };
+}
+
+/**
+ * COM QUANTOS ALUNOS O REPASSE PAGA O SISTEMA.
+ *
+ * É a base do plano dividida pela margem de cada aluno, arredondada para cima — o aluno em que a
+ * linha deixa de ser custo. Só a BASE entra: os pacotes de aulas são outra compra, e quem compra
+ * 100 aulas a mais sabe que está a comprar capacidade, não alunos.
+ *
+ * `null` quando não há margem positiva (a escola não cobre o sistema a nenhum preço acima do
+ * unitário) e quando não há tecto. Devolver `Infinity` daria um número que se imprime e não
+ * significa nada.
+ */
+function alunosQuePagamOSistema(id) {
+  const m = margemDoRepasse(id);
+  if (!m || m.margemCentavos <= 0) return null;
+  const plano = assinaturaPorId(id);
+  if (!plano) return null;
+  return Math.ceil(centavos(plano.preco) / m.margemCentavos);
+}
+
+/**
+ * POR QUANTO A ESCOLA TEM DE VENDER A CADA ALUNO PARA EMPATAR, com `n` alunos.
+ *
+ * É o total do sistema dividido pelos alunos — e é ele que mostra que o tecto **não é o preço de
+ * equilíbrio**: no tamanho de referência de cada degrau o equilíbrio está muito abaixo dele, e a
+ * distância é a margem que a escola tem para vender. `null` sem alunos: dividir por zero não é
+ * uma resposta.
+ */
+function precoMinimoAFamilia(id, alunos) {
+  const n = Math.max(0, Math.round(Number(alunos) || 0));
+  if (!n) return null;
+  const r = calcular({ assinatura: id, alunos: n });
+  if (!r.ok) return null;
+  const porAluno = Math.ceil(r.totalCentavos / n);
+  return { alunos: n, centavos: porAluno, texto: precoEmTexto(porAluno / 100),
+    totalCentavos: r.totalCentavos, total: precoEmTexto(r.totalCentavos / 100) };
+}
+
 /** Os lotes de um eixo (`professores` ou `alunos`), como a página os mostra. */
 function lotesDe(eixo) {
   const lista = (LOTES && LOTES[eixo]) || [];
@@ -739,6 +838,23 @@ function catalogoDaPagina() {
       nota: 'Uma cobrança por aluno ativo, independentemente das turmas e modalidades que ele '
         + 'frequente. Soma-se à mensalidade do plano.',
     },
+    /* O TECTO DO REPASSE (11/12/2026) — o máximo que a ESCOLA pode cobrar à família, com a margem
+     * que sobra em cada degrau. Vai no catálogo da página para que a oferta o possa dizer sem o
+     * inferir de um número escrito à mão, e para que a prova meça uma coisa só. */
+    repasseAsFamilias: {
+      teto: tetoDoRepasse() / 100,
+      tetoTexto: tetoDoRepasseEmTexto(),
+      por: REPASSE.por || 'aluno ativo',
+      periodicidade: REPASSE.periodicidade || CATALOGO.periodicidade,
+      /* `null` É A AFIRMAÇÃO de que não existe cobrança por uso — ver `_notaDoMedidor` no catálogo.
+       * Não vira `false` nem `0` na página: quem lê isto tem de poder distinguir «não há medidor»
+       * de «há um medidor desligado». */
+      medidor: REPASSE.medidor === undefined ? null : REPASSE.medidor,
+      porPlano: ASSINATURAS.map((a) => margemDoRepasse(a.id)).filter(Boolean),
+      nota: 'A escola pode cobrar da família até ' + tetoDoRepasseEmTexto() + ' por '
+        + (REPASSE.por || 'aluno ativo') + ', por mês — ou nada, incluindo o acesso na'
+        + ' mensalidade. Não há cobrança por uso.',
+    },
     // Os lotes ficam no catálogo como LEGADO DE LEITURA (ver a `_nota` no JSON): nada novo os
     // vende, mas um contrato antigo continua a poder ser lido e mostrado.
     lotes: { professores: lotesDe('professores'), alunos: lotesDe('alunos') },
@@ -1026,6 +1142,11 @@ module.exports = {
   precoPorAluno,
   precoPorAlunoEmTexto,
   contarAlunosAtivos,
+  tetoDoRepasse,
+  tetoDoRepasseEmTexto,
+  margemDoRepasse,
+  alunosQuePagamOSistema,
+  precoMinimoAFamilia,
   ESTADO_PADRAO,
   ESTADOS,
   MENSAGEM_DA_SUSPENSAO,

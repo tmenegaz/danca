@@ -173,6 +173,18 @@
 > ainda não está decidido (o pró-rata do mês, o custo marginal de uma ficha, o ponto de viragem da
 > migração) estão no **§ADITIVO COMERCIAL II**, no fim. O catálogo passa a ter `porAluno` por degrau.
 
+> **Registo de 11/12/2026 — o ADITIVO COMERCIAL III abre a porta do lado da escola (o repasse).** No
+> mesmo dia, e como consequência do anterior: se cada aluno passa a **custar** à escola, a escola tem
+> interesse em **esconder** os graduados — que é exactamente o medo que o aditivo de 17/11 tinha. O
+> §ADITIVO COMERCIAL III dá-lhe a volta: a escola passa a poder **vender o acesso à família** até um
+> **tecto de R$ 29,90 por aluno ativo**, e cada aluno novo deixa de ser custo para ser margem de até
+> R$ 24,00. Três regras: o tecto é **um só** nos três degraus; **não há cobrança por uso** (nem por
+> relatório, nem por consulta); e o tecto é **do lado da escola** — a receita da proprietária continua
+> a ser só `porAluno`. O valor é **proposta dela, não medição** (não há neste repositório nenhum dado
+> de quanto uma escola cobra a uma família), e o que ainda não está decidido — a linha na página da
+> família, os irmãos, e a cobrança pela própria plataforma — está no **§ADITIVO COMERCIAL III §3**. A
+> simulação, com os cenários que já estavam documentados, está no `CUSTO-DOS-FLUXOS` §10.5.2.
+
 ---
 
 ## 1. O nome e o que ele designa
@@ -4618,3 +4630,89 @@ conforme cresce, com o preço unitário a cair** a cada degrau. As duas convivem
 **A regra que a implementação guarda, e é a de sempre:** sem contagem, a parcela é `null` e o total
 **não a inclui** — nunca um zero. Uma fatura que dissesse «0 alunos» sobre uma leitura falhada
 baixaria a conta por um erro de rede, e ninguém do lado de quem cobra o notaria.
+
+## ADITIVO COMERCIAL III — o tecto do repasse às famílias (11/12/2026)
+
+> **Este aditivo registra uma proposta da proprietária, e não uma decisão fechada.** As palavras
+> dela: «Eu preciso também fazer uma garantia para que a escola que contratar alguma assinatura do
+> Sistema Lastro não tente ganhar tanto dinheiro em cima do sistema cobrando de cada aluno
+> matriculado, cobrando de cada família um valor por uso, senão isso poderia causar uma rejeição ao
+> sistema. […] Eu quero propor um repasse às famílias, um valor que seja o teto. Então eu tô
+> imaginando algo em torno de R$ 29,90 sendo o teto que a escola pode cobrar.» E o objectivo, que é
+> o mesmo do ADITIVO II: «quanto mais alunos se matriculem, mais eu ganho […] de uma forma justa e
+> equilibrada.»
+
+### 1. O que se propõe, e são três regras
+
+A escola pode oferecer à família o acesso ao acompanhamento — «nós temos um sistema informatizado de
+planejamento e acompanhamento aluno a aluno» — na rematrícula ou na entrada de um aluno novo, e
+cobrar por isso. O limite:
+
+```
+o que a família paga, por aluno ativo e por mês  ≤  R$ 29,90   (o tecto)
+o que a escola paga ao sistema, por aluno ativo  =  R$ 9,90 · 7,90 · 5,90  (o degrau)
+```
+
+1. **O tecto é UM só, igual nos três degraus.** Não varia com o plano, e é de propósito: o preço que a
+   família vê não pode denunciar o contrato que a escola assinou.
+2. **Não há cobrança por uso.** O pai paga uma vez por mês e usa o que quiser — um relatório ou todos,
+   uma consulta ou nenhuma. É esta a regra que responde à preocupação dela: uma taxa por relatório é o
+   que transforma o acompanhamento numa coisa que a família aprende a evitar, e a rejeição recai sobre
+   o sistema que a escola está a vender. No catálogo ela está escrita como `medidor: null`, e o `null`
+   é uma afirmação — para haver cobrança por uso teria de haver um contador, e um contador seria uma
+   decisão nova, não um campo a preencher.
+3. **O tecto é um TECTO, não um preço.** A escola pode cobrar menos, e pode incluir o acesso na
+   mensalidade que já cobra sem cobrar nada a mais. O tecto é a margem dela para vender.
+
+### 2. O que o tecto NÃO é — e a distinção que impede um erro caro
+
+| o tecto **é** | o tecto **não é** |
+|:--|:--|
+| o máximo que a **escola** pode cobrar à **família** | uma taxa da escola para a **proprietária** |
+| o que faz de cada aluno novo uma **margem** para a escola | uma linha da fatura da escola |
+| a margem para a escola **vender** | o preço de equilíbrio — esse está muito abaixo |
+| um limite **do lado da escola** | um limite de alunos (o §ADITIVO §2 continua de pé) |
+
+**A RECEITA DA PROPRIETÁRIA NÃO MUDA.** Ela continua a receber `plano + pacotes + alunos × valor por
+aluno`, como no ADITIVO II. Ao tecto, com o tamanho de referência de cada degrau, a fatura é
+**R$ 168,90 · R$ 415,90 · R$ 670,90** — exactamente a de antes. O que a simulação do
+`CUSTO-DOS-FLUXOS` §10.5.2 mede é o outro lado: as famílias pagariam **R$ 299,00 · 1 196,00 ·
+2 691,00**, e ficariam com as escolas **R$ 130,10 · 780,10 · 2 020,10**.
+
+**E o sistema NÃO cobra nada à família.** Não há meio de pagamento entre a família e o Sistema Lastro,
+e não se escreve em lado nenhum que haja: a frase «o Sistema Lastro cobra R$ 29,90 à família» seria
+falsa. A cobrança é da escola, no sistema de cobrança dela, e o sistema só declara o limite.
+
+### 3. O que ainda não está decidido, e é dela
+
+1. **O valor não tem âncora medida.** R$ 29,90 é uma proposta, e o catálogo diz isso
+   (`_notaDoTeto`). Não há neste repositório nenhum número de quanto uma escola de dança cobra por mês
+   a uma família. O que daria a âncora é barato: perguntar a duas ou três escolas quanto cobram pela
+   mensalidade de uma aula semanal, e verificar que R$ 29,90 é uma fracção pequena dela. Sem isso, a
+   prova mede o **efeito** do tecto e não a **escolha** do tecto — e é assim que fica declarado.
+2. **A linha na página da família.** É o único mecanismo que o produto tem para **segurar** o tecto: se
+   a família sabe o máximo, a escola não o estica em silêncio. Publicá-la é barato — uma frase na
+   página que a aluna recebe —, mas é uma decisão dela, e não está feita.
+3. **Os irmãos.** O tecto é por aluno, e uma família com três filhas matriculadas pode pagar até
+   **R$ 89,70** por mês. Se isso é aceitável ou se o tecto deve ser por família (ou ter desconto a
+   partir do segundo), é uma decisão comercial, com um efeito directo no risco de rejeição que este
+   aditivo existe para reduzir.
+4. **Cobrar pela plataforma.** Se um dia ela quiser **receber** os R$ 29,90 e repassar à escola, isso é
+   outro negócio — meio de pagamento, nota fiscal, reembolso, estorno — e não é uma evolução deste
+   tecto. Fica dito para que ninguém o leia como um passo já dado.
+
+### 4. Onde a proposta vive no produto
+
+| onde | o quê |
+|:--|:--|
+| `biblioteca/comercial/planos.json` | `repasseAsFamilias` (tecto, unidade, periodicidade, `medidor: null`) e `_notaDoRepasseAsFamilias` — a **fonte única** |
+| `motor/nucleo/comercial.js` | `tetoDoRepasse`, `margemDoRepasse`, `alunosQuePagamOSistema`, `precoMinimoAFamilia`; o catálogo da página leva o tecto e a margem de cada degrau |
+| a oferta (`raiz/index.html`) | **ainda não diz o tecto** — é a decisão 3.2 acima. Hoje mostra o preço por aluno, que é o do ADITIVO II |
+| a página da família | **ainda não diz a linha do tecto** — a mesma decisão |
+| prova | `experimentos/provar-o-repasse-as-familias.js` (32 asserções, e três mutações mordem) |
+
+**A invariante que a prova guarda, e que protege a escola:** em todo plano pago o tecto é **maior** do
+que o valor por aluno. Se um dia não for, o repasse deixa de ser um convite e passa a ser uma
+armadilha — a escola perderia dinheiro em cada aluno que vendesse. E a margem negativa tem de se
+**ler** negativa: `precoEmTexto` trata negativos como zero, e uma escola a perder R$ 4,90 por aluno
+leria «R$ 0,00» — foi uma mutação que destapou isso, e a função passou a marcar o sinal.

@@ -75796,3 +75796,80 @@ na decisão **204** do `ESTADO-ATUAL.md`.
 parcela do total reprova 5, e transformar «sem contagem» em zero reprova 4.
 `provar-a-franquia-de-aulas` (43), `provar-a-cobranca-pix` (102) e `provar-o-financeiro-que-fica` (35)
 continuam verdes; `correr-provas` **0 regressões** sobre a base; `check-identidade` **23/23**.
+
+## 11/12/2026 — O tecto do repasse às famílias: a porta do lado da escola
+
+**A proposta, e as palavras são dela:** «Eu preciso também fazer uma garantia para que a escola que
+contratar alguma assinatura do Sistema Lastro não tente ganhar tanto dinheiro em cima do sistema
+cobrando de cada aluno matriculado, cobrando de cada família um valor por uso, senão isso poderia
+causar uma rejeição ao sistema. […] Eu quero propor um repasse às famílias, um valor que seja o teto.
+Então eu tô imaginando algo em torno de **R$ 29,90** sendo o teto que a escola pode cobrar.» E o
+objectivo, que é o mesmo do dia anterior: «quanto mais alunos se matriculem, mais eu ganho […] de uma
+forma justa e equilibrada.»
+
+**O QUE MUDOU NO PRODUTO, e é uma declaração e não uma decisão fechada.** O catálogo ganhou
+`repasseAsFamilias` — tecto de **R$ 29,90 por aluno ativo, por mês**, `medidor: null` e a nota longa
+que diz a quem o tecto pertence. O módulo comercial ganhou as três contas da escola
+(`tetoDoRepasse`, `margemDoRepasse`, `alunosQuePagamOSistema`, `precoMinimoAFamilia`) e o catálogo da
+página leva o tecto com a margem de cada degrau. A receita da proprietária **não mudou nem um cêntimo**
+— e é isso que a simulação mede.
+
+**O RACIOCÍNIO QUE JUSTIFICA O TECTO, e não é caridade comercial.** Sem repasse, cada aluno novo é um
+**custo** de R$ 9,90 e a escola tem todo o interesse em **esconder** os graduados — que é exactamente
+o medo que o aditivo de 17/11 tinha («nem para bloquear a escola por ter mais pessoas cadastradas»).
+Com repasse, cada aluno novo vale até **R$ 24,00 de margem**, e a escola passa a querer cadastrar
+todos. **O tecto é o que converte a cobrança por aluno de um imposto sobre o cadastro num negócio para
+a escola** — e é por isso que ele não é uma concessão: é a condição de a cobrança do dia anterior ser
+aceitável.
+
+**AS TRÊS REGRAS, e cada uma fecha um buraco diferente:**
+
+1. **Um tecto só, igual nos três degraus.** Se variasse com o plano, o preço que a família vê
+   denunciaria o contrato que a escola assinou.
+2. **Não há cobrança por uso** — nem por relatório, nem por consulta, nem por acesso. Está escrito
+   `medidor: null`, e o `null` é uma **afirmação**, não uma omissão: para haver cobrança por uso teria
+   de haver um contador, e um contador seria uma decisão nova com o seu próprio registo. É a mesma
+   disciplina do `teto.aulas: null` e do `incluidos: 0`.
+3. **O tecto é um tecto, não um preço.** A escola pode cobrar menos, ou incluir o acesso na
+   mensalidade sem cobrar nada a mais.
+
+**OS NÚMEROS, medidos pelo módulo que os cobra** (`CUSTO-DOS-FLUXOS` §10.5.2, a simulação completa):
+
+| | Básico · 10 | Intermediário · 40 | Avançado · 90 |
+|:--|--:|--:|--:|
+| margem por aluno ao tecto | R$ 20,00 | R$ 22,00 | R$ 24,00 |
+| a escola paga o sistema no | 4.º aluno | 5.º aluno | 6.º aluno |
+| a fatura (igual à de antes) | R$ 168,90 | R$ 415,90 | R$ 670,90 |
+| as famílias pagariam | R$ 299,00 | R$ 1 196,00 | R$ 2 691,00 |
+| fica com a escola | R$ 130,10 | R$ 780,10 | R$ 2 020,10 |
+| parte do sistema | 56,5 % | 34,8 % | 24,9 % |
+| preço mínimo para empatar, por aluno | R$ 16,89 | R$ 10,40 | R$ 7,46 |
+
+**Duas leituras que a tabela obriga a fazer.** A primeira: **o tecto não é o preço de equilíbrio** —
+no tamanho de referência a escola empata a R$ 16,89 · 10,40 · 7,46, muito abaixo dos R$ 29,90. O tecto
+é a **margem dela para vender**, e ela pode cobrar menos e ainda ganhar. A segunda: **no Básico o
+sistema fica com mais de metade** do que a família paga (56,5 %), não por o preço ser alto, mas porque
+a base de R$ 69,90 é custo fixo sobre dez alunos; a parte cai para 34,8 % e 24,9 % com o tamanho, e é
+essa a curva que interessa — **crescer é bom para os dois lados**.
+
+**E O AVISO QUE A SIMULAÇÃO DEU, no caso das 16 h/dia:** uma escola a 352 aulas por mês **no Básico**
+fica com **R$ 19,10** depois de pagar o sistema, mesmo com as dez famílias a aceitarem o tecto. O
+repasse **não salva quem está no plano errado** — com 352 aulas ela precisa do Avançado, e a §10.7 já
+mostrava que ela poupa dinheiro a migrar a partir das 240 aulas.
+
+**O QUE FICA EM ABERTO, e é dela:** (1) o valor **não tem âncora medida** — não há neste repositório
+nenhum número de quanto uma escola de dança cobra a uma família, e a âncora é perguntar a duas ou três;
+(2) a **linha na página da família**, que é o único mecanismo de o produto **segurar** o tecto (se a
+família sabe o máximo, a escola não o estica em silêncio), não está publicada; (3) os **irmãos** — o
+tecto é por aluno, e três filhas matriculadas podem chegar a **R$ 89,70** por mês, que é exactamente o
+risco de rejeição que este tecto existe para reduzir; e (4) **cobrar pela plataforma** seria outro
+negócio (meio de pagamento, nota, estorno), não uma evolução do tecto.
+
+**A PROVA:** `provar-o-repasse-as-familias` **32 asserções**, e **três mutações mordem** — baixar o
+tecto para R$ 5,00 reprova 13 (a invariante que protege a escola: em todo plano pago o tecto tem de
+exceder o valor por aluno, senão ela perde dinheiro em cada aluno que vende); pôr `medidor: 5` reprova
+2; fazer o tecto variar com o degrau reprova 5. **E uma delas destapou um defeito meu:** com o tecto
+abaixo do unitário, `margemDoRepasse` imprimia **«R$ 0,00»** em vez de **«− R$ 4,90»**, porque
+`precoEmTexto` trata negativos como zero — a disciplina certa para um preço e a errada para uma
+diferença. A função passou a marcar o sinal, e `cobre` passou a existir para a prova o poder exigir.
+`provar-a-cobranca-por-aluno` (34) e `provar-a-franquia-de-aulas` (43) continuam verdes.

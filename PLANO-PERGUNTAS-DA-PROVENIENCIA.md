@@ -568,7 +568,10 @@ declarado é **não registrado**, não é «professor nenhum».
 > perguntas são a operação**. A 11/12/2026 entrou ainda uma **cobrança por aluno** (R$ 9,90 · 7,90 ·
 > 5,90 por aluno ativo), que **não distribui perguntas** — é receita, não funcionalidade —, e por
 > isso não altera a tabela das 76: um plano entrega as mesmas perguntas com 10 ou com 100 alunos.
-> Ver o §ADITIVO COMERCIAL II.
+> Ver o §ADITIVO COMERCIAL II. No mesmo dia, o **tecto do repasse às famílias** (R$ 29,90, §ADITIVO
+> COMERCIAL III) também não distribui perguntas: ele diz **quanto a escola pode cobrar** pelo acesso,
+> não **o que** o acesso entrega. As duas coisas são independentes de propósito — a família que paga
+> o tecto vê exactamente as mesmas 76 que a que paga metade.
 
 ### 5.1 O erro de partida: quantidade não é regra de negócio
 

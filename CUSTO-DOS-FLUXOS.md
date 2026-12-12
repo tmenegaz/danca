@@ -1275,6 +1275,127 @@ derivados), e a magnitude não foi medida. Enquanto não for, a margem por aluno
 conhecida contra custo desconhecido** — e um número calculado sobre um custo desconhecido é a
 família de erro que esta secção persegue. A medição fica pendente, ao lado das outras desta secção.
 
+### 10.5.2 O tecto do repasse às famílias — o que sobra para a escola *(11/12/2026)*
+
+> «A escola diz: nós temos um sistema informatizado de planejamento e acompanhamento aluno a aluno
+> […] o pai vai perguntar o preço. Eu acho que o preço máximo sugerido, recomendado, é de R$ 29,90.
+> Isso acho que dá um bom percentual para a escola, e ela faz o repasse fixo para mim por aluno
+> matriculado de acordo com o plano.» — a proprietária, 11/12/2026
+
+**O QUE É.** A escola pode vender o acesso à família e cobrar por isso, até um **tecto** de
+**R$ 29,90 por aluno ativo, por mês** (`biblioteca/comercial/planos.json → repasseAsFamilias`). Não é
+uma taxa dela para a proprietária: **a receita da proprietária não muda nem um cêntimo** — continua a
+ser `plano + pacotes + alunos × 9,90/7,90/5,90`. O que o tecto muda é a **posição da escola**, e é
+por isso que ele existe: sem repasse, cada aluno novo é um **custo** de R$ 9,90 e a escola tem
+interesse em esconder os graduados; com repasse, cada aluno novo vale até R$ 20,00 de **margem**, e a
+escola passa a querer cadastrar todos. A cobrança por aluno só é sustentável para a escola se ela
+puder ser também uma receita para a escola.
+
+**A MARGEM, EM CADA DEGRAU** (`comercial.margemDoRepasse`):
+
+| plano | tecto (família) | valor por aluno | **sobra para a escola** | múltiplo |
+|:--|--:|--:|--:|--:|
+| **Básico** | R$ 29,90 | R$ 9,90 | **R$ 20,00** | 3,02× |
+| **Intermediário** | R$ 29,90 | R$ 7,90 | **R$ 22,00** | 3,78× |
+| **Avançado** | R$ 29,90 | R$ 5,90 | **R$ 24,00** | 5,07× |
+
+**O tecto é UM só, e é de propósito.** Se variasse com o degrau, o preço que a família vê denunciaria
+o contrato que a escola assinou. E a margem **cresce** com o degrau — subir de plano não é só comprar
+mais aulas: é ficar com mais de cada aluno que vende.
+
+**A. O tamanho de referência de cada degrau (10 · 40 · 90 alunos), ao tecto:**
+
+| | Básico · 10 | Intermediário · 40 | Avançado · 90 |
+|:--|--:|--:|--:|
+| o sistema fatura | R$ 168,90 | R$ 415,90 | R$ 670,90 |
+| as famílias pagam | R$ 299,00 | R$ 1 196,00 | R$ 2 691,00 |
+| **fica com a escola** | **R$ 130,10** | **R$ 780,10** | **R$ 2 020,10** |
+| parte do sistema | 56,5 % | 34,8 % | 24,9 % |
+| preço mínimo para empatar, por aluno | R$ 16,89 | R$ 10,40 | R$ 7,46 |
+
+**Duas leituras, e a segunda é a que corrige uma intuição.** (1) No tamanho de referência a escola
+**sempre ganha**, e ganha muito: o sistema paga-se e sobra. (2) Mas no **Básico** o sistema fica com
+**mais de metade** do que a família paga — não porque o preço seja alto, mas porque a base de R$ 69,90
+é um custo fixo sobre dez alunos. Quem diz «a escola fica com a maior parte» está a dizer a verdade no
+Intermediário e no Avançado, e a mentir no Básico. A percentagem do sistema cai com o tamanho
+(56,5 % → 34,8 % → 24,9 %), e é essa a curva que interessa: **crescer é bom para os dois lados**.
+
+**B. Com quantos alunos a linha deixa de ser custo** (`comercial.alunosQuePagamOSistema`) — base do
+plano dividida pela margem de cada aluno:
+
+| plano | base | margem por aluno | **paga-se no** |
+|:--|--:|--:|:--|
+| Básico | R$ 69,90 | R$ 20,00 | **4.º aluno** |
+| Intermediário | R$ 99,90 | R$ 22,00 | **5.º aluno** |
+| Avançado | R$ 139,90 | R$ 24,00 | **6.º aluno** |
+
+**Abaixo disso o repasse NÃO cobre o sistema, a nenhum preço igual ou inferior ao tecto.** Não é um
+defeito do valor: é aritmética — uma escola com dois alunos não tem como pagar R$ 79,80 por mês
+cobrando R$ 29,90 a cada um. Uma escola de três alunos paga o sistema do próprio bolso, e é normal.
+O que não se pode escrever em lado nenhum é «o sistema paga-se desde o primeiro aluno».
+
+**C. As quatro configurações da §10.6, agora com alunos** (`comercial.calcular`):
+
+| configuração | alunos | o sistema fatura | as famílias pagam | fica com as escolas | parte do sistema |
+|:--|--:|--:|--:|--:|--:|
+| **3 × Básico** (10 cada) | 30 | R$ 506,70 | R$ 897,00 | R$ 390,30 | 56,5 % |
+| **3 × Intermediário** (40 cada) | 120 | R$ 1 247,70 | R$ 3 588,00 | R$ 2 340,30 | 34,8 % |
+| **3 × Avançado** (90 cada) | 270 | R$ 2 012,70 | R$ 8 073,00 | R$ 6 060,30 | 24,9 % |
+| **1 de cada** (10/40/90) | 140 | R$ 1 255,70 | R$ 4 186,00 | R$ 2 930,30 | 30,0 % |
+
+> **A COMPARAÇÃO DA §10.6 JÁ NÃO É SÓ ENTRE PLANOS, e fica dito.** As três configurações deixaram de
+> ser o mesmo número de alunos: 3 × Básico são 30 alunos e 3 × Avançado são 270. A receita de
+> R$ 2 012,70 contra R$ 506,70 mede **duas coisas ao mesmo tempo** — o plano e o tamanho. Para isolar
+> o plano, a tabela seguinte segura o tamanho.
+
+**D. Todos com 30 alunos — o plano isolado:**
+
+| plano | o sistema fatura | por aluno | a escola recebe | sobra por aluno |
+|:--|--:|--:|--:|--:|
+| Básico | R$ 366,90 | R$ 12,23 | R$ 29,90 | **R$ 17,67** |
+| Intermediário | R$ 336,90 | R$ 11,23 | R$ 29,90 | **R$ 18,67** |
+| Avançado | R$ 316,90 | R$ 10,56 | R$ 29,90 | **R$ 19,34** |
+
+**Com 30 alunos, subir de plano vale R$ 1,67 por aluno** (Básico → Avançado): a base de R$ 70,00 a mais
+divide-se por trinta. É a razão de a escada não se vender aos alunos, e sim às **aulas** — quem tem 30
+alunos e quer o Avançado quer pelas 500 aulas, não pela diferença de R$ 1,67.
+
+**E. O caso das 16 h/dia (§10.7), com alunos e ao tecto:**
+
+| | Básico | Intermediário | Avançado |
+|:--|--:|--:|--:|
+| aulas no mês | 352 | 352 | 352 |
+| excedente sobre a franquia (130 · 320 · 500) | R$ 111,00 | R$ 16,00 | R$ 0,00 |
+| o sistema fatura (referência 10 · 40 · 90) | R$ 279,90 | R$ 431,90 | R$ 670,90 |
+| as famílias pagam | R$ 299,00 | R$ 1 196,00 | R$ 2 691,00 |
+| **fica com a escola** | **R$ 19,10** | **R$ 764,10** | **R$ 2 020,10** |
+
+**Este é o aviso da secção, e é o mais útil dela.** Uma escola que trabalhe 352 aulas por mês **no
+Básico** fica com **R$ 19,10** depois de pagar o sistema — e só porque as dez famílias aceitaram o
+tecto. O repasse **não salva uma escola que está no plano errado**: com 352 aulas ela precisa do
+Avançado, e a §10.7 já mostrou que ela poupa dinheiro a migrar a partir das 240. O repasse melhora a
+posição de quem já está bem posicionado; não substitui a escada.
+
+**F. N escolas do Avançado (90 alunos cada), ao tecto:**
+
+| N | alunos | o sistema fatura | as famílias pagam | fica com as escolas |
+|--:|--:|--:|--:|--:|
+| 1 | 90 | R$ 670,90 | R$ 2 691,00 | R$ 2 020,10 |
+| 3 | 270 | R$ 2 012,70 | R$ 8 073,00 | R$ 6 060,30 |
+| 10 | 900 | R$ 6 709,00 | R$ 26 910,00 | R$ 20 201,00 |
+| 50 | 4 500 | R$ 33 545,00 | R$ 134 550,00 | R$ 101 005,00 |
+
+**O QUE ESTA SIMULAÇÃO NÃO MEDE, e é a honestidade que a secção deve.** Ela não diz se **R$ 29,90 é o
+preço certo**: não há neste repositório nenhum número medido de quanto uma escola de dança cobra por
+mês a uma família, e um preço inventado sobre uma ausência é a família de erro que esta secção
+persegue. O que ela mede é o **efeito** do tecto, e o efeito é este: ao tecto, o sistema consome entre
+**25 % e 57 %** do que a família paga; a escola paga o sistema entre o **4.º e o 6.º aluno**; e o preço
+de equilíbrio no tamanho de referência (R$ 16,89 · 10,40 · 7,46) está **bem abaixo** do tecto, o que
+quer dizer que a escola pode cobrar menos do que o tecto e ainda ganhar. **O tecto é a margem dela para
+vender, não o preço de equilíbrio.** A âncora que falta é uma só: perguntar a duas ou três escolas
+quanto cobram pela mensalidade de uma aula semanal, e verificar que R$ 29,90 é uma fracção pequena
+dela.
+
 ### 10.6 Quantas escolas — e onde (não) começa o prejuízo
 
 Ela perguntou: «quantas escolas eu consigo ter lucro?» A resposta é **todas**, e a razão é aritmética:

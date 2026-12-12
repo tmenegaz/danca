@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-11T22:02:58-0300`
-Commit atual: `3c649bf7` — feat(estrutura): a cobrança por aluno — a mensalidade ganha a parcela que cresce com o cadastro
+Gerado em: `2026-12-11T22:10:23-0300`
+Commit atual: `0b53050e` — chore(registro): o HANDOFF regenerado sobre a fotografia da cobrança por aluno
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,7 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+0b53050e chore(registro): o HANDOFF regenerado sobre a fotografia da cobrança por aluno
 3c649bf7 feat(estrutura): a cobrança por aluno — a mensalidade ganha a parcela que cresce com o cadastro
 c7581462 fix(estrutura): as duas páginas voltam a ter folha, o título preso, e a porta é a lista
 21b6db28 chore(tools): o menu da Área do Professor passa a ter «Relatórios» — um item só
@@ -104,7 +105,6 @@ d11f2cf3 feat(estrutura): a área do professor existe, com as cinco abas do cicl
 8c86c637 fix(estrutura): o segundo ajuste grava um JSON válido
 52c4d7ee chore(ciclo-01): pacote do Breu regerado com a tela nova
 fc553a25 fix(estrutura): o ajuste da aluna deixa de ser engolido pelo que já estava lançado
-5d19cae6 chore(estrutura): fechar os derivados — âncoras e índices
 ```
 
 ## Por professor
@@ -214,70 +214,82 @@ fc553a25 fix(estrutura): o ajuste da aluna deixa de ser engolido pelo que já es
 
 ## Última entrada do REGISTRO
 
-## 11/12/2026 — A cobrança por aluno: a mensalidade ganha a parcela que cresce com o cadastro
+## 11/12/2026 — O tecto do repasse às famílias: a porta do lado da escola
 
-**A decisão, e as palavras são dela:** «além da estrutura de franquia/planos que já existe, entra uma
-cobrança **por aluno** vinculada aos planos, de forma que a escola seja recompensada conforme cresce e
-cadastra mais alunos, mantendo uma boa margem para a operação.»
+**A proposta, e as palavras são dela:** «Eu preciso também fazer uma garantia para que a escola que
+contratar alguma assinatura do Sistema Lastro não tente ganhar tanto dinheiro em cima do sistema
+cobrando de cada aluno matriculado, cobrando de cada família um valor por uso, senão isso poderia
+causar uma rejeição ao sistema. […] Eu quero propor um repasse às famílias, um valor que seja o teto.
+Então eu tô imaginando algo em torno de **R$ 29,90** sendo o teto que a escola pode cobrar.» E o
+objectivo, que é o mesmo do dia anterior: «quanto mais alunos se matriculem, mais eu ganho […] de uma
+forma justa e equilibrada.»
 
-**O que foi decidido, e com os números dela:** R$ **9,90** por aluno no Básico, **7,90** no
-Intermediário (≈20 % de desconto) e **5,90** no Avançado (≈40 %), **somados** à base e aos pacotes de
-aulas. Três regras fechadas na mesma conversa: **uma** cobrança por aluno — não se multiplica por
-turmas nem por modalidades; sobre **todo aluno ativo** — quem tem `desligadaEm` não conta, e os
-10/40/90 do catálogo são referência de tamanho e **não** franquia gratuita; e **soma-se**, não
-substitui. Medido com o catálogo: Básico com 10 alunos = **R$ 168,90**; Intermediário com 40 =
-**R$ 415,90**; Avançado com 90 = **R$ 670,90**.
+**O QUE MUDOU NO PRODUTO, e é uma declaração e não uma decisão fechada.** O catálogo ganhou
+`repasseAsFamilias` — tecto de **R$ 29,90 por aluno ativo, por mês**, `medidor: null` e a nota longa
+que diz a quem o tecto pertence. O módulo comercial ganhou as três contas da escola
+(`tetoDoRepasse`, `margemDoRepasse`, `alunosQuePagamOSistema`, `precoMinimoAFamilia`) e o catálogo da
+página leva o tecto com a margem de cada degrau. A receita da proprietária **não mudou nem um cêntimo**
+— e é isso que a simulação mede.
 
-**O QUE ISTO RETIFICA, e é a parte que tem de ficar escrita.** O §ADITIVO COMERCIAL de 17/11/2026 diz,
-em duas frases, duas coisas diferentes: «não usar essas quantidades para **calcular a mensalidade**
-nem para **bloquear** a escola por ter mais pessoas cadastradas». A primeira metade fica **retificada**
-— o aluno volta a ser eixo de receita. A segunda fica **de pé, sem excepção**: cadastrar continua a
-não ser recusado, e a franquia de aulas continua a ser o único limite comercial que a oferta mostra.
-A proibição de exibir **limites** de alunos fica; o que a oferta passa a mostrar é o **preço** por
-aluno, que não é um teto e não trava nada. É uma retificação declarada, e não uma contradição: o que
-17/11 protegia era a escola de ser travada por crescer; o que 11/12 quer é que ela pague conforme
-cresce, com o preço unitário a cair.
+**O RACIOCÍNIO QUE JUSTIFICA O TECTO, e não é caridade comercial.** Sem repasse, cada aluno novo é um
+**custo** de R$ 9,90 e a escola tem todo o interesse em **esconder** os graduados — que é exactamente
+o medo que o aditivo de 17/11 tinha («nem para bloquear a escola por ter mais pessoas cadastradas»).
+Com repasse, cada aluno novo vale até **R$ 24,00 de margem**, e a escola passa a querer cadastrar
+todos. **O tecto é o que converte a cobrança por aluno de um imposto sobre o cadastro num negócio para
+a escola** — e é por isso que ele não é uma concessão: é a condição de a cobrança do dia anterior ser
+aceitável.
 
-**OS PONTOS QUE PRECISARAM DE MUDANÇA, e cada um respondia a uma pergunta diferente do**
-«onde está o preço?»:
+**AS TRÊS REGRAS, e cada uma fecha um buraco diferente:**
 
-| onde | o quê, e porquê |
-|:--|:--|
-| `biblioteca/comercial/planos.json` | `assinaturas[].porAluno` (9,90 · 7,90 · 5,90) e o bloco `cobrancaPorAluno` — a **fonte única**. A `_nota` do topo foi **emendada com data**, não reescrita: ela afirmava que os alunos não entram na mensalidade. |
-| `motor/nucleo/comercial.js` | `precoPorAluno`, `parcelaDosAlunos`, `contarAlunosAtivos`, `calcular({…, alunos})` e **`valorDoMes`** — a função nova, que é o coração da mudança (ver abaixo). |
-| `motor/nucleo/mensalidades.js` | a fatura dos meses **em aberto** passou a usar `valorDoMes`; o mês **pago** continua congelado no livro, e a parcela vai decomposta para o cartão a poder explicar. |
-| `motor/servidor/bastidores.js` · `motor/servidor/raiz.js` | a **contagem de alunos ativos** chega à fatura pela leitura do cadastro. A leitura é **estrita**: falha → `null`, nunca `0`. |
-| `raiz/index.html` · `motor/servidor/painel-html.js` | a oferta e o convite de recriação dizem «+ R$ 9,90 por aluno ativo, por mês» — o preço **unitário**, e nunca um total com gente que não existe. |
+1. **Um tecto só, igual nos três degraus.** Se variasse com o plano, o preço que a família vê
+   denunciaria o contrato que a escola assinou.
+2. **Não há cobrança por uso** — nem por relatório, nem por consulta, nem por acesso. Está escrito
+   `medidor: null`, e o `null` é uma **afirmação**, não uma omissão: para haver cobrança por uso teria
+   de haver um contador, e um contador seria uma decisão nova com o seu próprio registo. É a mesma
+   disciplina do `teto.aulas: null` e do `incluidos: 0`.
+3. **O tecto é um tecto, não um preço.** A escola pode cobrar menos, ou incluir o acesso na
+   mensalidade sem cobrar nada a mais.
 
-**AS TRÊS DECISÕES DE IMPLEMENTAÇÃO QUE NÃO SÃO ÓBVIAS, e as três foram medidas:**
+**OS NÚMEROS, medidos pelo módulo que os cobra** (`CUSTO-DOS-FLUXOS` §10.5.2, a simulação completa):
 
-1. **O valor não se congela no contrato.** No dia da criação a escola não tem aluno nenhum; guardar
-   a soma faria a mesma fatura com 3 e com 40 alunos. `valorDoMes` recalcula a cada mês **em aberto**.
-2. **A base é a do CONTRATO, e não a do catálogo.** `valorCentavos` é o que foi acordado com aquela
-   escola; recalculá-lo pela tabela de hoje mudaria o preço de quem contratou antes de uma mudança de
-   tabela. A parcela nova é que se calcula — o unitário vem do plano do contrato, a quantidade do
-   cadastro. (Uma escola que paga R$ 79,90 acordados continua a pagar R$ 79,90 **mais** os alunos.)
-3. **Sem contagem, não há zero.** Uma leitura falhada faria a fatura cair para a base e ninguém, do
-   lado de quem cobra, o notaria. `null` é «não contei», `0` é «não tem alunos» — e a fatura usa o
-   valor gravado quando não contou. É a mesma disciplina do `ancora: null` e do consumo que não se
-   inventa.
+| | Básico · 10 | Intermediário · 40 | Avançado · 90 |
+|:--|--:|--:|--:|
+| margem por aluno ao tecto | R$ 20,00 | R$ 22,00 | R$ 24,00 |
+| a escola paga o sistema no | 4.º aluno | 5.º aluno | 6.º aluno |
+| a fatura (igual à de antes) | R$ 168,90 | R$ 415,90 | R$ 670,90 |
+| as famílias pagariam | R$ 299,00 | R$ 1 196,00 | R$ 2 691,00 |
+| fica com a escola | R$ 130,10 | R$ 780,10 | R$ 2 020,10 |
+| parte do sistema | 56,5 % | 34,8 % | 24,9 % |
+| preço mínimo para empatar, por aluno | R$ 16,89 | R$ 10,40 | R$ 7,46 |
 
-**E A CORRECÇÃO QUE O TRABALHO DESTAPOU, ao lado:** o §10.4 do `CUSTO-DOS-FLUXOS.md` dizia
-**100 / 300 / 800** aulas — as franquias do aditivo de 17/11, que eram **proposta** —, e o catálogo
-fixou **130 / 320 / 500** a 25/11. Duas tabelas com números diferentes para a mesma coisa. Os valores
-passam a ser os do catálogo (e o R$/aula com eles: 0,538 · 0,312 · 0,280; a migração às 190 e 400
-aulas). As tabelas de margem dos §10.5 e §10.6 ficam **marcadas como pendentes de recálculo**, e
-diz-se em vez de se reescrever: um número de margem recalculado a correr seria a mesma família de erro.
+**Duas leituras que a tabela obriga a fazer.** A primeira: **o tecto não é o preço de equilíbrio** —
+no tamanho de referência a escola empata a R$ 16,89 · 10,40 · 7,46, muito abaixo dos R$ 29,90. O tecto
+é a **margem dela para vender**, e ela pode cobrar menos e ainda ganhar. A segunda: **no Básico o
+sistema fica com mais de metade** do que a família paga (56,5 %), não por o preço ser alto, mas porque
+a base de R$ 69,90 é custo fixo sobre dez alunos; a parte cai para 34,8 % e 24,9 % com o tamanho, e é
+essa a curva que interessa — **crescer é bom para os dois lados**.
 
-**O QUE FICA EM ABERTO, e é dela:** o **pró-rata** do mês de entrada (hoje cobra-se o mês inteiro), o
-**custo marginal de uma ficha** (não medido) e o **ponto de viragem** em que subir de degrau passa a
-ser mais barato do que ficar e pagar por aluno. As três estão declaradas no §ADITIVO COMERCIAL II §3 e
-na decisão **204** do `ESTADO-ATUAL.md`.
+**E O AVISO QUE A SIMULAÇÃO DEU, no caso das 16 h/dia:** uma escola a 352 aulas por mês **no Básico**
+fica com **R$ 19,10** depois de pagar o sistema, mesmo com as dez famílias a aceitarem o tecto. O
+repasse **não salva quem está no plano errado** — com 352 aulas ela precisa do Avançado, e a §10.7 já
+mostrava que ela poupa dinheiro a migrar a partir das 240 aulas.
 
-**A PROVA:** `provar-a-cobranca-por-aluno` **34 asserções**, e **duas mutações mordem** — tirar a
-parcela do total reprova 5, e transformar «sem contagem» em zero reprova 4.
-`provar-a-franquia-de-aulas` (43), `provar-a-cobranca-pix` (102) e `provar-o-financeiro-que-fica` (35)
-continuam verdes; `correr-provas` **0 regressões** sobre a base; `check-identidade` **23/23**.
+**O QUE FICA EM ABERTO, e é dela:** (1) o valor **não tem âncora medida** — não há neste repositório
+nenhum número de quanto uma escola de dança cobra a uma família, e a âncora é perguntar a duas ou três;
+(2) a **linha na página da família**, que é o único mecanismo de o produto **segurar** o tecto (se a
+família sabe o máximo, a escola não o estica em silêncio), não está publicada; (3) os **irmãos** — o
+tecto é por aluno, e três filhas matriculadas podem chegar a **R$ 89,70** por mês, que é exactamente o
+risco de rejeição que este tecto existe para reduzir; e (4) **cobrar pela plataforma** seria outro
+negócio (meio de pagamento, nota, estorno), não uma evolução do tecto.
+
+**A PROVA:** `provar-o-repasse-as-familias` **32 asserções**, e **três mutações mordem** — baixar o
+tecto para R$ 5,00 reprova 13 (a invariante que protege a escola: em todo plano pago o tecto tem de
+exceder o valor por aluno, senão ela perde dinheiro em cada aluno que vende); pôr `medidor: 5` reprova
+2; fazer o tecto variar com o degrau reprova 5. **E uma delas destapou um defeito meu:** com o tecto
+abaixo do unitário, `margemDoRepasse` imprimia **«R$ 0,00»** em vez de **«− R$ 4,90»**, porque
+`precoEmTexto` trata negativos como zero — a disciplina certa para um preço e a errada para uma
+diferença. A função passou a marcar o sinal, e `cobre` passou a existir para a prova o poder exigir.
+`provar-a-cobranca-por-aluno` (34) e `provar-a-franquia-de-aulas` (43) continuam verdes.
 
 ## O que está pendente
 

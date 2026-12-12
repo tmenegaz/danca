@@ -5180,6 +5180,38 @@ Só o que **não se pode ignorar**. O motivo completo de cada uma está no `REGI
      `provar-a-cobranca-por-aluno.js`. Ver `PLANEJAMENTO-LASTRO.md` §ADITIVO COMERCIAL II e
      `REGISTRO-2026.md`, 11/12/2026.
 
+205. **O TECTO DO REPASSE ÀS FAMÍLIAS — a porta do lado da escola, e a resposta ao medo do 17/11.**
+     «Eu preciso fazer uma garantia para que a escola não tente ganhar tanto dinheiro em cima do
+     sistema cobrando de cada família um valor por uso, senão isso poderia causar uma rejeição. […]
+     Eu quero propor um repasse às famílias, um valor que seja o teto […] algo em torno de R$ 29,90.»
+     **PROPOSTA dela, a 11/12/2026, registada e implementada como declaração — não como decisão
+     fechada:** a escola pode **vender o acesso à família** até **R$ 29,90 por aluno ativo, por mês**.
+     Três regras: o tecto é **um só** nos três degraus (se variasse, o preço denunciaria o contrato da
+     escola); **não há cobrança por uso** — e isso está escrito como `medidor: null` no catálogo, porque
+     para a haver teria de haver um contador, e um contador é decisão nova e não um campo a preencher;
+     e o tecto é um **tecto**, não um preço (a escola pode cobrar menos, ou incluir o acesso sem cobrar
+     nada a mais). **A RECEITA DA PROPRIETÁRIA NÃO MUDA** — continua a ser `plano + pacotes + alunos ×
+     9,90/7,90/5,90`, e ao tecto a fatura é a de sempre: 168,90 · 415,90 · 670,90. O que o tecto muda é
+     a **posição da escola**, e é o que o justifica: sem repasse cada aluno novo é custo e a escola tem
+     interesse em **esconder** os graduados — que é exactamente o medo do aditivo de 17/11 —; com
+     repasse cada aluno novo vale até **R$ 24,00 de margem**, e ela passa a querer cadastrar todos.
+     **MEDIDO** (`comercial.margemDoRepasse`, `alunosQuePagamOSistema`, `precoMinimoAFamilia`, e a
+     simulação do `CUSTO-DOS-FLUXOS` §10.5.2): a margem por aluno é **20,00 · 22,00 · 24,00** e cresce
+     com o degrau; a escola paga o sistema no **4.º · 5.º · 6.º aluno** (abaixo disso o repasse não o
+     cobre, a nenhum preço dentro do tecto); e no tamanho de referência ela empata a **R$ 16,89 · 10,40
+     · 7,46** por aluno — muito abaixo do tecto, ou seja, **o tecto é a margem para vender e não o
+     preço de equilíbrio**. No Básico com dez alunos o sistema fica com **56,5 %** do que a família
+     paga (a base de R$ 69,90 é custo fixo sobre dez alunos), e essa parte cai para 34,8 % e 24,9 % com
+     o tamanho: **crescer é bom para os dois lados**. **O QUE FICA EM ABERTO, e é dela:** o valor não
+     tem **âncora medida** (não há neste repositório nenhum dado de quanto uma escola cobra a uma
+     família — a âncora é perguntar a duas ou três); a **linha na página da família**, que é o único
+     mecanismo de o produto segurar o tecto, não está publicada; os **irmãos** (o tecto é por aluno, e
+     três filhas podem chegar a R$ 89,70/mês); e **cobrar pela plataforma** seria outro negócio (meio de
+     pagamento, nota, estorno), não uma evolução deste tecto. **PROVADO** por
+     `provar-o-repasse-as-familias.js` (32 asserções; três mutações mordem — e uma delas destapou que
+     a margem negativa se imprimia «R$ 0,00», que a função passou a marcar com sinal). Ver
+     `PLANEJAMENTO-LASTRO.md` §ADITIVO COMERCIAL III e `REGISTRO-2026.md`, 11/12/2026.
+
 188. **A SALA NOVA NÃO PODE CRIAR COLISÃO EM SILÊNCIO — e as mensagens não sugerem resolução.** A
      edição da Sala já corria a cadeia, mas a cadeia relê o ritmo e deriva o plano; **não conferia a
      ocupação**. Medido: mudar a hora de uma sala com duas turmas podia criar a colisão **em silêncio**,
