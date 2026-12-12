@@ -382,10 +382,13 @@ async function medirComportamento() {
     valor('pix-valor'));
   conferir('…e diz que a conciliação é manual, em até 24 horas',
     /24 horas/.test(texto('pix-conciliacao')), null);
-  conferir('…e sem chave Pix configurada, NÃO inventa uma — diz que não está',
-    valor('pix-chave') === '' &&
-    /não está configurada/i.test(texto('pix-instrucoes')),
-    texto('pix-instrucoes'));
+  /* SEM CHAVE, O CAMPO FICA VAZIO — e o vazio é a resposta (11/12/2026). Saíram as duas frases que
+   * diziam em prosa que não havia chave: um campo de pagamento vazio já diz isso, e o passo é a
+   * chave e o valor. O que NÃO se pode é inventar uma chave de exemplo: dinheiro enviado para o
+   * lado errado é o pior defeito possível num ecrã de pagamento. */
+  conferir('…e sem chave Pix configurada, NÃO inventa uma — o campo fica vazio',
+    valor('pix-chave') === '' && doc.getElementById('pix-instrucoes') === null,
+    valor('pix-chave'));
 
   // 10. Concluir: o pedido leva o cadastro E o plano.
   clicar('btn-criar-escola');
@@ -594,9 +597,12 @@ async function medirReusoDoProfessor() {
     conferir('…e o campo da senha NÃO tem nenhum avô escondido — pode ser preenchido',
       escondidoPor(campoDaSenha) === null, escondidoPor(campoDaSenha));
 
-    const dicaExistente = texto('dica-senha-professor');
-    conferir('…e o recado diz que é a senha dele NESTA escola, não a de outra',
-      /ESTA escola/i.test(dicaExistente) && /não serve aqui/i.test(dicaExistente), dicaExistente);
+    /* O RECADO SAIU A 11/12/2026 — «não tem que ter esse tipo de informações em formulário». O que
+     * a prova passa a exigir é a AUSÊNCIA dele, e que o campo continue utilizável: era essa a parte
+     * funcional que o recado acompanhava. */
+    conferir('…e não há recado nenhum a explicar a senha',
+      doc.getElementById('dica-senha-professor') === null,
+      texto('dica-senha-professor'));
 
     // O outro lado: no professor NOVO o campo também está à vista, e o recado muda de dono.
     const radioNovo = doc.getElementById('modo-novo');
@@ -607,9 +613,9 @@ async function medirReusoDoProfessor() {
       conferir('escolhido «professor novo», o campo da senha continua à vista',
         escondidoPor(doc.getElementById('senha-professor')) === null,
         escondidoPor(doc.getElementById('senha-professor')));
-      conferir('…e o recado passa a ser o da estreia — o texto MUDOU com o modo',
-        texto('dica-senha-professor') !== dicaExistente &&
-        /vai abrir a escola/i.test(texto('dica-senha-professor')),
+      conferir('…e o campo continua utilizável, sem recado nenhum',
+        escondidoPor(doc.getElementById('senha-professor')) === null
+        && doc.getElementById('dica-senha-professor') === null,
         texto('dica-senha-professor'));
       radioExistente.checked = true;
       radioExistente.dispatchEvent(new dom.window.Event('change', { bubbles: true }));

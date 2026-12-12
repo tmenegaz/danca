@@ -4853,6 +4853,33 @@ argumentou-o: «qualquer um pode descobrir e não tem problema nenhum […] ela 
 o contrato, descobre o que quer descobrir e aí cancela em sete dias.» A contrapartida é que o
 **aceite tem de trazer o número** — se não trouxer, a oferta fica omissa e não apenas discreta.
 
+**A SEGUNDA VOLTA, E ELA É MAIS RADICAL (11/12/2026, mesma sessão).** Depois de ver o resultado na
+página pública, ela cortou mais fundo: «a etapa de plano do
+lastro.padd.com.br deve ter apenas o nome do plano, o valor e a franquia e o preço sugerido de
+29,90. Mais nada.» E antes disso, sobre o cartão: «para começar, o menor compromisso mensal e a aula
+mais cara por unidade […] você tá estragando, matando o meu negócio dizendo um negócio desse.»
+
+**O QUE SAIU, e era tudo meu:** o `resumo` (aconselhamento comercial — e no degrau de entrada, um
+argumento **contra** o produto); a nota «quanto mais alunos, menor o mínimo»; o **intervalo** por
+degrau; o bloco **«O que este plano inclui»** («turma pronta, configuração, o ritmo, dia, hora,
+duração, período» — matéria do **contrato**, não do cartão); a nota do asterisco; e a **conta
+corrida** no resumo.
+
+**O QUE FICA NO CARTÃO, e são quatro coisas:** o nome, o valor, a franquia de aulas e o preço
+sugerido ao aluno («até R$ 29,90 por mês»). O preço que a **escola** paga por aluno continua fora da
+página, no aceite.
+
+**E O RESTO DO FORMULÁRIO, nos três passos que ela nomeou:** sai a nota «a senha com que ele vai
+abrir esta escola» (passo 2); saem as três frases do pagamento — para onde vai o dinheiro, «guarde o
+comprovante» e «a liberação é manual» —, ficando **a chave e o valor e mais nada**; e a conciliação,
+o prazo e a identificação do Pix passam a `data-dono`, que é onde quem cobra os lê.
+
+**A REGRA PASSOU A SER UMA PROIBIÇÃO ESCRITA** — `.github/instructions/proibicoes.instructions.md`
+§6: um formulário pede o que precisa; não explica o campo, não dá instruções de vida civil, não
+aconselha o negócio de quem compra e não explica o que a escolha inclui depois de ela estar feita.
+Ela leu as três frases como «você tá estragando, matando o meu negócio», e a leitura é justa: um
+cartão de compra não é o lugar de dizer a alguém que está a comprar a opção pior.
+
 **As três portas dizem o mesmo**, porque as três leem `comercial.catalogoDaPagina()`: a oferta
 pública (a escola cria a sua), o **convite de recriação** (o professor recria) e a **visita do
 consultor**. Uma página com a sua própria cópia da tabela seria a divergência a nascer — e foi uma

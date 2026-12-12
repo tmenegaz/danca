@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-11T23:16:11-0300`
-Commit atual: `b5afc81f` — feat(estrutura): o tecto publicado, a âncora nos R$ 90, e as colunas dos alunos
+Gerado em: `2026-12-11T23:52:01-0300`
+Commit atual: `dc135637` — docs(estrutura): o comentário do cartão deixa de prometer o que saiu
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,8 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+dc135637 docs(estrutura): o comentário do cartão deixa de prometer o que saiu
+2011ead4 fix(estrutura): o cartão do plano dizia o que não se vende — agora diz a franquia e a margem
 b5afc81f feat(estrutura): o tecto publicado, a âncora nos R$ 90, e as colunas dos alunos
 c97b312b feat(estrutura): o pró-rata do mês de entrada, a virada do plano, e a coluna dos alunos
 73775d6a feat(estrutura): o tecto do repasse às famílias — a porta do lado da escola
@@ -103,8 +105,6 @@ d11f2cf3 feat(estrutura): a área do professor existe, com as cinco abas do cicl
 74d4e380 fix(estrutura): a linha da aula diz o valor da turma, e não um rol de alunas
 4d69d971 chore(entrega): gerar o pacote de demi-plie/01/breu-cortina-branca-bale-classico
 215ff201 chore(estrutura): fechar os derivados — âncoras e índices
-0da68560 feat(lancamento): a aula 01 e 02 e 03 e 04 e 05 e 06 de breu/demi-plie/breu-cortina-branca-bale-classico
-3b4a1845 feat(lancamento): a aula 01 e 02 e 03 e 04 e 05 e 06 de breu/demi-plie/breu-cortina-branca-bale-classico
 ```
 
 ## Por professor
@@ -214,60 +214,66 @@ d11f2cf3 feat(estrutura): a área do professor existe, com as cinco abas do cicl
 
 ## Última entrada do REGISTRO
 
-## 11/12/2026 — O cartão do plano dizia o que não se vende
+## 11/12/2026 — O formulário deixa de ensinar: o cartão diz quatro coisas e o pagamento diz duas
 
-**O defeito, e as palavras dela:** «O plano básico de 69,90 por mês tá certo. Essa parte que a gente
-coloca ali a destrinchando de que é uma turma, um professor, as consultas do primeiro degrau do
-catálogo inclui 130 aulas por mês e sete consultas. **A gente não tem mais isso.** Olha a
-documentação. **Você tá vendendo um negócio errado.** […] O que a gente consegue medir e entregar e
-que é custo nosso […] é a **quantidade de aulas por mês**. É isso. […] E inclusive não tá de acordo
-com o financeiro, tanto o que tá no espaço a escola, quanto no financeiro que tá na minha raiz.»
+**O pedido, e as palavras são dela:** «Page acessar o lastro ponto P A D D ponto com ponto br e você
+não fez o ajuste na etapa de plano. A etapa de plano […] deve ter apenas o nome do plano, o valor e a
+franquia e o preço sugerido de 29,90. **Mais nada.** […] Tem uma informação aqui no step 2 que você
+tem que tirar […]. Isso tá errado, não tem que ter esse tipo de informações em formulário. **Eu já te
+disse isso um milhão de vezes.** […] Você inclusive colocou uma ideia que prejudica o negócio. […]
+**Você tá estragando, matando o meu negócio** dizendo um negócio desse. […] No pagamento […] **pra que
+isso?** […] É assim, chave Pix, copiou. Valor da mensalidade, copiou. **Acabou.** Não tem que dizer
+mais nada. […] Tem que dar a instrução de guarde o comprovante. **A pessoa é adulta.**»
 
-**ERAM DOIS DEFEITOS NUMA LINHA, e nenhum era de estilo.**
+**O QUE SAIU, e tudo era meu:**
 
-1. **Um limite de gente que não existe.** «Uma turma, um professor» / «três professores, quarenta
-   alunas» / «seis professores, noventa alunas» — números que são a **referência interna** de tamanho
-   do §L9c, e que o §ADITIVO §2 já proibia apresentar como limite comercial. Mostrá-los não é só
-   impreciso: **um número que se mostra é um número que se pode exigir**, e a escola que lesse
-   «1 professor» tinha razão para reclamar no dia em que tivesse dois.
-2. **Uma distribuição de perguntas reformada.** Os «7 consultas» vêm da divisão 7/14/46 do §5 do
-   `PLANO-PERGUNTAS-DA-PROVENIENCIA`, que declara por escrito que ela «**deixou de ser a pergunta**».
-   A oferta vendia uma divisão que o próprio planeamento tinha reformado — a prova de que a deriva
-   não estava no desenho, estava no cartão.
+| onde | o quê |
+|:--|:--|
+| cartão do plano | o `resumo` — «o menor compromisso mensal, e a aula mais cara por unidade», que é aconselhamento comercial e, no degrau de entrada, um argumento **contra** o produto |
+| cartão do plano | a nota «quanto mais alunos, menor o mínimo» — a mesma família: uma frase que ensina a fazer a conta em voz alta no sítio onde se escolhe |
+| cartão do plano | o **intervalo** por degrau (16,89 · 10,40 · 7,46) — continua **calculado** no catálogo, e não se publica |
+| cartão do plano | o bloco **«O que este plano inclui»** — «turma pronta, configuração, o ritmo, dia, hora, duração, período»: é **matéria do contrato**, não do cartão |
+| passo 2 | a nota «A senha com que ele vai abrir esta escola» |
+| passo 4 | «Pague por Pix para … e guarde o comprovante», «a liberação é manual» e «a soma do valor por aluno» |
 
-**O QUE PASSA A SER DITO** — `plano = franquia de aulas por mês + valor por aluno activo`. Duas
-parcelas, as duas mensuráveis e as duas custo do sistema. Os campos `professores`, `alunos` e
-`consultas` **ficam no catálogo** (referência interna e distribuição reformada), e sai o **texto que
-os apresentava como o que se vende** (`_notaDosResumos`). Os três `resumo` passaram a dizer para quem
-é o degrau, sem números: «Para crescer: mais do dobro das aulas, e a aula a custar menos».
+**O QUE FICA NO CARTÃO, e são quatro coisas:** nome, valor, franquia de aulas, preço sugerido ao aluno
+(«até R$ 29,90 por mês»). **O QUE FICA NO PAGAMENTO, e são duas:** a chave e o valor. A conciliação, o
+prazo e a identificação do Pix continuam declarados — com `data-dono`, no painel, que é onde quem
+cobra os lê. É a mesma peça que tira «Apagar escola».
 
-**E O PREÇO QUE A ESCOLA PAGA SAIU DO CARTÃO, por decisão dela:** «não quero tornar público o valor
-que ela me repassa […]. Então o valor que ela me repassa vai ficar dentro do contrato, do aceite.» O
-que entra no lugar é a **margem dela**: «Você pode cobrar de **R$ 16,89 a R$ 29,90** por aluno, por
-mês\*» — e o mesmo nos outros dois degraus (10,40 e 7,46 no piso). O mínimo é dito **com o número de
-alunas que o degrau espera servir**, e a página acrescenta que ele **desce** com mais alunas: sem
-isso o número vira um piso que ele não é. O asterisco, por palavras dela: «Valores por aluno conforme
-faixa/franquia e condições discriminadas no aceite do contrato.»
+**A REGRA VIROU PROIBIÇÃO ESCRITA**, porque ela gastou a paciência a repeti-la:
+`.github/instructions/proibicoes.instructions.md` **§6** — *um formulário pede; não ensina, não
+aconselha, não vende*. E o sítio onde se mede: `provar-o-que-o-plano-vende.js`, secção
+**«O FORMULÁRIO PEDE, E NÃO ENSINA»**, com uma mutação que devolve cada uma das frases e reprova.
 
-**O QUE ISTO CUSTA, e fica declarado em vez de escondido:** a escola que contrata pela página **não vê
-o preço por aluno que vai pagar** — vê que a parcela existe e que o aceite a discrimina. Ela aceitou o
-risco e argumentou-o: «qualquer um pode descobrir e não tem problema nenhum […] ela assina, lê o
-contrato, descobre o que quer descobrir e aí cancela em sete dias.» A contrapartida é uma obrigação:
-**o aceite tem de trazer o número**, senão a oferta fica omissa e não discreta.
+**O CATÁLOGO FICOU MAIS CURTO, e de propósito:** o campo `resumo` **saiu do ficheiro** — um campo
+vazio é um convite a preenchê-lo outra vez. O `inclui` fica **sem leitor** (descreve a configuração
+inicial, e um dia pode ter sítio no contrato, nunca no cartão). `professores`, `alunos` e `consultas`
+continuam a ser referência interna e distribuição reformada; nenhum se mostra.
 
-**AS TRÊS PORTAS DIZEM O MESMO**, e é estrutural: a oferta pública, o convite de recriação e a visita
-do consultor leem todos `comercial.catalogoDaPagina()`. Uma página com a sua cópia da tabela seria a
-divergência a nascer — e foi exactamente uma divergência deste tipo que fez a oferta dizer «undefined
-professor(es)» a 27/11.
+**AS PROVAS, e duas delas mudaram de sinal** — porque mediam a existência do que devia deixar de
+existir, e uma prova que exige um bloco é a próxima pessoa a repô-lo:
 
-**A PROVA:** `provar-o-que-o-plano-vende` (**33**, novo) — o catálogo não promete o que não se vende,
-sobra a franquia, a página não imprime consultas nem contagem de gente, as três portas concordam, e a
-oferta e o financeiro dizem a mesma franquia do mesmo plano. Três mutações mordem (pôr «Uma turma, um
-professor» no resumo reprova 1; voltar a imprimir as consultas reprova 1; tirar a nota reprova 2).
-`provar-a-cobranca-por-aluno` 34 → **36** e `provar-o-repasse-as-familias` 41 → **46**, com as
-asserções a medir a decisão nova: o número do repasse **não** se escreve na oferta, e o intervalo
-**sim**. `provar-pagina-publica` 86 e `check-identidade` 23/23. A oferta medida em navegador: os três
-cartões mostram «Inclui 130/320/500 aulas por mês» e o intervalo, sem erro de consola.
+- `provar-o-que-o-plano-vende` 33 → **47**: o cartão diz quatro coisas, o formulário não ensina, e as
+  três portas concordam. Mutações: devolver a nota da senha reprova 1; devolver a prosa do pagamento
+  reprova 3.
+- `provar-pagina-publica` **86**, com a asserção das extensões **invertida** («a página NÃO tem o
+  sítio das extensões») — e a razão escrita: um sítio vazio voltaria a ser preenchido.
+- `provar-cadastro-em-etapas` **51**: o recado da senha passa a medir-se pela **ausência**, e o campo
+  continua utilizável — era essa a parte funcional que o recado acompanhava.
+- `provar-a-oferta-em-aulas` **20** e `provar-a-cobranca-por-aluno` **36**: o «Inclui» e o asterisco
+  saíram das asserções; o **número** e a **unidade** é que são contrato.
+- `provar-o-repasse-as-familias` 46 → **42**, com uma lição: uma asserção que procurava a frase
+  apagada reprovava **o comentário que explicava a remoção** — a página leva comentários ao navegador.
+  A prova passou a medir o **texto que chega ao browser**, sem comentários. E a nota do catálogo que
+  eu tinha escrito com as palavras dela foi **reescrita sem elas**, pelo mesmo motivo: o `index.html`
+  é servido, e uma frase sobre «matar o negócio» num ficheiro público é a coisa a não publicar.
+
+**E a linha de base das provas vermelhas ganhou duas entradas declaradas:** `provar-compasso-limpo` e
+`provar-eixos-do-po` falham **4 de 6** sob seis cópias em paralelo — medido agora, com o `TypeError`
+de `pintarRoteiro` a ler `.nos` de um nó que ainda não existe — e passam sozinhas. A nota do
+`provas-vermelhas.json` diz que o aviso «esta prova passa agora» é **esperado** numa corrida com menos
+contenção, e não uma ordem para apagar: o aviso lê uma corrida, a lista declara o comportamento.
 
 ## O que está pendente
 

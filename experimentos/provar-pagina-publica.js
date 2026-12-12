@@ -545,9 +545,17 @@ console.log('\nI. O plano inclui uma lista; o que se contrata a mais é capacida
     });
     await new Promise((r) => setTimeout(r, 250));
     const d = dom.window.document;
+    /* «O QUE ESTE PLANO INCLUI» SAIU A 11/12/2026, e a asserção muda de sinal com ele.
+     *
+     * «Aí você diz assim: o que este plano inclui? Turma pronta, configuração, carregar as turmas
+     * iniciais já nomeadas e com nível de referência, o ritmo, dia, hora, duração, período. Não
+     * tem. Ele é contrato. Isso não tem que botar isso, não tem que botar nada.» A lista descrevia
+     * o que a CONFIGURAÇÃO INICIAL traz — ritmo, dia, hora —, que é matéria do contrato da escola
+     * e não do degrau que se está a escolher. Medi-la agora é exigir que NÃO exista: um sítio vazio
+     * voltaria a ser preenchido, e a remoção é a decisão. */
     const alvo = d.getElementById('planos-extensoes');
-    conferir('a página pública tem o sítio das extensões, e ele é um `div`',
-      Boolean(alvo) && String(alvo.tagName).toLowerCase() === 'div', alvo && alvo.tagName);
+    conferir('a página pública NÃO tem o sítio das extensões',
+      alvo === null, alvo && alvo.tagName);
 
     const trocar = async (id) => {
       const r = d.querySelector('input[name="plano"][value="' + id + '"]');
@@ -559,12 +567,16 @@ console.log('\nI. O plano inclui uma lista; o que se contrata a mais é capacida
     };
 
     if (await trocar(comDuas.id)) {
-      conferir('o que o plano inclui é uma LISTA — e não uma escolha entre extensões',
-        alvo.querySelectorAll('input[name="extensao"]').length === 0
-          && alvo.querySelectorAll('ul > li').length === 2,
-        { itens: alvo.querySelectorAll('ul > li').length });
-      conferir('…com o rótulo que já existia', /O que este plano inclui/.test(alvo.textContent),
-        alvo.textContent.slice(0, 60));
+      /* O CARTÃO DIZ QUATRO COISAS, E A ESCOLHA É DELA. Depois de trocar de plano, o texto do
+       * cartão tem de continuar a ser nome + valor + franquia + preço sugerido — sem resumo, sem
+       * conselho e sem a lista do que inclui. */
+      const cartao = d.querySelector('input[name="plano"]:checked');
+      const texto = cartao && cartao.closest('.escolha') ? cartao.closest('.escolha').textContent : '';
+      conferir('o cartão do plano não fala de extensões nem de ritmo',
+        !/turma pronta|ritmo|duração|período/i.test(texto), texto.slice(0, 120));
+      conferir('…e diz a franquia e o preço sugerido, e mais nada',
+        /aulas por mês/.test(texto) && /Preço sugerido ao aluno/.test(texto)
+        && !/quanto mais alunos|menor compromisso/i.test(texto), texto.slice(0, 160));
     }
 
     /* A CAPACIDADE NÃO SE CONTRATA (27/11/2026).

@@ -76057,3 +76057,64 @@ professor» no resumo reprova 1; voltar a imprimir as consultas reprova 1; tirar
 asserções a medir a decisão nova: o número do repasse **não** se escreve na oferta, e o intervalo
 **sim**. `provar-pagina-publica` 86 e `check-identidade` 23/23. A oferta medida em navegador: os três
 cartões mostram «Inclui 130/320/500 aulas por mês» e o intervalo, sem erro de consola.
+
+## 11/12/2026 — O formulário deixa de ensinar: o cartão diz quatro coisas e o pagamento diz duas
+
+**O pedido, e as palavras são dela:** «Page acessar o lastro ponto P A D D ponto com ponto br e você
+não fez o ajuste na etapa de plano. A etapa de plano […] deve ter apenas o nome do plano, o valor e a
+franquia e o preço sugerido de 29,90. **Mais nada.** […] Tem uma informação aqui no step 2 que você
+tem que tirar […]. Isso tá errado, não tem que ter esse tipo de informações em formulário. **Eu já te
+disse isso um milhão de vezes.** […] Você inclusive colocou uma ideia que prejudica o negócio. […]
+**Você tá estragando, matando o meu negócio** dizendo um negócio desse. […] No pagamento […] **pra que
+isso?** […] É assim, chave Pix, copiou. Valor da mensalidade, copiou. **Acabou.** Não tem que dizer
+mais nada. […] Tem que dar a instrução de guarde o comprovante. **A pessoa é adulta.**»
+
+**O QUE SAIU, e tudo era meu:**
+
+| onde | o quê |
+|:--|:--|
+| cartão do plano | o `resumo` — «o menor compromisso mensal, e a aula mais cara por unidade», que é aconselhamento comercial e, no degrau de entrada, um argumento **contra** o produto |
+| cartão do plano | a nota «quanto mais alunos, menor o mínimo» — a mesma família: uma frase que ensina a fazer a conta em voz alta no sítio onde se escolhe |
+| cartão do plano | o **intervalo** por degrau (16,89 · 10,40 · 7,46) — continua **calculado** no catálogo, e não se publica |
+| cartão do plano | o bloco **«O que este plano inclui»** — «turma pronta, configuração, o ritmo, dia, hora, duração, período»: é **matéria do contrato**, não do cartão |
+| passo 2 | a nota «A senha com que ele vai abrir esta escola» |
+| passo 4 | «Pague por Pix para … e guarde o comprovante», «a liberação é manual» e «a soma do valor por aluno» |
+
+**O QUE FICA NO CARTÃO, e são quatro coisas:** nome, valor, franquia de aulas, preço sugerido ao aluno
+(«até R$ 29,90 por mês»). **O QUE FICA NO PAGAMENTO, e são duas:** a chave e o valor. A conciliação, o
+prazo e a identificação do Pix continuam declarados — com `data-dono`, no painel, que é onde quem
+cobra os lê. É a mesma peça que tira «Apagar escola».
+
+**A REGRA VIROU PROIBIÇÃO ESCRITA**, porque ela gastou a paciência a repeti-la:
+`.github/instructions/proibicoes.instructions.md` **§6** — *um formulário pede; não ensina, não
+aconselha, não vende*. E o sítio onde se mede: `provar-o-que-o-plano-vende.js`, secção
+**«O FORMULÁRIO PEDE, E NÃO ENSINA»**, com uma mutação que devolve cada uma das frases e reprova.
+
+**O CATÁLOGO FICOU MAIS CURTO, e de propósito:** o campo `resumo` **saiu do ficheiro** — um campo
+vazio é um convite a preenchê-lo outra vez. O `inclui` fica **sem leitor** (descreve a configuração
+inicial, e um dia pode ter sítio no contrato, nunca no cartão). `professores`, `alunos` e `consultas`
+continuam a ser referência interna e distribuição reformada; nenhum se mostra.
+
+**AS PROVAS, e duas delas mudaram de sinal** — porque mediam a existência do que devia deixar de
+existir, e uma prova que exige um bloco é a próxima pessoa a repô-lo:
+
+- `provar-o-que-o-plano-vende` 33 → **47**: o cartão diz quatro coisas, o formulário não ensina, e as
+  três portas concordam. Mutações: devolver a nota da senha reprova 1; devolver a prosa do pagamento
+  reprova 3.
+- `provar-pagina-publica` **86**, com a asserção das extensões **invertida** («a página NÃO tem o
+  sítio das extensões») — e a razão escrita: um sítio vazio voltaria a ser preenchido.
+- `provar-cadastro-em-etapas` **51**: o recado da senha passa a medir-se pela **ausência**, e o campo
+  continua utilizável — era essa a parte funcional que o recado acompanhava.
+- `provar-a-oferta-em-aulas` **20** e `provar-a-cobranca-por-aluno` **36**: o «Inclui» e o asterisco
+  saíram das asserções; o **número** e a **unidade** é que são contrato.
+- `provar-o-repasse-as-familias` 46 → **42**, com uma lição: uma asserção que procurava a frase
+  apagada reprovava **o comentário que explicava a remoção** — a página leva comentários ao navegador.
+  A prova passou a medir o **texto que chega ao browser**, sem comentários. E a nota do catálogo que
+  eu tinha escrito com as palavras dela foi **reescrita sem elas**, pelo mesmo motivo: o `index.html`
+  é servido, e uma frase sobre «matar o negócio» num ficheiro público é a coisa a não publicar.
+
+**E a linha de base das provas vermelhas ganhou duas entradas declaradas:** `provar-compasso-limpo` e
+`provar-eixos-do-po` falham **4 de 6** sob seis cópias em paralelo — medido agora, com o `TypeError`
+de `pintarRoteiro` a ler `.nos` de um nó que ainda não existe — e passam sozinhas. A nota do
+`provas-vermelhas.json` diz que o aviso «esta prova passa agora» é **esperado** numa corrida com menos
+contenção, e não uma ordem para apagar: o aviso lê uma corrida, a lista declara o comportamento.

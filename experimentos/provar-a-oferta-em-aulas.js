@@ -134,8 +134,11 @@ function linhaDoPlano(d, id) {
 
     for (const p of planos) {
       const t = linhaDoPlano(c.d, p.id) || '';
+      /* A PALAVRA «Inclui» SAIU A 11/12/2026. O cartão passou a dizer só «130 aulas por mês» — a
+       * franquia é a franquia, e um verbo a anunciá-la é prosa num cartão de compra. A prova mede o
+       * NÚMERO com a unidade, que é o que a pessoa lê; o verbo não é contrato. */
       provar('«' + p.nome + '» diz a franquia (' + p.aulas + ' aulas por mês)',
-        new RegExp('Inclui ' + p.aulas + ' aulas por mês').test(t), t.slice(0, 160));
+        new RegExp('(^|[^0-9])' + p.aulas + ' aulas por mês').test(t), t.slice(0, 160));
     }
 
     /* AS DUAS PALAVRAS DO DEFEITO. `undefined` e `NaN` no texto que a pessoa lê são sempre erro; a
@@ -178,7 +181,7 @@ function linhaDoPlano(d, id) {
     /* A FRANQUIA É A DO CATÁLOGO. Se alguém voltar a escrever 100/300/800 à mão na página, esta
      * asserção cai — e é essa a razão de ela comparar com o catálogo em vez de fixar os números. */
     provar('as três franquias do catálogo são as que a página mostra',
-      CATALOGO.assinaturas.every((p) => new RegExp('Inclui ' + p.aulas + ' aulas por mês')
+      CATALOGO.assinaturas.every((p) => new RegExp('(^|[^0-9])' + p.aulas + ' aulas por mês')
         .test(linhaDoPlano(c.d, p.id) || '')),
       CATALOGO.assinaturas.map((p) => [p.id, p.aulas]));
     provar('…e o catálogo não voltou a 100/300/800',

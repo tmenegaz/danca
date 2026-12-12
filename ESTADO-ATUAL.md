@@ -5279,6 +5279,35 @@ Só o que **não se pode ignorar**. O motivo completo de cada uma está no `REGI
      `provar-a-cobranca-por-aluno` 36 e `provar-o-repasse-as-familias` 46. Ver
      `PLANEJAMENTO-LASTRO.md` §ADITIVO COMERCIAL III §5 e `REGISTRO-2026.md`, 11/12/2026.
 
+209. **UM FORMULÁRIO PEDE; NÃO ENSINA, NÃO ACONSELHA, NÃO VENDE — e o cartão diz quatro coisas.**
+     A segunda volta sobre o mesmo cartão, mais radical, e a regra que faltava estava a ser repetida
+     há meses: «não tem que ter esse tipo de informações em formulário. **Eu já te disse isso um
+     milhão de vezes.**» **APLICADO, e é uma PROIBIÇÃO ESCRITA** (§6 de
+     `.github/instructions/proibicoes.instructions.md`), com o sítio onde se mede:
+     `provar-o-que-o-plano-vende`, secção «O FORMULÁRIO PEDE, E NÃO ENSINA».
+     **O CARTÃO DO PLANO diz o NOME, o VALOR, a FRANQUIA e o PREÇO SUGERIDO AO ALUNO. Mais nada.**
+     Saíram: o `resumo` (aconselhamento — «o menor compromisso mensal, e a aula mais cara por
+     unidade», que no degrau de entrada é um argumento **contra** o produto: «você tá estragando,
+     matando o meu negócio»); a nota «quanto mais alunos, menor o mínimo»; o **intervalo** por degrau
+     (continua calculado, não se publica); o bloco **«O que este plano inclui»** — «o ritmo, dia,
+     hora, duração, período» é **matéria do contrato**; e a conta corrida. **O PAGAMENTO diz duas
+     coisas: a chave e o valor.** Saíram «pague por Pix para … e guarde o comprovante», «a liberação é
+     manual» e a soma do valor por aluno — «a pessoa é adulta». A conciliação, o prazo e a
+     identificação do Pix ficam no painel com `data-dono`. **Saíram também** a nota «a senha com que
+     ele vai abrir esta escola» (passo 2) e o campo `resumo` **do ficheiro** — um campo vazio é um
+     convite a preenchê-lo outra vez; o `inclui` fica sem leitor.
+     **DUAS PROVAS MUDARAM DE SINAL, e é o ponto:** `provar-pagina-publica` passou a exigir que o
+     sítio das extensões **não exista** (um sítio vazio volta a ser preenchido) e
+     `provar-cadastro-em-etapas` passou a medir o recado da senha pela **ausência** — o campo continua
+     utilizável, que era a parte funcional. **E uma lição de prova:** uma asserção que procurava a
+     frase apagada reprovava o **comentário que explicava a remoção**, porque o `index.html` é servido
+     ao browser; passou a medir o texto sem comentários — e a nota do catálogo foi reescrita sem as
+     palavras dela, para não publicar «matar o negócio» num ficheiro público.
+     **PROVADO:** `provar-o-que-o-plano-vende` 47 (mutações: a nota da senha reprova 1, a prosa do
+     pagamento reprova 3), `provar-pagina-publica` 86, `provar-cadastro-em-etapas` 51,
+     `provar-a-oferta-em-aulas` 20, `provar-a-cobranca-por-aluno` 36,
+     `provar-o-repasse-as-familias` 42, `check-identidade` 23/23, `correr-provas` **0 regressões**.
+
 206. **AS TRÊS PERGUNTAS DA COBRANÇA POR ALUNO — respondidas: pró-rata, custo insignificante, virada.**
      Eram as três que a decisão 204 deixou abertas, e as respostas são dela a 11/12/2026: **pró-rata**;
      o custo marginal de uma aluna é **«muito baixo ou zero»**; e o plano novo vale **«a partir da

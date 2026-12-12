@@ -229,12 +229,15 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                   <label class="campo-rotulo" for="senha-professor">Senha do professor</label>
                   <input id="senha-professor" name="senha-professor" type="password" autocomplete="new-password">
                 </p>
-                <!-- A NOTA É A PEÇA `.aviso` — a faixa de prosa que explica antes de agir —, e não
-                     uma classe nova: a linha de baixo (`#aviso-escola-existente`) já a usa assim.
-                     E ela mora DENTRO do bloco do campo: fora dele caía na primeira coluna da
-                     grelha da etapa, do outro lado da caixa de que fala. -->
-                <p class="aviso etapa-campo largo" id="dica-senha-professor">A senha com que ele
-                  vai abrir esta escola.</p>
+                <!-- AQUI HAVIA UMA NOTA — «a senha com que ele vai abrir esta escola» —, E ELA SAIU
+                     (11/12/2026). «Tem uma informação aqui no step 2 que você tem que tirar […]
+                     Isso tá errado, não tem que ter esse tipo de informações em formulário.»
+
+                     A REGRA, e não é sobre esta frase: um formulário pede o que precisa e não
+                     ensina o que o campo é. Quem lê «Senha do professor» sabe o que escrever ali;
+                     uma linha a explicar o campo é ruído a competir com o campo — e, num
+                     formulário onde o professor é o outro, soa a instrução para quem não devia
+                     precisar dela. -->
               </div>
 
               <p class="aviso alerta etapa-campo largo" id="aviso-escola-existente" hidden></p>
@@ -253,46 +256,21 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
               <fieldset class="escolhas etapa-campo largo" id="planos-lista">
                 <legend>Qual plano</legend>
               </fieldset>
-              <div class="etapa-campo largo" id="planos-extensoes"></div>
-              <!-- O TECTO QUE A ESCOLA PODE COBRAR DA FAMÍLIA (11/12/2026) — publicado AQUI, onde
-                   ele é lido por quem vai contratar, e não só no contrato.
-
-                   Palavras dela: «a linha na página da família, o único mecanismo de o produto
-                   segurar o tecto é divulgar o preço. […] no lastro.padd.com.br quando a pessoa faz
-                   o cadastro […] ali já tem o preço e o tecto, né? Que as escolas cobram a
-                   assinatura por aluno de até R$ 29,90 por mês.»
-
-                   A FRASE DIZ TRÊS COISAS, e cada uma fecha uma porta: que a escola PODE cobrar
-                   (é um direito dela, não uma obrigação); que o máximo é R$ 29,90 (o tecto); e que
-                   pode ser zero (o acesso pode estar incluído — um preço que se anuncia como teto
-                   e não como mínimo). O texto do número vem do catálogo, como o do plano: um valor
-                   copiado para o HTML é o que divergiria do publicado.
-
-                   E NÃO DIZ «o Sistema Lastro cobra R$ 29,90 à família» — seria falso. Quem cobra
-                   é a escola; o sistema declara o limite. -->
-              <p class="aviso etapa-campo largo" id="tecto-do-repasse">
-                A escola pode cobrar de cada família <strong id="tecto-valor">até R$ 29,90</strong>
-                por aluno, por mês, pelo acesso ao acompanhamento — ou incluir esse acesso na
-                mensalidade que já cobra, sem cobrar a mais. Não há cobrança por uso: quem tem
-                acesso consulta os relatórios que quiser.
-              </p>
+              <!-- O PREÇO SUGERIDO NÃO TEM BLOCO PRÓPRIO (11/12/2026). Ele passou para dentro do
+                   cartão do plano, como a quarta e última linha — «no lastro.padd.com.br […] a etapa
+                   de plano deve ter apenas o nome do plano, o valor e a franquia e o preço sugerido
+                   de 29,90. Mais nada.» Um parágrafo de prosa aqui competia com o cartão que a
+                   pessoa está a ler, e a escolha é dele. -->
               <fieldset class="escolhas etapa-campo largo" id="lotes-lista" hidden>
                 <legend>Capacidade a mais (por lote, na mensalidade)</legend>
               </fieldset>
-              <p class="etapa-campo largo res" id="resumo-do-plano"></p>
-              <!-- A NOTA DA ESTRELA (11/12/2026). Ela existe porque os cartões passaram a falar do que
-                   a ESCOLA pode cobrar, e a oferta deixou de dizer o que ela PAGA por aluno — um
-                   número que se mostra é um número que se pode exigir, e a decisão é que ele fique
-                   no aceite, discriminado. Mas uma oferta sem NENHUMA palavra sobre a conta por
-                   aluno seria omissa, e não discreta: esta nota diz que a conta existe, que ela
-                   segue a faixa do plano, e onde é que fica fechada. A formulação é da proprietária:
-                   «*Valores por aluno conforme faixa/franquia e condições discriminadas no aceite do
-                   contrato.» -->
-              <p class="sub etapa-campo largo" id="nota-do-asterisco">
-                &#42; Valores por aluno conforme a faixa do plano e as condições discriminadas no
-                aceite do contrato. A mensalidade soma a franquia de aulas, os pacotes que você
-                contratar e o valor por aluno activo — o contrato detalha cada parcela.
-              </p>
+              <!-- A CONTA CORRIDA FICA NO PAINEL, E NÃO NA PÁGINA PÚBLICA (11/12/2026).
+                   `data-dono` é a peça que o servidor já remove no modo público — a mesma que tira
+                   «Apagar escola» e «dispensar pagamento». Aqui ela serve a uma coisa só: no
+                   `danca`, quem cria é ela e a linha que soma as parcelas ajuda; no
+                   `lastro.padd.com.br` a pessoa já escolheu o plano, e somar-lhe a conta em voz
+                   alta é dizer-lhe o que ela não pediu. -->
+              <p class="etapa-campo largo res" id="resumo-do-plano" data-dono></p>
             </div>
           </section>
 
@@ -300,8 +278,12 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
           <section class="etapa" id="etapa-4" aria-labelledby="etapa-4-titulo" hidden>
             <h3 class="etapa-titulo" id="etapa-4-titulo">O pagamento, por Pix</h3>
             <div class="etapa-campos">
+              <!-- O PAGAMENTO É A CHAVE E O VALOR, E MAIS NADA (11/12/2026).
+                   O passo diz o que se copia e para onde: a chave e o montante. A conciliação e o
+                   prazo continuam declarados — no painel, com `data-dono`, que é onde quem cobra
+                   os lê. Texto de circunstância num ecrã de pagamento é ruído a competir com os
+                   dois campos que a pessoa veio buscar. -->
               <div class="etapa-campo largo" id="pix-bloco">
-                <p id="pix-instrucoes">A carregar a chave Pix…</p>
                 <p class="etapa-campo largo">
                   <label class="campo-rotulo" for="pix-chave">Chave Pix (copia e cola)</label>
                   <input id="pix-chave" readonly>
@@ -316,7 +298,7 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                    feita manualmente. […] O tempo para fazer isso é de até 24 horas.» Um sistema
                    que escrevesse «acesso liberado» logo a seguir à criação estaria a mentir sobre
                    o que ainda não aconteceu. -->
-              <p class="etapa-campo largo aviso" id="pix-conciliacao">
+              <p class="etapa-campo largo aviso" id="pix-conciliacao" data-dono>
                 <b>Como funciona.</b> O pagamento vai direto para a conta do Sistema Lastro e a
                 conciliação é feita à mão. Assim que ela for confirmada — <b>em até 24 horas</b> —,
                 o acesso à escola é liberado e o professor recebe o aviso no e-mail do cadastro.
@@ -327,7 +309,7 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                    pagamento pelo Pix, ela precisa escrever […] para eu saber qual é a escola que
                    está fazendo o pagamento» —, e é por isso que a instrução está NO ECRÃ do
                    pagamento, e não só na mensagem que o professor recebe. -->
-              <p class="etapa-campo largo aviso" id="pix-identificacao">
+              <p class="etapa-campo largo aviso" id="pix-identificacao" data-dono>
                 <b>Ao pagar, escreva o nome da escola.</b> No aplicativo do banco, procure o campo
                 de <b>descrição</b> (às vezes «mensagem» ou «observação») do Pix e escreva o nome da
                 escola que está a contratar. A conciliação é feita à mão, e é por esse nome que o
@@ -1273,15 +1255,10 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
              * a continuar a exigi-lo. Um campo que a regra pede e a tela esconde é o formulário a
              * contradizer-se.
              *
-             * O RECADO MUDA COM O MODO, porque a senha muda de dono: no professor novo é a senha
-             * de estreia dele; num que já existe é a senha DELE NESTA ESCOLA, e não a da escola
-             * onde ele já dava aula — cada escola guarda a sua. */
-            var dicaSenha = document.getElementById("dica-senha-professor");
-            if (dicaSenha) {
-              dicaSenha.textContent = novo
-                ? "A senha com que este professor vai abrir a escola."
-                : "A senha com que ele vai abrir ESTA escola — cada escola tem a sua, e a de outra não serve aqui.";
-            }
+             * O RECADO SAIU A 11/12/2026, e o comentário fica para não voltar: «Tem uma informação
+             * aqui no step 2 que você tem que tirar […] não tem que ter esse tipo de informações em
+             * formulário.» O campo continua, e continua a mudar de dono com o modo — o servidor é
+             * que o guarda, e a tela não tem de o explicar. */
           }
           for (var m = 0; m < radiosModo.length; m++) radiosModo[m].addEventListener("change", pintarModo);
           // O nome da escola é o que decide a lista e o aviso: digitar reavalia os dois. O
@@ -1304,38 +1281,13 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
            * R$ 149,90 tem de ver de onde vêm os R$ 50. Um número único que não se explica é o que
            * faz a pessoa desistir no passo do pagamento. */
           var PLANO = "";
-          /* A ESTRELA DA REMISSÃO PARA O CONTRATO (11/12/2026). Ela acompanha todo o valor por
-           * aluno que a página diz, porque o número que a ESCOLA paga não se escreve aqui: fica
-           * discriminado no aceite, e o asterisco é o que impede a oferta de parecer omissa. A nota
-           * que a explica está fixa no HTML, ao fim da lista dos planos — uma por cartão seria a
-           * mesma frase três vezes. */
-          var ESTRELA = "\u002a";
           var LOTES = { professores: [], alunos: [] };
 
           function planoEscolhido() { return PLANO; }
 
-          /* O TECTO DO REPASSE VEM DO CATÁLOGO, E NÃO DO HTML (11/12/2026).
-           *
-           * A frase já está na página, e o número dela é escrito aqui a partir de
-           * `PAGINA.planos.repasseAsFamilias` — um valor copiado para o HTML é o que divergiria do
-           * publicado no dia em que a proprietária mudasse o tecto. Se o catálogo não declarar
-           * tecto, o bloco INTEIRO desaparece: anunciar «até R$ 29,90» sobre um catálogo que não o
-           * diz seria afirmar um limite que ninguém decidiu. */
-          function pintarTecto() {
-            var bloco = document.getElementById("tecto-do-repasse");
-            var alvo = document.getElementById("tecto-valor");
-            if (!bloco) return;
-            var repasse = (PAGINA && PAGINA.planos && PAGINA.planos.repasseAsFamilias) || null;
-            var texto = repasse && repasse.tetoTexto ? String(repasse.tetoTexto) : "";
-            if (!texto || !alvo) { bloco.hidden = true; return; }
-            bloco.hidden = false;
-            alvo.textContent = "até " + texto;
-          }
-
           function pintarPlanos() {
             var caixa = document.getElementById("planos-lista");
             if (!caixa) return;
-            pintarTecto();
             var catalogo = (PAGINA && PAGINA.planos) || null;
             var legenda = caixa.querySelector("legend");
             caixa.innerHTML = "";
@@ -1358,67 +1310,30 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
               if (pl.id === PLANO) r.checked = true;
               var texto = document.createElement("span");
               texto.appendChild(document.createTextNode(pl.nome + " — " + pl.precoTexto + "/" + catalogo.periodicidade));
+              /* O CARTÃO DIZ QUATRO COISAS, E SÓ QUATRO (11/12/2026).
+               *
+               * «A etapa de plano […] deve ter apenas o nome do plano, o valor e a franquia e o
+               * preço sugerido de 29,90. Mais nada.»
+               *
+               * O QUE SAIU, e cada um por uma razão diferente:
+               *   · o `resumo` — texto de aconselhamento comercial, que num cartão de compra é a
+               *     casa a falar no lugar de quem vende;
+               *   · a nota «quanto mais alunos, menor o mínimo» — a mesma família: uma frase que
+               *     ensina a fazer a conta em voz alta no sítio onde se escolhe;
+               *   · o intervalo («de R$ 16,89 a R$ 29,90») — ele existe e fica calculado no
+               *     catálogo, mas o que o cartão publica é o PREÇO SUGERIDO;
+               *   · as CONSULTAS (7/14/46), que já tinham saído horas antes.
+               *
+               * O QUE FICA: nome e preço na linha de cima, as aulas por mês, e o preço sugerido ao
+               * aluno. O preço que a ESCOLA paga por aluno não se escreve — está no aceite. */
               var mi = document.createElement("small");
               mi.appendChild(document.createElement("br"));
-              mi.appendChild(document.createTextNode(pl.resumo || ""));
-              mi.appendChild(document.createElement("br"));
-              /* A OFERTA DIZ A FRANQUIA DE AULAS — e não professores e alunas (27/11/2026).
-               *
-               * Duas coisas estavam erradas nesta linha, e a segunda é a grave:
-               *
-               *  1. mostrava `undefined` — «Inclui undefined professor(es) e undefined aluna(s)».
-               *     O `catalogoDaPagina` passou a aninhar esses números em `referencia` a 17/11
-               *     (a franquia é que se apresenta como limite), e esta linha continuou a lê-los no
-               *     topo. É a MESMA deriva do convite, corrigida horas antes noutro ficheiro.
-               *  2. mesmo que lesse bem, estaria a violar o §ADITIVO §2 do PLANEJAMENTO-LASTRO, que
-               *     é explícito: «Não exibir limites comerciais de professores e alunos na oferta.
-               *     Não usar essas quantidades para calcular a mensalidade nem para bloquear a
-               *     escola por ter mais pessoas cadastradas.»
-               *
-               * O que se mostra é o que se vende: a franquia mensal de aulas. As CONSULTAS
-               * saíram a 11/12/2026 — ver o bloco abaixo. */
-              /* O QUE O PLANO ENTREGA — A FRANQUIA E MAIS NADA (11/12/2026).
-               *
-               * Aqui dizia «Inclui 130 aulas por mês · 7 consultas». A segunda metade era a
-               * distribuição 7/14/46 das perguntas, que o §5 do PLANO-PERGUNTAS-DA-PROVENIENCIA já
-               * tinha declarado «deixou de ser a pergunta»; a primeira é a única coisa que se
-               * vende e se mede. Fica a franquia. */
-              mi.appendChild(document.createTextNode("Inclui " + (Number(pl.aulas) || 0)
-                + " aulas por mês"));
-              /* A REFERÊNCIA DE MERCADO PARA A ESCOLA COBRAR — no lugar onde estava o PREÇO que
-               * ela paga (11/12/2026).
-               *
-               * «Eu quero tornar público que a escola pode oferecer até o valor de R$ 29,90. E não
-               * quero tornar público o valor que ela me repassa, tá? Então o valor que ela me
-               * repassa vai ficar dentro do contrato, do aceite.»
-               *
-               * O QUE SE DIZ É O INTERVALO DA ESCOLA, e ele é o argumento de venda: com este
-               * plano, cada aluno activo vale entre X e R$ 29,90 por mês para ela. O X é o ponto em
-               * que a mensalidade do plano se paga com o número de alunas que o degrau espera
-               * servir — e desce com mais alunas, o que também se diz, senão o número vira um piso
-               * que ele não é.
-               *
-               * O PREÇO QUE ELA PAGA NÃO DESAPARECE DO MUNDO: fica no contrato, e o asterisco
-               * remete para lá. A proprietária decidiu que o valor é público por aritmética
-               * («qualquer um pode descobrir e não tem problema nenhum»), mas não se escreve
-               * aqui — o cartão vende a margem dela, e o aceite discrimina a conta. */
+              mi.appendChild(document.createTextNode((Number(pl.aulas) || 0) + " aulas por mês"));
               var repasse = (catalogo.repasseAsFamilias || null);
-              var faixa = repasse && (repasse.porPlano || []).filter(function (x) {
-                return x.plano === pl.id;
-              })[0];
-              mi.appendChild(document.createElement("br"));
-              if (faixa && faixa.minimo && faixa.teto) {
+              if (repasse && repasse.tetoTexto) {
+                mi.appendChild(document.createElement("br"));
                 mi.appendChild(document.createTextNode(
-                  "Você pode cobrar de " + faixa.minimo + " a " + faixa.teto
-                  + " por aluno, por mês" + ESTRELA));
-                var nota = document.createElement("span");
-                nota.className = "sub";
-                nota.textContent = " Quanto mais alunos, menor o mínimo: a mensalidade do plano é"
-                  + " fixa, e cada aluno a mais pesa menos nela.";
-                mi.appendChild(nota);
-              } else if (repasse && repasse.tetoTexto) {
-                mi.appendChild(document.createTextNode(
-                  "Você pode cobrar até " + repasse.tetoTexto + " por aluno, por mês" + ESTRELA));
+                  "Preço sugerido ao aluno: até " + repasse.tetoTexto + " por mês"));
               }
               texto.appendChild(mi);
               rotulo.appendChild(r);
@@ -1429,13 +1344,11 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
                 /* AS EXTENSÕES SÃO DO PLANO, e por isso se repintam quando ele muda (16/11/2026).
                  * Sem esta linha a escolha ficava a do plano que estava escolhido quando a página
                  * abriu — e quem mudasse de plano escolhia a extensão de outro. */
-                pintarExtensoes();
                 pintarResumo();
                 pintarPix();
               });
               caixa.appendChild(rotulo);
             });
-            pintarExtensoes();
             pintarLotes();
             pintarResumo();
           }
@@ -1449,29 +1362,22 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
            *
            * A lista fica como estava: ela não decide nada, diz o que o degrau escolhido traz.
            * Quem escolhe a capacidade é `pintarLotes`, e quem soma é `calcularAqui`. */
-          function pintarExtensoes() {
-            var alvo = document.getElementById("planos-extensoes");
-            if (!alvo) return;
-            alvo.innerHTML = "";
-            var catalogo = (PAGINA && PAGINA.planos) || null;
-            if (!catalogo || !PLANO) return;
-            var minhas = (catalogo.extensoes || []).filter(function (e) {
-              return (e.em || []).indexOf(PLANO) !== -1;
-            });
-            if (!minhas.length) return;
-            var titulo = document.createElement("p");
-            titulo.className = "campo-rotulo";
-            titulo.textContent = "O que este plano inclui";
-            alvo.appendChild(titulo);
-            var lista = document.createElement("ul");
-            lista.className = "nota";
-            minhas.forEach(function (e) {
-              var li = document.createElement("li");
-              li.textContent = e.nome + " — " + e.descricao;
-              lista.appendChild(li);
-            });
-            alvo.appendChild(lista);
-          }
+          /* «O QUE ESTE PLANO INCLUI» SAIU A 11/12/2026, e não é um bloco a esconder — é código
+           * que deixou de ter razão de existir.
+           *
+           * «Ó, quando eu escolho o plano, eu tô no lastro.padd.com.br. […] Aí você diz assim: o que
+           * este plano inclui? Turma pronta, configuração, carregar as turmas iniciais já nomeadas
+           * e com nível de referência, o ritmo, dia, hora, duração, período. Não tem. Ele é
+           * contrato. Isso não tem que botar isso, não tem que botar nada. A pessoa clicou ali,
+           * escolheu o plano, pronto.»
+           *
+           * E ela tem razão por uma razão de produto, não de gosto: a lista descrevia o que a
+           * CONFIGURAÇÃO INICIAL traz — o ritmo, o dia, a hora —, que é matéria do contrato da
+           * escola e não do plano. Quem estava a escolher um degrau lia a promessa de uma coisa que
+           * se combina depois, noutro sítio, com outra pessoa.
+           *
+           * O `catalogo.extensoes` continua a viajar e o contrato continua a guardá-lo: o que saiu
+           * foi a TELA, e com ela o parágrafo que a alimentava. */
 
           /* A CAPACIDADE A MAIS É POR LOTE, e o lote é RECORRENTE: entra na mensalidade todos os
            * meses (ver `biblioteca/comercial/planos.json`). A página diz «por mês» ao lado do
@@ -1565,10 +1471,11 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
              * contrato, do aceite.» O que fica é a EXISTÊNCIA da parcela, com o asterisco a
              * remeter para o aceite — uma conta que dissesse só «R$ 69,90» e depois cobrasse mais
              * seria pior do que esta, que diz que há mais uma parcela e onde ela é explicada. */
+            /* A LINHA INTEIRA É DO PAINEL — o parágrafo tem `data-dono`, e o servidor remove-o no
+             * modo público. Por isso não há aqui um `if` para a página pública: ela nunca vê este
+             * texto, e um segundo ramo seria código a decidir o que já está decidido na marcação. */
             var porAluno = Number(conta.plano.porAluno) || 0;
-            var sufixo = porAluno > 0
-              ? "  +  valor por aluno activo" + ESTRELA
-              : "";
+            var sufixo = porAluno > 0 ? "  +  valor por aluno activo (conforme o contrato)" : "";
             alvo.textContent = linhas.join("  ·  ") + sufixo
               + "  →  " + conta.total + " por mês";
           }
@@ -1576,38 +1483,21 @@ try{if(!document.documentElement.hasAttribute('data-modo-fonte')&&localStorage.g
           function pintarPix() {
             var chave = document.getElementById("pix-chave");
             var valor = document.getElementById("pix-valor");
-            var instrucoes = document.getElementById("pix-instrucoes");
             if (!chave || !valor) return;
             var conta = calcularAqui();
             valor.value = conta ? conta.total + " por mês" : "";
             var pix = (PAGINA && PAGINA.pix) || null;
-            /* SEM CHAVE CONFIGURADA, A PÁGINA NÃO INVENTA UMA. É a mesma disciplina do e-mail
-             * que não finge ter saído: uma chave de exemplo num ecrã de pagamento é dinheiro
-             * enviado para o lado errado. O `PIX_CHAVE` é uma `var` do Worker, e o aviso diz o
-             * comando que a põe. */
-            if (pix && pix.chave) {
-              chave.value = pix.chave;
-              if (instrucoes) {
-                instrucoes.textContent = "Pague por Pix para " + (pix.titular || "o Sistema Lastro")
-                  + ", com o valor abaixo, e guarde o comprovante. A liberação é manual.";
-              }
-            } else {
-              chave.value = "";
-              if (instrucoes) {
-                instrucoes.textContent = "A chave Pix ainda não está configurada neste sistema. "
-                  + "A escola é criada e fica aguardando a conciliação.";
-              }
-            }
-            /* O QUE O VALOR DO PIX AINDA NÃO INCLUI (11/12/2026). O campo leva o valor exato do
-             * primeiro mês — sem alunos, porque não há nenhum —, e a frase ao lado diz o que entra
-             * depois. Uma nota a mais é melhor do que um número que cresce sem aviso. */
-            var planoDaVez = (PAGINA && PAGINA.planos && PLANO)
-              ? (PAGINA.planos.assinaturas || []).filter(function (p) { return p.id === PLANO; })[0]
-              : null;
-            if (instrucoes && planoDaVez && Number(planoDaVez.porAluno) > 0) {
-              instrucoes.textContent += " A partir do cadastro, a mensalidade soma o valor por"
-                + " aluno activo" + ESTRELA + ".";
-            }
+            /* SEM CHAVE CONFIGURADA, A PÁGINA NÃO INVENTA UMA. É a mesma disciplina do e-mail que
+             * não finge ter saído: uma chave de exemplo num ecrã de pagamento é dinheiro enviado
+             * para o lado errado. E o campo VAZIO diz isso sem uma frase: quem paga vê que não há
+             * chave, e o botão de criar não promete o que não existe.
+             *
+             * NÃO HÁ MAIS PROSA AQUI (11/12/2026). Saíram três frases: a que dizia para onde ia o
+             * dinheiro e pedia que se guardasse o comprovante, a que declarava a liberação manual
+             * (o prazo está no painel, com `data-dono`) e a que somava o valor por aluno à
+             * mensalidade (é a conta do contrato, não a do primeiro Pix). O campo do valor leva o
+             * número; é isso que ele serve para dizer. */
+            chave.value = (pix && pix.chave) ? pix.chave : "";
             var dispensar = document.getElementById("dispensar-pagamento");
             if (dispensar) dispensar.disabled = !conta;
           }

@@ -73,3 +73,35 @@ para sempre, em cada clone — e o histórico deste repositório é público por
 Um número apresentado como medido e que é estimado é uma mentira por omissão — e é a família de
 erro que este projecto persegue em cada correcção. Mede-se no sítio onde o defeito aparece: um
 navegador para geometria, a API para cotas, a fatura para dinheiro.
+
+## 6. Um formulário pede. Não ensina, não aconselha, não vende.
+
+Escrita a 11/12/2026, depois de ela ter de o repetir pela enésima vez: *«não tem que ter esse tipo
+de informações em formulário. Eu já te disse isso um milhão de vezes.»*
+
+**A REGRA.** Num formulário, o rótulo diz o que o campo é, e o campo está lá. Mais nada:
+
+- **não explica o campo** («A senha com que ele vai abrir esta escola») — quem lê «Senha do
+  professor» sabe o que escrever;
+- **não dá instruções de vida civil** («guarde o comprovante») — a pessoa é adulta;
+- **não aconselha o negócio de quem está a comprar** («o menor compromisso mensal», «a aula mais
+  cara por unidade», «quanto mais alunos, menor o mínimo») — e no degrau de entrada essas frases
+  são um argumento **contra** o produto;
+- **não explica o que a escolha inclui** depois de ela estar feita («o que este plano inclui:
+  turma pronta, configuração, o ritmo, o dia, a hora») — isso é matéria do contrato, não do
+  cartão.
+
+**PORQUE É UMA PROIBIÇÃO, E NÃO UM ESTILO.** A prosa num formulário não é neutra: compete com o
+campo, atrasa o gesto, e num ecrã comercial é a casa a falar no lugar de quem vende. Ela leu três
+destas frases como *«você tá estragando, matando o meu negócio»* — e a leitura é justa, porque um
+cartão de compra não é o lugar de dizer a alguém que está a comprar a opção pior.
+
+**ONDE ISTO SE MEDE.** `experimentos/provar-o-que-o-plano-vende.js` tem a secção
+**«O FORMULÁRIO PEDE, E NÃO ENSINA»**: o passo do professor não tem nota, o do plano não tem bloco
+de «o que inclui», o do pagamento tem a chave e o valor **e mais nenhum parágrafo**, e o que é do
+painel fica no painel com `data-dono`. Uma mutação que devolva qualquer uma destas frases reprova.
+
+**O QUE PODE FICAR NO PAINEL, E PORQUÊ.** O que é **operação de quem cobra** não é prosa para quem
+paga: o prazo da conciliação, a identificação do pagamento na descrição do Pix e a conta
+decomposta ficam em `danca` — em `lastro.padd.com.br` não podem estar. A separação é o atributo
+`data-dono`, que o servidor remove no modo público; é a mesma peça que tira «Apagar escola».
