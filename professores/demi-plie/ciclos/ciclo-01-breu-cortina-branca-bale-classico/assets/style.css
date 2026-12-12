@@ -2481,6 +2481,18 @@ button:focus-visible { outline-offset: 2px; box-shadow: var(--sombra-controle); 
    que a etapa já passa a uma coluna. MEDIDO a 390px com a pílula antiga: três colunas
    davam 109px cada e o selo «melhor escolha» (156px) transbordava 8px para cima da
    vizinha. Abaixo de 760 a fila empilha e o cartão fica largo. */
+/* AS ESCOLHAS EM CARTÃO (12/12/2026). A `.escolha` desenha o `<span>` como pílula; aqui o mesmo
+   `<span>` passa a preencher a célula e a levar os cantos do cartão. Só a GEOMETRIA muda — o
+   `:checked`, o `:focus-visible` e o `:disabled` continuam a ser os da peça, porque são eles que
+   dizem o estado. A especificidade é de três classes de propósito: assim vence o `border-radius`
+   da `.escolha span` e não depende da ordem da folha. */
+.escolhas.cartoes { align-items: stretch; }
+.escolhas.cartoes > .escolha { display: flex; }
+.escolhas.cartoes > .escolha > span {
+  display: block; width: 100%; box-sizing: border-box;
+  border-radius: var(--raio-2); text-align: left;
+}
+
 /* A PEÇA NÃO EXIGE O `.escolhas` (11/12/2026). A terceira linha da etapa do plano — a margem
    por aluno — não é uma escolha: é texto alinhado pelas mesmas colunas. Se a regra pedisse
    `.escolhas`, essa linha ficava sem grelha e o alinhamento vertical quebrava. Onde as duas classes
@@ -3700,6 +3712,23 @@ section.caixa.preenchido[data-dobra="fechada"] > h2 { color: var(--ok); }
    do plano. Não é um campo: é a linha que fala do conjunto, e uma linha do conjunto
    numa coluna parece pertencer só ao campo de cima. */
 .etapa-campo.largo { grid-column: 1 / -1; }
+/* UM GRID DENTRO DE OUTRO GRID OCUPA A LINHA INTEIRA (12/12/2026). A etapa 2 tem blocos que são
+   eles próprios `.etapa-campos` — o professor novo, o que já existe e a senha —, e eles vivem
+   dentro do `.etapa-campos` da etapa. `.largo` só existia para o `.etapa-campo`, e por isso cada
+   bloco ficava com UMA CÉLULA da grelha de dois: metade da largura, e o bloco da senha ao lado do
+   bloco do professor. Medido antes desta linha: sete campos em quatro colunas de 118px, quando o
+   pedido é «três colunas de mesmo tamanho e em três linhas».
+
+   A regra é do `.etapa-campos`, e não do `.etapa-campo`: são peças diferentes — uma é o par
+   rótulo+controle, a outra é um conjunto de pares. */
+.etapa-campos.largo { grid-column: 1 / -1; }
+/* TRÊS COLUNAS NA ETAPA DO PROFESSOR (12/12/2026). «A gente tem sete campos. Eles têm que estar
+   distribuídos de forma equilibrada em três colunas, em três colunas de mesmo tamanho e em três
+   linhas.» É o MESMO grid da etapa — o mesmo vão, a mesma cedência a uma coluna —, com uma coluna
+   a mais; não uma segunda peça de formulário. Vence por especificidade (duas classes) e por isso
+   não depende de vir depois. */
+.etapa-campos.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .etapa-campos.tres { grid-template-columns: minmax(0, 1fr); } }
 .etapa-campo .res { margin: var(--esp-2) 0 0; }
 
 /* ---------- o véu da OPERAÇÃO (08/11/2026) -------------------------------

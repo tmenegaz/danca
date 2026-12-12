@@ -76189,3 +76189,87 @@ contraste entre Básico e Intermediário a ser o que mede a regra). `provar-o-qu
 **60** (a peça na folha e no catálogo, a grelha, e a remoção na produção medida em duas metades: sai
 na produção, fica o que é do painel). Mutações: fixar o selo no primeiro pacote reprova 4; tirar o
 pacote do total reprova 1.
+
+## 12/12/2026 — A identidade dos quatro passos do cadastro: a máscara, o dono fora da lista, e os cartões
+
+**O pedido, e as palavras são dela:** «O primeiro step tem um texto que você tem que tirar. Escola de
+teste temporária, né? Tem que tirar esse texto todo, tira isso daqui. **Mesmo no meu ambiente, tira.**
+[…] Aqui tem que ter uma máscara do CNPJ que imita até os 14 caracteres […] No CPF do professor também
+tem que colocar o limite de 11 caracteres. E tem que aceitar também o novo CPF […] que é alfanumérico.
+[…] Professores que são donos de escola não aparecem nessa lista […] nessa lista só vai ter
+professores que são contratados por escola. […] A gente tem sete campos. Eles têm que estar
+distribuídos de forma equilibrada em três colunas, em três colunas de mesmo tamanho e em três linhas.
+[…] Ele vai ser quadrado com os cantos levemente arredondados, da forma como a gente usa os nichos na
+listagem de alunos. […] No pagamento vai ficar somente pagamento por Pix, chave Pix copia e cola […]
+Tem que botar o botão de copiar e colar […] O valor da primeira mensalidade que é conforme o plano que
+foi escolhido.»
+
+**O QUE MUDOU, PASSO A PASSO:**
+
+| onde | o quê |
+|:--|:--|
+| passo 1 | a nota das escolas de teste **saiu de todas as casas** — e com ela o mecanismo que a tirava só na produção |
+| passo 1 | o CNPJ passa a ter **máscara**: `12.345.678/0001-99`, e para nos 14 dígitos |
+| passo 2 | o CPF passa a ter **máscara de 11 caracteres** e aceita o **alfanumérico** — `ABC.123.456-78`, em maiúsculas |
+| passo 2 | os dois rótulos da escolha ficam curtos: «Um professor novo», «Um professor que já fez cadastro aqui» — sem a pasta que não existe nem a contagem |
+| passo 2 | a lista de quem já existe **não oferece o dono de escola**; só os contratados |
+| passo 2 | os sete campos em **três colunas de 261px, em três linhas** (3+3+1) |
+| passo 3 | planos, pacotes e a margem por aluno em **cartões** com os cantos dos nichos (`--raio-2`, 12px), e não em pílulas |
+| passo 3 | o cartão do plano diz «**Plano** Básico», «R$ 69,90**/mês** · 130 aulas por mês», «Preço sugerido ao aluno: até R$ 29,90/mês» |
+| passo 3 | o pacote diz «Pacote de 20 aulas extras» em cima e «R$ 10,00/mês» em baixo |
+| passo 3 | a terceira linha repete o plano a que pertence, em cartão de **leitura** — sem cursor de mão |
+| passo 4 | a chave, o **botão «Copiar»** e o valor. Nada mais |
+
+**A MÁSCARA É DO LADO DO CLIENTE E A REGRA É DO SERVIDOR.** A máscara é conveniência de digitação; o
+que o servidor confere é a regra, e ela mudou no mesmo commit: `normalizarCpf` aceita **11 caracteres
+A-Z0-9** em vez de 11 dígitos, sobe para maiúsculas e recusa o carácter único repetido. **O dígito
+verificador continua deliberadamente de fora** — a receita nova não o define para todos os casos, e
+recusar um CPF legítimo é pior do que aceitar um inventado: quem valida identidade é o cartório, não
+este formulário.
+
+**O DONO DE ESCOLA SAI DA LISTA DE QUEM SE PODE CONTRATAR.** O `indice.json` de cada escola já sabe
+quem é quem — `professor` (singular) é o dono, `professores[]` são os contratados —, e é dessa
+derivação que nasce a marca `principal` nas duas listagens do servidor. A página filtra por ela, e o
+filtro **não vazia a lista por acidente**: a asserção exige que o contratado continue lá, senão
+«nenhum dono aparece» passaria a verde numa lista de zero.
+
+**O `.cartao` DA PÁGINA COLIDIU COM A FOLHA, E FOI A FOLHA QUE CEDEU.** A primeira versão levou um
+`.cartao` para `ciclo.css`; a checagem 8 (Peça) reprovou a página que já declarava um `.cartao`
+próprio — o da lista do expurgo, onde cada caixa é um `button`. A peça certa era a que já existia. Ficou
+o que é **geometria** na folha (`.escolhas.cartoes` põe o `<span>` a preencher a célula e a levar os
+cantos do cartão, sem tocar no `:checked` nem no `:disabled`) e o que é **desenho daquela página** na
+página. E a terceira linha ganhou quatro linhas que lhe tiram o `cursor:pointer` e o `:hover`: um cartão
+que não abre nada não pode prometer um gesto.
+
+**O `data-nao-em-producao` SAIU, E A DECISÃO DE ONTEM FOI REVERTIDA PELA PALAVRA DELA.** A 11/12 a
+nota das escolas de teste ficou na leaf e na beta e saiu só na produção, atrás dessa marca. A 12/12 ela
+disse «**Mesmo no meu ambiente, tira**» — e a nota saiu de todas as casas. Um mecanismo de remoção sem
+nada que se remova é a próxima pessoa a supor que ele está a fazer serviço: `removerNaProducao` e a
+chamada saíram de `motor/servidor/raiz.js`, e o comentário que fica no lugar diz por que a marca
+existiu e por que já não existe.
+
+**O «COPIAR» PASSOU A SER SERVIDO.** O botão é a peça `[data-copiar]`, e a rotina é uma só
+(`motor/nucleo/copiar.js`) para os quatro sítios que copiam. O servidor injecta-a quando o HTML servido
+tem um botão desses — quem não emite o botão não leva script nenhum a mais. **MEDIDO no navegador**: o
+clique escreve a chave e o rótulo passa a «Copiado».
+
+**AS PROVAS.** Nasceu `provar-a-identidade-do-cadastro` (**34 asserções**), a única desta casa que
+mede o formulário num **navegador** e não em `jsdom` — metade do que se pede é geometria (três colunas
+de 261px, cantos de 12px, um `cursor`), e um DOM sem layout não tem o que medir. Ela serve a página por
+`servirAPagina`, a mesma função que o Worker usa, com um `env.ASSETS` de bolso: o ensaio passa pelo
+`marcarPagina`, pela remoção do painel e pela injecção do «Copiar», sem rede e sem chave.
+
+- `provar-pagina-publica` 101 → **102**: o pacote passou a medir título e preço **separados** (um
+  `textContent` colado passaria com a formatação errada) e a terceira linha passou a exigir o nome do
+  plano repetido em cada célula.
+- `provar-o-que-o-plano-vende` **59**: a conciliação e a identificação do Pix deixaram de estar atrás
+  de `data-dono` — **saíram**, e a asserção mudou de sinal; e a da nota das escolas de teste passou a
+  medir o **código sem comentários**, porque a primeira versão reprovava o parágrafo que documenta a
+  remoção.
+- `provar-cadastro-em-etapas` **51**: o cartão do plano mede as três partes separadas, e o prazo da
+  conciliação passou a medir-se pela ausência.
+
+**AS MUTAÇÕES, sete, e todas morderam:** máscara do CNPJ a devolver o texto cru → 2; sem o filtro do
+dono → 1; `cursor:pointer` na terceira linha → 1; raio de pílula nos cartões → 2; a nota das escolas de
+teste de volta → 2; uma frase de pagamento de volta → 3; «Básico» sem «Plano» e «por mês» por extenso →
+2.
