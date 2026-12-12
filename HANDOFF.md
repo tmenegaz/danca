@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-12T00:14:55-0300`
-Commit atual: `1925e511` — chore(tools): a peça `.colunas-tres` — três escolhas lado a lado, e o motivo declarado
+Gerado em: `2026-12-12T08:15:24-0300`
+Commit atual: `9d64b07d` — feat(estrutura): o cadastro de uma escola, passo a passo — a máscara, o dono fora da lista e os cartões
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,9 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+9d64b07d feat(estrutura): o cadastro de uma escola, passo a passo — a máscara, o dono fora da lista e os cartões
+cd9c2c8c chore(tools): a peça `.escolhas.cartoes` — a escolha em cartão, e o motivo declarado
+bba74b42 feat(estrutura): o plano em três colunas — a franquia, o pacote e a margem, com o selo da conta
 1925e511 chore(tools): a peça `.colunas-tres` — três escolhas lado a lado, e o motivo declarado
 31aa4394 fix(estrutura): o formulário deixa de ensinar — o cartão diz quatro coisas, o pagamento diz duas
 dc135637 docs(estrutura): o comentário do cartão deixa de prometer o que saiu
@@ -102,9 +105,6 @@ f2d93a50 fix(tools): a checagem passa a medir as duas páginas dos relatórios
 cbb28656 feat(experimentos): as duas páginas na bancada — propostas 8 e 9, com a folha verdadeira
 8e32bbce fix(estrutura): o vocabulário da casa, e os furos que o plano pedia
 f91314a7 feat(estrutura): o menu ganha a porta dos relatórios
-97467eac fix(experimentos): as provas da árvore publicada deixam de correr umas contra as outras
-d11f2cf3 feat(estrutura): a área do professor existe, com as cinco abas do ciclo
-74d4e380 fix(estrutura): a linha da aula diz o valor da turma, e não um rol de alunas
 ```
 
 ## Por professor
@@ -214,76 +214,89 @@ d11f2cf3 feat(estrutura): a área do professor existe, com as cinco abas do cicl
 
 ## Última entrada do REGISTRO
 
-## 11/12/2026 — O plano em três colunas: a franquia, o pacote e a margem por aluno
+## 12/12/2026 — A identidade dos quatro passos do cadastro: a máscara, o dono fora da lista, e os cartões
 
-**O pedido, e as palavras são dela:** «Você vai colocar os planos em três colunas, na horizontal, um
-do lado do outro […] Na linha de baixo você vai colocar também em três colunas as opções de pacote de
-aula na mensalidade: mais 20 aulas que custa 10 reais o mês, mais 50 aulas que custa 25 mês e 100
-aulas que custa 50 reais o mês. […] E aí você vai colocar na linha de baixo, na terceira linha, você
-vai colocar essa parte que é da cobrança que a gente faz por aluna, com o mínimo e o máximo […]. E
-vai colocar o asterisco.»
+**O pedido, e as palavras são dela:** «O primeiro step tem um texto que você tem que tirar. Escola de
+teste temporária, né? Tem que tirar esse texto todo, tira isso daqui. **Mesmo no meu ambiente, tira.**
+[…] Aqui tem que ter uma máscara do CNPJ que imita até os 14 caracteres […] No CPF do professor também
+tem que colocar o limite de 11 caracteres. E tem que aceitar também o novo CPF […] que é alfanumérico.
+[…] Professores que são donos de escola não aparecem nessa lista […] nessa lista só vai ter
+professores que são contratados por escola. […] A gente tem sete campos. Eles têm que estar
+distribuídos de forma equilibrada em três colunas, em três colunas de mesmo tamanho e em três linhas.
+[…] Ele vai ser quadrado com os cantos levemente arredondados, da forma como a gente usa os nichos na
+listagem de alunos. […] No pagamento vai ficar somente pagamento por Pix, chave Pix copia e cola […]
+Tem que botar o botão de copiar e colar […] O valor da primeira mensalidade que é conforme o plano que
+foi escolhido.»
 
-**A FORMA.** Três linhas de três colunas, alinhadas por coluna: a franquia em cima, o pacote ao
-meio, a margem por aluno em baixo. A leitura é vertical — quem olha o Avançado vê as três coisas na
-mesma coluna.
+**O QUE MUDOU, PASSO A PASSO:**
 
-**A PEÇA NOVA, E PORQUE TINHA DE SER NOVA.** A `.escolhas` é `flex-wrap`: as pílulas encostam e cada
-uma fica com a largura do seu texto. Servia às sete pílulas dos dias da semana — rótulos de uma
-palavra. Não serve a três cartões de plano com quatro linhas cada: as larguras ficam diferentes e a
-linha deixa de se ler como uma escolha entre iguais. Nasceu `.colunas-tres` em `ciclo.css` — grelha de
-três colunas iguais, `align-items:stretch` (os três cartões com a mesma altura, que é metade do que
-os torna comparáveis) e cedência a uma coluna abaixo de **760px**, a mesma largura em que a
-`.etapa-campos` já empilha. **MEDIDO** a 390px com a pílula antiga: três colunas davam 109px cada e o
-selo «melhor escolha» (156px) transbordava 8px para cima da vizinha — é a razão da cedência. A peça
-não exige o `.escolhas`, porque a terceira linha é **texto** alinhado pelas mesmas colunas e não uma
-escolha; se exigisse, o alinhamento vertical quebrava.
+| onde | o quê |
+|:--|:--|
+| passo 1 | a nota das escolas de teste **saiu de todas as casas** — e com ela o mecanismo que a tirava só na produção |
+| passo 1 | o CNPJ passa a ter **máscara**: `12.345.678/0001-99`, e para nos 14 dígitos |
+| passo 2 | o CPF passa a ter **máscara de 11 caracteres** e aceita o **alfanumérico** — `ABC.123.456-78`, em maiúsculas |
+| passo 2 | os dois rótulos da escolha ficam curtos: «Um professor novo», «Um professor que já fez cadastro aqui» — sem a pasta que não existe nem a contagem |
+| passo 2 | a lista de quem já existe **não oferece o dono de escola**; só os contratados |
+| passo 2 | os sete campos em **três colunas de 261px, em três linhas** (3+3+1) |
+| passo 3 | planos, pacotes e a margem por aluno em **cartões** com os cantos dos nichos (`--raio-2`, 12px), e não em pílulas |
+| passo 3 | o cartão do plano diz «**Plano** Básico», «R$ 69,90**/mês** · 130 aulas por mês», «Preço sugerido ao aluno: até R$ 29,90/mês» |
+| passo 3 | o pacote diz «Pacote de 20 aulas extras» em cima e «R$ 10,00/mês» em baixo |
+| passo 3 | a terceira linha repete o plano a que pertence, em cartão de **leitura** — sem cursor de mão |
+| passo 4 | a chave, o **botão «Copiar»** e o valor. Nada mais |
 
-**O SELO «MELHOR ESCOLHA», E A CONTA QUE O DECIDE.** A regra é uma só e serve às duas linhas:
-`centavos ÷ aulas` da combinação à vista.
+**A MÁSCARA É DO LADO DO CLIENTE E A REGRA É DO SERVIDOR.** A máscara é conveniência de digitação; o
+que o servidor confere é a regra, e ela mudou no mesmo commit: `normalizarCpf` aceita **11 caracteres
+A-Z0-9** em vez de 11 dígitos, sobe para maiúsculas e recusa o carácter único repetido. **O dígito
+verificador continua deliberadamente de fora** — a receita nova não o define para todos os casos, e
+recusar um CPF legítimo é pior do que aceitar um inventado: quem valida identidade é o cartório, não
+este formulário.
 
-- **Na linha dos planos**, a combinação é `plano + os pacotes já marcados`. O selo vai para o plano
-  que dá a aula mais barata com o que a escola escolheu — hoje, o Avançado (R$ 0,28 contra R$ 0,31 e
-  R$ 0,54). E ele **não é uma recomendação de tamanho**: diz «esta é a aula mais barata», não «este é
-  o plano que a sua escola precisa».
-- **Na linha dos pacotes**, a combinação é `o plano marcado + aquele pacote`, e o selo vai para o
-  pacote que **baixa** o custo — nenhum, quando todos o sobem. É o que traduz a frase dela: «é
-  vantagem ficar no plano básico e contratar quantas aulas extras antes de mudar para o plano
-  intermediário». No Básico a aula do plano custa R$ 0,5377 e a do pacote R$ 0,50, e o extra melhora
-  a média; no Intermediário (R$ 0,3122) e no Avançado (R$ 0,2798) ele piora, e aí não há vantagem a
-  indicar. **MEDIDO no navegador**: Básico → selo no pacote de 100 (R$ 0,5213); Intermediário e
-  Avançado → nenhum; sem plano escolhido → nenhum, porque não há com o quê competir.
+**O DONO DE ESCOLA SAI DA LISTA DE QUEM SE PODE CONTRATAR.** O `indice.json` de cada escola já sabe
+quem é quem — `professor` (singular) é o dono, `professores[]` são os contratados —, e é dessa
+derivação que nasce a marca `principal` nas duas listagens do servidor. A página filtra por ela, e o
+filtro **não vazia a lista por acidente**: a asserção exige que o contratado continue lá, senão
+«nenhum dono aparece» passaria a verde numa lista de zero.
 
-**O SELO NÃO TRAVA NADA** — a escola compra a combinação que quiser, e o selo é informação. É a
-diferença entre «aqui há uma vantagem» e «aqui só se pode isto».
+**O `.cartao` DA PÁGINA COLIDIU COM A FOLHA, E FOI A FOLHA QUE CEDEU.** A primeira versão levou um
+`.cartao` para `ciclo.css`; a checagem 8 (Peça) reprovou a página que já declarava um `.cartao`
+próprio — o da lista do expurgo, onde cada caixa é um `button`. A peça certa era a que já existia. Ficou
+o que é **geometria** na folha (`.escolhas.cartoes` põe o `<span>` a preencher a célula e a levar os
+cantos do cartão, sem tocar no `:checked` nem no `:disabled`) e o que é **desenho daquela página** na
+página. E a terceira linha ganhou quatro linhas que lhe tiram o `cursor:pointer` e o `:hover`: um cartão
+que não abre nada não pode prometer um gesto.
 
-**OS PACOTES ENTRARAM NA CONTA E NO PEDIDO.** Até hoje a página pública **não os somava** nem os
-enviava: a pessoa marcava +100 aulas, o ecrã não mudava, e a escola nascia sem elas. Agora o total
-soma-os (Básico + 100 = **R$ 119,90**) e o pedido leva `pacotes`. São `checkbox` e não `radio`:
-podem-se somar dois, e um `radio` não volta a «nenhum» depois de clicado.
+**O `data-nao-em-producao` SAIU, E A DECISÃO DE ONTEM FOI REVERTIDA PELA PALAVRA DELA.** A 11/12 a
+nota das escolas de teste ficou na leaf e na beta e saiu só na produção, atrás dessa marca. A 12/12 ela
+disse «**Mesmo no meu ambiente, tira**» — e a nota saiu de todas as casas. Um mecanismo de remoção sem
+nada que se remova é a próxima pessoa a supor que ele está a fazer serviço: `removerNaProducao` e a
+chamada saíram de `motor/servidor/raiz.js`, e o comentário que fica no lugar diz por que a marca
+existiu e por que já não existe.
 
-**O ASTERISCO, E A NOTA QUE ELE APONTA.** «o asterisco foi algo que eu pedi que deveria existir,
-porque justamente é uma condição do contrato. […] Bote de volta o asterisco e a informação que eu te
-pedi naquela hora.» A terceira linha diz «A escola cobra de **R$ 16,89** até **R$ 29,90** por aluno,
-por mês\*», e a nota, com as palavras dela: «\*Valores por aluno conforme faixa/franquia e condições
-discriminadas no aceite do contrato.» **A LIÇÃO:** na véspera eu tinha tirado o asterisco e o
-intervalo por os achar «prosa» — e não eram: o asterisco é uma remissão para uma condição contratual,
-que é o contrário de prosa. O que a proibição §6 barra é o texto que **explica o campo** ou
-**aconselha o negócio**; uma marca que aponta para o contrato é a informação que o formulário deve.
+**O «COPIAR» PASSOU A SER SERVIDO.** O botão é a peça `[data-copiar]`, e a rotina é uma só
+(`motor/nucleo/copiar.js`) para os quatro sítios que copiam. O servidor injecta-a quando o HTML servido
+tem um botão desses — quem não emite o botão não leva script nenhum a mais. **MEDIDO no navegador**: o
+clique escreve a chave e o rótulo passa a «Copiado».
 
-**E A PRODUÇÃO.** «a beta já é o nosso ambiente que tem que estar mais próximo do que é a produção […]
-Mas na produção não tem que ter nada, absolutamente nada.» A nota das escolas de teste («o nome
-precisa conter calango, batata ou breu») sai da produção e fica na leaf e na beta, onde as escolas de
-teste se criam. O mecanismo é o do servidor, e é o mesmo que já tira o que é do painel:
-`removerPor(html, marca)` generaliza `removerDoPainel`, e a marca nova é `data-nao-em-producao`. A
-casa vem da `var.AMBIENTE`; sem ela não se remove nada, porque remover a partir de uma suposição é o
-defeito ao contrário.
+**AS PROVAS.** Nasceu `provar-a-identidade-do-cadastro` (**34 asserções**), a única desta casa que
+mede o formulário num **navegador** e não em `jsdom` — metade do que se pede é geometria (três colunas
+de 261px, cantos de 12px, um `cursor`), e um DOM sem layout não tem o que medir. Ela serve a página por
+`servirAPagina`, a mesma função que o Worker usa, com um `env.ASSETS` de bolso: o ensaio passa pelo
+`marcarPagina`, pela remoção do painel e pela injecção do «Copiar», sem rede e sem chave.
 
-**A PROVA:** `provar-pagina-publica` 86 → **101** (as três linhas, os três pacotes com aulas e preço,
-a terceira linha com mínimo e máximo, o asterisco, a nota, e o selo a seguir o plano — com o
-contraste entre Básico e Intermediário a ser o que mede a regra). `provar-o-que-o-plano-vende` 47 →
-**60** (a peça na folha e no catálogo, a grelha, e a remoção na produção medida em duas metades: sai
-na produção, fica o que é do painel). Mutações: fixar o selo no primeiro pacote reprova 4; tirar o
-pacote do total reprova 1.
+- `provar-pagina-publica` 101 → **102**: o pacote passou a medir título e preço **separados** (um
+  `textContent` colado passaria com a formatação errada) e a terceira linha passou a exigir o nome do
+  plano repetido em cada célula.
+- `provar-o-que-o-plano-vende` **59**: a conciliação e a identificação do Pix deixaram de estar atrás
+  de `data-dono` — **saíram**, e a asserção mudou de sinal; e a da nota das escolas de teste passou a
+  medir o **código sem comentários**, porque a primeira versão reprovava o parágrafo que documenta a
+  remoção.
+- `provar-cadastro-em-etapas` **51**: o cartão do plano mede as três partes separadas, e o prazo da
+  conciliação passou a medir-se pela ausência.
+
+**AS MUTAÇÕES, sete, e todas morderam:** máscara do CNPJ a devolver o texto cru → 2; sem o filtro do
+dono → 1; `cursor:pointer` na terceira linha → 1; raio de pílula nos cartões → 2; a nota das escolas de
+teste de volta → 2; uma frase de pagamento de volta → 3; «Básico» sem «Plano» e «por mês» por extenso →
+2.
 
 ## O que está pendente
 
