@@ -5212,6 +5212,33 @@ Só o que **não se pode ignorar**. O motivo completo de cada uma está no `REGI
      a margem negativa se imprimia «R$ 0,00», que a função passou a marcar com sinal). Ver
      `PLANEJAMENTO-LASTRO.md` §ADITIVO COMERCIAL III e `REGISTRO-2026.md`, 11/12/2026.
 
+206. **AS TRÊS PERGUNTAS DA COBRANÇA POR ALUNO — respondidas: pró-rata, custo insignificante, virada.**
+     Eram as três que a decisão 204 deixou abertas, e as respostas são dela a 11/12/2026: **pró-rata**;
+     o custo marginal de uma aluna é **«muito baixo ou zero»**; e o plano novo vale **«a partir da
+     virada do mês seguinte»**. **APLICADO**, com três consequências que não são óbvias:
+     **(1) o pró-rata é POR ALUNA E POR DIAS**, e a BASE NÃO SE PRORRATEIA — o plano e os pacotes são o
+     valor acordado do contrato, e reduzi-los no mês de entrada mudaria em silêncio o preço que a
+     escola assinou; a SAÍDA é simétrica (`desligadaEm`), porque é a mesma conta; o arredondamento é
+     **um só, no fim** (medido: três alunas a entrar a 20/12 dão R$ 11,50 de uma vez e R$ 11,49 por
+     aluna); e **sem data conta o mês inteiro** — a omissão paga, não desconta.
+     **(2) O CUSTO MARGINAL É INSIGNIFICANTE, e a razão é a UNIDADE:** o que consome Actions é o
+     **lançamento da aula**, e ele custa o mesmo com 10 ou com 90 alunas — a aula é uma, as alunas são
+     linhas dela. O registo de uma aluna vive em **KV**, não em `professores/**`, e por isso **não
+     dispara o workflow de derivados**. Continua **não medido** o número de escritas de KV por dia
+     contra o tecto de 1 000 (§10.12), e a conclusão não depende dele.
+     **(3) A VIRADA NÃO CRIOU REGRA NOVA — fez o NÚMERO CUMPRIR A FRASE.** A rota do contrato dizia
+     desde 16/11/2026 que «o plano novo vale a partir da próxima mensalidade», e a fatura de todo mês
+     EM ABERTO saía do contrato de HOJE: um upgrade feito a 10 mudava o valor do mês a 10.
+     **MEDIDO** e corrigido com retrato (`planoDesde` + `planoAnterior`, escritos pela rota;
+     `comercial.valorEmVigor` escolhe o plano de cada competência). O mês **pago** continua congelado
+     no livro. **E o que fica impossível, declarado:** uma escola que mudou de plano antes desta regra
+     não tem retrato, e inventá-lo seria pior do que não o ter.
+     **E O PEDIDO QUE VEIO COM AS DECISÕES:** a tabela do mês a mês do financeiro ganhou a coluna
+     **Alunos** entre «Valor» e «Situação», e ela **diz a conta** («× R$ 9,90 = R$ 13,73», com o
+     pró-rata quando houve); sem conta, um traço e **nunca «0 ×»**. **PROVADO** por
+     `provar-o-prorata-e-a-virada.js` (31 asserções, duas mutações mordem). Ver
+     `PLANEJAMENTO-LASTRO.md` §ADITIVO COMERCIAL II §3 e `REGISTRO-2026.md`, 11/12/2026.
+
 188. **A SALA NOVA NÃO PODE CRIAR COLISÃO EM SILÊNCIO — e as mensagens não sugerem resolução.** A
      edição da Sala já corria a cadeia, mas a cadeia relê o ritmo e deriva o plano; **não conferia a
      ocupação**. Medido: mudar a hora de uma sala com duas turmas podia criar a colisão **em silêncio**,

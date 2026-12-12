@@ -255,12 +255,51 @@ const paginar = (contas) => painel.paginaFinanceira({
       return { status: r.status, json };
     };
 
+    /* A VIRADA DO MÊS (11/12/2026) — a decisão dela: «aplicar o novo valor a partir da virada do
+     * mês seguinte». A rota dizia-o desde 16/11 e não o cumpria, porque o preço antigo era
+     * SOBRESCRITO e não havia como cobrar o mês em curso pelo telescópio velho. Mede-se aqui, na
+     * rota verdadeira, que a mudança deixa o RETRATO: `planoDesde` (a competência seguinte) e
+     * `planoAnterior` (plano, valor e pacotes que estavam em vigor). */
+    const registoAgora = async () => {
+      let cru = null;
+      try { cru = await kv.get('bastidores/breu/comercial'); } catch (e) { cru = null; }
+      const texto = cru && typeof cru === 'object' && 'value' in cru ? cru.value : cru;
+      try { return JSON.parse(String(texto || '')); } catch (e) { return null; }
+    };
+    const antesDaMudanca = await registoAgora();
+    provar('o registo de partida NÃO tem retrato nenhum',
+      antesDaMudanca && !antesDaMudanca.planoDesde && !antesDaMudanca.planoAnterior,
+      antesDaMudanca && { planoDesde: antesDaMudanca.planoDesde });
+
     const igual = await pedir({ plano: 'avancado', pacotes: [] });
     provar('o mesmo contrato responde `ok`', igual.status === 200 && igual.json && igual.json.ok === true,
       { status: igual.status, json: igual.json });
     provar('…e diz que NADA mudou', igual.json && igual.json.mudou === false,
       igual.json && igual.json.mudou);
     let c = await raiz.lerComercial(kv, 'breu');
+    const semMudanca = await registoAgora();
+    provar('um pedido sem alteração NÃO escreve retrato nenhum',
+      semMudanca && !semMudanca.planoDesde && !semMudanca.planoAnterior,
+      semMudanca && { planoDesde: semMudanca.planoDesde });
+
+    /* E AGORA UMA MUDANÇA A SÉRIO — de avançado para básico. */
+    const desceu = await pedir({ plano: 'basico', pacotes: [] });
+    provar('a mudança de plano responde `ok` e diz que mudou',
+      desceu.status === 200 && desceu.json && desceu.json.mudou === true,
+      { status: desceu.status, json: desceu.json && desceu.json.mudou });
+    const comRetrato = await registoAgora();
+    provar('…e o registo passa a ter `planoDesde` — a competência SEGUINTE, não a de hoje',
+      Boolean(comRetrato && /^\d{4}-\d{2}$/.test(String(comRetrato.planoDesde || ''))),
+      comRetrato && comRetrato.planoDesde);
+    provar('…e `planoAnterior` guarda o que estava em vigor — avançado, R$ 139,90',
+      Boolean(comRetrato && comRetrato.planoAnterior
+        && comRetrato.planoAnterior.plano === 'avancado'
+        && Number(comRetrato.planoAnterior.valorCentavos) === 13990),
+      comRetrato && comRetrato.planoAnterior);
+    provar('…e o contrato novo já vale no registo — básico, R$ 69,90',
+      comRetrato && comRetrato.plano === 'basico'
+        && Number(comRetrato.valorCentavos) === 6990, comRetrato && comRetrato.plano);
+
     provar('…e a data da contratação fica onde estava',
       c.contratadoEm === '2026-11-20T12:00:00.000Z', c.contratadoEm);
 

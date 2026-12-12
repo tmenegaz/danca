@@ -4605,24 +4605,73 @@ O §ADITIVO §2 (17/11/2026) diz, em duas frases, duas coisas diferentes:
 17/11 protegia era a escola de ser travada por crescer; o que a de 11/12 quer é que ela **pague
 conforme cresce, com o preço unitário a cair** a cada degrau. As duas convivem.
 
-### 3. O que ainda não está decidido, e fica dito
+### 3. As três perguntas que ficaram abertas — **respondidas a 11/12/2026**
 
-1. **O pró-rata do mês.** Um aluno cadastrado a 20 do mês é cobrado pelo mês inteiro. Não há regra de
-   proporção, e inventá-la no código seria decidir preço — matéria desta secção, não de um `if`.
-2. **O custo marginal de uma ficha de aluno.** O §ADITIVO §2 já diz que não é zero; o número **não
-   está medido** (KV, índice, workflow de derivados). É ele que diz se a «boa margem» que a decisão
-   quer se mantém com 300 alunos numa escola. Fica como medição pendente do §L8.
-3. **A migração de degrau por causa dos alunos.** A tabela faz o preço por aluno cair 20 % e 40 %,
-   mas a base sobe R$ 30,00 e R$ 40,00. Com quantos alunos é que subir de plano passa a ser mais
-   barato? É aritmética, e é a próxima simulação — não um número que se escreva aqui sem a fazer.
+As três eram dela, e as respostas são dela. O texto de origem fica, e a resposta ao lado — é a regra
+da casa: acrescenta-se, não se reescreve.
+
+> **1. O pró-rata do mês.** «O mês de entrada — hoje uma escola que entra a 20 do mês paga a parcela
+> inteira das alunas. Pró-rata ou mês cheio? **Pro-rata**.»
+
+**DECIDIDO: pró-rata, por aluna e por dias.** Cada aluna conta pela fracção do mês em que esteve
+activa — quem entrou a 20 de um mês de 31 dias conta 12/31. `comercial.parcelaDosAlunosNoMes` faz a
+conta, e ela tem quatro regras:
+
+- **A BASE NÃO SE PRORRATEIA.** O plano e os pacotes são o valor acordado do contrato, e reduzi-los
+  no mês de entrada mudaria, em silêncio, o preço que a escola assinou. As duas coisas são perguntas
+  diferentes.
+- **A SAÍDA É SIMÉTRICA** — quem saiu a 10 conta 10 dias. Não é uma segunda decisão: é a mesma conta,
+  e cobrar o mês inteiro a quem esteve dois dias é a mesma injustiça ao contrário. Fica declarado, e
+  é dela confirmá-lo.
+- **O ARREDONDAMENTO É UM SÓ, no fim.** Soma-se `unidade × dias` de todas e divide-se pelos dias do
+  mês. Arredondar por aluna deixa um resto de cêntimos por cabeça que, com 90 alunas, deixa de ser um
+  cêntimo — e um erro de reais é um erro que ninguém consegue explicar à escola.
+- **SEM DATA, CONTA O MÊS INTEIRO.** Um registo sem `criadaEm` é anterior ao campo, não é uma aluna
+  que entrou hoje. A omissão paga, e não desconta: é a direcção certa para um erro de leitura.
+
+> **2. O custo marginal de uma ficha de aluno.** «O custo marginal, eu acho que se ele houver, […]
+> ele vai ser muito baixo ou zero. Porque afinal de contas, a gente já faz todo o processo. […] a
+> aluna, ela está dentro de uma aula e o que a gente entrega na assinatura são as aulas. Então o custo
+> por aluno, ele é insignificante.»
+
+**CONFIRMADO, e a razão é a unidade comercial.** O que consome Actions é o **lançamento da aula** — o
+workflow que gera e valida o ciclo —, e ele custa o mesmo com 10 ou com 90 alunas: a aula é uma, e as
+alunas são linhas dela. Medido no que o sistema já tem: 2,0 min por aula (§10.1), independente do
+tamanho da turma. O que uma ficha acrescenta é **uma escrita de KV no cadastro** e o tamanho do
+registo — e o registo de uma aluna vive em KV, não em `professores/**`, pelo que **não dispara o
+workflow de derivados** (esse corre a cada push de `professores/**`, e é o professor que o move).
+Fica dito o que continua **não medido**: o número de escritas por escola e por dia contra o tecto de
+1 000/dia do plano gratuito (§10.12). A conclusão que interessa não depende dele — **o custo por aluna
+é insignificante porque a unidade vendida é a aula**, e a aula não fica mais cara por ter mais gente
+dentro.
+
+> **3. A migração de degrau no meio do mês.** «Escalonamento / nova faixa a partir da mudança […]
+> aplicar o novo valor a partir da virada do mês seguinte é super simples de programar.»
+
+**DECIDIDO: o plano novo vale a partir da virada do mês seguinte.** E a decisão **não criou uma regra
+nova**: a rota do contrato já dizia, desde 16/11/2026, que «o plano novo vale a partir da próxima
+mensalidade, e é o que a página diz». O que faltava era o **número cumprir a frase** — medido a
+11/12/2026, a fatura de todo mês em aberto saía do contrato de HOJE, e um upgrade feito a 10 mudava o
+valor do mês a 10. Era um documento a prometer uma coisa e uma conta a fazer outra.
+
+Como passa a funcionar (`comercial.valorEmVigor`): no dia da mudança a rota grava **`planoDesde`** (a
+competência seguinte) e **`planoAnterior`** (o retrato do que estava em vigor — plano, valor acordado,
+pacotes). Uma competência anterior a `planoDesde` é cobrada pelo retrato; daí em diante, pelo contrato
+de hoje. **O mês PAGO continua a ser o do livro** — nada aqui reescreve o que já foi quitado.
+
+**O que isto obriga a declarar:** uma escola que mudou de plano **antes** desta regra não tem retrato,
+e a reconstrução do preço antigo é impossível — a página mostra o valor de hoje e diz que a mudança
+anterior não ficou registada. Inventar o passado seria pior do que não o ter.
 
 ### 4. Onde a decisão vive no produto
 
 | onde | o quê |
 |:--|:--|
 | `biblioteca/comercial/planos.json` | `assinaturas[].porAluno` (9,90 · 7,90 · 5,90) e `cobrancaPorAluno` — a **fonte única** |
-| `motor/nucleo/comercial.js` | `precoPorAluno`, `parcelaDosAlunos`, `calcular({…, alunos})`, `valorDoMes`, `contarAlunosAtivos` |
-| `motor/nucleo/mensalidades.js` | a fatura do mês em aberto usa `valorDoMes`; o mês **pago** continua congelado no livro |
+| `motor/nucleo/comercial.js` | `precoPorAluno`, `parcelaDosAlunos`, `parcelaDosAlunosNoMes` (o pró-rata), `valorEmVigor` (o plano de cada competência), `calcular({…, alunos})`, `valorDoMes({…, registos, competencia})`, `contarAlunosAtivos` |
+| `motor/nucleo/mensalidades.js` | cada mês é faturado **com a sua competência** (`valorDoMes({…, competencia: mes})`), e a linha leva `alunosNoMes` para a tabela poder mostrar a conta; o mês **pago** continua congelado no livro |
+| `motor/servidor/raiz.js` | a rota do contrato grava `planoDesde` + `planoAnterior` quando o plano muda — é o que faz a virada existir |
+| `motor/servidor/bastidores.js` | o financeiro mostra a coluna **Alunos** em cada mês (quantidade, unitário, total, e o pró-rata quando houve) |
 | `motor/servidor/bastidores.js` · `raiz.js` | a contagem de alunos ativos chega à fatura pela leitura do cadastro (leitura **estrita**: falha → `null`, nunca `0`) |
 | a oferta (`raiz/index.html`) e o convite de recriação (`painel-html.js`) | «+ R$ 9,90 por aluno ativo, por mês» — o preço dito antes de contratar |
 | prova | `experimentos/provar-a-cobranca-por-aluno.js` |

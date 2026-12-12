@@ -1,7 +1,7 @@
 # Handoff — Projeto Ciclo (o produto é o Sistema Lastro)
 
-Gerado em: `2026-12-11T22:10:23-0300`
-Commit atual: `0b53050e` — chore(registro): o HANDOFF regenerado sobre a fotografia da cobrança por aluno
+Gerado em: `2026-12-11T22:21:20-0300`
+Commit atual: `73775d6a` — feat(estrutura): o tecto do repasse às famílias — a porta do lado da escola
 Para: sessão nova (retomar o diálogo)
 
 **Este arquivo EXTRAI; não julga.** O que se pode afirmar sobre o estado — o que
@@ -85,6 +85,7 @@ sapatilha-de-ponta (18)
 ## Últimos commits
 
 ```
+73775d6a feat(estrutura): o tecto do repasse às famílias — a porta do lado da escola
 0b53050e chore(registro): o HANDOFF regenerado sobre a fotografia da cobrança por aluno
 3c649bf7 feat(estrutura): a cobrança por aluno — a mensalidade ganha a parcela que cresce com o cadastro
 c7581462 fix(estrutura): as duas páginas voltam a ter folha, o título preso, e a porta é a lista
@@ -104,7 +105,6 @@ d11f2cf3 feat(estrutura): a área do professor existe, com as cinco abas do cicl
 3b4a1845 feat(lancamento): a aula 01 e 02 e 03 e 04 e 05 e 06 de breu/demi-plie/breu-cortina-branca-bale-classico
 8c86c637 fix(estrutura): o segundo ajuste grava um JSON válido
 52c4d7ee chore(ciclo-01): pacote do Breu regerado com a tela nova
-fc553a25 fix(estrutura): o ajuste da aluna deixa de ser engolido pelo que já estava lançado
 ```
 
 ## Por professor
@@ -214,82 +214,59 @@ fc553a25 fix(estrutura): o ajuste da aluna deixa de ser engolido pelo que já es
 
 ## Última entrada do REGISTRO
 
-## 11/12/2026 — O tecto do repasse às famílias: a porta do lado da escola
+## 11/12/2026 — O pró-rata, a virada do plano, e a coluna dos alunos no financeiro
 
-**A proposta, e as palavras são dela:** «Eu preciso também fazer uma garantia para que a escola que
-contratar alguma assinatura do Sistema Lastro não tente ganhar tanto dinheiro em cima do sistema
-cobrando de cada aluno matriculado, cobrando de cada família um valor por uso, senão isso poderia
-causar uma rejeição ao sistema. […] Eu quero propor um repasse às famílias, um valor que seja o teto.
-Então eu tô imaginando algo em torno de **R$ 29,90** sendo o teto que a escola pode cobrar.» E o
-objectivo, que é o mesmo do dia anterior: «quanto mais alunos se matriculem, mais eu ganho […] de uma
-forma justa e equilibrada.»
+**As três decisões, e as palavras são dela:** «O mês de entrada — hoje uma escola que entra a 20 do
+mês paga a parcela inteira das alunas. Pró-rata ou mês cheio? **Pro-rata**.» · «O custo marginal, eu
+acho que se ele houver […] ele vai ser muito baixo ou zero. Porque afinal de contas, a gente já faz
+todo o processo. […] a aluna, ela está dentro de uma aula e o que a gente entrega na assinatura são as
+aulas.» · «quem sobe de degrau no meio do mês: a parcela velha ou a nova? **Escalonamento / nova faixa
+a partir da mudança** […] aplicar o novo valor a partir da virada do mês seguinte.» E o pedido que
+veio com elas: «tem que ter aqui um contador de aluno […] na tabela aonde tem assim mês, habilitações,
+vencimento, valor, situação, cobrança Pix, tem que ter também a quantidade de alunos.»
 
-**O QUE MUDOU NO PRODUTO, e é uma declaração e não uma decisão fechada.** O catálogo ganhou
-`repasseAsFamilias` — tecto de **R$ 29,90 por aluno ativo, por mês**, `medidor: null` e a nota longa
-que diz a quem o tecto pertence. O módulo comercial ganhou as três contas da escola
-(`tetoDoRepasse`, `margemDoRepasse`, `alunosQuePagamOSistema`, `precoMinimoAFamilia`) e o catálogo da
-página leva o tecto com a margem de cada degrau. A receita da proprietária **não mudou nem um cêntimo**
-— e é isso que a simulação mede.
+**O PRÓ-RATA, POR ALUNA E POR DIAS** (`comercial.parcelaDosAlunosNoMes`). Quem entrou a 20 de um mês
+de 31 dias conta 12/31; quem esteve o mês todo conta 31. Quatro regras, e três delas são limites que
+a conta não pode passar:
 
-**O RACIOCÍNIO QUE JUSTIFICA O TECTO, e não é caridade comercial.** Sem repasse, cada aluno novo é um
-**custo** de R$ 9,90 e a escola tem todo o interesse em **esconder** os graduados — que é exactamente
-o medo que o aditivo de 17/11 tinha («nem para bloquear a escola por ter mais pessoas cadastradas»).
-Com repasse, cada aluno novo vale até **R$ 24,00 de margem**, e a escola passa a querer cadastrar
-todos. **O tecto é o que converte a cobrança por aluno de um imposto sobre o cadastro num negócio para
-a escola** — e é por isso que ele não é uma concessão: é a condição de a cobrança do dia anterior ser
-aceitável.
+- **A BASE NÃO SE PRORRATEIA.** O plano e os pacotes são o valor acordado do contrato; reduzi-los no
+  mês de entrada mudaria, em silêncio, o preço que a escola assinou.
+- **A SAÍDA É SIMÉTRICA** (`desligadaEm`): quem saiu a 10 conta 10 dias. Não é uma segunda decisão — é
+  a mesma conta, e fica declarada para ela confirmar.
+- **O ARREDONDAMENTO É UM SÓ, no fim** — `round(unidade × dias / diasDoMês)`. Medido com três alunas
+  a entrar no dia 20 de dezembro: por aluna dá R$ 11,49, de uma vez dá R$ 11,50. Um cêntimo por trio,
+  e com 90 alunas deixa de ser um cêntimo.
+- **SEM DATA, CONTA O MÊS INTEIRO.** Um registo sem `criadaEm` é anterior ao campo — não é uma aluna
+  que entrou hoje. A omissão paga, e não desconta: é a direcção certa para um erro de leitura.
 
-**AS TRÊS REGRAS, e cada uma fecha um buraco diferente:**
+**A VIRADA DO PLANO — e o defeito que ela destapou.** A decisão não criou uma regra: a **rota do
+contrato já dizia**, desde 16/11/2026, que «o plano novo vale a partir da próxima mensalidade, e é o
+que a página diz». O que faltava era o **número cumprir a frase**. Medido: a fatura de todo mês em
+aberto saía de `valorDoMes` com o contrato de HOJE, e um upgrade feito a 10 mudava o valor do mês a
+10. Documento a prometer uma coisa, conta a fazer outra — a família de defeito que este registo
+persegue. Passa a haver **retrato**: a rota grava `planoDesde` (a competência seguinte) e
+`planoAnterior` (plano, valor acordado e pacotes), e `comercial.valorEmVigor` cobra uma competência
+anterior à virada pelo retrato. **O mês pago continua a ser o do livro.** E declara-se o que fica
+impossível: uma escola que mudou de plano **antes** desta regra não tem retrato, e inventá-lo seria
+pior do que não o ter.
 
-1. **Um tecto só, igual nos três degraus.** Se variasse com o plano, o preço que a família vê
-   denunciaria o contrato que a escola assinou.
-2. **Não há cobrança por uso** — nem por relatório, nem por consulta, nem por acesso. Está escrito
-   `medidor: null`, e o `null` é uma **afirmação**, não uma omissão: para haver cobrança por uso teria
-   de haver um contador, e um contador seria uma decisão nova com o seu próprio registo. É a mesma
-   disciplina do `teto.aulas: null` e do `incluidos: 0`.
-3. **O tecto é um tecto, não um preço.** A escola pode cobrar menos, ou incluir o acesso na
-   mensalidade sem cobrar nada a mais.
+**O CUSTO MARGINAL DE UMA ALUNA — confirmado insignificante, e a razão é a unidade.** O que consome
+Actions é o **lançamento da aula** (o workflow que gera e valida o ciclo), e ele custa o mesmo com 10
+ou com 90 alunas: a aula é uma, as alunas são linhas dela. O registo de uma aluna vive em **KV**, não
+em `professores/**`, pelo que **não dispara o workflow de derivados** — quem o move é o professor. O
+que continua **não medido** é o número de escritas de KV por escola e por dia contra o tecto de
+1 000/dia (§10.12), e a conclusão não depende dele.
 
-**OS NÚMEROS, medidos pelo módulo que os cobra** (`CUSTO-DOS-FLUXOS` §10.5.2, a simulação completa):
+**A COLUNA DOS ALUNOS NO FINANCEIRO.** A tabela do mês a mês passa a ter «Alunos» entre «Valor» e
+«Situação», e ela **diz a conta**: «2 · 12 de 31 dias ← pró-rata» e «× R$ 9,90 = R$ 13,73». A mesma
+razão do excedente de aulas e do cartão do contrato — um número somado que não se explica é o que faz
+a escola desconfiar da fatura. Sem conta (plano sem eixo de aluno, ou cadastro não lido), a célula
+fica com um traço: **nunca «0 × R$ 9,90»**, que seria a afirmação de uma contagem que não se fez.
 
-| | Básico · 10 | Intermediário · 40 | Avançado · 90 |
-|:--|--:|--:|--:|
-| margem por aluno ao tecto | R$ 20,00 | R$ 22,00 | R$ 24,00 |
-| a escola paga o sistema no | 4.º aluno | 5.º aluno | 6.º aluno |
-| a fatura (igual à de antes) | R$ 168,90 | R$ 415,90 | R$ 670,90 |
-| as famílias pagariam | R$ 299,00 | R$ 1 196,00 | R$ 2 691,00 |
-| fica com a escola | R$ 130,10 | R$ 780,10 | R$ 2 020,10 |
-| parte do sistema | 56,5 % | 34,8 % | 24,9 % |
-| preço mínimo para empatar, por aluno | R$ 16,89 | R$ 10,40 | R$ 7,46 |
-
-**Duas leituras que a tabela obriga a fazer.** A primeira: **o tecto não é o preço de equilíbrio** —
-no tamanho de referência a escola empata a R$ 16,89 · 10,40 · 7,46, muito abaixo dos R$ 29,90. O tecto
-é a **margem dela para vender**, e ela pode cobrar menos e ainda ganhar. A segunda: **no Básico o
-sistema fica com mais de metade** do que a família paga (56,5 %), não por o preço ser alto, mas porque
-a base de R$ 69,90 é custo fixo sobre dez alunos; a parte cai para 34,8 % e 24,9 % com o tamanho, e é
-essa a curva que interessa — **crescer é bom para os dois lados**.
-
-**E O AVISO QUE A SIMULAÇÃO DEU, no caso das 16 h/dia:** uma escola a 352 aulas por mês **no Básico**
-fica com **R$ 19,10** depois de pagar o sistema, mesmo com as dez famílias a aceitarem o tecto. O
-repasse **não salva quem está no plano errado** — com 352 aulas ela precisa do Avançado, e a §10.7 já
-mostrava que ela poupa dinheiro a migrar a partir das 240 aulas.
-
-**O QUE FICA EM ABERTO, e é dela:** (1) o valor **não tem âncora medida** — não há neste repositório
-nenhum número de quanto uma escola de dança cobra a uma família, e a âncora é perguntar a duas ou três;
-(2) a **linha na página da família**, que é o único mecanismo de o produto **segurar** o tecto (se a
-família sabe o máximo, a escola não o estica em silêncio), não está publicada; (3) os **irmãos** — o
-tecto é por aluno, e três filhas matriculadas podem chegar a **R$ 89,70** por mês, que é exactamente o
-risco de rejeição que este tecto existe para reduzir; e (4) **cobrar pela plataforma** seria outro
-negócio (meio de pagamento, nota, estorno), não uma evolução do tecto.
-
-**A PROVA:** `provar-o-repasse-as-familias` **32 asserções**, e **três mutações mordem** — baixar o
-tecto para R$ 5,00 reprova 13 (a invariante que protege a escola: em todo plano pago o tecto tem de
-exceder o valor por aluno, senão ela perde dinheiro em cada aluno que vende); pôr `medidor: 5` reprova
-2; fazer o tecto variar com o degrau reprova 5. **E uma delas destapou um defeito meu:** com o tecto
-abaixo do unitário, `margemDoRepasse` imprimia **«R$ 0,00»** em vez de **«− R$ 4,90»**, porque
-`precoEmTexto` trata negativos como zero — a disciplina certa para um preço e a errada para uma
-diferença. A função passou a marcar o sinal, e `cobre` passou a existir para a prova o poder exigir.
-`provar-a-cobranca-por-aluno` (34) e `provar-a-franquia-de-aulas` (43) continuam verdes.
+**A PROVA:** `provar-o-prorata-e-a-virada` **31 asserções**, e **duas mutações mordem** — desligar o
+pró-rata (fixar os dias ao mês inteiro) reprova 5; ignorar o retrato reprova 5. Um erro meu de
+aritmética na própria prova (R$ 198,90 escrito como 14 580 em vez de 19 890) foi apanhado por ela: a
+conta certa é `13990 + 10 × 590`. `provar-a-cobranca-por-aluno` (34) continua verde.
 
 ## O que está pendente
 

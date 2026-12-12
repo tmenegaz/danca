@@ -6229,13 +6229,19 @@ async function dadosDaEscolaParaAProducao(env, kv, escola) {
    * deve sem ninguém saber. Falhando, fica `null`, e a fatura volta ao valor gravado, dizendo-o na
    * `origem`. */
   let alunosAtivos = null;
+  /* O CADASTRO INTEIRO VAI JUNTO, e não só a contagem (11/12/2026). A contagem sabe QUANTAS alunas
+   * a escola tem; o pró-rata precisa de saber DESDE QUANDO cada uma está lá, e essa data só existe
+   * no registo. A leitura é a mesma, e é igualmente estrita: falhando, `null` — e sem cadastro a
+   * fatura usa a contagem simples, que é a regra de antes. */
+  let cadastroDeAlunas = null;
   try {
-    alunosAtivos = comercialDoNucleo.contarAlunosAtivos(
-      await registosDeAlunas(kv, escola, { estrito: true }));
-  } catch (erro) { alunosAtivos = null; }
+    cadastroDeAlunas = await registosDeAlunas(kv, escola, { estrito: true });
+    alunosAtivos = comercialDoNucleo.contarAlunosAtivos(cadastroDeAlunas);
+  } catch (erro) { alunosAtivos = null; cadastroDeAlunas = null; }
   const situacao = mensalidadesDoNucleo.situacaoDaEscola({
     escola, contrato, livro, ensaio, cobrancas: daEscola, contagem, ciclos: ciclosDaEscola,
     alunos: alunosAtivos,
+    cadastroDeAlunas,
     /* O EXTRATO DA ESCOLA COMEÇA NA RELAÇÃO EM VIGOR (27/11/2026) — e é a única diferença entre
      * este ecrã e o financeiro de controle (`danca.padd.com.br`), que continua a ver tudo.
      *
@@ -6951,9 +6957,37 @@ function paginaFinanceiro(escola, contexto, aparencia, dados) {
         + esc(String(m.excedente.competencia)) + ' = R$ '
         + esc(cobrancasDoNucleo.reaisDe(m.excedente.centavos)) + '</span>'
       : '';
+    /* A CÉLULA DOS ALUNOS (11/12/2026) — «tem que ter também a quantidade de alunos. E a
+     * quantidade de alunos […] é a quantidade vezes o valor de acordo com a assinatura».
+     *
+     * ELA DIZ A CONTA, e não só o número, pela mesma razão do excedente e do cartão do contrato: um
+     * número somado que não se explica é o que faz a escola desconfiar da fatura. E diz o PRÓ-RATA
+     * quando ele aconteceu — «2 · 1,39 × R$ 9,90» —, porque um mês com duas alunas e uma delas
+     * entrando a 20 não pode mostrar o mesmo que um mês com duas alunas inteiras.
+     *
+     * SEM CONTA, CÉLULA VAZIA: um traço e não «0 × R$ 9,90», que seria a afirmação de uma contagem
+     * que não se fez. */
+    const alunos = m.alunosNoMes;
+    /* O PRÓ-RATA DIZ-SE EM ALUNAS, E NÃO EM DIAS. «43 de 31 dias» é a conta certa e lê-se como
+     * erro — 43 é maior do que 31, e o leitor não sabe que são DIAS-ALUNA somados. O que se
+     * escreve é o equivalente: «1,39 de 2 alunas», que é o número que a conta usou e o que a
+     * escola consegue verificar olhando para o cadastro. */
+    const dias = (alunos && alunos.prorrateada)
+      ? '<br><span class="sub">pró-rata: '
+        + esc(String(alunos.cobrados).replace('.', ',')) + ' de '
+        + esc(String(alunos.quantidade)) + ' aluna(s)</span>'
+      : '';
+    const celulaDosAlunos = alunos && alunos.contado
+      ? esc(String(alunos.quantidade))
+        + '<br><span class="sub">' + (alunos.prorrateada
+          ? esc(String(alunos.cobrados).replace('.', ',')) + ' × '
+          : '× ')
+        + esc(alunos.unitario) + ' = ' + esc(alunos.texto) + '</span>' + dias
+      : '<span class="sub">—</span>';
     return '<tr><td>' + esc(m.nome) + '</td>'
       + '<td>' + esc(dia(m.vencimento)) + '</td>'
       + '<td>' + esc(valor) + doExcedente + '</td>'
+      + '<td>' + celulaDosAlunos + '</td>'
       + '<td>' + selo
       + (pago && m.emTexto ? ' <span class="dono">' + esc(String(m.emTexto).split(' ')[0])
         + '</span>' : '') + '</td>'
@@ -7127,7 +7161,7 @@ function paginaFinanceiro(escola, contexto, aparencia, dados) {
     ? '<div data-paginar data-por-pagina="10" id="fi-meses">'
       + '<div class="rolagem-caixa" tabindex="0">'
       + '<table><thead><tr><th scope="col">Mês</th><th scope="col">Vencimento</th>'
-      + '<th scope="col">Valor</th><th scope="col">Situação</th>'
+      + '<th scope="col">Valor</th><th scope="col">Alunos</th><th scope="col">Situação</th>'
       + '<th scope="col">Cobrança (Pix)</th></tr></thead>'
       + '<tbody>' + meses.map(linha).join('') + '</tbody></table>'
       + '</div>'

@@ -75873,3 +75873,57 @@ abaixo do unitário, `margemDoRepasse` imprimia **«R$ 0,00»** em vez de **«�
 `precoEmTexto` trata negativos como zero — a disciplina certa para um preço e a errada para uma
 diferença. A função passou a marcar o sinal, e `cobre` passou a existir para a prova o poder exigir.
 `provar-a-cobranca-por-aluno` (34) e `provar-a-franquia-de-aulas` (43) continuam verdes.
+
+## 11/12/2026 — O pró-rata, a virada do plano, e a coluna dos alunos no financeiro
+
+**As três decisões, e as palavras são dela:** «O mês de entrada — hoje uma escola que entra a 20 do
+mês paga a parcela inteira das alunas. Pró-rata ou mês cheio? **Pro-rata**.» · «O custo marginal, eu
+acho que se ele houver […] ele vai ser muito baixo ou zero. Porque afinal de contas, a gente já faz
+todo o processo. […] a aluna, ela está dentro de uma aula e o que a gente entrega na assinatura são as
+aulas.» · «quem sobe de degrau no meio do mês: a parcela velha ou a nova? **Escalonamento / nova faixa
+a partir da mudança** […] aplicar o novo valor a partir da virada do mês seguinte.» E o pedido que
+veio com elas: «tem que ter aqui um contador de aluno […] na tabela aonde tem assim mês, habilitações,
+vencimento, valor, situação, cobrança Pix, tem que ter também a quantidade de alunos.»
+
+**O PRÓ-RATA, POR ALUNA E POR DIAS** (`comercial.parcelaDosAlunosNoMes`). Quem entrou a 20 de um mês
+de 31 dias conta 12/31; quem esteve o mês todo conta 31. Quatro regras, e três delas são limites que
+a conta não pode passar:
+
+- **A BASE NÃO SE PRORRATEIA.** O plano e os pacotes são o valor acordado do contrato; reduzi-los no
+  mês de entrada mudaria, em silêncio, o preço que a escola assinou.
+- **A SAÍDA É SIMÉTRICA** (`desligadaEm`): quem saiu a 10 conta 10 dias. Não é uma segunda decisão — é
+  a mesma conta, e fica declarada para ela confirmar.
+- **O ARREDONDAMENTO É UM SÓ, no fim** — `round(unidade × dias / diasDoMês)`. Medido com três alunas
+  a entrar no dia 20 de dezembro: por aluna dá R$ 11,49, de uma vez dá R$ 11,50. Um cêntimo por trio,
+  e com 90 alunas deixa de ser um cêntimo.
+- **SEM DATA, CONTA O MÊS INTEIRO.** Um registo sem `criadaEm` é anterior ao campo — não é uma aluna
+  que entrou hoje. A omissão paga, e não desconta: é a direcção certa para um erro de leitura.
+
+**A VIRADA DO PLANO — e o defeito que ela destapou.** A decisão não criou uma regra: a **rota do
+contrato já dizia**, desde 16/11/2026, que «o plano novo vale a partir da próxima mensalidade, e é o
+que a página diz». O que faltava era o **número cumprir a frase**. Medido: a fatura de todo mês em
+aberto saía de `valorDoMes` com o contrato de HOJE, e um upgrade feito a 10 mudava o valor do mês a
+10. Documento a prometer uma coisa, conta a fazer outra — a família de defeito que este registo
+persegue. Passa a haver **retrato**: a rota grava `planoDesde` (a competência seguinte) e
+`planoAnterior` (plano, valor acordado e pacotes), e `comercial.valorEmVigor` cobra uma competência
+anterior à virada pelo retrato. **O mês pago continua a ser o do livro.** E declara-se o que fica
+impossível: uma escola que mudou de plano **antes** desta regra não tem retrato, e inventá-lo seria
+pior do que não o ter.
+
+**O CUSTO MARGINAL DE UMA ALUNA — confirmado insignificante, e a razão é a unidade.** O que consome
+Actions é o **lançamento da aula** (o workflow que gera e valida o ciclo), e ele custa o mesmo com 10
+ou com 90 alunas: a aula é uma, as alunas são linhas dela. O registo de uma aluna vive em **KV**, não
+em `professores/**`, pelo que **não dispara o workflow de derivados** — quem o move é o professor. O
+que continua **não medido** é o número de escritas de KV por escola e por dia contra o tecto de
+1 000/dia (§10.12), e a conclusão não depende dele.
+
+**A COLUNA DOS ALUNOS NO FINANCEIRO.** A tabela do mês a mês passa a ter «Alunos» entre «Valor» e
+«Situação», e ela **diz a conta**: «2 · 12 de 31 dias ← pró-rata» e «× R$ 9,90 = R$ 13,73». A mesma
+razão do excedente de aulas e do cartão do contrato — um número somado que não se explica é o que faz
+a escola desconfiar da fatura. Sem conta (plano sem eixo de aluno, ou cadastro não lido), a célula
+fica com um traço: **nunca «0 × R$ 9,90»**, que seria a afirmação de uma contagem que não se fez.
+
+**A PROVA:** `provar-o-prorata-e-a-virada` **31 asserções**, e **duas mutações mordem** — desligar o
+pró-rata (fixar os dias ao mês inteiro) reprova 5; ignorar o retrato reprova 5. Um erro meu de
+aritmética na própria prova (R$ 198,90 escrito como 14 580 em vez de 19 890) foi apanhado por ela: a
+conta certa é `13990 + 10 × 590`. `provar-a-cobranca-por-aluno` (34) continua verde.

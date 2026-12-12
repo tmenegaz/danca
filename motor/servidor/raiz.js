@@ -6773,7 +6773,41 @@ async function fetch(request, env) {
         .filter(Boolean).sort().join(',');
     const mudou = assinatura(anterior.plano, anterior.pacotes)
       !== assinatura(escolha.plano, escolha.pacotes);
-    const gravado = await gravarComercial(env && env.PADD_KV, slug, {
+    /* O RETRATO DA MUDANÇA (11/12/2026) — o que faz o plano novo valer só na VIRADA DO MÊS.
+     *
+     * A ROTA JÁ DIZIA, desde 16/11, que «o plano novo vale a partir da próxima mensalidade». O
+     * número não cumpria: a fatura de todo mês em aberto saía do contrato de HOJE, e um upgrade
+     * feito a 10 mudava o valor do mês a 10. Para cumprir a frase é preciso guardar DUAS coisas no
+     * dia da mudança, porque o `Object.assign` com o preço novo apaga o antigo:
+     *
+     *   · `planoDesde` — a competência em que o plano novo passa a valer, e é a SEGUINTE. O mês em
+     *     curso continua no telescópio antigo, que é o que ela decidiu («a partir da virada do mês
+     *     seguinte»);
+     *   · `planoAnterior` — o retrato do que estava em vigor (plano, valor acordado e pacotes).
+     *     Sem ele não há como cobrar o mês corrente pelo preço velho: o registo já foi reescrito.
+     *
+     * A COMPETÊNCIA É A DO RELÓGIO EFETIVO (`agora`), e não a do ensaio: um ensaio comprime meses
+     * para medir a passagem do tempo, e usá-lo aqui escreveria um `planoDesde` num calendário que
+     * não é o do dinheiro.
+     *
+     * SÓ SE MUDOU, E SÓ SE HAVIA O QUE GUARDAR. Um `POST` sem alteração nenhuma não move a
+     * auditoria nem reescreve o retrato — e uma escola que nunca teve plano não tem anterior. */
+    const retrato = (mudou && anterior && anterior.plano
+      && (Number(anterior.valorCentavos) > 0 || anterior.plano !== escolha.plano))
+      ? {
+        planoDesde: mensalidades.somarMeses(
+          mensalidades.competencia(new Date().toISOString()), 1),
+        planoAnterior: {
+          plano: anterior.plano || null,
+          planoNome: anterior.planoNome || null,
+          valorCentavos: Number(anterior.valorCentavos) || 0,
+          pacotes: Array.isArray(anterior.pacotes) ? anterior.pacotes.map((p) => (
+            p && typeof p === 'object' ? String(p.id || '') : String(p || '')
+          )).filter(Boolean) : [],
+        },
+      }
+      : {};
+    const gravado = await gravarComercial(env && env.PADD_KV, slug, Object.assign({
       plano: escolha.plano,
       planoNome: escolha.planoNome,
       valorCentavos: escolha.valorCentavos,
@@ -6784,7 +6818,7 @@ async function fetch(request, env) {
       lotesAlunos: escolha.lotesAlunos,
       pacotes: escolha.pacotes,
       extensoes: escolha.extensoes,
-    }, 'proprietario', { contratoNovo: mudou });
+    }, retrato), 'proprietario', { contratoNovo: mudou });
     if (!gravado.ok) return responderJson({ ok: false, erro: gravado.erro }, 500);
     return responderJson({
       ok: true,

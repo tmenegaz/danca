@@ -596,7 +596,8 @@ function instanteDoEnsaio({ contrato, ensaio, agora } = {}) {
  * O DADO NÃO SE PERDE em nenhum dos dois: o livro é o mesmo, e o que muda é o recorte de quem lê.
  */
 function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
-  cobrancas, contagem, fonteDaContagem, ciclos, incluirRelacoesAnteriores, ate, alunos } = {}) {
+  cobrancas, contagem, fonteDaContagem, ciclos, incluirRelacoesAnteriores, ate, alunos,
+  cadastroDeAlunas } = {}) {
   /* `aulasUsadas` chega de FORA, e é opcional de propósito: quem conta as aulas tem o plano
    * próprio (PLANO-CONTADOR-DE-AULAS.md) e ainda não existe. Sem ele, a franquia é mostrada e
    * o consumo é omitido — ver o comentário no `franquia` do objecto devolvido. */
@@ -638,7 +639,13 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
    * `valorDoMes` recalcula plano + pacotes + alunos ativos × preço por aluno. Quando a contagem de
    * alunos não vem (quem chama não a leu), `valorDoMes` devolve o valor gravado — e diz isso na
    * `origem`, em vez de fingir que contou. */
-  const valorDaVez = comercial.valorDoMes({ contrato: c, alunos });
+  /* A COMPETÊNCIA DESTE EXTRATO, para o plano em vigor ser o do MÊS e não o de hoje (11/12/2026).
+   * `competencia(hojeIso)` é o mês em curso no calendário efetivo — o mesmo que a última linha do
+   * extrato tem. */
+  const competenciaDaVez = competencia(hojeIso);
+  const valorDaVez = comercial.valorDoMes({
+    contrato: c, alunos, registos: cadastroDeAlunas, competencia: competenciaDaVez,
+  });
   /* A PARCELA DOS ALUNOS, para o cartão e a fatura a poderem mostrar decomposta. `null` quando o
    * plano não tem valor por aluno ou quando não se contou — nunca um zero inventado. */
   const parcelaDosAlunos = (valorDaVez && valorDaVez.decomposicao)
@@ -774,8 +781,17 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
       : 0;
     /* A FATURA DO MÊS — o que foi cobrado, sem a mora. É este número que a mudança de plano compara,
      * e é por isso que ele não inclui encargos: uma conta paga com atraso não é um plano novo. */
+    /* CADA MÊS TEM O PLANO QUE VALIA NESSE MÊS (11/12/2026). Era `valorDaVez` para todos, e por
+     * isso um upgrade feito a 10 mudava o valor do mês em curso — contra o que a rota do contrato
+     * já prometia («o plano novo vale a partir da próxima mensalidade»). Agora o valor é pedido
+     * COM A COMPETÊNCIA: uma competência anterior a `planoDesde` é cobrada pelo retrato antigo.
+     * Nos meses pagos nada disto corre: a fatura é a que o livro guardou. */
+    const doMes = (registo && Number(registo.valorCentavos) > 0)
+      ? null : comercial.valorDoMes({
+        contrato: c, alunos, registos: cadastroDeAlunas, competencia: mes,
+      });
     const fatura = registo && Number(registo.valorCentavos) > 0
-      ? Number(registo.valorCentavos) : (valorDaVez ? valorDaVez.centavos : 0);
+      ? Number(registo.valorCentavos) : (doMes ? doMes.centavos : 0);
     /* O SALDO — o que ainda se deve da fatura. Num mês quitado é zero; num parcial é o que sobrou
      * depois do que já entrou. */
     const saldo = quitado ? 0 : Math.max(0, fatura - recebido);
@@ -892,6 +908,18 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
         url: cobrancasDoNucleo.urlDaCobranca(textoDaCobranca),
       });
     }
+    /* QUANTAS ALUNAS NESTE MÊS, E QUANTO É QUE ELAS SÃO DESTE MÊS (11/12/2026) — a mesma conta que
+     * produziu a fatura (`parcelaDosAlunosNoMes`, com o cadastro), e vai na linha para a tabela do
+     * financeiro a poder mostrar ao lado do valor, mês a mês. Num mês pago ela não muda a fatura —
+     * o livro já a fechou —, e é a leitura de hoje sobre o cadastro de então.
+     *
+     * `null` quando não há o que contar: o plano daquele mês não cobra por aluno (a consultoria) ou
+     * não se leu o cadastro. A coluna fica vazia, e não escreve «0 ×» sobre uma conta que ninguém
+     * fez. */
+    const planodoMes = comercial.valorEmVigor(c, mes).plano;
+    const alunosDoMes = (cadastroDeAlunas && comercial.precoPorAluno(planodoMes) > 0)
+      ? comercial.parcelaDosAlunosNoMes(planodoMes, cadastroDeAlunas, { competencia: mes })
+      : null;
     return {
       mes,
       nome: nomeDoMes(mes),
@@ -910,6 +938,13 @@ function situacaoDaEscola({ escola, contrato, livro, agora, ensaio, aulasUsadas,
       recebidoCentavos: registo ? recebido : 0,
       faltaCentavos: saldo,
       planoNome: registo ? (registo.planoNome || null) : (c.planoNome || null),
+      /* QUANTAS ALUNAS NESTE MÊS, E QUANTO É QUE ELAS SÃO DESTE MÊS (11/12/2026). A conta é a
+       * mesma que produziu a fatura — `parcelaDosAlunosNoMes` com o cadastro —, e vai na linha
+       * para a tabela do financeiro a poder mostrá-la ao lado do valor, mês a mês. Num mês pago
+       * ela não muda a fatura: o livro já a fechou, e este número é a leitura de hoje sobre o
+       * cadastro de então. Quando o plano não cobra por aluno (a consultoria) vem `null`, e a
+       * coluna fica vazia em vez de escrever «0 ×». */
+      alunosNoMes: alunosDoMes,
       em: registo ? registo.em : null,
       emTexto: registo ? fuso.quandoLocal(registo.em) : null,
       por: registo ? registo.por : null,

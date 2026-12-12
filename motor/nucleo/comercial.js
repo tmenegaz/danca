@@ -236,6 +236,165 @@ function lotesDe(eixo) {
   return lista.filter((l) => l && Number(l.qtd) > 0);
 }
 
+/* ── O PRÓ-RATA DO MÊS DE ENTRADA (11/12/2026) ────────────────────────────────────────────────
+ *
+ * A DECISÃO, e as palavras dela: «O mês de entrada — hoje uma escola que entra a 20 do mês paga a
+ * parcela inteira das alunas. Pró-rata ou mês cheio? **Pro-rata**.»
+ *
+ * O QUE ISTO MUDA, e o que NÃO muda. Cada aluna conta pela fracção do mês em que esteve activa:
+ * quem entrou a 20 paga 11/30 do mês, e quem saiu a 10 paga 10/30. A BASE do contrato (o plano e os
+ * pacotes) NÃO se prorrateia — ela é o valor acordado do contrato, e reduzi-la no mês de entrada
+ * mudaria, em silêncio, o preço que a escola assinou. As duas coisas são perguntas diferentes, e
+ * misturá-las é a família de erro que esta secção persegue.
+ *
+ * A SIMETRIA DA SAÍDA NÃO É UMA SEGUNDA DECISÃO, é a mesma conta: cobrar o mês inteiro a quem saiu
+ * a 2 é a mesma injustiça que cobrar o mês inteiro a quem entrou a 28, e a regra que a evita é uma
+ * só. Fica declarada, e é dela confirmá-la.
+ *
+ * A CONTA É EM DIAS, E ARREDONDA-SE UMA VEZ SÓ, no fim. Somar fracções por aluna e arredondar cada
+ * uma daria um resto de cêntimos por aluna que, com 90 alunas, é um erro de reais — e um erro que
+ * ninguém consegue explicar à escola. Soma-se `unidade × dias`, divide-se pelos dias do mês, e
+ * arredonda-se o total.
+ *
+ * SEM DATA, CONTA O MÊS INTEIRO. Um registo sem `criadaEm` é um registo antigo, anterior ao campo:
+ * não é uma aluna que entrou hoje, e tratá-la como meio mês seria dar um desconto que ninguém
+ * decidiu. A omissão paga, e não desconta — é a direcção certa para um erro de leitura.
+ */
+const DIA_EM_MS = 86400000;
+
+/** Os dias de uma competência (`2026-12`), e o primeiro e o último dia dela em ISO. */
+function diasDaCompetencia(mes) {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(mes || ''));
+  if (!m) return null;
+  const ano = Number(m[1]);
+  const numero = Number(m[2]);
+  if (!ano || numero < 1 || numero > 12) return null;
+  const dias = new Date(Date.UTC(ano, numero, 0)).getUTCDate();
+  const dois = (n) => String(n).padStart(2, '0');
+  return {
+    dias,
+    primeiro: String(ano) + '-' + dois(numero) + '-01',
+    ultimo: String(ano) + '-' + dois(numero) + '-' + dois(dias),
+  };
+}
+
+/** O dia (ISO `YYYY-MM-DD`) de um instante gravado. `''` quando não há data legível. */
+function diaDe(instante) {
+  const texto = String(instante || '').trim();
+  if (!texto) return '';
+  const d = new Date(texto);
+  if (Number.isNaN(d.getTime())) return /^\d{4}-\d{2}-\d{2}/.test(texto) ? texto.slice(0, 10) : '';
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * A PARCELA DOS ALUNOS DE UM MÊS, PRORRATEADA — a conta nova, com o mesmo FORMATO da antiga.
+ *
+ * Recebe os REGISTOS (não a contagem): a contagem não sabe quando cada aluna entrou, e o pró-rata
+ * é exactamente a pergunta que ela não responde. Devolve o mesmo objecto de `parcelaDosAlunos`,
+ * com três campos a mais: `dias`, `diasContados` e `prorrateada`.
+ */
+function parcelaDosAlunosNoMes(id, registos, { competencia: mes } = {}) {
+  const unitario = precoPorAluno(id);
+  const semContagem = registos === null || registos === undefined;
+  if (semContagem) {
+    return { quantidade: null, incluidos: ALUNOS_INCLUIDOS, cobrados: null,
+      unitarioCentavos: unitario, unitario: precoEmTexto(unitario / 100), centavos: null,
+      texto: null, contado: false, prorrateada: false, dias: null, diasContados: null };
+  }
+  const lista = Array.isArray(registos) ? registos : [];
+  const periodo = diasDaCompetencia(mes);
+  /* SEM COMPETÊNCIA NÃO HÁ PRÓ-RATA, e não se inventa uma: cai na contagem simples, que é a regra
+   * de antes. Quem chama sem mês recebe o comportamento antigo, não um número a meio. */
+  if (!periodo) {
+    const simples = parcelaDosAlunos(id, lista.length);
+    return Object.assign({}, simples, { prorrateada: false, dias: null, diasContados: null });
+  }
+  let diasContados = 0;
+  let contadas = 0;
+  for (const r of lista) {
+    const entrada = (r && typeof r === 'object') ? diaDe(r.criadaEm) : '';
+    const saida = (r && typeof r === 'object') ? diaDe(r.desligadaEm) : '';
+    /* O RECORTE AO MÊS: `max(entrada, 1.º dia)` até `min(saída, último dia)`. Comparar datas ISO
+     * como texto é comparar cronologia, e é por isso que a conta não atravessa `Date` — o fuso
+     * brasileiro a deslocar um dia é o defeito clássico deste tipo de linha. */
+    const de = entrada && entrada > periodo.primeiro ? entrada : periodo.primeiro;
+    const ate = saida && saida < periodo.ultimo ? saida : periodo.ultimo;
+    if (de > ate) continue;
+    if (!entrada && !saida) { diasContados += periodo.dias; contadas += 1; continue; }
+    const dias = Math.round((Date.parse(ate + 'T00:00:00Z') - Date.parse(de + 'T00:00:00Z'))
+      / DIA_EM_MS) + 1;
+    if (dias > 0) { diasContados += dias; contadas += 1; }
+  }
+  const centavosDaParcela = Math.round((unitario * diasContados) / periodo.dias);
+  const inteiras = centavosDaParcela % unitario === 0 ? centavosDaParcela / unitario : null;
+  return {
+    quantidade: contadas,
+    incluidos: ALUNOS_INCLUIDOS,
+    /* `cobrados` passa a ser a QUANTIDADE EQUIVALENTE (pode não ser inteira). Quando todas as
+     * alunas estiveram o mês todo, é o número de alunas e a conta é a de sempre. */
+    cobrados: Math.round((diasContados / periodo.dias) * 100) / 100,
+    unitarioCentavos: unitario,
+    unitario: precoEmTexto(unitario / 100),
+    centavos: centavosDaParcela,
+    texto: precoEmTexto(centavosDaParcela / 100),
+    contado: true,
+    prorrateada: diasContados !== contadas * periodo.dias,
+    dias: periodo.dias,
+    diasContados,
+    /* Só para a página poder escrever «3 alunas = R$ 29,70» sem fazer contas: o número redondo de
+     * alunas quando a conta dá certo ao cêntimo, e `null` quando não dá (e aí a página mostra dias). */
+    equivalentes: inteiras,
+  };
+}
+
+/* ── O PLANO EM VIGOR NUMA COMPETÊNCIA (11/12/2026) ───────────────────────────────────────────
+ *
+ * A DECISÃO, nas palavras dela: «quem sobe de degrau no meio do mês: a parcela velha ou a nova?
+ * **Escalonamento / nova faixa a partir da mudança** […] aplicar o novo valor a partir da virada do
+ * mês seguinte.»
+ *
+ * ISTO NÃO É UMA REGRA NOVA: é a que a rota do contrato JÁ DIZIA — «o plano novo vale a partir da
+ * próxima mensalidade, e é o que a página diz» — e que o número NÃO CUMPRIA. Medido a 11/12/2026: a
+ * fatura de todo mês EM ABERTO saía de `valorDoMes` com o contrato de HOJE, e um upgrade feito a 10
+ * mudava o valor do mês a 10. O documento prometia uma coisa e a conta fazia outra, que é a família
+ * de defeito que este projecto persegue em cada correcção.
+ *
+ * COMO SE GUARDA O PASSADO. No dia da mudança, a rota do contrato escreve `planoDesde` (a
+ * competência em que o plano novo passa a valer — a SEGUINTE) e `planoAnterior` (o retrato do
+ * preço que estava em vigor: plano, valor e pacotes). Uma competência anterior a `planoDesde` é
+ * cobrada por esse retrato; daí em diante, pelo contrato de hoje.
+ *
+ * SEM RETRATO, O DE HOJE — e diz-se. Um contrato que mudou de plano antes de esta regra existir não
+ * tem como reconstruir o preço antigo, e inventá-lo seria pior do que não o ter: a página mostra o
+ * valor de hoje e declara que a mudança anterior não foi registada.
+ */
+function valorEmVigor(contrato, competencia) {
+  const c = contrato || {};
+  const desde = String(c.planoDesde || '');
+  const anterior = c.planoAnterior && typeof c.planoAnterior === 'object' ? c.planoAnterior : null;
+  /* A comparação é de texto porque as competências são `YYYY-MM`: comparar cadeias de tamanho fixo
+   * é comparar cronologia, e evita a armadilha de um `Date` a atravessar o fuso. */
+  if (anterior && /^\d{4}-\d{2}$/.test(desde) && /^\d{4}-\d{2}$/.test(String(competencia || ''))
+    && String(competencia) < desde) {
+    return {
+      plano: anterior.plano || null,
+      valorCentavos: Number.isFinite(Number(anterior.valorCentavos))
+        ? Number(anterior.valorCentavos) : null,
+      pacotes: Array.isArray(anterior.pacotes) ? anterior.pacotes : [],
+      origem: 'retrato-da-mudanca',
+      planoDesde: desde,
+    };
+  }
+  return {
+    plano: c.plano || c.assinatura || null,
+    valorCentavos: null,
+    pacotes: null,
+    origem: c.planoDesde ? 'contrato-em-vigor' : 'contrato',
+    planoDesde: /^\d{4}-\d{2}$/.test(desde) ? desde : null,
+  };
+}
+
 /**
  * O VALOR MENSAL — a conta inteira, em cêntimos, e a decomposição que a página mostra.
  *
@@ -1086,9 +1245,13 @@ function valorDoContrato(contrato) {
  * Nas duas, e em qualquer contrato sem plano no catálogo, a resposta é a de `valorDoContrato` — o
  * número gravado, com a `origem` a dizer de onde veio.
  */
-function valorDoMes({ contrato, alunos } = {}) {
+function valorDoMes({ contrato, alunos, registos, competencia: mes } = {}) {
   const c = contrato || {};
-  const plano = c.plano || c.assinatura || null;
+  /* O PLANO QUE VALE NESTA COMPETÊNCIA (11/12/2026) — ver `valorEmVigor`. Uma competência anterior a
+   * uma mudança de plano é cobrada pelo retrato do preço antigo, e é isso que faz o plano novo valer
+   * só a partir da virada do mês, como a rota do contrato já prometia. */
+  const emVigor = valorEmVigor(c, mes);
+  const plano = emVigor.plano;
   /* AS TRÊS PORTAS QUE NÃO PASSAM POR AQUI, e porquê: sem plano não há o que decompor; a
    * consultoria não está na escada e não tem preço; e o ensaio do proprietário não paga a si
    * mesmo. Nas três responde-se o valor do registo, com a `origem` a dizer de onde veio. */
@@ -1096,11 +1259,14 @@ function valorDoMes({ contrato, alunos } = {}) {
   if (String(c.pagamento || '') === 'dispensado-pelo-proprietario') return valorDoContrato(c);
   if (!assinaturaPorId(plano)) return valorDoContrato(c);
 
-  /* SEM A CONTAGEM, NÃO SE RECALCULA — a mesma disciplina da parcela, do lado do total. A conta
-   * nova é base + alunos, e sem o número de alunos ela ficaria a meio: o total sairia só com a
-   * base, mais baixo do que o contrato gravado, e quem lê a fatura não saberia que falta uma
-   * parcela. Responde-se o valor do registo, e diz-se que a contagem não foi feita. */
-  const semContagem = alunos === null || alunos === undefined || alunos === '';
+  /* A CONTAGEM PODE CHEGAR DE DUAS FORMAS, e a diferença é a data (11/12/2026):
+   *   · `alunos` — o NÚMERO de alunas activas. É o que a contagem simples sabe, e o que a fatura
+   *     usava antes do pró-rata;
+   *   · `registos` — o CADASTRO. Só ele sabe quando cada aluna entrou e saiu, e portanto só ele
+   *     consegue prorratear. Quando vem, é ele que manda: uma contagem que ignora datas não pode
+   *     corrigir uma que as conhece. */
+  const comRegistos = Array.isArray(registos);
+  const semContagem = !comRegistos && (alunos === null || alunos === undefined || alunos === '');
   const doRegisto = valorDoContrato(c);
   if (semContagem) {
     const base = doRegisto || { centavos: 0, texto: reais(0), origem: 'sem-valor' };
@@ -1113,9 +1279,17 @@ function valorDoMes({ contrato, alunos } = {}) {
    * tabela. O que a 11/12/2026 acrescenta é a PARCELA NOVA, e é só ela que se calcula aqui: o
    * unitário vem do plano do contrato, e a quantidade vem do cadastro. Assim, a fatura de uma
    * escola que já pagava R$ 79,90 continua a ser R$ 79,90 mais os alunos — e não R$ 69,90 por
-   * causa de uma tabela que mudou depois. */
-  const base = doRegisto || { centavos: 0, texto: reais(0), origem: 'sem-valor' };
-  const porAluno = parcelaDosAlunos(plano, alunos);
+   * causa de uma tabela que mudou depois.
+   *
+   * O RETRATO DA MUDANÇA, quando existe, substitui o valor do registo — é ele o «acordado» daquela
+   * competência. */
+  const base = (emVigor.origem === 'retrato-da-mudanca' && emVigor.valorCentavos !== null)
+    ? { centavos: emVigor.valorCentavos, texto: reais(emVigor.valorCentavos),
+      origem: 'retrato-da-mudanca' }
+    : (doRegisto || { centavos: 0, texto: reais(0), origem: 'sem-valor' });
+  const porAluno = comRegistos
+    ? parcelaDosAlunosNoMes(plano, registos, { competencia: mes })
+    : parcelaDosAlunos(plano, alunos);
   const total = base.centavos + (porAluno.centavos || 0);
   return {
     centavos: total,
@@ -1123,6 +1297,11 @@ function valorDoMes({ contrato, alunos } = {}) {
     /* A ORIGEM É A DA BASE: é ela que responde «de onde veio este número?», e a parcela dos alunos
      * tem a sua própria decomposição. */
     origem: base.origem,
+    /* O PLANO QUE PRODUZIU ESTE NÚMERO, e não o de hoje: quem mostra a fatura de novembro depois de
+     * um upgrade em dezembro tem de poder dizer com que plano ela foi feita. */
+    planoEmVigor: plano,
+    planoDesde: emVigor.planoDesde,
+    competencia: /^\d{4}-\d{2}$/.test(String(mes || '')) ? String(mes) : null,
     /* A DECOMPOSIÇÃO VAI JUNTO. Quem mostra «R$ 168,90» tem de poder dizer de onde vêm os R$ 99,00
      * — um total que não se explica é o que faz a escola desconfiar da fatura. */
     decomposicao: {
@@ -1142,6 +1321,9 @@ module.exports = {
   precoPorAluno,
   precoPorAlunoEmTexto,
   contarAlunosAtivos,
+  parcelaDosAlunosNoMes,
+  diasDaCompetencia,
+  valorEmVigor,
   tetoDoRepasse,
   tetoDoRepasseEmTexto,
   margemDoRepasse,
